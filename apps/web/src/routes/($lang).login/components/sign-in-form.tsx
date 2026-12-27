@@ -70,7 +70,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
         <div className="space-y-2">
           <Label htmlFor="email">{t("field.email")}</Label>
           <Input id="email" type="email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="text-red-500">{errors.email.message}</p>}
+          {errors.email && <p className="text-destructive">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-2">
@@ -81,7 +81,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
             aria-invalid={!!errors.password}
             {...register("password")}
           />
-          {errors.password && <p className="text-red-500">{errors.password.message}</p>}
+          {errors.password && <p className="text-destructive">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -90,7 +90,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () 
       </form>
 
       <div className="mt-4 text-center">
-        <Button variant="link" onClick={onSwitchToSignUp} className="text-primary">
+        <Button variant="link" onClick={onSwitchToSignUp}>
           {t("signIn.switchToSignUp")}
         </Button>
       </div>

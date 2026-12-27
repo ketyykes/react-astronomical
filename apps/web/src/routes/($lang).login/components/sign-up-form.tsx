@@ -73,13 +73,13 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         <div className="space-y-2">
           <Label htmlFor="name">{t("field.name")}</Label>
           <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
-          {errors.name && <p className="text-red-500">{errors.name.message}</p>}
+          {errors.name && <p className="text-destructive">{errors.name.message}</p>}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="email">{t("field.email")}</Label>
           <Input id="email" type="email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="text-red-500">{errors.email.message}</p>}
+          {errors.email && <p className="text-destructive">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-2">
@@ -90,7 +90,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
             aria-invalid={!!errors.password}
             {...register("password")}
           />
-          {errors.password && <p className="text-red-500">{errors.password.message}</p>}
+          {errors.password && <p className="text-destructive">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -99,7 +99,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
       </form>
 
       <div className="mt-4 text-center">
-        <Button variant="link" onClick={onSwitchToSignIn} className="text-primary">
+        <Button variant="link" onClick={onSwitchToSignIn}>
           {t("signUp.switchToSignIn")}
         </Button>
       </div>
