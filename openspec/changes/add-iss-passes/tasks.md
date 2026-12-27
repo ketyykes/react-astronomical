@@ -9,8 +9,8 @@
 
 ## 2. 共用星圖與路徑
 
-- [ ] 2.1 RED: write test `pass_track_stays_inside_chart`
-- [ ] 2.2 GREEN: 將星圖元件移到共用層並加入路徑圖層
+- [x] 2.1 RED: write test `pass_track_stays_inside_chart`
+- [x] 2.2 GREEN: 將星圖元件移到共用層並加入路徑圖層
 
 ## 3. 太空站頁
 
