@@ -1,0 +1,59 @@
+import type { MetaDescriptor } from "react-router";
+
+import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import resources from "@/locales";
+
+const OG_LOCALES: Record<Locale, string> = { "zh-TW": "zh_TW", en: "en_US" };
+
+/** 從 meta 的 matches 取得 root loader 提供的網站來源，沒有資料時回傳空字串 */
+export function getOrigin(matches: readonly ({ id: string; loaderData?: unknown } | undefined)[]) {
+  const data = matches.find((match) => match?.id === "root")?.loaderData;
+
+  if (typeof data === "object" && data !== null && "origin" in data) {
+    return String(data.origin);
+  }
+  return "";
+}
+
+/** 產生公開頁面的中繼資料；path 不含語系前綴，網址一律為不含查詢參數的絕對網址 */
+export function buildMeta({
+  origin,
+  path,
+  locale,
+  title,
+  description,
+  jsonLd,
+}: {
+  origin: string;
+  path: string;
+  locale: Locale;
+  title: string;
+  description: string;
+  jsonLd?: object;
+}): MetaDescriptor[] {
+  const getUrl = (target: Locale) => `${origin}${localizePath(path, target)}`;
+  const url = getUrl(locale);
+  const alternates = [
+    ...SUPPORTED_LOCALES.map((target) => ({ hrefLang: target, href: getUrl(target) })),
+    { hrefLang: "x-default", href: getUrl(DEFAULT_LOCALE) },
+  ];
+
+  const meta: MetaDescriptor[] = [
+    { title },
+    { name: "description", content: description },
+    { tagName: "link", rel: "canonical", href: url },
+    ...alternates.map(
+      (alternate) => ({ tagName: "link", rel: "alternate", ...alternate }) as const,
+    ),
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: url },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: resources[locale].common.site.name },
+    { property: "og:locale", content: OG_LOCALES[locale] },
+    { name: "twitter:card", content: "summary" },
+  ];
+  if (jsonLd) meta.push({ "script:ld+json": jsonLd });
+
+  return meta;
+}
