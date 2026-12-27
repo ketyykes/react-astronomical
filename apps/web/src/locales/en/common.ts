@@ -6,6 +6,11 @@ export default {
     tagline: "The whole sky, from the bottom of the well",
   },
   skipToContent: "Skip to main content",
+  nav: {
+    label: "Main",
+    tonight: "Tonight",
+    eclipses: "Eclipses",
+  },
   cityPicker: {
     label: "Observing city",
     submit: "Update",

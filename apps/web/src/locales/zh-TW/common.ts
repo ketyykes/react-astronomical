@@ -4,6 +4,11 @@ export default {
     tagline: "坐在井底，也看得見整片星空",
   },
   skipToContent: "跳至主要內容",
+  nav: {
+    label: "主要導覽",
+    tonight: "今晚天空",
+    eclipses: "日月食",
+  },
   cityPicker: {
     label: "觀測城市",
     submit: "更新",

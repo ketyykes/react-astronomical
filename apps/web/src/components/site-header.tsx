@@ -5,6 +5,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 
 import { LanguageSwitcher } from "./language-switcher";
+import { MainNav } from "./main-nav";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
@@ -13,10 +14,10 @@ export function SiteHeader() {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6 lg:flex-nowrap">
         <Link
           to={toLocalizedPath("/")}
-          className="flex items-center gap-3 outline-offset-4 outline-ring focus-visible:outline-2"
+          className="my-4 flex items-center gap-3 outline-offset-4 outline-ring focus-visible:outline-2"
         >
           <WellMark />
           <span className="flex items-baseline gap-2">
@@ -28,8 +29,9 @@ export function SiteHeader() {
             )}
           </span>
         </Link>
+        <MainNav />
         {/* 負邊距抵銷圖示按鈕的內距，讓圖示對齊內容右緣 */}
-        <div className="-mr-2 flex items-center gap-1">
+        <div className="-mr-2 ml-auto flex items-center gap-1">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
