@@ -56,17 +56,15 @@ export function LunarScene({
         </radialGradient>
       </defs>
       {/* 影子落在太空中，實際看不見，只畫出邊界 */}
-      <g transform={shadowPosition} className="fill-none stroke-star" strokeWidth="1">
-        <circle
-          r={penumbraRadius}
-          strokeOpacity="0.22"
-          strokeDasharray="4 6"
-          vectorEffect="non-scaling-stroke"
-        />
+      <g
+        transform={shadowPosition}
+        className="fill-none stroke-star/40 in-[.night]:stroke-star/75"
+        strokeWidth="1"
+      >
+        <circle r={penumbraRadius} strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />
         <circle
           data-testid="umbra"
           r={umbraRadius}
-          strokeOpacity="0.4"
           className="fill-(--umbra)/12"
           vectorEffect="non-scaling-stroke"
         />

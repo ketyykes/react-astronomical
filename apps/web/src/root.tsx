@@ -26,8 +26,9 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
-// next-themes 的行內腳本在 body 內，瀏覽器可能先畫出亮色的空白頁；夜視模式閃一次白光就失去作用，因此提前到 head 套用
-const NIGHT_THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="night")document.documentElement.classList.add("night")}catch{}`;
+// next-themes 的行內腳本在 body 內，瀏覽器可能先畫出亮色的空白頁，因此提前到 head 套用主題。
+// "theme" 與 "system" 要與 next-themes 的 storageKey、defaultTheme 同步
+const THEME_SCRIPT = `try{const t=localStorage.getItem("theme")||"system",c=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t,d=document.documentElement;d.classList.add(c);if(c!=="night")d.style.colorScheme=c}catch{}`;
 
 /** 網站來源供各頁的 meta 組絕對網址 */
 export function loader({ request }: Route.LoaderArgs) {
@@ -46,7 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang={i18n.language} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <script dangerouslySetInnerHTML={{ __html: NIGHT_THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />

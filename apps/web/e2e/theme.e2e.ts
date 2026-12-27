@@ -100,14 +100,16 @@ async function readTextContrasts(page: Page) {
     };
     const scale = devicePixelRatio;
     const bodyColor = getComputedStyle(document.body).color;
-    const results: { text: string; isBody: boolean; ratio: number }[] = [];
+    const results: { text: string; kind: "body" | "muted" | "chart"; ratio: number }[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       const text = node.textContent!.trim();
       const parent = node.parentElement!;
-      if (!/[\p{L}\p{N}]/u.test(text) || parent.closest("svg, script, style, option, .sr-only"))
+      if (!/[\p{L}\p{N}]/u.test(text) || parent.closest("script, style, option, .sr-only"))
         continue;
+      // 星圖標籤依寬度備有兩組；Chromium 對隱藏的那組仍回報文字座標，checkVisibility 也是 true，只有元素寬度為 0
+      if (parent.getBoundingClientRect().width === 0) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const rect = range.getBoundingClientRect();
@@ -126,8 +128,10 @@ async function readTextContrasts(page: Page) {
         const [dark, light] = [luminance(red), luminance(background)].sort((a, b) => a - b);
         return (light + 0.05) / (dark + 0.05);
       });
-      const isBody = getComputedStyle(parent).color === bodyColor;
-      results.push({ text, isBody, ratio: Math.max(...ratios) });
+      let kind: "body" | "muted" | "chart" = "muted";
+      if (parent.closest("svg")) kind = "chart";
+      else if (getComputedStyle(parent).color === bodyColor) kind = "body";
+      results.push({ text, kind, ratio: Math.max(...ratios) });
     }
     return results;
   }, screenshot.toString("base64"));
@@ -241,17 +245,23 @@ test.describe(() => {
 
     const expectReadable = async (label: string) => {
       const contrasts = await readTextContrasts(page);
-      expect(contrasts.some(({ isBody }) => isBody)).toBe(true);
-      expect(contrasts.some(({ isBody }) => !isBody)).toBe(true);
-      for (const { text, isBody, ratio } of contrasts) {
-        expect(ratio, `${label} ${text}`).toBeGreaterThanOrEqual(isBody ? 4.5 : 3);
+      const kinds = contrasts.map(({ kind }) => kind);
+      expect(kinds, label).toEqual(expect.arrayContaining(["body", "muted"]));
+      for (const { text, kind, ratio } of contrasts) {
+        expect(ratio, `${label} ${text}`).toBeGreaterThanOrEqual(kind === "body" ? 4.5 : 3);
       }
+      return kinds;
     };
 
     for (const path of ["/", "/iss"]) {
       await page.goto(path);
       await expectReadable(path);
     }
+
+    // 星圖要捲到畫面內才量得到標籤
+    await page.goto("/");
+    await page.getByRole("main").locator("figure svg").first().scrollIntoViewIfNeeded();
+    expect(await expectReadable("星圖")).toContain("chart");
 
     await openThemeMenu(page);
     await expect(page.getByRole("menuitemradio", { name: "夜視（紅光）" })).toBeChecked();
@@ -261,6 +271,101 @@ test.describe(() => {
       .evaluate((menu) => Promise.all(menu.getAnimations().map(({ finished }) => finished)));
     await expectReadable("主題選單");
   });
+});
+
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`night_mode_survives_forced_colors (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    await setNightMode(page);
+    await page.goto("/");
+
+    const { red, green, blue } = await readMaxChannels(page);
+    expect(Math.max(green, blue)).toBeLessThanOrEqual(2);
+    expect(red).toBeGreaterThanOrEqual(200);
+  });
+}
+
+test.describe(() => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 664 } });
+
+  test("night_mode_layer_extends_past_viewport_without_scroll", async ({ page }) => {
+    await page.goto("/");
+    const readSize = () =>
+      page.evaluate(() => {
+        const { scrollWidth, scrollHeight } = document.documentElement;
+        return { scrollWidth, scrollHeight, innerWidth, innerHeight };
+      });
+    await page.evaluate(() => document.fonts.ready);
+    const size = await readSize();
+
+    await page.locator("html").evaluate((html) => html.classList.add("night"));
+    // 手機網址列收合時畫面會先變高，圖層要預留範圍
+    const insets = await page.evaluate(() => {
+      const { top, right, bottom, left } = getComputedStyle(document.documentElement, "::after");
+      return [top, right, bottom, left];
+    });
+    expect(insets).toEqual(Array(4).fill("-100px"));
+    expect(await readSize()).toEqual(size);
+  });
+});
+
+test("lunar_shadow_outlines_are_visible", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/eclipses/total-lunar-eclipse-2028-12-31");
+  const outlines = page.getByTestId("umbra").locator("xpath=../*");
+  await expect(outlines).toHaveCount(2);
+
+  for (const theme of ["dark", "night"]) {
+    await page.locator("html").evaluate((html, theme) => html.setAttribute("class", theme), theme);
+    // 把半透明的線疊在天空色上，換算成不透明的顏色
+    const pairs = await outlines.evaluateAll((circles) =>
+      circles.map((circle) => {
+        const context = document.createElement("canvas").getContext("2d")!;
+        const styles = getComputedStyle(circle);
+        const readPixel = () => `rgb(${context.getImageData(0, 0, 1, 1).data.slice(0, 3).join()})`;
+        context.fillStyle = styles.getPropertyValue("--sky");
+        context.fillRect(0, 0, 1, 1);
+        const sky = readPixel();
+        context.globalAlpha = Number(styles.strokeOpacity);
+        context.fillStyle = styles.stroke;
+        context.fillRect(0, 0, 1, 1);
+        return [readPixel(), sky];
+      }),
+    );
+    for (const { pair, ratio } of await readContrasts(page, pairs)) {
+      expect(ratio, `${theme} ${pair}`).toBeGreaterThanOrEqual(3);
+    }
+  }
+});
+
+test("dark_theme_applies_before_first_paint", async ({ page }) => {
+  // 只送出 head，等同 body 還沒送達時瀏覽器先畫出的畫面
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({ response, body: html.slice(0, html.indexOf("<body")) });
+  });
+
+  const cases = [
+    { theme: null, system: "dark", expected: "dark" },
+    { theme: null, system: "light", expected: "light" },
+    { theme: "system", system: "dark", expected: "dark" },
+    { theme: "dark", system: "light", expected: "dark" },
+    { theme: "light", system: "dark", expected: "light" },
+  ] as const;
+  await page.goto("/");
+  for (const { theme, system, expected } of cases) {
+    await page.emulateMedia({ colorScheme: system });
+    await page.evaluate((theme) => {
+      if (theme) localStorage.setItem("theme", theme);
+      else localStorage.removeItem("theme");
+    }, theme);
+    await page.reload();
+
+    const html = page.locator("html");
+    await expect(html, `${theme} ${system}`).toHaveClass(expected);
+    await expect(html, `${theme} ${system}`).toHaveCSS("color-scheme", expected);
+  }
 });
 
 test("night_mode_survives_reload_without_flash", async ({ page }) => {
@@ -288,7 +393,7 @@ test("night_mode_survives_reload_without_flash", async ({ page }) => {
   await page.goto("/");
   await openThemeMenu(page);
   const night = page.getByRole("menuitemradio", { name: "夜視（紅光）" });
-  await expect(night).toHaveAccessibleDescription(/記得也調低螢幕亮度/);
+  await expect(night).toHaveAccessibleDescription("紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度");
   await night.click();
   await expect(page.locator("html")).toHaveClass("night");
 

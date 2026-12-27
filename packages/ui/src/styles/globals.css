@@ -101,14 +101,18 @@
   --info-bg: var(--popover);
 }
 
-/* 蓋住整個畫面的純紅圖層：相乘後綠色與藍色必為 0，圖片、畫布與寫死的顏色也不例外 */
+/* 蓋住整個畫面的純紅圖層：相乘後綠色與藍色必為 0，圖片、畫布與寫死的顏色也不例外。
+   以 <dialog> 的 showModal 或 popover 開啟的內容在瀏覽器的最上層，會疊在圖層之上而漏光，使用前要另外處理 */
 @media screen {
   .night::after {
     content: "";
     position: fixed;
-    inset: 0;
+    /* 超出畫面，手機網址列收合時才不會露出原色 */
+    inset: -100px;
     z-index: 2147483647;
     background: rgb(255 0 0);
+    /* 作業系統的高對比模式會把背景換成系統色 */
+    forced-color-adjust: none;
     mix-blend-mode: multiply;
     pointer-events: none;
   }

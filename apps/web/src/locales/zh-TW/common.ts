@@ -47,7 +47,7 @@ export default {
     dark: "暗色",
     system: "跟隨系統",
     night: "夜視（紅光）",
-    nightNote: "不影響眼睛適應黑暗，記得也調低螢幕亮度",
+    nightNote: "紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度",
   },
   userMenu: {
     signIn: "登入",
