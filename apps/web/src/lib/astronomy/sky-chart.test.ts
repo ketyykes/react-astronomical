@@ -3,9 +3,8 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { getSkyChart, type SkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getHorizontalPosition, getTonight } from "@/lib/astronomy/tonight.server";
-import { resolveCity, type City } from "@/lib/cities";
+import { resolveCity } from "@/lib/cities";
 
-const MINUTE = 60_000;
 const taipei = resolveCity("taipei");
 const taipeiEvening = new Date("2026-12-28T20:00:00+08:00");
 
@@ -47,19 +46,6 @@ describe("即時星圖", () => {
     expect(chart.isLive).toBe(false);
     expect(chart.time.getTime()).toBeGreaterThan(sunset!.getTime());
     expect(chart.time.getTime()).toBeLessThan(duskEnd!.getTime());
-  });
-
-  test("chart_uses_solar_midnight_without_dark_sky", () => {
-    // 北緯 60 度的夏至，太陽最低只到地平線下約 6.5 度
-    const city: City = { ...resolveCity("london"), latitude: 60, longitude: 0 };
-    const { time, isLive } = getSkyChart(new Date("2027-06-21T12:30:00Z"), city);
-    const observer = new Observer(city.latitude, city.longitude, 0);
-    const sunAltitudeAt = (offset: number) =>
-      getHorizontalPosition(Body.Sun, new Date(time.getTime() + offset), observer).altitude;
-
-    expect(isLive).toBe(false);
-    expect(sunAltitudeAt(0)).toBeLessThan(sunAltitudeAt(-30 * MINUTE));
-    expect(sunAltitudeAt(0)).toBeLessThan(sunAltitudeAt(30 * MINUTE));
   });
 
   test("chart_places_polaris_north_at_latitude_altitude", () => {

@@ -1,7 +1,8 @@
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
-import { getNightStart, getTonight } from "@/lib/astronomy/tonight.server";
+import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
+import { getLatestNoon, getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
 
 const MINUTE = 60_000;
@@ -32,6 +33,30 @@ describe("觀測夜的界定", () => {
     expect(afterMidnight.moon.moonset).toEqual(evening.moon.moonset);
   });
 
+  test("morning_visit_uses_upcoming_night", () => {
+    const morning = new Date("2026-12-29T09:00:00+08:00");
+    const { sunset, sunrise } = getTonight(morning, taipei);
+    const { time } = getSkyChart(morning, taipei);
+
+    expect(formatTaipeiDate(sunset)).toBe("2026-12-29");
+    expect(formatTaipeiDate(sunrise)).toBe("2026-12-30");
+    expect(time.getTime()).toBeGreaterThan(sunset!.getTime());
+    expect(time.getTime()).toBeLessThan(sunrise!.getTime());
+  });
+
+  test("visit_just_before_sunrise_stays_in_same_night", () => {
+    // 太陽已高於地平線下 6 度，但尚未日出
+    const dawn = new Date("2026-12-29T06:25:00+08:00");
+    const { sunset, sunrise } = getTonight(dawn, taipei);
+    const { time, isLive } = getSkyChart(dawn, taipei);
+
+    expect(formatTaipeiDate(sunset)).toBe("2026-12-28");
+    expect(formatTaipeiDate(sunrise)).toBe("2026-12-29");
+    expect(isLive).toBe(false);
+    expect(time.getTime()).toBeGreaterThan(sunset!.getTime());
+    expect(time.getTime()).toBeLessThan(sunrise!.getTime());
+  });
+
   test.each([
     // 紐約 3/14 凌晨進入日光節約時間，前一天正午仍是 UTC-5
     ["new-york", "2027-03-14T13:00:00Z", "2027-03-13T17:00:00Z"],
@@ -43,7 +68,7 @@ describe("觀測夜的界定", () => {
     ["taipei", "2026-12-28T04:00:00Z", "2026-12-28T04:00:00Z"],
     ["taipei", "2026-12-31T18:00:00Z", "2026-12-31T04:00:00Z"],
   ])("night_starts_at_latest_local_noon %s %s", (cityId, now, expected) => {
-    expect(getNightStart(new Date(now), resolveCity(cityId))).toEqual(new Date(expected));
+    expect(getLatestNoon(new Date(now), resolveCity(cityId))).toEqual(new Date(expected));
   });
 });
 

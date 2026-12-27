@@ -5,7 +5,6 @@ import {
   RotateVector,
   Rotation_EQJ_HOR,
   SearchAltitude,
-  SearchHourAngle,
   Spherical,
   type Vector,
   VectorFromSphere,
@@ -16,6 +15,7 @@ import starData from "@/lib/astronomy/star-data.json";
 import {
   DARK_SKY_SUN_ALTITUDE,
   getHorizontalPosition,
+  getNightStart,
   type NakedEyePlanet,
   PLANETS,
 } from "@/lib/astronomy/tonight.server";
@@ -103,16 +103,21 @@ type HorizontalVector = Pick<Vector, "x" | "y" | "z">;
 
 type ToHorizontal = (ra: number, dec: number) => HorizontalVector;
 
-function getChartTime(now: Date, observer: Observer): { time: Date; isLive: boolean } {
+function getChartTime(now: Date, city: City, observer: Observer): { time: Date; isLive: boolean } {
   if (getHorizontalPosition(Body.Sun, now, observer).altitude < DARK_SKY_SUN_ALTITUDE) {
     return { time: now, isLive: true };
   }
 
-  // 從現在往後找，早晨造訪時才會是即將到來的晚上，而不是剛結束的那一夜。
-  // 高緯度夏季的太陽可能降不到該仰角，改用太陽最低（時角 12 小時）的時刻
-  const evening =
-    SearchAltitude(Body.Sun, observer, -1, now, 1, EVENING_CHART_SUN_ALTITUDE) ??
-    SearchHourAngle(Body.Sun, observer, 12, now).time;
+  // 從觀測夜的起點往後找，才會與日落、日出和行星清單描述同一個晚上。
+  // 清單內的城市全年都會降到該仰角，不會是 null
+  const evening = SearchAltitude(
+    Body.Sun,
+    observer,
+    -1,
+    getNightStart(now, city),
+    1,
+    EVENING_CHART_SUN_ALTITUDE,
+  )!;
   return { time: evening.date, isLive: false };
 }
 
@@ -177,7 +182,7 @@ function buildConstellationLines(toHorizontal: ToHorizontal): string {
 
 export function getSkyChart(now: Date, city: City): SkyChart {
   const observer = new Observer(city.latitude, city.longitude, 0);
-  const { time, isLive } = getChartTime(now, observer);
+  const { time, isLive } = getChartTime(now, city, observer);
 
   const astroTime = MakeTime(time);
   const rotation = Rotation_EQJ_HOR(astroTime, observer);

@@ -98,8 +98,8 @@ function getWallClock(time: number, timeZone: string): number {
   );
 }
 
-// 觀測夜的起點：城市當地最近一次已過的正午
-export function getNightStart(now: Date, city: City): Date {
+// 城市當地最近一次已過的正午
+export function getLatestNoon(now: Date, city: City): Date {
   const wallClock = getWallClock(now.getTime(), city.timeZone);
   const wallNoon = Math.floor((wallClock - 12 * HOUR) / DAY) * DAY + 12 * HOUR;
   const estimate = now.getTime() - (wallClock - wallNoon);
@@ -107,6 +107,19 @@ export function getNightStart(now: Date, city: City): Date {
   // 正午與現在之間若遇到日光節約時間轉換，估計值會差一小時，依當時的時鐘讀數修正
   const correction = wallNoon - getWallClock(estimate, city.timeZone);
   return new Date(Math.floor((estimate + correction) / 1000) * 1000);
+}
+
+// 觀測夜的起點（當地正午）；當夜日出後即改用即將到來的觀測夜
+export function getNightStart(now: Date, city: City): Date {
+  const noon = getLatestNoon(now, city);
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const sunrise = SearchRiseSet(Body.Sun, observer, 1, noon, 1)?.date;
+
+  if (sunrise && now >= sunrise) {
+    // 相鄰正午相隔 23 至 25 小時，多加一小時可確保日光節約時間轉換日也會跨到隔日正午
+    return getLatestNoon(new Date(noon.getTime() + 25 * HOUR), city);
+  }
+  return noon;
 }
 
 // 天體中心的仰角與方位角（度），不含大氣折射
