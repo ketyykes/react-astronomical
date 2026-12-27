@@ -18,7 +18,7 @@
 
 Depends on: §1, §2
 
-- [ ] 3.1 RED: write tests `launch_page_answers_next_launch`, `launch_list_items_are_complete`, `launch_page_credits_source`, `launch_page_explains_missing_data`
-- [ ] 3.2 GREEN: 新增 `/launches` 頁面與端對端測試用的假來源，登錄導覽與公開頁面
-- [ ] 3.3 RED: write tests `countdown_updates_every_second`, `imprecise_launch_shows_no_countdown`, `countdown_requires_exact_time`, `launch_faq_has_answers_and_sources`
-- [ ] 3.4 GREEN: 新增倒數元件與時間精度顯示
+- [x] 3.1 RED: write tests `launch_page_answers_next_launch`, `launch_list_items_are_complete`, `launch_page_credits_source`, `launch_page_explains_missing_data`
+- [x] 3.2 GREEN: 新增 `/launches` 頁面與端對端測試用的假來源，登錄導覽與公開頁面
+- [x] 3.3 RED: write tests `countdown_updates_every_second`, `imprecise_launch_shows_no_countdown`, `countdown_requires_exact_time`, `launch_faq_has_answers_and_sources`
+- [x] 3.4 GREEN: 新增倒數元件與時間精度顯示
