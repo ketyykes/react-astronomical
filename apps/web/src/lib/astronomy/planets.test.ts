@@ -100,13 +100,32 @@ describe("行星當夜可見時段", () => {
       );
 
       const offset = getMeanTime(visible) - getMeanTime(samples);
-      if (visible.length === samples.length) {
+      const coverage = visible.length / samples.length;
+      if (Math.abs(coverage - 0.8) < 0.02) {
+        // 剛好在八成門檻附近時，取樣間隔不足以判斷是否為整夜
+        continue;
+      }
+      if (coverage > 0.8) {
         expect(planet.period, planet.id).toBe("allNight");
       } else if (Math.abs(offset) > 5 * MINUTE) {
         // 中點幾乎重合時，取樣間隔不足以判斷先後
         expect(planet.period, planet.id).toBe(offset < 0 ? "evening" : "morning");
       }
     }
+  });
+
+  test.each(
+    ["taipei", "london", "sydney"].flatMap((cityId) =>
+      [
+        ["jupiter", "2027-02-11"],
+        ["mars", "2027-02-20"],
+        ["saturn", "2027-10-18"],
+      ].map(([id, date]) => [cityId, id, date] as const),
+    ),
+  )("opposition_night_is_all_night %s %s %s", (cityId, id, date) => {
+    const { planets } = getPlanetNight(new Date(`${date}T12:00:00Z`), resolveCity(cityId));
+
+    expect(planets.find((planet) => planet.id === id)).toMatchObject({ period: "allNight" });
   });
 
   test.each([

@@ -26,7 +26,8 @@ export type PlanetId = NakedEyePlanet | "uranus" | "neptune";
 // 最低需要的器材；依行星固定，不依當夜亮度判定
 export type PlanetEquipment = "nakedEye" | "binoculars";
 
-// 時段涵蓋整個天黑期間為 allNight，否則依時段中點在天黑中點之前或之後區分
+// 時段涵蓋天黑期間八成以上為 allNight（衝的當晚，天剛黑時行星也還不到 10 度），
+// 否則依時段中點在天黑中點之前或之後區分
 export type PlanetPeriod = "evening" | "allNight" | "morning";
 
 // 依下列順序判定，只取第一個符合的原因：
@@ -74,6 +75,7 @@ export interface PlanetNight {
 }
 
 const DAY = 86_400_000;
+const ALL_NIGHT_COVERAGE = 0.8;
 
 const FAINT_PLANETS: { id: PlanetId; body: Body }[] = [
   { id: "uranus", body: Body.Uranus },
@@ -107,7 +109,9 @@ function getWindow(body: Body, bestTime: Date, darkStart: Date, darkEnd: Date, o
 }
 
 function getPeriod(start: Date, end: Date, darkStart: Date, darkEnd: Date): PlanetPeriod {
-  if (start <= darkStart && end >= darkEnd) {
+  const windowLength = end.getTime() - start.getTime();
+  const darkLength = darkEnd.getTime() - darkStart.getTime();
+  if (windowLength >= darkLength * ALL_NIGHT_COVERAGE) {
     return "allNight";
   }
   if (start.getTime() + end.getTime() < darkStart.getTime() + darkEnd.getTime()) {
