@@ -15,7 +15,7 @@
 ## Non-Goals
 
 - 其他衛星（天宮、星鏈）與亮度預報
-- 世界地圖與地面軌跡
+- 太空站此刻的位置、世界地圖與地面軌跡（另開 change）
 - 推播提醒
 
 ## Decisions
@@ -72,3 +72,7 @@
 （無）
 
 ## Deferred Findings
+
+- §2／§3（low，最終審查）：天體與路徑擁擠時，少數標籤仍可能離別的天體更近（`place-labels.ts` 的退路先比重疊面積）；例如東京 `?pass=2027-01-03T19:39Z` 的手機寬度。
+- §3（low，最終審查）：常見問題元件的版面與其他頁重複，沿用 add-meteor-moon-calendar 的決定，以獨立重構處理。
+- §3（low，最終審查）：端對端測試的 `launch-server.ts` 與 `NO_LAUNCHES_WEB_URL` 也提供太空站來源，名稱待更新。

@@ -16,7 +16,7 @@
 
 Depends on: §1, §2
 
-- [ ] 3.1 RED: write tests `iss_page_answers_next_pass`, `iss_passes_follow_selected_city`, `iss_page_explains_missing_orbit`
-- [ ] 3.2 GREEN: 新增 `/iss` 頁面，登錄導覽與公開頁面
-- [ ] 3.3 RED: write test `selecting_pass_updates_chart_and_url`
-- [ ] 3.4 GREEN: 過境清單可選取並更新星圖
+- [x] 3.1 RED: write tests `iss_page_answers_next_pass`, `iss_passes_follow_selected_city`, `iss_page_explains_missing_orbit`
+- [x] 3.2 GREEN: 新增 `/iss` 頁面，登錄導覽與公開頁面
+- [x] 3.3 RED: write test `selecting_pass_updates_chart_and_url`
+- [x] 3.4 GREEN: 過境清單可選取並更新星圖
