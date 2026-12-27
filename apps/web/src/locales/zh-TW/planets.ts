@@ -58,6 +58,27 @@ export default {
     only: "它在 {{date}} {{time}} 位置最高，{{position}}。",
     faint: "{{planets}}也在天上，但要用雙筒望遠鏡找。",
   },
+  timeline: {
+    title: "今晚從日落到日出",
+    note: "時刻是{{city}}當地時間。",
+    sky: "{{sunsetDate}} {{sunset}} 日落，{{duskEnd}} 到 {{dawnStart}} 天色全暗，{{sunriseDate}} {{sunrise}} 日出。",
+    skyWithoutDarkness:
+      "{{sunsetDate}} {{sunset}} 日落，整夜天色都不會全暗，{{sunriseDate}} {{sunrise}} 日出。",
+    label:
+      "{{city}}今晚的行星時間軸，橫軸是日落到日出，畫出{{planets}}看得到的時段。詳細時刻列在下方清單。",
+    sunset: "日落 {{time}}",
+    sunrise: "日出 {{time}}",
+    now: "現在 {{time}}",
+    legend: {
+      nakedEye: "肉眼看得到",
+      binoculars: "要用雙筒望遠鏡",
+      best: "位置最高",
+      bright: "天還亮",
+      twilight: "天色漸暗或漸亮",
+      dark: "天色全暗",
+    },
+    hidden: "今晚看不到{{planets}}，原因列在下方清單。",
+  },
   list: {
     title: "七顆行星今晚怎麼找",
     note: "時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度。看得到的時段偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。",

@@ -8,6 +8,7 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { NightTimeline } from "./components/night-timeline";
 import { PlanetEvents } from "./components/planet-events";
 import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
@@ -66,6 +67,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         </div>
         <PlanetsAnswer night={night} now={now} city={city} />
       </div>
+      <NightTimeline night={night} now={now} city={city} />
       <PlanetList planets={night.planets} city={city} />
       <PlanetEvents events={events} city={city} />
       <PlanetFaq />

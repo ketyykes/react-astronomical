@@ -59,6 +59,27 @@ export default {
     only: "It is highest at {{time}} on {{date}}, {{position}}.",
     faint: "With binoculars you can also find {{planets}}.",
   },
+  timeline: {
+    title: "Tonight from sunset to sunrise",
+    note: "Times are local to {{city}}.",
+    sky: "The Sun sets at {{sunset}} on {{sunsetDate}}, the sky is fully dark from {{duskEnd}} to {{dawnStart}}, and the Sun rises at {{sunrise}} on {{sunriseDate}}.",
+    skyWithoutDarkness:
+      "The Sun sets at {{sunset}} on {{sunsetDate}} and rises at {{sunrise}} on {{sunriseDate}}. The sky never gets fully dark in between.",
+    label:
+      "Timeline of tonight's planets from {{city}}, from sunset to sunrise, showing when you can see {{planets}}. The list below gives the exact times.",
+    sunset: "Sunset {{time}}",
+    sunrise: "Sunrise {{time}}",
+    now: "Now {{time}}",
+    legend: {
+      nakedEye: "Visible to the naked eye",
+      binoculars: "Needs binoculars",
+      best: "Highest",
+      bright: "Still light",
+      twilight: "Twilight",
+      dark: "Fully dark",
+    },
+    hidden: "Not visible tonight: {{planets}}. The list below explains why.",
+  },
   list: {
     title: "How to find each planet tonight",
     note: "Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight.",

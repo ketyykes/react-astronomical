@@ -51,6 +51,64 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
   await context.close();
 });
 
+/** 時間軸只標出時與分；由清單中的時刻往前（日落）或往後（日出）找最近的那一刻 */
+function getNearestTime(date: number, label: string, direction: 1 | -1): number {
+  const MINUTE = 60_000;
+  const DAY = 24 * 60 * MINUTE;
+  const [hours, minutes] = label
+    .match(/\d{2}:\d{2}/)![0]
+    .split(":")
+    .map(Number);
+  // 台北時間固定為 UTC+8
+  const target = ((hours - 8) * 60 + minutes) * MINUTE;
+  const distance = (((target - date) * direction) % DAY) + DAY;
+  return date + direction * (distance % DAY);
+}
+
+test("timeline_bars_match_table", async ({ page }) => {
+  await page.goto("/planets?city=taipei");
+  const section = page.getByRole("region", { name: "今晚從日落到日出" });
+  await expect(section).toHaveText(/\d+月\d+日 \d{2}:\d{2} 日落，.*天色全暗，.*\d{2}:\d{2} 日出/);
+
+  const rows = section.getByTestId("timeline-row");
+  const items = getPlanetItems(page);
+  let visibleCount = 0;
+  for (const [index, name] of PLANETS.entries()) {
+    const row = rows.filter({ has: page.getByText(name, { exact: true }) });
+    const times = await items
+      .nth(index)
+      .locator("time")
+      .evaluateAll((elements) => elements.map((el) => Date.parse(el.getAttribute("datetime")!)));
+    if (times.length === 0) {
+      await expect(row, name).toHaveCount(0);
+      await expect(section.getByText(/^今晚看不到/)).toContainText(name);
+      continue;
+    }
+
+    visibleCount += 1;
+    const [start, end, best] = times;
+    const sunset = getNearestTime(start, (await section.getByText(/^日落/).textContent())!, -1);
+    const sunrise = getNearestTime(end, (await section.getByText(/^日出/).textContent())!, 1);
+    const getTime = (percent: string | null) => {
+      const ratio = Number.parseFloat(percent!) / 100;
+      expect(ratio, name).toBeGreaterThanOrEqual(0);
+      expect(ratio, name).toBeLessThanOrEqual(1);
+      return sunset + ratio * (sunrise - sunset);
+    };
+    const bar = row.getByTestId("timeline-bar");
+    const drawn = [
+      getTime(await bar.getAttribute("x1")),
+      getTime(await bar.getAttribute("x2")),
+      getTime(await row.getByTestId("timeline-best").getAttribute("cx")),
+    ];
+    // 日落與日出的標示只到分鐘
+    for (const [position, time] of [start, end, best].entries()) {
+      expect(Math.abs(drawn[position] - time), name).toBeLessThan(90_000);
+    }
+  }
+  await expect(rows).toHaveCount(visibleCount);
+});
+
 test("planets_follow_selected_city", async ({ page }) => {
   await page.goto("/planets");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^台北/);
