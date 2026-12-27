@@ -31,7 +31,7 @@
 
 ### Requirement: 探索檔案
 
-系統 SHALL 提供 `/sitemap.xml`、`/robots.txt` 與 `/llms.txt`，內容由同一份公開頁面清單產生。
+系統 SHALL 提供 `/sitemap.xml`、`/robots.txt` 與 `/llms.txt`。`sitemap.xml` 與 `llms.txt` 的內容 MUST 由同一份公開頁面清單產生。
 
 #### Scenario: Sitemap 列出每個語系的公開頁面
 
