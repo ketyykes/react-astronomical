@@ -9,10 +9,10 @@
 
 ## 2. 月相頁
 
-- [ ] 2.1 RED: write tests `next_full_moon_matches_reference`, `month_calendar_has_every_day`, `invalid_month_falls_back_to_current`
-- [ ] 2.2 GREEN: 新增月相與月曆計算
-- [ ] 2.3 RED: write tests `moon_disc_flips_in_southern_hemisphere`, `month_navigation_keeps_city`
-- [ ] 2.4 GREEN: 新增 `/moon` 頁面與月面圖形元件，登錄導覽與公開頁面
+- [x] 2.1 RED: write tests `next_full_moon_matches_reference`, `month_calendar_has_every_day`, `invalid_month_falls_back_to_current`
+- [x] 2.2 GREEN: 新增月相與月曆計算
+- [x] 2.3 RED: write tests `moon_disc_flips_in_southern_hemisphere`, `month_navigation_keeps_city`
+- [x] 2.4 GREEN: 新增 `/moon` 頁面與月面圖形元件，登錄導覽與公開頁面
 
 ## 3. 流星雨頁面
 
