@@ -1,6 +1,21 @@
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES } from "@/i18n/config";
+import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import { PUBLIC_PAGES } from "@/lib/site-pages";
 import resources from "@/locales";
+
+/** 不必解析網頁就能取得資料的入口；供代理程式閱讀，與 API 的說明一樣使用英文 */
+function getDataAccessSection(origin: string) {
+  const slugs = AGENT_RESOURCES.map(({ slug }) => slug).join(", ");
+
+  return [
+    "## Data access",
+    "",
+    `- [JSON API](${origin}/api/v1/tonight): No key required. GET /api/v1/{name}, where name is one of ${slugs}`,
+    `- [OpenAPI document](${origin}/openapi.json): Parameters and response schemas of the JSON API`,
+    `- [MCP server](${origin}/mcp): The same data as read-only tools over Streamable HTTP, no sign-in`,
+    `- [Markdown pages](${origin}/?format=md): Add \`?format=md\` to any page below, or request it with \`Accept: text/markdown\``,
+  ].join("\n");
+}
 
 // 格式依 https://llmstxt.org
 export function loader({ request }: { request: Request }) {
@@ -18,6 +33,7 @@ export function loader({ request }: { request: Request }) {
   const body = [
     `# ${siteName}`,
     `> ${resources[DEFAULT_LOCALE].common.site.tagline}`,
+    getDataAccessSection(origin),
     ...sections,
   ].join("\n\n");
 

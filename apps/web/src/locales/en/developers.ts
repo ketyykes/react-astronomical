@@ -1,0 +1,102 @@
+import type zhTW from "../zh-TW/developers";
+
+export default {
+  meta: {
+    title: "For developers and AI | Astronomy API, Markdown and MCP",
+    description:
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, ISS passes, rocket launches, deep space probes and Mars. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+  },
+  title: "For developers and AI",
+  intro:
+    "Your programs and AI agents can read all the astronomy data on this site directly. There is no key and no sign-up: copy an example below and it works.",
+  copy: {
+    idle: "Copy",
+    copied: "Copied",
+    failed: "Copy failed",
+  },
+  api: {
+    note: "For people who write code. It is read-only, and browsers can call it from any other site.",
+    request: "Tonight's sky with curl",
+    response: "Part of the response",
+  },
+  endpoints: {
+    title: "Endpoints",
+    openapi:
+      "Every field is described in the <openapi>OpenAPI document</openapi>, which you can import into an API tool or use to generate code.",
+    parameters: "Parameters: ",
+    page: "Web page: ",
+    descriptions: {
+      tonight:
+        "Tonight's sunset, darkness and sunrise, the Moon phase and the planets you can see.",
+      events:
+        "The next events you can see, in time order: eclipses, meteor showers, full moons and Mars oppositions.",
+      eclipses:
+        "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years.",
+      "meteor-showers":
+        "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
+      moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
+      iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes.",
+      launches:
+        "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
+      probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",
+      mars: "The current distance and brightness of Mars, its next oppositions and the next launch windows.",
+    },
+  },
+  parameters: {
+    title: "Parameters",
+    note: "All of them are optional. A misspelled name or code returns 400 instead of falling back to a default.",
+    descriptions: {
+      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars are the same for every city.",
+      lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
+      limit: "How many events to list, from 1 to 20. The default is 5.",
+      month:
+        "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
+    },
+  },
+  format: {
+    title: "Response format",
+    success:
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. All times are ISO 8601 in UTC; data for a city includes <code>data.city.timeZone</code> for converting them to local time.",
+    error:
+      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches or the space station has no data for now, you get 503, which does not mean there are no launches or passes.",
+    example: "A 400 error",
+  },
+  markdown: {
+    note: "For letting an AI read a whole page, or for saving it as notes.",
+    description:
+      "Every public page has a Markdown version. It has the same content without the navigation and graphics, and starts with the title, URL and time of retrieval.",
+    query: "With a URL parameter",
+    header: "With an Accept header",
+  },
+  mcp: {
+    note: "For AI assistants and agents, so they can look things up while answering.",
+    description:
+      "The MCP server offers the same data as the endpoints above, with one read-only tool per endpoint. It uses Streamable HTTP and needs no sign-in.",
+    url: "Server URL",
+    claudeCode: "Claude Code, run in a terminal",
+    vsCode: "GitHub Copilot in VS Code, saved as .mcp.json in the project root",
+    claude:
+      "In Claude on the web, open the <connectors>connectors page</connectors>, click “+ Add”, then “Add custom connector”. Paste the server URL and choose “No sign-in”.",
+    others: "Any other client that supports Streamable HTTP only needs the server URL.",
+    webMcp:
+      "In browsers with WebMCP, which is still experimental, every page on this site offers the same tools.",
+  },
+  calendar: {
+    title: "Calendar",
+    note: "For seeing sky events in the calendar on your phone or computer.",
+    description:
+      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons and Mars oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language.",
+    url: "Subscription URL",
+  },
+  usage: {
+    title: "Usage and citation",
+    cache:
+      "Successful API responses can be cached for 5 minutes. Please reuse the same result during that time instead of requesting it again every few seconds.",
+    cite: "When you use the data, please link to the <code>meta.url</code> in the response. It is the web page that shows the same data, so readers can check it themselves.",
+  },
+  sources: {
+    title: "Sources and limits",
+    limits:
+      "Event times are calculated and do not account for weather, terrain or buildings. Launch schedules can change at any time, and space station passes shift when it adjusts its orbit, so fetch the data again before you rely on it. Launch windows to Mars are ideal estimates; real missions usually differ by a few weeks.",
+  },
+} satisfies typeof zhTW;

@@ -29,3 +29,20 @@ test("unknown_api_paths_return_json_404", async ({ request }) => {
     expect((await response.json()).error.code, path).toBe("not_found");
   }
 });
+
+test("api_meta_url_opens_a_page", async ({ request, baseURL }) => {
+  const { paths } = await (await request.get("/openapi.json")).json();
+
+  // 引用的網址要帶著語系、城市與月份，並且打得開
+  const queries = Object.keys(paths).flatMap((path) => [`${path}?lang=zh-TW`, `${path}?lang=en`]);
+  queries.push("/api/v1/tonight?city=tokyo&lang=en", "/api/v1/moon?month=2027-08&city=london");
+
+  for (const query of queries) {
+    const { meta } = await (await request.get(query)).json();
+    expect(meta.url, query).toMatch(new RegExp(`^${baseURL}/`));
+
+    const page = await request.get(meta.url, { maxRedirects: 0 });
+    expect(page.status(), meta.url).toBe(200);
+    expect(page.headers()["content-type"], meta.url).toContain("text/html");
+  }
+});

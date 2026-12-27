@@ -1,6 +1,7 @@
 import cities from "./cities";
 import common from "./common";
 import dashboard from "./dashboard";
+import developers from "./developers";
 import eclipses from "./eclipses";
 import events from "./events";
 import home from "./home";
@@ -20,6 +21,7 @@ export default {
   cities,
   common,
   dashboard,
+  developers,
   eclipses,
   events,
   home,

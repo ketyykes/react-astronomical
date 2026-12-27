@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import resources from "@/locales";
 import { loader as llmsLoader } from "@/routes/llms[.]txt";
 import { loader as robotsLoader } from "@/routes/robots[.]txt";
@@ -29,7 +30,9 @@ describe("探索檔案", () => {
       // 中英兩個 <url> 都要列出完整的語系對應
       expect(body.split(link)).toHaveLength(3);
     }
-    expect(body).not.toMatch(/login|dashboard|city/);
+    expect(body).toContain(`<loc>${ORIGIN}/developers</loc>`);
+    expect(body).toContain(`<loc>${ORIGIN}/en/developers</loc>`);
+    expect(body).not.toMatch(/login|dashboard|city|openapi|\/mcp|\/api\//);
   });
 
   test("sitemap_includes_eclipse_pages", async () => {
@@ -83,6 +86,17 @@ describe("探索檔案", () => {
     ] as const) {
       const { title, description } = resources[locale].home.meta;
       expect(body).toContain(`## ${locale}\n\n- [${title}](${ORIGIN}${path}): ${description}`);
+    }
+  });
+
+  test("llms_text_lists_agent_entry_points", async () => {
+    const body = await llmsLoader(createArgs("/llms.txt")).text();
+
+    expect(body).toContain(`](${ORIGIN}/openapi.json): `);
+    expect(body).toContain(`](${ORIGIN}/mcp): `);
+    expect(body).toMatch(/`\?format=md`.+`Accept: text\/markdown`/);
+    for (const { slug } of AGENT_RESOURCES) {
+      expect(body).toContain(slug);
     }
   });
 });

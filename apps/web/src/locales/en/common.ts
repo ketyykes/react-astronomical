@@ -34,6 +34,7 @@ export default {
     nw: "northwest",
   },
   footer: {
+    developers: "For developers and AI",
     catalog: "Star catalog",
     catalogSource: "d3-celestial (BSD-3-Clause)",
     computation: "Astronomical calculations",

@@ -1,0 +1,100 @@
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
+
+import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
+import { useCityPath } from "@/hooks/use-city-path";
+import { useLocale } from "@/hooks/use-locale";
+import { CITIES } from "@/lib/cities";
+import { NAV_ITEMS } from "@/lib/navigation";
+import type resources from "@/locales";
+
+type Texts = (typeof resources)["zh-TW"]["developers"];
+// 代稱與參數來自資源登錄表，型別只是字串；endpoint-texts.test.ts 確認語系檔每一種都有
+type EndpointKey = keyof Texts["endpoints"]["descriptions"];
+type ParameterKey = keyof Texts["parameters"]["descriptions"];
+
+export interface Endpoint {
+  slug: string;
+  // 對應網頁的路徑，不含語系前綴
+  path: string;
+  parameters: string[];
+}
+
+export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
+  const { t } = useTranslation(["developers", "common"]);
+  const { locale } = useLocale();
+  const getCityPath = useCityPath();
+
+  return (
+    <ContentSection title={t("endpoints.title")}>
+      <p className="leading-relaxed text-pretty">
+        <Trans
+          t={t}
+          i18nKey="endpoints.openapi"
+          components={{ openapi: <SourceLink href="/openapi.json" /> }}
+        />
+      </p>
+      <ul className="mt-6 divide-y border-y">
+        {endpoints.map(({ slug, path, parameters }) => {
+          const page = NAV_ITEMS.find((item) => item.path === path);
+          return (
+            <li key={slug} className="py-4">
+              <p>
+                <a
+                  href={`/api/v1/${slug}?lang=${locale}`}
+                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                >
+                  <code className="font-bold">/api/v1/{slug}</code>
+                </a>
+              </p>
+              <p className="mt-2 leading-relaxed text-pretty">
+                {t(`endpoints.descriptions.${slug as EndpointKey}`)}
+              </p>
+              <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                <span>
+                  {t("endpoints.parameters")}
+                  <code>{parameters.join(", ")}</code>
+                </span>{" "}
+                {page && (
+                  <span>
+                    {t("endpoints.page")}
+                    <Link
+                      to={getCityPath(path)}
+                      className="text-foreground underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    >
+                      {t(`common:nav.${page.key}`)}
+                    </Link>
+                  </span>
+                )}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </ContentSection>
+  );
+}
+
+export function ParameterList({ endpoints }: { endpoints: Endpoint[] }) {
+  const { t } = useTranslation("developers");
+  const parameters = [...new Set(endpoints.flatMap(({ parameters }) => parameters))];
+  const cities = CITIES.map(({ id }) => id).join(", ");
+
+  return (
+    <ContentSection title={t("parameters.title")} note={t("parameters.note")}>
+      <dl className="divide-y border-y">
+        {parameters.map((name) => (
+          <div key={name} className="gap-x-6 py-4 sm:grid sm:grid-cols-[5rem_1fr]">
+            <dt className="font-bold">
+              <code>{name}</code>
+            </dt>
+            <dd className="mt-1 leading-relaxed text-pretty sm:mt-0">
+              {t(`parameters.descriptions.${name as ParameterKey}`, { cities })}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </ContentSection>
+  );
+}

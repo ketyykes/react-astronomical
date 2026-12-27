@@ -33,6 +33,7 @@ export default {
     nw: "西北",
   },
   footer: {
+    developers: "給開發者與 AI",
     catalog: "星表",
     catalogSource: "d3-celestial（BSD-3-Clause）",
     computation: "天文計算",
