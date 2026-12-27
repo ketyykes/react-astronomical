@@ -29,54 +29,80 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:50:41Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 22
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:51:47Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 22
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:54:55Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 21
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:57:30Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 21
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:57:19Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 21
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:51:09Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 22
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:59:47Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 20
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T10:22:59Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 15
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2026-03-03T09:49:45Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 35
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T11:16:19Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 4
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2026-03-03T09:49:45Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 35
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2026-03-03T09:49:45Z",
+        "visibleEnd": "2026-03-03T11:27:17Z",
         "peakAltitude": -1
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2026-03-03T09:49:45Z",
+        "visibleEnd": "2026-03-03T13:17:35Z",
         "peakAltitude": 34
       }
     }
@@ -99,8 +125,8 @@
         "begin": "2026-08-12T17:17:12Z",
         "peak": "2026-08-12T18:13:12Z",
         "end": "2026-08-12T19:06:11Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2026-08-12T17:17:12Z",
+        "visibleEnd": "2026-08-12T19:06:11Z",
         "peakAltitude": 10
       },
       "new-york": {
@@ -109,8 +135,8 @@
         "begin": "2026-08-12T17:07:39Z",
         "peak": "2026-08-12T17:53:55Z",
         "end": "2026-08-12T18:38:36Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2026-08-12T17:07:39Z",
+        "visibleEnd": "2026-08-12T18:38:36Z",
         "peakAltitude": 62
       }
     }
@@ -130,14 +156,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2026-08-28T02:33:24Z",
+        "visibleEnd": "2026-08-28T05:14:10Z",
         "peakAltitude": 8
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2026-08-28T02:33:24Z",
+        "visibleEnd": "2026-08-28T05:52:14Z",
         "peakAltitude": 38
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2026-08-28T02:33:24Z",
+        "visibleEnd": "2026-08-28T05:52:14Z",
         "peakAltitude": 21
       }
     }
@@ -168,50 +200,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:20:41Z",
         "peakAltitude": -11
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:21:43Z",
         "peakAltitude": -11
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:23:35Z",
         "peakAltitude": -11
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:24:30Z",
         "peakAltitude": -11
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:23:49Z",
         "peakAltitude": -11
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:19:37Z",
         "peakAltitude": -11
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:27:34Z",
         "peakAltitude": -10
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T22:48:46Z",
         "peakAltitude": -5
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T21:16:48Z",
         "peakAltitude": -21
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-20T23:15:45Z",
         "peakAltitude": 1
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2027-02-20T21:11:52Z",
+        "visibleEnd": "2027-02-21T01:13:36Z",
         "peakAltitude": 46
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2027-02-20T22:34:01Z",
+        "visibleEnd": "2027-02-21T01:13:36Z",
         "peakAltitude": 6
       }
     }
@@ -229,46 +285,68 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 42
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 42
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 43
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 44
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 44
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 43
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 43
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 44
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 29
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 60
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2027-07-18T15:50:14Z",
+        "visibleEnd": "2027-07-18T16:15:36Z",
         "peakAltitude": 61
       }
     }
@@ -287,12 +365,12 @@
     "cities": {
       "singapore": {
         "kind": "partial",
-        "obscuration": 0.2227,
+        "obscuration": 0.2323,
         "begin": "2027-08-02T10:52:23Z",
-        "peak": "2027-08-02T11:14:23Z",
+        "peak": "2027-08-02T11:15:09Z",
         "end": "2027-08-02T12:18:36Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2027-08-02T10:52:23Z",
+        "visibleEnd": "2027-08-02T11:15:09Z",
         "peakAltitude": 0
       },
       "london": {
@@ -301,8 +379,8 @@
         "begin": "2027-08-02T08:03:33Z",
         "peak": "2027-08-02T09:00:02Z",
         "end": "2027-08-02T09:59:20Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2027-08-02T08:03:33Z",
+        "visibleEnd": "2027-08-02T09:59:20Z",
         "peakAltitude": 40
       }
     }
@@ -320,14 +398,20 @@
     "cities": {
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2027-08-17T07:25:27Z",
+        "visibleEnd": "2027-08-17T09:03:31Z",
         "peakAltitude": -2
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2027-08-17T05:23:59Z",
+        "visibleEnd": "2027-08-17T09:03:31Z",
         "peakAltitude": 28
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2027-08-17T05:23:59Z",
+        "visibleEnd": "2027-08-17T09:03:31Z",
         "peakAltitude": 42
       }
     }
@@ -347,14 +431,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2028-01-12T03:43:53Z",
+        "visibleEnd": "2028-01-12T04:42:09Z",
         "peakAltitude": 35
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2028-01-12T03:43:53Z",
+        "visibleEnd": "2028-01-12T04:42:09Z",
         "peakAltitude": 69
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2028-01-12T03:43:53Z",
+        "visibleEnd": "2028-01-12T04:42:09Z",
         "peakAltitude": 38
       }
     }
@@ -373,12 +463,12 @@
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.5161,
+        "obscuration": 0.5196,
         "begin": "2028-01-26T15:35:55Z",
-        "peak": "2028-01-26T16:35:55Z",
+        "peak": "2028-01-26T16:36:24Z",
         "end": "2028-01-26T17:55:05Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2028-01-26T15:35:55Z",
+        "visibleEnd": "2028-01-26T16:36:24Z",
         "peakAltitude": 0
       },
       "new-york": {
@@ -387,8 +477,8 @@
         "begin": "2028-01-26T14:17:38Z",
         "peak": "2028-01-26T15:01:48Z",
         "end": "2028-01-26T15:47:37Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2028-01-26T14:17:38Z",
+        "visibleEnd": "2028-01-26T15:47:37Z",
         "peakAltitude": 24
       }
     }
@@ -408,46 +498,68 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 30
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 30
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 31
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 33
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 33
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 31
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 32
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 36
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 12
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 60
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2028-07-06T17:08:20Z",
+        "visibleEnd": "2028-07-06T19:30:57Z",
         "peakAltitude": 32
       }
     }
@@ -470,8 +582,8 @@
         "begin": "2028-07-22T00:34:37Z",
         "peak": "2028-07-22T01:43:58Z",
         "end": "2028-07-22T03:03:24Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2028-07-22T00:34:37Z",
+        "visibleEnd": "2028-07-22T03:03:24Z",
         "peakAltitude": 36
       },
       "sydney": {
@@ -480,8 +592,8 @@
         "begin": "2028-07-22T02:40:40Z",
         "peak": "2028-07-22T04:01:24Z",
         "end": "2028-07-22T05:14:35Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2028-07-22T02:40:40Z",
+        "visibleEnd": "2028-07-22T05:14:35Z",
         "peakAltitude": 29,
         "totalBegin": "2028-07-22T03:59:27Z",
         "totalEnd": "2028-07-22T04:03:20Z"
@@ -505,50 +617,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 77
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 77
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 78
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 79
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 78
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 77
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 79
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 84
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 59
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 67
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2028-12-31T15:07:10Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 19
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2028-12-31T15:53:04Z",
+        "visibleEnd": "2028-12-31T18:36:39Z",
         "peakAltitude": 7
       }
     }
@@ -565,8 +701,8 @@
         "begin": "2029-01-14T16:25:06Z",
         "peak": "2029-01-14T17:50:17Z",
         "end": "2029-01-14T19:10:51Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2029-01-14T16:25:06Z",
+        "visibleEnd": "2029-01-14T19:10:51Z",
         "peakAltitude": 27
       },
       "los-angeles": {
@@ -575,8 +711,8 @@
         "begin": "2029-01-14T15:07:44Z",
         "peak": "2029-01-14T16:21:23Z",
         "end": "2029-01-14T17:45:27Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2029-01-14T15:07:44Z",
+        "visibleEnd": "2029-01-14T17:45:27Z",
         "peakAltitude": 14
       }
     }
@@ -605,14 +741,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2029-06-26T01:32:02Z",
+        "visibleEnd": "2029-06-26T03:49:55Z",
         "peakAltitude": 3
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2029-06-26T01:32:02Z",
+        "visibleEnd": "2029-06-26T05:12:11Z",
         "peakAltitude": 21
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2029-06-26T03:05:15Z",
+        "visibleEnd": "2029-06-26T05:12:11Z",
         "peakAltitude": 3
       }
     }
@@ -648,50 +790,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:35:34Z",
         "peakAltitude": -1
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:36:34Z",
         "peakAltitude": -1
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:37:21Z",
         "peakAltitude": -1
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:36:48Z",
         "peakAltitude": -1
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:35:40Z",
         "peakAltitude": -1
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:33:08Z",
         "peakAltitude": -2
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T22:40:37Z",
         "peakAltitude": 0
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T23:00:22Z",
         "peakAltitude": 3
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T21:46:37Z",
         "peakAltitude": -9
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-20T23:04:04Z",
         "peakAltitude": 5
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2029-12-20T20:54:55Z",
+        "visibleEnd": "2029-12-21T00:28:54Z",
         "peakAltitude": 58
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2029-12-20T21:27:04Z",
+        "visibleEnd": "2029-12-21T00:28:54Z",
         "peakAltitude": 12
       }
     }
@@ -714,8 +880,8 @@
         "begin": "2030-06-01T07:05:43Z",
         "peak": "2030-06-01T08:15:04Z",
         "end": "2030-06-01T09:14:50Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:05:43Z",
+        "visibleEnd": "2030-06-01T09:14:50Z",
         "peakAltitude": 30
       },
       "taoyuan": {
@@ -724,8 +890,8 @@
         "begin": "2030-06-01T07:05:38Z",
         "peak": "2030-06-01T08:14:55Z",
         "end": "2030-06-01T09:14:37Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:05:38Z",
+        "visibleEnd": "2030-06-01T09:14:37Z",
         "peakAltitude": 30
       },
       "taichung": {
@@ -734,8 +900,8 @@
         "begin": "2030-06-01T07:08:07Z",
         "peak": "2030-06-01T08:15:33Z",
         "end": "2030-06-01T09:13:47Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:08:07Z",
+        "visibleEnd": "2030-06-01T09:13:47Z",
         "peakAltitude": 31
       },
       "tainan": {
@@ -744,8 +910,8 @@
         "begin": "2030-06-01T07:12:09Z",
         "peak": "2030-06-01T08:16:44Z",
         "end": "2030-06-01T09:12:45Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:12:09Z",
+        "visibleEnd": "2030-06-01T09:12:45Z",
         "peakAltitude": 31
       },
       "kaohsiung": {
@@ -754,8 +920,8 @@
         "begin": "2030-06-01T07:13:37Z",
         "peak": "2030-06-01T08:17:17Z",
         "end": "2030-06-01T09:12:37Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:13:37Z",
+        "visibleEnd": "2030-06-01T09:12:37Z",
         "peakAltitude": 30
       },
       "hualien": {
@@ -764,8 +930,8 @@
         "begin": "2030-06-01T07:09:27Z",
         "peak": "2030-06-01T08:16:33Z",
         "end": "2030-06-01T09:14:35Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:09:27Z",
+        "visibleEnd": "2030-06-01T09:14:35Z",
         "peakAltitude": 30
       },
       "penghu": {
@@ -774,8 +940,8 @@
         "begin": "2030-06-01T07:09:27Z",
         "peak": "2030-06-01T08:15:22Z",
         "end": "2030-06-01T09:12:24Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:09:27Z",
+        "visibleEnd": "2030-06-01T09:12:24Z",
         "peakAltitude": 32
       },
       "hong-kong": {
@@ -784,8 +950,8 @@
         "begin": "2030-06-01T07:10:45Z",
         "peak": "2030-06-01T08:11:04Z",
         "end": "2030-06-01T09:03:41Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T07:10:45Z",
+        "visibleEnd": "2030-06-01T09:03:41Z",
         "peakAltitude": 37
       },
       "tokyo": {
@@ -794,8 +960,8 @@
         "begin": "2030-06-01T06:53:22Z",
         "peak": "2030-06-01T08:07:47Z",
         "end": "2030-06-01T09:13:06Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T06:53:22Z",
+        "visibleEnd": "2030-06-01T09:13:06Z",
         "peakAltitude": 19
       },
       "london": {
@@ -804,8 +970,8 @@
         "begin": "2030-06-01T04:25:29Z",
         "peak": "2030-06-01T05:21:41Z",
         "end": "2030-06-01T06:22:02Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2030-06-01T04:25:29Z",
+        "visibleEnd": "2030-06-01T06:22:02Z",
         "peakAltitude": 12
       }
     }
@@ -825,46 +991,68 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 28
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 28
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 29
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 30
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 30
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 29
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 30
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 34
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:32:23Z",
         "peakAltitude": 9
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 57
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2030-06-15T17:20:40Z",
+        "visibleEnd": "2030-06-15T19:45:50Z",
         "peakAltitude": 28
       }
     }
@@ -887,8 +1075,8 @@
         "begin": "2030-11-25T07:25:02Z",
         "peak": "2030-11-25T08:18:50Z",
         "end": "2030-11-25T09:08:44Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2030-11-25T07:25:02Z",
+        "visibleEnd": "2030-11-25T08:44:09Z",
         "peakAltitude": 4
       }
     }
@@ -906,50 +1094,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:28:00Z",
         "peakAltitude": 0
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:28:59Z",
         "peakAltitude": 0
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:29:53Z",
         "peakAltitude": 0
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:29:28Z",
         "peakAltitude": 0
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:28:23Z",
         "peakAltitude": 0
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:25:42Z",
         "peakAltitude": 0
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:33:14Z",
         "peakAltitude": 1
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:53:08Z",
         "peakAltitude": 5
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T21:37:27Z",
         "peakAltitude": -8
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-09T22:59:00Z",
         "peakAltitude": 7
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2030-12-09T20:07:30Z",
+        "visibleEnd": "2030-12-10T00:47:35Z",
         "peakAltitude": 56
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2030-12-09T21:27:30Z",
+        "visibleEnd": "2030-12-10T00:47:35Z",
         "peakAltitude": 10
       }
     }
@@ -967,14 +1179,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2031-05-07T01:51:43Z",
+        "visibleEnd": "2031-05-07T04:18:40Z",
         "peakAltitude": 3
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2031-05-07T01:51:43Z",
+        "visibleEnd": "2031-05-07T05:49:53Z",
         "peakAltitude": 29
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2031-05-07T02:37:43Z",
+        "visibleEnd": "2031-05-07T05:49:53Z",
         "peakAltitude": 12
       }
     }
@@ -997,8 +1215,8 @@
         "begin": "2031-05-21T08:01:08Z",
         "peak": "2031-05-21T08:52:57Z",
         "end": "2031-05-21T09:39:54Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T08:01:08Z",
+        "visibleEnd": "2031-05-21T09:39:54Z",
         "peakAltitude": 21
       },
       "taoyuan": {
@@ -1007,8 +1225,8 @@
         "begin": "2031-05-21T08:00:35Z",
         "peak": "2031-05-21T08:52:52Z",
         "end": "2031-05-21T09:40:11Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T08:00:35Z",
+        "visibleEnd": "2031-05-21T09:40:11Z",
         "peakAltitude": 21
       },
       "taichung": {
@@ -1017,8 +1235,8 @@
         "begin": "2031-05-21T07:58:10Z",
         "peak": "2031-05-21T08:53:21Z",
         "end": "2031-05-21T09:42:57Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:58:10Z",
+        "visibleEnd": "2031-05-21T09:42:57Z",
         "peakAltitude": 21
       },
       "tainan": {
@@ -1027,8 +1245,8 @@
         "begin": "2031-05-21T07:55:46Z",
         "peak": "2031-05-21T08:54:11Z",
         "end": "2031-05-21T09:46:17Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:55:46Z",
+        "visibleEnd": "2031-05-21T09:46:17Z",
         "peakAltitude": 21
       },
       "kaohsiung": {
@@ -1037,8 +1255,8 @@
         "begin": "2031-05-21T07:55:29Z",
         "peak": "2031-05-21T08:54:33Z",
         "end": "2031-05-21T09:47:08Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:55:29Z",
+        "visibleEnd": "2031-05-21T09:47:08Z",
         "peakAltitude": 21
       },
       "hualien": {
@@ -1047,8 +1265,8 @@
         "begin": "2031-05-21T07:59:40Z",
         "peak": "2031-05-21T08:53:57Z",
         "end": "2031-05-21T09:42:50Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:59:40Z",
+        "visibleEnd": "2031-05-21T09:42:50Z",
         "peakAltitude": 20
       },
       "penghu": {
@@ -1057,8 +1275,8 @@
         "begin": "2031-05-21T07:55:17Z",
         "peak": "2031-05-21T08:53:20Z",
         "end": "2031-05-21T09:45:08Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:55:17Z",
+        "visibleEnd": "2031-05-21T09:45:08Z",
         "peakAltitude": 22
       },
       "hong-kong": {
@@ -1067,8 +1285,8 @@
         "begin": "2031-05-21T07:42:31Z",
         "peak": "2031-05-21T08:50:54Z",
         "end": "2031-05-21T09:50:30Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:42:31Z",
+        "visibleEnd": "2031-05-21T09:50:30Z",
         "peakAltitude": 27
       },
       "singapore": {
@@ -1077,8 +1295,8 @@
         "begin": "2031-05-21T07:09:23Z",
         "peak": "2031-05-21T08:51:38Z",
         "end": "2031-05-21T10:12:46Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-05-21T07:09:23Z",
+        "visibleEnd": "2031-05-21T10:12:46Z",
         "peakAltitude": 31
       }
     }
@@ -1096,50 +1314,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 13
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 13
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 13
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 13
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 13
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 14
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 12
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2031-06-05T10:58:28Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 9
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 19
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2031-06-05T11:05:44Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 8
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 58
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2031-06-05T10:55:29Z",
+        "visibleEnd": "2031-06-05T12:32:39Z",
         "peakAltitude": 11
       }
     }
@@ -1157,50 +1399,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:12:13Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -18
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:13:21Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -18
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:17:04Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -19
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:20:29Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -20
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:20:35Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -20
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:13:27Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -18
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T09:22:20Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -20
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T07:41:49Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": 1
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T08:22:04Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": -7
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2031-10-30T05:48:59Z",
+        "visibleEnd": "2031-10-30T06:55:56Z",
         "peakAltitude": -6
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2031-10-30T05:48:59Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": 41
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2031-10-30T05:48:59Z",
+        "visibleEnd": "2031-10-30T09:41:41Z",
         "peakAltitude": 70
       }
     }
@@ -1223,8 +1489,8 @@
         "begin": "2031-11-14T21:01:54Z",
         "peak": "2031-11-14T21:38:08Z",
         "end": "2031-11-14T22:12:57Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2031-11-14T21:01:54Z",
+        "visibleEnd": "2031-11-14T22:12:57Z",
         "peakAltitude": 30
       }
     }
@@ -1246,46 +1512,68 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 49
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 49
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 50
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 51
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 51
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 50
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 50
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 50
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 39
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 59
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2032-04-25T13:27:33Z",
+        "visibleEnd": "2032-04-25T16:59:27Z",
         "peakAltitude": 62
       }
     }
@@ -1320,50 +1608,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 39
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 39
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 40
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 40
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 40
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 39
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 41
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 46
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 22
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 55
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T19:09:23Z",
         "peakAltitude": 1
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2032-10-18T17:24:05Z",
+        "visibleEnd": "2032-10-18T20:40:40Z",
         "peakAltitude": 19
       }
     }
@@ -1380,8 +1692,8 @@
         "begin": "2032-11-03T05:10:15Z",
         "peak": "2032-11-03T06:26:18Z",
         "end": "2032-11-03T07:33:55Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:10:15Z",
+        "visibleEnd": "2032-11-03T07:33:55Z",
         "peakAltitude": 32
       },
       "taoyuan": {
@@ -1390,8 +1702,8 @@
         "begin": "2032-11-03T05:09:45Z",
         "peak": "2032-11-03T06:25:54Z",
         "end": "2032-11-03T07:33:38Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:09:45Z",
+        "visibleEnd": "2032-11-03T07:33:38Z",
         "peakAltitude": 33
       },
       "taichung": {
@@ -1400,8 +1712,8 @@
         "begin": "2032-11-03T05:10:56Z",
         "peak": "2032-11-03T06:25:50Z",
         "end": "2032-11-03T07:32:36Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:10:56Z",
+        "visibleEnd": "2032-11-03T07:32:36Z",
         "peakAltitude": 34
       },
       "tainan": {
@@ -1410,8 +1722,8 @@
         "begin": "2032-11-03T05:13:46Z",
         "peak": "2032-11-03T06:26:26Z",
         "end": "2032-11-03T07:31:24Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:13:46Z",
+        "visibleEnd": "2032-11-03T07:31:24Z",
         "peakAltitude": 35
       },
       "kaohsiung": {
@@ -1420,8 +1732,8 @@
         "begin": "2032-11-03T05:15:15Z",
         "peak": "2032-11-03T06:27:02Z",
         "end": "2032-11-03T07:31:14Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:15:15Z",
+        "visibleEnd": "2032-11-03T07:31:14Z",
         "peakAltitude": 35
       },
       "hualien": {
@@ -1430,8 +1742,8 @@
         "begin": "2032-11-03T05:13:44Z",
         "peak": "2032-11-03T06:27:41Z",
         "end": "2032-11-03T07:33:30Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:13:44Z",
+        "visibleEnd": "2032-11-03T07:33:30Z",
         "peakAltitude": 33
       },
       "penghu": {
@@ -1440,8 +1752,8 @@
         "begin": "2032-11-03T05:10:15Z",
         "peak": "2032-11-03T06:24:35Z",
         "end": "2032-11-03T07:31:03Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:10:15Z",
+        "visibleEnd": "2032-11-03T07:31:03Z",
         "peakAltitude": 35
       },
       "hong-kong": {
@@ -1450,8 +1762,8 @@
         "begin": "2032-11-03T05:01:58Z",
         "peak": "2032-11-03T06:15:32Z",
         "end": "2032-11-03T07:22:30Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:01:58Z",
+        "visibleEnd": "2032-11-03T07:22:30Z",
         "peakAltitude": 41
       },
       "tokyo": {
@@ -1460,8 +1772,8 @@
         "begin": "2032-11-03T05:20:49Z",
         "peak": "2032-11-03T06:35:24Z",
         "end": "2032-11-03T07:41:17Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2032-11-03T05:20:49Z",
+        "visibleEnd": "2032-11-03T07:41:17Z",
         "peakAltitude": 12
       }
     }
@@ -1484,8 +1796,8 @@
         "begin": "2033-03-30T18:26:56Z",
         "peak": "2033-03-30T18:47:22Z",
         "end": "2033-03-30T19:07:40Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2033-03-30T18:26:56Z",
+        "visibleEnd": "2033-03-30T19:07:40Z",
         "peakAltitude": 46
       },
       "los-angeles": {
@@ -1494,8 +1806,8 @@
         "begin": "2033-03-30T16:26:05Z",
         "peak": "2033-03-30T17:20:49Z",
         "end": "2033-03-30T18:19:36Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2033-03-30T16:26:05Z",
+        "visibleEnd": "2033-03-30T18:19:36Z",
         "peakAltitude": 43
       }
     }
@@ -1517,50 +1829,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 30
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 30
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 31
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 32
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 32
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 30
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 32
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 37
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T20:14:15Z",
         "peakAltitude": 11
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 56
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2033-04-14T17:24:40Z",
+        "visibleEnd": "2033-04-14T20:22:03Z",
         "peakAltitude": 13
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2033-04-14T18:50:19Z",
+        "visibleEnd": "2033-04-14T21:00:22Z",
         "peakAltitude": 3
       }
     }
@@ -1589,54 +1925,80 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:29:57Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 18
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:31:03Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 18
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:34:03Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 17
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:36:29Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 17
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:36:17Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 17
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:30:17Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 18
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:38:49Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 16
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T10:01:47Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 11
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2033-10-08T09:13:32Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 32
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T10:53:45Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 0
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2033-10-08T09:13:32Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 33
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2033-10-08T09:13:32Z",
+        "visibleEnd": "2033-10-08T11:01:53Z",
         "peakAltitude": 1
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2033-10-08T09:13:32Z",
+        "visibleEnd": "2033-10-08T12:36:33Z",
         "peakAltitude": 36
       }
     }
@@ -1667,50 +2029,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 35
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 35
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 36
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 37
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 37
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 35
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 37
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 42
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T20:32:37Z",
         "peakAltitude": 16
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 60
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2034-04-03T16:52:27Z",
+        "visibleEnd": "2034-04-03T20:12:41Z",
         "peakAltitude": 13
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2034-04-03T18:28:39Z",
+        "visibleEnd": "2034-04-03T21:18:42Z",
         "peakAltitude": 5
       }
     }
@@ -1743,14 +2129,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2034-09-28T02:30:50Z",
+        "visibleEnd": "2034-09-28T03:01:49Z",
         "peakAltitude": 27
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2034-09-28T02:30:50Z",
+        "visibleEnd": "2034-09-28T03:01:49Z",
         "peakAltitude": 41
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2034-09-28T02:30:50Z",
+        "visibleEnd": "2034-09-28T03:01:49Z",
         "peakAltitude": 12
       }
     }
@@ -1768,50 +2160,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:52:23Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -10
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:53:30Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -10
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:56:47Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -11
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:59:37Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -12
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:59:31Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -12
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T09:53:03Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -10
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T10:01:47Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -12
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T10:25:16Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": -17
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T08:27:12Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": 7
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2035-02-22T08:33:40Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": 6
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2035-02-22T06:56:28Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": 28
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2035-02-22T06:56:28Z",
+        "visibleEnd": "2035-02-22T11:12:59Z",
         "peakAltitude": 61
       }
     }
@@ -1834,8 +2250,8 @@
         "begin": "2035-03-09T20:21:20Z",
         "peak": "2035-03-09T21:25:19Z",
         "end": "2035-03-09T22:37:12Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-03-09T20:21:20Z",
+        "visibleEnd": "2035-03-09T22:37:12Z",
         "peakAltitude": 19
       }
     }
@@ -1855,10 +2271,14 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2035-08-19T00:31:42Z",
+        "visibleEnd": "2035-08-19T01:50:10Z",
         "peakAltitude": 24
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2035-08-19T00:31:42Z",
+        "visibleEnd": "2035-08-19T01:50:10Z",
         "peakAltitude": 15
       }
     }
@@ -1881,8 +2301,8 @@
         "begin": "2035-09-01T23:28:16Z",
         "peak": "2035-09-02T00:35:48Z",
         "end": "2035-09-02T01:52:07Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:28:16Z",
+        "visibleEnd": "2035-09-02T01:52:07Z",
         "peakAltitude": 40
       },
       "taoyuan": {
@@ -1891,8 +2311,8 @@
         "begin": "2035-09-01T23:28:06Z",
         "peak": "2035-09-02T00:35:22Z",
         "end": "2035-09-02T01:51:25Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:28:06Z",
+        "visibleEnd": "2035-09-02T01:51:25Z",
         "peakAltitude": 40
       },
       "taichung": {
@@ -1901,8 +2321,8 @@
         "begin": "2035-09-01T23:28:24Z",
         "peak": "2035-09-02T00:34:20Z",
         "end": "2035-09-02T01:48:52Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:28:24Z",
+        "visibleEnd": "2035-09-02T01:48:52Z",
         "peakAltitude": 39
       },
       "tainan": {
@@ -1911,8 +2331,8 @@
         "begin": "2035-09-01T23:29:22Z",
         "peak": "2035-09-02T00:33:37Z",
         "end": "2035-09-02T01:46:12Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:29:22Z",
+        "visibleEnd": "2035-09-02T01:46:12Z",
         "peakAltitude": 39
       },
       "kaohsiung": {
@@ -1921,8 +2341,8 @@
         "begin": "2035-09-01T23:29:54Z",
         "peak": "2035-09-02T00:33:47Z",
         "end": "2035-09-02T01:45:56Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:29:54Z",
+        "visibleEnd": "2035-09-02T01:45:56Z",
         "peakAltitude": 39
       },
       "hualien": {
@@ -1931,8 +2351,8 @@
         "begin": "2035-09-01T23:29:25Z",
         "peak": "2035-09-02T00:35:55Z",
         "end": "2035-09-02T01:51:04Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:29:25Z",
+        "visibleEnd": "2035-09-02T01:51:04Z",
         "peakAltitude": 40
       },
       "penghu": {
@@ -1941,8 +2361,8 @@
         "begin": "2035-09-01T23:28:07Z",
         "peak": "2035-09-02T00:32:33Z",
         "end": "2035-09-02T01:45:23Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:28:07Z",
+        "visibleEnd": "2035-09-02T01:45:23Z",
         "peakAltitude": 38
       },
       "hong-kong": {
@@ -1951,8 +2371,8 @@
         "begin": "2035-09-01T23:25:30Z",
         "peak": "2035-09-02T00:24:31Z",
         "end": "2035-09-02T01:31:04Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:25:30Z",
+        "visibleEnd": "2035-09-02T01:31:04Z",
         "peakAltitude": 31
       },
       "tokyo": {
@@ -1961,8 +2381,8 @@
         "begin": "2035-09-01T23:45:15Z",
         "peak": "2035-09-02T01:08:29Z",
         "end": "2035-09-02T02:37:05Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2035-09-01T23:45:15Z",
+        "visibleEnd": "2035-09-02T02:37:05Z",
         "peakAltitude": 55
       }
     }
@@ -1984,50 +2404,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:32:17Z",
         "peakAltitude": 4
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:33:18Z",
         "peakAltitude": 4
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:34:55Z",
         "peakAltitude": 5
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:35:27Z",
         "peakAltitude": 5
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:34:39Z",
         "peakAltitude": 5
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:30:52Z",
         "peakAltitude": 4
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:38:45Z",
         "peakAltitude": 5
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T22:59:42Z",
         "peakAltitude": 10
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T21:31:38Z",
         "peakAltitude": -7
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T23:20:45Z",
         "peakAltitude": 16
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2036-02-11T20:30:27Z",
+        "visibleEnd": "2036-02-11T23:53:01Z",
         "peakAltitude": 44
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2036-02-11T22:24:51Z",
+        "visibleEnd": "2036-02-11T23:53:01Z",
         "peakAltitude": -2
       }
     }
@@ -2044,8 +2488,8 @@
         "begin": "2036-02-27T05:33:22Z",
         "peak": "2036-02-27T05:57:05Z",
         "end": "2036-02-27T06:20:04Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2036-02-27T05:33:22Z",
+        "visibleEnd": "2036-02-27T06:20:04Z",
         "peakAltitude": 32
       }
     }
@@ -2074,14 +2518,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2036-08-07T00:55:07Z",
+        "visibleEnd": "2036-08-07T04:43:17Z",
         "peakAltitude": 13
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2036-08-07T00:55:07Z",
+        "visibleEnd": "2036-08-07T04:47:08Z",
         "peakAltitude": 25
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2036-08-07T02:45:05Z",
+        "visibleEnd": "2036-08-07T04:47:08Z",
         "peakAltitude": 1
       }
     }
@@ -2098,8 +2548,8 @@
         "begin": "2036-08-21T17:15:35Z",
         "peak": "2036-08-21T18:07:09Z",
         "end": "2036-08-21T18:56:01Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2036-08-21T17:15:35Z",
+        "visibleEnd": "2036-08-21T18:56:01Z",
         "peakAltitude": 9
       }
     }
@@ -2116,8 +2566,8 @@
         "begin": "2037-01-16T07:51:25Z",
         "peak": "2037-01-16T09:06:49Z",
         "end": "2037-01-16T10:29:40Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2037-01-16T08:00:17Z",
+        "visibleEnd": "2037-01-16T10:29:40Z",
         "peakAltitude": 7
       }
     }
@@ -2139,50 +2589,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 59
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 59
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 58
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 58
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 58
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 59
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 57
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 52
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 68
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 38
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T15:39:18Z",
         "peakAltitude": 38
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2037-01-31T12:21:13Z",
+        "visibleEnd": "2037-01-31T14:55:38Z",
         "peakAltitude": 10
       }
     }
@@ -2205,8 +2679,8 @@
         "begin": "2037-07-13T00:56:49Z",
         "peak": "2037-07-13T01:20:08Z",
         "end": "2037-07-13T01:44:20Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2037-07-13T00:56:49Z",
+        "visibleEnd": "2037-07-13T01:44:20Z",
         "peakAltitude": 30
       },
       "sydney": {
@@ -2215,8 +2689,8 @@
         "begin": "2037-07-13T01:40:16Z",
         "peak": "2037-07-13T03:11:34Z",
         "end": "2037-07-13T04:35:58Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2037-07-13T01:40:16Z",
+        "visibleEnd": "2037-07-13T04:35:58Z",
         "peakAltitude": 32
       }
     }
@@ -2236,14 +2710,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2037-07-27T02:31:51Z",
+        "visibleEnd": "2037-07-27T04:18:30Z",
         "peakAltitude": 1
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2037-07-27T02:31:51Z",
+        "visibleEnd": "2037-07-27T05:45:04Z",
         "peakAltitude": 28
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2037-07-27T02:55:20Z",
+        "visibleEnd": "2037-07-27T05:45:04Z",
         "peakAltitude": 12
       }
     }
@@ -2266,8 +2746,8 @@
         "begin": "2038-01-05T13:54:27Z",
         "peak": "2038-01-05T14:34:33Z",
         "end": "2038-01-05T15:13:03Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2038-01-05T13:54:27Z",
+        "visibleEnd": "2038-01-05T15:13:03Z",
         "peakAltitude": 9
       },
       "new-york": {
@@ -2276,8 +2756,8 @@
         "begin": "2038-01-05T11:25:45Z",
         "peak": "2038-01-05T12:22:42Z",
         "end": "2038-01-05T13:25:49Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2038-01-05T12:21:45Z",
+        "visibleEnd": "2038-01-05T13:25:49Z",
         "peakAltitude": 0
       }
     }
@@ -2295,14 +2775,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2038-01-21T01:45:21Z",
+        "visibleEnd": "2038-01-21T05:51:54Z",
         "peakAltitude": 38
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2038-01-21T01:45:21Z",
+        "visibleEnd": "2038-01-21T05:51:54Z",
         "peakAltitude": 64
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2038-01-21T01:45:21Z",
+        "visibleEnd": "2038-01-21T05:51:54Z",
         "peakAltitude": 32
       }
     }
@@ -2320,14 +2806,20 @@
     "cities": {
       "london": {
         "visibility": "part",
+        "visibleBegin": "2038-06-17T01:14:49Z",
+        "visibleEnd": "2038-06-17T03:58:26Z",
         "peakAltitude": 7
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2038-06-17T01:14:49Z",
+        "visibleEnd": "2038-06-17T04:12:11Z",
         "peakAltitude": 19
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2038-06-17T03:01:17Z",
+        "visibleEnd": "2038-06-17T04:12:11Z",
         "peakAltitude": -3
       }
     }
@@ -2350,8 +2842,8 @@
         "begin": "2038-07-02T13:17:56Z",
         "peak": "2038-07-02T14:03:37Z",
         "end": "2038-07-02T14:47:40Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2038-07-02T13:17:56Z",
+        "visibleEnd": "2038-07-02T14:47:40Z",
         "peakAltitude": 53
       },
       "new-york": {
@@ -2360,8 +2852,8 @@
         "begin": "2038-07-02T11:45:50Z",
         "peak": "2038-07-02T12:20:37Z",
         "end": "2038-07-02T12:57:17Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2038-07-02T11:45:50Z",
+        "visibleEnd": "2038-07-02T12:57:17Z",
         "peakAltitude": 30
       }
     }
@@ -2379,50 +2871,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:45:08Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 9
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:46:07Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 9
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:46:56Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 9
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:46:24Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 9
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:45:17Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 9
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:42:43Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 10
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T10:50:14Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 8
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T11:10:06Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 4
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2038-07-16T09:57:40Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 15
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T11:14:28Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 4
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2038-07-16T09:57:40Z",
+        "visibleEnd": "2038-07-16T13:11:06Z",
         "peakAltitude": 55
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2038-07-16T09:57:40Z",
+        "visibleEnd": "2038-07-16T12:55:36Z",
         "peakAltitude": 13
       }
     }
@@ -2440,50 +2956,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 63
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 63
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 64
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 64
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 64
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 63
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 65
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 70
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 46
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 66
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2038-12-11T15:33:58Z",
+        "visibleEnd": "2038-12-11T18:46:16Z",
         "peakAltitude": 10
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2038-12-11T15:52:27Z",
+        "visibleEnd": "2038-12-11T19:53:25Z",
         "peakAltitude": 15
       }
     }
@@ -2506,8 +3046,8 @@
         "begin": "2038-12-25T22:21:55Z",
         "peak": "2038-12-25T23:09:02Z",
         "end": "2038-12-26T00:00:37Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2038-12-25T23:04:51Z",
+        "visibleEnd": "2038-12-26T00:00:37Z",
         "peakAltitude": 1
       },
       "sydney": {
@@ -2516,8 +3056,8 @@
         "begin": "2038-12-25T23:05:02Z",
         "peak": "2038-12-26T00:26:22Z",
         "end": "2038-12-26T01:55:28Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2038-12-25T23:05:02Z",
+        "visibleEnd": "2038-12-26T01:55:28Z",
         "peakAltitude": 68
       }
     }
@@ -2537,50 +3077,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 25
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 25
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 26
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 27
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 27
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 26
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 27
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 32
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T19:31:21Z",
         "peakAltitude": 6
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 54
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2039-06-06T17:23:01Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": 24
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2039-06-06T20:10:55Z",
+        "visibleEnd": "2039-06-06T20:23:01Z",
         "peakAltitude": -10
       }
     }
@@ -2603,8 +3167,8 @@
         "begin": "2039-06-21T17:30:28Z",
         "peak": "2039-06-21T18:34:48Z",
         "end": "2039-06-21T19:34:11Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2039-06-21T17:30:28Z",
+        "visibleEnd": "2039-06-21T19:34:11Z",
         "peakAltitude": 13
       },
       "los-angeles": {
@@ -2613,8 +3177,8 @@
         "begin": "2039-06-21T14:46:39Z",
         "peak": "2039-06-21T15:38:26Z",
         "end": "2039-06-21T16:36:04Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2039-06-21T14:46:39Z",
+        "visibleEnd": "2039-06-21T16:36:04Z",
         "peakAltitude": 34
       }
     }
@@ -2634,50 +3198,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 73
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 73
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 74
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 74
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 74
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 73
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 75
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 80
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 55
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 70
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2039-11-30T15:11:39Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 18
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2039-11-30T15:53:47Z",
+        "visibleEnd": "2039-11-30T18:38:27Z",
         "peakAltitude": 8
       }
     }
@@ -2707,8 +3295,8 @@
         "begin": "2040-05-11T02:57:03Z",
         "peak": "2040-05-11T04:04:25Z",
         "end": "2040-05-11T05:07:49Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2040-05-11T02:57:03Z",
+        "visibleEnd": "2040-05-11T05:07:49Z",
         "peakAltitude": 29
       }
     }
@@ -2730,50 +3318,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:31:43Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 13
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:32:44Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 13
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:33:40Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 13
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:33:17Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 14
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:32:12Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 14
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:29:25Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 14
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:37:04Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 13
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T10:57:17Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 9
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2040-05-26T09:59:17Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 19
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T11:03:59Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 9
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2040-05-26T09:59:17Z",
+        "visibleEnd": "2040-05-26T13:30:38Z",
         "peakAltitude": 59
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2040-05-26T09:59:17Z",
+        "visibleEnd": "2040-05-26T12:47:54Z",
         "peakAltitude": 10
       }
     }
@@ -2790,8 +3402,8 @@
         "begin": "2040-11-04T18:06:36Z",
         "peak": "2040-11-04T19:26:01Z",
         "end": "2040-11-04T20:39:30Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2040-11-04T18:06:36Z",
+        "visibleEnd": "2040-11-04T20:39:30Z",
         "peakAltitude": 22
       },
       "los-angeles": {
@@ -2800,8 +3412,8 @@
         "begin": "2040-11-04T18:01:55Z",
         "peak": "2040-11-04T18:24:31Z",
         "end": "2040-11-04T18:47:19Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2040-11-04T18:01:55Z",
+        "visibleEnd": "2040-11-04T18:47:19Z",
         "peakAltitude": 37
       }
     }
@@ -2823,50 +3435,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 42
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 42
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 43
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 43
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 43
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 42
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 44
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 49
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 27
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 52
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T18:42:07Z",
         "peakAltitude": -4
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2040-11-18T17:12:40Z",
+        "visibleEnd": "2040-11-18T20:53:47Z",
         "peakAltitude": 27
       }
     }
@@ -2899,10 +3535,14 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2041-05-16T00:11:14Z",
+        "visibleEnd": "2041-05-16T01:12:07Z",
         "peakAltitude": 17
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2041-05-16T00:11:14Z",
+        "visibleEnd": "2041-05-16T01:12:07Z",
         "peakAltitude": 5
       }
     }
@@ -2925,8 +3565,8 @@
         "begin": "2041-10-24T22:51:05Z",
         "peak": "2041-10-24T23:58:19Z",
         "end": "2041-10-25T01:13:56Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:51:05Z",
+        "visibleEnd": "2041-10-25T01:13:56Z",
         "peakAltitude": 25
       },
       "taoyuan": {
@@ -2935,8 +3575,8 @@
         "begin": "2041-10-24T22:51:11Z",
         "peak": "2041-10-24T23:58:06Z",
         "end": "2041-10-25T01:13:20Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:51:11Z",
+        "visibleEnd": "2041-10-25T01:13:20Z",
         "peakAltitude": 25
       },
       "taichung": {
@@ -2945,8 +3585,8 @@
         "begin": "2041-10-24T22:52:42Z",
         "peak": "2041-10-24T23:58:09Z",
         "end": "2041-10-25T01:11:37Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:52:42Z",
+        "visibleEnd": "2041-10-25T01:11:37Z",
         "peakAltitude": 25
       },
       "tainan": {
@@ -2955,8 +3595,8 @@
         "begin": "2041-10-24T22:54:55Z",
         "peak": "2041-10-24T23:58:39Z",
         "end": "2041-10-25T01:10:01Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:54:55Z",
+        "visibleEnd": "2041-10-25T01:10:01Z",
         "peakAltitude": 25
       },
       "kaohsiung": {
@@ -2965,8 +3605,8 @@
         "begin": "2041-10-24T22:55:36Z",
         "peak": "2041-10-24T23:59:02Z",
         "end": "2041-10-25T01:10:03Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:55:36Z",
+        "visibleEnd": "2041-10-25T01:10:03Z",
         "peakAltitude": 25
       },
       "hualien": {
@@ -2975,8 +3615,8 @@
         "begin": "2041-10-24T22:52:51Z",
         "peak": "2041-10-24T23:59:11Z",
         "end": "2041-10-25T01:13:44Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:52:51Z",
+        "visibleEnd": "2041-10-25T01:13:44Z",
         "peakAltitude": 26
       },
       "penghu": {
@@ -2985,8 +3625,8 @@
         "begin": "2041-10-24T22:53:57Z",
         "peak": "2041-10-24T23:57:34Z",
         "end": "2041-10-25T01:08:49Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:53:57Z",
+        "visibleEnd": "2041-10-25T01:08:49Z",
         "peakAltitude": 24
       },
       "hong-kong": {
@@ -2995,8 +3635,8 @@
         "begin": "2041-10-24T22:58:09Z",
         "peak": "2041-10-24T23:53:51Z",
         "end": "2041-10-25T00:55:28Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:58:09Z",
+        "visibleEnd": "2041-10-25T00:55:28Z",
         "peakAltitude": 19
       },
       "tokyo": {
@@ -3005,8 +3645,8 @@
         "begin": "2041-10-24T22:47:28Z",
         "peak": "2041-10-25T00:10:58Z",
         "end": "2041-10-25T01:44:03Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2041-10-24T22:47:28Z",
+        "visibleEnd": "2041-10-25T01:44:03Z",
         "peakAltitude": 33
       }
     }
@@ -3026,14 +3666,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2041-11-08T03:47:37Z",
+        "visibleEnd": "2041-11-08T05:19:23Z",
         "peakAltitude": 23
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2041-11-08T03:47:37Z",
+        "visibleEnd": "2041-11-08T05:19:23Z",
         "peakAltitude": 66
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2041-11-08T03:47:37Z",
+        "visibleEnd": "2041-11-08T05:19:23Z",
         "peakAltitude": 46
       }
     }
@@ -3051,50 +3697,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 52
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 52
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 52
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 53
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 53
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 53
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 52
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 49
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 48
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 49
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T16:43:29Z",
         "peakAltitude": 60
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2042-04-05T12:14:08Z",
+        "visibleEnd": "2042-04-05T13:40:29Z",
         "peakAltitude": -10
       }
     }
@@ -3117,8 +3787,8 @@
         "begin": "2042-04-20T00:39:00Z",
         "peak": "2042-04-20T01:48:31Z",
         "end": "2042-04-20T03:03:57Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:39:00Z",
+        "visibleEnd": "2042-04-20T03:03:57Z",
         "peakAltitude": 58
       },
       "taoyuan": {
@@ -3127,8 +3797,8 @@
         "begin": "2042-04-20T00:38:47Z",
         "peak": "2042-04-20T01:48:05Z",
         "end": "2042-04-20T03:03:20Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:38:47Z",
+        "visibleEnd": "2042-04-20T03:03:20Z",
         "peakAltitude": 57
       },
       "taichung": {
@@ -3137,8 +3807,8 @@
         "begin": "2042-04-20T00:36:34Z",
         "peak": "2042-04-20T01:45:38Z",
         "end": "2042-04-20T03:00:47Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:36:34Z",
+        "visibleEnd": "2042-04-20T03:00:47Z",
         "peakAltitude": 57
       },
       "tainan": {
@@ -3147,8 +3817,8 @@
         "begin": "2042-04-20T00:33:45Z",
         "peak": "2042-04-20T01:42:48Z",
         "end": "2042-04-20T02:58:07Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:33:45Z",
+        "visibleEnd": "2042-04-20T02:58:07Z",
         "peakAltitude": 56
       },
       "kaohsiung": {
@@ -3157,8 +3827,8 @@
         "begin": "2042-04-20T00:33:00Z",
         "peak": "2042-04-20T01:42:13Z",
         "end": "2042-04-20T02:57:46Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:33:00Z",
+        "visibleEnd": "2042-04-20T02:57:46Z",
         "peakAltitude": 56
       },
       "hualien": {
@@ -3167,8 +3837,8 @@
         "begin": "2042-04-20T00:36:40Z",
         "peak": "2042-04-20T01:46:32Z",
         "end": "2042-04-20T03:02:32Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:36:40Z",
+        "visibleEnd": "2042-04-20T03:02:32Z",
         "peakAltitude": 58
       },
       "penghu": {
@@ -3177,8 +3847,8 @@
         "begin": "2042-04-20T00:34:44Z",
         "peak": "2042-04-20T01:43:06Z",
         "end": "2042-04-20T02:57:37Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:34:44Z",
+        "visibleEnd": "2042-04-20T02:57:37Z",
         "peakAltitude": 55
       },
       "hong-kong": {
@@ -3187,8 +3857,8 @@
         "begin": "2042-04-20T00:29:59Z",
         "peak": "2042-04-20T01:34:08Z",
         "end": "2042-04-20T02:44:20Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T00:29:59Z",
+        "visibleEnd": "2042-04-20T02:44:20Z",
         "peakAltitude": 49
       },
       "tokyo": {
@@ -3197,8 +3867,8 @@
         "begin": "2042-04-20T01:18:04Z",
         "peak": "2042-04-20T02:34:54Z",
         "end": "2042-04-20T03:53:34Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-20T01:18:04Z",
+        "visibleEnd": "2042-04-20T03:53:34Z",
         "peakAltitude": 66
       },
       "singapore": {
@@ -3207,8 +3877,8 @@
         "begin": "2042-04-19T23:50:48Z",
         "peak": "2042-04-20T00:51:04Z",
         "end": "2042-04-20T01:58:05Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-04-19T23:50:48Z",
+        "visibleEnd": "2042-04-20T01:58:05Z",
         "peakAltitude": 27
       }
     }
@@ -3226,54 +3896,80 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:43:28Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 13
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:44:32Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 13
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:47:12Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 12
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:49:13Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 12
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:48:53Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 12
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:43:24Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 13
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T09:51:45Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 11
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T10:14:05Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 6
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2042-09-29T08:44:43Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 26
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T10:59:10Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": -4
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2042-09-29T08:44:43Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 33
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2042-09-29T08:44:43Z",
+        "visibleEnd": "2042-09-29T10:52:01Z",
         "peakAltitude": 1
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2042-09-29T08:44:43Z",
+        "visibleEnd": "2042-09-29T12:44:01Z",
         "peakAltitude": 36
       }
     }
@@ -3296,8 +3992,8 @@
         "begin": "2042-10-13T23:09:16Z",
         "peak": "2042-10-14T00:04:03Z",
         "end": "2042-10-14T01:04:01Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:09:16Z",
+        "visibleEnd": "2042-10-14T01:04:01Z",
         "peakAltitude": 28
       },
       "taoyuan": {
@@ -3306,8 +4002,8 @@
         "begin": "2042-10-13T23:08:54Z",
         "peak": "2042-10-14T00:03:55Z",
         "end": "2042-10-14T01:04:13Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:08:54Z",
+        "visibleEnd": "2042-10-14T01:04:13Z",
         "peakAltitude": 28
       },
       "taichung": {
@@ -3316,8 +4012,8 @@
         "begin": "2042-10-13T23:06:59Z",
         "peak": "2042-10-14T00:04:06Z",
         "end": "2042-10-14T01:07:00Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:06:59Z",
+        "visibleEnd": "2042-10-14T01:07:00Z",
         "peakAltitude": 28
       },
       "tainan": {
@@ -3326,8 +4022,8 @@
         "begin": "2042-10-13T23:05:05Z",
         "peak": "2042-10-14T00:04:37Z",
         "end": "2042-10-14T01:10:33Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:05:05Z",
+        "visibleEnd": "2042-10-14T01:10:33Z",
         "peakAltitude": 28
       },
       "kaohsiung": {
@@ -3336,8 +4032,8 @@
         "begin": "2042-10-13T23:04:47Z",
         "peak": "2042-10-14T00:04:55Z",
         "end": "2042-10-14T01:11:38Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:04:47Z",
+        "visibleEnd": "2042-10-14T01:11:38Z",
         "peakAltitude": 28
       },
       "hualien": {
@@ -3346,8 +4042,8 @@
         "begin": "2042-10-13T23:07:46Z",
         "peak": "2042-10-14T00:04:44Z",
         "end": "2042-10-14T01:07:25Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:07:46Z",
+        "visibleEnd": "2042-10-14T01:07:25Z",
         "peakAltitude": 29
       },
       "penghu": {
@@ -3356,8 +4052,8 @@
         "begin": "2042-10-13T23:05:11Z",
         "peak": "2042-10-14T00:03:53Z",
         "end": "2042-10-14T01:08:49Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:05:11Z",
+        "visibleEnd": "2042-10-14T01:08:49Z",
         "peakAltitude": 27
       },
       "hong-kong": {
@@ -3366,8 +4062,8 @@
         "begin": "2042-10-13T23:00:06Z",
         "peak": "2042-10-14T00:02:07Z",
         "end": "2042-10-14T01:11:23Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:00:06Z",
+        "visibleEnd": "2042-10-14T01:11:23Z",
         "peakAltitude": 22
       },
       "singapore": {
@@ -3376,8 +4072,8 @@
         "begin": "2042-10-13T23:06:23Z",
         "peak": "2042-10-14T00:18:44Z",
         "end": "2042-10-14T01:42:42Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-13T23:06:23Z",
+        "visibleEnd": "2042-10-14T01:42:42Z",
         "peakAltitude": 22
       },
       "sydney": {
@@ -3386,8 +4082,8 @@
         "begin": "2042-10-14T01:03:43Z",
         "peak": "2042-10-14T02:47:22Z",
         "end": "2042-10-14T04:28:04Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2042-10-14T01:03:43Z",
+        "visibleEnd": "2042-10-14T04:28:04Z",
         "peakAltitude": 60
       }
     }
@@ -3409,50 +4105,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 55
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 55
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 55
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 56
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 56
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 56
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 55
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 52
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 52
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 49
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T16:18:19Z",
         "peakAltitude": 57
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2043-03-25T12:42:57Z",
+        "visibleEnd": "2043-03-25T13:53:01Z",
         "peakAltitude": -8
       }
     }
@@ -3474,8 +4194,8 @@
         "begin": "2043-04-09T18:16:27Z",
         "peak": "2043-04-09T18:40:44Z",
         "end": "2043-04-09T19:05:24Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2043-04-09T18:16:27Z",
+        "visibleEnd": "2043-04-09T19:05:24Z",
         "peakAltitude": 59
       }
     }
@@ -3497,14 +4217,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2043-09-19T00:07:03Z",
+        "visibleEnd": "2043-09-19T03:33:44Z",
         "peakAltitude": 30
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2043-09-19T00:07:03Z",
+        "visibleEnd": "2043-09-19T03:33:44Z",
         "peakAltitude": 30
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2043-09-19T01:54:40Z",
+        "visibleEnd": "2043-09-19T03:33:44Z",
         "peakAltitude": -1
       }
     }
@@ -3551,50 +4277,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 33
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 33
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 34
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 34
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 34
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 33
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 35
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 40
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T20:55:23Z",
         "peakAltitude": 15
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 53
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2044-03-13T17:52:12Z",
+        "visibleEnd": "2044-03-13T19:56:56Z",
         "peakAltitude": 4
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2044-03-13T17:55:24Z",
+        "visibleEnd": "2044-03-13T21:21:56Z",
         "peakAltitude": 14
       }
     }
@@ -3617,8 +4367,8 @@
         "begin": "2044-08-23T01:13:59Z",
         "peak": "2044-08-23T02:08:35Z",
         "end": "2044-08-23T02:59:35Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2044-08-23T01:13:59Z",
+        "visibleEnd": "2044-08-23T02:29:17Z",
         "peakAltitude": 4
       }
     }
@@ -3640,54 +4390,80 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:00:50Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 17
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:01:52Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 16
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:04:01Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 16
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:05:19Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 16
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:04:46Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 16
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:00:08Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 17
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:08:11Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 15
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T10:29:41Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 11
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2044-09-07T09:35:52Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 27
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T11:03:16Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 4
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2044-09-07T09:35:52Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 44
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2044-09-07T09:35:52Z",
+        "visibleEnd": "2044-09-07T10:30:32Z",
         "peakAltitude": -9
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2044-09-07T09:35:52Z",
+        "visibleEnd": "2044-09-07T13:02:44Z",
         "peakAltitude": 26
       }
     }
@@ -3710,18 +4486,18 @@
         "begin": "2045-02-16T21:00:04Z",
         "peak": "2045-02-16T22:17:38Z",
         "end": "2045-02-16T23:46:32Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2045-02-16T21:00:04Z",
+        "visibleEnd": "2045-02-16T23:46:32Z",
         "peakAltitude": 33
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.0712,
+        "obscuration": 0.0738,
         "begin": "2045-02-17T01:14:15Z",
-        "peak": "2045-02-17T01:36:15Z",
+        "peak": "2045-02-17T01:37:00Z",
         "end": "2045-02-17T02:35:02Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2045-02-17T01:14:15Z",
+        "visibleEnd": "2045-02-17T01:37:00Z",
         "peakAltitude": 0
       }
     }
@@ -3739,22 +4515,32 @@
     "cities": {
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2045-03-03T08:39:32Z",
+        "visibleEnd": "2045-03-03T09:44:11Z",
         "peakAltitude": -11
       },
       "sydney": {
         "visibility": "part",
+        "visibleBegin": "2045-03-03T08:23:24Z",
+        "visibleEnd": "2045-03-03T09:44:11Z",
         "peakAltitude": -8
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2045-03-03T05:39:30Z",
+        "visibleEnd": "2045-03-03T06:35:51Z",
         "peakAltitude": -10
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2045-03-03T05:39:30Z",
+        "visibleEnd": "2045-03-03T09:44:11Z",
         "peakAltitude": 40
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2045-03-03T05:39:30Z",
+        "visibleEnd": "2045-03-03T09:44:11Z",
         "peakAltitude": 61
       }
     }
@@ -3777,8 +4563,8 @@
         "begin": "2045-08-12T16:16:40Z",
         "peak": "2045-08-12T17:25:46Z",
         "end": "2045-08-12T18:32:57Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2045-08-12T16:16:40Z",
+        "visibleEnd": "2045-08-12T18:32:57Z",
         "peakAltitude": 63
       },
       "los-angeles": {
@@ -3787,8 +4573,8 @@
         "begin": "2045-08-12T15:14:47Z",
         "peak": "2045-08-12T16:20:54Z",
         "end": "2045-08-12T17:33:28Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2045-08-12T15:14:47Z",
+        "visibleEnd": "2045-08-12T17:33:28Z",
         "peakAltitude": 38
       }
     }
@@ -3806,50 +4592,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 45
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 45
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 45
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 45
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 46
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 45
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 44
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 41
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 43
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 41
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T15:54:36Z",
         "peakAltitude": 65
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2045-08-27T11:52:03Z",
+        "visibleEnd": "2045-08-27T13:25:40Z",
         "peakAltitude": -5
       }
     }
@@ -3869,50 +4679,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 47
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 46
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 46
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 45
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 45
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 46
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 45
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 39
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 61
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 24
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 33
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2046-01-22T12:34:47Z",
+        "visibleEnd": "2046-01-22T13:27:42Z",
         "peakAltitude": 23
       }
     }
@@ -3929,14 +4763,24 @@
       "obscuration": 0.8524
     },
     "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.0071,
+        "begin": "2046-02-05T20:46:23Z",
+        "peak": "2046-02-05T22:35:09Z",
+        "end": "2046-02-05T22:38:28Z",
+        "visibleBegin": "2046-02-05T22:35:09Z",
+        "visibleEnd": "2046-02-05T22:38:28Z",
+        "peakAltitude": 0
+      },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.0094,
+        "obscuration": 0.0116,
         "begin": "2046-02-05T20:44:10Z",
-        "peak": "2046-02-05T22:34:10Z",
+        "peak": "2046-02-05T22:33:35Z",
         "end": "2046-02-05T22:38:05Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2046-02-05T22:33:35Z",
+        "visibleEnd": "2046-02-05T22:38:05Z",
         "peakAltitude": 0
       },
       "tokyo": {
@@ -3945,8 +4789,8 @@
         "begin": "2046-02-05T21:29:07Z",
         "peak": "2046-02-05T22:06:52Z",
         "end": "2046-02-05T22:47:25Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2046-02-05T21:38:41Z",
+        "visibleEnd": "2046-02-05T22:47:25Z",
         "peakAltitude": 5
       },
       "sydney": {
@@ -3955,8 +4799,8 @@
         "begin": "2046-02-05T20:41:07Z",
         "peak": "2046-02-05T21:20:20Z",
         "end": "2046-02-05T22:02:10Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2046-02-05T20:41:07Z",
+        "visibleEnd": "2046-02-05T22:02:10Z",
         "peakAltitude": 23
       },
       "los-angeles": {
@@ -3965,8 +4809,8 @@
         "begin": "2046-02-05T23:41:29Z",
         "peak": "2046-02-06T00:56:47Z",
         "end": "2046-02-06T02:03:52Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2046-02-05T23:41:29Z",
+        "visibleEnd": "2046-02-06T01:26:17Z",
         "peakAltitude": 5
       }
     }
@@ -3986,10 +4830,14 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2046-07-18T00:06:32Z",
+        "visibleEnd": "2046-07-18T02:02:31Z",
         "peakAltitude": 15
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2046-07-18T00:25:02Z",
+        "visibleEnd": "2046-07-18T02:02:31Z",
         "peakAltitude": 6
       }
     }
@@ -4024,14 +4872,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2047-01-11T23:40:00Z",
+        "visibleEnd": "2047-01-12T03:09:33Z",
         "peakAltitude": 56
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2047-01-11T23:40:00Z",
+        "visibleEnd": "2047-01-12T03:09:33Z",
         "peakAltitude": 40
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2047-01-12T00:58:58Z",
+        "visibleEnd": "2047-01-12T03:09:33Z",
         "peakAltitude": 4
       }
     }
@@ -4048,8 +4902,8 @@
         "begin": "2047-01-25T23:25:56Z",
         "peak": "2047-01-26T00:38:54Z",
         "end": "2047-01-26T02:02:07Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:25:56Z",
+        "visibleEnd": "2047-01-26T02:02:07Z",
         "peakAltitude": 23
       },
       "taoyuan": {
@@ -4058,8 +4912,8 @@
         "begin": "2047-01-25T23:25:44Z",
         "peak": "2047-01-26T00:38:29Z",
         "end": "2047-01-26T02:01:27Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:25:44Z",
+        "visibleEnd": "2047-01-26T02:01:27Z",
         "peakAltitude": 23
       },
       "taichung": {
@@ -4068,8 +4922,8 @@
         "begin": "2047-01-25T23:24:50Z",
         "peak": "2047-01-26T00:36:21Z",
         "end": "2047-01-26T01:58:00Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:24:50Z",
+        "visibleEnd": "2047-01-26T01:58:00Z",
         "peakAltitude": 23
       },
       "tainan": {
@@ -4078,8 +4932,8 @@
         "begin": "2047-01-25T23:24:01Z",
         "peak": "2047-01-26T00:34:03Z",
         "end": "2047-01-26T01:54:02Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:24:01Z",
+        "visibleEnd": "2047-01-26T01:54:02Z",
         "peakAltitude": 23
       },
       "kaohsiung": {
@@ -4088,8 +4942,8 @@
         "begin": "2047-01-25T23:23:56Z",
         "peak": "2047-01-26T00:33:39Z",
         "end": "2047-01-26T01:53:17Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:23:56Z",
+        "visibleEnd": "2047-01-26T01:53:17Z",
         "peakAltitude": 23
       },
       "hualien": {
@@ -4098,8 +4952,8 @@
         "begin": "2047-01-25T23:25:21Z",
         "peak": "2047-01-26T00:37:24Z",
         "end": "2047-01-26T01:59:34Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:25:21Z",
+        "visibleEnd": "2047-01-26T01:59:34Z",
         "peakAltitude": 24
       },
       "penghu": {
@@ -4108,8 +4962,8 @@
         "begin": "2047-01-25T23:23:55Z",
         "peak": "2047-01-26T00:34:03Z",
         "end": "2047-01-26T01:54:12Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:23:55Z",
+        "visibleEnd": "2047-01-26T01:54:12Z",
         "peakAltitude": 22
       },
       "hong-kong": {
@@ -4118,8 +4972,8 @@
         "begin": "2047-01-25T23:21:21Z",
         "peak": "2047-01-26T00:25:59Z",
         "end": "2047-01-26T01:39:43Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-25T23:21:21Z",
+        "visibleEnd": "2047-01-26T01:39:43Z",
         "peakAltitude": 17
       },
       "tokyo": {
@@ -4128,8 +4982,8 @@
         "begin": "2047-01-26T00:00:26Z",
         "peak": "2047-01-26T01:27:53Z",
         "end": "2047-01-26T02:59:18Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-01-26T00:00:26Z",
+        "visibleEnd": "2047-01-26T02:59:18Z",
         "peakAltitude": 32
       }
     }
@@ -4158,54 +5012,80 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:46:06Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -2
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:47:05Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -2
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:47:54Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -3
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:47:21Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -3
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:46:14Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -2
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:43:41Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -2
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T10:51:11Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -3
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T11:11:00Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -8
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T09:57:02Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": 6
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T11:15:23Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": -9
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2047-07-07T08:44:41Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": 43
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2047-07-07T08:44:41Z",
+        "visibleEnd": "2047-07-07T09:31:35Z",
         "peakAltitude": -10
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2047-07-07T08:44:41Z",
+        "visibleEnd": "2047-07-07T12:23:50Z",
         "peakAltitude": 21
       }
     }
@@ -4222,8 +5102,8 @@
         "begin": "2047-07-22T21:14:24Z",
         "peak": "2047-07-22T21:41:21Z",
         "end": "2047-07-22T22:09:16Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2047-07-22T21:14:24Z",
+        "visibleEnd": "2047-07-22T22:09:16Z",
         "peakAltitude": 8
       }
     }
@@ -4252,18 +5132,26 @@
     "cities": {
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2048-01-01T07:38:04Z",
+        "visibleEnd": "2048-01-01T08:39:53Z",
         "peakAltitude": -8
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2048-01-01T05:04:55Z",
+        "visibleEnd": "2048-01-01T08:09:21Z",
         "peakAltitude": 10
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2048-01-01T05:04:55Z",
+        "visibleEnd": "2048-01-01T08:39:53Z",
         "peakAltitude": 60
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2048-01-01T05:04:55Z",
+        "visibleEnd": "2048-01-01T08:39:53Z",
         "peakAltitude": 72
       }
     }
@@ -4286,8 +5174,8 @@
         "begin": "2048-06-11T11:48:20Z",
         "peak": "2048-06-11T13:22:51Z",
         "end": "2048-06-11T14:50:59Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2048-06-11T11:48:20Z",
+        "visibleEnd": "2048-06-11T14:50:59Z",
         "peakAltitude": 58
       },
       "new-york": {
@@ -4296,8 +5184,8 @@
         "begin": "2048-06-11T10:19:00Z",
         "peak": "2048-06-11T11:23:39Z",
         "end": "2048-06-11T12:36:25Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2048-06-11T10:19:00Z",
+        "visibleEnd": "2048-06-11T12:36:25Z",
         "peakAltitude": 20
       }
     }
@@ -4317,14 +5205,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2048-06-26T00:41:03Z",
+        "visibleEnd": "2048-06-26T03:20:56Z",
         "peakAltitude": 11
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2048-06-26T00:41:03Z",
+        "visibleEnd": "2048-06-26T03:20:56Z",
         "peakAltitude": 13
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2048-06-26T03:05:56Z",
+        "visibleEnd": "2048-06-26T03:20:56Z",
         "peakAltitude": -12
       }
     }
@@ -4355,18 +5249,26 @@
     "cities": {
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2048-12-20T07:33:38Z",
+        "visibleEnd": "2048-12-20T08:47:31Z",
         "peakAltitude": -11
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2048-12-20T04:05:04Z",
+        "visibleEnd": "2048-12-20T08:03:21Z",
         "peakAltitude": 12
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2048-12-20T04:05:04Z",
+        "visibleEnd": "2048-12-20T08:47:31Z",
         "peakAltitude": 63
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2048-12-20T04:05:04Z",
+        "visibleEnd": "2048-12-20T08:47:31Z",
         "peakAltitude": 68
       }
     }
@@ -4384,50 +5286,74 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:29:38Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 10
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:30:38Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 10
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:31:38Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 10
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:31:21Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 10
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:30:18Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 10
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:27:26Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 11
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:35:05Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 9
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T10:55:19Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 6
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T09:37:08Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 17
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T11:03:29Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 4
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2049-05-17T09:32:36Z",
+        "visibleEnd": "2049-05-17T13:17:47Z",
         "peakAltitude": 55
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2049-05-17T09:32:36Z",
+        "visibleEnd": "2049-05-17T12:50:40Z",
         "peakAltitude": 14
       }
     }
@@ -4458,50 +5384,74 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 22
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 22
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 23
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 24
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 24
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 22
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 24
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 29
       },
       "tokyo": {
         "visibility": "part",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T19:32:53Z",
         "peakAltitude": 3
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 50
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2049-06-15T18:06:12Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": 20
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2049-06-15T20:08:09Z",
+        "visibleEnd": "2049-06-15T20:19:16Z",
         "peakAltitude": -7
       }
     }
@@ -4519,54 +5469,80 @@
     "cities": {
       "taipei": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 82
       },
       "taoyuan": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 82
       },
       "taichung": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 84
       },
       "tainan": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 85
       },
       "kaohsiung": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 85
       },
       "hualien": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 83
       },
       "penghu": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 84
       },
       "hong-kong": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 84
       },
       "tokyo": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 64
       },
       "singapore": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 68
       },
       "sydney": {
         "visibility": "all",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": 28
       },
       "london": {
         "visibility": "part",
+        "visibleBegin": "2049-11-09T16:08:54Z",
+        "visibleEnd": "2049-11-09T17:44:00Z",
         "peakAltitude": -2
       },
       "los-angeles": {
         "visibility": "part",
+        "visibleBegin": "2049-11-09T13:56:59Z",
+        "visibleEnd": "2049-11-09T14:21:43Z",
         "peakAltitude": -16
       }
     }
@@ -4589,8 +5565,8 @@
         "begin": "2049-11-25T05:33:55Z",
         "peak": "2049-11-25T06:39:07Z",
         "end": "2049-11-25T07:36:58Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:33:55Z",
+        "visibleEnd": "2049-11-25T07:36:58Z",
         "peakAltitude": 27
       },
       "taoyuan": {
@@ -4599,8 +5575,8 @@
         "begin": "2049-11-25T05:33:20Z",
         "peak": "2049-11-25T06:38:38Z",
         "end": "2049-11-25T07:36:36Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:33:20Z",
+        "visibleEnd": "2049-11-25T07:36:36Z",
         "peakAltitude": 27
       },
       "taichung": {
@@ -4609,8 +5585,8 @@
         "begin": "2049-11-25T05:30:40Z",
         "peak": "2049-11-25T06:38:04Z",
         "end": "2049-11-25T07:37:41Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:30:40Z",
+        "visibleEnd": "2049-11-25T07:37:41Z",
         "peakAltitude": 28
       },
       "tainan": {
@@ -4619,8 +5595,8 @@
         "begin": "2049-11-25T05:27:50Z",
         "peak": "2049-11-25T06:38:04Z",
         "end": "2049-11-25T07:39:49Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:27:50Z",
+        "visibleEnd": "2049-11-25T07:39:49Z",
         "peakAltitude": 29
       },
       "kaohsiung": {
@@ -4629,8 +5605,8 @@
         "begin": "2049-11-25T05:27:29Z",
         "peak": "2049-11-25T06:38:32Z",
         "end": "2049-11-25T07:40:53Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:27:29Z",
+        "visibleEnd": "2049-11-25T07:40:53Z",
         "peakAltitude": 30
       },
       "hualien": {
@@ -4639,8 +5615,8 @@
         "begin": "2049-11-25T05:32:23Z",
         "peak": "2049-11-25T06:40:05Z",
         "end": "2049-11-25T07:39:50Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:32:23Z",
+        "visibleEnd": "2049-11-25T07:39:50Z",
         "peakAltitude": 27
       },
       "penghu": {
@@ -4649,8 +5625,8 @@
         "begin": "2049-11-25T05:27:18Z",
         "peak": "2049-11-25T06:36:15Z",
         "end": "2049-11-25T07:37:08Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:27:18Z",
+        "visibleEnd": "2049-11-25T07:37:08Z",
         "peakAltitude": 30
       },
       "hong-kong": {
@@ -4659,8 +5635,8 @@
         "begin": "2049-11-25T05:11:03Z",
         "peak": "2049-11-25T06:24:06Z",
         "end": "2049-11-25T07:29:05Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T05:11:03Z",
+        "visibleEnd": "2049-11-25T07:29:05Z",
         "peakAltitude": 36
       },
       "tokyo": {
@@ -4669,8 +5645,8 @@
         "begin": "2049-11-25T06:06:41Z",
         "peak": "2049-11-25T06:51:27Z",
         "end": "2049-11-25T07:32:56Z",
-        "beginVisible": true,
-        "endVisible": false,
+        "visibleBegin": "2049-11-25T06:06:41Z",
+        "visibleEnd": "2049-11-25T07:27:55Z",
         "peakAltitude": 6
       },
       "singapore": {
@@ -4679,8 +5655,8 @@
         "begin": "2049-11-25T04:11:17Z",
         "peak": "2049-11-25T06:00:33Z",
         "end": "2049-11-25T07:39:50Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2049-11-25T04:11:17Z",
+        "visibleEnd": "2049-11-25T07:39:50Z",
         "peakAltitude": 62
       }
     }
@@ -4702,46 +5678,68 @@
     "cities": {
       "taipei": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:12:45Z",
         "peakAltitude": -16
       },
       "taoyuan": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:13:53Z",
         "peakAltitude": -16
       },
       "taichung": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:17:48Z",
         "peakAltitude": -15
       },
       "tainan": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:21:28Z",
         "peakAltitude": -15
       },
       "kaohsiung": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:21:39Z",
         "peakAltitude": -15
       },
       "hualien": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:14:13Z",
         "peakAltitude": -16
       },
       "penghu": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:23:11Z",
         "peakAltitude": -14
       },
       "hong-kong": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T21:47:25Z",
         "peakAltitude": -9
       },
       "singapore": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-06T22:58:45Z",
         "peakAltitude": 6
       },
       "london": {
         "visibility": "all",
+        "visibleBegin": "2050-05-06T20:47:05Z",
+        "visibleEnd": "2050-05-07T00:13:48Z",
         "peakAltitude": 18
       },
       "new-york": {
         "visibility": "part",
+        "visibleBegin": "2050-05-06T23:59:50Z",
+        "visibleEnd": "2050-05-07T00:13:48Z",
         "peakAltitude": -16
       }
     }
@@ -4776,14 +5774,20 @@
     "cities": {
       "london": {
         "visibility": "all",
+        "visibleBegin": "2050-10-30T01:43:26Z",
+        "visibleEnd": "2050-10-30T04:56:58Z",
         "peakAltitude": 32
       },
       "new-york": {
         "visibility": "all",
+        "visibleBegin": "2050-10-30T01:43:26Z",
+        "visibleEnd": "2050-10-30T04:56:58Z",
         "peakAltitude": 58
       },
       "los-angeles": {
         "visibility": "all",
+        "visibleBegin": "2050-10-30T01:43:26Z",
+        "visibleEnd": "2050-10-30T04:56:58Z",
         "peakAltitude": 28
       }
     }
@@ -4800,8 +5804,8 @@
         "begin": "2050-11-14T12:19:22Z",
         "peak": "2050-11-14T13:48:56Z",
         "end": "2050-11-14T15:12:22Z",
-        "beginVisible": true,
-        "endVisible": true,
+        "visibleBegin": "2050-11-14T12:19:22Z",
+        "visibleEnd": "2050-11-14T15:12:22Z",
         "peakAltitude": 15
       },
       "new-york": {
@@ -4810,8 +5814,8 @@
         "begin": "2050-11-14T11:25:12Z",
         "peak": "2050-11-14T12:04:05Z",
         "end": "2050-11-14T12:45:24Z",
-        "beginVisible": false,
-        "endVisible": true,
+        "visibleBegin": "2050-11-14T11:43:26Z",
+        "visibleEnd": "2050-11-14T12:45:24Z",
         "peakAltitude": 3
       }
     }

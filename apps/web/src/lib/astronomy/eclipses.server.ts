@@ -32,26 +32,26 @@ export function getAdjacentEclipses(slug: string): {
   return { previous: eclipses[index - 1] ?? null, next: eclipses[index + 1] ?? null };
 }
 
-// 該城市的過程尚未結束者（含進行中）都算下一次
+// 該城市的可見期間尚未結束者（含進行中）都算下一次
 export function getNextVisibleSolarEclipse(from: Date, cityId: CityId): SolarEclipse | null {
   const next = eclipses.find((eclipse): eclipse is SolarEclipse => {
     if (eclipse.type !== "solar") {
       return false;
     }
     const view = eclipse.cities[cityId];
-    return view !== undefined && Date.parse(view.end) > from.getTime();
+    return view !== undefined && Date.parse(view.visibleEnd) > from.getTime();
   });
   return next ?? null;
 }
 
-// 只計本影食；半影月食沒有 partialEnd
+// 只計本影食，不含半影月食
 export function getNextVisibleLunarEclipse(from: Date, cityId: CityId): LunarEclipse | null {
   const next = eclipses.find((eclipse): eclipse is LunarEclipse => {
-    if (eclipse.type !== "lunar" || !eclipse.cities[cityId]) {
+    if (eclipse.type !== "lunar" || eclipse.kind === "penumbral") {
       return false;
     }
-    const { partialEnd } = eclipse.contacts;
-    return partialEnd !== undefined && Date.parse(partialEnd) > from.getTime();
+    const view = eclipse.cities[cityId];
+    return view !== undefined && Date.parse(view.visibleEnd) > from.getTime();
   });
   return next ?? null;
 }

@@ -44,8 +44,9 @@ export interface SolarCityView {
   // 全食或環食階段；kind 為 partial 時不提供
   totalBegin?: string;
   totalEnd?: string;
-  beginVisible: boolean;
-  endVisible: boolean;
+  // 初虧至復圓期間太陽在地平線上的起訖；若太陽落下後又升起而分成兩段，取遮蔽最大的那段
+  visibleBegin: string;
+  visibleEnd: string;
   // peak 當時的太陽仰角
   peakAltitude: number;
 }
@@ -69,6 +70,9 @@ export interface SolarEclipse {
 export interface LunarCityView {
   // 本影階段（半影月食為半影階段）月亮全程或部分時間在地平線上
   visibility: "all" | "part";
+  // 上述階段中月亮在地平線上的起訖
+  visibleBegin: string;
+  visibleEnd: string;
   // 食甚當時的月亮仰角；食甚時月亮在地平線下則為負值
   peakAltitude: number;
 }
@@ -134,6 +138,57 @@ function getAltitude(body: Body, time: number, observer: Observer): number {
   const date = new Date(time);
   const { ra, dec } = Equator(body, date, observer, true, true);
   return Horizon(date, observer, ra, dec, "normal").altitude;
+}
+
+// 以二分法找出 before 與 after 之間越過地平線的時刻（誤差 0.5 秒內），回傳仍在地平線上的一側
+function findHorizonCrossing(body: Body, before: number, after: number, observer: Observer) {
+  const rising = getAltitude(body, after, observer) > 0;
+  let [below, above] = rising ? [before, after] : [after, before];
+  while (Math.abs(above - below) > 500) {
+    const middle = (below + above) / 2;
+    if (getAltitude(body, middle, observer) > 0) {
+      above = middle;
+    } else {
+      below = middle;
+    }
+  }
+  return above;
+}
+
+interface Period {
+  begin: number;
+  end: number;
+}
+
+// begin 至 end 期間天體在地平線上的各段起訖，依時間排序
+function getPeriodsAboveHorizon(
+  body: Body,
+  begin: number,
+  end: number,
+  observer: Observer,
+): Period[] {
+  const periods: Period[] = [];
+  let previous: number | undefined;
+  let periodBegin: number | undefined;
+  for (const time of getSampleTimes(begin, end)) {
+    const isUp = getAltitude(body, time, observer) > 0;
+    if (isUp && periodBegin === undefined) {
+      periodBegin =
+        previous === undefined ? time : findHorizonCrossing(body, previous, time, observer);
+    }
+    if (!isUp && periodBegin !== undefined && previous !== undefined) {
+      periods.push({
+        begin: periodBegin,
+        end: findHorizonCrossing(body, previous, time, observer),
+      });
+      periodBegin = undefined;
+    }
+    previous = time;
+  }
+  if (periodBegin !== undefined) {
+    periods.push({ begin: periodBegin, end });
+  }
+  return periods;
 }
 
 interface Discs {
@@ -284,12 +339,12 @@ function getSolarCityView(globalPeak: number, observer: Observer): SolarCityView
 
   const begin = local.partial_begin.time.date.getTime();
   const end = local.partial_end.time.date.getTime();
-  // 食甚時太陽在地平線上就直接採用，否則從取樣時刻中找可見期間的最大值
-  const candidates = local.peak.altitude > 0 ? [localPeak] : getSampleTimes(begin, end);
-  const [best] = candidates
-    .map((time) => ({ time, altitude: getAltitude(Body.Sun, time, observer) }))
-    .filter(({ altitude }) => altitude > 0)
-    .map((sample) => ({ ...sample, obscuration: getSolarObscuration(sample.time, observer) }))
+  // 遮蔽比例在食甚前遞增、食甚後遞減，每段可見期間的最大值就在最接近食甚的時刻
+  const [best] = getPeriodsAboveHorizon(Body.Sun, begin, end, observer)
+    .map((period) => {
+      const time = Math.min(Math.max(localPeak, period.begin), period.end);
+      return { period, time, obscuration: getSolarObscuration(time, observer) };
+    })
     .sort((a, b) => b.obscuration - a.obscuration);
   if (!best || best.obscuration < MIN_VISIBLE_OBSCURATION) {
     return undefined;
@@ -301,9 +356,9 @@ function getSolarCityView(globalPeak: number, observer: Observer): SolarCityView
     begin: toIsoSeconds(begin),
     peak: toIsoSeconds(best.time),
     end: toIsoSeconds(end),
-    beginVisible: local.partial_begin.altitude > 0,
-    endVisible: local.partial_end.altitude > 0,
-    peakAltitude: round(best.altitude, 0),
+    visibleBegin: toIsoSeconds(best.period.begin),
+    visibleEnd: toIsoSeconds(best.period.end),
+    peakAltitude: round(getAltitude(Body.Sun, best.time, observer), 0),
   };
   const { total_begin: totalBegin, total_end: totalEnd } = local;
   if (totalBegin && totalEnd && (totalBegin.altitude > 0 || totalEnd.altitude > 0)) {
@@ -359,14 +414,18 @@ function buildLunarEclipse(eclipse: LunarEclipseInfo): LunarEclipse {
   }
 
   const semiDuration = (kind === "penumbral" ? eclipse.sd_penum : eclipse.sd_partial) * MINUTE;
-  const times = getSampleTimes(peakTime - semiDuration, peakTime + semiDuration);
+  const begin = peakTime - semiDuration;
+  const end = peakTime + semiDuration;
   const cities: LunarEclipse["cities"] = {};
   for (const { id, latitude, longitude } of CITIES) {
     const observer = new Observer(latitude, longitude, 0);
-    const visibleCount = times.filter((time) => getAltitude(Body.Moon, time, observer) > 0).length;
-    if (visibleCount > 0) {
+    // 清單內的城市月亮落下後，不會在同一次月食中再升起，最多只有一段
+    const [period] = getPeriodsAboveHorizon(Body.Moon, begin, end, observer);
+    if (period) {
       cities[id] = {
-        visibility: visibleCount === times.length ? "all" : "part",
+        visibility: period.begin === begin && period.end === end ? "all" : "part",
+        visibleBegin: toIsoSeconds(period.begin),
+        visibleEnd: toIsoSeconds(period.end),
         peakAltitude: round(getAltitude(Body.Moon, peakTime, observer), 0),
       };
     }

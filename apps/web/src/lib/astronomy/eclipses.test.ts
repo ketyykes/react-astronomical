@@ -40,6 +40,24 @@ describe("下一次看得到的日食與月食", () => {
     expect(solar?.peak.slice(0, 10)).toBe("2030-06-01");
     expect(lunar?.peak.slice(0, 10)).toBe("2028-07-06");
   });
+
+  test("next_visible_solar_eclipse_skips_one_after_sunset", () => {
+    // 新加坡 2027-08-02 約 11:15Z 日落，12:18:36Z 才復圓
+    const beforeSunset = getNextVisibleSolarEclipse(new Date("2027-08-02T11:10:00Z"), "singapore");
+    const afterSunset = getNextVisibleSolarEclipse(new Date("2027-08-02T11:25:00Z"), "singapore");
+
+    expect(beforeSunset?.peak.slice(0, 10)).toBe("2027-08-02");
+    expect(afterSunset?.peak.slice(0, 10)).not.toBe("2027-08-02");
+  });
+
+  test("next_visible_lunar_eclipse_skips_one_after_moonset", () => {
+    // 紐約 2026-03-03 約 11:27Z 月落，月球到 13:17:35Z 才脫離本影
+    const beforeMoonset = getNextVisibleLunarEclipse(new Date("2026-03-03T11:20:00Z"), "new-york");
+    const afterMoonset = getNextVisibleLunarEclipse(new Date("2026-03-03T11:40:00Z"), "new-york");
+
+    expect(beforeMoonset?.peak.slice(0, 10)).toBe("2026-03-03");
+    expect(afterMoonset?.peak.slice(0, 10)).not.toBe("2026-03-03");
+  });
 });
 
 describe("日月食查詢", () => {

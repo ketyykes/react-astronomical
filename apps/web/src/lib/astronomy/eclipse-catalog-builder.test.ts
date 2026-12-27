@@ -38,9 +38,40 @@ describe("日月食資料", () => {
     const eclipse = findEclipse(eclipsesOf2027, "solar", "2027-08-02");
     const singapore = eclipse?.type === "solar" ? eclipse.cities.singapore : undefined;
 
-    expect(singapore).toMatchObject({ kind: "partial", beginVisible: true, endVisible: false });
-    expect(singapore?.obscuration).toBeGreaterThan(0.005);
-    expect(singapore?.obscuration).toBeLessThan(0.4);
+    // 新加坡在食甚前日落，遮蔽最大的時刻就是日落當下
+    expect(singapore?.kind).toBe("partial");
+    expect(singapore?.obscuration).toBeCloseTo(0.232, 3);
+    expect(singapore?.visibleBegin).toBe(singapore?.begin);
+    expect(singapore?.visibleEnd).toBe(singapore?.peak);
+    expect(Date.parse(singapore?.visibleEnd ?? "")).toBeLessThan(Date.parse(singapore?.end ?? ""));
+  });
+
+  // 台北日出時遮蔽約 0.71%，1 分鐘內就降到 0.5% 以下，只看固定間隔的取樣點會漏列
+  test("solar_visibility_includes_maximum_at_sunrise", () => {
+    const eclipse = findEclipse(committedEclipses, "solar", "2046-02-05");
+    const taipei = eclipse?.type === "solar" ? eclipse.cities.taipei : undefined;
+
+    expect(taipei).toMatchObject({ kind: "partial", peakAltitude: 0 });
+    expect(taipei?.obscuration).toBeCloseTo(0.0071, 4);
+    expect(taipei?.visibleBegin).toBe(taipei?.peak);
+    expect(taipei?.visibleEnd).toBe(taipei?.end);
+  });
+
+  test("lunar_visibility_reports_moonset_time", () => {
+    const eclipse = findEclipse(committedEclipses, "lunar", "2026-03-03");
+    const lunar = eclipse?.type === "lunar" ? eclipse : undefined;
+    const newYork = lunar?.cities["new-york"];
+    const tokyo = lunar?.cities.tokyo;
+
+    // 紐約當天月落約為 06:27 EST
+    expect(newYork?.visibility).toBe("part");
+    expect(newYork?.visibleBegin).toBe(lunar?.contacts.partialBegin);
+    expect(minutesBetween(newYork?.visibleEnd, "2026-03-03T11:27:00Z")).toBeLessThanOrEqual(3);
+    expect(tokyo).toMatchObject({
+      visibility: "all",
+      visibleBegin: lunar?.contacts.partialBegin,
+      visibleEnd: lunar?.contacts.partialEnd,
+    });
   });
 
   // astronomy-engine 沒有全環食類型，中心線未觸及地面的全食與環食也只回報為偏食；以 NASA 目錄核對
