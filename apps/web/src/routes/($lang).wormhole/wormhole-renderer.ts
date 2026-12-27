@@ -16,6 +16,10 @@ const FAR_SKY_SIZE = 256;
 // 垂直視角 62 度
 const HALF_VIEW = Math.tan((31 * Math.PI) / 180);
 const MAX_PIXEL_RATIO = 1.5;
+// 一幀超過這個毫秒數就算慢速裝置（多半沒有顯示卡），改用較低的解析度與較少的星點
+const SLOW_FRAME = 150;
+const REDUCED_PIXEL_SCALE = 0.5;
+const REDUCED_STAR_SCALE = 1 / 8;
 const NEAR_STARS = 8000;
 const FAR_STARS = 5000;
 // 每顆星：方向（3）、亮度、色調
@@ -42,25 +46,23 @@ export function getRadiansPerPixel(height: number): number {
   return (2 * HALF_VIEW) / height;
 }
 
-/** 均勻分布在天球上的星點；同一個種子的星空永遠相同 */
+/** 均勻分布在天球上的星點，由顯眼到不顯眼排列；同一個種子的星空永遠相同 */
 function createStars(count: number, seed: number): Float32Array {
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
-  const stars = new Float32Array(count * STAR_VALUES);
-  for (let i = 0; i < count; i++) {
+  const stars = Array.from({ length: count }, () => {
     const z = 2 * random() - 1;
     const longitude = 2 * Math.PI * random();
     const radius = Math.sqrt(1 - z * z);
     // 暗星多、亮星少
     const flux = Math.min(1.6, 0.012 * (random() + 1e-4) ** -0.95);
-    stars.set(
-      [radius * Math.cos(longitude), radius * Math.sin(longitude), z, flux, random()],
-      i * STAR_VALUES,
-    );
-  }
-  return stars;
+    return [radius * Math.cos(longitude), radius * Math.sin(longitude), z, flux, random()];
+  });
+  // 越接近正對蟲洞的方向，星光放大越多，會拉成愛因斯坦環
+  const getProminence = ([x, y, , flux]: number[]) => flux / Math.hypot(x, y);
+  return new Float32Array(stars.sort((a, b) => getProminence(b) - getProminence(a)).flat());
 }
 
 function createProgram(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
@@ -207,12 +209,41 @@ export function createWormholeRenderer(canvas: HTMLCanvasElement): WormholeRende
   let drawnView: WormholeView | null = null;
   gl.viewport(0, 0, canvas.width, canvas.height);
   let table = { criticalAngle: 0, softening: 0 };
+  let isReduced = true;
+  let isMeasured = false;
+
+  // 讀回一個像素，才會等到真的畫完
+  const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+
+  /** 量一幀完整畫面的耗時，決定要不要減量；只量一次，之後同一個視角的畫面才會完全相同 */
+  function measure(view: WormholeView) {
+    // 第一次繪製包含編譯著色器與產生天空，不列入計時，因此先以減量畫完
+    paint(view);
+    finish();
+    isReduced = false;
+    const startedAt = performance.now();
+    paint(view);
+    finish();
+    isReduced = performance.now() - startedAt > SLOW_FRAME;
+  }
 
   function draw(view: WormholeView) {
     if (!gl || gl.isContextLost()) {
       return;
     }
-    const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+    if (!isMeasured) {
+      isMeasured = true;
+      measure(view);
+    }
+    paint(view);
+  }
+
+  function paint(view: WormholeView) {
+    if (!gl) {
+      return;
+    }
+    const ratio =
+      Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO) * (isReduced ? REDUCED_PIXEL_SCALE : 1);
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
     const isResized = canvas.width !== width || canvas.height !== height;
@@ -257,7 +288,13 @@ export function createWormholeRenderer(canvas: HTMLCanvasElement): WormholeRende
       gl.uniform1i(isNearSkyUniform, Number(isNearSky));
       for (const image of [0, 1]) {
         gl.uniform1i(imageUniform, image);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+        // 星點由顯眼到不顯眼排列，減量時留下前面的
+        gl.drawArraysInstanced(
+          gl.TRIANGLE_STRIP,
+          0,
+          4,
+          isReduced ? count * REDUCED_STAR_SCALE : count,
+        );
       }
     }
   }

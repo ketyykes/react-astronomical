@@ -16,7 +16,7 @@ export default {
     alt: "Simulated view of a wormhole: a round mouth in the middle of a dark blue starry sky shows an orange-red nebula on the other side, while starlight and the Milky Way bend into arcs around it",
     caption:
       "This is a simulation, not a photo. The throat is the wormhole's narrowest point, and distances are measured in throat radii.",
-    label: "Live view of the wormhole. You are {{value}}",
+    label: "Live view of the wormhole",
     hint: "Drag the view or press the arrow keys to look around.",
     unsupported:
       "Your browser can't show the live view, which needs WebGL 2. The image above is a still of the same scene.",

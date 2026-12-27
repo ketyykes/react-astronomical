@@ -145,9 +145,9 @@ export function WormholeCanvas({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onKeyDown={handleKeyDown}
-      // 直向滑動仍用來捲動頁面，橫向拖曳才環顧
+      // 直向滑動仍用來捲動頁面、雙指仍可縮放，橫向拖曳才環顧
       className={cn(
-        "absolute inset-0 cursor-grab touch-pan-y outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",
+        "absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",
         !isLive && "invisible",
       )}
     />
