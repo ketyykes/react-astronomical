@@ -4,10 +4,11 @@
 
 ### Requirement: 火星此刻資訊
 
-| Test name                              | Scenario     | Assertion                                   | Why first  | Tier |
-| -------------------------------------- | ------------ | ------------------------------------------- | ---------- | ---- |
-| `next_opposition_matches_reference`    | 下一次火星衝 | 自 2026-12-28 → 2027-02-19，1.01 億公里 ±1% | 正確性基礎 | unit |
-| `mars_page_answers_distance_and_delay` | 開頭直接回答 | HTML 含公里數、分鐘數與下一次火星衝日期     | AEO 承諾   | e2e  |
+| Test name                              | Scenario           | Assertion                                   | Why first    | Tier |
+| -------------------------------------- | ------------------ | ------------------------------------------- | ------------ | ---- |
+| `next_opposition_matches_reference`    | 下一次火星衝       | 自 2026-12-28 → 2027-02-19，1.01 億公里 ±1% | 正確性基礎   | unit |
+| `mars_lists_next_five_oppositions`     | 比較接下來的火星衝 | 表格五列，日期遞增，每列四項數值            | 說明遠近差異 | e2e  |
+| `mars_page_answers_distance_and_delay` | 開頭直接回答       | HTML 含公里數、分鐘數與下一次火星衝日期     | AEO 承諾     | e2e  |
 
 ### Requirement: 發射窗口
 
