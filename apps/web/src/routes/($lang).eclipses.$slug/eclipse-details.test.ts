@@ -76,13 +76,19 @@ describe("日月食專頁資料", () => {
   test("lunar_view_obscuration_matches_simulation", () => {
     for (const eclipse of getAllEclipses()) {
       if (eclipse.type !== "lunar") continue;
+      // 各地同一時刻看到的月食比例相同；模擬很耗時，最佳時刻相同的城市共用一次結果
+      const coverages = new Map<number, number>();
       for (const city of CITIES) {
         const { view } = getEclipseDetails(eclipse, city);
         if (!view) continue;
-        const { frames, peakIndex } = getEclipseSimulation(eclipse, city)!;
+        const best = view.best.getTime();
+        if (!coverages.has(best)) {
+          const { frames, peakIndex } = getEclipseSimulation(eclipse, city)!;
+          coverages.set(best, frames[peakIndex].coverage);
+        }
         const label = `${eclipse.slug} ${city.id}`;
 
-        expect(view.obscuration, label).toBeCloseTo(frames[peakIndex].coverage, 2);
+        expect(view.obscuration, label).toBeCloseTo(coverages.get(best)!, 2);
         // 看不到全食時不能寫成 100%
         if (view.fullSeconds === 0) expect(view.obscuration, label).toBeLessThan(1);
       }
