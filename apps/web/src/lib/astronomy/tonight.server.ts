@@ -6,6 +6,7 @@ import {
   MoonPhase,
   Observer,
   SearchAltitude,
+  SearchHourAngle,
   SearchRiseSet,
 } from "astronomy-engine";
 
@@ -53,12 +54,10 @@ const ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE = -18;
 const MIN_PLANET_ALTITUDE = 10;
 const PRINCIPAL_PHASE_TOLERANCE = 6;
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
+const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const SAMPLE_INTERVAL = 10 * MINUTE;
 
-const PLANETS: { id: NakedEyePlanet; body: Body }[] = [
+export const PLANETS: { id: NakedEyePlanet; body: Body }[] = [
   { id: "mercury", body: Body.Mercury },
   { id: "venus", body: Body.Venus },
   { id: "mars", body: Body.Mars },
@@ -128,24 +127,25 @@ function getMoonPhaseName(date: Date): MoonPhaseName {
 }
 
 function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[] {
-  const darkTimes: Date[] = [];
-  for (let elapsed = 0; elapsed < DAY; elapsed += SAMPLE_INTERVAL) {
-    const date = new Date(nightStart.getTime() + elapsed);
-    if (getHorizontalPosition(Body.Sun, date, observer).altitude < DARK_SKY_SUN_ALTITUDE) {
-      darkTimes.push(date);
-    }
+  const searchDarkSky = (direction: 1 | -1) =>
+    SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SKY_SUN_ALTITUDE)?.date;
+  const darkStart = searchDarkSky(-1);
+  const darkEnd = searchDarkSky(1);
+  if (!darkStart || !darkEnd) {
+    return [];
   }
 
   const planets: VisiblePlanet[] = [];
   for (const { id, body } of PLANETS) {
-    let best: { bestTime: Date; altitude: number; azimuth: number } | null = null;
-    for (const date of darkTimes) {
-      const position = getHorizontalPosition(body, date, observer);
-      if (position.altitude >= MIN_PLANET_ALTITUDE && position.altitude > (best?.altitude ?? 0)) {
-        best = { bestTime: date, ...position };
-      }
-    }
-    if (best) {
+    // 仰角在中天（時角 0）時最大；中天不在天黑期間時，最佳時刻必為天黑的起點或終點。
+    // 逐時取樣約需 5 毫秒，直接求中天可大幅減少 Workers 的 CPU 時間
+    const transit = SearchHourAngle(body, observer, 0, darkStart).time.date;
+    const candidates = transit <= darkEnd ? [transit] : [darkStart, darkEnd];
+    const [best] = candidates
+      .map((bestTime) => ({ bestTime, ...getHorizontalPosition(body, bestTime, observer) }))
+      .sort((a, b) => b.altitude - a.altitude);
+
+    if (best.altitude >= MIN_PLANET_ALTITUDE) {
       planets.push({ id, ...best, magnitude: Illumination(body, best.bestTime).mag });
     }
   }
