@@ -149,21 +149,17 @@ describe("行星大事的當地可見性", () => {
   });
 
   test("conjunction_near_sun_matches_planet_night_threshold", () => {
-    // 離太陽 15.92 度：低於行星當夜計算的 16 度門檻
-    const events = getPlanetEvents(
-      new Date("2029-05-24T00:00:00Z"),
-      new Date("2029-05-25T00:00:00Z"),
-      resolveCity("london"),
-    );
+    // 相合當下離太陽 15.92 度，低於行星當夜計算的 16 度門檻；
+    // 隔天清晨水星已離太陽較遠，雪梨的兩顆行星都升到 10 度以上
+    const getView = (city: string) => {
+      const from = new Date("2029-05-24T00:00:00Z");
+      const [event] = getPlanetEvents(from, new Date("2029-05-25T00:00:00Z"), resolveCity(city));
+      expect(event).toMatchObject({ planets: ["mercury", "saturn"], sunSeparation: 15.92 });
+      return event.view;
+    };
 
-    expect([...events]).toMatchObject([
-      {
-        type: "conjunction",
-        planets: ["mercury", "saturn"],
-        sunSeparation: 15.92,
-        view: { isVisible: false, reason: "nearSun" },
-      },
-    ]);
+    expect(getView("london")).toEqual({ isVisible: false, reason: "nearSun" });
+    expect(getView("sydney")).toMatchObject({ isVisible: true });
   });
 
   test("conjunction_view_is_local", () => {

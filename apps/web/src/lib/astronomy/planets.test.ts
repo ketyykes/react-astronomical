@@ -149,6 +149,13 @@ describe("行星當夜可見時段", () => {
     expect(planet.end.getTime()).toBeLessThan(night.darkEnd!.getTime());
   });
 
+  test("window_just_after_dark_is_evening", () => {
+    // 當地 21:02–21:59，只比天黑晚 1 分鐘開始，不含天黑期間的中點
+    const { planets } = getPlanetNight(new Date("2033-08-14T12:00:00Z"), resolveCity("london"));
+
+    expect(planets.find(({ id }) => id === "mars")).toMatchObject({ period: "evening" });
+  });
+
   test.each([
     ["2026-12-28", "saturn", "evening", "cet"],
     ["2026-12-28", "venus", "morning", "lib"],

@@ -61,7 +61,7 @@ export type PlanetEvent =
   | LocalEvent<ElongationRecord, TwilightView>
   | LocalEvent<ConjunctionRecord, TwilightView>;
 
-// 離太陽較近的一顆小於此角距（度）時，天黑時不可能升到最低仰角，看不到相合；與行星當夜的判定一致
+// 看不到相合時，離太陽較近的一顆小於此角距（度）即為離太陽太近；與行星當夜的判定一致
 const NEAR_SUN_SEPARATION = MIN_PLANET_ALTITUDE - DARK_SKY_SUN_ALTITUDE;
 // 有些季節黃昏或黎明逐日變晚，下一次可能在 24 小時又幾分鐘後，因此找 2 天
 const TWILIGHT_SEARCH_DAYS = 2;
@@ -114,10 +114,12 @@ function getLocalEvent(record: PlanetEventRecord, city: City): PlanetEvent {
     const direction = record.direction === "east" ? -1 : 1;
     return { ...record, time, view: getTwilightView([record.planet], time, [direction], city) };
   }
-  if (record.sunSeparation < NEAR_SUN_SEPARATION) {
+  const view = getTwilightView(record.planets, time, [-1, 1], city);
+  // 角距是相合當下的值，前後的黃昏或黎明仍可能看得到，因此先算可見性再判斷原因
+  if (!view.isVisible && record.sunSeparation < NEAR_SUN_SEPARATION) {
     return { ...record, time, view: { isVisible: false, reason: "nearSun" } };
   }
-  return { ...record, time, view: getTwilightView(record.planets, time, [-1, 1], city) };
+  return { ...record, time, view };
 }
 
 // 時刻在 from 至 to（皆含）之間的行星大事，依時間排序。

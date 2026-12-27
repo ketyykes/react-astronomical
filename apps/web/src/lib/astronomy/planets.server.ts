@@ -135,10 +135,13 @@ function getPeriod(start: Date, end: Date, darkStart: Date, darkEnd: Date): Plan
   if (windowLength >= darkLength * ALL_NIGHT_COVERAGE) {
     return "allNight";
   }
-  if (start > darkStart && end < darkEnd) {
+  const darkMiddle = (darkStart.getTime() + darkEnd.getTime()) / 2;
+  const windowMiddle = (start.getTime() + end.getTime()) / 2;
+  const hasDarkMiddle = start.getTime() <= darkMiddle && end.getTime() >= darkMiddle;
+  if (hasDarkMiddle && start > darkStart && end < darkEnd) {
     return "midnight";
   }
-  if (start.getTime() + end.getTime() < darkStart.getTime() + darkEnd.getTime()) {
+  if (windowMiddle < darkMiddle) {
     return "evening";
   }
   return "morning";
