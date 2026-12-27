@@ -124,3 +124,45 @@ test("launch_page_explains_missing_data", async ({ request }) => {
   expect(html).toContain('href="https://spacelaunchnow.app/"');
   expect(html).not.toContain("後續發射");
 });
+
+test("countdown_updates_every_second", async ({ request, page }) => {
+  const html = await getHtml(request, "/launches");
+  expect(getText(html)).toMatch(/距離發射還有 \d 天( \d{1,2} 小時)?( \d{1,2} 分)?/);
+  expect(html).toMatch(/data-testid="countdown-seconds"[^>]*>\d{2}</);
+
+  await page.clock.install();
+  await page.goto("/launches");
+  const section = page.getByRole("region", { name: "發射倒數" });
+  const seconds = section.getByTestId("countdown-seconds");
+  // 變動的數字不給螢幕報讀器
+  await expect(
+    section.locator("[aria-hidden=true]").getByTestId("countdown-seconds"),
+  ).toBeVisible();
+  // 第一次跳動代表已完成 hydration，之後才計時
+  await expect(seconds).not.toHaveText((await seconds.textContent())!);
+  await expect(seconds).not.toHaveText((await seconds.textContent())!, { timeout: 2000 });
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // 模擬分頁隱藏很久後恢復，時間超過預定時刻
+  await page.clock.fastForward(3 * 86_400_000);
+  await expect(section).toContainText("已到預定發射時間");
+  await expect(section).toContainText("狀態可能稍後才更新");
+  await expect(seconds).toHaveCount(0);
+});
+
+test("imprecise_launch_shows_no_countdown", async ({ page }) => {
+  await page.goto("/launches");
+  // 只有下一次發射有倒數
+  await expect(page.getByRole("region", { name: "發射倒數" })).toHaveCount(1);
+  await expect(page.getByTestId("countdown-seconds")).toHaveCount(1);
+
+  const month = page
+    .getByRole("region", { name: "後續發射" })
+    .getByRole("listitem")
+    .filter({ hasText: "Metop-SG B1" });
+  await expect(month).toContainText(/\d{4}年\d{1,2}月\s*時間未定/);
+  await expect(month).not.toContainText(/\d{1,2}日|\d{2}:\d{2}/);
+  await expect(month.getByTestId("countdown-seconds")).toHaveCount(0);
+});

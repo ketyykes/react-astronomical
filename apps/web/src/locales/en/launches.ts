@@ -25,6 +25,22 @@ export default {
     missing:
       "Launch data is temporarily unavailable. Please check back in a while, or look up the latest schedule at <spaceDevs>The Space Devs</spaceDevs> or <spaceLaunchNow>Space Launch Now</spaceLaunchNow>.",
   },
+  countdown: {
+    title: "Countdown to launch",
+    units: { days: "days", hours: "hours", minutes: "min", seconds: "sec" },
+    spoken: {
+      sentence: "Launch is in {{duration}}",
+      underMinute: "Launch is in less than a minute",
+      days_one: "{{count}} day",
+      days_other: "{{count}} days",
+      hours_one: "{{count}} hour",
+      hours_other: "{{count}} hours",
+      minutes_one: "{{count}} minute",
+      minutes_other: "{{count}} minutes",
+    },
+    arrived:
+      "The scheduled launch time has arrived. The status here may take a while to show the result or a delay.",
+  },
   facts: {
     status: "Status",
     provider: "Operator",

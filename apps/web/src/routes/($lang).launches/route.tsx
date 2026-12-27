@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
-import { getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
+import { getCountdownTarget, getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
 import { getLaunchData } from "@/lib/launches.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
 import { LaunchAnswer, MissingLaunches } from "./components/launch-answer";
+import { LaunchCountdown } from "./components/launch-countdown";
 import { LaunchFaq } from "./components/launch-faq";
 import { LaunchList } from "./components/launch-list";
 import { LaunchSource } from "./components/launch-source";
@@ -33,7 +34,8 @@ async function getSchedule(now: Date) {
 
 export async function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
-  return { city, schedule: await getSchedule(new Date()) };
+  const now = new Date();
+  return { city, now, schedule: await getSchedule(now) };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -57,7 +59,8 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Launches({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("launches");
-  const { city, schedule } = loaderData;
+  const { city, now, schedule } = loaderData;
+  const countdownTarget = getCountdownTarget(schedule?.next ?? null);
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -73,6 +76,7 @@ export default function Launches({ loaderData }: Route.ComponentProps) {
           {schedule?.next && <NextLaunchFacts launch={schedule.next} />}
         </div>
       </div>
+      {countdownTarget && <LaunchCountdown target={countdownTarget} now={now} />}
       {schedule && schedule.later.length > 0 && (
         <LaunchList launches={schedule.later} city={city} />
       )}

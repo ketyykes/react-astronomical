@@ -75,3 +75,11 @@ export function getNextLaunch(launches: Launch[], now: Date): Launch | null {
   );
   return next ?? null;
 }
+
+/** 倒數的目標時刻；時間精確到分鐘以內才倒數 */
+export function getCountdownTarget(launch: Launch | null): Date | null {
+  if (!launch || getLaunchTimePrecision(launch.precision) !== "exact") {
+    return null;
+  }
+  return launch.net;
+}

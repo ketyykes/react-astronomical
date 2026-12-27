@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { getLaunchTimePrecision, getNextLaunch, getUpcomingLaunches } from "./launch-time";
+import {
+  getCountdownTarget,
+  getLaunchTimePrecision,
+  getNextLaunch,
+  getUpcomingLaunches,
+} from "./launch-time";
 import type { Launch } from "./launches.server";
 
 const NOW = new Date("2027-01-15T12:00:00Z");
@@ -55,6 +60,16 @@ test("launch_time_precision_is_classified", () => {
       expect(getLaunchTimePrecision(abbrev), abbrev).toBe(precision);
     }
   }
+});
+
+test("countdown_requires_exact_time", () => {
+  const net = "2027-01-16T00:00:00Z";
+
+  expect(getCountdownTarget(createLaunch("exact", net))).toEqual(new Date(net));
+  for (const precision of ["HR", "DAY", "M", "Q1", "Y"]) {
+    expect(getCountdownTarget(createLaunch("imprecise", net, precision)), precision).toBeNull();
+  }
+  expect(getCountdownTarget(null)).toBeNull();
 });
 
 describe("已過時間的判定", () => {

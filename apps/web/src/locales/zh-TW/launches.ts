@@ -22,6 +22,22 @@ export default {
     missing:
       "現在暫時無法取得發射資料，請過一陣子再回來看。也可以直接到 <spaceDevs>The Space Devs</spaceDevs> 或 <spaceLaunchNow>Space Launch Now</spaceLaunchNow> 查詢最新時程。",
   },
+  countdown: {
+    title: "發射倒數",
+    units: { days: "天", hours: "時", minutes: "分", seconds: "秒" },
+    // 給螢幕報讀器的固定句子
+    spoken: {
+      sentence: "距離發射還有 {{duration}}",
+      underMinute: "距離發射不到 1 分鐘",
+      days_one: "{{count}} 天",
+      days_other: "{{count}} 天",
+      hours_one: "{{count}} 小時",
+      hours_other: "{{count}} 小時",
+      minutes_one: "{{count}} 分",
+      minutes_other: "{{count}} 分",
+    },
+    arrived: "已到預定發射時間。發射結果或延期消息，這裡的狀態可能稍後才更新。",
+  },
   facts: {
     status: "狀態",
     provider: "營運單位",
