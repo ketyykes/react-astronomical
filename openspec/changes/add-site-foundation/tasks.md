@@ -2,8 +2,8 @@
 
 ## 1. 觀測城市與測試基礎
 
-- [ ] 1.1 RED: write tests `every_city_has_valid_coordinates_time_zone_and_names`, `resolve_city_returns_matching_city`, `resolve_city_falls_back_to_taipei`
-- [ ] 1.2 GREEN: 讓根目錄 `vp test` 解析 `@/`；安裝 `astronomy-engine` 與 `@fontsource/b612`；新增 `lib/cities.ts` 與兩種語系的 `cities.ts`；在 `common.ts` 加入 `site`（名稱、標語）
+- [x] 1.1 RED: write tests `every_city_has_valid_coordinates_time_zone_and_names`, `resolve_city_returns_matching_city`, `resolve_city_falls_back_to_taipei`
+- [x] 1.2 GREEN: 讓根目錄 `vp test` 解析 `@/`；安裝 `astronomy-engine` 與 `@fontsource/b612`；新增 `lib/cities.ts` 與兩種語系的 `cities.ts`；在 `common.ts` 加入 `site`（名稱、標語）
 
 ## 2. 今晚天象計算
 
