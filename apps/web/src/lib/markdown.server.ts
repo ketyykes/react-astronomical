@@ -28,18 +28,23 @@ type Translator = Extract<TranslatorConfigObject[string], (...args: never[]) => 
 // 套件的型別同時包含瀏覽器的 DOM，實際上一律是 node-html-parser 的元素
 type ParsedElement = Extract<Parameters<Translator>[0]["node"], { rawTagName: string }>;
 
-/** 標題、說明、正式網址與取得時間；錯誤頁沒有標題等資料時回傳空字串 */
-function getFrontMatter(head: ParsedElement, now: Date) {
+/** 標題、說明、網址與取得時間；錯誤頁沒有標題等資料時回傳空字串 */
+function getFrontMatter(head: ParsedElement, pageUrl: string, now: Date) {
+  const title = head.querySelector("title")?.text;
+  if (!title) return "";
+
+  // 保留城市、月份等參數，引用時打開的網頁才會是同一份內容
+  const url = new URL(pageUrl);
+  url.searchParams.delete("format");
   const fields = {
-    title: head.querySelector("title")?.text,
+    title,
     description: head.querySelector('meta[name="description"]')?.getAttribute("content"),
-    url: head.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    url: url.href,
   };
   const lines = Object.entries(fields)
     .filter(([, value]) => value)
     // JSON 字串也是合法的 YAML 字串
     .map(([name, value]) => `${name}: ${JSON.stringify(value)}`);
-  if (lines.length === 0) return "";
 
   // 內文有「此刻」等隨時間改變的數值，標示取得時間，精確到秒
   const retrieved = `retrieved: "${now.toISOString().slice(0, 19)}Z"`;
@@ -103,7 +108,7 @@ export function convertToMarkdown(html: string, pageUrl: string, now: Date) {
     {
       head: ({ node }) => ({
         ignore: false,
-        content: getFrontMatter(node as ParsedElement, now),
+        content: getFrontMatter(node as ParsedElement, pageUrl, now),
         surroundingNewlines: 2,
       }),
       main: ({ node }) => {

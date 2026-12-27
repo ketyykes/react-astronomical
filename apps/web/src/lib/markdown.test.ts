@@ -57,10 +57,10 @@ describe("convertToMarkdown", () => {
       </main><footer>頁尾</footer></body></html>`;
 
     const now = new Date("2026-08-12T10:30:45.678Z");
-    expect(convertToMarkdown(html, "https://example.com/moon?format=md", now)).toBe(`---
+    expect(convertToMarkdown(html, "https://example.com/moon?city=tokyo&format=md", now)).toBe(`---
 title: "A & B"
 description: "說明"
-url: "https://example.com/moon"
+url: "https://example.com/moon?city=tokyo"
 retrieved: "2026-08-12T10:30:45Z"
 ---
 

@@ -41,6 +41,15 @@ test("format_param_returns_markdown", async ({ request, baseURL }) => {
   expect(markdown).not.toContain("format=md");
 });
 
+test("markdown_url_keeps_city_and_month", async ({ request, baseURL }) => {
+  const query = "city=tokyo&month=2027-08";
+  const markdown = await getMarkdown(await request.get(`/en/moon?${query}&format=md`));
+  const { meta } = await (await request.get(`/api/v1/moon?${query}&lang=en`)).json();
+
+  expect(meta.url).toBe(`${baseURL}/en/moon?${query}`);
+  expect(markdown).toContain(`url: "${meta.url}"`);
+});
+
 test("browsers_still_get_html", async ({ page }) => {
   for (const path of ["/", "/eclipses", "/en/moon"]) {
     const response = await page.goto(path);
