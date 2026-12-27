@@ -164,6 +164,24 @@ function getPlanet(
   };
 }
 
+// 只算一顆行星的當夜，結果與 getPlanetNight() 中的同一顆相同
+export function getSinglePlanetNight(
+  id: PlanetId,
+  now: Date,
+  city: City,
+): VisiblePlanetNight | HiddenPlanetNight {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const nightStart = getNightStart(now, city);
+  const faintPlanet = FAINT_PLANETS.find((planet) => planet.id === id);
+  if (faintPlanet) {
+    const fullDark = getDarkPeriod(nightStart, observer, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE);
+    return getPlanet(faintPlanet, "binoculars", fullDark, nightStart, observer);
+  }
+  const planet = PLANETS.find((candidate) => candidate.id === id)!;
+  const dark = getDarkPeriod(nightStart, observer, DARK_SKY_SUN_ALTITUDE);
+  return getPlanet(planet, "nakedEye", dark, nightStart, observer);
+}
+
 export function getPlanetNight(now: Date, city: City): PlanetNight {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
