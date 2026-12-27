@@ -1,8 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
-
-import { NasaLink } from "./nasa-link";
+import { SourceLink } from "@/components/source-link";
 
 export function ProbeSources() {
   const { t } = useTranslation("probes");
@@ -14,7 +13,7 @@ export function ProbeSources() {
           <Trans
             t={t}
             i18nKey="sources.data"
-            components={{ nasa: <NasaLink href="https://ssd.jpl.nasa.gov/horizons/" /> }}
+            components={{ nasa: <SourceLink href="https://ssd.jpl.nasa.gov/horizons/" /> }}
           />
         </p>
         <p>{t("sources.updating")}</p>

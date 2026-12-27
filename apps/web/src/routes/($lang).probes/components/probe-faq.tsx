@@ -1,8 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
-
-import { NasaLink } from "./nasa-link";
+import { SourceLink } from "@/components/source-link";
 
 const VOYAGER_FAQ = "https://science.nasa.gov/mission/voyager/frequently-asked-questions/";
 
@@ -29,7 +28,7 @@ export function ProbeFaq() {
               <Trans
                 t={t}
                 i18nKey={`faq.${id}.answer`}
-                components={{ nasa: <NasaLink href={source} /> }}
+                components={{ nasa: <SourceLink href={source} /> }}
               />
             </p>
           </div>

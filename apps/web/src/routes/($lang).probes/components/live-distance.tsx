@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-
+import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 
 import { formatNumber } from "./format-probe";
@@ -20,16 +19,7 @@ export function LiveDistance({
   spoken: string;
 }) {
   const { locale } = useLocale();
-  // 首次渲染與伺服器一致；不使用裝置時鐘的時刻，避免時鐘不準時數字跳動
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
-  useEffect(() => {
-    const start = performance.now();
-    const update = () => setElapsedSeconds((performance.now() - start) / 1000);
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [now]);
+  const elapsedSeconds = useElapsedMs(now) / 1000;
 
   return (
     <>

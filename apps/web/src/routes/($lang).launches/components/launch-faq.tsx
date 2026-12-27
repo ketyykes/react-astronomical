@@ -1,8 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
-
-import { SourceLink } from "./source-link";
+import { SourceLink } from "@/components/source-link";
 
 const QUESTIONS = ["delays", "webcast", "taiwan"] as const;
 

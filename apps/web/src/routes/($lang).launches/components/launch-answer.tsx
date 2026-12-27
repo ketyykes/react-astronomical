@@ -1,11 +1,11 @@
 import { Trans, useTranslation } from "react-i18next";
 
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import type { Launch } from "@/lib/launches.server";
 
 import { formatNextLaunchTime, getSiteName } from "./format-launch";
-import { SourceLink } from "./source-link";
 
 /** 開頭的答案：下一次發射的時間、火箭、發射場與任務；next 為 null 代表近期的時間都還沒確定 */
 export function LaunchAnswer({ next, city }: { next: Launch | null; city: City }) {

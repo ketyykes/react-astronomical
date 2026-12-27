@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import { PROBES } from "@/lib/astronomy/probes";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
@@ -11,7 +12,6 @@ import type resources from "@/locales";
 
 import { formatAu, formatDistance, formatLightTime, formatNumber } from "./format-probe";
 import { LiveDistance } from "./live-distance";
-import { NasaLink } from "./nasa-link";
 import { PROBE_MISSIONS } from "./probe-missions";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["probes"]["constellations"];
@@ -60,7 +60,7 @@ function ProbeItem({ probe, now }: { probe: ProbeStatus; now: Date }) {
         <Trans
           t={t}
           i18nKey={`list.status.${id}`}
-          components={{ nasa: <NasaLink href={source} /> }}
+          components={{ nasa: <SourceLink href={source} /> }}
         />
       </p>
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">

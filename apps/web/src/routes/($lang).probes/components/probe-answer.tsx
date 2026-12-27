@@ -1,10 +1,10 @@
 import { Trans, useTranslation } from "react-i18next";
 
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
 
 import { formatAu, formatBillionMiles, formatDistance, formatLightTime } from "./format-probe";
-import { NasaLink } from "./nasa-link";
 
 /** 開頭的答案：離地球最遠的人造物體，每句都可單獨引用 */
 export function ProbeAnswer({ probe }: { probe: ProbeStatus }) {
@@ -28,7 +28,7 @@ export function ProbeAnswer({ probe }: { probe: ProbeStatus }) {
           i18nKey="answer.beyondLightDay"
           components={{
             nasa: (
-              <NasaLink href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" />
+              <SourceLink href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" />
             ),
           }}
         />

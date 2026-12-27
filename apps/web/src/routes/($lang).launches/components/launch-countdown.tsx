@@ -1,5 +1,7 @@
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+
+import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 
 const UNITS = ["days", "hours", "minutes", "seconds"] as const;
 
@@ -19,17 +21,7 @@ function splitDuration(totalSeconds: number) {
 export function LaunchCountdown({ target, now }: { target: Date; now: Date }) {
   const { t } = useTranslation("launches");
   const titleId = useId();
-  // 首次渲染與伺服器一致
-  const [elapsedMs, setElapsedMs] = useState(0);
-
-  useEffect(() => {
-    // 只取裝置時鐘的差值，時鐘不準也不影響；分頁隱藏或裝置睡眠的時間也會算進去
-    const start = Date.now();
-    const update = () => setElapsedMs(Date.now() - start);
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [now]);
+  const elapsedMs = useElapsedMs(now);
 
   const loadedMs = target.getTime() - now.getTime();
   const remainingSeconds = Math.ceil((loadedMs - elapsedMs) / 1000);

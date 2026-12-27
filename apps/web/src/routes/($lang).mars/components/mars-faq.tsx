@@ -1,8 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
-
-import { SourceLink } from "./source-link";
+import { SourceLink } from "@/components/source-link";
 
 const PODCAST = "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/mars-is-hard-heres-why/";
 
