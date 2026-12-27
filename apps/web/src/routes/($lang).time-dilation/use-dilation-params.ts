@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigation, useSearchParams } from "react-router";
 
 import { type DilationParams, parseDilationParams } from "@/lib/physics/time-dilation";
 
@@ -9,6 +9,7 @@ const WRITE_DELAY = 300;
 /** 計算條件以網址參數為準；滑桿的變更先反映在畫面，停手後才寫回網址 */
 export function useDilationParams() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const isNavigating = useNavigation().state !== "idle";
   const search = searchParams.toString();
   const [changes, setChanges] = useState<Partial<DilationParams>>({});
   const [lastSearch, setLastSearch] = useState(search);
@@ -35,7 +36,8 @@ export function useDilationParams() {
   const nextSearch = getSearch({});
 
   useEffect(() => {
-    if (nextSearch === search) {
+    // 換頁途中寫入網址會取消換頁；如果換頁後仍在這一頁，會重新計時
+    if (nextSearch === search || isNavigating) {
       return;
     }
     const timer = setTimeout(() => {
@@ -47,7 +49,7 @@ export function useDilationParams() {
       setSearchParams(nextSearch, { replace: true, preventScrollReset: true });
     }, WRITE_DELAY);
     return () => clearTimeout(timer);
-  }, [nextSearch, search, setSearchParams]);
+  }, [nextSearch, search, isNavigating, setSearchParams]);
 
   const urlParams = parseDilationParams(searchParams);
 

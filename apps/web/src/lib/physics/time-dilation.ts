@@ -63,7 +63,8 @@ export function parseDilationParams(params: URLSearchParams): DilationParams {
   const destination = DESTINATIONS.find(({ id }) => id === params.get("trip"));
   return {
     mode: params.get("mode") === "gravity" ? "gravity" : "speed",
-    beta: parseNumber(params.get("beta"), BETA_RANGE),
+    // 只取到小數 8 位，與畫面顯示的精度一致；慢到幾乎不動時視為停在原地
+    beta: Number(parseNumber(params.get("beta"), BETA_RANGE).toFixed(8)),
     trip: destination?.id ?? DESTINATIONS[0].id,
     radius: parseNumber(params.get("radius"), RADIUS_RANGE),
   };

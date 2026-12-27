@@ -59,12 +59,12 @@ function Clock({
   isTraveler?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+    <div className="flex flex-col gap-3 sm:max-lg:flex-row sm:max-lg:items-center sm:max-lg:gap-4">
       <svg
         aria-hidden
         viewBox="-50 -50 100 100"
         className={cn(
-          "block w-full max-w-32 shrink-0 sm:w-28 lg:w-40 lg:max-w-40",
+          "block w-full max-w-32 shrink-0 sm:max-lg:w-28",
           isTraveler ? "text-primary" : "text-foreground",
         )}
       >
@@ -98,7 +98,8 @@ function Clock({
       </svg>
       <div>
         <p className="text-sm text-muted-foreground">{name}</p>
-        <p className="mt-1 text-xl leading-tight font-bold text-balance break-keep tabular-nums sm:text-2xl sm:leading-tight">
+        {/* 較窄時單位可能換行，預留兩行，拖曳滑桿時下方才不會跳動 */}
+        <p className="mt-1 text-xl leading-tight max-lg:min-h-[2lh] font-bold text-balance break-keep tabular-nums sm:text-2xl sm:leading-tight">
           {time}
         </p>
       </div>

@@ -26,8 +26,12 @@ export function DilationCalculator({ state }: { state: DilationState }) {
   const { params, urlParams, search, getSearch, change } = state;
   const { mode, beta, trip, radius } = params;
   const { factor, reference, traveler } = getDilationResult(t, params, locale);
-  // 剛開啟頁面時不播報，條件寫入網址後才播報新的結果
+  // 剛開啟頁面時不播報，條件寫入網址後才播報；之後就算改回最初的條件也要播報
   const [initialSearch] = useState(search);
+  const [hasChanged, setHasChanged] = useState(false);
+  if (!hasChanged && search !== initialSearch) {
+    setHasChanged(true);
+  }
 
   const slider =
     mode === "speed"
@@ -97,7 +101,10 @@ export function DilationCalculator({ state }: { state: DilationState }) {
           ].map(([name, value]) => (
             <div key={name} className="last:shrink-0 last:text-right">
               <dt className="text-sm text-muted-foreground">{name}</dt>
-              <dd className="mt-1 text-xl font-bold sm:text-2xl">{value}</dd>
+              {/* 預留換行的高度，拖曳時滑桿才不會跳動 */}
+              <dd className="mt-1 text-xl font-bold max-[22.4rem]:min-h-[2lh] sm:text-2xl max-sm:[&:lang(en)]:min-h-[2lh] max-[22.4rem]:[&:lang(en)]:min-h-[3lh]">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -108,7 +115,7 @@ export function DilationCalculator({ state }: { state: DilationState }) {
           {...slider}
         />
         <p role="status" className="sr-only">
-          {search !== initialSearch && getDilationResult(t, urlParams, locale).answer}
+          {hasChanged && getDilationResult(t, urlParams, locale).answer}
         </p>
         <div className="mt-4 max-w-prose space-y-3 text-sm leading-relaxed text-pretty text-muted-foreground">
           <p>{t(`calculator.note.${mode}`)}</p>

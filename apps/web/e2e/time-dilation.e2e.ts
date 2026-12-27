@@ -117,3 +117,57 @@ test("dilation_lab_works_without_javascript", async ({ browser, baseURL }) => {
   await expect(page.getByText(/^在離黑洞中心 3 倍史瓦西半徑/)).toBeVisible();
   await context.close();
 });
+
+test("slider_change_does_not_cancel_navigation", async ({ page }) => {
+  await page.goto("/time-dilation");
+  const slider = page.getByRole("slider", { name: "速度" });
+  await slider.press("ArrowRight");
+  await expect(page).toHaveURL(/beta=/);
+
+  // 目標頁載入的時間比滑桿寫入網址的延遲長
+  await page.route(/\/moon\.data/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  const request = page.waitForRequest(/\/moon\.data/);
+  await slider.press("ArrowRight");
+  await page.locator('a[href^="/moon"]').first().click();
+  await request;
+  await expect(page).toHaveURL(/\/moon/);
+  await expect(slider).toBeHidden();
+});
+
+test("dilation_status_stays_after_returning_to_initial_value", async ({ page }) => {
+  await page.goto("/time-dilation?beta=0.99");
+  const slider = page.getByRole("slider", { name: "速度" });
+  const status = page.getByRole("region", { name: "你的時間會差多少？" }).getByRole("status");
+  await expect(status).toBeEmpty();
+
+  await slider.press("ArrowRight");
+  await expect(status).toHaveText(/^以光速的 99\.0/);
+  await slider.press("ArrowLeft");
+  await expect(status).toHaveText(/^以光速的 99% /);
+});
+
+for (const { path, width } of [
+  { path: "/en/time-dilation?trip=galactic-center", width: 360 },
+  { path: "/en/time-dilation?trip=galactic-center", width: 1280 },
+  { path: "/time-dilation?mode=gravity", width: 390 },
+]) {
+  test(`dragging_does_not_move_slider ${path} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const slider = page.getByRole("slider");
+    const { min, max } = await slider.evaluate((input: HTMLInputElement) => ({
+      min: Number(input.min),
+      max: Number(input.max),
+    }));
+    const tops = new Set<number>();
+    for (let position = min; position <= max; position += 30) {
+      await slider.fill(String(position));
+      await expect(slider).toHaveValue(String(position));
+      tops.add(await slider.evaluate((input) => input.getBoundingClientRect().top + scrollY));
+    }
+    expect([...tops]).toHaveLength(1);
+  });
+}

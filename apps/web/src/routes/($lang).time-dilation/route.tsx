@@ -49,8 +49,10 @@ export default function TimeDilation() {
             {t("title")}
           </h1>
           <div className="max-w-prose space-y-4 lg:pt-2">
-            {/* 預留兩行，拖曳滑桿時下方才不會跳動 */}
-            <p className="min-h-[2lh] text-xl leading-relaxed text-pretty">{answer}</p>
+            {/* 依各語系與寬度最長的句子預留行數，拖曳滑桿時下方才不會跳動 */}
+            <p className="min-h-[3lh] text-xl leading-relaxed text-pretty sm:min-h-[2lh] [&:lang(en)]:min-h-[5lh] max-[22.4rem]:[&:lang(en)]:min-h-[6lh] sm:[&:lang(en)]:min-h-[3lh]">
+              {answer}
+            </p>
             <p className="leading-relaxed text-pretty text-muted-foreground">{t("intro")}</p>
           </div>
         </div>

@@ -105,7 +105,7 @@ export default {
     feeling: {
       question: "Would a traveler feel time slowing down?",
       answer:
-        "A traveler would not feel time slowing down. Watches, heartbeats and thoughts on board all keep the same pace, so everything seems normal. Only after returning to Earth and comparing clocks would they find that less time had passed for them. From their point of view, they arrive early because the trip got shorter: at 90% of light speed, the 4.2 light-years to Proxima Centauri shrink to about 1.9.",
+        "A traveler would not feel time slowing down. Watches, heartbeats and thoughts on board all keep the same pace, so everything seems normal. Only after returning to Earth and comparing clocks would they find that less time had passed for them. From their point of view, they arrive early because the trip got shorter: at 90% of light speed, the 4.25 light-years to Proxima Centauri shrink to about 1.9.",
     },
     limit: {
       question: "Why can't anything go faster than light?",

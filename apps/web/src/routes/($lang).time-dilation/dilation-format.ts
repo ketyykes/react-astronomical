@@ -91,8 +91,9 @@ function formatSeconds(t: T, totalSeconds: number, locale: Locale): string {
     .join(" ");
 }
 
+/** beta 最多到小數 8 位，換成百分比後是 6 位 */
 export function formatSpeed(beta: number, locale: Locale): string {
-  return beta.toLocaleString(locale, { style: "percent", maximumFractionDigits: 4 });
+  return beta.toLocaleString(locale, { style: "percent", maximumFractionDigits: 6 });
 }
 
 export function formatRadius(radius: number, locale: Locale): string {

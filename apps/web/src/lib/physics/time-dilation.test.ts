@@ -38,6 +38,13 @@ describe("time dilation", () => {
     });
   });
 
+  test("rounds_beta_to_eight_decimals", () => {
+    expect(parse("beta=0.1234567891").beta).toBe(0.12345679);
+    for (const beta of ["1e-9", "1e-300", "1e-310"]) {
+      expect(parse(`beta=${beta}`).beta, beta).toBe(0);
+    }
+  });
+
   test("uses_defaults_for_invalid_dilation_params", () => {
     const queries = [
       "",
