@@ -1,0 +1,68 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import resources from "@/locales";
+import { loader as llmsLoader } from "@/routes/llms[.]txt";
+import { loader as robotsLoader } from "@/routes/robots[.]txt";
+import { loader as sitemapLoader } from "@/routes/sitemap[.]xml";
+
+const ORIGIN = "https://example.com";
+
+// 帶查詢參數，確認輸出的網址只取請求的來源
+function createArgs(path: string) {
+  return { request: new Request(`${ORIGIN}${path}?city=tokyo`) };
+}
+
+describe("探索檔案", () => {
+  test("sitemap_lists_public_pages_in_each_locale", async () => {
+    const response = sitemapLoader(createArgs("/sitemap.xml"));
+    const body = await response.text();
+
+    expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8");
+    expect(body).toContain(`<loc>${ORIGIN}/</loc>`);
+    expect(body).toContain(`<loc>${ORIGIN}/en</loc>`);
+    for (const [hreflang, path] of [
+      ["zh-TW", "/"],
+      ["en", "/en"],
+      ["x-default", "/"],
+    ]) {
+      const link = `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${ORIGIN}${path}"/>`;
+      // 中英兩個 <url> 都要列出完整的語系對應
+      expect(body.split(link)).toHaveLength(3);
+    }
+    expect(body).not.toMatch(/login|dashboard|city/);
+  });
+
+  test("robots_disallows_private_pages_and_links_sitemap", async () => {
+    const response = robotsLoader(createArgs("/robots.txt"));
+    const lines = (await response.text()).split("\n");
+
+    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /login",
+        "Disallow: /dashboard",
+        "Disallow: /en/login",
+        "Disallow: /en/dashboard",
+        `Sitemap: ${ORIGIN}/sitemap.xml`,
+      ]),
+    );
+  });
+
+  test("llms_text_describes_public_pages", async () => {
+    const response = llmsLoader(createArgs("/llms.txt"));
+    const body = await response.text();
+
+    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(body.split("\n")[0]).toBe("# 觀天 Skywell");
+    expect(body).toContain(`\n> ${resources["zh-TW"].common.site.tagline}\n`);
+    for (const [locale, path] of [
+      ["zh-TW", "/"],
+      ["en", "/en"],
+    ] as const) {
+      const { title, description } = resources[locale].home.meta;
+      expect(body).toContain(`## ${locale}\n\n- [${title}](${ORIGIN}${path}): ${description}`);
+    }
+  });
+});
