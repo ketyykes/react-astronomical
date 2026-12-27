@@ -1,0 +1,199 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { CITIES } from "../src/lib/cities";
+import { WEB_URL } from "./fixtures/servers";
+
+const TOOL_NAMES = [
+  "get_deep_space_probes",
+  "get_eclipses",
+  "get_iss_passes",
+  "get_mars",
+  "get_meteor_showers",
+  "get_moon",
+  "get_rocket_launches",
+  "get_sky_events",
+  "get_tonight_sky",
+];
+
+/** 記錄 WebMCP 才需要的下載：工具描述與註冊模組 */
+function trackDownloads(page: Page) {
+  const downloads = { openApi: 0, module: 0 };
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname === "/openapi.json") {
+      downloads.openApi += 1;
+    } else if (pathname.endsWith("/lib/web-mcp.ts")) {
+      downloads.module += 1;
+    }
+  });
+  return downloads;
+}
+
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+/** 依規格模擬 window.toolManager：名稱不可重複，signal 中止時解除註冊 */
+async function installToolManager(page: Page) {
+  await page.addInitScript(() => {
+    const tools = new Map<string, any>();
+    const fake = { tools, registrations: 0, ready: null as Promise<unknown> | null };
+    const toolManager = {
+      async registerTool(tool: any, { signal }: { signal?: AbortSignal } = {}) {
+        signal?.throwIfAborted();
+        if (tools.has(tool.name)) {
+          throw new DOMException("Duplicate tool name", "InvalidStateError");
+        }
+        tools.set(tool.name, tool);
+        fake.registrations += 1;
+        signal?.addEventListener("abort", () => tools.delete(tool.name));
+      },
+      waitForToolsUntil(promise: Promise<unknown>) {
+        fake.ready = promise;
+      },
+    };
+    Object.assign(window, { fakeWebMcp: fake });
+    Object.defineProperty(window, "toolManager", { value: toolManager });
+  });
+}
+
+function getRegisteredNames(page: Page) {
+  return page.evaluate(() => [...(window as any).fakeWebMcp.tools.keys()].sort());
+}
+
+/** 與瀏覽器相同，輸入與結果都經過 JSON 轉換，失敗時只取得錯誤訊息 */
+function executeTool(page: Page, name: string, input: Record<string, unknown>) {
+  return page.evaluate(
+    async ([toolName, toolInput]) => {
+      const tool = (window as any).fakeWebMcp.tools.get(toolName);
+      try {
+        const { signal } = new AbortController();
+        return { result: JSON.parse(JSON.stringify(await tool.execute(toolInput, { signal }))) };
+      } catch (error) {
+        return { error: (error as Error).message };
+      }
+    },
+    [name, input] as const,
+  );
+}
+
+/** 在前端換頁；標記還在代表沒有整頁重新載入，也就是 hydration 已完成 */
+async function navigateToMoon(page: Page) {
+  await page.evaluate(() => Object.assign(window, { isSameDocument: true }));
+  await page
+    .getByRole("navigation", { name: "主要導覽" })
+    .getByRole("link", { name: "月相" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("今晚的月亮");
+  expect(await page.evaluate(() => (window as any).isSameDocument)).toBe(true);
+}
+
+test.beforeEach(async ({ page }) => {
+  // 模擬未登入狀態，不需要啟動後端
+  await page.route("**/api/auth/get-session", (route) =>
+    route.fulfill({
+      json: null,
+      headers: {
+        "access-control-allow-origin": route.request().headers().origin ?? "*",
+        "access-control-allow-credentials": "true",
+      },
+    }),
+  );
+});
+
+test("webmcp_registers_tools_when_supported", async ({ page }) => {
+  const downloads = trackDownloads(page);
+  const errors = trackErrors(page);
+  await installToolManager(page);
+  await page.goto("/");
+
+  await expect.poll(() => getRegisteredNames(page)).toEqual(TOOL_NAMES);
+  expect(downloads).toEqual({ openApi: 1, module: 1 });
+
+  const tools = await page.evaluate(async () => {
+    const { ready, tools: registered } = (window as any).fakeWebMcp;
+    // 代理程式會等到這個 promise 完成才讀取工具清單
+    await ready;
+    return ready && [...registered.values()].map((tool) => JSON.parse(JSON.stringify(tool)));
+  });
+  for (const { name, naturalLanguageProperties } of tools) {
+    const { title, description, inputSchema, outputSchema, annotations } =
+      naturalLanguageProperties;
+    expect(title, name).toBeTruthy();
+    expect(description, name).toBeTruthy();
+    expect(annotations, name).toEqual({ effectHint: "none" });
+    expect(inputSchema, name).toMatchObject({
+      type: "object",
+      properties: {
+        city: {
+          type: "string",
+          description: expect.stringMatching(/./),
+          enum: CITIES.map(({ id }) => id),
+          default: "taipei",
+        },
+      },
+      required: [],
+      additionalProperties: false,
+    });
+    expect(outputSchema.required, name).toEqual(["data", "meta"]);
+  }
+
+  const tokyo = await executeTool(page, "get_tonight_sky", { city: "tokyo", lang: "en" });
+  expect(tokyo.result).toMatchObject({
+    data: { city: { id: "tokyo", timeZone: "Asia/Tokyo" } },
+    meta: { url: `${WEB_URL}/en?city=tokyo` },
+  });
+  // 沒有參數時由 API 套用預設值；數字參數也能通過 API 的檢查
+  expect((await executeTool(page, "get_tonight_sky", {})).result.data.city.id).toBe("taipei");
+  expect((await executeTool(page, "get_sky_events", { limit: 2 })).result).toHaveProperty("data");
+  expect(errors).toEqual([]);
+
+  const invalid = await executeTool(page, "get_tonight_sky", { city: "atlantis" });
+  expect(invalid.result).toBeUndefined();
+  for (const { id } of CITIES) {
+    expect(invalid.error).toContain(id);
+  }
+
+  // 換頁不重複註冊
+  await navigateToMoon(page);
+  expect(await getRegisteredNames(page)).toEqual(TOOL_NAMES);
+  expect(await page.evaluate(() => (window as any).fakeWebMcp.registrations)).toBe(
+    TOOL_NAMES.length,
+  );
+});
+
+test("webmcp_is_silent_when_unsupported", async ({ page }) => {
+  const downloads = trackDownloads(page);
+  const errors = trackErrors(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => "toolManager" in window)).toBe(false);
+
+  // 換頁後再等一次閒置，確認沒有延後的下載
+  await navigateToMoon(page);
+  await page.evaluate(() => new Promise((resolve) => requestIdleCallback(resolve)));
+  await page.waitForLoadState("networkidle");
+
+  expect(downloads).toEqual({ openApi: 0, module: 0 });
+  expect(errors).toEqual([]);
+});
+
+test("webmcp_failure_does_not_affect_page", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await installToolManager(page);
+  await page.route("**/openapi.json", (route) => route.fulfill({ status: 500, body: "" }));
+  const response = page.waitForResponse("**/openapi.json");
+  await page.goto("/");
+  await response;
+
+  await navigateToMoon(page);
+  expect(await getRegisteredNames(page)).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});

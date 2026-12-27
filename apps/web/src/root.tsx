@@ -15,6 +15,7 @@ import type { Route } from "./+types/root";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
+import { WebMcp } from "./components/web-mcp";
 import { useLocale } from "./hooks/use-locale";
 import { i18nextMiddleware } from "./i18n/middleware";
 
@@ -71,6 +72,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <SiteFooter />
           <Toaster richColors />
         </ThemeProvider>
+        <WebMcp />
         <ScrollRestoration />
         <Scripts />
       </body>
