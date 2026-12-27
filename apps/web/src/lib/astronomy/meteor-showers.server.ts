@@ -1,5 +1,7 @@
 import {
   Body,
+  Equator,
+  Horizon,
   Illumination,
   Observer,
   RotateVector,
@@ -62,6 +64,8 @@ const PRECESSION_PER_CENTURY = 1.396971;
 const NEW_YEAR_SOLAR_LONGITUDE = 280;
 
 export const SAMPLE_INTERVAL = HOUR / 2;
+// 月亮移動較快，且站心座標受視差影響，每 2 小時計算一次才夠準確
+const MOON_EQUATOR_INTERVAL = 2 * HOUR;
 // 觀測夜最晚在極大後一天多結束，往前多找幾天才不會漏掉還看得到的那一次
 const LOOKBACK = 3 * DAY;
 // 日出日落時太陽中心的仰角（度），含大氣折射與太陽半徑
@@ -199,6 +203,34 @@ function getMoonInterference(samples: ShowerSample[], illumination: number): Moo
   return "severe";
 }
 
+// 赤道座標的計算最耗時，而太陽與月亮在天球上移動很慢，因此只每隔 interval 計算一次，
+// 其餘時刻以線性內插取得，再換算仰角；與逐筆計算相差不到 0.05 度
+function createAltitudeFinder(body: Body, start: Date, interval: number, observer: Observer) {
+  const equators = new Map<number, { ra: number; dec: number }>();
+  const getEquator = (index: number) => {
+    let equator = equators.get(index);
+    if (!equator) {
+      const time = new Date(start.getTime() + index * interval);
+      equator = Equator(body, time, observer, true, true);
+      equators.set(index, equator);
+    }
+    return equator;
+  };
+
+  return (time: Date): number => {
+    const position = (time.getTime() - start.getTime()) / interval;
+    const index = Math.floor(position);
+    const fraction = position - index;
+    const from = getEquator(index);
+    const to = getEquator(index + 1);
+    // 赤經（小時）只會增加，變小代表越過 24 時回到 0 時
+    const nextRa = to.ra < from.ra ? to.ra + 24 : to.ra;
+    const ra = (from.ra + (nextRa - from.ra) * fraction) % 24;
+    const dec = from.dec + (to.dec - from.dec) * fraction;
+    return Horizon(time, observer, ra, dec).altitude;
+  };
+}
+
 function sampleNight(
   shower: MeteorShower,
   peak: Date,
@@ -210,12 +242,19 @@ function sampleNight(
     Body.Moon,
     new Date(nightStart.getTime() + DAY / 2),
   );
+  const getSunAltitude = createAltitudeFinder(Body.Sun, nightStart, DAY, observer);
+  const getMoonAltitude = createAltitudeFinder(
+    Body.Moon,
+    nightStart,
+    MOON_EQUATOR_INTERVAL,
+    observer,
+  );
   const samples: NightSample[] = [];
 
   // 清單中的城市與 UTC 都相差整數小時，從正午起算即可對齊當地整點
   for (let offset = 0; offset < DAY; offset += SAMPLE_INTERVAL) {
     const time = new Date(nightStart.getTime() + offset);
-    const sunAltitude = getHorizontalPosition(Body.Sun, time, observer).altitude;
+    const sunAltitude = getSunAltitude(time);
     if (sunAltitude > SUNSET_SUN_ALTITUDE) {
       continue;
     }
@@ -224,7 +263,7 @@ function sampleNight(
       time,
       radiantAltitude: radiant.altitude,
       sunAltitude,
-      moonAltitude: getHorizontalPosition(Body.Moon, time, observer).altitude,
+      moonAltitude: getMoonAltitude(time),
     };
     const exactRate = getExpectedRate(shower, peak, sample, illumination);
     samples.push({

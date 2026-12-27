@@ -14,7 +14,7 @@ import {
   INTERMEDIATE_PHASES,
   type MoonPhaseName,
 } from "@/lib/astronomy/tonight.server";
-import type { City } from "@/lib/cities";
+import type { City, CityId } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
 export interface MoonState {
@@ -101,7 +101,7 @@ function formatMonth(year: number, monthIndex: number): string {
   return new Date(Date.UTC(year, monthIndex, 1)).toISOString().slice(0, 7);
 }
 
-export function getMoonMonth(month: string, city: City): MoonMonth {
+function buildMoonMonth(month: string, city: City): MoonMonth {
   const [year, monthNumber] = month.split("-").map(Number);
   const monthIndex = monthNumber - 1;
   const monthStart = Date.UTC(year, monthIndex, 1);
@@ -122,7 +122,8 @@ export function getMoonMonth(month: string, city: City): MoonMonth {
     // 以隔日 00:00 UTC 回推，可取得當日的當地正午；日光節約時間在凌晨轉換，正午加 9 小時即為 21:00
     const noon = getLatestNoon(new Date(Date.UTC(year, monthIndex, day + 1)), city);
     const evening = new Date(noon.getTime() + 9 * HOUR);
-    const { phaseAngle, illumination } = getMoonState(evening);
+    const phaseAngle = MoonPhase(evening);
+    const illumination = Illumination(Body.Moon, evening).phase_fraction;
     const event = quarters.get(date);
 
     days.push({
@@ -144,4 +145,17 @@ export function getMoonMonth(month: string, city: City): MoonMonth {
     first: FIRST_MONTH,
     last: LAST_MONTH,
   };
+}
+
+// 每個城市只保留最近查詢的月份，避免記憶體無限增加
+const cache = new Map<CityId, MoonMonth>();
+
+export function getMoonMonth(month: string, city: City): MoonMonth {
+  const cached = cache.get(city.id);
+  if (cached?.month === month) {
+    return cached;
+  }
+  const calendar = buildMoonMonth(month, city);
+  cache.set(city.id, calendar);
+  return calendar;
 }

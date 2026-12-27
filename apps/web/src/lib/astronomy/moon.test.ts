@@ -34,6 +34,17 @@ describe("月相與月曆", () => {
     });
   });
 
+  test("month_calendar_is_separate_for_each_month_and_city", () => {
+    // 2027-01-22 12:17Z 滿月，雪梨同為 22 日；2027-02-20 23:23Z 滿月，雪梨已是 21 日
+    const getFullMoon = (month: string, cityId: string) =>
+      getMoonMonth(month, resolveCity(cityId)).days.find(({ phase }) => phase === "full")?.date;
+
+    expect(getFullMoon("2027-01", "london")).toBe("2027-01-22");
+    expect(getFullMoon("2027-02", "london")).toBe("2027-02-20");
+    expect(getFullMoon("2027-02", "sydney")).toBe("2027-02-21");
+    expect(getFullMoon("2027-01", "london")).toBe("2027-01-22");
+  });
+
   test("invalid_month_falls_back_to_current", () => {
     // 台北時間已進入 2027 年
     const now = new Date("2026-12-31T20:00:00Z");

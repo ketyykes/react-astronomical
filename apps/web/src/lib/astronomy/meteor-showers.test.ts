@@ -1,3 +1,4 @@
+import { Body, Observer } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
 import { METEOR_SHOWERS, type MeteorShowerId } from "@/lib/astronomy/meteor-showers";
@@ -7,6 +8,7 @@ import {
   getPeakTime,
   getShowerNight,
 } from "@/lib/astronomy/meteor-showers.server";
+import { getHorizontalPosition } from "@/lib/astronomy/tonight.server";
 import { type CityId, resolveCity } from "@/lib/cities";
 
 const HOUR = 3_600_000;
@@ -83,6 +85,24 @@ describe("城市觀賞條件", () => {
     expect(radiantDown.length).toBeGreaterThan(0);
     expect(radiantDown.every((sample) => sample.rate === 0)).toBe(true);
     expect(dark.some((sample) => sample.rate > 0)).toBe(true);
+  });
+
+  test("interpolated_altitudes_match_direct_calculation", () => {
+    const { latitude, longitude } = resolveCity("taipei");
+    const observer = new Observer(latitude, longitude, 0);
+
+    // 2029 年雙子座流星雨當夜，月亮的赤經由 24 時回到 0 時
+    for (const { id } of METEOR_SHOWERS) {
+      for (const year of [2027, 2029]) {
+        for (const { time, sunAltitude, moonAltitude } of getNight(id, year).samples) {
+          const label = `${id} ${time.toISOString()}`;
+          const sun = getHorizontalPosition(Body.Sun, time, observer).altitude;
+          const moon = getHorizontalPosition(Body.Moon, time, observer).altitude;
+          expect(Math.abs(sunAltitude - sun), label).toBeLessThan(0.05);
+          expect(Math.abs(moonAltitude - moon), label).toBeLessThan(0.05);
+        }
+      }
+    }
   });
 
   test("best_time_has_highest_rate", () => {
