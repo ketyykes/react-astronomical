@@ -30,8 +30,6 @@ export default {
       "The farthest human-made object from Earth is Voyager 1. Right now it is about {{distance}} away ({{billionMiles}} billion miles, or {{au}}), and a radio signal takes {{lightTime}} to get there.",
     beyondLightDay:
       "A light-day is how far light travels in a day, about 25.9 billion km. On <nasa>November 18, 2026</nasa>, Voyager 1 became the first human-made object to get that far from Earth, and right now it is more than one light-day away.",
-    withinLightDay:
-      "A light-day is how far light travels in a day, about 25.9 billion km. On <nasa>November 18, 2026</nasa>, Voyager 1 became the first human-made object to get that far from Earth. Because Earth orbits the Sun, it is back within one light-day right now.",
   },
   odometer: {
     title: "How far Voyager 1 is from the Sun",
@@ -73,7 +71,8 @@ export default {
     active: "In contact",
     silent: "Silent",
     status: {
-      "voyager-1": "Still <nasa>returning science data</nasa> in December 2026.",
+      "voyager-1":
+        "Began <nasa>returning science data again</nasa> on December 19, 2026, after a gap of more than a month.",
       "voyager-2":
         "In November 2026, NASA said it was <nasa>still measuring</nasa> changes in the Sun's magnetic field.",
       "pioneer-10": "Its <nasa>last signal</nasa> arrived on January 23, 2003.",

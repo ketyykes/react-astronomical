@@ -30,8 +30,6 @@ export default {
       "離地球最遠的人造物體是航海家一號，此刻距離地球約 {{distance}}（{{au}}），無線電訊號單程要 {{lightTime}}。",
     beyondLightDay:
       "光走一天的距離叫做一光日，約 259 億公里。<nasa>2026 年 11 月 18 日</nasa>，航海家一號成為第一個離地球這麼遠的人造物體，此刻它在一光日之外。",
-    withinLightDay:
-      "光走一天的距離叫做一光日，約 259 億公里。<nasa>2026 年 11 月 18 日</nasa>，航海家一號成為第一個離地球這麼遠的人造物體；因為地球繞著太陽轉，此刻它又回到一光日以內。",
   },
   odometer: {
     title: "航海家一號離太陽多遠",
@@ -71,7 +69,7 @@ export default {
     active: "仍在通訊",
     silent: "已失聯",
     status: {
-      "voyager-1": "2026 年 12 月仍在<nasa>傳回科學資料</nasa>。",
+      "voyager-1": "2026 年 12 月 19 日，中斷一個多月後<nasa>再次傳回科學資料</nasa>。",
       "voyager-2": "2026 年 11 月，NASA 表示它<nasa>仍在測量</nasa>太陽磁場的變化。",
       "pioneer-10": "2003 年 1 月 23 日傳來<nasa>最後一次訊號</nasa>。",
       "pioneer-11":
