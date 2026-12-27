@@ -67,9 +67,9 @@ export function getPassAnswer(
   });
 
   // 最高點是看得見期間的最高點，中途進出影子時常與起點或終點相同，不能一律寫成升到最高再落下
-  let shape: "peakBetween" | "peakAtStart" | "peakAtEnd" = "peakBetween";
+  let shape: "peakBetween" | "peakAtStart" | "peakAtStartInProgress" | "peakAtEnd" = "peakBetween";
   if (isSamePoint(peak, start)) {
-    shape = "peakAtStart";
+    shape = isInProgress ? "peakAtStartInProgress" : "peakAtStart";
   } else if (isSamePoint(peak, end)) {
     shape = "peakAtEnd";
   }

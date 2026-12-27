@@ -41,6 +41,7 @@ export default {
     // 接在上面的句子之後，依最高點落在途中、起點或終點選用
     peakBetween: "{{start}}，{{time}} 在{{direction}}方升到最高，仰角 {{altitude}} 度，{{end}}。",
     peakAtStart: "{{start}}，那時就是最高點，接著越飛越低，{{end}}。",
+    peakAtStartInProgress: "{{start}}，那時就是最高點，現在越飛越低，{{end}}。",
     peakAtEnd: "{{start}}，接著越飛越高，{{end}}，那裡也是最高點。",
     start: {
       horizon: "它會從{{direction}}方升起",
@@ -87,7 +88,7 @@ export default {
     look: {
       question: "國際太空站看起來像什麼？",
       answer:
-        "國際太空站看起來像一顆很亮的星星，幾分鐘內就橫越天空。NASA 說它是<spot>天空中第三亮的天體</spot>，用肉眼就看得到，不需要望遠鏡。",
+        "國際太空站看起來像一顆很亮的星星，幾分鐘內就橫越天空。NASA 說它在晴朗的夜裡<brightness>和金星差不多亮</brightness>，用肉眼就看得到，不需要望遠鏡。",
     },
     plane: {
       question: "怎麼分辨太空站和飛機？",

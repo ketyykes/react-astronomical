@@ -95,6 +95,26 @@ test("pass_answer_covers_pass_in_progress", async () => {
   );
 });
 
+test("pass_answer_in_progress_after_peak_uses_past_tense", async () => {
+  // 出現時就是最高點，正在下降
+  const start = point("2026-12-27T18:12:00", 48.4, 0);
+  const pass: IssPass = {
+    start,
+    startReason: "shadow",
+    peak: { ...start },
+    end: point("2026-12-27T18:14:30", 10, 90),
+    endReason: "horizon",
+  };
+  const now = new Date(start.time.getTime() + 30_000);
+
+  expect(await getAnswer(pass, "en", now)).toBe(
+    "The International Space Station is crossing the sky over Taipei right now, so look up. This pass began at 18:12 in the north, 48° up. That was its highest point, and it is now sinking lower until it sets in the east at 18:14.",
+  );
+  expect(await getAnswer(pass, "zh-TW", now)).toBe(
+    "國際太空站正在飛過台北的天空，現在抬頭就看得到。這次 18:12 從北方仰角 48 度開始，那時就是最高點，現在越飛越低，18:14 在東方落下。",
+  );
+});
+
 test("selected_pass_answer_is_not_the_next_pass", async () => {
   expect(await getAnswer(HORIZON_PASS, "zh-TW", NOW, true)).toBe(
     "這是你選的過境，不是下一次：明天清晨（12月28日）05:41 在台北看得到國際太空站，持續約 4 分鐘。它會從西南方升起，05:43 在東南方升到最高，仰角 62 度，05:45 在東北方落下。",

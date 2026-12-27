@@ -42,6 +42,8 @@ export default {
     peakBetween:
       "{{start}}. It is highest at {{time}} in the {{direction}}, {{altitude}}° up, and {{end}}.",
     peakAtStart: "{{start}}. It is highest at that moment, then sinks lower and {{end}}.",
+    peakAtStartInProgress:
+      "{{start}}. That was its highest point, and it is now sinking lower until it {{end}}.",
     peakAtEnd: "{{start}}. It keeps climbing until it {{end}}, which is its highest point.",
     start: {
       horizon: "It rises in the {{direction}}",
@@ -90,7 +92,7 @@ export default {
     look: {
       question: "What does the International Space Station look like?",
       answer:
-        "The International Space Station looks like a very bright star crossing the sky within a few minutes. NASA calls it the <spot>third brightest object in the sky</spot>. You can see it with the naked eye, without a telescope.",
+        "The International Space Station looks like a very bright star crossing the sky within a few minutes. NASA says that on a clear night it is <brightness>about as bright as Venus</brightness>. You can see it with the naked eye, without a telescope.",
     },
     plane: {
       question: "How do you tell the space station from a plane?",

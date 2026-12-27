@@ -124,7 +124,7 @@ function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
   return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
 }
 
-// 路徑很短時標記彼此靠近，文字若離別的時刻標記更近會被讀錯
+// 標記彼此靠近時（例如路徑很短、月亮旁有行星），文字若離別的標記更近會被讀錯
 function isMisleading(
   label: PlacedLabel,
   marker: ChartPoint,
@@ -153,10 +153,11 @@ function getTrackBoxes(track: ChartPoint[]): Box[] {
   });
 }
 
-// 四個位置都放不下時的退路：加入朝圓心那側的斜上與斜下，先選圓內重疊最少的，
+// 四個位置都不適合時的退路：加入朝圓心那側的斜上與斜下，先選圓內重疊最少的，一樣少時避開會讀錯的，
 // 都不在圓內才選最靠近圓心的。有過境路徑時更擁擠，再加入離天體較遠的位置
 function getFallback(
   label: ChartLabel,
+  rivals: ChartPoint[],
   occupied: Box[],
   fontSize: number,
   hasTrack: boolean,
@@ -179,12 +180,18 @@ function getFallback(
   const options = candidates.map((candidate) => {
     const box = getBox(candidate, fontSize);
     const overlap = getTotalOverlap(box, occupied);
-    return { candidate, overlap, reach: getReach(box), isInside: isInsideChart(box) };
+    return {
+      candidate,
+      overlap,
+      misleading: Number(isMisleading(candidate, label, rivals, fontSize)),
+      reach: getReach(box),
+      isInside: isInsideChart(box),
+    };
   });
   const inside = options.filter(({ isInside }) => isInside);
 
   if (inside.length > 0) {
-    return inside.sort((a, b) => a.overlap - b.overlap)[0].candidate;
+    return inside.sort((a, b) => a.overlap - b.overlap || a.misleading - b.misleading)[0].candidate;
   }
   return options.sort((a, b) => a.reach - b.reach)[0].candidate;
 }
@@ -213,25 +220,26 @@ export function placeLabels(
   }
 
   for (const label of labels) {
-    const candidates = getCandidates(label, fontSize);
-    const available = candidates.filter((candidate) => {
+    const isRequired = label.kind === "body" || label.kind === "track";
+    // 時刻只與時刻、天體只與天體容易讀錯
+    const rivals = isRequired
+      ? labels.filter((other) => other.kind === label.kind && other !== label)
+      : [];
+    const available = getCandidates(label, fontSize).filter((candidate) => {
       const box = getBox(candidate, fontSize);
-      return isInsideChart(box) && !occupied.some((other) => overlaps(box, other));
+      return (
+        isInsideChart(box) &&
+        !occupied.some((other) => overlaps(box, other)) &&
+        !isMisleading(candidate, label, rivals, fontSize)
+      );
     });
-    const rivals =
-      label.kind === "track"
-        ? labels.filter((other) => other.kind === "track" && other !== label)
-        : [];
-    const clear = available.filter(
-      (candidate) => !isMisleading(candidate, label, rivals, fontSize),
-    );
     // 蓋住的星星一樣多時，排序會維持候選位置原本的先後
-    let [position] = (clear.length > 0 ? clear : available)
+    let [position] = available
       .map((candidate) => ({ candidate, covered: countCoveredStars(candidate) }))
       .sort((a, b) => a.covered - b.covered)
       .map(({ candidate }) => candidate);
-    if (!position && (label.kind === "body" || label.kind === "track")) {
-      position = getFallback(label, occupied, fontSize, track.length > 0);
+    if (!position && isRequired) {
+      position = getFallback(label, rivals, occupied, fontSize, track.length > 0);
     }
 
     if (position) {

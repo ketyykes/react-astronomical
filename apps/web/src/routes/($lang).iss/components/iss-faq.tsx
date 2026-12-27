@@ -19,6 +19,9 @@ export function IssFaq() {
                 t={t}
                 i18nKey={`faq.${id}.answer`}
                 components={{
+                  brightness: (
+                    <SourceLink href="https://www.nasa.gov/news-release/spot-the-space-station-over-your-backyard-with-new-nasa-service/" />
+                  ),
                   spot: <SourceLink href="https://www.nasa.gov/spot-the-station/" />,
                   faq: (
                     <SourceLink href="https://www.nasa.gov/missions/station/spot-the-station-frequently-asked-questions/" />

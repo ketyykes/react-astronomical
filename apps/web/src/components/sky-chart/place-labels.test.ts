@@ -25,6 +25,12 @@ function getFarthestCorner(label: PlacedLabel) {
   );
 }
 
+// 文字中央到天體的距離
+function getCenterDistance(label: PlacedLabel, { x, y }: ChartLabel) {
+  const { left, right } = getTextBox(label);
+  return Math.hypot((left + right) / 2 - x, label.y - y);
+}
+
 function placeMercury(x: number, y: number, others: ChartLabel[] = []) {
   const labels = [createLabel("Mercury", x, y, "body"), ...others];
   return placeLabels(labels, [], FONT_SIZE).find(({ id }) => id === "Mercury")!;
@@ -125,5 +131,36 @@ describe("星圖標籤", () => {
     expect(Math.hypot(center - start.x, label.y - start.y)).toBeLessThan(
       Math.hypot(center - end.x, label.y - end.y),
     );
+  });
+
+  test("body_label_is_not_closer_to_another_body", () => {
+    // 金星在月亮右下方：月亮右側雖然放得下，文字中央卻離金星更近
+    const moon = createLabel("Moon", 0, 0, "body");
+    const venus = createLabel("Venus", 10, 8, "body");
+    const [label] = placeLabels([moon, venus], [], FONT_SIZE);
+
+    expect(label.id).toBe(moon.id);
+    expect(getCenterDistance(label, moon)).toBeLessThan(getCenterDistance(label, venus));
+  });
+
+  test("body_labels_in_fallback_positions_do_not_swap", () => {
+    // 2027-01-03T21:12Z 的台南：過境終點、月亮與金星擠在一起，月亮的四個位置都放不下
+    const track = [
+      { x: -66, y: 26.8 },
+      { x: -69.7, y: 37.3 },
+      { x: -71.8, y: 43.3 },
+    ];
+    const end = createLabel("05:15", -71.8, 43.3, "track");
+    const moon = createLabel("Moon", -57.5, 46, "body");
+    const venus = createLabel("Venus", -54.2, 33.7, "body");
+    const placed = placeLabels([end, moon, venus], [], FONT_SIZE, track);
+
+    for (const [body, other] of [
+      [moon, venus],
+      [venus, moon],
+    ]) {
+      const label = placed.find(({ id }) => id === body.id)!;
+      expect(getCenterDistance(label, body), body.id).toBeLessThan(getCenterDistance(label, other));
+    }
   });
 });

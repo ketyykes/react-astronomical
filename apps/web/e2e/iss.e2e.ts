@@ -43,9 +43,9 @@ async function findCityWithPasses(request: APIRequestContext) {
 
 test("iss_page_answers_next_pass", async ({ request, baseURL }) => {
   const html = await getHtml(request, "/iss?city=taipei");
-  // 即將發生、正在進行、7 天內沒有
+  // 即將發生、正在進行、7 天內沒有。句型隨過境方式改變，由單元測試檢查，這裡只確認日期、時刻與接在後面的方向
   expect(getText(html)).toMatch(
-    /下一次在台北看得到國際太空站，是[^。]*\d{1,2}月\d{1,2}日[^。]*\d{2}:\d{2}，[^。]*分鐘。[^。]*[東西南北]方[^。]*仰角 \d+ 度[^。]*。|國際太空站正在飛過台北的天空[^。]*\d{2}:\d{2}[^。]*仰角 \d+ 度[^。]*。|未來 7 天在台北看不到國際太空站。/,
+    /下一次在台北看得到國際太空站，是[^。]*\d{1,2}月\d{1,2}日[^。]*\d{2}:\d{2}[^。]*。[^。]*[東西南北]方|國際太空站正在飛過台北的天空[^。]*。[^。]*\d{2}:\d{2}[^。]*[東西南北]方|未來 7 天在台北看不到國際太空站。/,
   );
   expect(html).toContain(`<link rel="canonical" href="${baseURL}/iss"/>`);
   expect(html).toContain('"@type":"BreadcrumbList"');
@@ -55,7 +55,7 @@ test("iss_page_answers_next_pass", async ({ request, baseURL }) => {
 
   const english = getText(await getHtml(request, "/en/iss?city=new-york"));
   expect(english).toMatch(
-    /The next time you can see the International Space Station from New York is [^.]*[A-Z][a-z]+ \d{1,2}[^.]*\d{2}:\d{2}[^.]*\.[^.]*\d+° up[^.]*\.|The International Space Station is crossing the sky over New York right now[^.]*\.|The International Space Station cannot be seen from New York in the next 7 days\./,
+    /The next time you can see the International Space Station from New York is [^.]*[A-Z][a-z]+ \d{1,2}[^.]*\d{2}:\d{2}[^.]*\.[^.]*(?:north|south|east|west)|The International Space Station is crossing the sky over New York right now[^.]*\.[^.]*\d{2}:\d{2}[^.]*(?:north|south|east|west)|The International Space Station cannot be seen from New York in the next 7 days\./,
   );
 });
 
