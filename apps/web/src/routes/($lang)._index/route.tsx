@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
@@ -8,7 +9,6 @@ import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
-import { CityPicker } from "./components/city-picker";
 import { PlanetTable } from "./components/planet-table";
 import { SkyChartFigure } from "./components/sky-chart";
 import { TonightSummary } from "./components/tonight-summary";

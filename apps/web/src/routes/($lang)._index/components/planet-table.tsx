@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next";
 
+import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { VisiblePlanet } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
-
-import { HomeSection } from "./home-section";
 
 const DIRECTIONS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
@@ -20,7 +19,7 @@ export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city:
   const { locale } = useLocale();
 
   return (
-    <HomeSection title={t("planets.title")} note={t("planets.note")}>
+    <ContentSection title={t("planets.title")} note={t("planets.note")}>
       {planets.length === 0 ? (
         <p>{t("planets.empty")}</p>
       ) : (
@@ -64,6 +63,6 @@ export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city:
           </tbody>
         </table>
       )}
-    </HomeSection>
+    </ContentSection>
   );
 }

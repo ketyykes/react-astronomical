@@ -4,6 +4,10 @@ export default {
     tagline: "坐在井底，也看得見整片星空",
   },
   skipToContent: "跳至主要內容",
+  cityPicker: {
+    label: "觀測城市",
+    submit: "更新",
+  },
   footer: {
     catalog: "星表",
     catalogSource: "d3-celestial（BSD-3-Clause）",

@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
+import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { Tonight } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-import { HomeSection } from "./home-section";
 import { NightBand } from "./night-band";
 
 export function TonightTimes({ tonight, city }: { tonight: Tonight; city: City }) {
@@ -22,7 +22,10 @@ export function TonightTimes({ tonight, city }: { tonight: Tonight; city: City }
   ] as const;
 
   return (
-    <HomeSection title={t("times.title")} note={t("times.note", { city: t(`cities:${city.id}`) })}>
+    <ContentSection
+      title={t("times.title")}
+      note={t("times.note", { city: t(`cities:${city.id}`) })}
+    >
       <NightBand tonight={tonight} city={city} />
       <dl className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-6">
         {events.map(({ id, time }) => (
@@ -51,6 +54,6 @@ export function TonightTimes({ tonight, city }: { tonight: Tonight; city: City }
           </div>
         ))}
       </dl>
-    </HomeSection>
+    </ContentSection>
   );
 }

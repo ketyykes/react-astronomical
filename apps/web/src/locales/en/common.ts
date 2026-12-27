@@ -6,6 +6,10 @@ export default {
     tagline: "The whole sky, from the bottom of the well",
   },
   skipToContent: "Skip to main content",
+  cityPicker: {
+    label: "Observing city",
+    submit: "Update",
+  },
   footer: {
     catalog: "Star catalog",
     catalogSource: "d3-celestial (BSD-3-Clause)",

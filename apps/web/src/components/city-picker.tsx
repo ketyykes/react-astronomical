@@ -1,14 +1,16 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Form, useSubmit } from "react-router";
+import { Form, useSearchParams, useSubmit } from "react-router";
 
 import { CITIES, type CityId } from "@/lib/cities";
 
-/** 觀測城市選單：GET 表單把選擇寫進網址，沒有 JavaScript 時用按鈕送出 */
+/** 觀測城市選單：GET 表單把選擇寫進網址並保留其他查詢參數，沒有 JavaScript 時用按鈕送出 */
 export function CityPicker({ cityId }: { cityId: CityId }) {
-  const { t } = useTranslation(["home", "cities"]);
+  const { t } = useTranslation(["common", "cities"]);
   const submit = useSubmit();
+  const [searchParams] = useSearchParams();
+  const otherParams = [...searchParams].filter(([name]) => name !== "city");
   const selectRef = useRef<HTMLSelectElement>(null);
 
   // 上一頁、下一頁時讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
@@ -20,6 +22,9 @@ export function CityPicker({ cityId }: { cityId: CityId }) {
 
   return (
     <Form method="get" className="flex flex-wrap items-center gap-3">
+      {otherParams.map(([name, value]) => (
+        <input key={`${name}=${value}`} type="hidden" name={name} value={value} />
+      ))}
       <label htmlFor="city" className="text-muted-foreground">
         {t("cityPicker.label")}
       </label>

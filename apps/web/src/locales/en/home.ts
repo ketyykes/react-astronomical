@@ -10,10 +10,6 @@ export default {
     live: "The sky over {{city}} right now",
     tonight: "Tonight's sky over {{city}}",
   },
-  cityPicker: {
-    label: "Observing city",
-    submit: "Update",
-  },
   summary: {
     darkNight:
       "On the night of {{date}}, the Sun sets in {{city}} at {{sunset}} and the sky is fully dark by {{duskEnd}}.",

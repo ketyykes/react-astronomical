@@ -1,0 +1,84 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { resolveCity } from "@/lib/cities";
+
+import { getNextEclipses, getUpcomingYears } from "./city-eclipses.server";
+
+const from = new Date("2026-12-28T00:00:00Z");
+
+describe("下一次看得到的日食與月食", () => {
+  test("next_solar_eclipse_distinguishes_local_and_global_kind", () => {
+    expect(getNextEclipses(from, resolveCity("london")).solar).toMatchObject({
+      slug: "total-solar-eclipse-2027-08-02",
+      kind: "partial",
+      globalKind: "total",
+      detail: "partial",
+    });
+  });
+
+  test("next_solar_eclipse_reports_local_totality", () => {
+    expect(getNextEclipses(from, resolveCity("sydney")).solar).toMatchObject({
+      slug: "total-solar-eclipse-2028-07-22",
+      kind: "total",
+      detail: "total",
+      fullSeconds: 233,
+    });
+  });
+
+  test("next_solar_eclipse_reports_sunset_before_maximum", () => {
+    // 倫敦 2028-01-26 日落時仍未到食甚
+    const { solar } = getNextEclipses(new Date("2028-01-01T00:00:00Z"), resolveCity("london"));
+
+    expect(solar).toMatchObject({ slug: "annular-solar-eclipse-2028-01-26", detail: "atSunset" });
+  });
+
+  test("next_lunar_eclipse_describes_visible_part", () => {
+    const getDetail = (now: string, city: string) =>
+      getNextEclipses(new Date(now), resolveCity(city)).lunar;
+
+    expect(getDetail("2026-12-28T00:00:00Z", "taipei")?.detail).toBe("partial");
+    expect(getDetail("2028-12-01T00:00:00Z", "taipei")?.detail).toBe("total");
+    // 台北 2029-12-21 清晨月亮在全食途中落下
+    expect(getDetail("2029-12-01T00:00:00Z", "taipei")?.detail).toBe("totalCut");
+  });
+
+  test("next_eclipses_are_null_after_catalog_ends", () => {
+    expect(getNextEclipses(new Date("2051-01-01T00:00:00Z"), resolveCity("taipei"))).toEqual({
+      solar: null,
+      lunar: null,
+    });
+  });
+});
+
+describe("未來的日食與月食", () => {
+  test("upcoming_years_group_by_local_date", () => {
+    // 食甚為 2028-12-31T16:51:55Z，台北已是 2029 年
+    const slug = "total-lunar-eclipse-2028-12-31";
+    const findYear = (cityId: string) =>
+      getUpcomingYears(from, resolveCity(cityId), false).find(({ eclipses }) =>
+        eclipses.some((eclipse) => eclipse.slug === slug),
+      )?.year;
+
+    expect(findYear("taipei")).toBe("2029");
+    expect(findYear("london")).toBe("2028");
+  });
+
+  test("upcoming_years_visible_only_starts_with_next_answers", () => {
+    const city = resolveCity("taipei");
+    const eclipses = getUpcomingYears(from, city, true).flatMap((group) => group.eclipses);
+    const { solar, lunar } = getNextEclipses(from, city);
+
+    // 半影月食肉眼難以察覺，不算看得到
+    expect(eclipses.find(({ type }) => type === "lunar")?.slug).toBe(lunar?.slug);
+    expect(eclipses.find(({ type }) => type === "solar")?.slug).toBe(solar?.slug);
+  });
+
+  test("upcoming_years_keep_eclipse_in_progress", () => {
+    // 台北 2030-06-01 日食 08:15:04Z 食甚、09:14:50Z 結束
+    const getFirst = (now: string) =>
+      getUpcomingYears(new Date(now), resolveCity("taipei"), false)[0].eclipses[0].slug;
+
+    expect(getFirst("2030-06-01T09:00:00Z")).toBe("annular-solar-eclipse-2030-06-01");
+    expect(getFirst("2030-06-01T09:30:00Z")).toBe("partial-lunar-eclipse-2030-06-15");
+  });
+});
