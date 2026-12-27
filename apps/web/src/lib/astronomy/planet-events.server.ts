@@ -61,8 +61,8 @@ export type PlanetEvent =
   | LocalEvent<ElongationRecord, TwilightView>
   | LocalEvent<ConjunctionRecord, TwilightView>;
 
-// 離太陽較近的一顆小於此角距（度）時，天黑前就已落下或日出前才升起，不可能看到相合
-const NEAR_SUN_SEPARATION = 15;
+// 離太陽較近的一顆小於此角距（度）時，天黑時不可能升到最低仰角，看不到相合；與行星當夜的判定一致
+const NEAR_SUN_SEPARATION = MIN_PLANET_ALTITUDE - DARK_SKY_SUN_ALTITUDE;
 // 有些季節黃昏或黎明逐日變晚，下一次可能在 24 小時又幾分鐘後，因此找 2 天
 const TWILIGHT_SEARCH_DAYS = 2;
 

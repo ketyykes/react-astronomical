@@ -148,6 +148,24 @@ describe("行星大事的當地可見性", () => {
     ]);
   });
 
+  test("conjunction_near_sun_matches_planet_night_threshold", () => {
+    // 離太陽 15.92 度：低於行星當夜計算的 16 度門檻
+    const events = getPlanetEvents(
+      new Date("2029-05-24T00:00:00Z"),
+      new Date("2029-05-25T00:00:00Z"),
+      resolveCity("london"),
+    );
+
+    expect([...events]).toMatchObject([
+      {
+        type: "conjunction",
+        planets: ["mercury", "saturn"],
+        sunSeparation: 15.92,
+        view: { isVisible: false, reason: "nearSun" },
+      },
+    ]);
+  });
+
   test("conjunction_view_is_local", () => {
     const conjunctions = filterType(getEvents2027(), "conjunction");
     const dawn = conjunctions.find(({ planets }) => planets.join() === "venus,saturn")?.view;

@@ -16,7 +16,6 @@ import {
   getBestPosition,
   getNightStart,
   MIN_PLANET_ALTITUDE,
-  PLANETS,
   type NakedEyePlanet,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
@@ -80,14 +79,33 @@ export interface PlanetNight {
 const DAY = 86_400_000;
 const ALL_NIGHT_COVERAGE = 0.8;
 
-const FAINT_PLANETS: { id: PlanetId; body: Body }[] = [
-  { id: "uranus", body: Body.Uranus },
-  { id: "neptune", body: Body.Neptune },
-];
+interface PlanetConfig {
+  id: PlanetId;
+  body: Body;
+  equipment: PlanetEquipment;
+  // 太陽低於此仰角才算夠暗
+  sunAltitude: number;
+}
+
+const NAKED_EYE = { equipment: "nakedEye", sunAltitude: DARK_SKY_SUN_ALTITUDE } as const;
+const BINOCULARS = {
+  equipment: "binoculars",
+  sunAltitude: ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE,
+} as const;
+
+// 依離太陽的順序
+const PLANET_CONFIGS: Record<PlanetId, PlanetConfig> = {
+  mercury: { id: "mercury", body: Body.Mercury, ...NAKED_EYE },
+  venus: { id: "venus", body: Body.Venus, ...NAKED_EYE },
+  mars: { id: "mars", body: Body.Mars, ...NAKED_EYE },
+  jupiter: { id: "jupiter", body: Body.Jupiter, ...NAKED_EYE },
+  saturn: { id: "saturn", body: Body.Saturn, ...NAKED_EYE },
+  uranus: { id: "uranus", body: Body.Uranus, ...BINOCULARS },
+  neptune: { id: "neptune", body: Body.Neptune, ...BINOCULARS },
+};
 
 // 太陽低於指定仰角的期間
 interface DarkPeriod {
-  sunAltitude: number;
   start: Date | null;
   end: Date | null;
 }
@@ -95,7 +113,7 @@ interface DarkPeriod {
 function getDarkPeriod(nightStart: Date, observer: Observer, sunAltitude: number): DarkPeriod {
   const search = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, sunAltitude)?.date ?? null;
-  return { sunAltitude, start: search(-1), end: search(1) };
+  return { start: search(-1), end: search(1) };
 }
 
 // 包含最佳時刻的那一段。黃昏與黎明各有一段時只取較高的一段；
@@ -127,8 +145,7 @@ function getPeriod(start: Date, end: Date, darkStart: Date, darkEnd: Date): Plan
 }
 
 function getPlanet(
-  { id, body }: { id: PlanetId; body: Body },
-  equipment: PlanetEquipment,
+  { id, body, equipment, sunAltitude }: PlanetConfig,
   dark: DarkPeriod,
   nightStart: Date,
   observer: Observer,
@@ -140,8 +157,7 @@ function getPlanet(
     reason,
   });
   // 天黑時太陽低於 sunAltitude，角距小於兩個仰角的差距就不可能升到 10 度
-  const isNearSun = (date: Date) =>
-    AngleFromSun(body, date) < MIN_PLANET_ALTITUDE - dark.sunAltitude;
+  const isNearSun = (date: Date) => AngleFromSun(body, date) < MIN_PLANET_ALTITUDE - sunAltitude;
 
   if (!dark.start || !dark.end) {
     return hide(isNearSun(nightStart) ? "nearSun" : "noDarkness");
@@ -178,14 +194,9 @@ export function getSinglePlanetNight(
 ): VisiblePlanetNight | HiddenPlanetNight {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
-  const faintPlanet = FAINT_PLANETS.find((planet) => planet.id === id);
-  if (faintPlanet) {
-    const fullDark = getDarkPeriod(nightStart, observer, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE);
-    return getPlanet(faintPlanet, "binoculars", fullDark, nightStart, observer);
-  }
-  const planet = PLANETS.find((candidate) => candidate.id === id)!;
-  const dark = getDarkPeriod(nightStart, observer, DARK_SKY_SUN_ALTITUDE);
-  return getPlanet(planet, "nakedEye", dark, nightStart, observer);
+  const planet = PLANET_CONFIGS[id];
+  const dark = getDarkPeriod(nightStart, observer, planet.sunAltitude);
+  return getPlanet(planet, dark, nightStart, observer);
 }
 
 export function getPlanetNight(now: Date, city: City): PlanetNight {
@@ -203,11 +214,9 @@ export function getPlanetNight(now: Date, city: City): PlanetNight {
     duskEnd: fullDark.start,
     dawnStart: fullDark.end,
     sunrise: searchSun(1),
-    planets: [
-      ...PLANETS.map((planet) => getPlanet(planet, "nakedEye", dark, nightStart, observer)),
-      ...FAINT_PLANETS.map((planet) =>
-        getPlanet(planet, "binoculars", fullDark, nightStart, observer),
-      ),
-    ],
+    planets: Object.values(PLANET_CONFIGS).map((planet) => {
+      const planetDark = planet.sunAltitude === DARK_SKY_SUN_ALTITUDE ? dark : fullDark;
+      return getPlanet(planet, planetDark, nightStart, observer);
+    }),
   };
 }
