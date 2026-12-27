@@ -1,0 +1,4819 @@
+[
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2026-02-17",
+    "kind": "annular",
+    "peak": "2026-02-17T12:11:54Z",
+    "greatest": {
+      "latitude": -64.72,
+      "longitude": 86.71,
+      "durationSeconds": 136,
+      "obscuration": 0.9275
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2026-03-03",
+    "kind": "total",
+    "peak": "2026-03-03T11:33:40Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2026-03-03T08:44:02Z",
+      "penumbralEnd": "2026-03-03T14:23:19Z",
+      "partialBegin": "2026-03-03T09:49:45Z",
+      "partialEnd": "2026-03-03T13:17:35Z",
+      "totalBegin": "2026-03-03T11:03:58Z",
+      "totalEnd": "2026-03-03T12:03:23Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 22
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 22
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 21
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 21
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 21
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 22
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 20
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 15
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 34
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2026-08-12",
+    "kind": "total",
+    "peak": "2026-08-12T17:45:47Z",
+    "greatest": {
+      "latitude": 65.22,
+      "longitude": -25.25,
+      "durationSeconds": 141,
+      "obscuration": 1
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.9133,
+        "begin": "2026-08-12T17:17:12Z",
+        "peak": "2026-08-12T18:13:12Z",
+        "end": "2026-08-12T19:06:11Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 10
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.0939,
+        "begin": "2026-08-12T17:07:39Z",
+        "peak": "2026-08-12T17:53:55Z",
+        "end": "2026-08-12T18:38:36Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 62
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2026-08-28",
+    "kind": "partial",
+    "peak": "2026-08-28T04:12:49Z",
+    "obscuration": 0.9661,
+    "contacts": {
+      "penumbralBegin": "2026-08-28T01:23:36Z",
+      "penumbralEnd": "2026-08-28T07:02:02Z",
+      "partialBegin": "2026-08-28T02:33:24Z",
+      "partialEnd": "2026-08-28T05:52:14Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 8
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 38
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 21
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2027-02-06",
+    "kind": "annular",
+    "peak": "2027-02-06T15:59:33Z",
+    "greatest": {
+      "latitude": -31.29,
+      "longitude": -48.47,
+      "durationSeconds": 465,
+      "obscuration": 0.8615
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2027-02-20",
+    "kind": "penumbral",
+    "peak": "2027-02-20T23:12:44Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2027-02-20T21:11:52Z",
+      "penumbralEnd": "2027-02-21T01:13:36Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": -5
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -21
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 6
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2027-07-18",
+    "kind": "penumbral",
+    "peak": "2027-07-18T16:02:55Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2027-07-18T15:50:14Z",
+      "penumbralEnd": "2027-07-18T16:15:36Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 29
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 60
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 61
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2027-08-02",
+    "kind": "total",
+    "peak": "2027-08-02T10:06:35Z",
+    "greatest": {
+      "latitude": 25.49,
+      "longitude": 33.19,
+      "durationSeconds": 387,
+      "obscuration": 1
+    },
+    "cities": {
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.2227,
+        "begin": "2027-08-02T10:52:23Z",
+        "peak": "2027-08-02T11:14:23Z",
+        "end": "2027-08-02T12:18:36Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 0
+      },
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.4178,
+        "begin": "2027-08-02T08:03:33Z",
+        "peak": "2027-08-02T09:00:02Z",
+        "end": "2027-08-02T09:59:20Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 40
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2027-08-17",
+    "kind": "penumbral",
+    "peak": "2027-08-17T07:13:45Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2027-08-17T05:23:59Z",
+      "penumbralEnd": "2027-08-17T09:03:31Z"
+    },
+    "cities": {
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 42
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2028-01-12",
+    "kind": "partial",
+    "peak": "2028-01-12T04:13:01Z",
+    "obscuration": 0.0275,
+    "contacts": {
+      "penumbralBegin": "2028-01-12T02:07:17Z",
+      "penumbralEnd": "2028-01-12T06:18:45Z",
+      "partialBegin": "2028-01-12T03:43:53Z",
+      "partialEnd": "2028-01-12T04:42:09Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 69
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 38
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2028-01-26",
+    "kind": "annular",
+    "peak": "2028-01-26T15:07:42Z",
+    "greatest": {
+      "latitude": 2.97,
+      "longitude": -51.55,
+      "durationSeconds": 620,
+      "obscuration": 0.8479
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.5161,
+        "begin": "2028-01-26T15:35:55Z",
+        "peak": "2028-01-26T16:35:55Z",
+        "end": "2028-01-26T17:55:05Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 0
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.0294,
+        "begin": "2028-01-26T14:17:38Z",
+        "peak": "2028-01-26T15:01:48Z",
+        "end": "2028-01-26T15:47:37Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 24
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2028-07-06",
+    "kind": "partial",
+    "peak": "2028-07-06T18:19:38Z",
+    "obscuration": 0.3323,
+    "contacts": {
+      "penumbralBegin": "2028-07-06T15:43:55Z",
+      "penumbralEnd": "2028-07-06T20:55:21Z",
+      "partialBegin": "2028-07-06T17:08:20Z",
+      "partialEnd": "2028-07-06T19:30:57Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 31
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 31
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 36
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 12
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 60
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 32
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2028-07-22",
+    "kind": "total",
+    "peak": "2028-07-22T02:55:25Z",
+    "greatest": {
+      "latitude": -15.6,
+      "longitude": 126.71,
+      "durationSeconds": 315,
+      "obscuration": 1
+    },
+    "cities": {
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.5976,
+        "begin": "2028-07-22T00:34:37Z",
+        "peak": "2028-07-22T01:43:58Z",
+        "end": "2028-07-22T03:03:24Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 36
+      },
+      "sydney": {
+        "kind": "total",
+        "obscuration": 1,
+        "begin": "2028-07-22T02:40:40Z",
+        "peak": "2028-07-22T04:01:24Z",
+        "end": "2028-07-22T05:14:35Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 29,
+        "totalBegin": "2028-07-22T03:59:27Z",
+        "totalEnd": "2028-07-22T04:03:20Z"
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2028-12-31",
+    "kind": "total",
+    "peak": "2028-12-31T16:51:55Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2028-12-31T14:03:28Z",
+      "penumbralEnd": "2028-12-31T19:40:22Z",
+      "partialBegin": "2028-12-31T15:07:10Z",
+      "partialEnd": "2028-12-31T18:36:39Z",
+      "totalBegin": "2028-12-31T16:15:47Z",
+      "totalEnd": "2028-12-31T17:28:02Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 77
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 77
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 78
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 79
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 78
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 77
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 79
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 84
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 67
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 19
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 7
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2029-01-14",
+    "kind": "partial",
+    "peak": "2029-01-14T17:12:29Z",
+    "cities": {
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.4071,
+        "begin": "2029-01-14T16:25:06Z",
+        "peak": "2029-01-14T17:50:17Z",
+        "end": "2029-01-14T19:10:51Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.5161,
+        "begin": "2029-01-14T15:07:44Z",
+        "peak": "2029-01-14T16:21:23Z",
+        "end": "2029-01-14T17:45:27Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 14
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2029-06-12",
+    "kind": "partial",
+    "peak": "2029-06-12T04:04:55Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2029-06-26",
+    "kind": "total",
+    "peak": "2029-06-26T03:22:07Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2029-06-26T00:34:13Z",
+      "penumbralEnd": "2029-06-26T06:10:00Z",
+      "partialBegin": "2029-06-26T01:32:02Z",
+      "partialEnd": "2029-06-26T05:12:11Z",
+      "totalBegin": "2029-06-26T02:30:51Z",
+      "totalEnd": "2029-06-26T04:13:22Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 3
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 21
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 3
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2029-07-11",
+    "kind": "partial",
+    "peak": "2029-07-11T15:36:04Z",
+    "cities": {}
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2029-12-05",
+    "kind": "partial",
+    "peak": "2029-12-05T15:02:40Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2029-12-20",
+    "kind": "total",
+    "peak": "2029-12-20T22:41:55Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2029-12-20T19:42:34Z",
+      "penumbralEnd": "2029-12-21T01:41:15Z",
+      "partialBegin": "2029-12-20T20:54:55Z",
+      "partialEnd": "2029-12-21T00:28:54Z",
+      "totalBegin": "2029-12-20T22:14:26Z",
+      "totalEnd": "2029-12-20T23:09:23Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -1
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 3
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -9
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2030-06-01",
+    "kind": "annular",
+    "peak": "2030-06-01T06:27:58Z",
+    "greatest": {
+      "latitude": 56.51,
+      "longitude": 80.07,
+      "durationSeconds": 316,
+      "obscuration": 0.8917
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.2439,
+        "begin": "2030-06-01T07:05:43Z",
+        "peak": "2030-06-01T08:15:04Z",
+        "end": "2030-06-01T09:14:50Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.2402,
+        "begin": "2030-06-01T07:05:38Z",
+        "peak": "2030-06-01T08:14:55Z",
+        "end": "2030-06-01T09:14:37Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.2137,
+        "begin": "2030-06-01T07:08:07Z",
+        "peak": "2030-06-01T08:15:33Z",
+        "end": "2030-06-01T09:13:47Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 31
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.1824,
+        "begin": "2030-06-01T07:12:09Z",
+        "peak": "2030-06-01T08:16:44Z",
+        "end": "2030-06-01T09:12:45Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 31
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.1752,
+        "begin": "2030-06-01T07:13:37Z",
+        "peak": "2030-06-01T08:17:17Z",
+        "end": "2030-06-01T09:12:37Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.2193,
+        "begin": "2030-06-01T07:09:27Z",
+        "peak": "2030-06-01T08:16:33Z",
+        "end": "2030-06-01T09:14:35Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.1893,
+        "begin": "2030-06-01T07:09:27Z",
+        "peak": "2030-06-01T08:15:22Z",
+        "end": "2030-06-01T09:12:24Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 32
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.1122,
+        "begin": "2030-06-01T07:10:45Z",
+        "peak": "2030-06-01T08:11:04Z",
+        "end": "2030-06-01T09:03:41Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 37
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.7226,
+        "begin": "2030-06-01T06:53:22Z",
+        "peak": "2030-06-01T08:07:47Z",
+        "end": "2030-06-01T09:13:06Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 19
+      },
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.4767,
+        "begin": "2030-06-01T04:25:29Z",
+        "peak": "2030-06-01T05:21:41Z",
+        "end": "2030-06-01T06:22:02Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2030-06-15",
+    "kind": "partial",
+    "peak": "2030-06-15T18:33:15Z",
+    "obscuration": 0.4708,
+    "contacts": {
+      "penumbralBegin": "2030-06-15T16:13:48Z",
+      "penumbralEnd": "2030-06-15T20:52:41Z",
+      "partialBegin": "2030-06-15T17:20:40Z",
+      "partialEnd": "2030-06-15T19:45:50Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 29
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 29
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 34
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 57
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 28
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2030-11-25",
+    "kind": "total",
+    "peak": "2030-11-25T06:50:20Z",
+    "greatest": {
+      "latitude": -43.61,
+      "longitude": 71.24,
+      "durationSeconds": 227,
+      "obscuration": 1
+    },
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.79,
+        "begin": "2030-11-25T07:25:02Z",
+        "peak": "2030-11-25T08:18:50Z",
+        "end": "2030-11-25T09:08:44Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 4
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2030-12-09",
+    "kind": "penumbral",
+    "peak": "2030-12-09T22:27:33Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2030-12-09T20:07:30Z",
+      "penumbralEnd": "2030-12-10T00:47:35Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -8
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 7
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 10
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2031-05-07",
+    "kind": "penumbral",
+    "peak": "2031-05-07T03:50:48Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2031-05-07T01:51:43Z",
+      "penumbralEnd": "2031-05-07T05:49:53Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 3
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 29
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2031-05-21",
+    "kind": "annular",
+    "peak": "2031-05-21T07:14:50Z",
+    "greatest": {
+      "latitude": 8.92,
+      "longitude": 71.73,
+      "durationSeconds": 319,
+      "obscuration": 0.9196
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.1385,
+        "begin": "2031-05-21T08:01:08Z",
+        "peak": "2031-05-21T08:52:57Z",
+        "end": "2031-05-21T09:39:54Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 21
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.1414,
+        "begin": "2031-05-21T08:00:35Z",
+        "peak": "2031-05-21T08:52:52Z",
+        "end": "2031-05-21T09:40:11Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 21
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.1651,
+        "begin": "2031-05-21T07:58:10Z",
+        "peak": "2031-05-21T08:53:21Z",
+        "end": "2031-05-21T09:42:57Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 21
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.1963,
+        "begin": "2031-05-21T07:55:46Z",
+        "peak": "2031-05-21T08:54:11Z",
+        "end": "2031-05-21T09:46:17Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 21
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.2043,
+        "begin": "2031-05-21T07:55:29Z",
+        "peak": "2031-05-21T08:54:33Z",
+        "end": "2031-05-21T09:47:08Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 21
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.1613,
+        "begin": "2031-05-21T07:59:40Z",
+        "peak": "2031-05-21T08:53:57Z",
+        "end": "2031-05-21T09:42:50Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 20
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.1879,
+        "begin": "2031-05-21T07:55:17Z",
+        "peak": "2031-05-21T08:53:20Z",
+        "end": "2031-05-21T09:45:08Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 22
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.2684,
+        "begin": "2031-05-21T07:42:31Z",
+        "peak": "2031-05-21T08:50:54Z",
+        "end": "2031-05-21T09:50:30Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.8192,
+        "begin": "2031-05-21T07:09:23Z",
+        "peak": "2031-05-21T08:51:38Z",
+        "end": "2031-05-21T10:12:46Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 31
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2031-06-05",
+    "kind": "penumbral",
+    "peak": "2031-06-05T11:44:04Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2031-06-05T10:55:29Z",
+      "penumbralEnd": "2031-06-05T12:32:39Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 14
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 12
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 19
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 8
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 11
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2031-10-30",
+    "kind": "penumbral",
+    "peak": "2031-10-30T07:45:20Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2031-10-30T05:48:59Z",
+      "penumbralEnd": "2031-10-30T09:41:41Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -18
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -18
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -19
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -20
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -20
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -18
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": -20
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": -7
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": -6
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 41
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 70
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "hybrid-solar-eclipse-2031-11-14",
+    "kind": "hybrid",
+    "peak": "2031-11-14T21:06:13Z",
+    "greatest": {
+      "latitude": -0.63,
+      "longitude": -137.63,
+      "durationSeconds": 73,
+      "obscuration": 1
+    },
+    "cities": {
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.0252,
+        "begin": "2031-11-14T21:01:54Z",
+        "peak": "2031-11-14T21:38:08Z",
+        "end": "2031-11-14T22:12:57Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2032-04-25",
+    "kind": "total",
+    "peak": "2032-04-25T15:13:30Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2032-04-25T12:21:56Z",
+      "penumbralEnd": "2032-04-25T18:05:04Z",
+      "partialBegin": "2032-04-25T13:27:33Z",
+      "partialEnd": "2032-04-25T16:59:27Z",
+      "totalBegin": "2032-04-25T14:40:12Z",
+      "totalEnd": "2032-04-25T15:46:48Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 50
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 51
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 51
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 50
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 50
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 50
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 39
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 62
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2032-05-09",
+    "kind": "annular",
+    "peak": "2032-05-09T13:25:23Z",
+    "greatest": {
+      "latitude": -51.3,
+      "longitude": -7.04,
+      "durationSeconds": 17,
+      "obscuration": 0.9915
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2032-10-18",
+    "kind": "total",
+    "peak": "2032-10-18T19:02:23Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2032-10-18T16:24:21Z",
+      "penumbralEnd": "2032-10-18T21:40:25Z",
+      "partialBegin": "2032-10-18T17:24:05Z",
+      "partialEnd": "2032-10-18T20:40:40Z",
+      "totalBegin": "2032-10-18T18:38:11Z",
+      "totalEnd": "2032-10-18T19:26:34Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 39
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 39
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 39
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 41
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 22
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 19
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2032-11-03",
+    "kind": "partial",
+    "peak": "2032-11-03T05:32:54Z",
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.2225,
+        "begin": "2032-11-03T05:10:15Z",
+        "peak": "2032-11-03T06:26:18Z",
+        "end": "2032-11-03T07:33:55Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 32
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.2218,
+        "begin": "2032-11-03T05:09:45Z",
+        "peak": "2032-11-03T06:25:54Z",
+        "end": "2032-11-03T07:33:38Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 33
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.2049,
+        "begin": "2032-11-03T05:10:56Z",
+        "peak": "2032-11-03T06:25:50Z",
+        "end": "2032-11-03T07:32:36Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 34
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.1817,
+        "begin": "2032-11-03T05:13:46Z",
+        "peak": "2032-11-03T06:26:26Z",
+        "end": "2032-11-03T07:31:24Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 35
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.1745,
+        "begin": "2032-11-03T05:15:15Z",
+        "peak": "2032-11-03T06:27:02Z",
+        "end": "2032-11-03T07:31:14Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 35
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.2011,
+        "begin": "2032-11-03T05:13:44Z",
+        "peak": "2032-11-03T06:27:41Z",
+        "end": "2032-11-03T07:33:30Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 33
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.1933,
+        "begin": "2032-11-03T05:10:15Z",
+        "peak": "2032-11-03T06:24:35Z",
+        "end": "2032-11-03T07:31:03Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 35
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.1636,
+        "begin": "2032-11-03T05:01:58Z",
+        "peak": "2032-11-03T06:15:32Z",
+        "end": "2032-11-03T07:22:30Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 41
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.3957,
+        "begin": "2032-11-03T05:20:49Z",
+        "peak": "2032-11-03T06:35:24Z",
+        "end": "2032-11-03T07:41:17Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2033-03-30",
+    "kind": "total",
+    "peak": "2033-03-30T18:01:16Z",
+    "greatest": {
+      "latitude": 71.29,
+      "longitude": -155.57,
+      "durationSeconds": 160,
+      "obscuration": 1
+    },
+    "cities": {
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.0079,
+        "begin": "2033-03-30T18:26:56Z",
+        "peak": "2033-03-30T18:47:22Z",
+        "end": "2033-03-30T19:07:40Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 46
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.2638,
+        "begin": "2033-03-30T16:26:05Z",
+        "peak": "2033-03-30T17:20:49Z",
+        "end": "2033-03-30T18:19:36Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 43
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2033-04-14",
+    "kind": "total",
+    "peak": "2033-04-14T19:12:31Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2033-04-14T16:11:35Z",
+      "penumbralEnd": "2033-04-14T22:13:28Z",
+      "partialBegin": "2033-04-14T17:24:40Z",
+      "partialEnd": "2033-04-14T21:00:22Z",
+      "totalBegin": "2033-04-14T18:47:14Z",
+      "totalEnd": "2033-04-14T19:37:48Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 31
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 37
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 11
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 3
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2033-09-23",
+    "kind": "partial",
+    "peak": "2033-09-23T13:53:11Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2033-10-08",
+    "kind": "total",
+    "peak": "2033-10-08T10:55:03Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2033-10-08T08:18:25Z",
+      "penumbralEnd": "2033-10-08T13:31:40Z",
+      "partialBegin": "2033-10-08T09:13:32Z",
+      "partialEnd": "2033-10-08T12:36:33Z",
+      "totalBegin": "2033-10-08T10:15:16Z",
+      "totalEnd": "2033-10-08T11:34:49Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 18
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 18
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 18
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 11
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 0
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 36
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2034-03-20",
+    "kind": "total",
+    "peak": "2034-03-20T10:17:27Z",
+    "greatest": {
+      "latitude": 16.04,
+      "longitude": 22.23,
+      "durationSeconds": 254,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2034-04-03",
+    "kind": "penumbral",
+    "peak": "2034-04-03T19:05:34Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2034-04-03T16:52:27Z",
+      "penumbralEnd": "2034-04-03T21:18:42Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 36
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 37
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 37
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 37
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 60
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 5
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2034-09-12",
+    "kind": "annular",
+    "peak": "2034-09-12T16:18:04Z",
+    "greatest": {
+      "latitude": -18.23,
+      "longitude": -72.59,
+      "durationSeconds": 172,
+      "obscuration": 0.9481
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2034-09-28",
+    "kind": "partial",
+    "peak": "2034-09-28T02:46:19Z",
+    "obscuration": 0.0039,
+    "contacts": {
+      "penumbralBegin": "2034-09-28T00:41:36Z",
+      "penumbralEnd": "2034-09-28T04:51:02Z",
+      "partialBegin": "2034-09-28T02:30:50Z",
+      "partialEnd": "2034-09-28T03:01:49Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 41
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2035-02-22",
+    "kind": "penumbral",
+    "peak": "2035-02-22T09:04:43Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2035-02-22T06:56:28Z",
+      "penumbralEnd": "2035-02-22T11:12:59Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -12
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -12
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": -12
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": -17
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 7
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 61
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2035-03-09",
+    "kind": "annular",
+    "peak": "2035-03-09T23:04:31Z",
+    "greatest": {
+      "latitude": -29.05,
+      "longitude": -154.94,
+      "durationSeconds": 42,
+      "obscuration": 0.984
+    },
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.6165,
+        "begin": "2035-03-09T20:21:20Z",
+        "peak": "2035-03-09T21:25:19Z",
+        "end": "2035-03-09T22:37:12Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 19
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2035-08-19",
+    "kind": "partial",
+    "peak": "2035-08-19T01:10:56Z",
+    "obscuration": 0.0511,
+    "contacts": {
+      "penumbralBegin": "2035-08-18T22:45:36Z",
+      "penumbralEnd": "2035-08-19T03:36:15Z",
+      "partialBegin": "2035-08-19T00:31:42Z",
+      "partialEnd": "2035-08-19T01:50:10Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 15
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2035-09-02",
+    "kind": "total",
+    "peak": "2035-09-02T01:55:23Z",
+    "greatest": {
+      "latitude": 29.1,
+      "longitude": 158.05,
+      "durationSeconds": 179,
+      "obscuration": 1
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.4484,
+        "begin": "2035-09-01T23:28:16Z",
+        "peak": "2035-09-02T00:35:48Z",
+        "end": "2035-09-02T01:52:07Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 40
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.4459,
+        "begin": "2035-09-01T23:28:06Z",
+        "peak": "2035-09-02T00:35:22Z",
+        "end": "2035-09-02T01:51:25Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 40
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.4127,
+        "begin": "2035-09-01T23:28:24Z",
+        "peak": "2035-09-02T00:34:20Z",
+        "end": "2035-09-02T01:48:52Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 39
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.3694,
+        "begin": "2035-09-01T23:29:22Z",
+        "peak": "2035-09-02T00:33:37Z",
+        "end": "2035-09-02T01:46:12Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 39
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.3569,
+        "begin": "2035-09-01T23:29:54Z",
+        "peak": "2035-09-02T00:33:47Z",
+        "end": "2035-09-02T01:45:56Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 39
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.4099,
+        "begin": "2035-09-01T23:29:25Z",
+        "peak": "2035-09-02T00:35:55Z",
+        "end": "2035-09-02T01:51:04Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 40
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.3881,
+        "begin": "2035-09-01T23:28:07Z",
+        "peak": "2035-09-02T00:32:33Z",
+        "end": "2035-09-02T01:45:23Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 38
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.3327,
+        "begin": "2035-09-01T23:25:30Z",
+        "peak": "2035-09-02T00:24:31Z",
+        "end": "2035-09-02T01:31:04Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 31
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.9938,
+        "begin": "2035-09-01T23:45:15Z",
+        "peak": "2035-09-02T01:08:29Z",
+        "end": "2035-09-02T02:37:05Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 55
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2036-02-11",
+    "kind": "total",
+    "peak": "2036-02-11T22:11:44Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2036-02-11T19:33:23Z",
+      "penumbralEnd": "2036-02-12T00:50:05Z",
+      "partialBegin": "2036-02-11T20:30:27Z",
+      "partialEnd": "2036-02-11T23:53:01Z",
+      "totalBegin": "2036-02-11T21:34:05Z",
+      "totalEnd": "2036-02-11T22:49:24Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 5
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -7
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": -2
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2036-02-27",
+    "kind": "partial",
+    "peak": "2036-02-27T04:45:29Z",
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.0099,
+        "begin": "2036-02-27T05:33:22Z",
+        "peak": "2036-02-27T05:57:05Z",
+        "end": "2036-02-27T06:20:04Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 32
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2036-07-23",
+    "kind": "partial",
+    "peak": "2036-07-23T10:30:43Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2036-08-07",
+    "kind": "total",
+    "peak": "2036-08-07T02:51:08Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2036-08-06T23:44:43Z",
+      "penumbralEnd": "2036-08-07T05:57:32Z",
+      "partialBegin": "2036-08-07T00:55:07Z",
+      "partialEnd": "2036-08-07T04:47:08Z",
+      "totalBegin": "2036-08-07T02:03:05Z",
+      "totalEnd": "2036-08-07T03:39:10Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 25
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 1
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2036-08-21",
+    "kind": "partial",
+    "peak": "2036-08-21T17:24:21Z",
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.6019,
+        "begin": "2036-08-21T17:15:35Z",
+        "peak": "2036-08-21T18:07:09Z",
+        "end": "2036-08-21T18:56:01Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 9
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2037-01-16",
+    "kind": "partial",
+    "peak": "2037-01-16T09:47:31Z",
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.4627,
+        "begin": "2037-01-16T07:51:25Z",
+        "peak": "2037-01-16T09:06:49Z",
+        "end": "2037-01-16T10:29:40Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 7
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2037-01-31",
+    "kind": "total",
+    "peak": "2037-01-31T14:00:15Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2037-01-31T11:23:53Z",
+      "penumbralEnd": "2037-01-31T16:36:38Z",
+      "partialBegin": "2037-01-31T12:21:13Z",
+      "partialEnd": "2037-01-31T15:39:18Z",
+      "totalBegin": "2037-01-31T13:27:59Z",
+      "totalEnd": "2037-01-31T14:32:32Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 57
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 68
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 38
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 38
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 10
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2037-07-13",
+    "kind": "total",
+    "peak": "2037-07-13T02:39:15Z",
+    "greatest": {
+      "latitude": -24.76,
+      "longitude": 139.07,
+      "durationSeconds": 243,
+      "obscuration": 1
+    },
+    "cities": {
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.0144,
+        "begin": "2037-07-13T00:56:49Z",
+        "peak": "2037-07-13T01:20:08Z",
+        "end": "2037-07-13T01:44:20Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.8681,
+        "begin": "2037-07-13T01:40:16Z",
+        "peak": "2037-07-13T03:11:34Z",
+        "end": "2037-07-13T04:35:58Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 32
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2037-07-27",
+    "kind": "partial",
+    "peak": "2037-07-27T04:08:28Z",
+    "obscuration": 0.8499,
+    "contacts": {
+      "penumbralBegin": "2037-07-27T01:17:41Z",
+      "penumbralEnd": "2037-07-27T06:59:14Z",
+      "partialBegin": "2037-07-27T02:31:51Z",
+      "partialEnd": "2037-07-27T05:45:04Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 12
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2038-01-05",
+    "kind": "annular",
+    "peak": "2038-01-05T13:45:48Z",
+    "greatest": {
+      "latitude": 2.08,
+      "longitude": -25.45,
+      "durationSeconds": 192,
+      "obscuration": 0.9464
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.0472,
+        "begin": "2038-01-05T13:54:27Z",
+        "peak": "2038-01-05T14:34:33Z",
+        "end": "2038-01-05T15:13:03Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 9
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.3405,
+        "begin": "2038-01-05T11:25:45Z",
+        "peak": "2038-01-05T12:22:42Z",
+        "end": "2038-01-05T13:25:49Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 0
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2038-01-21",
+    "kind": "penumbral",
+    "peak": "2038-01-21T03:48:38Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2038-01-21T01:45:21Z",
+      "penumbralEnd": "2038-01-21T05:51:54Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 38
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 64
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 32
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2038-06-17",
+    "kind": "penumbral",
+    "peak": "2038-06-17T02:43:30Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2038-06-17T01:14:49Z",
+      "penumbralEnd": "2038-06-17T04:12:11Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 7
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 19
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -3
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2038-07-02",
+    "kind": "annular",
+    "peak": "2038-07-02T13:31:33Z",
+    "greatest": {
+      "latitude": 25.43,
+      "longitude": -21.89,
+      "durationSeconds": 53,
+      "obscuration": 0.9824
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.074,
+        "begin": "2038-07-02T13:17:56Z",
+        "peak": "2038-07-02T14:03:37Z",
+        "end": "2038-07-02T14:47:40Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 53
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.0592,
+        "begin": "2038-07-02T11:45:50Z",
+        "peak": "2038-07-02T12:20:37Z",
+        "end": "2038-07-02T12:57:17Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2038-07-16",
+    "kind": "penumbral",
+    "peak": "2038-07-16T11:34:23Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2038-07-16T09:57:40Z",
+      "penumbralEnd": "2038-07-16T13:11:06Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 8
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 15
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 13
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2038-12-11",
+    "kind": "penumbral",
+    "peak": "2038-12-11T17:43:42Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2038-12-11T15:33:58Z",
+      "penumbralEnd": "2038-12-11T19:53:25Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 63
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 63
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 64
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 64
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 64
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 63
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 65
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 70
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 66
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 15
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2038-12-26",
+    "kind": "total",
+    "peak": "2038-12-26T00:58:48Z",
+    "greatest": {
+      "latitude": -40.29,
+      "longitude": 163.94,
+      "durationSeconds": 142,
+      "obscuration": 1
+    },
+    "cities": {
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.4317,
+        "begin": "2038-12-25T22:21:55Z",
+        "peak": "2038-12-25T23:09:02Z",
+        "end": "2038-12-26T00:00:37Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 1
+      },
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.8695,
+        "begin": "2038-12-25T23:05:02Z",
+        "peak": "2038-12-26T00:26:22Z",
+        "end": "2038-12-26T01:55:28Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 68
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2039-06-06",
+    "kind": "partial",
+    "peak": "2039-06-06T18:53:01Z",
+    "obscuration": 0.9283,
+    "contacts": {
+      "penumbralBegin": "2039-06-06T16:24:19Z",
+      "penumbralEnd": "2039-06-06T21:21:43Z",
+      "partialBegin": "2039-06-06T17:23:01Z",
+      "partialEnd": "2039-06-06T20:23:01Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 25
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 25
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 26
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 26
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 54
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": -10
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2039-06-21",
+    "kind": "annular",
+    "peak": "2039-06-21T17:11:29Z",
+    "greatest": {
+      "latitude": 78.89,
+      "longitude": -102.16,
+      "durationSeconds": 241,
+      "obscuration": 0.8939
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.6329,
+        "begin": "2039-06-21T17:30:28Z",
+        "peak": "2039-06-21T18:34:48Z",
+        "end": "2039-06-21T19:34:11Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 13
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.1649,
+        "begin": "2039-06-21T14:46:39Z",
+        "peak": "2039-06-21T15:38:26Z",
+        "end": "2039-06-21T16:36:04Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 34
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2039-11-30",
+    "kind": "partial",
+    "peak": "2039-11-30T16:55:03Z",
+    "obscuration": 0.9756,
+    "contacts": {
+      "penumbralBegin": "2039-11-30T13:54:39Z",
+      "penumbralEnd": "2039-11-30T19:55:28Z",
+      "partialBegin": "2039-11-30T15:11:39Z",
+      "partialEnd": "2039-11-30T18:38:27Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 73
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 73
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 74
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 74
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 74
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 73
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 75
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 80
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 70
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 18
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 8
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2039-12-15",
+    "kind": "total",
+    "peak": "2039-12-15T16:22:21Z",
+    "greatest": {
+      "latitude": -80.84,
+      "longitude": 172.59,
+      "durationSeconds": 114,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2040-05-11",
+    "kind": "partial",
+    "peak": "2040-05-11T03:41:37Z",
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.1662,
+        "begin": "2040-05-11T02:57:03Z",
+        "peak": "2040-05-11T04:04:25Z",
+        "end": "2040-05-11T05:07:49Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 29
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2040-05-26",
+    "kind": "total",
+    "peak": "2040-05-26T11:44:57Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2040-05-26T09:03:58Z",
+      "penumbralEnd": "2040-05-26T14:25:57Z",
+      "partialBegin": "2040-05-26T09:59:17Z",
+      "partialEnd": "2040-05-26T13:30:38Z",
+      "totalBegin": "2040-05-26T10:58:30Z",
+      "totalEnd": "2040-05-26T12:31:25Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 14
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 14
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 14
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 19
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 59
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 10
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2040-11-04",
+    "kind": "partial",
+    "peak": "2040-11-04T19:07:35Z",
+    "cities": {
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.5709,
+        "begin": "2040-11-04T18:06:36Z",
+        "peak": "2040-11-04T19:26:01Z",
+        "end": "2040-11-04T20:39:30Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 22
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.0076,
+        "begin": "2040-11-04T18:01:55Z",
+        "peak": "2040-11-04T18:24:31Z",
+        "end": "2040-11-04T18:47:19Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 37
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2040-11-18",
+    "kind": "total",
+    "peak": "2040-11-18T19:03:13Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2040-11-18T16:06:06Z",
+      "penumbralEnd": "2040-11-18T22:00:21Z",
+      "partialBegin": "2040-11-18T17:12:40Z",
+      "partialEnd": "2040-11-18T20:53:47Z",
+      "totalBegin": "2040-11-18T18:18:56Z",
+      "totalEnd": "2040-11-18T19:47:31Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 42
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": -4
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 27
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2041-04-30",
+    "kind": "total",
+    "peak": "2041-04-30T11:50:54Z",
+    "greatest": {
+      "latitude": -9.63,
+      "longitude": 12.2,
+      "durationSeconds": 116,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2041-05-16",
+    "kind": "partial",
+    "peak": "2041-05-16T00:41:40Z",
+    "obscuration": 0.0265,
+    "contacts": {
+      "penumbralBegin": "2041-05-15T22:26:24Z",
+      "penumbralEnd": "2041-05-16T02:56:57Z",
+      "partialBegin": "2041-05-16T00:11:14Z",
+      "partialEnd": "2041-05-16T01:12:07Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 17
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 5
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2041-10-25",
+    "kind": "annular",
+    "peak": "2041-10-25T01:34:55Z",
+    "greatest": {
+      "latitude": 9.92,
+      "longitude": 162.86,
+      "durationSeconds": 361,
+      "obscuration": 0.8962
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.3769,
+        "begin": "2041-10-24T22:51:05Z",
+        "peak": "2041-10-24T23:58:19Z",
+        "end": "2041-10-25T01:13:56Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 25
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.372,
+        "begin": "2041-10-24T22:51:11Z",
+        "peak": "2041-10-24T23:58:06Z",
+        "end": "2041-10-25T01:13:20Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 25
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.34,
+        "begin": "2041-10-24T22:52:42Z",
+        "peak": "2041-10-24T23:58:09Z",
+        "end": "2041-10-25T01:11:37Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 25
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.3025,
+        "begin": "2041-10-24T22:54:55Z",
+        "peak": "2041-10-24T23:58:39Z",
+        "end": "2041-10-25T01:10:01Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 25
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.2943,
+        "begin": "2041-10-24T22:55:36Z",
+        "peak": "2041-10-24T23:59:02Z",
+        "end": "2041-10-25T01:10:03Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 25
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.3486,
+        "begin": "2041-10-24T22:52:51Z",
+        "peak": "2041-10-24T23:59:11Z",
+        "end": "2041-10-25T01:13:44Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 26
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.3093,
+        "begin": "2041-10-24T22:53:57Z",
+        "peak": "2041-10-24T23:57:34Z",
+        "end": "2041-10-25T01:08:49Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 24
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.2114,
+        "begin": "2041-10-24T22:58:09Z",
+        "peak": "2041-10-24T23:53:51Z",
+        "end": "2041-10-25T00:55:28Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 19
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.8691,
+        "begin": "2041-10-24T22:47:28Z",
+        "peak": "2041-10-25T00:10:58Z",
+        "end": "2041-10-25T01:44:03Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 33
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2041-11-08",
+    "kind": "partial",
+    "peak": "2041-11-08T04:33:30Z",
+    "obscuration": 0.1027,
+    "contacts": {
+      "penumbralBegin": "2041-11-08T02:19:08Z",
+      "penumbralEnd": "2041-11-08T06:47:52Z",
+      "partialBegin": "2041-11-08T03:47:37Z",
+      "partialEnd": "2041-11-08T05:19:23Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 23
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 66
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 46
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2042-04-05",
+    "kind": "penumbral",
+    "peak": "2042-04-05T14:28:49Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2042-04-05T12:14:08Z",
+      "penumbralEnd": "2042-04-05T16:43:29Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 53
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 53
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 53
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 48
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 60
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -10
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2042-04-20",
+    "kind": "total",
+    "peak": "2042-04-20T02:16:10Z",
+    "greatest": {
+      "latitude": 26.95,
+      "longitude": 137.29,
+      "durationSeconds": 295,
+      "obscuration": 1
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.6904,
+        "begin": "2042-04-20T00:39:00Z",
+        "peak": "2042-04-20T01:48:31Z",
+        "end": "2042-04-20T03:03:57Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 58
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.6849,
+        "begin": "2042-04-20T00:38:47Z",
+        "peak": "2042-04-20T01:48:05Z",
+        "end": "2042-04-20T03:03:20Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 57
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.6896,
+        "begin": "2042-04-20T00:36:34Z",
+        "peak": "2042-04-20T01:45:38Z",
+        "end": "2042-04-20T03:00:47Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 57
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.7064,
+        "begin": "2042-04-20T00:33:45Z",
+        "peak": "2042-04-20T01:42:48Z",
+        "end": "2042-04-20T02:58:07Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 56
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.7175,
+        "begin": "2042-04-20T00:33:00Z",
+        "peak": "2042-04-20T01:42:13Z",
+        "end": "2042-04-20T02:57:46Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 56
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.717,
+        "begin": "2042-04-20T00:36:40Z",
+        "peak": "2042-04-20T01:46:32Z",
+        "end": "2042-04-20T03:02:32Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 58
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.6767,
+        "begin": "2042-04-20T00:34:44Z",
+        "peak": "2042-04-20T01:43:06Z",
+        "end": "2042-04-20T02:57:37Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 55
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.5795,
+        "begin": "2042-04-20T00:29:59Z",
+        "peak": "2042-04-20T01:34:08Z",
+        "end": "2042-04-20T02:44:20Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 49
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.8574,
+        "begin": "2042-04-20T01:18:04Z",
+        "peak": "2042-04-20T02:34:54Z",
+        "end": "2042-04-20T03:53:34Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 66
+      },
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.9495,
+        "begin": "2042-04-19T23:50:48Z",
+        "peak": "2042-04-20T00:51:04Z",
+        "end": "2042-04-20T01:58:05Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2042-09-29",
+    "kind": "penumbral",
+    "peak": "2042-09-29T10:44:22Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2042-09-29T08:44:43Z",
+      "penumbralEnd": "2042-09-29T12:44:01Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 12
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 12
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 12
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 13
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 11
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 26
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": -4
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 1
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 36
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2042-10-14",
+    "kind": "annular",
+    "peak": "2042-10-14T01:59:15Z",
+    "greatest": {
+      "latitude": -23.76,
+      "longitude": 137.81,
+      "durationSeconds": 458,
+      "obscuration": 0.8651
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.1621,
+        "begin": "2042-10-13T23:09:16Z",
+        "peak": "2042-10-14T00:04:03Z",
+        "end": "2042-10-14T01:04:01Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.1658,
+        "begin": "2042-10-13T23:08:54Z",
+        "peak": "2042-10-14T00:03:55Z",
+        "end": "2042-10-14T01:04:13Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.1918,
+        "begin": "2042-10-13T23:06:59Z",
+        "peak": "2042-10-14T00:04:06Z",
+        "end": "2042-10-14T01:07:00Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.2245,
+        "begin": "2042-10-13T23:05:05Z",
+        "peak": "2042-10-14T00:04:37Z",
+        "end": "2042-10-14T01:10:33Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.2322,
+        "begin": "2042-10-13T23:04:47Z",
+        "peak": "2042-10-14T00:04:55Z",
+        "end": "2042-10-14T01:11:38Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.1852,
+        "begin": "2042-10-13T23:07:46Z",
+        "peak": "2042-10-14T00:04:44Z",
+        "end": "2042-10-14T01:07:25Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 29
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.2178,
+        "begin": "2042-10-13T23:05:11Z",
+        "peak": "2042-10-14T00:03:53Z",
+        "end": "2042-10-14T01:08:49Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.3104,
+        "begin": "2042-10-13T23:00:06Z",
+        "peak": "2042-10-14T00:02:07Z",
+        "end": "2042-10-14T01:11:23Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 22
+      },
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.7855,
+        "begin": "2042-10-13T23:06:23Z",
+        "peak": "2042-10-14T00:18:44Z",
+        "end": "2042-10-14T01:42:42Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 22
+      },
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.8532,
+        "begin": "2042-10-14T01:03:43Z",
+        "peak": "2042-10-14T02:47:22Z",
+        "end": "2042-10-14T04:28:04Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 60
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2043-03-25",
+    "kind": "total",
+    "peak": "2043-03-25T14:30:38Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2043-03-25T11:30:39Z",
+      "penumbralEnd": "2043-03-25T17:30:37Z",
+      "partialBegin": "2043-03-25T12:42:57Z",
+      "partialEnd": "2043-03-25T16:18:19Z",
+      "totalBegin": "2043-03-25T14:03:14Z",
+      "totalEnd": "2043-03-25T14:58:02Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 52
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 49
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 57
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -8
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2043-04-09",
+    "kind": "total",
+    "peak": "2043-04-09T18:56:23Z",
+    "greatest": {
+      "latitude": 61.46,
+      "longitude": 151.8,
+      "obscuration": 1
+    },
+    "cities": {
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.0153,
+        "begin": "2043-04-09T18:16:27Z",
+        "peak": "2043-04-09T18:40:44Z",
+        "end": "2043-04-09T19:05:24Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 59
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2043-09-19",
+    "kind": "total",
+    "peak": "2043-09-19T01:50:24Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2043-09-18T23:07:12Z",
+      "penumbralEnd": "2043-09-19T04:33:36Z",
+      "partialBegin": "2043-09-19T00:07:03Z",
+      "partialEnd": "2043-09-19T03:33:44Z",
+      "totalBegin": "2043-09-19T01:14:04Z",
+      "totalEnd": "2043-09-19T02:26:44Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 30
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -1
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2043-10-03",
+    "kind": "annular",
+    "peak": "2043-10-03T03:00:20Z",
+    "greatest": {
+      "latitude": -61.12,
+      "longitude": 35.14,
+      "obscuration": 0.8902
+    },
+    "cities": {}
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2044-02-28",
+    "kind": "annular",
+    "peak": "2044-02-28T20:23:11Z",
+    "greatest": {
+      "latitude": -62.19,
+      "longitude": -25.74,
+      "durationSeconds": 144,
+      "obscuration": 0.9217
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2044-03-13",
+    "kind": "total",
+    "peak": "2044-03-13T19:37:04Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2044-03-13T16:47:33Z",
+      "penumbralEnd": "2044-03-13T22:26:35Z",
+      "partialBegin": "2044-03-13T17:52:12Z",
+      "partialEnd": "2044-03-13T21:21:56Z",
+      "totalBegin": "2044-03-13T19:03:23Z",
+      "totalEnd": "2044-03-13T20:10:44Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 34
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 34
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 34
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 35
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 15
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 53
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 14
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2044-08-23",
+    "kind": "total",
+    "peak": "2044-08-23T01:15:33Z",
+    "greatest": {
+      "latitude": 64.33,
+      "longitude": -120.59,
+      "durationSeconds": 126,
+      "obscuration": 1
+    },
+    "cities": {
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.7954,
+        "begin": "2044-08-23T01:13:59Z",
+        "peak": "2044-08-23T02:08:35Z",
+        "end": "2044-08-23T02:59:35Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 4
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2044-09-07",
+    "kind": "total",
+    "peak": "2044-09-07T11:19:18Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2044-09-07T08:26:58Z",
+      "penumbralEnd": "2044-09-07T14:11:38Z",
+      "partialBegin": "2044-09-07T09:35:52Z",
+      "partialEnd": "2044-09-07T13:02:44Z",
+      "totalBegin": "2044-09-07T11:01:28Z",
+      "totalEnd": "2044-09-07T11:37:08Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 16
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 15
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 11
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 27
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": -9
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 26
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2045-02-16",
+    "kind": "annular",
+    "peak": "2045-02-16T23:54:37Z",
+    "greatest": {
+      "latitude": -28.25,
+      "longitude": -166.2,
+      "durationSeconds": 461,
+      "obscuration": 0.8621
+    },
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.4843,
+        "begin": "2045-02-16T21:00:04Z",
+        "peak": "2045-02-16T22:17:38Z",
+        "end": "2045-02-16T23:46:32Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 33
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.0712,
+        "begin": "2045-02-17T01:14:15Z",
+        "peak": "2045-02-17T01:36:15Z",
+        "end": "2045-02-17T02:35:02Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 0
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2045-03-03",
+    "kind": "penumbral",
+    "peak": "2045-03-03T07:41:51Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2045-03-03T05:39:30Z",
+      "penumbralEnd": "2045-03-03T09:44:11Z"
+    },
+    "cities": {
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "sydney": {
+        "visibility": "part",
+        "peakAltitude": -8
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 61
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2045-08-12",
+    "kind": "total",
+    "peak": "2045-08-12T17:41:10Z",
+    "greatest": {
+      "latitude": 25.9,
+      "longitude": -78.55,
+      "durationSeconds": 370,
+      "obscuration": 1
+    },
+    "cities": {
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.508,
+        "begin": "2045-08-12T16:16:40Z",
+        "peak": "2045-08-12T17:25:46Z",
+        "end": "2045-08-12T18:32:57Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 63
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.7944,
+        "begin": "2045-08-12T15:14:47Z",
+        "peak": "2045-08-12T16:20:54Z",
+        "end": "2045-08-12T17:33:28Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 38
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2045-08-27",
+    "kind": "penumbral",
+    "peak": "2045-08-27T13:53:20Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2045-08-27T11:52:03Z",
+      "penumbralEnd": "2045-08-27T15:54:36Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 44
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 41
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 41
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 65
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -5
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2046-01-22",
+    "kind": "partial",
+    "peak": "2046-01-22T13:01:14Z",
+    "obscuration": 0.0204,
+    "contacts": {
+      "penumbralBegin": "2046-01-22T10:55:51Z",
+      "penumbralEnd": "2046-01-22T15:06:38Z",
+      "partialBegin": "2046-01-22T12:34:47Z",
+      "partialEnd": "2046-01-22T13:27:42Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 47
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 46
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 45
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 39
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 61
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 33
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 23
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2046-02-05",
+    "kind": "annular",
+    "peak": "2046-02-05T23:04:57Z",
+    "greatest": {
+      "latitude": 4.79,
+      "longitude": -171.4,
+      "durationSeconds": 576,
+      "obscuration": 0.8524
+    },
+    "cities": {
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.0094,
+        "begin": "2046-02-05T20:44:10Z",
+        "peak": "2046-02-05T22:34:10Z",
+        "end": "2046-02-05T22:38:05Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 0
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.0423,
+        "begin": "2046-02-05T21:29:07Z",
+        "peak": "2046-02-05T22:06:52Z",
+        "end": "2046-02-05T22:47:25Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 5
+      },
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.0581,
+        "begin": "2046-02-05T20:41:07Z",
+        "peak": "2046-02-05T21:20:20Z",
+        "end": "2046-02-05T22:02:10Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "los-angeles": {
+        "kind": "partial",
+        "obscuration": 0.6283,
+        "begin": "2046-02-05T23:41:29Z",
+        "peak": "2046-02-06T00:56:47Z",
+        "end": "2046-02-06T02:03:52Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 5
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2046-07-18",
+    "kind": "partial",
+    "peak": "2046-07-18T01:04:31Z",
+    "obscuration": 0.1747,
+    "contacts": {
+      "penumbralBegin": "2046-07-17T22:35:03Z",
+      "penumbralEnd": "2046-07-18T03:34:00Z",
+      "partialBegin": "2046-07-18T00:06:32Z",
+      "partialEnd": "2046-07-18T02:02:31Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 15
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": 6
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2046-08-02",
+    "kind": "total",
+    "peak": "2046-08-02T10:19:41Z",
+    "greatest": {
+      "latitude": -12.75,
+      "longitude": 15.18,
+      "durationSeconds": 296,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2047-01-12",
+    "kind": "total",
+    "peak": "2047-01-12T01:24:46Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2047-01-11T22:35:49Z",
+      "penumbralEnd": "2047-01-12T04:13:43Z",
+      "partialBegin": "2047-01-11T23:40:00Z",
+      "partialEnd": "2047-01-12T03:09:33Z",
+      "totalBegin": "2047-01-12T00:49:18Z",
+      "totalEnd": "2047-01-12T02:00:15Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 56
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 40
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 4
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2047-01-26",
+    "kind": "partial",
+    "peak": "2047-01-26T01:31:49Z",
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.4135,
+        "begin": "2047-01-25T23:25:56Z",
+        "peak": "2047-01-26T00:38:54Z",
+        "end": "2047-01-26T02:02:07Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.4123,
+        "begin": "2047-01-25T23:25:44Z",
+        "peak": "2047-01-26T00:38:29Z",
+        "end": "2047-01-26T02:01:27Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.3937,
+        "begin": "2047-01-25T23:24:50Z",
+        "peak": "2047-01-26T00:36:21Z",
+        "end": "2047-01-26T01:58:00Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.3682,
+        "begin": "2047-01-25T23:24:01Z",
+        "peak": "2047-01-26T00:34:03Z",
+        "end": "2047-01-26T01:54:02Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.3606,
+        "begin": "2047-01-25T23:23:56Z",
+        "peak": "2047-01-26T00:33:39Z",
+        "end": "2047-01-26T01:53:17Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 23
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.3915,
+        "begin": "2047-01-25T23:25:21Z",
+        "peak": "2047-01-26T00:37:24Z",
+        "end": "2047-01-26T01:59:34Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 24
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.3792,
+        "begin": "2047-01-25T23:23:55Z",
+        "peak": "2047-01-26T00:34:03Z",
+        "end": "2047-01-26T01:54:12Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 22
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.3342,
+        "begin": "2047-01-25T23:21:21Z",
+        "peak": "2047-01-26T00:25:59Z",
+        "end": "2047-01-26T01:39:43Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 17
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.5284,
+        "begin": "2047-01-26T00:00:26Z",
+        "peak": "2047-01-26T01:27:53Z",
+        "end": "2047-01-26T02:59:18Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 32
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2047-06-23",
+    "kind": "partial",
+    "peak": "2047-06-23T10:51:01Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2047-07-07",
+    "kind": "total",
+    "peak": "2047-07-07T10:34:15Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2047-07-07T07:47:12Z",
+      "penumbralEnd": "2047-07-07T13:21:18Z",
+      "partialBegin": "2047-07-07T08:44:41Z",
+      "partialEnd": "2047-07-07T12:23:50Z",
+      "totalBegin": "2047-07-07T09:43:31Z",
+      "totalEnd": "2047-07-07T11:24:59Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -3
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -3
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": -3
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": -8
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": -9
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 43
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": -10
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 21
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2047-07-22",
+    "kind": "partial",
+    "peak": "2047-07-22T22:34:48Z",
+    "cities": {
+      "sydney": {
+        "kind": "partial",
+        "obscuration": 0.0219,
+        "begin": "2047-07-22T21:14:24Z",
+        "peak": "2047-07-22T21:41:21Z",
+        "end": "2047-07-22T22:09:16Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 8
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2047-12-16",
+    "kind": "partial",
+    "peak": "2047-12-16T23:48:41Z",
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2048-01-01",
+    "kind": "total",
+    "peak": "2048-01-01T06:52:24Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2048-01-01T03:52:20Z",
+      "penumbralEnd": "2048-01-01T09:52:28Z",
+      "partialBegin": "2048-01-01T05:04:55Z",
+      "partialEnd": "2048-01-01T08:39:53Z",
+      "totalBegin": "2048-01-01T06:23:50Z",
+      "totalEnd": "2048-01-01T07:20:58Z"
+    },
+    "cities": {
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -8
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 60
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 72
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2048-06-11",
+    "kind": "annular",
+    "peak": "2048-06-11T12:57:23Z",
+    "greatest": {
+      "latitude": 63.67,
+      "longitude": -11.52,
+      "durationSeconds": 294,
+      "obscuration": 0.8915
+    },
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.6213,
+        "begin": "2048-06-11T11:48:20Z",
+        "peak": "2048-06-11T13:22:51Z",
+        "end": "2048-06-11T14:50:59Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 58
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.6983,
+        "begin": "2048-06-11T10:19:00Z",
+        "peak": "2048-06-11T11:23:39Z",
+        "end": "2048-06-11T12:36:25Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 20
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "partial-lunar-eclipse-2048-06-26",
+    "kind": "partial",
+    "peak": "2048-06-26T02:00:59Z",
+    "obscuration": 0.6436,
+    "contacts": {
+      "penumbralBegin": "2048-06-25T23:37:48Z",
+      "penumbralEnd": "2048-06-26T04:24:10Z",
+      "partialBegin": "2048-06-26T00:41:03Z",
+      "partialEnd": "2048-06-26T03:20:56Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 11
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 13
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -12
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "total-solar-eclipse-2048-12-05",
+    "kind": "total",
+    "peak": "2048-12-05T15:34:00Z",
+    "greatest": {
+      "latitude": -46.13,
+      "longitude": -56.39,
+      "durationSeconds": 212,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2048-12-20",
+    "kind": "penumbral",
+    "peak": "2048-12-20T06:26:17Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2048-12-20T04:05:04Z",
+      "penumbralEnd": "2048-12-20T08:47:31Z"
+    },
+    "cities": {
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": -11
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": 12
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 63
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 68
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2049-05-17",
+    "kind": "penumbral",
+    "peak": "2049-05-17T11:25:11Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2049-05-17T09:32:36Z",
+      "penumbralEnd": "2049-05-17T13:17:47Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": 10
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": 11
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": 9
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 17
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 4
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 55
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": 14
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "annular-solar-eclipse-2049-05-31",
+    "kind": "annular",
+    "peak": "2049-05-31T13:58:26Z",
+    "greatest": {
+      "latitude": 15.29,
+      "longitude": -29.85,
+      "durationSeconds": 279,
+      "obscuration": 0.9277
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2049-06-15",
+    "kind": "penumbral",
+    "peak": "2049-06-15T19:12:44Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2049-06-15T18:06:12Z",
+      "penumbralEnd": "2049-06-15T20:19:16Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 22
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 22
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 23
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 22
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 24
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 29
+      },
+      "tokyo": {
+        "visibility": "part",
+        "peakAltitude": 3
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 50
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 20
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": -7
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "penumbral-lunar-eclipse-2049-11-09",
+    "kind": "penumbral",
+    "peak": "2049-11-09T15:50:30Z",
+    "obscuration": 0,
+    "contacts": {
+      "penumbralBegin": "2049-11-09T13:56:59Z",
+      "penumbralEnd": "2049-11-09T17:44:00Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "all",
+        "peakAltitude": 82
+      },
+      "taoyuan": {
+        "visibility": "all",
+        "peakAltitude": 82
+      },
+      "taichung": {
+        "visibility": "all",
+        "peakAltitude": 84
+      },
+      "tainan": {
+        "visibility": "all",
+        "peakAltitude": 85
+      },
+      "kaohsiung": {
+        "visibility": "all",
+        "peakAltitude": 85
+      },
+      "hualien": {
+        "visibility": "all",
+        "peakAltitude": 83
+      },
+      "penghu": {
+        "visibility": "all",
+        "peakAltitude": 84
+      },
+      "hong-kong": {
+        "visibility": "all",
+        "peakAltitude": 84
+      },
+      "tokyo": {
+        "visibility": "all",
+        "peakAltitude": 64
+      },
+      "singapore": {
+        "visibility": "all",
+        "peakAltitude": 68
+      },
+      "sydney": {
+        "visibility": "all",
+        "peakAltitude": 28
+      },
+      "london": {
+        "visibility": "part",
+        "peakAltitude": -2
+      },
+      "los-angeles": {
+        "visibility": "part",
+        "peakAltitude": -16
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "hybrid-solar-eclipse-2049-11-25",
+    "kind": "hybrid",
+    "peak": "2049-11-25T05:32:15Z",
+    "greatest": {
+      "latitude": -3.8,
+      "longitude": 95.25,
+      "durationSeconds": 43,
+      "obscuration": 1
+    },
+    "cities": {
+      "taipei": {
+        "kind": "partial",
+        "obscuration": 0.1803,
+        "begin": "2049-11-25T05:33:55Z",
+        "peak": "2049-11-25T06:39:07Z",
+        "end": "2049-11-25T07:36:58Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "taoyuan": {
+        "kind": "partial",
+        "obscuration": 0.1794,
+        "begin": "2049-11-25T05:33:20Z",
+        "peak": "2049-11-25T06:38:38Z",
+        "end": "2049-11-25T07:36:36Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "taichung": {
+        "kind": "partial",
+        "obscuration": 0.1931,
+        "begin": "2049-11-25T05:30:40Z",
+        "peak": "2049-11-25T06:38:04Z",
+        "end": "2049-11-25T07:37:41Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 28
+      },
+      "tainan": {
+        "kind": "partial",
+        "obscuration": 0.2159,
+        "begin": "2049-11-25T05:27:50Z",
+        "peak": "2049-11-25T06:38:04Z",
+        "end": "2049-11-25T07:39:49Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 29
+      },
+      "kaohsiung": {
+        "kind": "partial",
+        "obscuration": 0.2248,
+        "begin": "2049-11-25T05:27:29Z",
+        "peak": "2049-11-25T06:38:32Z",
+        "end": "2049-11-25T07:40:53Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "hualien": {
+        "kind": "partial",
+        "obscuration": 0.2035,
+        "begin": "2049-11-25T05:32:23Z",
+        "peak": "2049-11-25T06:40:05Z",
+        "end": "2049-11-25T07:39:50Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 27
+      },
+      "penghu": {
+        "kind": "partial",
+        "obscuration": 0.1984,
+        "begin": "2049-11-25T05:27:18Z",
+        "peak": "2049-11-25T06:36:15Z",
+        "end": "2049-11-25T07:37:08Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 30
+      },
+      "hong-kong": {
+        "kind": "partial",
+        "obscuration": 0.1936,
+        "begin": "2049-11-25T05:11:03Z",
+        "peak": "2049-11-25T06:24:06Z",
+        "end": "2049-11-25T07:29:05Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 36
+      },
+      "tokyo": {
+        "kind": "partial",
+        "obscuration": 0.107,
+        "begin": "2049-11-25T06:06:41Z",
+        "peak": "2049-11-25T06:51:27Z",
+        "end": "2049-11-25T07:32:56Z",
+        "beginVisible": true,
+        "endVisible": false,
+        "peakAltitude": 6
+      },
+      "singapore": {
+        "kind": "partial",
+        "obscuration": 0.7875,
+        "begin": "2049-11-25T04:11:17Z",
+        "peak": "2049-11-25T06:00:33Z",
+        "end": "2049-11-25T07:39:50Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 62
+      }
+    }
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2050-05-06",
+    "kind": "total",
+    "peak": "2050-05-06T22:30:26Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2050-05-06T19:40:04Z",
+      "penumbralEnd": "2050-05-07T01:20:48Z",
+      "partialBegin": "2050-05-06T20:47:05Z",
+      "partialEnd": "2050-05-07T00:13:48Z",
+      "totalBegin": "2050-05-06T22:08:00Z",
+      "totalEnd": "2050-05-06T22:52:52Z"
+    },
+    "cities": {
+      "taipei": {
+        "visibility": "part",
+        "peakAltitude": -16
+      },
+      "taoyuan": {
+        "visibility": "part",
+        "peakAltitude": -16
+      },
+      "taichung": {
+        "visibility": "part",
+        "peakAltitude": -15
+      },
+      "tainan": {
+        "visibility": "part",
+        "peakAltitude": -15
+      },
+      "kaohsiung": {
+        "visibility": "part",
+        "peakAltitude": -15
+      },
+      "hualien": {
+        "visibility": "part",
+        "peakAltitude": -16
+      },
+      "penghu": {
+        "visibility": "part",
+        "peakAltitude": -14
+      },
+      "hong-kong": {
+        "visibility": "part",
+        "peakAltitude": -9
+      },
+      "singapore": {
+        "visibility": "part",
+        "peakAltitude": 6
+      },
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 18
+      },
+      "new-york": {
+        "visibility": "part",
+        "peakAltitude": -16
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "hybrid-solar-eclipse-2050-05-20",
+    "kind": "hybrid",
+    "peak": "2050-05-20T20:41:15Z",
+    "greatest": {
+      "latitude": -40.12,
+      "longitude": -123.7,
+      "durationSeconds": 26,
+      "obscuration": 1
+    },
+    "cities": {}
+  },
+  {
+    "type": "lunar",
+    "slug": "total-lunar-eclipse-2050-10-30",
+    "kind": "total",
+    "peak": "2050-10-30T03:20:12Z",
+    "obscuration": 1,
+    "contacts": {
+      "penumbralBegin": "2050-10-30T00:43:18Z",
+      "penumbralEnd": "2050-10-30T05:57:06Z",
+      "partialBegin": "2050-10-30T01:43:26Z",
+      "partialEnd": "2050-10-30T04:56:58Z",
+      "totalBegin": "2050-10-30T03:02:03Z",
+      "totalEnd": "2050-10-30T03:38:21Z"
+    },
+    "cities": {
+      "london": {
+        "visibility": "all",
+        "peakAltitude": 32
+      },
+      "new-york": {
+        "visibility": "all",
+        "peakAltitude": 58
+      },
+      "los-angeles": {
+        "visibility": "all",
+        "peakAltitude": 28
+      }
+    }
+  },
+  {
+    "type": "solar",
+    "slug": "partial-solar-eclipse-2050-11-14",
+    "kind": "partial",
+    "peak": "2050-11-14T13:29:21Z",
+    "cities": {
+      "london": {
+        "kind": "partial",
+        "obscuration": 0.7342,
+        "begin": "2050-11-14T12:19:22Z",
+        "peak": "2050-11-14T13:48:56Z",
+        "end": "2050-11-14T15:12:22Z",
+        "beginVisible": true,
+        "endVisible": true,
+        "peakAltitude": 15
+      },
+      "new-york": {
+        "kind": "partial",
+        "obscuration": 0.0722,
+        "begin": "2050-11-14T11:25:12Z",
+        "peak": "2050-11-14T12:04:05Z",
+        "end": "2050-11-14T12:45:24Z",
+        "beginVisible": false,
+        "endVisible": true,
+        "peakAltitude": 3
+      }
+    }
+  }
+]
