@@ -2,7 +2,11 @@ import { SearchMoonPhase } from "astronomy-engine";
 
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
-import { METEOR_SHOWERS, type MeteorShowerId } from "@/lib/astronomy/meteor-showers";
+import {
+  METEOR_SHOWERS,
+  type MeteorShower,
+  type MeteorShowerId,
+} from "@/lib/astronomy/meteor-showers";
 import {
   getPeakTime,
   getShowerNight,
@@ -40,6 +44,8 @@ const DAY = 24 * HOUR;
 const STEP = 31 * DAY;
 // 事件起訖與它的極大（或滿月）時刻最多相差的期間
 const MARGIN = 3 * DAY;
+// 流星雨的觀賞時段最早在極大前、最晚在極大後不到 2 天（觀賞夜離極大最多一天半）
+const SHOWER_SPAN = 2 * DAY;
 
 // 該城市看得到的日食與本影月食
 function getEclipseEvents(city: City): SkyEvent[] {
@@ -69,33 +75,44 @@ function getEclipseEvents(city: City): SkyEvent[] {
   });
 }
 
-// 極大時刻在 (after, to] 之間的流星雨；整夜看不到任何流星者不列
-function getShowerEvents(after: Date, to: Date, city: City): SkyEvent[] {
-  const events: SkyEvent[] = [];
+interface ShowerPeak {
+  shower: MeteorShower;
+  year: number;
+  peak: Date;
+}
+
+// 極大時刻在 (after, to] 之間的流星雨，依時間排序。只算極大時刻；耗 CPU 的觀賞夜留到需要時才算
+function getShowerPeaks(after: Date, to: Date): ShowerPeak[] {
+  const peaks: ShowerPeak[] = [];
 
   for (let year = after.getUTCFullYear(); year <= to.getUTCFullYear(); year++) {
     for (const shower of METEOR_SHOWERS) {
       const peak = getPeakTime(shower, year);
-      if (peak <= after || peak > to) {
-        continue;
-      }
-      const { best } = getShowerNight(shower, peak, city);
-      if (best) {
-        events.push({
-          type: "meteorShower",
-          id: shower.id,
-          year,
-          time: peak,
-          begin: best.from,
-          end: best.to,
-          path: `/meteor-showers/${shower.id}`,
-          rate: best.rate,
-          interference: best.interference,
-        });
+      if (peak > after && peak <= to) {
+        peaks.push({ shower, year, peak });
       }
     }
   }
-  return events;
+  return peaks.sort((a, b) => a.peak.getTime() - b.peak.getTime());
+}
+
+// 整夜看不到任何流星時回傳 null
+function getShowerEvent({ shower, year, peak }: ShowerPeak, city: City): SkyEvent | null {
+  const { best } = getShowerNight(shower, peak, city);
+  if (!best) {
+    return null;
+  }
+  return {
+    type: "meteorShower",
+    id: shower.id,
+    year,
+    time: peak,
+    begin: best.from,
+    end: best.to,
+    path: `/meteor-showers/${shower.id}`,
+    rate: best.rate,
+    interference: best.interference,
+  };
 }
 
 // 滿月時刻在 after 至 to 之間的滿月
@@ -119,6 +136,13 @@ function getFullMoonEvents(after: Date, to: Date): SkyEvent[] {
   return events;
 }
 
+// 在 from 之後才結束、且在 latest（含）前開始的天象，依開始觀賞的時間排序
+function selectEvents(events: SkyEvent[], from: Date, latest: Date): SkyEvent[] {
+  return events
+    .filter((event) => event.end > from && event.begin <= latest)
+    .sort((a, b) => a.begin.getTime() - b.begin.getTime());
+}
+
 // 尚未結束的天象，依開始觀賞的時間排序。count 取前幾筆；until 取該時刻（含）前開始的全部
 export function getUpcomingEvents(
   from: Date,
@@ -131,12 +155,29 @@ export function getUpcomingEvents(
 
   for (;;) {
     const to = new Date(horizon.getTime() + MARGIN);
-    events.push(...getShowerEvents(searched, to, city), ...getFullMoonEvents(searched, to));
+    events.push(...getFullMoonEvents(searched, to));
+
+    for (const candidate of getShowerPeaks(searched, to)) {
+      // 早已結束的不必算觀賞夜
+      if (candidate.peak.getTime() + SHOWER_SPAN <= from.getTime()) {
+        continue;
+      }
+      if ("count" in options) {
+        // 這一場與之後的流星雨最早從此時開始；更早開始的已湊滿筆數就不必再算
+        const earliest = new Date(candidate.peak.getTime() - SHOWER_SPAN);
+        const settled = selectEvents(events, from, earliest);
+        if (settled.length >= options.count) {
+          return settled.slice(0, options.count);
+        }
+      }
+      const event = getShowerEvent(candidate, city);
+      if (event) {
+        events.push(event);
+      }
+    }
     searched = to;
 
-    const upcoming = events
-      .filter((event) => event.end > from && event.begin <= horizon)
-      .sort((a, b) => a.begin.getTime() - b.begin.getTime());
+    const upcoming = selectEvents(events, from, horizon);
 
     if ("until" in options) {
       return upcoming;
