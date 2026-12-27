@@ -9,6 +9,7 @@ import {
   sunPos,
   twoline2satrec,
   type EciVec3,
+  type PositionAndVelocity,
   type SatRec,
 } from "satellite.js";
 
@@ -78,22 +79,23 @@ function toPassPoint(position: EciVec3<number>, time: number, observer: Observer
   };
 }
 
-function getIssPosition(satellite: SatRec, time: number): EciVec3<number> {
+// 慣性座標中的位置（公里）與速度（公里／秒）
+export function getIssState(satellite: SatRec, time: number): PositionAndVelocity {
   const state = propagate(satellite, new Date(time));
   if (!state) {
     throw new Error(`無法以軌道根數推算國際太空站位置（SGP4 錯誤 ${satellite.error}）`);
   }
-  return state.position;
+  return state;
 }
 
 // 太陽的慣性座標（公里）。sunPos 以天文單位回傳當日赤道座標，與軌道座標一致，誤差約 0.01 度
-function getSunPosition(time: number): EciVec3<number> {
+export function getSunPosition(time: number): EciVec3<number> {
   const { x, y, z } = sunPos(jday(new Date(time))).rsun;
   return { x: x * KM_PER_AU, y: y * KM_PER_AU, z: z * KM_PER_AU };
 }
 
 // 以圓柱影判斷太空站是否受光
-function isSunlit(position: EciVec3<number>, sun: EciVec3<number>): boolean {
+export function isSunlit(position: EciVec3<number>, sun: EciVec3<number>): boolean {
   const { x, y, z } = position;
   const towardSun = (x * sun.x + y * sun.y + z * sun.z) / Math.hypot(sun.x, sun.y, sun.z);
   return towardSun > 0 || x * x + y * y + z * z - towardSun ** 2 > EARTH_RADIUS_KM ** 2;
@@ -139,7 +141,8 @@ function findIntervals(from: number, to: number, matches: (time: number) => bool
 function findPasses(from: number, to: number, city: City, orbit: IssOrbit): IssPass[] {
   const satellite = twoline2satrec(orbit.line1, orbit.line2);
   const observer = getObserver(city);
-  const getPoint = (time: number) => toPassPoint(getIssPosition(satellite, time), time, observer);
+  const getPoint = (time: number) =>
+    toPassPoint(getIssState(satellite, time).position, time, observer);
   const getAltitude = (time: number) => getPoint(time).altitude;
   const isHighEnough = (time: number) => getAltitude(time) >= MIN_ALTITUDE;
 
@@ -159,7 +162,7 @@ function findPasses(from: number, to: number, city: City, orbit: IssOrbit): IssP
 
     // 太陽位置在一次過境期間幾乎不變，只算一次以節省 CPU 時間
     const sun = getSunPosition((windowStart + windowEnd) / 2);
-    const isLit = (at: number) => isSunlit(getIssPosition(satellite, at), sun);
+    const isLit = (at: number) => isSunlit(getIssState(satellite, at).position, sun);
     const isDark = (at: number) => toPassPoint(sun, at, observer).altitude < DARK_SKY_SUN_ALTITUDE;
 
     // 黑夜與每圈的受光時段都比過境長得多，前後都不符合代表整段都看不見，不必細算
@@ -247,7 +250,7 @@ export function getPassTrack(
     time < end.time.getTime();
     time += TRACK_STEP
   ) {
-    track.push(toPassPoint(getIssPosition(satellite, time), time, observer));
+    track.push(toPassPoint(getIssState(satellite, time).position, time, observer));
   }
   return [...track, end];
 }
