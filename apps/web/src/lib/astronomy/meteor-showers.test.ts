@@ -94,6 +94,12 @@ describe("城市觀賞條件", () => {
     expect(brightMoon.best!.interference).toBe("severe");
   });
 
+  test("interference_covers_whole_best_window", () => {
+    // 月亮在最佳時段內越升越高，預估值最高的那一刻月亮還低，不能代表整個時段
+    expect(getNight("orionids", 2027, "tokyo").best!.interference).toBe("mild");
+    expect(getNight("northern-taurids", 2027, "taipei").best!.interference).toBe("severe");
+  });
+
   test("taipei_geminids_best_window", () => {
     const { nightStart, best } = getNight("geminids", 2027);
 

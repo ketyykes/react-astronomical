@@ -1,6 +1,6 @@
 // 主要流星雨參數。資料來源：IMO 2027 Meteor Shower Calendar Table 5
 // （極大黃經與 ZHR 每年可能小幅調整）。zhrRange 依同一份年曆的各場說明，
-// 只有天龍座的上限 700 取自 Stellarium 整理的爆發紀錄。
+// 天龍座在年曆中是「≈20–500+」，上限取 500，下限取平常年份的 5。
 
 export type MeteorShowerId =
   | "quadrantids"
@@ -134,7 +134,7 @@ export const METEOR_SHOWERS: readonly MeteorShower[] = [
     activeFrom: "10-06",
     activeTo: "10-10",
     zhr: 5,
-    zhrRange: [5, 700],
+    zhrRange: [5, 500],
     riseRate: 0.2,
     fallRate: 0.2,
     populationIndex: 2.6,

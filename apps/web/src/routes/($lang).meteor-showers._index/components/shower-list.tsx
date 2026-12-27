@@ -7,7 +7,7 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatDate } from "@/lib/format-time";
-import { formatWindow, getMoonKey } from "@/lib/meteor-format";
+import { formatWindow, getMoonKey, roundToHour } from "@/lib/meteor-format";
 
 import type { UpcomingShower } from "../upcoming-showers.server";
 
@@ -41,7 +41,8 @@ function ShowerRow({ shower, city }: { shower: UpcomingShower; city: City }) {
   const { t } = useTranslation("meteors");
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  const { id, peak, zhr, zhrRange, best, moon, isRadiantNeverUp } = shower;
+  const { id, zhr, best, moon, isRadiantNeverUp } = shower;
+  const peak = roundToHour(shower.peak);
 
   let details: string[];
   if (best) {
@@ -70,9 +71,7 @@ function ShowerRow({ shower, city }: { shower: UpcomingShower; city: City }) {
           <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current">
             {t(`names.${id}`)}
           </span>{" "}
-          <span className="text-sm text-muted-foreground tabular-nums">
-            ZHR {zhrRange ? zhrRange.join("–") : zhr}
-          </span>
+          <span className="text-sm text-muted-foreground tabular-nums">ZHR {zhr}</span>
         </span>{" "}
         <span className="flex flex-wrap gap-x-4 text-sm tabular-nums">
           {details.map((detail) => (

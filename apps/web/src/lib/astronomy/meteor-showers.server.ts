@@ -175,9 +175,11 @@ function getExpectedRate(
   );
 }
 
-// 與預估值共用同一個月光模型，避免月亮剛升起或將落下時標示與數字矛盾
-function getMoonInterference(moonAltitude: number, illumination: number): MoonInterference {
-  const loss = getMoonlightLoss(moonAltitude, illumination);
+// 與預估值共用同一個月光模型，避免標示與數字矛盾。
+// 損失隨月亮仰角單調增加，因此以時段內月亮最高的一刻代表整個時段
+function getMoonInterference(samples: ShowerSample[], illumination: number): MoonInterference {
+  const highest = Math.max(...samples.map((sample) => sample.moonAltitude));
+  const loss = getMoonlightLoss(highest, illumination);
   if (loss < MILD_MOONLIGHT_LOSS) {
     return "none";
   }
@@ -267,7 +269,7 @@ function getBestWindow(
     rate: best.rate,
     radiantAltitude: best.radiantAltitude,
     radiantAzimuth: best.radiantAzimuth,
-    interference: getMoonInterference(best.moonAltitude, moonIllumination),
+    interference: getMoonInterference(samples.slice(first, last + 1), moonIllumination),
   };
 }
 

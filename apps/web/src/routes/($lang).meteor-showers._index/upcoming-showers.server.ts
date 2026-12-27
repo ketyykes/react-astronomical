@@ -12,7 +12,7 @@ const LOOKBACK = 3 * DAY;
 // 樣本每 30 分鐘一筆，最後一筆再過半小時內就日出
 const SAMPLE_INTERVAL = DAY / 48;
 
-export type UpcomingShower = Pick<MeteorShower, "id" | "zhr" | "zhrRange"> &
+export type UpcomingShower = Pick<MeteorShower, "id" | "zhr"> &
   Pick<ShowerNight, "peak" | "best" | "moon"> & {
     // 沒有最佳時段時用來區分原因
     isRadiantNeverUp: boolean;
@@ -33,8 +33,8 @@ function getUpcomingNight(shower: MeteorShower, now: Date, city: City): ShowerNi
 export function getUpcomingShowers(now: Date, city: City): UpcomingShower[] {
   return METEOR_SHOWERS.map((shower) => {
     const { peak, best, moon, samples } = getUpcomingNight(shower, now, city);
-    const { id, zhr, zhrRange } = shower;
+    const { id, zhr } = shower;
     const isRadiantNeverUp = samples.every((sample) => sample.radiantAltitude <= 0);
-    return { id, zhr, zhrRange, peak, best, moon, isRadiantNeverUp };
+    return { id, zhr, peak, best, moon, isRadiantNeverUp };
   }).sort((a, b) => a.peak.getTime() - b.peak.getTime());
 }

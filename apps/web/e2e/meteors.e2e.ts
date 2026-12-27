@@ -43,7 +43,7 @@ test("meteor_list_rows_are_complete", async ({ page }) => {
   for (const row of await rows.all()) {
     await expect(row).toContainText(/流星雨/);
     await expect(row).toContainText(/\d{1,2}月\d{1,2}日/);
-    await expect(row).toContainText(/ZHR \d+(–\d+)?/);
+    await expect(row).toContainText(/ZHR \d+ /);
     await expect(row).toContainText(/月光|月面照亮/);
     await expect(row.getByRole("link")).toHaveAttribute(
       "href",

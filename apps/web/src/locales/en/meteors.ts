@@ -137,7 +137,7 @@ export default {
       active: "Active",
       activeRange: "{{from}} to {{to}}",
       zhr: "ZHR",
-      zhrRange: "{{zhr}} (about {{min}} to {{max}} depending on the year)",
+      zhrRange: "{{zhr}} (about {{min}} to {{max}} in recent decades)",
       zhrNote: "Meteors per hour with the radiant overhead and no light pollution at all",
       speed: "Meteor speed",
       speedValue: "{{speed}} km/s, {{word}}",
@@ -161,7 +161,7 @@ export default {
       perseids:
         "The Perseids are the favourite summer shower of the northern hemisphere, with high numbers and frequent bright fireballs. They come from dust left by Comet Swift-Tuttle, which last passed the Sun in 1992.",
       draconids:
-        "The Draconids usually bring only a few meteors per hour, but they burst into activity in rare years: in 1933 and 1946 they became storms of thousands per hour. Their radiant is highest at nightfall, so watch as soon as it gets dark.",
+        "The Draconids usually bring only a few meteors per hour, but they burst into activity in rare years: 1933 and 1946 brought storms of thousands per hour, 2011 about 300 and 2018 about 150. Their radiant is highest at nightfall, so watch as soon as it gets dark.",
       "southern-taurids":
         "The Southern Taurids are active for two months and bring only a few meteors per hour, but they are slow and sometimes include very bright fireballs. Both they and the Northern Taurids are linked to Comet Encke.",
       orionids:
@@ -173,13 +173,14 @@ export default {
       geminids:
         "The Geminids are among the richest and most reliable meteor showers of the year. Their parent body, Phaethon, is an asteroid, while most showers come from comets. In the northern hemisphere the radiant rises soon after nightfall, so there is no need to wait until the small hours.",
       ursids:
-        "The Ursids peak a few days before Christmas. Their radiant is near the North Star, so it stays up all night at middle and high northern latitudes and cannot be seen from most of the southern hemisphere.",
+        "The Ursids peak a few days before Christmas. Their radiant is not far from the North Star, so it stays up all night across most of the northern hemisphere and cannot be seen from most of the southern hemisphere.",
     },
     parents: {
       quadrantids: "an asteroid that may be the core of a comet that is no longer active",
       lyrids: "Comet Thatcher, which orbits the Sun in about 415 years",
       "eta-aquariids": "Halley's Comet, which orbits the Sun in about 76 years",
-      "southern-delta-aquariids": "Comet Machholz, which orbits the Sun in about 5 years",
+      "southern-delta-aquariids":
+        "the likely source, a comet that orbits the Sun in about 5.3 years",
       "alpha-capricornids": "a comet that orbits the Sun in about 4 years",
       perseids: "Comet Swift-Tuttle, which orbits the Sun in about 133 years",
       draconids: "Comet Giacobini-Zinner, which orbits the Sun in about 6.5 years",
