@@ -11,6 +11,7 @@ import meteors from "./meteors";
 import moon from "./moon";
 import probes from "./probes";
 import sky from "./sky";
+import timeDilation from "./time-dilation";
 
 export default {
   cities,
@@ -26,4 +27,5 @@ export default {
   moon,
   probes,
   sky,
+  "time-dilation": timeDilation,
 };

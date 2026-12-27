@@ -15,6 +15,7 @@ export const PUBLIC_PAGES = [
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
   { path: "/mars", namespace: "mars" },
+  { path: "/time-dilation", namespace: "time-dilation" },
 ] as const satisfies readonly {
   path: string;
   namespace: keyof (typeof resources)[Locale];

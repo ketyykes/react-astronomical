@@ -8,15 +8,15 @@ export const RADIUS_RANGE = { min: 1.0001, max: 100, default: 1.5 };
 // 比鄰星：Gaia 視差量得 4.2465 光年，https://en.wikipedia.org/wiki/Proxima_Centauri
 // TRAPPIST-1：常見值 40.7（NASA 標示約 40 光年），https://science.nasa.gov/exoplanets/trappist1/
 // 銀河系中心：GRAVITY 合作團隊量得 8178 秒差距，https://arxiv.org/abs/1904.05721
-// 仙女座星系：NASA 標示約 250 萬光年，常見精確值 2,537,000
+// 仙女座星系：NASA 標示約 250 萬光年，https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/
 export const DESTINATIONS = [
   { id: "proxima-centauri", lightYears: 4.2465 },
   { id: "trappist-1", lightYears: 40.7 },
   { id: "galactic-center", lightYears: 26700 },
-  { id: "andromeda", lightYears: 2537000 },
+  { id: "andromeda", lightYears: 2500000 },
 ] as const;
 
-type DestinationId = (typeof DESTINATIONS)[number]["id"];
+export type DestinationId = (typeof DESTINATIONS)[number]["id"];
 
 export function getLorentzFactor(beta: number): number {
   // 分解成 (1 − β)(1 + β)，避免 β 接近 1 時 1 − β² 失去精度
@@ -52,12 +52,14 @@ function parseNumber(value: string | null, range: typeof BETA_RANGE): number {
   return range.default;
 }
 
-export function parseDilationParams(params: URLSearchParams): {
+export interface DilationParams {
   mode: "speed" | "gravity";
   beta: number;
   trip: DestinationId;
   radius: number;
-} {
+}
+
+export function parseDilationParams(params: URLSearchParams): DilationParams {
   const destination = DESTINATIONS.find(({ id }) => id === params.get("trip"));
   return {
     mode: params.get("mode") === "gravity" ? "gravity" : "speed",

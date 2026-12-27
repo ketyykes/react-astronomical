@@ -1,0 +1,64 @@
+import { useTranslation } from "react-i18next";
+
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { useLocale } from "@/hooks/use-locale";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import resources from "@/locales";
+
+import type { Route } from "./+types/route";
+import { DilationCalculator } from "./components/dilation-calculator";
+import { DilationFaq } from "./components/dilation-faq";
+import { DilationMethod } from "./components/dilation-method";
+import { SatelliteClocks } from "./components/satellite-clocks";
+import { getDilationResult } from "./dilation-format";
+import { useDilationParams } from "./use-dilation-params";
+
+export function meta({ params, matches }: Route.MetaArgs) {
+  const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
+  const { common, "time-dilation": page } = resources[locale];
+  const origin = getOrigin(matches);
+  const path = "/time-dilation";
+
+  return buildMeta({
+    origin,
+    path,
+    locale,
+    title: page.meta.title,
+    description: page.meta.description,
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: page.parent, path: "/lab" },
+      { name: page.name, path },
+    ]),
+  });
+}
+
+export default function TimeDilation() {
+  const { t } = useTranslation("time-dilation");
+  const { locale } = useLocale();
+  const state = useDilationParams();
+  const { answer } = getDilationResult(t, state.params, locale);
+
+  return (
+    <div className="space-y-12 lg:space-y-16">
+      <div className="space-y-3 lg:pt-8">
+        <Breadcrumbs parent={{ path: "/lab", name: t("parent") }} current={t("name")} />
+        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
+          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+            {t("title")}
+          </h1>
+          <div className="max-w-prose space-y-4 lg:pt-2">
+            {/* 預留兩行，拖曳滑桿時下方才不會跳動 */}
+            <p className="min-h-[2lh] text-xl leading-relaxed text-pretty">{answer}</p>
+            <p className="leading-relaxed text-pretty text-muted-foreground">{t("intro")}</p>
+          </div>
+        </div>
+      </div>
+      <DilationCalculator state={state} />
+      <SatelliteClocks />
+      <DilationFaq />
+      <DilationMethod />
+    </div>
+  );
+}

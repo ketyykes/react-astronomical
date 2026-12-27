@@ -1,0 +1,12 @@
+/* 只寫起點，終點是元件目前的樣式；兩個時鐘的動畫時間相同，走的角度不同 */
+@keyframes clock-hand {
+  from {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes clock-sweep {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
