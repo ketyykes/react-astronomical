@@ -52,7 +52,7 @@ export interface Tonight {
 export const DARK_SKY_SUN_ALTITUDE = -6;
 
 export const ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE = -18;
-const MIN_PLANET_ALTITUDE = 10;
+export const MIN_PLANET_ALTITUDE = 10;
 const PRINCIPAL_PHASE_TOLERANCE = 6;
 
 const HOUR = 3_600_000;
@@ -141,6 +141,18 @@ export function getMoonPhaseName(date: Date): MoonPhaseName {
   return INTERMEDIATE_PHASES[Math.floor(angle / 90)];
 }
 
+// 天黑期間仰角最高的時刻與當時的位置
+export function getBestPosition(body: Body, darkStart: Date, darkEnd: Date, observer: Observer) {
+  // 仰角在中天（時角 0）時最大；中天不在天黑期間時，最佳時刻必為天黑的起點或終點。
+  // 逐時取樣約需 5 毫秒，直接求中天可大幅減少 Workers 的 CPU 時間
+  const transit = SearchHourAngle(body, observer, 0, darkStart).time.date;
+  const candidates = transit <= darkEnd ? [transit] : [darkStart, darkEnd];
+  const [best] = candidates
+    .map((bestTime) => ({ bestTime, ...getHorizontalPosition(body, bestTime, observer) }))
+    .sort((a, b) => b.altitude - a.altitude);
+  return best;
+}
+
 function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[] {
   const searchDarkSky = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SKY_SUN_ALTITUDE)?.date;
@@ -152,14 +164,7 @@ function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[
 
   const planets: VisiblePlanet[] = [];
   for (const { id, body } of PLANETS) {
-    // 仰角在中天（時角 0）時最大；中天不在天黑期間時，最佳時刻必為天黑的起點或終點。
-    // 逐時取樣約需 5 毫秒，直接求中天可大幅減少 Workers 的 CPU 時間
-    const transit = SearchHourAngle(body, observer, 0, darkStart).time.date;
-    const candidates = transit <= darkEnd ? [transit] : [darkStart, darkEnd];
-    const [best] = candidates
-      .map((bestTime) => ({ bestTime, ...getHorizontalPosition(body, bestTime, observer) }))
-      .sort((a, b) => b.altitude - a.altitude);
-
+    const best = getBestPosition(body, darkStart, darkEnd, observer);
     if (best.altitude >= MIN_PLANET_ALTITUDE) {
       planets.push({ id, ...best, magnitude: Illumination(body, best.bestTime).mag });
     }
