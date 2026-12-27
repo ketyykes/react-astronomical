@@ -4,6 +4,8 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { RangeSlider } from "@/components/range-slider";
+import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLocale } from "@/hooks/use-locale";
 import type {
   EclipseSimulation,
@@ -16,9 +18,6 @@ import { formatDate, formatTime } from "@/lib/format-time";
 import { getPlaceName } from "../eclipse-text";
 import { advance, getMoment, isAnnular, type SimulationPhase } from "../simulation-moment";
 import { SimulationStage } from "./simulation-stage";
-
-// 分頁切到背景再回來時，避免一次跳過一大段
-const MAX_ELAPSED = 100;
 
 /** 食相模擬：拖曳時間或播放，看遮蔽的過程；一開始停在食甚 */
 export function EclipseSimulator({
@@ -51,19 +50,9 @@ export function EclipseSimulator({
     }
   }, [peakIndex]);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      return;
-    }
-    let previous: number | null = null;
-    let request = requestAnimationFrame(function tick(now) {
-      const elapsed = previous === null ? 0 : Math.min(now - previous, MAX_ELAPSED);
-      previous = now;
-      setPosition((value) => advance(simulation, value ?? 0, elapsed));
-      request = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(request);
-  }, [isPlaying, simulation]);
+  useAnimationFrame(isPlaying, (elapsed) => {
+    setPosition((value) => advance(simulation, value ?? 0, elapsed));
+  });
 
   // 手動選擇的時刻一律對齊影格
   function moveTo(index: number) {
@@ -186,23 +175,17 @@ export function EclipseSimulator({
         </Button>
       </div>
       <div className="noscript:hidden">
-        <div className="relative">
-          <div aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-foreground" />
-          {/* 左右各超出半個滑鈕，滑鈕中心才會對齊下方的階段標記 */}
-          <input
-            ref={sliderRef}
-            type="range"
-            min={0}
-            max={last}
-            step={isPlaying ? "any" : 1}
-            value={current}
-            onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
-            autoComplete="off"
-            aria-label={t("detail.simulation.slider")}
-            aria-valuetext={valueText}
-            className="relative -mx-3 block h-11 w-[calc(100%+1.5rem)] cursor-pointer appearance-none bg-transparent outline-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-background [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-background [&::-webkit-slider-thumb]:bg-primary focus-visible:[&::-moz-range-thumb]:outline-2 focus-visible:[&::-moz-range-thumb]:outline-ring focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-ring"
-          />
-        </div>
+        <RangeSlider
+          ref={sliderRef}
+          min={0}
+          max={last}
+          step={isPlaying ? "any" : 1}
+          value={current}
+          onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
+          autoComplete="off"
+          aria-label={t("detail.simulation.slider")}
+          aria-valuetext={valueText}
+        />
         {/* 全食的幾個時刻很接近，以引線連到平均排列的按鈕 */}
         <svg
           aria-hidden

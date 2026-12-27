@@ -4,6 +4,8 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { RangeSlider } from "@/components/range-slider";
+import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLocale } from "@/hooks/use-locale";
 import { getOrbitPositions, type OrbitPoint, type OrbitSample } from "@/lib/astronomy/mars";
 import type { LaunchWindow, MarsOpposition } from "@/lib/astronomy/mars.server";
@@ -17,8 +19,6 @@ import { OrbitMap } from "./orbit-map";
 const DAY = 86_400_000;
 // 播放全程的時間
 const PLAY_DURATION = 15_000;
-// 分頁切到背景再回來時，避免一次跳過一大段
-const MAX_ELAPSED = 100;
 // 太靠近右端的年份會超出滑桿
 const MAX_YEAR_PERCENT = 92;
 
@@ -72,19 +72,9 @@ export function OrbitExplorer({
     setPosition(sliderRef.current?.valueAsNumber ?? 0);
   }, []);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      return;
-    }
-    let previous: number | null = null;
-    let request = requestAnimationFrame(function tick(frameTime) {
-      const elapsed = previous === null ? 0 : Math.min(frameTime - previous, MAX_ELAPSED);
-      previous = frameTime;
-      setPosition((value) => Math.min(last, value + (elapsed / PLAY_DURATION) * last));
-      request = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(request);
-  }, [isPlaying, last]);
+  useAnimationFrame(isPlaying, (elapsed) => {
+    setPosition((value) => Math.min(last, value + (elapsed / PLAY_DURATION) * last));
+  });
 
   // 手動選擇的日期一律對齊整天
   function moveTo(days: number) {
@@ -195,23 +185,17 @@ export function OrbitExplorer({
         </div>
       </div>
       <div className="noscript:hidden">
-        <div className="relative">
-          <div aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-foreground" />
-          {/* 左右各超出半個滑鈕，滑鈕中心才會對齊下方的年份 */}
-          <input
-            ref={sliderRef}
-            type="range"
-            min={0}
-            max={last}
-            step={isPlaying ? "any" : 1}
-            value={position}
-            onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
-            autoComplete="off"
-            aria-label={t("orbit.slider")}
-            aria-valuetext={t("orbit.value", { date: fullDate, distance })}
-            className="relative -mx-3 block h-11 w-[calc(100%+1.5rem)] cursor-pointer appearance-none bg-transparent outline-none [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-background [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-background [&::-webkit-slider-thumb]:bg-primary focus-visible:[&::-moz-range-thumb]:outline-2 focus-visible:[&::-moz-range-thumb]:outline-ring focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-ring"
-          />
-        </div>
+        <RangeSlider
+          ref={sliderRef}
+          min={0}
+          max={last}
+          step={isPlaying ? "any" : 1}
+          value={position}
+          onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
+          autoComplete="off"
+          aria-label={t("orbit.slider")}
+          aria-valuetext={t("orbit.value", { date: fullDate, distance })}
+        />
         <div aria-hidden className="relative h-6 text-xs text-muted-foreground tabular-nums">
           {years
             .filter(({ percent }) => percent <= MAX_YEAR_PERCENT)
