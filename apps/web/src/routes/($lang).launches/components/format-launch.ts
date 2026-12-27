@@ -85,18 +85,20 @@ function getHour(date: Date, locale: Locale, timeZone: string): string {
   return formatTime(date, locale, timeZone).slice(0, 2);
 }
 
+// 以下的原文不可放進 defaultValue，否則其中的 {{…}}、$t(…) 會被 i18next 當成樣板處理
+
 /** 發射場名稱；來源的格式是「名稱, 地區」，以名稱對應翻譯，清單以外的顯示原文 */
 export function getSiteName(t: TFunction<"launches">, location: string): string {
   const [site] = location.split(",");
-  return t(`sites.${site as keyof LaunchText["sites"]}`, { defaultValue: location });
+  return t(`sites.${site as keyof LaunchText["sites"]}`, { defaultValue: "" }) || location;
 }
 
 /** 狀態的縮寫不在清單內時顯示原文 */
 export function getStatusName(t: TFunction<"launches">, status: string): string {
-  return t(`status.${status as keyof LaunchText["status"]}`, { defaultValue: status });
+  return t(`status.${status as keyof LaunchText["status"]}`, { defaultValue: "" }) || status;
 }
 
 /** 軌道的縮寫不在清單內時顯示原文 */
 export function getOrbitName(t: TFunction<"launches">, orbit: string): string {
-  return t(`orbits.${orbit as keyof LaunchText["orbits"]}`, { defaultValue: orbit });
+  return t(`orbits.${orbit as keyof LaunchText["orbits"]}`, { defaultValue: "" }) || orbit;
 }

@@ -110,7 +110,7 @@ export default {
     delays: {
       question: "Why do launch times keep changing?",
       answer:
-        "Launch times keep changing because the weather, the rocket, its payload and the safety of the launch range all have to be ready at once, and a problem with any of them means a delay. Strong high-altitude winds, an odd sensor reading or a ship straying into the hazard area can all stop a countdown. The further away a mission is, the more can change, so launches months ahead usually have only a month or quarter, and the exact time is set closer to the date.",
+        "Launch times keep changing because the weather, the rocket, its payload and the safety of the launch range all have to be ready at once, and a problem with any of them means a delay. <winds>Strong high-altitude winds</winds>, <scrub>an odd sensor reading or a ship straying into the hazard area</scrub> can all stop a countdown. The further away a mission is, the more can change, so launches months ahead usually have only a month or quarter, and the exact time is set closer to the date.",
     },
     webcast: {
       question: "Where can I watch rocket launches live?",

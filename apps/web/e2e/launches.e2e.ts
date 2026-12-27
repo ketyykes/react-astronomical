@@ -42,7 +42,7 @@ test("launch_list_items_are_complete", async ({ page }) => {
     [
       /\d{1,2}月\d{1,2}日\s*01:38/,
       "Starlink Group 15-19",
-      "Falcon 9 Block 5",
+      "Falcon 9",
       "SpaceX",
       "美國范登堡太空軍基地",
       "近地軌道",
@@ -102,6 +102,15 @@ test("launch_list_items_are_complete", async ({ page }) => {
   }
 
   await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("launch_facts_wrap_long_text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/launches");
+
+  // 來源的任務說明可能含有沒有斷點的長網址
+  await expect(page.getByText(/https:\/\/example\.com\/a+/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
@@ -165,4 +174,22 @@ test("imprecise_launch_shows_no_countdown", async ({ page }) => {
   await expect(month).toContainText(/\d{4}年\d{1,2}月\s*時間未定/);
   await expect(month).not.toContainText(/\d{1,2}日|\d{2}:\d{2}/);
   await expect(month.getByTestId("countdown-seconds")).toHaveCount(0);
+});
+
+test("launch_faq_has_answers_and_sources", async ({ request }) => {
+  const html = await getHtml(request, "/launches");
+
+  for (const [question, answer] of [
+    ["發射時間為什麼一直改？", /^發射時間常改，是因為[^。]*。/],
+    ["哪裡可以看火箭發射直播？", /^火箭發射直播通常由[^。]*播出。/],
+    ["台灣看得到火箭發射嗎？", /^台灣有時看得到別國的火箭飛過夜空[^。]*。/],
+  ] as const) {
+    // 答案是緊接在問題後的段落
+    const paragraph = html.match(
+      new RegExp(`<h3[^>]*>${question}</h3><p[^>]*>(.*?)</p>`, "s"),
+    )?.[1];
+    expect(paragraph, question).toBeDefined();
+    expect(getText(paragraph!), question).toMatch(answer);
+    expect(paragraph, question).toMatch(/<a href="https:\/\//);
+  }
 });

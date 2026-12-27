@@ -12,19 +12,13 @@ function minutesLater(minutes: number) {
 function createRecord(id: string) {
   return {
     id,
-    name: "Vega-C | IRIDE 1",
     status: { id: 1, abbrev: "Go" },
     net: "2026-12-28T09:44:25Z",
     net_precision: { id: 0, abbrev: "SEC" },
     launch_service_provider: { name: "Avio S.p.A" },
-    rocket: { configuration: { full_name: "Vega-C" } },
+    rocket: { configuration: { name: "Vega-C" } },
     mission: { name: "IRIDE 1", description: "Earth observation.", orbit: { abbrev: "LEO" } },
-    pad: {
-      name: "Ariane Launch Area 1 (ELV)",
-      country: { alpha_2_code: "GF" },
-      location: { name: "Guiana Space Centre, French Guiana" },
-    },
-    webcast_live: false,
+    pad: { location: { name: "Guiana Space Centre, French Guiana" } },
   };
 }
 
@@ -60,19 +54,15 @@ describe("發射資料", () => {
       launches: [
         {
           id: "a",
-          name: "Vega-C | IRIDE 1",
           rocket: "Vega-C",
           mission: "IRIDE 1",
           missionDescription: "Earth observation.",
           orbit: "LEO",
           provider: "Avio S.p.A",
-          pad: "Ariane Launch Area 1 (ELV)",
           location: "Guiana Space Centre, French Guiana",
-          countryCode: "GF",
           net: new Date("2026-12-28T09:44:25Z"),
           precision: "SEC",
           status: "Go",
-          webcastLive: false,
         },
       ],
       updatedAt: START,

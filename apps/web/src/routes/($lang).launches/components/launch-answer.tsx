@@ -26,7 +26,7 @@ export function LaunchAnswer({ next, city }: { next: Launch | null; city: City }
   };
 
   return (
-    <p className="max-w-prose text-lg leading-relaxed text-pretty">
+    <p className="max-w-prose text-lg leading-relaxed text-pretty wrap-anywhere">
       <Trans
         t={t}
         i18nKey={next.mission ? "answer.next" : "answer.nextWithoutMission"}

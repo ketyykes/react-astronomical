@@ -41,19 +41,18 @@ function createLaunch(options: LaunchOptions) {
 
   return {
     id,
-    name: `${rocket} | ${mission ?? "Unknown Payload"}`,
     status: { abbrev: status },
     net: net.toISOString().replace(".000Z", "Z"),
     net_precision: { abbrev: precision },
     launch_service_provider: { name: provider },
-    rocket: { configuration: { full_name: rocket } },
+    rocket: { configuration: { name: rocket } },
     mission: mission && {
       name: mission,
-      description: `Description of ${mission}.`,
+      // 沒有斷點的長網址，用來檢查窄螢幕的換行
+      description: `Description of ${mission}: https://example.com/${"a".repeat(80)}`,
       orbit: orbit ? { abbrev: orbit } : null,
     },
-    pad: { name: "Launch Pad", country: null, location: { name: location } },
-    webcast_live: false,
+    pad: { location: { name: location } },
   };
 }
 
@@ -88,7 +87,7 @@ const launches = [
     net: getDate(3, 17, 38),
     precision: "MIN",
     status: "Go",
-    rocket: "Falcon 9 Block 5",
+    rocket: "Falcon 9",
     mission: "Starlink Group 15-19",
     orbit: "LEO",
     provider: "SpaceX",

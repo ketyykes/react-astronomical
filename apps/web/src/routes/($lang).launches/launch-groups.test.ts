@@ -7,19 +7,15 @@ import { groupLaunches } from "./launch-groups";
 function createLaunch(id: string, net: string, precision: string): Launch {
   return {
     id,
-    name: id,
     rocket: "Falcon 9",
     mission: null,
     missionDescription: null,
     orbit: null,
     provider: "SpaceX",
-    pad: "SLC-40",
     location: "Cape Canaveral SFS, FL, USA",
-    countryCode: "US",
     net: new Date(net),
     precision,
     status: "Go",
-    webcastLive: false,
   };
 }
 

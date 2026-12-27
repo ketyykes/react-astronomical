@@ -23,6 +23,9 @@ const PRECISIONS = new Map<string, LaunchTimePrecision>([
 
 const COMPLETED_STATUSES = new Set(["Success", "Failure", "Partial Failure", "Deployed"]);
 
+// 時間未定或暫停倒數，來源填的時刻不能當成預定發射時間
+const UNSETTLED_STATUSES = new Set(["TBD", "Hold"]);
+
 const NEXT_LAUNCH_PRECISIONS = new Set<LaunchTimePrecision>(["exact", "hour", "date"]);
 
 export function getLaunchTimePrecision(precision: string): LaunchTimePrecision {
@@ -76,9 +79,13 @@ export function getNextLaunch(launches: Launch[], now: Date): Launch | null {
   return next ?? null;
 }
 
-/** 倒數的目標時刻；時間精確到分鐘以內才倒數 */
+/** 倒數的目標時刻；時間精確到分鐘以內，且不是未定或暫停時才倒數 */
 export function getCountdownTarget(launch: Launch | null): Date | null {
-  if (!launch || getLaunchTimePrecision(launch.precision) !== "exact") {
+  if (
+    !launch ||
+    UNSETTLED_STATUSES.has(launch.status) ||
+    getLaunchTimePrecision(launch.precision) !== "exact"
+  ) {
     return null;
   }
   return launch.net;

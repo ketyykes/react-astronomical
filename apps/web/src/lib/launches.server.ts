@@ -8,22 +8,18 @@ const RETRY_COOLDOWN_MS = 5 * 60_000;
 
 export interface Launch {
   id: string;
-  name: string;
   rocket: string;
   mission: string | null;
   missionDescription: string | null;
   // 軌道縮寫，例如 LEO、GTO
   orbit: string | null;
   provider: string;
-  pad: string;
   location: string;
-  countryCode: string | null;
   net: Date;
   // 來源的時間精度縮寫，例如 SEC、MIN、DAY、M
   precision: string;
   // 來源的狀態縮寫，例如 Go、TBD
   status: string;
-  webcastLive: boolean;
 }
 
 export interface LaunchData {
@@ -36,13 +32,11 @@ const responseSchema = z.object({ results: z.array(z.unknown()) });
 const launchSchema = z
   .object({
     id: z.string(),
-    name: z.string(),
     net: z.iso.datetime(),
     net_precision: z.object({ abbrev: z.string() }),
     status: z.object({ abbrev: z.string() }),
-    webcast_live: z.boolean(),
     launch_service_provider: z.object({ name: z.string() }),
-    rocket: z.object({ configuration: z.object({ full_name: z.string() }) }),
+    rocket: z.object({ configuration: z.object({ name: z.string() }) }),
     mission: z
       .object({
         name: z.string(),
@@ -50,27 +44,19 @@ const launchSchema = z
         orbit: z.object({ abbrev: z.string() }).nullable(),
       })
       .nullable(),
-    pad: z.object({
-      name: z.string(),
-      country: z.object({ alpha_2_code: z.string() }).nullable(),
-      location: z.object({ name: z.string() }),
-    }),
+    pad: z.object({ location: z.object({ name: z.string() }) }),
   })
   .transform((record): Launch => ({
     id: record.id,
-    name: record.name,
-    rocket: record.rocket.configuration.full_name,
+    rocket: record.rocket.configuration.name,
     mission: record.mission?.name ?? null,
     missionDescription: record.mission?.description ?? null,
     orbit: record.mission?.orbit?.abbrev ?? null,
     provider: record.launch_service_provider.name,
-    pad: record.pad.name,
     location: record.pad.location.name,
-    countryCode: record.pad.country?.alpha_2_code ?? null,
     net: new Date(record.net),
     precision: record.net_precision.abbrev,
     status: record.status.abbrev,
-    webcastLive: record.webcast_live,
   }));
 
 function parseLaunches(body: unknown): Launch[] {

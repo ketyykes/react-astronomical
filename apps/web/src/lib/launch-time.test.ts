@@ -13,19 +13,15 @@ const NOW = new Date("2027-01-15T12:00:00Z");
 function createLaunch(id: string, net: string, precision = "MIN", status = "Go"): Launch {
   return {
     id,
-    name: id,
     rocket: "Falcon 9",
     mission: null,
     missionDescription: null,
     orbit: null,
     provider: "SpaceX",
-    pad: "SLC-40",
     location: "Cape Canaveral",
-    countryCode: "US",
     net: new Date(net),
     precision,
     status,
-    webcastLive: false,
   };
 }
 
@@ -69,6 +65,12 @@ test("countdown_requires_exact_time", () => {
   for (const precision of ["HR", "DAY", "M", "Q1", "Y"]) {
     expect(getCountdownTarget(createLaunch("imprecise", net, precision)), precision).toBeNull();
   }
+  // 時間未定或暫停倒數時，時刻再精確也不倒數
+  for (const status of ["TBD", "Hold"]) {
+    expect(getCountdownTarget(createLaunch("unsettled", net, "SEC", status)), status).toBeNull();
+  }
+  const unconfirmed = createLaunch("unconfirmed", net, "SEC", "TBC");
+  expect(getCountdownTarget(unconfirmed)).toEqual(new Date(net));
   expect(getCountdownTarget(null)).toBeNull();
 });
 

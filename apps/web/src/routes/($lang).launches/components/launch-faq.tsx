@@ -19,6 +19,10 @@ export function LaunchFaq() {
                 t={t}
                 i18nKey={`faq.${id}.answer`}
                 components={{
+                  winds: (
+                    <SourceLink href="https://science.nasa.gov/blogs/dscovr/2015/02/10/high-winds-cancel-todays-launch-attempt/" />
+                  ),
+                  scrub: <SourceLink href="https://www.popsci.com/why-scrub-rocket-launch/" />,
                   nasa: <SourceLink href="https://plus.nasa.gov/" />,
                   spacex: <SourceLink href="https://www.spacex.com/launches" />,
                   spaceLaunchNow: <SourceLink href="https://spacelaunchnow.app/" />,
