@@ -5,6 +5,8 @@ import {
   getLaunchWindows,
   getMarsStatus,
   getNextOppositions,
+  getOrbitPath,
+  getOrbitSamples,
   TRANSFER_DAYS,
 } from "@/lib/astronomy/mars.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
@@ -18,20 +20,25 @@ import { MarsFaq } from "./components/mars-faq";
 import { MarsNow } from "./components/mars-now";
 import { MarsSources } from "./components/mars-sources";
 import { OppositionTable } from "./components/opposition-table";
+import { OrbitExplorer } from "./components/orbit-explorer";
 import { getMarsViewing } from "./mars-viewing.server";
 
 const DAY = 86_400_000;
-const UPCOMING_COUNT = 4;
+// 五次才會包含 2035 年特別近的那次
+const OPPOSITION_COUNT = 5;
+const WINDOW_COUNT = 4;
 // 窗口是理想估計，剛過的這段期間仍要提到，否則會讓人以為這次還沒到
 const RECENT_WINDOW_DAYS = 90;
+const ORBIT_YEARS = 3;
+const ORBIT_STEP_DAYS = 5;
 
 export function loader() {
   const now = new Date();
   const status = getMarsStatus(now);
-  const oppositions = getNextOppositions(now, UPCOMING_COUNT);
+  const oppositions = getNextOppositions(now, OPPOSITION_COUNT);
   const windows = getLaunchWindows(
     new Date(now.getTime() - RECENT_WINDOW_DAYS * DAY),
-    UPCOMING_COUNT + 1,
+    WINDOW_COUNT + 1,
   );
   const upcomingWindows = windows.filter(({ date }) => date > now);
 
@@ -40,8 +47,14 @@ export function loader() {
     viewing: getMarsViewing(now, status, oppositions[0]),
     oppositions,
     recentWindow: windows.find(({ date }) => date <= now),
-    launchWindows: upcomingWindows.slice(0, UPCOMING_COUNT),
+    launchWindows: upcomingWindows.slice(0, WINDOW_COUNT),
     transferDays: TRANSFER_DAYS,
+    orbit: {
+      now,
+      samples: getOrbitSamples(now, ORBIT_YEARS, ORBIT_STEP_DAYS),
+      earthPath: getOrbitPath("earth", now),
+      marsPath: getOrbitPath("mars", now),
+    },
   };
 }
 
@@ -66,7 +79,8 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Mars({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("mars");
-  const { status, viewing, oppositions, recentWindow, launchWindows, transferDays } = loaderData;
+  const { status, viewing, oppositions, recentWindow, launchWindows, transferDays, orbit } =
+    loaderData;
   const [nextOpposition] = oppositions;
 
   return (
@@ -81,6 +95,12 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
         <DistanceScale status={status} nextOpposition={nextOpposition} />
       </div>
       <MarsNow status={status} viewing={viewing} nextOpposition={nextOpposition} />
+      <OrbitExplorer
+        orbit={orbit}
+        oppositions={oppositions}
+        nextWindow={launchWindows[0]}
+        transferDays={transferDays}
+      />
       <OppositionTable oppositions={oppositions} />
       <LaunchWindows
         windows={launchWindows}

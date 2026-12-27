@@ -50,3 +50,72 @@ test("mars_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   }
   await context.close();
 });
+
+test("orbit_slider_updates_date_and_distance", async ({ page }) => {
+  await page.goto("/mars");
+  const section = page.getByRole("region", { name: "看地球怎麼追上火星" });
+  const slider = section.getByRole("slider", { name: "日期" });
+  const mars = section.getByRole("img").getByTestId("mars");
+  const time = section.getByRole("time");
+
+  await expect(slider).toHaveAttribute(
+    "aria-valuetext",
+    /^\d{4}年\d{1,2}月\d{1,2}日，距離 \d\.\d{2} 億公里$/,
+  );
+  const today = (await time.getAttribute("datetime"))!;
+  const todayText = (await slider.getAttribute("aria-valuetext"))!;
+  const marsX = (await mars.getAttribute("cx"))!;
+
+  await slider.press("ArrowRight");
+  const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
+  await expect(time).toHaveAttribute("datetime", tomorrow);
+
+  await slider.press("End");
+  await expect(mars).not.toHaveAttribute("cx", marsX);
+  const lastText = (await slider.getAttribute("aria-valuetext"))!;
+  const [lastDate, lastDistance] = lastText.split("，距離 ");
+  expect(lastDistance).not.toBe(todayText.split("，距離 ")[1]);
+  await expect(time).toHaveText(lastDate);
+  await expect(section.getByRole("definition").first()).toHaveText(lastDistance);
+});
+
+test("orbit_shortcuts_jump_to_key_dates", async ({ page }) => {
+  await page.goto("/mars");
+  const section = page.getByRole("region", { name: "看地球怎麼追上火星" });
+  const time = section.getByRole("time");
+  const today = (await time.textContent())!;
+  const answer = await page.getByText(/^下一次火星衝是/).textContent();
+  const opposition = answer!.match(/\d{4}年\d{1,2}月\d{1,2}日/)![0];
+  const windows = await page.getByText(/^下一次適合從地球出發去火星/).textContent();
+  const departure = windows!.match(/\d{4}年\d{1,2}月/)![0];
+
+  // hydrate 之前的點擊不會有反應，因此重試到日期改變為止
+  await expect(async () => {
+    await section.getByRole("button", { name: "下一次火星衝" }).click();
+    await expect(time).toHaveText(opposition, { timeout: 500 });
+  }).toPass();
+  await expect(section.getByText("就是這天")).toBeVisible();
+  await expect(section.getByTestId("transfer-orbit")).toHaveCount(0);
+
+  await section.getByRole("button", { name: "下一個發射窗口" }).click();
+  await expect(time).toHaveText(new RegExp(`^${departure}\\d{1,2}日$`));
+  await expect(section.getByTestId("transfer-orbit")).toHaveCount(1);
+  await expect(section.getByRole("status")).toHaveText(/霍曼轉移/);
+
+  await section.getByRole("button", { name: "今天" }).click();
+  await expect(time).toHaveText(today);
+  await expect(section.getByRole("status")).toBeEmpty();
+});
+
+test("orbit_map_is_static_without_javascript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/mars");
+  const section = page.getByRole("region", { name: "看地球怎麼追上火星" });
+
+  await expect(section.getByRole("img")).toHaveAccessibleName(/相距 \d\.\d{2} 億公里/);
+  await expect(section.getByRole("time")).toBeVisible();
+  await expect(section.getByRole("slider")).toBeHidden();
+  await expect(section.getByRole("button")).toHaveCount(0);
+  await context.close();
+});

@@ -7,7 +7,7 @@ export default {
   meta: {
     title: "How far is Mars right now? Next opposition and launch windows",
     description:
-      "How far Mars is from Earth right now, how long a signal takes, whether it is a good time to see it, the next four oppositions, the next launch windows to Mars, and why radiation, landing and getting home are so hard.",
+      "How far Mars is from Earth right now, how long a signal takes, whether it is a good time to see it, the next five oppositions, the next launch windows to Mars, and why radiation, landing and getting home are so hard.",
   },
   name: "Mars",
   title: "Going to Mars",
@@ -64,10 +64,29 @@ export default {
     constellation: "Constellation",
     tonight: "To find out when Mars is up in your city, check <tonight>tonight's sky</tonight>.",
   },
+  orbit: {
+    title: "Watch Earth catch up with Mars",
+    note: "Earth moves around the Sun faster than Mars and passes it on the inside about every 26 months. That is when the two are closest. They are farthest apart when they sit on opposite sides of the Sun. Dates are in UTC.",
+    legend:
+      "Seen from above the Sun's north pole, with planets moving counterclockwise. Orbits and distances are to scale; the Sun and planets are enlarged.",
+    label: "Orbit map seen from the north on {{date}}, with Earth and Mars {{distance}} apart",
+    sun: "Sun",
+    arrival: "Arrival",
+    distance: "Distance",
+    signal: "One-way signal",
+    sameDay: "This is the day",
+    slider: "Date",
+    value: "{{date}}, {{distance}} apart",
+    play: "Play",
+    pause: "Pause",
+    shortcuts: { today: "Today", opposition: "Next opposition", window: "Next launch window" },
+    transfer:
+      "The dashed line is an ideal Hohmann transfer. It leaves Earth's orbit, goes halfway around the Sun and touches the orbit of Mars about {{days}} days later, when Mars will be near that point.",
+  },
   oppositions: {
-    title: "The next four Mars oppositions",
+    title: "The next five Mars oppositions",
     note: "Mars reaches opposition about every 26 months and is then visible all night. Dates are in UTC, and the dots show its relative apparent size.",
-    why: "The distance changes each time because the orbit of Mars is much more elliptical than Earth's. The closer Mars is to the Sun at opposition, the closer it is to Earth. Of these four, {{month}} brings it especially close, about {{distance}} away.",
+    why: "The distance changes each time because the orbit of Mars is much more elliptical than Earth's. The closer Mars is to the Sun at opposition, the closer it is to Earth. Of these five, {{month}} brings it especially close, about {{distance}} away.",
     date: "Date",
     distance: "Distance (million km)",
     distanceValue: "{{millionKm}}",
@@ -116,7 +135,7 @@ export default {
   sources: {
     title: "Sources",
     positions:
-      "Distance, magnitude, apparent diameter and opposition dates are calculated by <engine>Astronomy Engine</engine> when you open the page.",
+      "Distance, magnitude, apparent diameter, opposition dates and the orbit map are calculated by <engine>Astronomy Engine</engine> when you open the page.",
     windows:
       "Launch windows are calculated from planet positions and the Hohmann transfer formula. For the 26-month cycle, see <nasa>NASA's Mars mission timeline</nasa>.",
   },

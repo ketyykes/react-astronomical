@@ -6,7 +6,7 @@ export default {
   meta: {
     title: "火星現在多遠？下一次火星衝與出發窗口",
     description:
-      "火星此刻離地球多遠、訊號要走多久、現在適不適合看，接下來四次火星衝的日期與亮度，下一次適合出發去火星的時間，以及輻射、降落與返程等上火星的難題。",
+      "火星此刻離地球多遠、訊號要走多久、現在適不適合看，接下來五次火星衝的日期與亮度，下一次適合出發去火星的時間，以及輻射、降落與返程等上火星的難題。",
   },
   name: "火星",
   title: "去火星",
@@ -63,10 +63,28 @@ export default {
     constellation: "所在星座",
     tonight: "想知道你的城市今晚幾點看得到，可以查<tonight>今晚天空</tonight>。",
   },
+  orbit: {
+    title: "看地球怎麼追上火星",
+    note: "地球繞太陽跑得比火星快，大約每 26 個月從內側追上一次。那時兩顆行星靠得最近；分在太陽兩側時，離得最遠。日期以世界時計算。",
+    legend: "從太陽系北方往下看，行星逆時針繞行。軌道與距離依比例畫，太陽與行星放大。",
+    label: "從太陽系北方往下看的軌道圖：{{date}}，地球與火星相距 {{distance}}",
+    sun: "太陽",
+    arrival: "抵達",
+    distance: "距離",
+    signal: "訊號單程",
+    sameDay: "就是這天",
+    slider: "日期",
+    value: "{{date}}，距離 {{distance}}",
+    play: "播放",
+    pause: "暫停",
+    shortcuts: { today: "今天", opposition: "下一次火星衝", window: "下一個發射窗口" },
+    transfer:
+      "虛線是霍曼轉移的理想路線：從地球軌道出發，繞太陽半圈，約 {{days}} 天後碰到火星軌道，那時火星會在終點附近。",
+  },
   oppositions: {
-    title: "接下來四次火星衝",
+    title: "接下來五次火星衝",
     note: "火星衝大約每 26 個月一次，這時火星整晚都看得到。日期以世界時計算，圓點依看起來的大小比例畫出。",
-    why: "每次衝的距離不同，是因為火星軌道比地球橢圓得多：衝發生時火星愈靠近太陽，離地球也愈近。這四次裡，{{month}}那次特別近，約 {{distance}}。",
+    why: "每次衝的距離不同，是因為火星軌道比地球橢圓得多：衝發生時火星愈靠近太陽，離地球也愈近。這五次裡，{{month}}那次特別近，約 {{distance}}。",
     date: "日期",
     distance: "距離（億公里）",
     distanceValue: "{{hundredMillionKm}}",
@@ -115,7 +133,7 @@ export default {
   sources: {
     title: "資料來源",
     positions:
-      "火星的距離、亮度、視直徑與火星衝的日期，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
+      "火星的距離、亮度、視直徑、火星衝的日期與軌道圖，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
     windows:
       "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>。",
   },
