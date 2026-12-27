@@ -1,8 +1,9 @@
 import type { Locale } from "@/i18n/config";
+import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import type resources from "@/locales";
 
 /**
- * 可被搜尋引擎收錄的公開頁面，sitemap 與 llms.txt 由此產生。
+ * 可被搜尋引擎收錄的公開頁面，llms.txt 由此產生。
  * path 不含語系前綴；namespace 是語系檔的名稱，該檔案需有 meta.title 與 meta.description。
  */
 export const PUBLIC_PAGES = [
@@ -12,3 +13,11 @@ export const PUBLIC_PAGES = [
   path: string;
   namespace: keyof (typeof resources)[Locale];
 }[];
+
+/** 所有可被收錄的路徑（不含語系前綴），包含每一次日月食的專頁，sitemap 由此產生 */
+export function getSitePaths(): string[] {
+  return [
+    ...PUBLIC_PAGES.map(({ path }) => path),
+    ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
+  ];
+}

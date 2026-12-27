@@ -1,0 +1,104 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
+import { useTranslation } from "react-i18next";
+
+import { ContentSection } from "@/components/content-section";
+import type { City } from "@/lib/cities";
+
+import type { EclipsePhase, EclipseSummary } from "../eclipse-details.server";
+import { LocalTime } from "./local-time";
+
+/** 各階段的時刻：看得到時為當地時刻與仰角，看不到時改列世界時供對照 */
+export function PhaseTable({
+  type,
+  phases,
+  isVisible,
+  city,
+}: {
+  type: EclipseSummary["type"];
+  phases: EclipsePhase[];
+  isVisible: boolean;
+  city: City;
+}) {
+  const { t } = useTranslation(["eclipses", "cities"]);
+  const cityName = t(`cities:${city.id}`);
+
+  function getPhaseName({ id, isBest }: EclipsePhase): string {
+    if (id === "rise" || id === "set") {
+      const name = t(`detail.phases.${type}${id === "rise" ? "Rise" : "Set"}`);
+      return type === "solar" && isBest ? `${name}${t("detail.phases.deepest")}` : name;
+    }
+    return t(`contacts.${id}`);
+  }
+
+  return (
+    <ContentSection
+      title={t("detail.phases.title")}
+      note={t(isVisible ? "detail.phases.note" : "detail.phases.noteNotVisible", {
+        city: cityName,
+      })}
+    >
+      <table aria-label={t("detail.phases.title")} className="w-full text-left tabular-nums">
+        <thead className="text-xs text-muted-foreground sm:text-sm">
+          <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">
+            <th scope="col">{t("detail.phases.phase")}</th>
+            {isVisible ? (
+              <>
+                <th scope="col">{t("detail.phases.localTime")}</th>
+                <th scope="col" className="text-right">
+                  {t(`detail.phases.altitude.${type}`)}
+                </th>
+              </>
+            ) : (
+              <>
+                <th scope="col">{t("detail.phases.utc")}</th>
+                <th scope="col">{t("detail.phases.cityTime", { city: cityName })}</th>
+              </>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {phases.map((phase) => {
+            const { id, time, altitude, isBest } = phase;
+            const isBelow = altitude !== null && altitude <= 0;
+            return (
+              <tr
+                key={id}
+                className={cn(
+                  "border-b *:py-3 *:align-baseline *:not-last:pr-3",
+                  isBest && "font-bold",
+                  // 日出日落那一刻仰角恰為 0，仍算看得到
+                  isBelow && !isBest && "text-muted-foreground",
+                )}
+              >
+                <th scope="row" className={isBest ? "font-bold" : "font-normal"}>
+                  {getPhaseName(phase)}
+                </th>
+                {isVisible ? (
+                  <>
+                    <td>
+                      <LocalTime time={time} timeZone={city.timeZone} />
+                    </td>
+                    <td className="text-right">
+                      {isBelow && id !== "rise" && id !== "set"
+                        ? t("detail.phases.belowHorizon")
+                        : `${Math.max(0, Math.round(altitude ?? 0))}°`}
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>
+                      <LocalTime time={time} timeZone="UTC" />
+                    </td>
+                    <td>
+                      <LocalTime time={time} timeZone={city.timeZone} />
+                    </td>
+                  </>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </ContentSection>
+  );
+}

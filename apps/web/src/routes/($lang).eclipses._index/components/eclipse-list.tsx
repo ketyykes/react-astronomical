@@ -4,14 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { EclipseGlyph } from "@/components/eclipse-glyph";
+import { useEclipsePath } from "@/hooks/use-eclipse-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
+import { getPercent } from "@/lib/eclipse-format";
 import { formatDate } from "@/lib/format-time";
 
 import type { UpcomingEclipse, UpcomingYear } from "../city-eclipses.server";
-import { useEclipsePath } from "../use-eclipse-path";
-import { EclipseGlyph } from "./eclipse-glyph";
-import { getPercent } from "./get-percent";
 
 export function EclipseList({
   years,

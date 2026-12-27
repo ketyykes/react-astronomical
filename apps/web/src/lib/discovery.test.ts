@@ -32,6 +32,16 @@ describe("探索檔案", () => {
     expect(body).not.toMatch(/login|dashboard|city/);
   });
 
+  test("sitemap_includes_eclipse_pages", async () => {
+    const body = await sitemapLoader(createArgs("/sitemap.xml")).text();
+    const path = "/eclipses/total-solar-eclipse-2027-08-02";
+
+    expect(body).toContain(`<loc>${ORIGIN}${path}</loc>`);
+    expect(body).toContain(`<loc>${ORIGIN}/en${path}</loc>`);
+    // 資料範圍內共 113 次，中英文各一頁
+    expect(body.match(/<loc>[^<]*\/eclipses\/[^<]+<\/loc>/g)).toHaveLength(226);
+  });
+
   test("robots_disallows_private_pages_and_links_sitemap", async () => {
     const response = robotsLoader(createArgs("/robots.txt"));
     const lines = (await response.text()).split("\n");

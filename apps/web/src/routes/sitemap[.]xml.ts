@@ -1,11 +1,11 @@
 import { localizePath, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getAlternates } from "@/lib/seo";
-import { PUBLIC_PAGES } from "@/lib/site-pages";
+import { getSitePaths } from "@/lib/site-pages";
 
 export function loader({ request }: { request: Request }) {
   const { origin } = new URL(request.url);
 
-  const urls = PUBLIC_PAGES.flatMap(({ path }) => {
+  const urls = getSitePaths().flatMap((path) => {
     const alternates = getAlternates(origin, path)
       .map(
         ({ hrefLang, href }) =>

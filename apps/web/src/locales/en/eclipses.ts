@@ -61,6 +61,7 @@ export default {
       "Penumbral lunar eclipses are not counted as visible: they only dim the Moon slightly, which is nearly impossible to notice with the naked eye.",
     minutes: "{{minutes}} min",
     minutesSeconds: "{{minutes}} min {{seconds}} s",
+    seconds: "{{seconds}} s",
   },
   list: {
     title: "Eclipses in the next 10 years",
@@ -94,6 +95,179 @@ export default {
       question: "Why isn't there a solar eclipse every month?",
       answer:
         "There isn't a solar eclipse every month because the Moon's orbit is tilted by about 5° relative to Earth's, so the Moon's shadow passes above or below Earth at most new moons. It only sweeps across Earth when a new moon happens near the points where the two orbital planes cross, which is about every six months. That gives 2 to 5 solar eclipses a year worldwide, though any one place may see none of them. Lunar eclipses work the same way, but at full moon.",
+    },
+  },
+  detail: {
+    name: "{{date}} {{kind}}",
+    breadcrumbs: "Breadcrumbs",
+    meta: {
+      title: "{{name}}: where and when to see it",
+      description:
+        "{{lead}} Check whether you can see it from {{count}} cities including Taipei, Hong Kong, Tokyo, London and New York, with local times for each phase and viewing advice.",
+      lead: {
+        solarTotal: "{{name}}, with up to {{duration}} of totality.",
+        solarAnnular: "{{name}}, with a ring of sunlight for up to {{duration}}.",
+        lunarTotal: "{{name}}, with about {{duration}} of totality.",
+        lunarPartial: "{{name}}, with up to {{percent}}% of the Moon inside Earth's umbra.",
+        lunarPenumbral: "{{name}}, when the Moon dims only slightly.",
+        plain: "{{name}}.",
+      },
+    },
+    visible: {
+      sameKind: "This {{kind}} is visible from {{city}}.",
+      otherKind: "This eclipse is visible from {{city}}, where it is a {{kind}}.",
+      all: "All of this {{kind}} is visible from {{city}}.",
+      part: "Part of this {{kind}} is visible from {{city}}.",
+      faint:
+        "This penumbral lunar eclipse is visible from {{city}}, but the Moon dims so slightly that it is nearly impossible to notice.",
+    },
+    dateTime: "{{time}} on {{date}}",
+    course: "{{begin}}, {{best}}, and {{end}}.",
+    begin: {
+      start: "It starts at {{time}}",
+      solarRise: "It is already under way at sunrise ({{time}})",
+      lunarRise: "It is already under way when the Moon rises at {{time}}",
+    },
+    end: {
+      finish: "it ends at {{time}}",
+      solarSet: "it is still in progress at sunset ({{time}})",
+      lunarSet: "it is still in progress when the Moon sets at {{time}}",
+    },
+    best: {
+      solarTotal: "it peaks at {{time}} with the Sun completely covered for about {{duration}}",
+      solarAnnular: "it peaks at {{time}} with a ring of sunlight for about {{duration}}",
+      solarPartial: "it is deepest at {{time}} with about {{percent}}% of the Sun covered",
+      solarSunrise: "it is deepest right then with about {{percent}}% of the Sun covered",
+      solarSunset: "it is deepest just before sunset with about {{percent}}% of the Sun covered",
+      lunarTotal: "it peaks at {{time}} with about {{duration}} of totality in view",
+      lunarTotalCut: "about {{duration}} of totality is in view",
+      lunarTotalMissed: "the Moon is below the horizon during totality",
+      lunarPartial:
+        "it is deepest at {{time}} with about {{percent}}% of the Moon inside Earth's umbra",
+      lunarPenumbral: "it is deepest at {{time}}",
+      lunarCut: "the Moon is below the horizon at the deepest point",
+    },
+    body: { solar: "The Sun", lunar: "The Moon" },
+    position: {
+      solarUp: "At the deepest point, the Sun is in the {{direction}}, {{height}}.",
+      lunarUp: "At the deepest point, the Moon is in the {{direction}}, {{height}}.",
+      rising:
+        "{{body}} rises in the {{direction}}, so find a spot with a clear view in that direction.",
+      setting:
+        "{{body}} sets in the {{direction}}, so find a spot with a clear view in that direction.",
+    },
+    height: {
+      lowest: "only {{altitude}}° above the horizon, so find a spot with a clear view",
+      low: "fairly low at {{altitude}}° above the horizon",
+      middle: "about halfway up the sky at {{altitude}}°",
+      high: "high overhead at {{altitude}}°",
+    },
+    directions: {
+      n: "north",
+      ne: "northeast",
+      e: "east",
+      se: "southeast",
+      s: "south",
+      sw: "southwest",
+      w: "west",
+      nw: "northwest",
+    },
+    localDate: {
+      later:
+        "The date in the title is in Universal Time; the best moment in {{city}} is already on {{date}}.",
+      earlier:
+        "The date in the title is in Universal Time; the best moment in {{city}} is still on {{date}}.",
+    },
+    notVisible: {
+      solar: "This {{kind}} is not visible from {{city}}.",
+      lunar:
+        "This {{kind}} is not visible from {{city}}, because the Moon is below the horizon while the change is noticeable.",
+      penumbral:
+        "This penumbral lunar eclipse is not visible from {{city}}. Even where the Moon is up, it dims so slightly that the change is hard to notice.",
+      cities: "You can see it from <cities/>.",
+      someCities: "It is visible from {{count}} of the cities listed here, including <cities/>.",
+      noCity: "None of the cities listed here can see it.",
+      greatest: "None of the cities listed here can see it. The eclipse is deepest near {{place}}.",
+    },
+    place: "{{latitude}}, {{longitude}}",
+    north: "{{degrees}}° N",
+    south: "{{degrees}}° S",
+    east: "{{degrees}}° E",
+    west: "{{degrees}}° W",
+    solarSafety: {
+      title: "Protect your eyes",
+      rule: "Always watch a solar eclipse through eclipse glasses that meet the ISO 12312-2 standard, or indirectly by projection.",
+      exception: {
+        total:
+          "It is safe to look directly only during the few minutes when the Sun is completely covered. Put your eclipse glasses back on as soon as any sunlight reappears.",
+        partial:
+          "It is safe to look directly only during the few minutes of a total eclipse when the Sun is completely covered. That phase is not visible from {{city}}, so protect your eyes the whole time.",
+        none: "It is safe to look directly only during the few minutes of a total eclipse when the Sun is completely covered. Protect your eyes during every other phase.",
+      },
+      projection: {
+        title: "How to project the Sun",
+        text: "Punch a small hole in a piece of card, stand with your back to the Sun, and let the light pass through the hole onto a sheet of white paper. The spot of light on the paper shows the bite taken out of the Sun.",
+      },
+      gear: {
+        title: "What does not protect you",
+        text: "Ordinary sunglasses and photographic film do not block the light that damages your retina. Telescopes, binoculars and cameras need a solar filter on the front of the lens, and you should never look through them while wearing eclipse glasses. See <nasa>NASA's eclipse safety guide</nasa>.",
+      },
+    },
+    lunarSafety: {
+      title: "Safe to watch",
+      rule: "You can watch a lunar eclipse with the naked eye. No filter or other equipment is needed.",
+      tip: {
+        total:
+          "The Moon turns dark red during totality, and binoculars bring out the shades of color.",
+        partial: "Binoculars make the edge of Earth's shadow easier to see.",
+        penumbral:
+          "A penumbral eclipse changes the Moon very little. Comparing photos taken before and at maximum shows it better than your eyes can.",
+      },
+    },
+    phases: {
+      title: "Times of each phase",
+      note: "Times are local to {{city}}. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
+      noteNotVisible:
+        "The eclipse is not visible from {{city}}, so these are the global times. Use them to follow a live stream.",
+      phase: "Phase",
+      localTime: "Local time",
+      utc: "Universal Time (UTC)",
+      cityTime: "Time in {{city}}",
+      altitude: { solar: "Sun's altitude", lunar: "Moon's altitude" },
+      belowHorizon: "Below the horizon",
+      solarRise: "Sunrise",
+      solarSet: "Sunset",
+      lunarRise: "Moonrise",
+      lunarSet: "Moonset",
+      deepest: " (deepest visible)",
+    },
+    cities: {
+      title: "Which cities can see it",
+      noteSolar:
+        "Times are local to each city and show when the most of the Sun is covered while it is up. Choose a city for its full timetable.",
+      noteLunar:
+        "Times are local to each city and show the visible moment closest to maximum eclipse. Choose a city for its full timetable.",
+      city: "City",
+      visibility: "Visibility",
+      bestTime: "Best time",
+    },
+    facts: {
+      title: "This {{kind}} in numbers",
+      note: "Global figures that do not depend on the city you choose.",
+      totalDuration: "Longest totality",
+      annularDuration: "Longest ring phase",
+      coverage: "Most of the Sun covered",
+      greatest: "Deepest near",
+      lunarTotalDuration: "Totality lasts",
+      lunarPartialDuration: "First to fourth contact",
+      lunarDuration: "Whole penumbral phase",
+      lunarCoverage: "Moon inside the umbra",
+      hoursMinutes: "{{hours}} h {{minutes}} min",
+    },
+    adjacent: {
+      label: "Previous and next eclipses",
+      previous: "Previous",
+      next: "Next",
     },
   },
 } satisfies typeof zhTW;

@@ -1,14 +1,14 @@
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { EclipseGlyph } from "@/components/eclipse-glyph";
+import { useEclipsePath } from "@/hooks/use-eclipse-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import { formatTime, getFormatter } from "@/lib/format-time";
+import { formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
+import { formatTime } from "@/lib/format-time";
 
 import type { NextLunarEclipse, NextSolarEclipse } from "../city-eclipses.server";
-import { useEclipsePath } from "../use-eclipse-path";
-import { EclipseGlyph } from "./eclipse-glyph";
-import { getPercent } from "./get-percent";
 
 /** 開頭的答案：所選城市下一次看得到的日食與月食，每句都可單獨引用 */
 export function NextEclipses({
@@ -72,19 +72,8 @@ function Answer({
     begin: formatTime(visibleBegin, locale, city.timeZone),
     end: formatTime(visibleEnd, locale, city.timeZone),
     percent: getPercent(obscuration),
-    duration: getDuration(fullSeconds),
+    duration: formatDuration(t, eclipse.type, fullSeconds),
   };
-
-  // 日全食只有幾分鐘，差幾秒也有意義；月全食以分鐘表示
-  function getDuration(seconds: number) {
-    if (eclipse.type === "lunar") {
-      return t("answer.minutes", { minutes: Math.max(1, Math.round(seconds / 60)) });
-    }
-    return t("answer.minutesSeconds", {
-      minutes: Math.floor(seconds / 60),
-      seconds: Math.round(seconds % 60),
-    });
-  }
 
   let detail: string;
   let kind: string;
@@ -96,12 +85,7 @@ function Answer({
     kind = t(`lunar.${eclipse.kind}`);
   }
 
-  const date = getFormatter(locale, {
-    timeZone: city.timeZone,
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(time);
+  const date = formatFullDate(time, locale, city.timeZone);
 
   return (
     <div className="flex items-start gap-4 sm:gap-6">

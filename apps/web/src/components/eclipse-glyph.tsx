@@ -1,6 +1,6 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 
-import type { EclipseType } from "../city-eclipses.server";
+import type { EclipseType } from "@/lib/eclipse-format";
 
 const RADIUS = 10;
 // 地球本影在月球距離處的半徑約為月球的 2.6 倍
