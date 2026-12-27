@@ -15,7 +15,7 @@ describe("buildMeta", () => {
     });
 
     expect(meta).toContainEqual({ tagName: "link", rel: "canonical", href: `${ORIGIN}/` });
-    expect(meta.filter((item) => "rel" in item && item.rel === "alternate")).toEqual(
+    expect(meta.filter((item) => "hrefLang" in item)).toEqual(
       [
         ["zh-TW", "/"],
         ["en", "/en"],
@@ -27,6 +27,12 @@ describe("buildMeta", () => {
         href: `${ORIGIN}${path}`,
       })),
     );
+    expect(meta).toContainEqual({
+      tagName: "link",
+      rel: "alternate",
+      type: "text/markdown",
+      href: `${ORIGIN}/?format=md`,
+    });
     expect(meta).toContainEqual({ property: "og:url", content: `${ORIGIN}/` });
   });
 });

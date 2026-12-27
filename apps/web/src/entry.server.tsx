@@ -5,6 +5,7 @@ import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 
 import { getI18nInstance } from "./i18n/middleware";
+import { convertToMarkdown, prefersMarkdown } from "./lib/markdown.server";
 
 export const streamTimeout = 5_000;
 
@@ -25,6 +26,7 @@ export default async function handleRequest(
 
   let shellRendered = false;
   let userAgent = request.headers.get("user-agent");
+  const wantsMarkdown = prefersMarkdown(request);
 
   const body = await renderToReadableStream(
     <I18nextProvider i18n={getI18nInstance(loadContext)}>
@@ -47,8 +49,22 @@ export default async function handleRequest(
 
   // Ensure requests from bots and SPA Mode renders wait for all content to load before responding
   // https://react.dev/reference/react-dom/server/renderToPipeableStream#waiting-for-all-content-to-load-for-crawlers-and-static-generation
-  if ((userAgent && isbot(userAgent)) || routerContext.isSpaMode) {
+  if ((userAgent && isbot(userAgent)) || routerContext.isSpaMode || wantsMarkdown) {
     await body.allReady;
+  }
+
+  // 同一個網址依 Accept 回傳 HTML 或 Markdown，快取要分開存
+  responseHeaders.append("Vary", "Accept");
+
+  if (wantsMarkdown) {
+    const html = await new Response(body).text();
+    responseHeaders.set("Content-Type", "text/markdown; charset=utf-8");
+    // 內容與網頁相同，避免搜尋引擎重複收錄
+    responseHeaders.set("X-Robots-Tag", "noindex");
+    return new Response(convertToMarkdown(html, request.url), {
+      headers: responseHeaders,
+      status: responseStatusCode,
+    });
   }
 
   responseHeaders.set("Content-Type", "text/html");

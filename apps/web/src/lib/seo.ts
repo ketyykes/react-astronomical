@@ -43,7 +43,7 @@ export function buildBreadcrumbs(
   };
 }
 
-/** 產生公開頁面的中繼資料；path 不含語系前綴，網址一律為不含查詢參數的絕對網址 */
+/** 產生公開頁面的中繼資料；path 不含語系前綴，正式網址一律為不含查詢參數的絕對網址 */
 export function buildMeta({
   origin,
   path,
@@ -68,6 +68,8 @@ export function buildMeta({
     ...getAlternates(origin, path).map(
       (alternate) => ({ tagName: "link", rel: "alternate", ...alternate }) as const,
     ),
+    // 同一頁的 Markdown 版本
+    { tagName: "link", rel: "alternate", type: "text/markdown", href: `${url}?format=md` },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:url", content: url },
