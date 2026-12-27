@@ -38,6 +38,101 @@ function readContrasts(page: Page, pairs: string[][] = TOKEN_PAIRS) {
   }, pairs);
 }
 
+function collectHydrationErrors(page: Page) {
+  const errors: string[] = [];
+  const collect = (text: string) => {
+    if (/hydrat|did not match/i.test(text)) errors.push(text);
+  };
+  page.on("console", (message) => collect(message.text()));
+  page.on("pageerror", (error) => collect(error.message));
+  return errors;
+}
+
+// hydration 完成前的點擊不會開啟選單，因此重試
+async function openThemeMenu(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
+    await expect(page.getByRole("menu")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+}
+
+function setNightMode(page: Page) {
+  return page.addInitScript(() => localStorage.setItem("theme", "night"));
+}
+
+/** 截圖中每個色版的最大值 */
+async function readMaxChannels(page: Page) {
+  const screenshot = await page.screenshot();
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    const max = { red: 0, green: 0, blue: 0 };
+    for (let i = 0; i < data.length; i += 4) {
+      max.red = Math.max(max.red, data[i]);
+      max.green = Math.max(max.green, data[i + 1]);
+      max.blue = Math.max(max.blue, data[i + 2]);
+    }
+    return max;
+  }, screenshot.toString("base64"));
+}
+
+/** 以截圖的實際像素計算畫面內每段文字的對比：區域內最常見的顏色是背景，差距最大的是文字 */
+async function readTextContrasts(page: Page) {
+  const screenshot = await page.screenshot();
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    context.drawImage(image, 0, 0);
+
+    // 夜視模式只有紅色，亮度只看紅色版
+    const luminance = (red: number) => {
+      const value = red / 255;
+      if (value <= 0.04045) return (0.2126 * value) / 12.92;
+      return 0.2126 * ((value + 0.055) / 1.055) ** 2.4;
+    };
+    const scale = devicePixelRatio;
+    const bodyColor = getComputedStyle(document.body).color;
+    const results: { text: string; isBody: boolean; ratio: number }[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const text = node.textContent!.trim();
+      const parent = node.parentElement!;
+      if (!/[\p{L}\p{N}]/u.test(text) || parent.closest("svg, script, style, option, .sr-only"))
+        continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      const [x, y] = [Math.floor(rect.x * scale), Math.floor(rect.y * scale)];
+      const [width, height] = [Math.ceil(rect.width * scale), Math.ceil(rect.height * scale)];
+      if (width < 4 || height < 4 || x < 0 || y < 0) continue;
+      if (x + width > image.width || y + height > image.height) continue;
+
+      const { data } = context.getImageData(x, y, width, height);
+      const counts = new Map<number, number>();
+      for (let i = 0; i < data.length; i += 4) {
+        counts.set(data[i], (counts.get(data[i]) ?? 0) + 1);
+      }
+      const [background] = [...counts].sort((a, b) => b[1] - a[1])[0];
+      const ratios = Array.from(counts.keys(), (red) => {
+        const [dark, light] = [luminance(red), luminance(background)].sort((a, b) => a - b);
+        return (light + 0.05) / (dark + 0.05);
+      });
+      const isBody = getComputedStyle(parent).color === bodyColor;
+      results.push({ text, isBody, ratio: Math.max(...ratios) });
+    }
+    return results;
+  }, screenshot.toString("base64"));
+}
+
 test("theme_follows_system_by_default", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
@@ -46,22 +141,13 @@ test("theme_follows_system_by_default", async ({ page }) => {
 });
 
 test("theme_choice_survives_reload", async ({ page }) => {
-  const hydrationErrors: string[] = [];
-  const collect = (text: string) => {
-    if (/hydrat|did not match/i.test(text)) hydrationErrors.push(text);
-  };
-  page.on("console", (message) => collect(message.text()));
-  page.on("pageerror", (error) => collect(error.message));
+  const hydrationErrors = collectHydrationErrors(page);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
 
-  // hydration 完成前的點擊不會開啟選單，因此重試
   const light = page.getByRole("menuitemradio", { name: "亮色" });
-  await expect(async () => {
-    await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
-    await expect(light).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  await openThemeMenu(page);
   await light.click();
   await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
 
@@ -70,10 +156,8 @@ test("theme_choice_survives_reload", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
 
   // 重新載入後能開啟選單，代表 hydration 已完成
-  await expect(async () => {
-    await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
-    await expect(light).toBeChecked({ timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  await openThemeMenu(page);
+  await expect(light).toBeChecked();
   expect(hydrationErrors).toEqual([]);
 });
 
@@ -114,4 +198,115 @@ test("form_error_text_meets_aa_in_both_themes", async ({ page }) => {
     const [{ ratio }] = await readContrasts(page, [[color, "--background"]]);
     expect(ratio, `${colorScheme} ${color}`).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+test("night_mode_shows_only_red", async ({ page }) => {
+  // 測試環境以 CPU 繪製蟲洞的即時畫面，縮小畫面並放寬時限
+  test.slow();
+  await page.setViewportSize({ width: 640, height: 640 });
+  await setNightMode(page);
+
+  const expectOnlyRed = async (label: string) => {
+    const { red, green, blue } = await readMaxChannels(page);
+    expect(Math.max(green, blue), label).toBeLessThanOrEqual(2);
+    expect(red, label).toBeGreaterThanOrEqual(200);
+  };
+
+  for (const path of ["/", "/wormhole", "/time-dilation", "/iss"]) {
+    await page.goto(path);
+    if (path === "/wormhole") {
+      await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 });
+    }
+    await expectOnlyRed(path);
+
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await expectOnlyRed(`${path} 頁尾`);
+  }
+
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "跳至主要內容" })).toBeFocused();
+  await expectOnlyRed("跳至主要內容");
+
+  await openThemeMenu(page);
+  await expectOnlyRed("主題選單");
+});
+
+test.describe(() => {
+  // 筆畫細的小字會因反鋸齒而量到偏低的對比，因此以兩倍解析度截圖
+  test.use({ deviceScaleFactor: 2 });
+
+  test("night_mode_text_is_readable", async ({ page }) => {
+    await setNightMode(page);
+
+    const expectReadable = async (label: string) => {
+      const contrasts = await readTextContrasts(page);
+      expect(contrasts.some(({ isBody }) => isBody)).toBe(true);
+      expect(contrasts.some(({ isBody }) => !isBody)).toBe(true);
+      for (const { text, isBody, ratio } of contrasts) {
+        expect(ratio, `${label} ${text}`).toBeGreaterThanOrEqual(isBody ? 4.5 : 3);
+      }
+    };
+
+    for (const path of ["/", "/iss"]) {
+      await page.goto(path);
+      await expectReadable(path);
+    }
+
+    await openThemeMenu(page);
+    await expect(page.getByRole("menuitemradio", { name: "夜視（紅光）" })).toBeChecked();
+    // 等選單的淡入動畫結束
+    await page
+      .getByRole("menu")
+      .evaluate((menu) => Promise.all(menu.getAnimations().map(({ finished }) => finished)));
+    await expectReadable("主題選單");
+  });
+});
+
+test("night_mode_survives_reload_without_flash", async ({ page }) => {
+  const hydrationErrors = collectHydrationErrors(page);
+  // 記錄每一次繪製前的狀態；沒有夜視樣式的畫面只要出現一次就算閃現
+  await page.addInitScript(() => {
+    const frames: string[] = [];
+    Object.assign(window, { paintedFrames: frames });
+    const record = () => {
+      const { colorScheme } = getComputedStyle(document.documentElement);
+      const { mixBlendMode } = getComputedStyle(document.documentElement, "::after");
+      frames.push(`${document.documentElement.className} ${colorScheme} ${mixBlendMode}`);
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+  const expectNoFlash = async () => {
+    const frames = await page.evaluate(
+      () => (window as unknown as { paintedFrames: string[] }).paintedFrames,
+    );
+    expect([...new Set(frames)]).toEqual(["night dark multiply"]);
+  };
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await openThemeMenu(page);
+  const night = page.getByRole("menuitemradio", { name: "夜視（紅光）" });
+  await expect(night).toHaveAccessibleDescription(/記得也調低螢幕亮度/);
+  await night.click();
+  await expect(page.locator("html")).toHaveClass("night");
+
+  await page.reload();
+  // 能開啟選單代表 hydration 已完成
+  await openThemeMenu(page);
+  await expect(night).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expectNoFlash();
+
+  // 站內換頁與直接開啟另一頁
+  await page.getByRole("contentinfo").getByRole("link", { name: "給開發者與 AI" }).click();
+  await expect(page).toHaveURL("/developers");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expectNoFlash();
+  await page.goto("/moon");
+  await openThemeMenu(page);
+  await expectNoFlash();
+
+  expect(hydrationErrors).toEqual([]);
 });

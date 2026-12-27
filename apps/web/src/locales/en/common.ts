@@ -47,6 +47,8 @@ export default {
     light: "Light",
     dark: "Dark",
     system: "System",
+    night: "Night vision (red)",
+    nightNote: "Keeps your eyes adapted to the dark; dim your screen too",
   },
   userMenu: {
     signIn: "Sign In",

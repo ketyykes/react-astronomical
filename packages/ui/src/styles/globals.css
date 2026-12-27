@@ -4,7 +4,7 @@
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, .night *));
 
 :root {
   --background: oklch(0.985 0.006 230);
@@ -47,7 +47,8 @@
   --sidebar-ring: var(--ring);
 }
 
-.dark {
+.dark,
+.night {
   --background: oklch(0.17 0.035 262);
   --foreground: oklch(0.95 0.012 235);
   --card: oklch(0.215 0.042 262);
@@ -66,6 +67,51 @@
   /* 食相模擬專用，畫面固定使用深色主題：白天的天空與地球本影內的紅銅色 */
   --daylight: oklch(0.53 0.115 248);
   --umbra: oklch(0.52 0.135 38);
+}
+
+/* 夜視模式：以暗色主題為底，只留紅色。純紅對黑的對比上限只有 5.25:1，因此文字調到最亮、底色壓到最暗；
+   固定使用深色主題的區塊（食相模擬）也要套用 */
+.night,
+.night .dark {
+  --background: rgb(14 0 0);
+  --foreground: rgb(255 0 0);
+  --card: rgb(26 0 0);
+  --primary: rgb(255 0 0);
+  --primary-foreground: rgb(14 0 0);
+  --secondary: rgb(46 0 0);
+  --muted-foreground: rgb(215 0 0);
+  --destructive: rgb(255 0 0);
+  --border: rgb(120 0 0);
+  --ring: rgb(255 0 0);
+  --sky: rgb(4 0 0);
+  --star: rgb(255 0 0);
+  --constellation: rgb(165 0 0);
+  --planet: rgb(255 0 0);
+  --moon: rgb(255 0 0);
+}
+
+.night {
+  color-scheme: dark;
+  /* 頁面捲軸不在下方的圖層範圍內 */
+  scrollbar-color: rgb(140 0 0) rgb(14 0 0);
+  /* sonner 只認得亮色與暗色，其他主題要自行提供通知的底色 */
+  --success-bg: var(--popover);
+  --error-bg: var(--popover);
+  --warning-bg: var(--popover);
+  --info-bg: var(--popover);
+}
+
+/* 蓋住整個畫面的純紅圖層：相乘後綠色與藍色必為 0，圖片、畫布與寫死的顏色也不例外 */
+@media screen {
+  .night::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgb(255 0 0);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
 }
 
 @theme inline {

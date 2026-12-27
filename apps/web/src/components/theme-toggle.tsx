@@ -8,13 +8,15 @@ import {
 } from "@react-astronomical/ui/components/dropdown-menu";
 import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
-const THEMES = ["light", "dark", "system"] as const;
+const THEMES = ["light", "dark", "system", "night"] as const;
 
 export function ThemeToggle() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const id = useId();
 
   return (
     <DropdownMenu>
@@ -25,11 +27,23 @@ export function ThemeToggle() {
         <SunIcon className="dark:hidden" />
         <MoonIcon className="hidden dark:block" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
           {THEMES.map((value) => (
-            <DropdownMenuRadioItem key={value} value={value}>
-              {t(`theme.${value}`)}
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              aria-labelledby={`${id}-${value}`}
+              aria-describedby={value === "night" ? `${id}-note` : undefined}
+            >
+              <span>
+                <span id={`${id}-${value}`}>{t(`theme.${value}`)}</span>
+                {value === "night" && (
+                  <span id={`${id}-note`} className="mt-1 block text-muted-foreground">
+                    {t("theme.nightNote")}
+                  </span>
+                )}
+              </span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

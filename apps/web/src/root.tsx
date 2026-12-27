@@ -26,6 +26,9 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
+// next-themes 的行內腳本在 body 內，瀏覽器可能先畫出亮色的空白頁；夜視模式閃一次白光就失去作用，因此提前到 head 套用
+const NIGHT_THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="night")document.documentElement.classList.add("night")}catch{}`;
+
 /** 網站來源供各頁的 meta 組絕對網址 */
 export function loader({ request }: Route.LoaderArgs) {
   return { origin: new URL(request.url).origin };
@@ -43,6 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang={i18n.language} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_THEME_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
@@ -50,6 +54,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <ThemeProvider
           attribute="class"
+          themes={["light", "dark", "night"]}
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
