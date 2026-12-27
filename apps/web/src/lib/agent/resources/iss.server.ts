@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import z from "zod";
 
 import {
@@ -9,7 +10,14 @@ import {
 } from "@/lib/agent/define-resource.server";
 import { getIssOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { getIssPasses, type IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+import { getIssPosition } from "@/lib/astronomy/iss-track";
+import { getIssTrack } from "@/lib/astronomy/iss-track.server";
 import { resolveCity } from "@/lib/cities";
+import { getRegionCode, getRegionName } from "@/lib/world/region";
+import resources from "@/locales";
+
+const i18n = i18next.createInstance();
+void i18n.init({ resources, initAsync: false });
 
 const pointSchema = z.object({
   time: z.iso.datetime(),
@@ -32,11 +40,26 @@ export const iss = defineResource({
   toolName: "get_iss_passes",
   title: "Visible space station passes",
   description:
-    "Passes of the International Space Station visible to the naked eye from a city in the next 7 days, with when and where to look. Use it for when the ISS can be seen. An empty list means no visible pass, not missing data. Weather is not included.",
+    "Passes of the International Space Station visible to the naked eye from a city in the next 7 days, with when and where to look, plus where the station is now. Use it for when the ISS can be seen or what it is flying over. An empty list means no visible pass, not missing data. Weather is not included.",
   input: commonInput,
   output: z.object({
     city: citySchema,
     orbitEpoch: z.iso.datetime().describe("Time of the orbital elements used for the prediction"),
+    currentPosition: z
+      .object({
+        asOf: z.iso
+          .datetime()
+          .describe(
+            "Time of this position. Responses may be cached for up to 5 minutes, in which the station travels about 2300 km, so report the position as of this time",
+          ),
+        latitude: z.number().describe("Degrees, north positive"),
+        longitude: z.number().describe("Degrees, east positive"),
+        altitudeKm: z.number(),
+        speedKmh: z.number(),
+        isSunlit: z.boolean().describe("False while the station is in Earth's shadow"),
+        region: z.string().describe("Country or sea below the station, accurate to about 200 km"),
+      })
+      .describe("Where the station is, the same for every city"),
     passes: z
       .array(
         z.object({
@@ -64,10 +87,27 @@ export const iss = defineResource({
     if (!orbit) {
       return null;
     }
+    const { latitude, longitude, altitudeKm, speedKmh, isSunlit } = getIssPosition(
+      getIssTrack(now, orbit),
+      now.getTime(),
+    );
 
     return {
       city: getCityInfo(city, lang),
       orbitEpoch: orbit.epoch.toISOString(),
+      currentPosition: {
+        asOf: now.toISOString(),
+        latitude: round(latitude, 2),
+        longitude: round(longitude, 2),
+        altitudeKm: round(altitudeKm),
+        speedKmh: round(speedKmh),
+        isSunlit,
+        region: getRegionName(
+          i18n.getFixedT(lang, "regions"),
+          getRegionCode(latitude, longitude),
+          lang,
+        ),
+      },
       passes: getIssPasses(now, city, orbit).map((pass) => ({
         start: toPoint(pass.start),
         startReason: pass.startReason,

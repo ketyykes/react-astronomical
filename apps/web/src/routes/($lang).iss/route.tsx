@@ -2,17 +2,22 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getI18nInstance } from "@/i18n/middleware";
 import { getIssOrbit, type IssOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { getIssPasses, getPassTrack, type IssPass } from "@/lib/astronomy/iss-passes.server";
+import { getIssPosition } from "@/lib/astronomy/iss-track";
+import { getIssTrack } from "@/lib/astronomy/iss-track.server";
 import { getChartTrack, getSkyChartAt } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { type City, resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { getRegionCode, getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
 import { IssAnswer } from "./components/iss-answer";
 import { IssFaq } from "./components/iss-faq";
+import { IssNow } from "./components/iss-now";
 import { IssSource } from "./components/iss-source";
 import { PassChart } from "./components/pass-chart";
 import { PassTable } from "./components/pass-table";
@@ -29,7 +34,7 @@ function getPassChart(pass: IssPass, city: City, orbit: IssOrbit) {
   };
 }
 
-export async function loader({ url }: Route.LoaderArgs) {
+export async function loader({ url, params, context }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
   const orbit = await getIssOrbit(now);
@@ -40,6 +45,12 @@ export async function loader({ url }: Route.LoaderArgs) {
   const passes = getIssPasses(now, city, orbit);
   const selectedIndex = findPassIndex(passes, url.searchParams.get("pass"));
   const selected = passes.at(selectedIndex);
+
+  const track = getIssTrack(now, orbit);
+  const { latitude, longitude } = getIssPosition(track, now.getTime());
+  const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
+  const t = getI18nInstance(context).getFixedT(locale, "regions");
+
   return {
     city,
     now,
@@ -48,6 +59,8 @@ export async function loader({ url }: Route.LoaderArgs) {
       passes,
       selectedIndex,
       chart: selected ? getPassChart(selected, city, orbit) : null,
+      track,
+      regionName: getRegionName(t, getRegionCode(latitude, longitude), locale),
     },
   };
 }
@@ -105,6 +118,9 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
       </div>
       {forecast && forecast.passes.length > 0 && (
         <PassTable passes={forecast.passes} selectedIndex={forecast.selectedIndex} city={city} />
+      )}
+      {forecast && (
+        <IssNow track={forecast.track} regionName={forecast.regionName} now={now} city={city} />
       )}
       <IssFaq />
       {forecast && <IssSource orbitEpoch={forecast.orbitEpoch} city={city} />}

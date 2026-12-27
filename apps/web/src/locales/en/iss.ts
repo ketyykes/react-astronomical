@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "When can you see the International Space Station? Pass times by city",
     description:
-      "The next date and time you can see the International Space Station with the naked eye, which way to look and how high it climbs, plus every visible pass in the next 7 days with its path on a star chart. Choose from Taipei, Tokyo, London, New York and more.",
+      "The next date and time you can see the International Space Station with the naked eye, which way to look and how high it climbs, plus every visible pass in the next 7 days with its path on a star chart, and a world map of where the station is now. Choose from Taipei, Tokyo, London, New York and more.",
   },
   name: "Space station passes",
   title: "Space station passes over {{city}}",
@@ -87,6 +87,38 @@ export default {
     legend:
       "“Best pass” is the one that climbs highest in these 7 days. “Leaves shadow” and “enters shadow” mean the station suddenly appears or disappears in mid-sky; unmarked passes rise or set low in the sky. “Highest” is the highest position while the station is visible.",
   },
+  now: {
+    link: "See where the space station is now",
+    title: "Where is the space station now?",
+    note: "The station's orbit is a tilted circle, which turns into a wave when Earth is flattened into a map. Earth also turns by about 23° during each orbit, so the next track is shifted to the west.",
+    answer:
+      "Right now over: {{region}}. At {{time}} {{city}} time, the International Space Station is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, travelling at about {{speed}} km/h ({{speedMiles}} mph).",
+    map: {
+      label:
+        "World map showing the International Space Station and {{city}}, the station's track for one orbit before and after now, and where it is night",
+      legend: "Legend",
+      station: "Space station",
+      past: "Past orbit",
+      next: "Next orbit",
+      night: "Night",
+    },
+    facts: {
+      region: "Region",
+      coordinates: "Coordinates",
+      north: "{{degrees}}° N",
+      south: "{{degrees}}° S",
+      east: "{{degrees}}° E",
+      west: "{{degrees}}° W",
+      altitude: "Altitude",
+      speed: "Speed",
+      distance: "Straight line to {{city}}",
+      sunlight: "Sunlight",
+      sunlit: "In sunlight",
+      shadow: "In Earth's shadow",
+      km: "{{value}} km",
+      kmPerHour: "{{value}} km/h",
+    },
+  },
   faq: {
     title: "Common questions",
     look: {
@@ -109,12 +141,18 @@ export default {
       answer:
         "You can go days without seeing it because the space station is only visible when the ground is dark while the station, high above, is still in sunlight. That is usually within a few hours after sunset or before sunrise. The time it passes over any one place keeps shifting, so for a while every pass can fall in daylight, or late at night when the station is in shadow too. NASA says a given place gets anything <faq>from one viewing opportunity a month to several a week</faq>.",
     },
+    orbit: {
+      question: "How long does the space station take to orbit Earth?",
+      answer:
+        "The space station takes about 93 minutes to orbit Earth, so it goes around 15 to 16 times a day. Every orbit passes through day and night, which is why astronauts see <sunrises>about 16 sunrises and sunsets a day</sunrises>.",
+    },
   },
   sources: {
     title: "Data source and limits",
-    data: "Pass times are calculated from orbit data provided by <issData>Where the ISS at?</issData>, dated {{date}} at {{time}} ({{city}} time).",
+    data: "Pass times and the current position are calculated from orbit data provided by <issData>Where the ISS at?</issData>, dated {{date}} at {{time}} ({{city}} time).",
     changes:
       "The space station adjusts its orbit from time to time, which changes its pass times, so check this page again before you go out.",
+    map: "The world map and region names are based on public domain data from <naturalEarth>Natural Earth</naturalEarth>. Regions are looked up on a grid of squares about 200 km wide, so near a coast or border the name may be that of the region next door.",
     limits:
       "Only passes at least 10° above the horizon, in a dark sky and with the station in sunlight are listed. Brightness is not predicted, and weather, terrain and buildings are not taken into account.",
   },

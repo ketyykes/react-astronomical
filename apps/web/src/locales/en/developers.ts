@@ -35,7 +35,7 @@ export default {
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
       moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
-      iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes.",
+      iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
       launches:
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",

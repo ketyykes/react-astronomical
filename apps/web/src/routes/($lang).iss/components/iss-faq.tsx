@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 
-const QUESTIONS = ["look", "plane", "vanish", "gaps"] as const;
+const QUESTIONS = ["look", "plane", "vanish", "gaps", "orbit"] as const;
 
 export function IssFaq() {
   const { t } = useTranslation("iss");
@@ -21,6 +21,9 @@ export function IssFaq() {
                 components={{
                   brightness: (
                     <SourceLink href="https://www.nasa.gov/news-release/spot-the-space-station-over-your-backyard-with-new-nasa-service/" />
+                  ),
+                  sunrises: (
+                    <SourceLink href="https://science.nasa.gov/earth/earth-observatory/sunset-from-the-international-space-station-44267/" />
                   ),
                   spot: <SourceLink href="https://www.nasa.gov/spot-the-station/" />,
                   faq: (

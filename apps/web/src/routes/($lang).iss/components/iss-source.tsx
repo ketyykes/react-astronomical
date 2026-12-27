@@ -26,6 +26,13 @@ export function IssSource({ orbitEpoch, city }: { orbitEpoch: Date; city: City }
           />
         </p>
         <p>{t("sources.changes")}</p>
+        <p>
+          <Trans
+            t={t}
+            i18nKey="sources.map"
+            components={{ naturalEarth: <SourceLink href="https://www.naturalearthdata.com/" /> }}
+          />
+        </p>
         <p>{t("sources.limits")}</p>
       </div>
     </ContentSection>

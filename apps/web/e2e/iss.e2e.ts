@@ -167,3 +167,99 @@ test("iss_page_explains_missing_orbit", async ({ request }) => {
   expect(getText(html)).not.toMatch(/看不到國際太空站。|下一次在/);
   expect(html).not.toContain("<table");
 });
+
+/** 以公開 API 取得太空站目前的位置，與頁面內容比對 */
+async function getCurrentPosition(request: APIRequestContext) {
+  const response = await request.get("/api/v1/iss?city=taipei");
+  const { data } = (await response.json()) as {
+    data: {
+      currentPosition: {
+        asOf: string;
+        latitude: number;
+        longitude: number;
+        altitudeKm: number;
+        speedKmh: number;
+        isSunlit: boolean;
+        region: string;
+      };
+    };
+  };
+  return data.currentPosition;
+}
+
+test("iss_page_says_where_it_is", async ({ request }) => {
+  const text = getText(await getHtml(request, "/iss?city=taipei"));
+  const position = await getCurrentPosition(request);
+
+  // 地區名稱沒有查到時會是空字串或代碼
+  expect(text).toMatch(
+    /台北時間 \d{2}:\d{2}，國際太空站在[^。，a-z]+上空，高度約 4\d\d 公里，時速約 27,\d00 公里。/,
+  );
+  // 兩次請求相隔數秒，太空站每秒移動不到 0.1 度
+  const [, hemisphere, latitude] = text.match(/([南北])緯 ([\d.]+)°/)!;
+  const signedLatitude = Number(latitude) * (hemisphere === "北" ? 1 : -1);
+  expect(Math.abs(signedLatitude - position.latitude)).toBeLessThan(3);
+
+  expect(Math.abs(Date.parse(position.asOf) - Date.now())).toBeLessThan(60_000);
+  expect(position.altitudeKm).toBeGreaterThan(400);
+  expect(position.altitudeKm).toBeLessThan(450);
+  expect(position.speedKmh).toBeGreaterThan(27_000);
+  expect(position.speedKmh).toBeLessThan(28_000);
+  expect(typeof position.isSunlit).toBe("boolean");
+  expect(position.region).toMatch(/^[^a-z]+$/);
+
+  const english = getText(await getHtml(request, "/en/iss?city=new-york"));
+  expect(english).toMatch(
+    /Right now over: [A-Z][^.:]+\. At \d{2}:\d{2} New York time, the International Space Station is about 4\d\d km \(2\d\d miles\) above Earth, travelling at about 27,\d00 km\/h/,
+  );
+});
+
+test("live_map_is_hidden_without_orbit", async ({ request }) => {
+  // 正常時有這個區塊，才能確認下面不是因為名稱改變而找不到
+  expect(await getHtml(request, "/iss")).toContain('id="now"');
+
+  const html = await getHtml(request, `${NO_LAUNCHES_WEB_URL}/iss`);
+  expect(html).not.toContain('id="now"');
+  expect(html).not.toContain('href="#now"');
+  expect(getText(html)).not.toMatch(/太空站現在在哪裡|上空，高度/);
+});
+
+test("map_has_legend_and_text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/iss?city=tokyo");
+
+  await page.getByRole("link", { name: "看太空站現在飛到哪裡" }).click();
+  const section = page.getByRole("region", { name: "太空站現在在哪裡" });
+  await expect(section).toBeInViewport();
+  // 錨點連結不能讓觀測城市變回預設值
+  await expect(page).toHaveURL("/iss?city=tokyo#now");
+
+  const map = section.getByRole("img", { name: /世界地圖.*東京/ });
+  await expect(map).toBeVisible();
+  // 過去與未來的線型不同
+  await expect(map.getByTestId("past-track")).toHaveAttribute("stroke-dasharray", /\d/);
+  await expect(map.getByTestId("next-track")).not.toHaveAttribute("stroke-dasharray");
+  // 手機上標記仍看得清楚
+  const marker = (await map.getByTestId("iss-marker").boundingBox())!;
+  expect(marker.width).toBeGreaterThanOrEqual(12);
+
+  await expect(section.getByRole("list", { name: "圖例" }).getByRole("listitem")).toHaveText([
+    "國際太空站",
+    "東京",
+    "過去一圈",
+    "未來一圈",
+    "夜晚",
+  ]);
+  await expect(section.getByRole("term")).toHaveText([
+    "所在地區",
+    "經緯度",
+    "高度",
+    "速度",
+    "與東京的直線距離",
+    "陽光",
+  ]);
+  await expect(section.getByRole("definition").nth(1)).toHaveText(
+    /^[南北]緯 \d+\.\d° [東西]經 \d+\.\d°$/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
