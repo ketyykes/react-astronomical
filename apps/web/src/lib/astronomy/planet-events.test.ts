@@ -179,10 +179,12 @@ describe("行星大事的當地可見性", () => {
     expect(getHoursFrom(dawn.bestTime, "2027-05-08T04:50")).toBeLessThan(0.25);
     expect(Math.abs(dawn.altitude - 11)).toBeLessThan(2);
     expect(Math.abs(dawn.azimuth - 90)).toBeLessThan(22.5);
+    expect(dawn.isMorning).toBe(true);
     // 傍晚約 17:30，西南方約 15 度
     expect(getHoursFrom(dusk.bestTime, "2027-11-25T17:30")).toBeLessThan(24.25);
     expect(Math.abs(dusk.altitude - 15)).toBeLessThan(2);
     expect(Math.abs(dusk.azimuth - 225)).toBeLessThan(22.5);
+    expect(dusk.isMorning).toBe(false);
   });
 
   test.each(["taipei", "singapore", "sydney", "london"])(

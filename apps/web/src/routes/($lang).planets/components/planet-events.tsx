@@ -161,8 +161,9 @@ function getViewTexts(
   const time = formatTime(view.bestTime, locale, city.timeZone);
   const position = getPositionText(t, view);
   if (!("period" in view)) {
-    const isMorning = Number(formatTime(view.bestTime, "en", city.timeZone).slice(0, 2)) < 12;
-    return [t(isMorning ? "events.views.morning" : "events.views.evening", { time, position })];
+    return [
+      t(view.isMorning ? "events.views.morning" : "events.views.evening", { time, position }),
+    ];
   }
 
   // 該項標示的是觀賞夜開始的日期，最佳時刻已過午夜時要註明

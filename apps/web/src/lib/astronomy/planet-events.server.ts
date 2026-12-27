@@ -52,7 +52,8 @@ export type PlanetEventRecord = OppositionRecord | ElongationRecord | Conjunctio
 
 // 黃昏或黎明時的位置；相合取兩顆行星中較低的一顆
 export type TwilightView =
-  | { isVisible: true; bestTime: Date; altitude: number; azimuth: number }
+  // isMorning 為 true 時在日出前看，否則在日落後看
+  | { isVisible: true; bestTime: Date; altitude: number; azimuth: number; isMorning: boolean }
   | { isVisible: false; reason: HiddenReason };
 
 type LocalEvent<EventRecord, View> = Omit<EventRecord, "time"> & { time: Date; view: View };
@@ -85,17 +86,23 @@ function getTwilightView(
 
   const [best] = directions
     .flatMap((direction) =>
-      [-TWILIGHT_SEARCH_DAYS, TWILIGHT_SEARCH_DAYS].flatMap(
-        (limitDays) =>
-          SearchAltitude(Body.Sun, observer, direction, time, limitDays, DARK_SKY_SUN_ALTITUDE)
-            ?.date ?? [],
-      ),
+      [-TWILIGHT_SEARCH_DAYS, TWILIGHT_SEARCH_DAYS].flatMap((limitDays) => {
+        const twilight = SearchAltitude(
+          Body.Sun,
+          observer,
+          direction,
+          time,
+          limitDays,
+          DARK_SKY_SUN_ALTITUDE,
+        );
+        return twilight ? [{ bestTime: twilight.date, isMorning: direction === 1 }] : [];
+      }),
     )
-    .map((bestTime) => {
+    .map(({ bestTime, isMorning }) => {
       const [lowest] = bodies
         .map((body) => getHorizontalPosition(body, bestTime, observer))
         .sort((a, b) => a.altitude - b.altitude);
-      return { bestTime, ...lowest };
+      return { bestTime, isMorning, ...lowest };
     })
     .sort((a, b) => b.altitude - a.altitude);
 

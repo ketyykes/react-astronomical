@@ -85,7 +85,7 @@ export default {
   },
   oppositions: {
     title: "The next five Mars oppositions",
-    note: "Mars reaches opposition about every 26 months and is then visible all night. Dates are in UTC, and the dots show its relative apparent size.",
+    note: "Mars reaches opposition about every 26 months and is then visible almost all night from most places. Dates are in UTC, and the dots show its relative apparent size.",
     why: "The distance changes each time because the orbit of Mars is much more elliptical than Earth's. The closer Mars is to the Sun at opposition, the closer it is to Earth. Of these five, {{month}} brings it especially close, about {{distance}} away.",
     date: "Date",
     distance: "Distance (million km)",

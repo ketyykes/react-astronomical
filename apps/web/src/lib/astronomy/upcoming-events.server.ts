@@ -22,7 +22,7 @@ import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getBestTime } from "@/lib/eclipse-format";
-import { formatTime, getLocalDate } from "@/lib/format-time";
+import { getLocalDate } from "@/lib/format-time";
 
 interface BaseEvent {
   // 最精彩的時刻
@@ -160,7 +160,7 @@ function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
 }
 
 // 看得到的行星相合、木星衝與土星衝；其餘行星大事只列在行星頁，火星衝另外處理
-function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
+function getPlanetSkyEvent(event: PlanetEvent): SkyEvent | null {
   if (event.type === "elongation" || !event.view.isVisible) {
     return null;
   }
@@ -170,7 +170,7 @@ function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
 
   if (event.type === "conjunction") {
     const { planets, separation, view } = event;
-    const { bestTime, altitude, azimuth } = view;
+    const { bestTime, altitude, azimuth, isMorning } = view;
     return {
       type: "conjunction",
       id: `${planets.join("-")}-${type}-${date}`,
@@ -183,7 +183,7 @@ function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
       bestTime,
       altitude,
       azimuth,
-      isMorning: formatTime(bestTime, "en", city.timeZone) < "12:00",
+      isMorning,
     };
   }
 
@@ -215,7 +215,7 @@ function* getCandidates(after: Date, to: Date, city: City): Generator<Candidate>
   function* getPlanetCandidates(start: Date, end: Date): Generator<Candidate> {
     // getPlanetEvents 包含起點，加 1 毫秒避免重複
     for (const event of getPlanetEvents(new Date(start.getTime() + 1), end, city)) {
-      yield { time: event.time, getEvent: () => getPlanetSkyEvent(event, city) };
+      yield { time: event.time, getEvent: () => getPlanetSkyEvent(event) };
     }
   }
 
