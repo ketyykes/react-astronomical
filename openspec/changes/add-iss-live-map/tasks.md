@@ -2,10 +2,10 @@
 
 ## 1. 位置、軌跡與地區
 
-- [ ] 1.1 RED: write tests `iss_position_matches_reference`, `interpolated_position_stays_close`, `track_splits_at_date_line`, `night_area_matches_sun_altitude`
-- [ ] 1.2 GREEN: 新增軌跡取樣、內插、分段與晝夜分界計算
-- [ ] 1.3 RED: write test `region_lookup_names_known_places`
-- [ ] 1.4 GREEN: 新增地區網格、陸地外框資料與產生腳本
+- [x] 1.1 RED: write tests `iss_position_matches_reference`, `interpolated_position_stays_close`, `track_splits_at_date_line`, `night_area_matches_sun_altitude`
+- [x] 1.2 GREEN: 新增軌跡取樣、內插、分段與晝夜分界計算
+- [x] 1.3 RED: write test `region_lookup_names_known_places`
+- [x] 1.4 GREEN: 新增地區網格、陸地外框資料與產生腳本
 
 ## 2. 即時地圖
 
