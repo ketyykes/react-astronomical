@@ -18,16 +18,16 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED: write tests `navigation_marks_current_section`, `navigation_fits_small_screen`, `navigation_keeps_city`
-- [ ] 3.2 GREEN: 新增導覽項目定義與頁首導覽
+- [x] 3.1 RED: write tests `navigation_marks_current_section`, `navigation_fits_small_screen`, `navigation_keeps_city`
+- [x] 3.2 GREEN: 新增導覽項目定義與頁首導覽
 
 ## 4. 日月食專頁與模擬
 
 Depends on: §2
 
-- [ ] 4.1 RED: write tests `eclipse_page_opens_by_slug`, `unknown_eclipse_slug_returns_404`, `sitemap_includes_eclipse_pages`, `eclipse_page_shows_local_times_for_visible_city`, `eclipse_page_explains_when_not_visible`, `lunar_eclipse_lists_all_contacts`, `solar_eclipse_page_warns_about_eye_safety`, `lunar_eclipse_page_says_naked_eye_is_safe`
-- [ ] 4.2 GREEN: 新增 `/eclipses/<slug>` 專頁並納入 sitemap
-- [ ] 4.3 RED: write tests `simulation_frames_follow_city_view`, `simulation_falls_back_to_greatest_eclipse`
-- [ ] 4.4 GREEN: 新增 `eclipse-simulation.server.ts` 產生影格並由專頁 loader 提供
-- [ ] 4.5 RED: write tests `slider_updates_time_and_coverage`, `play_button_advances_and_stops`, `simulation_starts_at_maximum_without_autoplay`, `corona_appears_only_during_totality`
-- [ ] 4.6 GREEN: 新增食相模擬元件
+- [x] 4.1 RED: write tests `eclipse_page_opens_by_slug`, `unknown_eclipse_slug_returns_404`, `sitemap_includes_eclipse_pages`, `eclipse_page_shows_local_times_for_visible_city`, `eclipse_page_explains_when_not_visible`, `lunar_eclipse_lists_all_contacts`, `solar_eclipse_page_warns_about_eye_safety`, `lunar_eclipse_page_says_naked_eye_is_safe`
+- [x] 4.2 GREEN: 新增 `/eclipses/<slug>` 專頁並納入 sitemap
+- [x] 4.3 RED: write tests `simulation_frames_follow_city_view`, `simulation_falls_back_to_greatest_eclipse`
+- [x] 4.4 GREEN: 新增 `eclipse-simulation.server.ts` 產生影格並由專頁 loader 提供
+- [x] 4.5 RED: write tests `slider_updates_time_and_coverage`, `play_button_advances_and_stops`, `simulation_starts_at_maximum_without_autoplay`, `corona_appears_only_during_totality`
+- [x] 4.6 GREEN: 新增食相模擬元件
