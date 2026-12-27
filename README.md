@@ -102,6 +102,30 @@ Development defaults to `dev_<username>`. Deploy and destroy default to `live_<u
 cd packages/infra && pnpm exec alchemy deploy --stage production
 ```
 
+### CI/CD (GitHub Actions)
+
+設定檔：`.github/workflows/ci-cd.yml`
+
+| 觸發方式                        | 檢查與測試 | 部署                          |
+| ------------------------------- | ---------- | ----------------------------- |
+| push `develop`                  | ✅         | 預覽版（stage: `develop`）    |
+| push `main`、PR                 | ✅         | 不部署                        |
+| 手動執行 workflow，選 `main`    | ✅         | 正式區（stage: `production`） |
+| 手動執行 workflow，選 `develop` | ✅         | 重新部署預覽版                |
+
+GitHub repo 需要的設定（Settings → Secrets and variables → Actions）：
+
+| 類型     | 名稱                            | 說明                       |
+| -------- | ------------------------------- | -------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`          | Cloudflare API token       |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID`         | Cloudflare 帳號 ID         |
+| Secret   | `DEVELOP_BETTER_AUTH_SECRET`    | 預覽版用，至少 32 字元     |
+| Variable | `DEVELOP_CORS_ORIGIN`           | 預覽版的 web 網址          |
+| Secret   | `PRODUCTION_BETTER_AUTH_SECRET` | 正式區用，不要與預覽版共用 |
+| Variable | `PRODUCTION_CORS_ORIGIN`        | 正式區的 web 網址          |
+
+首次部署前還不知道 web 網址，`*_CORS_ORIGIN` 可先填 `http://localhost:5173`，部署後改成實際網址再手動執行一次 workflow。
+
 ### Production origins
 
 - Required after the first deploy: set `CORS_ORIGIN` in `apps/server/.env` to the exact deployed web origin, such as `https://app.example.com`, then deploy the server again.
