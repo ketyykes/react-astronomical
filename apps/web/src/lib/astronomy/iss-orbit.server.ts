@@ -19,9 +19,20 @@ export interface IssOrbit {
   epoch: Date;
 }
 
+// 行末的檢查碼是前面所有數字相加（減號算 1）後的個位數
+function hasValidChecksum(line: string) {
+  let sum = 0;
+  for (const character of line.slice(0, -1)) {
+    sum += character === "-" ? 1 : Number(character) || 0;
+  }
+  return String(sum % 10) === line.at(-1);
+}
+
+const tleLineSchema = z.string().length(TLE_LINE_LENGTH).refine(hasValidChecksum);
+
 const orbitSchema = z.object({
-  line1: z.string().length(TLE_LINE_LENGTH).startsWith("1 "),
-  line2: z.string().length(TLE_LINE_LENGTH).startsWith("2 "),
+  line1: tleLineSchema.startsWith("1 "),
+  line2: tleLineSchema.startsWith("2 "),
 });
 
 // 損壞的根數會讓之後的計算得到 NaN 而看似沒有過境，因此先試算一次位置，不合理就拋錯

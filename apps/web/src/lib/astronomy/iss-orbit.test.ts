@@ -17,9 +17,16 @@ function createResponse(line1 = LINE1, line2 = LINE2) {
   return Response.json({ line1, line2 });
 }
 
+// 行末的檢查碼：前 68 字元的數字相加（減號算 1）後取個位數
+function withChecksum(line: string) {
+  const body = line.slice(0, 68);
+  const digits = body.replaceAll("-", "1").replaceAll(/\D/g, "");
+  return body + ([...digits].reduce((sum, digit) => sum + Number(digit), 0) % 10);
+}
+
 // 只換掉根數時間：兩位數年份加上當年第幾天（START 是第 361 天）
 function withEpoch(epoch: string) {
-  return LINE1.replace("26360.66968306", epoch);
+  return withChecksum(LINE1.replace("26360.66968306", epoch));
 }
 
 describe("國際太空站軌道根數", () => {
@@ -77,6 +84,8 @@ describe("國際太空站軌道根數", () => {
       ["第二行截斷", createResponse(LINE1, LINE2.slice(0, 20))],
       // 平均運動只剩部分位數，仍算得出位置，但結果是錯的
       ["平均運動截斷", createResponse(LINE1, LINE2.slice(0, 55))],
+      // 格式完整、只有一個數字出錯，仍算得出位置
+      ["軌道傾角錯一個數字", createResponse(LINE1, LINE2.replace("51.6322", "57.6322"))],
       ["根數時間在兩天後", createResponse(withEpoch("26363.00000000"))],
       ["根數時間在二十年前", createResponse(withEpoch("06360.66968306"))],
     ];
