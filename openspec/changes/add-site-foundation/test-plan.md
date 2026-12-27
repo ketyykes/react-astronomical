@@ -42,6 +42,7 @@
 | `taipei_sunset_matches_reference`            | 台北的日落時刻         | 與 2026-12-28T09:13Z 相差 ≤ 2 分鐘               | 準確度防護 | unit |
 | `london_midsummer_has_no_astronomical_night` | 夏季高緯度沒有天文暗夜 | 暮光結束、曙光開始為 `null`；日落、日出非 `null` | 空值路徑   | unit |
 | `full_moon_is_named_and_fully_lit`           | 月相                   | 2027-01-22T12:18Z → `full`、照亮比例 > 0.99      | 月相對應   | unit |
+| `night_band_is_decorative`                   | 時間帶為輔助圖形       | 時間帶存在且 `aria-hidden`；六個時刻都有文字     | 無障礙     | e2e  |
 
 ### Requirement: 今晚可見的行星
 
@@ -52,11 +53,12 @@
 
 ### Requirement: 即時星圖
 
-| Test name                               | Scenario               | Assertion                                                       | Why first          | Tier |
-| --------------------------------------- | ---------------------- | --------------------------------------------------------------- | ------------------ | ---- |
-| `chart_uses_current_time_at_night`      | 夜間顯示此刻星空       | 12/28 20:00 → `isLive` 為真、時刻等於造訪時刻、獵戶座標籤 x < 0 | 主要路徑與左右方向 | unit |
-| `chart_uses_tonight_during_daytime`     | 白天顯示今晚星空       | 12/28 12:30 → `isLive` 為假、時刻晚於日落                       | 白天造訪占多數     | unit |
-| `chart_keeps_all_objects_inside_circle` | 地平線以下的天體不出現 | 台北與雪梨、數個時刻 → 所有座標距圓心 ≤ 100                     | 投影正確性         | unit |
+| Test name                               | Scenario               | Assertion                                                       | Why first                    | Tier |
+| --------------------------------------- | ---------------------- | --------------------------------------------------------------- | ---------------------------- | ---- |
+| `chart_uses_current_time_at_night`      | 夜間顯示此刻星空       | 12/28 20:00 → `isLive` 為真、時刻等於造訪時刻、獵戶座標籤 x < 0 | 主要路徑與左右方向           | unit |
+| `chart_uses_tonight_during_daytime`     | 白天顯示今晚星空       | 12/28 12:30 → `isLive` 為假、時刻晚於日落                       | 白天造訪占多數               | unit |
+| `chart_keeps_all_objects_inside_circle` | 地平線以下的天體不出現 | 台北與雪梨、數個時刻 → 所有座標距圓心 ≤ 100                     | 投影正確性                   | unit |
+| `planet_labels_stay_inside_chart`       | 標籤不超出星圖         | 右緣行星且候選位置都被占用 → 標籤方框仍在圓內                   | 傍晚西側低空的水星與新月常見 | unit |
 
 ### Requirement: 可直接引用的文字摘要
 
