@@ -88,6 +88,23 @@ describe("發射資料", () => {
     expect(concurrent?.updatedAt).toEqual(START);
   });
 
+  test("updated_at_includes_edge_cache_age", async () => {
+    // 邊緣快取的回應已存放 20 分鐘
+    fetchMock.mockImplementation(async () =>
+      Response.json({ results: [createRecord("a")] }, { headers: { Age: "1200" } }),
+    );
+    const getLaunchData = createLaunchLoader();
+
+    expect((await getLaunchData(START))?.updatedAt).toEqual(minutesLater(-20));
+
+    // 記憶體快取仍從載入時起算
+    expect((await getLaunchData(minutesLater(29)))?.updatedAt).toEqual(minutesLater(-20));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    expect((await getLaunchData(minutesLater(30)))?.updatedAt).toEqual(minutesLater(10));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   test("stale_launches_are_used_when_source_fails", async () => {
     fetchMock.mockResolvedValueOnce(createResponse(createRecord("a")));
     const getLaunchData = createLaunchLoader();

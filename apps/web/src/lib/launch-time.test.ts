@@ -87,7 +87,41 @@ describe("已過時間的判定", () => {
     const launches = [createLaunch("launch", net, precision, "TBD")];
     const endTime = new Date(end).getTime();
 
-    expect(getNextLaunch(launches, new Date(endTime - 1))?.id).toBe("launch");
-    expect(getNextLaunch(launches, new Date(endTime))).toBeNull();
+    expect(getIds(getUpcomingLaunches(launches, new Date(endTime - 1)))).toEqual(["launch"]);
+    expect(getUpcomingLaunches(launches, new Date(endTime))).toEqual([]);
+  });
+});
+
+// 只確定月、季、年的項目，net 是來源填的占位日期
+describe("占位日期", () => {
+  test.each([
+    ["M", "2027-01-16T00:00:00Z"],
+    ["Q1", "2027-01-10T00:00:00Z"],
+  ])("next_launch_skips_placeholder_dates %s", (precision, net) => {
+    const placeholder = createLaunch("placeholder", net, precision, "TBD");
+    const launches = [placeholder, createLaunch("next", "2027-01-20T00:00:00Z", "DAY", "TBD")];
+
+    expect(getNextLaunch(launches, NOW)?.id).toBe("next");
+    expect(getNextLaunch([placeholder], NOW)).toBeNull();
+  });
+
+  test("imprecise_launches_are_sorted_by_period_end", () => {
+    const launches = [
+      createLaunch("year", "2027-01-15T00:00:00Z", "Y", "TBD"),
+      createLaunch("quarter", "2027-01-16T00:00:00Z", "Q1", "TBD"),
+      createLaunch("month", "2027-01-17T00:00:00Z", "M", "TBD"),
+      createLaunch("day", "2027-01-20T00:00:00Z", "DAY", "TBD"),
+      createLaunch("hour", "2027-01-20T18:00:00Z", "HR"),
+      createLaunch("exact", "2027-02-10T00:00:00Z"),
+    ];
+
+    expect(getIds(getUpcomingLaunches(launches, NOW))).toEqual([
+      "hour",
+      "day",
+      "month",
+      "exact",
+      "quarter",
+      "year",
+    ]);
   });
 });

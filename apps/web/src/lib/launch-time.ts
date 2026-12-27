@@ -23,21 +23,22 @@ const PRECISIONS = new Map<string, LaunchTimePrecision>([
 
 const COMPLETED_STATUSES = new Set(["Success", "Failure", "Partial Failure", "Deployed"]);
 
+const NEXT_LAUNCH_PRECISIONS = new Set<LaunchTimePrecision>(["exact", "hour", "date"]);
+
 export function getLaunchTimePrecision(precision: string): LaunchTimePrecision {
   // 未知的精度取最保守的年，避免顯示尚未確定的細節
   return PRECISIONS.get(precision) ?? "year";
 }
 
-// 超過這個時間仍沒有結果，視為來源資料尚未更新
-function getExpiry({ net, precision }: Launch): number {
+// 時間未定者的 net 只是占位值，以所屬期間（UTC）結束為準
+function getPeriodEnd({ net, precision }: Launch): number {
   const year = net.getUTCFullYear();
   const month = net.getUTCMonth();
 
-  // 時間未定者的 net 只是占位值，以所屬期間（UTC）結束為準
   switch (getLaunchTimePrecision(precision)) {
     case "exact":
     case "hour":
-      return net.getTime() + HOUR_MS;
+      return net.getTime();
     case "date":
       return Date.UTC(year, month, net.getUTCDate() + 1) - 1;
     case "month":
@@ -49,17 +50,28 @@ function getExpiry({ net, precision }: Launch): number {
   }
 }
 
-/** 尚未完成且未過期的發射，依時間排序；飛行中的項目也包含在內 */
+// 超過這個時間仍沒有結果，視為來源資料尚未更新
+function getExpiry(launch: Launch): number {
+  const precision = getLaunchTimePrecision(launch.precision);
+  const periodEnd = getPeriodEnd(launch);
+  return precision === "exact" || precision === "hour" ? periodEnd + HOUR_MS : periodEnd;
+}
+
+/** 尚未完成且未過期的發射，依時間排序，時間未定者排在所屬期間的最後；飛行中的項目也包含在內 */
 export function getUpcomingLaunches(launches: Launch[], now: Date): Launch[] {
   return launches
     .filter(
       (launch) => !COMPLETED_STATUSES.has(launch.status) && now.getTime() <= getExpiry(launch),
     )
-    .sort((a, b) => a.net.getTime() - b.net.getTime());
+    .sort((a, b) => getPeriodEnd(a) - getPeriodEnd(b));
 }
 
 export function getNextLaunch(launches: Launch[], now: Date): Launch | null {
-  // 飛行中代表已經升空，不算下一次發射
-  const next = getUpcomingLaunches(launches, now).find((launch) => launch.status !== "In Flight");
+  // 飛行中代表已經升空，不算下一次發射；只確定月、季、年的項目無法判斷先後，也略過
+  const next = getUpcomingLaunches(launches, now).find(
+    (launch) =>
+      launch.status !== "In Flight" &&
+      NEXT_LAUNCH_PRECISIONS.has(getLaunchTimePrecision(launch.precision)),
+  );
   return next ?? null;
 }

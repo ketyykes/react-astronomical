@@ -89,7 +89,7 @@ interface WorkersRequestInit extends RequestInit {
   cf: { cacheEverything: boolean; cacheTtlByStatus: Record<string, number> };
 }
 
-async function fetchLaunches(): Promise<Launch[]> {
+async function fetchLaunches(now: Date): Promise<LaunchData> {
   const init: WorkersRequestInit = {
     headers: { Accept: "application/json", "User-Agent": "skywell" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -101,7 +101,12 @@ async function fetchLaunches(): Promise<Launch[]> {
   if (!response.ok) {
     throw new Error(`Launch source responded with ${response.status}`);
   }
-  return parseLaunches(await response.json());
+  // 邊緣快取的回應可能已存放一段時間（秒），沒有 Age 時視為剛取得
+  const age = Number(response.headers.get("Age")) || 0;
+  return {
+    launches: parseLaunches(await response.json()),
+    updatedAt: new Date(now.getTime() - age * 1000),
+  };
 }
 
 /**
@@ -109,15 +114,15 @@ async function fetchLaunches(): Promise<Launch[]> {
  *
  * Workers 不允許跨請求使用 I/O 物件，因此只共用解析後的資料，不共用進行中的 promise。
  */
-function createCachedLoader<T>(load: () => Promise<T>) {
-  let cached: { value: T; updatedAt: Date } | null = null;
+function createCachedLoader<T>(load: (now: Date) => Promise<T>) {
+  let cached: { value: T; loadedAt: number } | null = null;
   let retryAt = 0;
 
-  return async (now: Date) => {
+  return async (now: Date): Promise<T | null> => {
     const time = now.getTime();
-    const isFresh = cached !== null && time - cached.updatedAt.getTime() < CACHE_TTL_MS;
+    const isFresh = cached !== null && time - cached.loadedAt < CACHE_TTL_MS;
     if (isFresh || time < retryAt) {
-      return cached;
+      return cached?.value ?? null;
     }
 
     // 有舊資料時先進入冷卻，更新期間的其他請求直接用舊資料，不會重複請求來源。
@@ -126,12 +131,12 @@ function createCachedLoader<T>(load: () => Promise<T>) {
       retryAt = time + RETRY_COOLDOWN_MS;
     }
     try {
-      cached = { value: await load(), updatedAt: now };
+      cached = { value: await load(now), loadedAt: time };
     } catch (error) {
       console.error("Failed to refresh cached data", error);
       retryAt = time + RETRY_COOLDOWN_MS;
     }
-    return cached;
+    return cached?.value ?? null;
   };
 }
 
@@ -139,10 +144,7 @@ function createCachedLoader<T>(load: () => Promise<T>) {
 export function createLaunchLoader() {
   const loadLaunches = createCachedLoader(fetchLaunches);
 
-  return async (now = new Date()): Promise<LaunchData | null> => {
-    const cached = await loadLaunches(now);
-    return cached && { launches: cached.value, updatedAt: cached.updatedAt };
-  };
+  return (now = new Date()): Promise<LaunchData | null> => loadLaunches(now);
 }
 
 export const getLaunchData = createLaunchLoader();
