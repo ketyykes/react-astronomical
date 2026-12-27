@@ -25,5 +25,5 @@ Depends on: §1
 
 Depends on: §2, §3；另需 `add-iss-passes` 的 `/iss` 頁面先完成（API 的 `meta.url` 會連到該頁）
 
-- [ ] 4.1 RED: write tests `developers_page_has_examples`, `llms_text_lists_agent_entry_points`, `api_meta_url_opens_a_page`
-- [ ] 4.2 GREEN: 新增 `/developers`，更新 `llms.txt` 與公開頁面清單
+- [x] 4.1 RED: write tests `developers_page_has_examples`, `llms_text_lists_agent_entry_points`, `api_meta_url_opens_a_page`
+- [x] 4.2 GREEN: 新增 `/developers`，更新 `llms.txt` 與公開頁面清單
