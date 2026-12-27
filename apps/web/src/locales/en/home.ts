@@ -5,5 +5,5 @@ export default {
     title: "react-astronomical",
     description: "react-astronomical is a web application",
   },
-  apiStatus: "API Status",
+  greeting: "Hello, World",
 } satisfies typeof zhTW;

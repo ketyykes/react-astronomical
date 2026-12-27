@@ -1,14 +1,4 @@
 export default {
-  nav: {
-    home: "首頁",
-    dashboard: "儀表板",
-  },
-  theme: {
-    toggle: "切換主題",
-    light: "淺色",
-    dark: "深色",
-    system: "跟隨系統",
-  },
   userMenu: {
     signIn: "登入",
     myAccount: "我的帳號",

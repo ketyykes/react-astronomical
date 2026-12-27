@@ -16,11 +16,11 @@ test.beforeEach(async ({ page }) => {
 test("伺服器依網址渲染對應語系", async ({ request }) => {
   const zhTW = await (await request.get("/")).text();
   expect(zhTW).toContain('<html lang="zh-TW"');
-  expect(zhTW).toContain("API 狀態");
+  expect(zhTW).toContain("你好，世界");
 
   const en = await (await request.get("/en")).text();
   expect(en).toContain('<html lang="en"');
-  expect(en).toContain("API Status");
+  expect(en).toContain("Hello, World");
 });
 
 test("切換語言時保留目前頁面，且沒有 hydration 錯誤", async ({ page }) => {
@@ -46,9 +46,8 @@ test("切換語言時保留目前頁面，且沒有 hydration 錯誤", async ({ 
   expect(hydrationErrors).toEqual([]);
 });
 
-test("英文頁面的站內連結與導向維持英文", async ({ page }) => {
-  await page.goto("/en");
-  await page.getByRole("link", { name: "Dashboard" }).click();
+test("英文頁面的導向維持英文", async ({ page }) => {
+  await page.goto("/en/dashboard");
 
   // 未登入會被導向登入頁
   await expect(page).toHaveURL("/en/login");

@@ -1,16 +1,6 @@
 import type zhTW from "../zh-TW/common";
 
 export default {
-  nav: {
-    home: "Home",
-    dashboard: "Dashboard",
-  },
-  theme: {
-    toggle: "Toggle theme",
-    light: "Light",
-    dark: "Dark",
-    system: "System",
-  },
   userMenu: {
     signIn: "Sign In",
     myAccount: "My Account",

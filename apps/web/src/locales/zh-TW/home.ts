@@ -3,5 +3,5 @@ export default {
     title: "react-astronomical",
     description: "react-astronomical 網站",
   },
-  apiStatus: "API 狀態",
+  greeting: "你好，世界",
 };
