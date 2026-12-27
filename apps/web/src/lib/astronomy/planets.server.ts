@@ -26,9 +26,12 @@ export type PlanetId = NakedEyePlanet | "uranus" | "neptune";
 // 最低需要的器材；依行星固定，不依當夜亮度判定
 export type PlanetEquipment = "nakedEye" | "binoculars";
 
-// 時段涵蓋天黑期間八成以上為 allNight（衝的當晚，天剛黑時行星也還不到 10 度），
-// 否則依時段中點在天黑中點之前或之後區分
-export type PlanetPeriod = "evening" | "allNight" | "morning";
+// 天黑期間對肉眼行星是太陽低於 -6 度，對天王星與海王星是全暗（太陽低於 -18 度）期間。
+// 依下列順序判定：
+// allNight：時段涵蓋天黑期間八成以上（衝的當晚，天剛黑時行星也還不到 10 度）
+// midnight：天黑後才升到 10 度，天亮前又降到 10 度以下
+// evening、morning：時段中點在天黑中點之前或之後
+export type PlanetPeriod = "evening" | "midnight" | "allNight" | "morning";
 
 // 依下列順序判定，只取第一個符合的原因：
 // nearSun：與太陽的角距太小，就算在太陽正上方，天黑時也升不到 10 度
@@ -113,6 +116,9 @@ function getPeriod(start: Date, end: Date, darkStart: Date, darkEnd: Date): Plan
   const darkLength = darkEnd.getTime() - darkStart.getTime();
   if (windowLength >= darkLength * ALL_NIGHT_COVERAGE) {
     return "allNight";
+  }
+  if (start > darkStart && end < darkEnd) {
+    return "midnight";
   }
   if (start.getTime() + end.getTime() < darkStart.getTime() + darkEnd.getTime()) {
     return "evening";

@@ -107,6 +107,11 @@ describe("行星當夜可見時段", () => {
       }
       if (coverage > 0.8) {
         expect(planet.period, planet.id).toBe("allNight");
+      } else if (visible.length === 0) {
+        // 時段短於取樣間隔，沒有取樣可供判斷
+        continue;
+      } else if (visible[0] !== samples[0] && visible.at(-1) !== samples.at(-1)) {
+        expect(planet.period, planet.id).toBe("midnight");
       } else if (Math.abs(offset) > 5 * MINUTE) {
         // 中點幾乎重合時，取樣間隔不足以判斷先後
         expect(planet.period, planet.id).toBe(offset < 0 ? "evening" : "morning");
@@ -126,6 +131,22 @@ describe("行星當夜可見時段", () => {
     const { planets } = getPlanetNight(new Date(`${date}T12:00:00Z`), resolveCity(cityId));
 
     expect(planets.find((planet) => planet.id === id)).toMatchObject({ period: "allNight" });
+  });
+
+  // 倫敦夏季衝的行星很低：天黑後才升到 10 度，天亮前又降到 10 度以下
+  test.each([
+    ["jupiter", "2031-06-15"],
+    ["mars", "2033-06-28"],
+  ])("low_opposition_night_is_midnight london %s %s", (id, date) => {
+    const night = getPlanetNight(new Date(`${date}T12:00:00Z`), resolveCity("london"));
+    const planet = night.planets.find((candidate) => candidate.id === id);
+
+    if (!planet?.isVisible) {
+      throw new Error("衝的當晚在倫敦應該看得到");
+    }
+    expect(planet.period).toBe("midnight");
+    expect(planet.start.getTime()).toBeGreaterThan(night.darkStart!.getTime());
+    expect(planet.end.getTime()).toBeLessThan(night.darkEnd!.getTime());
   });
 
   test.each([
