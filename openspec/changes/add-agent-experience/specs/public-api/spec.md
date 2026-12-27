@@ -1,0 +1,63 @@
+# Specification: public-api
+
+## Purpose
+
+定義本站對外提供的唯讀 JSON API、統一的回應格式與錯誤格式，以及 OpenAPI 文件和說明頁，讓程式與 AI 代理能直接取得與網頁相同的計算結果。
+
+## ADDED Requirements
+
+### Requirement: 唯讀資料端點
+
+系統 SHALL 以 `GET /api/v1/<資源>` 提供 `tonight`、`eclipses`、`meteor-showers`、`moon`、`events`、`launches`、`probes` 與 `mars` 八種資料，結果 MUST 與對應網頁使用相同計算來源，並允許跨網域讀取。
+
+#### Scenario: 取得今晚天空
+
+- **WHEN** 請求 `/api/v1/tonight?city=tokyo`
+- **THEN** 回應為 JSON，含城市、時區、日落與日出時刻、月相與可見行星，時刻為 ISO 8601 UTC
+
+#### Scenario: 每個端點都可用
+
+- **WHEN** 依 OpenAPI 文件請求每一個端點
+- **THEN** 狀態都是 200，回應符合文件描述的結構
+
+#### Scenario: 允許跨網域
+
+- **WHEN** 瀏覽器從其他網域請求任一端點
+- **THEN** 回應含 `Access-Control-Allow-Origin: *`
+
+### Requirement: 統一的回應格式
+
+系統 SHALL 在每個成功回應提供 `data`、`meta`，其中 `meta` MUST 包含產生時間、對應網頁網址與資料來源，方便引用。
+
+#### Scenario: 附上可引用的網頁
+
+- **WHEN** 請求 `/api/v1/eclipses?city=taipei&lang=zh-TW`
+- **THEN** `meta.url` 為中文日月食頁的絕對網址，`meta.sources` 至少一項
+
+### Requirement: 明確的錯誤
+
+系統 SHALL 對無效參數回傳 400 與說明可用值的 JSON 錯誤；不存在的端點 MUST 回傳 404 JSON。API 不可像網頁一樣默默改用預設城市。
+
+#### Scenario: 無效的城市
+
+- **WHEN** 請求 `/api/v1/tonight?city=atlantis`
+- **THEN** 狀態為 400，錯誤訊息列出可用的城市代碼
+
+#### Scenario: 不存在的端點
+
+- **WHEN** 請求 `/api/v1/unknown`
+- **THEN** 狀態為 404，內容為 JSON
+
+### Requirement: 文件
+
+系統 SHALL 提供 `/openapi.json`（OpenAPI 3.1）與說明頁 `/developers`，內容 MUST 涵蓋每個端點、Markdown 取得方式與 MCP 連線方式。
+
+#### Scenario: OpenAPI 文件涵蓋所有端點
+
+- **WHEN** 請求 `/openapi.json`
+- **THEN** 列出八個端點，每個都有說明與參數
+
+#### Scenario: 說明頁提供可複製的範例
+
+- **WHEN** 訪客開啟 `/developers`
+- **THEN** 頁面有 API、Markdown 與 MCP 的使用範例
