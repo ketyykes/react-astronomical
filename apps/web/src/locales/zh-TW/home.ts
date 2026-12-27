@@ -17,7 +17,6 @@ export default {
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖",
     moment: "{{date}} {{time}} 的星空。",
-    orientation: "北在上、東在左，像抬頭看天空。",
   },
   times: {
     title: "今晚時刻",

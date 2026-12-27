@@ -22,7 +22,6 @@ export default {
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",
-    orientation: "North is up and east is left, as if you were looking up.",
   },
   times: {
     title: "Tonight's times",

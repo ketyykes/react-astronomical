@@ -1,6 +1,7 @@
 import type zhTW from "../zh-TW/sky";
 
 export default {
+  orientation: "North is up and east is left, as if you were looking up.",
   moon: "Moon",
   directions: {
     n: "N",

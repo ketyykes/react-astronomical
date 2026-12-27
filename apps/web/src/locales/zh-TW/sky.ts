@@ -2,6 +2,7 @@ import type { ConstellationId, NamedStarId } from "@/lib/astronomy/sky-chart.ser
 import type { MoonPhaseName, NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 
 export default {
+  orientation: "北在上、東在左，像抬頭看天空。",
   moon: "月亮",
   directions: {
     n: "北",
@@ -82,6 +83,7 @@ export default {
     fomalhaut: "北落師門",
   },
 } satisfies {
+  orientation: string;
   moon: string;
   directions: Record<string, string>;
   moonPhases: Record<MoonPhaseName, string>;

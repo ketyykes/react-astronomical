@@ -157,4 +157,19 @@ describe("即時星圖", () => {
     expect(peaks).toContain(null);
     expect(peaks.some((peak) => peak !== null)).toBe(true);
   });
+
+  test("peak_near_track_end_is_merged_with_arrow", () => {
+    // 星圖上最高點與一端相距約 8，與另一端相距很遠
+    const far = { time: new Date("2027-01-06T10:30:00Z"), altitude: 10, azimuth: 270 };
+    const peak = { time: new Date("2027-01-06T10:33:00Z"), altitude: 40, azimuth: 0 };
+    const near = { time: new Date("2027-01-06T10:34:00Z"), altitude: 39, azimuth: 10 };
+
+    // 終點的箭頭會蓋住最高點的圓點
+    expect(getChartTrack([far, peak, near], peak).peak).toBeNull();
+
+    // 起點只是圓點，同樣的距離不會重疊
+    const start = { ...near, time: new Date("2027-01-06T10:32:00Z") };
+    const end = { ...far, time: new Date("2027-01-06T10:36:00Z") };
+    expect(getChartTrack([start, peak, end], peak).peak).toMatchObject({ time: peak.time });
+  });
 });

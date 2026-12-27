@@ -26,8 +26,6 @@ const STAR_RADIUS = 1;
 // 路徑沿線保留的寬度（一半）與取點間隔
 const TRACK_RADIUS = 1.5;
 const TRACK_STEP = 2;
-// 有路徑時，標籤與其他文字重疊的面積以此倍數計算
-const TEXT_OVERLAP_WEIGHT = 10;
 
 // 伺服器無法量測文字，以字寬估計：中文為全形，拉丁字母取 B612 的偏寬值
 function estimateWidth(text: string, fontSize: number): number {
@@ -160,7 +158,6 @@ function getTrackBoxes(track: ChartPoint[]): Box[] {
 function getFallback(
   label: ChartLabel,
   occupied: Box[],
-  placed: PlacedLabel[],
   fontSize: number,
   hasTrack: boolean,
 ): PlacedLabel {
@@ -181,12 +178,7 @@ function getFallback(
   }
   const options = candidates.map((candidate) => {
     const box = getBox(candidate, fontSize);
-    let overlap = getTotalOverlap(box, occupied);
-    // 真的避不開時，寧可壓到標記或路徑，也不要讓文字互相重疊
-    if (hasTrack) {
-      const labelBoxes = placed.map((other) => getBox(other, fontSize));
-      overlap += getTotalOverlap(box, labelBoxes) * TEXT_OVERLAP_WEIGHT;
-    }
+    const overlap = getTotalOverlap(box, occupied);
     return { candidate, overlap, reach: getReach(box), isInside: isInsideChart(box) };
   });
   const inside = options.filter(({ isInside }) => isInside);
@@ -239,7 +231,7 @@ export function placeLabels(
       .sort((a, b) => a.covered - b.covered)
       .map(({ candidate }) => candidate);
     if (!position && (label.kind === "body" || label.kind === "track")) {
-      position = getFallback(label, occupied, placed, fontSize, track.length > 0);
+      position = getFallback(label, occupied, fontSize, track.length > 0);
     }
 
     if (position) {

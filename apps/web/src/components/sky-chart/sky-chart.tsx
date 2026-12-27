@@ -69,7 +69,7 @@ export function SkyChartFigure({
   caption: string;
   track?: ChartTrack;
 }) {
-  const { t } = useTranslation(["home", "sky"]);
+  const { t } = useTranslation("sky");
   const { locale } = useLocale();
 
   // 依重要性排列，位置不夠時後面的會被省略
@@ -77,21 +77,21 @@ export function SkyChartFigure({
     ...chart.planets.map((item) => ({
       ...item,
       kind: "body" as const,
-      text: t(`sky:planets.${item.id}`),
+      text: t(`planets.${item.id}`),
     })),
     ...chart.namedStars.map((item) => ({
       ...item,
       kind: "star" as const,
-      text: t(`sky:stars.${item.id}`),
+      text: t(`stars.${item.id}`),
     })),
     ...chart.constellationLabels.map((item) => ({
       ...item,
       kind: "constellation" as const,
-      text: t(`sky:constellations.${item.id}`),
+      text: t(`constellations.${item.id}`),
     })),
   ];
   if (chart.moon) {
-    labels.unshift({ id: "moon", kind: "body", text: t("sky:moon"), ...chart.moon });
+    labels.unshift({ id: "moon", kind: "body", text: t("moon"), ...chart.moon });
   }
   if (track) {
     const { start, peak, end } = track;
@@ -159,7 +159,7 @@ export function SkyChartFigure({
       <figcaption className="mt-3 text-center text-sm text-balance text-muted-foreground">
         {/* 寬度不夠時在兩句之間換行 */}
         <span className="inline-block">{caption}</span>{" "}
-        <span className="inline-block">{t("chart.orientation")}</span>
+        <span className="inline-block">{t("orientation")}</span>
       </figcaption>
     </figure>
   );

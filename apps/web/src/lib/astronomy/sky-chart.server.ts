@@ -10,8 +10,8 @@ import {
   VectorFromSphere,
 } from "astronomy-engine";
 
-// 恆星與星座資料取自 d3-celestial，授權見 star-data.LICENSE；座標為 J2000 赤道座標（度）
 import type { IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+// 恆星與星座資料取自 d3-celestial，授權見 star-data.LICENSE；座標為 J2000 赤道座標（度）
 import starData from "@/lib/astronomy/star-data.json";
 import {
   DARK_SKY_SUN_ALTITUDE,
@@ -110,8 +110,9 @@ const EVENING_CHART_SUN_ALTITUDE = -12;
 const STAR_MAGNITUDES = [0, 1, 2, 3, 4];
 
 const CHART_RADIUS = 100;
-// 路徑上兩個標記的圓心小於此距離時，圖上會疊在一起
-const TRACK_MARKER_SPACING = 5;
+// 最高點與起點、終點的距離小於此值時，圖上會疊在一起；終點的箭頭比圓點長，需要更遠
+const TRACK_START_SPACING = 5;
+const TRACK_END_SPACING = 10;
 
 // 地平座標的單位向量：x 為北、y 為西、z 為天頂
 type HorizontalVector = Pick<Vector, "x" | "y" | "z">;
@@ -259,9 +260,9 @@ export function getChartTrack(track: IssPassPoint[], peak: IssPassPoint): ChartT
   const start = positions[0];
   const end = positions[positions.length - 1];
   const top = positions.find(({ time }) => time === peak.time)!;
-  const isSeparate = [start, end].every(
-    ({ x, y }) => Math.hypot(top.x - x, top.y - y) >= TRACK_MARKER_SPACING,
-  );
+  const isSeparate =
+    Math.hypot(top.x - start.x, top.y - start.y) >= TRACK_START_SPACING &&
+    Math.hypot(top.x - end.x, top.y - end.y) >= TRACK_END_SPACING;
 
   return {
     points: positions.map(({ x, y }) => ({ x, y })),
