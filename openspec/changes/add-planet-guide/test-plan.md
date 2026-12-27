@@ -21,19 +21,23 @@
 
 ### Requirement: 整夜時間軸
 
-| Test name                     | Scenario       | Assertion                                    | Why first | Tier |
-| ----------------------------- | -------------- | -------------------------------------------- | --------- | ---- |
-| `timeline_bars_match_table`   | 時段與資料一致 | 每條橫線的起訖換算回時刻與表格相同，且在圖內 | 圖文一致  | e2e  |
-| `timeline_marks_current_time` | 今晚正在進行   | 夜間有現在標記，白天沒有                     | 即時感    | unit |
+| Test name                            | Scenario       | Assertion                                    | Why first      | Tier |
+| ------------------------------------ | -------------- | -------------------------------------------- | -------------- | ---- |
+| `timeline_bars_match_table`          | 時段與資料一致 | 每條橫線的起訖換算回時刻與表格相同，且在圖內 | 圖文一致       | e2e  |
+| `timeline_hour_labels_keep_distance` | 時段與資料一致 | 日光節約時間轉換夜，標示間隔至少 3 小時      | 窄螢幕文字相黏 | unit |
+| `timeline_marks_current_time`        | 今晚正在進行   | 夜間有現在標記，白天沒有                     | 即時感         | unit |
 
 ### Requirement: 行星大事
 
-| Test name                                 | Scenario           | Assertion                                                               | Why first            | Tier |
-| ----------------------------------------- | ------------------ | ----------------------------------------------------------------------- | -------------------- | ---- |
-| `planet_events_match_reference`           | 日期與參考資料相符 | 2027 年四次外行星衝誤差 ≤ 1 小時、七次大距誤差 ≤ 1 天                   | 正確性基礎           | unit |
-| `conjunction_separations_match_reference` | 相合的角距         | 5/8 金土 0.61 度、11/25 金火 0.31 度，誤差 ≤ 0.02 度、時刻誤差 ≤ 2 小時 | 自行實作的搜尋       | unit |
-| `conjunction_near_sun_is_not_visible`     | 看不到的相合       | 8/26 金木 → 任何城市都看不到，原因為離太陽太近                          | 安全與誠實           | unit |
-| `planet_events_cover_coming_years`        | 日期與參考資料相符 | 靜態資料涵蓋今天起至少 3 年                                             | 避免資料過期無人發現 | unit |
+| Test name                                  | Scenario           | Assertion                                                               | Why first            | Tier |
+| ------------------------------------------ | ------------------ | ----------------------------------------------------------------------- | -------------------- | ---- |
+| `planet_events_match_reference`            | 日期與參考資料相符 | 2027 年四次外行星衝誤差 ≤ 1 小時、七次大距誤差 ≤ 1 天                   | 正確性基礎           | unit |
+| `conjunction_separations_match_reference`  | 相合的角距         | 5/8 金土 0.61 度、11/25 金火 0.31 度，誤差 ≤ 0.02 度、時刻誤差 ≤ 2 小時 | 自行實作的搜尋       | unit |
+| `conjunction_near_sun_is_not_visible`      | 看不到的相合       | 8/26 金木 → 任何城市都看不到，原因為離太陽太近                          | 安全與誠實           | unit |
+| `hidden_planet_events_are_collapsed`       | 看不到的相合       | 看不到的收在 `<details>`，兩組各自依日期排序                            | 清單可讀性           | unit |
+| `opposition_best_time_marks_next_day`      | 日期與參考資料相符 | 最佳時刻已過午夜時標示隔天                                              | 避免早一天出門       | unit |
+| `collapsed_planet_events_stay_in_markdown` | 看不到的相合       | Markdown 版仍含收合內容                                                 | 內容完整             | e2e  |
+| `planet_events_cover_coming_years`         | 日期與參考資料相符 | 靜態資料涵蓋今天起至少 3 年                                             | 避免資料過期無人發現 | unit |
 
 ## event-calendar
 
