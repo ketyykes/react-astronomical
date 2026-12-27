@@ -7,7 +7,13 @@ export function useCityPath() {
   const { toLocalizedPath } = useLocale();
   const [searchParams] = useSearchParams();
   const city = searchParams.get("city");
-  const search = city ? `?${new URLSearchParams({ city })}` : "";
 
-  return (path: string) => `${toLocalizedPath(path)}${search}`;
+  return (path: string) => {
+    const localizedPath = toLocalizedPath(path);
+    if (!city) {
+      return localizedPath;
+    }
+    const separator = path.includes("?") ? "&" : "?";
+    return `${localizedPath}${separator}${new URLSearchParams({ city })}`;
+  };
 }

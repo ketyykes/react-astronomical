@@ -5,11 +5,16 @@ import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
 import type { City } from "@/lib/cities";
 import { getPercent } from "@/lib/eclipse-format";
-import { formatTime } from "@/lib/format-time";
+import { formatDate, formatTime } from "@/lib/format-time";
 import resources from "@/locales";
 
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const MINUTE = 60_000;
+// 事件內容最後修訂的時間（DTSTAMP）；文案或演算法改變時更新
+const FEED_REVISED = "20261227T000000Z";
+// 整夜可見的天象只佔行事曆天黑後的這段時間，不必占滿整夜
+const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
 // RFC 5545 的行長上限（UTF-8 位元組，不含 CRLF）
 const MAX_LINE_BYTES = 75;
 
@@ -56,11 +61,12 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   const t = i18n.getFixedT(locale, "events");
   const values = {
     city: i18n.getFixedT(locale, "cities")(city.id),
+    date: formatDate(event.time, locale, city.timeZone),
     time: formatTime(toMinute(event.time), locale, city.timeZone),
   };
 
-  if (event.type === "fullMoon") {
-    return { summary: t("fullMoon"), description: t("calendar.description.fullMoon", values) };
+  if (event.type === "fullMoon" || event.type === "marsOpposition") {
+    return { summary: t(event.type), description: t(`calendar.description.${event.type}`, values) };
   }
 
   if (event.type === "meteorShower") {
@@ -88,27 +94,43 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   if (type === "lunar" && Date.parse(event.eclipse.peak) !== event.time.getTime()) {
     key = "lunarHidden";
   }
-  return { summary, description: t(`calendar.description.${key}`, values) };
+  return {
+    // 英文名稱平常用在句中，單獨當標題時首字要大寫
+    summary: summary.charAt(0).toUpperCase() + summary.slice(1),
+    description: t(`calendar.description.${key}`, values),
+  };
 }
 
 function getEventLines(event: SkyEvent, city: City, locale: Locale, origin: string): string[] {
   const { summary, description } = getText(event, city, locale);
-  const url = `${origin}${localizePath(event.path, locale)}?city=${city.id}`;
+  const separator = event.path.includes("?") ? "&" : "?";
+  const url = `${origin}${localizePath(event.path, locale)}${separator}city=${city.id}`;
   // 同一場流星雨每年的代稱相同，需加上年份
   const id = event.type === "meteorShower" ? `${event.id}-${event.year}` : event.id;
+
+  let end = event.end;
+  if (event.type === "fullMoon" || event.type === "marsOpposition") {
+    end = new Date(event.begin.getTime() + WHOLE_NIGHT_EVENT_DURATION);
+  }
 
   return [
     "BEGIN:VEVENT",
     `UID:${id}-${city.id}@skywell`,
-    // 用事件自身的時間，讓相同內容產生相同輸出
-    `DTSTAMP:${formatUtc(event.time)}`,
+    `DTSTAMP:${FEED_REVISED}`,
     `DTSTART:${formatUtc(event.begin)}`,
-    `DTEND:${formatUtc(event.end)}`,
+    `DTEND:${formatUtc(end)}`,
     `SUMMARY:${escapeText(summary)}`,
     `DESCRIPTION:${escapeText(`${description}\n${url}`)}`,
     `URL:${url}`,
     "END:VEVENT",
   ];
+}
+
+interface FeedOptions {
+  city: City;
+  locale: Locale;
+  // 事件內的網址要用訂閱時的網域
+  origin: string;
 }
 
 /** 自 from 起一年內、該城市天象的 iCalendar（RFC 5545）內容 */
@@ -117,12 +139,7 @@ export function buildCalendarFeed({
   city,
   locale,
   origin,
-}: {
-  from: Date;
-  city: City;
-  locale: Locale;
-  origin: string;
-}): string {
+}: FeedOptions & { from: Date }): string {
   const cityName = i18n.getFixedT(locale, "cities")(city.id);
   const name = i18n.getFixedT(locale, "events")("calendar.name", { city: cityName });
   const events = getUpcomingEvents(from, city, { until: new Date(from.getTime() + 365 * DAY) });
@@ -132,7 +149,6 @@ export function buildCalendarFeed({
     "VERSION:2.0",
     "PRODID:-//Skywell//Sky Events//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(name)}`,
     `X-WR-TIMEZONE:${city.timeZone}`,
     "REFRESH-INTERVAL;VALUE=DURATION:P1D",
@@ -141,4 +157,25 @@ export function buildCalendarFeed({
     "END:VCALENDAR",
   ];
   return `${lines.map(foldLine).join("\r\n")}\r\n`;
+}
+
+// 算一整年的天象約需 20 毫秒，同一天（世界時）內重用。只留當天的，數量不超過城市 × 語系 × 網域
+const feeds = new Map<string, string>();
+let feedsDate = "";
+
+/** 當天的行事曆內容；同一天內相同條件的請求結果相同 */
+export function getCalendarFeed({ now, ...options }: FeedOptions & { now: Date }): string {
+  const date = now.toISOString().slice(0, 10);
+  if (date !== feedsDate) {
+    feeds.clear();
+    feedsDate = date;
+  }
+
+  const key = [options.city.id, options.locale, options.origin].join(" ");
+  let feed = feeds.get(key);
+  if (feed === undefined) {
+    feed = buildCalendarFeed({ from: new Date(date), ...options });
+    feeds.set(key, feed);
+  }
+  return feed;
 }

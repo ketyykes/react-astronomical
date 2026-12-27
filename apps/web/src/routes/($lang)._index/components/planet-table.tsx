@@ -7,11 +7,7 @@ import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-// 四捨五入後的 -0 改為 0，負號使用減號字元才會與數字等寬
-function formatMagnitude(magnitude: number): string {
-  const rounded = Math.round(magnitude * 10) / 10 || 0;
-  return rounded.toFixed(1).replace("-", "\u2212");
-}
+import { formatMagnitude } from "./format-magnitude";
 
 export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city: City }) {
   const { t } = useTranslation(["home", "sky"]);

@@ -29,6 +29,28 @@ describe("首頁的天象預告", () => {
     expect(quadrantids).toMatchObject({ id: "quadrantids", when: "tonight" });
   });
 
+  test("daytime_full_moon_is_seen_tonight", () => {
+    // 台北 2027-02-21 07:24 滿月
+    expect(getItems("2027-02-21T12:00:00+08:00")[0]).toMatchObject({
+      type: "fullMoon",
+      when: "tonight",
+      isDaytime: true,
+    });
+    // 2027-01-22 20:17 滿月，已經天黑
+    expect(getItems("2027-01-21T12:00:00+08:00")[0]).toMatchObject({
+      type: "fullMoon",
+      when: "tomorrow",
+      isDaytime: false,
+    });
+  });
+
+  test("mars_opposition_has_magnitude", () => {
+    const [opposition] = getItems("2027-02-19T20:00:00+08:00");
+
+    expect(opposition).toMatchObject({ type: "marsOpposition", when: "tonight", path: "/mars" });
+    expect("magnitude" in opposition && opposition.magnitude).toBeCloseTo(-1.2, 1);
+  });
+
   test("solar_eclipse_is_today_not_tonight", () => {
     // 台北 2030-06-01 的日食在下午
     expect(getItems("2030-06-01T09:00:00+08:00")[0]).toMatchObject({

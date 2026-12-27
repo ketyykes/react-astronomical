@@ -1,8 +1,16 @@
-import { describe, expect, test } from "vite-plus/test";
+import { describe, expect, test, vi } from "vite-plus/test";
 
-import { buildCalendarFeed, escapeText, foldLine } from "@/lib/calendar-feed.server";
+import * as upcomingEvents from "@/lib/astronomy/upcoming-events.server";
+import {
+  buildCalendarFeed,
+  escapeText,
+  foldLine,
+  getCalendarFeed,
+} from "@/lib/calendar-feed.server";
 import { resolveCity } from "@/lib/cities";
 import { loader } from "@/routes/calendar[.]ics";
+
+vi.mock("@/lib/astronomy/upcoming-events.server", { spy: true });
 
 const encoder = new TextEncoder();
 const taipei = resolveCity("taipei");
@@ -69,7 +77,84 @@ describe("行事曆訂閱", () => {
 
     expect(body).toContain("SUMMARY:Quadrantids: best viewing hours");
     expect(body).toContain("URL:https://example.com/en/meteor-showers/quadrantids?city=london");
+    expect(body).toContain("URL:https://example.com/en/moon?month=2027-01&city=london");
     expect(body).toContain("ISO 12312-2");
+    expect(body).toContain("SUMMARY:Partial solar eclipse (");
+    expect(body).toContain("DESCRIPTION:Expected rate: about ");
+  });
+
+  test("whole_night_events_take_three_hours_after_dark", () => {
+    const events = getEvents(
+      buildCalendarFeed({
+        from: new Date("2026-12-28T00:00:00Z"),
+        city: taipei,
+        locale: "zh-TW",
+        origin: "https://example.com",
+      }),
+    );
+    const getTimes = (block: string) =>
+      [...block.matchAll(/^DT(?:START|END):(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z\r$/gm)].map(
+        ([, year, month, day, hour, minute, second]) =>
+          Date.parse(`${year}-${month}-${day}T${hour}:${minute}:${second}Z`),
+      );
+
+    const opposition = events.get("mars-opposition-2027-02-19-taipei@skywell")!;
+    const [oppositionBegin, oppositionEnd] = getTimes(opposition);
+    expect(oppositionEnd - oppositionBegin).toBe(3 * 3_600_000);
+    // 台北 2 月 19 日約 18:15 天黑
+    expect(new Date(oppositionBegin).toISOString()).toMatch(/^2027-02-19T10:/);
+    expect(opposition).toContain("2月19日 23:44（台北時間）");
+    expect(opposition).toContain("URL:https://example.com/mars?city=taipei\r\n");
+
+    // 滿月時刻在早上，事件放在當天晚上
+    const fullMoon = events.get("full-moon-2027-02-20-taipei@skywell")!;
+    const [fullMoonBegin, fullMoonEnd] = getTimes(fullMoon);
+    expect(fullMoonEnd - fullMoonBegin).toBe(3 * 3_600_000);
+    expect(new Date(fullMoonBegin).toISOString()).toMatch(/^2027-02-21T10:/);
+    expect(fullMoon).toContain("2月21日 07:24（台北時間）");
+    expect(fullMoon).toContain("URL:https://example.com/moon?month=2027-02&city=taipei\r\n");
+  });
+
+  test("feed_follows_subscription_rules", () => {
+    const body = buildCalendarFeed({
+      from: new Date("2026-12-28T00:00:00Z"),
+      city: taipei,
+      locale: "zh-TW",
+      origin: "https://example.com",
+    });
+    const stamps = new Set(body.match(/^DTSTAMP:.*$/gm));
+
+    // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
+    expect(body).not.toContain("METHOD:");
+    // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T000000Z"]));
+  });
+
+  test("feed_is_reused_within_a_day", () => {
+    const search = vi.mocked(upcomingEvents.getUpcomingEvents);
+    const request = {
+      now: new Date("2027-03-01T01:00:00Z"),
+      city: taipei,
+      locale: "zh-TW",
+      origin: "https://example.com",
+    } as const;
+    search.mockClear();
+
+    const first = getCalendarFeed(request);
+    expect(getCalendarFeed({ ...request, now: new Date("2027-03-01T23:00:00Z") })).toBe(first);
+    expect(search).toHaveBeenCalledTimes(1);
+
+    // 城市、語系與網域不同時各自產生
+    expect(getCalendarFeed({ ...request, city: resolveCity("london") })).toContain("倫敦");
+    expect(getCalendarFeed({ ...request, locale: "en" })).toContain("Taipei");
+    expect(getCalendarFeed({ ...request, origin: "https://preview.example.com" })).toContain(
+      "https://preview.example.com",
+    );
+    expect(search).toHaveBeenCalledTimes(4);
+
+    // 隔天重新計算
+    getCalendarFeed({ ...request, now: new Date("2027-03-02T00:00:00Z") });
+    expect(search).toHaveBeenCalledTimes(5);
   });
 
   test("long_lines_are_folded_without_splitting_characters", () => {

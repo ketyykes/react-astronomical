@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -12,6 +13,7 @@ import { getPercent } from "@/lib/eclipse-format";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import type { UpcomingItem } from "../upcoming-items.server";
+import { formatMagnitude } from "./format-magnitude";
 import { MeteorGlyph } from "./meteor-glyph";
 
 export function UpcomingEvents({
@@ -32,7 +34,8 @@ export function UpcomingEvents({
     >
       <ol className="border-t border-foreground">
         {events.map((event) => (
-          <li key={event.time.toISOString()} className="border-b">
+          // 兩場流星雨的最佳時段可能同時開始
+          <li key={`${event.path}-${event.time.toISOString()}`} className="border-b">
             <EventRow event={event} city={city} />
           </li>
         ))}
@@ -50,7 +53,7 @@ function EventRow({ event, city }: { event: UpcomingItem; city: City }) {
   return (
     <Link
       to={getCityPath(event.path)}
-      className="group grid grid-cols-[5.25rem_1.75rem_1fr_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5"
+      className="group grid grid-cols-[5.5rem_1.75rem_1fr_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5"
     >
       <span className="whitespace-nowrap">
         <Countdown when={event.when} />{" "}
@@ -77,7 +80,8 @@ function Countdown({ when }: { when: UpcomingItem["when"] }) {
   const { t } = useTranslation("events");
 
   if (typeof when === "string") {
-    return <span className="block text-2xl leading-none">{t(`upcoming.${when}`)}</span>;
+    // 英文的 Tomorrow 較長，手機上縮小才放得進欄位
+    return <span className="block text-lg leading-none sm:text-2xl">{t(`upcoming.${when}`)}</span>;
   }
   return (
     <span className="block text-sm leading-none">
@@ -91,6 +95,13 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
 
   if (event.type === "meteorShower") {
     return <MeteorGlyph className={className} />;
+  }
+  if (event.type === "marsOpposition") {
+    return (
+      <svg viewBox="-12 -12 24 24" aria-hidden className={cn("shrink-0", className)}>
+        <circle r="7" className="fill-planet" />
+      </svg>
+    );
   }
   if (event.type === "fullMoon") {
     return <MoonDisc phaseAngle={180} flipped={city.latitude < 0} detailed className={className} />;
@@ -113,8 +124,17 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
       }),
     };
   }
+  if (event.type === "marsOpposition") {
+    return {
+      name: t("marsOpposition"),
+      details: t("upcoming.details.marsOpposition", {
+        magnitude: formatMagnitude(event.magnitude),
+      }),
+    };
+  }
   if (event.type === "fullMoon") {
-    return { name: t("fullMoon"), details: t("upcoming.details.fullMoon", { time }) };
+    const detailsKey = event.isDaytime ? "fullMoonDaytime" : "fullMoon";
+    return { name: t("fullMoon"), details: t(`upcoming.details.${detailsKey}`, { time }) };
   }
   const { type, kind, obscuration } = event;
   const detailsKey = kind === "total" ? (`${type}Total` as const) : type;

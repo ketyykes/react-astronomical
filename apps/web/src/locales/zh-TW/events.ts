@@ -1,6 +1,7 @@
 // 天象時間表的事件名稱與說明，行事曆與首頁共用；流星雨與日月食的名稱在 meteors.ts 與 eclipses.ts
 export default {
   fullMoon: "滿月",
+  marsOpposition: "火星衝",
   upcoming: {
     title: "接下來的天象",
     note: "以{{city}}當地時間表示，只列出看得到的日食與月食。流星顆數以沒有光害的暗空估計，市區會少很多。",
@@ -17,6 +18,8 @@ export default {
       lunar: "{{time}} 遮得最多，月面有 {{percent}}% 進入地球本影",
       lunarTotal: "{{time}} 月面完全在地球本影裡",
       fullMoon: "{{time}} 最圓，整夜可見",
+      fullMoonDaytime: "{{time}} 最圓，當天晚上整夜可見",
+      marsOpposition: "整夜可見，亮度 {{magnitude}} 等，是約兩年一次最亮的時候",
     },
     subscribe: "訂閱行事曆",
     download: "下載 .ics",
@@ -34,7 +37,9 @@ export default {
       lunar: "食甚在 {{time}}（{{city}}時間）。月食可以直接用肉眼看。",
       lunarHidden:
         "食甚時月亮在地平線下，{{time}}（{{city}}時間）是看得到時最接近食甚的時刻。月食可以直接用肉眼看。",
-      fullMoon: "滿月時刻是 {{time}}（{{city}}時間）。",
+      fullMoon: "最圓的時刻是 {{date}} {{time}}（{{city}}時間），這一晚整夜可見。",
+      marsOpposition:
+        "火星衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和火星之間。這一晚火星整夜可見，也是約兩年一次最亮的時候。",
     },
   },
 };

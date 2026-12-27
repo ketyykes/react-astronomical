@@ -9,6 +9,7 @@ import { getI18nInstance } from "@/i18n/middleware";
 import { findShower } from "@/lib/astronomy/meteor-showers.server";
 import { CITIES, resolveCity } from "@/lib/cities";
 import { formatDate } from "@/lib/format-time";
+import { roundToHour } from "@/lib/meteor-format";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
@@ -26,6 +27,8 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
 
   const city = resolveCity(url.searchParams.get("city"));
   const details = getShowerDetails(shower, new Date(), city);
+  // 與頁面相同，極大時刻取到整點，日期才會一致
+  const peak = roundToHour(details.peak);
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const t = getI18nInstance(context).getFixedT(locale, "meteors");
   const name = t(`names.${shower.id}`);
@@ -35,10 +38,10 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
     city,
     // 標題與描述不含所選城市，因此日期以世界時表示
     page: {
-      title: t("detail.meta.title", { name, year: details.peak.getUTCFullYear() }),
+      title: t("detail.meta.title", { name, year: peak.getUTCFullYear() }),
       description: t("detail.meta.description", {
         name,
-        date: formatDate(details.peak, locale, "UTC"),
+        date: formatDate(peak, locale, "UTC"),
         count: CITIES.length,
       }),
     },

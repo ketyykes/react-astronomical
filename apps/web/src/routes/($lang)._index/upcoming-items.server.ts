@@ -16,7 +16,9 @@ export type UpcomingItem = {
 } & (
   | { type: "meteorShower"; id: MeteorShowerId; end: Date; rate: number }
   | (EclipseType & { obscuration: number })
-  | { type: "fullMoon" }
+  | { type: "marsOpposition"; magnitude: number }
+  // isDaytime 表示滿月時刻在白天，要等當天晚上才看得到
+  | { type: "fullMoon"; isDaytime: boolean }
 );
 
 function getWhen(
@@ -48,8 +50,11 @@ export function getUpcomingItems(now: Date, city: City, sunrise: Date | null): U
     if (event.type === "meteorShower") {
       return { ...base, type: event.type, id: event.id, end: event.end, rate: event.rate };
     }
+    if (event.type === "marsOpposition") {
+      return { ...base, type: event.type, magnitude: event.magnitude };
+    }
     if (event.type === "fullMoon") {
-      return { ...base, type: event.type };
+      return { ...base, type: event.type, isDaytime: event.time < event.begin };
     }
     return { ...base, ...getLocalEclipse(event.eclipse, city.id) };
   });

@@ -1,7 +1,8 @@
-import { SearchMoonPhase } from "astronomy-engine";
+import { Body, Observer, SearchAltitude, SearchMoonPhase } from "astronomy-engine";
 
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
+import { getNextOppositions } from "@/lib/astronomy/mars.server";
 import {
   METEOR_SHOWERS,
   type MeteorShower,
@@ -12,7 +13,9 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
+import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { getLocalDate } from "@/lib/format-time";
 
 interface BaseEvent {
   // 最精彩的時刻
@@ -20,7 +23,7 @@ interface BaseEvent {
   // 出門觀賞的起訖
   begin: Date;
   end: Date;
-  // 不含語系前綴的站內路徑
+  // 不含語系前綴的站內路徑，可能已有查詢參數
   path: string;
 }
 
@@ -35,6 +38,7 @@ export type SkyEvent = BaseEvent &
         rate: number;
         interference: MoonInterference;
       }
+    | { type: "marsOpposition"; id: string; magnitude: number }
     | { type: "fullMoon"; id: string }
   );
 
@@ -115,8 +119,36 @@ function getShowerEvent({ shower, year, peak }: ShowerPeak, city: City): SkyEven
   };
 }
 
+// 整夜可見的天象該在哪一夜看：time 在夜間時就是當夜，在白天時是當天晚上。回傳天黑與天亮的時刻
+function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const search = (direction: 1 | -1, from: Date) =>
+    // 天亮逐日變晚的季節，下一次天亮可能在 24 小時又幾分鐘後，因此找 2 天
+    SearchAltitude(Body.Sun, observer, direction, from, 2, DARK_SKY_SUN_ALTITUDE)?.date;
+
+  const end = search(1, time);
+  const begin = end && search(-1, getLatestNoon(end, city));
+  if (!begin) {
+    throw new Error(`${city.id} 在 ${time.toISOString()} 前後沒有天黑`);
+  }
+  return { begin, end };
+}
+
+// 兩次火星衝相隔約 780 天，時間表最多只會用到最近的一次
+function getMarsOppositionEvent(after: Date, city: City): SkyEvent {
+  const [{ time, magnitude }] = getNextOppositions(after, 1);
+  return {
+    type: "marsOpposition",
+    id: `mars-opposition-${time.toISOString().slice(0, 10)}`,
+    time,
+    ...getDarkNight(time, city),
+    path: "/mars",
+    magnitude,
+  };
+}
+
 // 滿月時刻在 after 至 to 之間的滿月
-function getFullMoonEvents(after: Date, to: Date): SkyEvent[] {
+function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
   const events: SkyEvent[] = [];
   let found = SearchMoonPhase(180, after, 40);
 
@@ -126,9 +158,8 @@ function getFullMoonEvents(after: Date, to: Date): SkyEvent[] {
       type: "fullMoon",
       id: `full-moon-${time.toISOString().slice(0, 10)}`,
       time,
-      begin: time,
-      end: new Date(time.getTime() + HOUR),
-      path: "/moon",
+      ...getDarkNight(time, city),
+      path: `/moon?month=${getLocalDate(time, city.timeZone).slice(0, 7)}`,
     });
     // 兩次滿月相隔約 29.5 天
     found = SearchMoonPhase(180, new Date(time.getTime() + 20 * DAY), 40);
@@ -149,13 +180,13 @@ export function getUpcomingEvents(
   city: City,
   options: { count: number } | { until: Date },
 ): SkyEvent[] {
-  const events = getEclipseEvents(city);
   let searched = new Date(from.getTime() - MARGIN);
+  const events = [...getEclipseEvents(city), getMarsOppositionEvent(searched, city)];
   let horizon = "until" in options ? options.until : new Date(from.getTime() + STEP);
 
   for (;;) {
     const to = new Date(horizon.getTime() + MARGIN);
-    events.push(...getFullMoonEvents(searched, to));
+    events.push(...getFullMoonEvents(searched, to, city));
 
     for (const candidate of getShowerPeaks(searched, to)) {
       // 早已結束的不必算觀賞夜

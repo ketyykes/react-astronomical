@@ -11,15 +11,17 @@ test("home_lists_five_upcoming_events", async ({ page }) => {
     // 專頁連結保留所選城市
     await expect(item.getByRole("link")).toHaveAttribute(
       "href",
-      /^\/(moon|meteor-showers\/[a-z-]+|eclipses\/[a-z0-9-]+)\?city=tokyo$/,
+      /^\/(moon\?month=\d{4}-\d{2}&|(mars|meteor-showers\/[a-z-]+|eclipses\/[a-z0-9-]+)\?)city=tokyo$/,
     );
   }
 
-  // 專頁內容與列表上的名稱是同一個天象
-  const link = items.getByRole("link", { name: /流星雨/ }).first();
-  const name = (await link.textContent())?.match(/\S+座.*?流星雨/)?.[0] ?? "";
+  // 每項天象的種類隨日期而變，只確認第一項連得到專頁
+  const link = items.first().getByRole("link");
+  const href = (await link.getAttribute("href")) ?? "";
   await link.click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  await expect(page.getByRole("region", { name: "接下來的天象" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(href);
 });
 
 test("home_links_to_calendar_subscription", async ({ page, request, baseURL }) => {
