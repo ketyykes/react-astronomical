@@ -9,8 +9,8 @@
 
 ## 2. Markdown 版本
 
-- [ ] 2.1 RED: write tests `accept_header_prefers_markdown`, `eclipse_page_is_available_as_markdown`, `format_param_returns_markdown`, `browsers_still_get_html`, `missing_page_markdown_is_404`, `pages_link_to_markdown_version`
-- [ ] 2.2 GREEN: 在 `entry.server.tsx` 輸出 Markdown，並於中繼資料加入 alternate 連結
+- [x] 2.1 RED: write tests `accept_header_prefers_markdown`, `eclipse_page_is_available_as_markdown`, `format_param_returns_markdown`, `browsers_still_get_html`, `missing_page_markdown_is_404`, `pages_link_to_markdown_version`
+- [x] 2.2 GREEN: 在 `entry.server.tsx` 輸出 Markdown，並於中繼資料加入 alternate 連結
 
 ## 3. MCP 與 WebMCP
 
