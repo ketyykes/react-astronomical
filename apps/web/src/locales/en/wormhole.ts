@@ -11,11 +11,38 @@ export default {
   definition:
     "A wormhole is a tunnel through spacetime that connects two different places. They can be extremely far apart, or even in different universes. General relativity allows wormholes, but there is no observational evidence that they exist.",
   intro:
-    "The image below is not a photo. It was drawn by using general relativity to calculate how light bends near a wormhole.",
+    "The view below is not a photo. It was drawn by using general relativity to calculate how light bends near a wormhole.",
   view: {
     alt: "Simulated view of a wormhole: a round mouth in the middle of a dark blue starry sky shows an orange-red nebula on the other side, while starlight and the Milky Way bend into arcs around it",
     caption:
-      "Simulated view from 3.6 throat radii away from the wormhole's throat, which is its narrowest point.",
+      "This is a simulation, not a photo. The throat is the wormhole's narrowest point, and distances are measured in throat radii.",
+    label: "Live view of the wormhole. You are {{value}}",
+    hint: "Drag the view or press the arrow keys to look around.",
+    unsupported:
+      "Your browser can't show the live view, which needs WebGL 2. The image above is a still of the same scene.",
+    side: "Location",
+    sides: { near: "This side", throat: "Throat", far: "The other side" },
+    distance: "Distance to the throat",
+    radii: "{{value}} throat radii",
+    mouth: "Mouth looks",
+    width: "{{degrees}}° wide",
+    slider: "Distance from the wormhole",
+    value: {
+      near: "on this side, {{distance}} from the throat",
+      throat: "at the throat",
+      far: "on the other side, {{distance}} from the throat",
+    },
+    face: "Face the wormhole",
+    travel: "Travel through",
+    travelBack: "Travel back",
+    pause: "Pause",
+    resume: "Resume",
+    scene: {
+      near: "You are still under the blue stars of this side. The orange-red nebula inside the mouth is on the other side.",
+      throat:
+        "You are at the throat. The orange-red nebula of the other side is ahead, the blue stars of this side are behind you, and each fills half of the view.",
+      far: "You are now on the other side, surrounded by the orange-red nebula. The blue stars you came from are now shrunk inside the mouth.",
+    },
   },
   guide: {
     title: "What you are seeing",

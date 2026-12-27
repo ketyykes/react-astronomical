@@ -1,0 +1,155 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
+import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent } from "react";
+
+import type { WormholeView } from "../view-motion";
+import {
+  createWormholeRenderer,
+  getRadiansPerPixel,
+  type WormholeRenderer,
+} from "../wormhole-renderer";
+
+const KEY_STEP = (4 * Math.PI) / 180;
+// 方向鍵對應的水平與垂直轉動
+const KEY_TURNS: Record<string, [number, number]> = {
+  ArrowLeft: [-KEY_STEP, 0],
+  ArrowRight: [KEY_STEP, 0],
+  ArrowUp: [0, KEY_STEP],
+  ArrowDown: [0, -KEY_STEP],
+};
+
+/** 疊在靜態圖上的即時畫面，只在畫面需要改變時重繪 */
+export function WormholeCanvas({
+  view,
+  isLive,
+  label,
+  hintId,
+  onLiveChange,
+  onVisibleChange,
+  onTurn,
+}: {
+  view: WormholeView;
+  isLive: boolean;
+  label: string;
+  hintId: string;
+  onLiveChange: (isLive: boolean) => void;
+  onVisibleChange: (isVisible: boolean) => void;
+  // 弧度，往右、往上為正
+  onTurn: (yaw: number, pitch: number) => void;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rendererRef = useRef<WormholeRenderer | null>(null);
+  const isVisibleRef = useRef(true);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  // 離開視窗時不繪製，回來時再補畫
+  const drawLatest = useEffectEvent(() => {
+    if (isVisibleRef.current) {
+      rendererRef.current?.draw(view);
+    }
+  });
+  const handleLiveChange = useEffectEvent(onLiveChange);
+  const handleVisibleChange = useEffectEvent(onVisibleChange);
+
+  useEffect(() => {
+    const stage = stageRef.current!;
+    // 釋放過的環境無法在同一個 canvas 重建，因此每次掛載都建立新的
+    const canvas = document.createElement("canvas");
+    canvas.className = "block size-full animate-in fade-in duration-500";
+
+    const start = () => {
+      rendererRef.current = createWormholeRenderer(canvas);
+      if (rendererRef.current) {
+        stage.append(canvas);
+        drawLatest();
+      }
+      handleLiveChange(rendererRef.current !== null);
+    };
+    // 顯示卡重設等情況會失去環境，先換回靜態圖，恢復後重新建立
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      rendererRef.current = null;
+      canvas.remove();
+      handleLiveChange(false);
+    };
+    canvas.addEventListener("webglcontextlost", handleLost);
+    canvas.addEventListener("webglcontextrestored", start);
+    // 延後到下一個畫面更新，讓頁面先完成顯示
+    const request = requestAnimationFrame(start);
+
+    const resizeObserver = new ResizeObserver(() => drawLatest());
+    resizeObserver.observe(stage);
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      isVisibleRef.current = entry.isIntersecting;
+      handleVisibleChange(entry.isIntersecting);
+      drawLatest();
+    });
+    intersectionObserver.observe(stage);
+
+    return () => {
+      cancelAnimationFrame(request);
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      canvas.removeEventListener("webglcontextlost", handleLost);
+      canvas.removeEventListener("webglcontextrestored", start);
+      canvas.remove();
+      rendererRef.current?.destroy();
+      rendererRef.current = null;
+    };
+  }, []);
+
+  // 每個畫面更新最多繪製一次；拖曳時一次更新之內可能會轉動好幾次
+  useEffect(() => {
+    const request = requestAnimationFrame(() => drawLatest());
+    return () => cancelAnimationFrame(request);
+  }, [view]);
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.isPrimary && event.button === 0) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pointerRef.current = { x: event.clientX, y: event.clientY };
+    }
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const previous = pointerRef.current;
+    if (!previous || !event.isPrimary) {
+      return;
+    }
+    pointerRef.current = { x: event.clientX, y: event.clientY };
+    // 畫面跟著指標走，像是抓住星空
+    const scale = getRadiansPerPixel(event.currentTarget.clientHeight);
+    onTurn((previous.x - event.clientX) * scale, (event.clientY - previous.y) * scale);
+  }
+
+  function endDrag() {
+    pointerRef.current = null;
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    const turn = KEY_TURNS[event.key];
+    if (turn) {
+      event.preventDefault();
+      onTurn(...turn);
+    }
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      role="application"
+      aria-label={label}
+      aria-describedby={hintId}
+      tabIndex={0}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onKeyDown={handleKeyDown}
+      // 直向滑動仍用來捲動頁面，橫向拖曳才環顧
+      className={cn(
+        "absolute inset-0 cursor-grab touch-pan-y outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",
+        !isLive && "invisible",
+      )}
+    />
+  );
+}
