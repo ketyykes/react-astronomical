@@ -11,8 +11,8 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED: write tests `eclipse_list_answers_next_visible_eclipse`, `eclipse_list_shows_visibility_as_text`, `visible_only_filter_is_shareable`, `eclipse_faq_is_in_server_html`
-- [ ] 2.2 GREEN: 將城市選單移到共用元件，新增 `/eclipses` 頁面、語系檔與公開頁面登錄
+- [x] 2.1 RED: write tests `eclipse_list_answers_next_visible_eclipse`, `eclipse_list_shows_visibility_as_text`, `visible_only_filter_is_shareable`, `eclipse_faq_is_in_server_html`
+- [x] 2.2 GREEN: 將城市選單移到共用元件，新增 `/eclipses` 頁面、語系檔與公開頁面登錄
 
 ## 3. 主導覽
 

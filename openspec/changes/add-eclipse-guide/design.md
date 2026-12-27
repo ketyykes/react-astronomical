@@ -93,3 +93,5 @@
 （無）
 
 ## Deferred Findings
+
+- [low] §2 / quality / round 1: 英文版列表在 640 與 1024px 寬時，可見情形文字仍會折成兩行，列高不一（task 2.2）
