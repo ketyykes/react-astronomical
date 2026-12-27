@@ -67,7 +67,8 @@ export const PLANETS: { id: NakedEyePlanet; body: Body }[] = [
 ];
 
 const PRINCIPAL_PHASES: MoonPhaseName[] = ["new", "firstQuarter", "full", "lastQuarter"];
-const INTERMEDIATE_PHASES: MoonPhaseName[] = [
+// 依黃經差每 90 度一個，介於朔弦望之間
+export const INTERMEDIATE_PHASES: MoonPhaseName[] = [
   "waxingCrescent",
   "waxingGibbous",
   "waningGibbous",

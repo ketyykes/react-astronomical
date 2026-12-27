@@ -4,9 +4,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { MoonQuarterEvent, MoonState } from "@/lib/astronomy/moon.server";
 import type { City } from "@/lib/cities";
 import { formatFullDate } from "@/lib/eclipse-format";
-import { formatDate, formatTime } from "@/lib/format-time";
-
-import { getDaysBetween, getLocalDate } from "../local-date";
+import { formatDate, formatTime, getDaysBetween, getLocalDate } from "@/lib/format-time";
 
 /** 開頭的答案：目前月相，以及下一次滿月與新月，每句都可單獨引用 */
 export function MoonAnswer({

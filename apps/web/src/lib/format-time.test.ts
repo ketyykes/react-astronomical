@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { formatTime, getFormatter } from "@/lib/format-time";
+import { formatTime, getDaysBetween, getFormatter, getLocalDate } from "@/lib/format-time";
 
 describe("getFormatter", () => {
   test("reuses_formatter_for_same_locale_and_options", () => {
@@ -15,5 +15,20 @@ describe("getFormatter", () => {
 
     expect(formatTime(date, "en", "Asia/Taipei")).toBe("20:05");
     expect(formatTime(date, "en", "Europe/London")).toBe("12:05");
+  });
+});
+
+describe("當地日期", () => {
+  test("get_local_date_uses_time_zone", () => {
+    const date = new Date("2026-12-31T20:00:00Z");
+
+    expect(getLocalDate(date, "Asia/Taipei")).toBe("2027-01-01");
+    expect(getLocalDate(date, "America/New_York")).toBe("2026-12-31");
+  });
+
+  test("get_days_between_counts_calendar_days", () => {
+    expect(getDaysBetween("2026-12-31", "2026-12-31")).toBe(0);
+    expect(getDaysBetween("2026-12-31", "2027-01-22")).toBe(22);
+    expect(getDaysBetween("2027-01-02", "2026-12-31")).toBe(-2);
   });
 });

@@ -45,4 +45,8 @@ describe("月相與月曆", () => {
     expect(getMoonMonth("1900-01", taipei).previous).toBeNull();
     expect(getMoonMonth("2100-12", taipei).next).toBeNull();
   });
+
+  test("month_calendar_reports_supported_range", () => {
+    expect(getMoonMonth("2027-01", taipei)).toMatchObject({ first: "1900-01", last: "2100-12" });
+  });
 });

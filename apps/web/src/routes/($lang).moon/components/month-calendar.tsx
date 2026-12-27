@@ -113,7 +113,7 @@ function DayCell({ day, isToday, city }: { day: CalendarDay; isToday: boolean; c
 function MonthNavigation({ calendar, isCurrent }: { calendar: MoonMonth; isCurrent: boolean }) {
   const { t } = useTranslation("moon");
   const [searchParams] = useSearchParams();
-  const { month, previous, next } = calendar;
+  const { month, previous, next, first, last } = calendar;
   const otherParams = [...searchParams].filter(([name]) => name !== "month");
 
   function getMonthLink(target: string) {
@@ -163,8 +163,8 @@ function MonthNavigation({ calendar, isCurrent }: { calendar: MoonMonth; isCurre
             id="month"
             name="month"
             type="month"
-            min="1900-01"
-            max="2100-12"
+            min={first}
+            max={last}
             pattern="\d{4}-\d{2}"
             placeholder="YYYY-MM"
             required

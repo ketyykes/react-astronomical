@@ -11,10 +11,11 @@ import {
 import {
   getLatestNoon,
   getMoonPhaseName,
+  INTERMEDIATE_PHASES,
   type MoonPhaseName,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
-import { getFormatter } from "@/lib/format-time";
+import { getLocalDate } from "@/lib/format-time";
 
 export interface MoonState {
   phase: MoonPhaseName;
@@ -48,16 +49,13 @@ export interface MoonMonth {
   firstWeekday: number;
   previous: string | null;
   next: string | null;
+  // 可選月份的範圍（含）
+  first: string;
+  last: string;
 }
 
 // 順序與 astronomy-engine 的 quarter 編號一致
 const QUARTER_NAMES: QuarterName[] = ["new", "firstQuarter", "full", "lastQuarter"];
-const INTERMEDIATE_PHASES: MoonPhaseName[] = [
-  "waxingCrescent",
-  "waxingGibbous",
-  "waningGibbous",
-  "waningCrescent",
-];
 
 const FIRST_MONTH = "1900-01";
 const LAST_MONTH = "2100-12";
@@ -89,23 +87,13 @@ export function getUpcomingQuarters(from: Date, count: number): MoonQuarterEvent
   return events;
 }
 
-// 城市當地日期 YYYY-MM-DD
-function getLocalDate(date: Date, city: City): string {
-  return getFormatter("en-CA", {
-    timeZone: city.timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-}
-
 export function resolveMonth(value: string | null, now: Date, city: City): string {
   if (value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)) {
     if (value >= FIRST_MONTH && value <= LAST_MONTH) {
       return value;
     }
   }
-  return getLocalDate(now, city).slice(0, 7);
+  return getLocalDate(now, city.timeZone).slice(0, 7);
 }
 
 // monthIndex 從 0 起算，超出 0 至 11 時自動進退年份
@@ -124,7 +112,7 @@ export function getMoonMonth(month: string, city: City): MoonMonth {
   let quarter = SearchMoonQuarter(new Date(monthStart - 2 * DAY));
   while (quarter.time.date.getTime() < monthStart + (dayCount + 2) * DAY) {
     const event = toQuarterEvent(quarter);
-    quarters.set(getLocalDate(event.time, city), event);
+    quarters.set(getLocalDate(event.time, city.timeZone), event);
     quarter = NextMoonQuarter(quarter);
   }
 
@@ -153,5 +141,7 @@ export function getMoonMonth(month: string, city: City): MoonMonth {
     firstWeekday: new Date(monthStart).getUTCDay(),
     previous: month > FIRST_MONTH ? formatMonth(year, monthIndex - 1) : null,
     next: month < LAST_MONTH ? formatMonth(year, monthIndex + 1) : null,
+    first: FIRST_MONTH,
+    last: LAST_MONTH,
   };
 }

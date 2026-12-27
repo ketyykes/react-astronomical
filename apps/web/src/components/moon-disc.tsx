@@ -1,31 +1,6 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useId } from "react";
 
-/** 月海的大致位置（北方朝上），用來辨識月面 */
-function LunarMaria() {
-  const blurId = useId();
-
-  return (
-    <g
-      className="fill-foreground opacity-22 dark:fill-sky dark:opacity-24"
-      filter={`url(#${blurId})`}
-    >
-      <filter id={blurId}>
-        <feGaussianBlur stdDeviation="0.045" />
-      </filter>
-      <ellipse cx="-0.27" cy="-0.46" rx="0.31" ry="0.27" />
-      <ellipse cx="-0.6" cy="-0.12" rx="0.25" ry="0.42" transform="rotate(8 -0.6 -0.12)" />
-      <ellipse cx="-0.22" cy="0.05" rx="0.3" ry="0.16" />
-      <ellipse cx="-0.24" cy="0.36" rx="0.24" ry="0.17" />
-      <ellipse cx="-0.6" cy="0.42" rx="0.12" ry="0.11" />
-      <ellipse cx="0.25" cy="-0.42" rx="0.19" ry="0.18" />
-      <ellipse cx="0.43" cy="-0.13" rx="0.24" ry="0.19" />
-      <ellipse cx="0.67" cy="0.1" rx="0.13" ry="0.2" transform="rotate(-18 0.67 0.1)" />
-      <ellipse cx="0.48" cy="0.25" rx="0.1" ry="0.1" />
-      <ellipse cx="0.77" cy="-0.29" rx="0.08" ry="0.11" />
-    </g>
-  );
-}
+import { LunarMaria } from "@/components/lunar-maria";
 
 /**
  * 依月球與太陽的黃經差畫出的月面，北方朝上，盈月亮在右側。
@@ -71,7 +46,9 @@ export function MoonDisc({
           transform={phaseAngle > 180 ? "scale(-1 1)" : undefined}
           className="fill-[oklch(0.91_0.06_95)] dark:fill-moon"
         />
-        {detailed && <LunarMaria />}
+        {detailed && (
+          <LunarMaria className="fill-foreground opacity-22 dark:fill-sky dark:opacity-24" />
+        )}
       </g>
       {/* 亮色主題的亮面接近底色，以外框界定月面 */}
       <circle

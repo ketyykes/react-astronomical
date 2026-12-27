@@ -1,5 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
+const DAY = 86_400_000;
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 /** 取得日期格式器；建立格式器很耗 CPU，相同語系與選項共用同一個 */
@@ -35,4 +37,19 @@ export function formatDate(
   month: "long" | "short" = "long",
 ): string {
   return getFormatter(locale, { timeZone, month, day: "numeric" }).format(date);
+}
+
+/** 城市當地日期，格式為 YYYY-MM-DD，可直接比較先後 */
+export function getLocalDate(date: Date, timeZone: string): string {
+  return getFormatter("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/** 兩個當地日期相差的天數 */
+export function getDaysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / DAY;
 }

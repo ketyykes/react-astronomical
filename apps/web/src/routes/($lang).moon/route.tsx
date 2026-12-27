@@ -11,7 +11,7 @@ import {
 } from "@/lib/astronomy/moon.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
-import { getFormatter } from "@/lib/format-time";
+import { getFormatter, getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
@@ -21,7 +21,6 @@ import { MoonAnswer } from "./components/moon-answer";
 import { MoonFaq } from "./components/moon-faq";
 import { MoonFigure } from "./components/moon-figure";
 import { QuarterTable } from "./components/quarter-table";
-import { getLocalDate } from "./local-date";
 
 const UPCOMING_QUARTERS = 8;
 

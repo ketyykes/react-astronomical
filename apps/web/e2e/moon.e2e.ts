@@ -71,8 +71,11 @@ test("month_navigation_keeps_city", async ({ page }) => {
   await expect(page).toHaveURL("/moon?month=2027-02&city=tokyo");
   await expect(page.getByRole("heading", { name: "2027年2月的月相" })).toBeVisible();
 
-  await page.getByRole("link", { name: "本月" }).click();
+  const currentMonth = page.getByRole("link", { name: "本月" });
+  await currentMonth.click();
   await expect(page).toHaveURL("/moon?city=tokyo");
+  // 網址比畫面先更新；月份欄位換月時會重新掛載，太早填入的值會消失
+  await expect(currentMonth).toHaveAttribute("aria-current", "true");
 
   await page.getByLabel("跳到月份").fill("1995-03");
   await page.getByRole("button", { name: "前往" }).click();

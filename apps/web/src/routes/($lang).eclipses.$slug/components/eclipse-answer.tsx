@@ -7,7 +7,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City, CityId } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
-import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
+import { formatDate, formatTime, getFormatter, getLocalDate } from "@/lib/format-time";
 
 import type { EclipseFacts, EclipseSummary, EclipseView } from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
@@ -129,13 +129,7 @@ function VisibleAnswer({
     position,
   ];
 
-  // en-CA 的格式為 2027-08-02，可直接比較先後
-  const localDay = getFormatter("en-CA", {
-    timeZone: city.timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(best);
+  const localDay = getLocalDate(best, city.timeZone);
   const titleDay = eclipse.peak.toISOString().slice(0, 10);
 
   return (

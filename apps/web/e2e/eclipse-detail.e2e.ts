@@ -47,6 +47,8 @@ test.describe("專頁網址", () => {
 
     await page.getByRole("link", { name: /^下一次/ }).click();
     await expect(page).toHaveURL("/eclipses/penumbral-lunar-eclipse-2027-08-17?city=london");
+    // 網址比畫面先更新，等新頁面顯示後再點，否則會點到舊頁面的「上一次」
+    await expect(page.getByRole("heading", { name: "2027年8月17日半影月食" })).toBeVisible();
     await page.getByRole("link", { name: /^上一次/ }).click();
     await expect(page).toHaveURL(`${SOLAR}?city=london`);
 
