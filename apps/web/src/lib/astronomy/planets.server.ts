@@ -28,7 +28,7 @@ export type PlanetEquipment = "nakedEye" | "binoculars";
 // 天黑期間對肉眼行星是太陽低於 -6 度，對天王星與海王星是全暗（太陽低於 -18 度）期間。
 // 依下列順序判定：
 // allNight：時段涵蓋天黑期間八成以上（衝的當晚，天剛黑時行星也還不到 10 度）
-// midnight：天黑後才升到 10 度，天亮前又降到 10 度以下
+// midnight：天黑後才升到 10 度，天亮前又降到 10 度以下，且包含天黑中點
 // evening、morning：時段中點在天黑中點之前或之後
 export type PlanetPeriod = "evening" | "midnight" | "allNight" | "morning";
 

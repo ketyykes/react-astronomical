@@ -110,7 +110,11 @@ describe("行星當夜可見時段", () => {
       } else if (visible.length === 0) {
         // 時段短於取樣間隔，沒有取樣可供判斷
         continue;
-      } else if (visible[0] !== samples[0] && visible.at(-1) !== samples.at(-1)) {
+      } else if (
+        visible[0] !== samples[0] &&
+        visible.at(-1) !== samples.at(-1) &&
+        visible.includes(samples[Math.floor(samples.length / 2)])
+      ) {
         expect(planet.period, planet.id).toBe("midnight");
       } else if (Math.abs(offset) > 5 * MINUTE) {
         // 中點幾乎重合時，取樣間隔不足以判斷先後
