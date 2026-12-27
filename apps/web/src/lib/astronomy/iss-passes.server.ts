@@ -1,11 +1,12 @@
-import { Body, GeoVector, KM_PER_AU, RotateVector, Rotation_EQJ_EQD } from "astronomy-engine";
 import {
   degreesToRadians,
   ecfToLookAngles,
   eciToEcf,
   gstime,
+  jday,
   propagate,
   radiansToDegrees,
+  sunPos,
   twoline2satrec,
   type EciVec3,
   type SatRec,
@@ -36,6 +37,7 @@ export interface IssPass {
 
 const MIN_ALTITUDE = 10;
 const EARTH_RADIUS_KM = 6378.137;
+const KM_PER_AU = 149_597_870.7;
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -48,12 +50,12 @@ const PRECISION = 100;
 
 // 最高點達 10 度的過境會在地平線上停留約 8 分鐘，以 3 分鐘掃描不會漏掉
 const SCAN_STEP = 3 * MINUTE;
-// 太空站在地平線下時，仰角每分鐘最多上升約 4 度；以每度 12 秒跳過，不會越過升起的時刻
-const SKIP_PER_DEGREE = 12 * SECOND;
+// 太空站在地平線下時，仰角每分鐘最多上升約 4 度；以每度 15 秒跳過，不會越過升起的時刻
+const SKIP_PER_DEGREE = 15 * SECOND;
 // 任何過境在地平線上都不超過 11 分鐘
 const MAX_ABOVE_HORIZON = 11 * MINUTE;
-// 相鄰兩次過境的最高點相隔約一圈（90 分鐘以上），這段時間內不必再找
-const PASS_SPACING = 60 * MINUTE;
+// 相鄰兩次過境的最高點相隔約一圈（90 分鐘以上），80 分鐘內不必再找
+const PASS_SPACING = 80 * MINUTE;
 
 type Observer = Parameters<typeof ecfToLookAngles>[0];
 
@@ -84,10 +86,9 @@ function getIssPosition(satellite: SatRec, time: number): EciVec3<number> {
   return state.position;
 }
 
-// 太陽的慣性座標（公里）。軌道座標以當日赤道為準，太陽也要轉到同一座標系
+// 太陽的慣性座標（公里）。sunPos 以天文單位回傳當日赤道座標，與軌道座標一致，誤差約 0.01 度
 function getSunPosition(time: number): EciVec3<number> {
-  const date = new Date(time);
-  const { x, y, z } = RotateVector(Rotation_EQJ_EQD(date), GeoVector(Body.Sun, date, true));
+  const { x, y, z } = sunPos(jday(new Date(time))).rsun;
   return { x: x * KM_PER_AU, y: y * KM_PER_AU, z: z * KM_PER_AU };
 }
 

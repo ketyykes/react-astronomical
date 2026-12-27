@@ -1,5 +1,5 @@
-import { Body, Observer } from "astronomy-engine";
-import { gstime, jday, propagate, sunPos, twoline2satrec } from "satellite.js";
+import { Body, GeoVector, Observer, RotateVector, Rotation_EQJ_EQD } from "astronomy-engine";
+import { gstime, propagate, twoline2satrec } from "satellite.js";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { IssOrbit } from "@/lib/astronomy/iss-orbit.server";
@@ -55,9 +55,10 @@ function getReferencePosition(time: number) {
 }
 
 // 圓柱影：在地球背光側，且與日地連線的距離小於地球半徑時不受光。
-// 這裡的太陽位置精度約 0.01 度，進出影子的時刻與實作會差零點幾秒，比對時留 1 秒
+// 實作的太陽位置精度約 0.01 度，進出影子的時刻與這裡會差零點幾秒，比對時留 1 秒
 function isReferenceSunlit(time: number) {
-  const { x, y, z } = sunPos(jday(new Date(time))).rsun;
+  const date = new Date(time);
+  const { x, y, z } = RotateVector(Rotation_EQJ_EQD(date), GeoVector(Body.Sun, date, true));
   const length = Math.hypot(x, y, z);
   const position = getSatellitePosition(time);
   const along = dot(position, [x / length, y / length, z / length]);

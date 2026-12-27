@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { createIssOrbitLoader } from "@/lib/astronomy/iss-orbit.server";
 
 const START = new Date("2026-12-27T00:00:00Z");
+// 2026-12-27 取自 wheretheiss.at 的真實根數
 const LINE1 = "1 25544U 98067A   26360.66968306  .00005637  00000+0  10664-3 0  9991";
 const LINE2 = "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598";
 
@@ -10,9 +11,15 @@ function hoursLater(hours: number) {
   return new Date(START.getTime() + hours * 3_600_000);
 }
 
-// 只保留來源回應中會用到的欄位；tle_timestamp 是以秒計的根數時間
-function createResponse(epoch: Date) {
-  return Response.json({ tle_timestamp: epoch.getTime() / 1000, line1: LINE1, line2: LINE2 });
+const EPOCH = new Date("2026-12-26T16:04:20.616Z");
+
+function createResponse(line1 = LINE1, line2 = LINE2) {
+  return Response.json({ line1, line2 });
+}
+
+// 只換掉根數時間：兩位數年份加上當年第幾天（START 是第 361 天）
+function withEpoch(epoch: string) {
+  return LINE1.replace("26360.66968306", epoch);
 }
 
 describe("國際太空站軌道根數", () => {
@@ -31,7 +38,7 @@ describe("國際太空站軌道根數", () => {
   });
 
   test("orbit_elements_are_fetched_once_within_ttl", async () => {
-    fetchMock.mockImplementation(async () => createResponse(hoursLater(-10)));
+    fetchMock.mockImplementation(async () => createResponse());
     const getIssOrbit = createIssOrbitLoader();
 
     const first = await getIssOrbit(START);
@@ -39,7 +46,7 @@ describe("國際太空站軌道根數", () => {
     await getIssOrbit(hoursLater(5.9));
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(first).toEqual({ line1: LINE1, line2: LINE2, epoch: hoursLater(-10) });
+    expect(first).toEqual({ line1: LINE1, line2: LINE2, epoch: EPOCH });
 
     await getIssOrbit(hoursLater(6));
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -47,7 +54,7 @@ describe("國際太空站軌道根數", () => {
 
   test("old_orbit_elements_disable_predictions", async () => {
     // 根數時間在 6 天前，之後來源失效
-    fetchMock.mockResolvedValueOnce(createResponse(hoursLater(-6 * 24)));
+    fetchMock.mockResolvedValueOnce(createResponse(withEpoch("26355.00000000")));
     fetchMock.mockImplementation(async () => new Response("Too Many Requests", { status: 429 }));
     const getIssOrbit = createIssOrbitLoader();
 
@@ -58,7 +65,38 @@ describe("國際太空站軌道根數", () => {
     expect(await getIssOrbit(hoursLater(2 * 24))).toBeNull();
 
     // 根數本身超過 7 天時，即使剛擷取成功也視為過舊
-    fetchMock.mockResolvedValueOnce(createResponse(hoursLater(-8 * 24)));
+    fetchMock.mockResolvedValueOnce(createResponse(withEpoch("26353.00000000")));
     expect(await createIssOrbitLoader()(START)).toBeNull();
+  });
+
+  test("corrupted_orbit_elements_keep_last_good_data", async () => {
+    const corrupted: [string, Response][] = [
+      ["第一行亂碼", createResponse(`1 ${"?".repeat(67)}`)],
+      ["第二行亂碼", createResponse(LINE1, `2 ${"?".repeat(67)}`)],
+      ["第一行截斷", createResponse(LINE1.slice(0, 40))],
+      ["第二行截斷", createResponse(LINE1, LINE2.slice(0, 20))],
+      // 平均運動只剩部分位數，仍算得出位置，但結果是錯的
+      ["平均運動截斷", createResponse(LINE1, LINE2.slice(0, 55))],
+      ["根數時間在兩天後", createResponse(withEpoch("26363.00000000"))],
+      ["根數時間在二十年前", createResponse(withEpoch("06360.66968306"))],
+    ];
+
+    for (const [reason, response] of corrupted) {
+      fetchMock.mockReset();
+      fetchMock.mockResolvedValueOnce(createResponse());
+      fetchMock.mockResolvedValueOnce(response.clone());
+      const getIssOrbit = createIssOrbitLoader();
+      const good = await getIssOrbit(START);
+      expect(good, reason).not.toBeNull();
+
+      expect(await getIssOrbit(hoursLater(6)), reason).toEqual(good);
+      // 失敗後進入冷卻，不會立刻再請求
+      expect(await getIssOrbit(hoursLater(6)), reason).toEqual(good);
+      expect(fetchMock, reason).toHaveBeenCalledTimes(2);
+
+      // 從未成功時沒有舊資料可用
+      fetchMock.mockResolvedValueOnce(response);
+      expect(await createIssOrbitLoader()(START), reason).toBeNull();
+    }
   });
 });
