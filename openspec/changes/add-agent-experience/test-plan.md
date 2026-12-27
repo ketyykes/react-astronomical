@@ -12,9 +12,10 @@
 
 ### Requirement: 統一的回應格式
 
-| Test name                | Scenario         | Assertion                                                  | Why first      | Tier |
-| ------------------------ | ---------------- | ---------------------------------------------------------- | -------------- | ---- |
-| `api_meta_links_to_page` | 附上可引用的網頁 | `lang=zh-TW` → `meta.url` 為中文頁絕對網址，`sources` 非空 | 引用是流量來源 | unit |
+| Test name                   | Scenario         | Assertion                                                  | Why first        | Tier |
+| --------------------------- | ---------------- | ---------------------------------------------------------- | ---------------- | ---- |
+| `api_meta_url_opens_a_page` | 附上可引用的網頁 | 每個端點的 `meta.url` 請求後為 200                         | 引用連結不可失效 | e2e  |
+| `api_meta_links_to_page`    | 附上可引用的網頁 | `lang=zh-TW` → `meta.url` 為中文頁絕對網址，`sources` 非空 | 引用是流量來源   | unit |
 
 ### Requirement: 明確的錯誤
 

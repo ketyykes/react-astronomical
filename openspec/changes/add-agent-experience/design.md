@@ -53,7 +53,7 @@
 
 ### Decision: MCP 無狀態、只提供工具
 
-**Choice**: `/mcp` 每次請求建立新的 `McpServer`；工具標示 `readOnlyHint`，回傳 `content`（精簡 JSON 文字加引用網址）與 `structuredContent`。`GET` 與 `DELETE` 交由傳輸層回應。
+**Choice**: `/mcp` 以 `createMcpHandler` 處理，同時支援 2025 與 2026-07-28 兩版協定，每次請求建立新的 `McpServer`；不限制 `Origin`，因為服務公開唯讀且不使用 cookie；工具標示 `readOnlyHint`，回傳 `content`（精簡 JSON 文字加引用網址）與 `structuredContent`。`GET` 與 `DELETE` 交由傳輸層回應。
 
 **Rationale**: Workers 沒有跨請求的記憶體保證；資料都是唯讀查詢，不需要工作階段。
 
