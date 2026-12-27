@@ -38,13 +38,14 @@
 
 ### Requirement: 以 Markdown 取得頁面
 
-| Test name                               | Scenario                       | Assertion                                   | Why first                    | Tier |
-| --------------------------------------- | ------------------------------ | ------------------------------------------- | ---------------------------- | ---- |
-| `accept_header_prefers_markdown`        | 以標頭取得、一般瀏覽器不受影響 | 各種 `Accept` 組合判定正確                  | 判斷錯誤會讓瀏覽器看到純文字 | unit |
-| `eclipse_page_is_available_as_markdown` | 以標頭取得                     | 類型正確、含一級標題與答案句、不含 `<` 標籤 | 主要路徑                     | e2e  |
-| `format_param_returns_markdown`         | 以網址參數取得                 | `/en/moon?format=md` 為英文 Markdown        | 沒有標頭控制權的代理程式     | e2e  |
-| `browsers_still_get_html`               | 一般瀏覽器不受影響             | 預設標頭 → HTML 且 `Vary` 含 Accept         | 回歸防護                     | e2e  |
-| `missing_page_markdown_is_404`          | 不存在的頁面                   | 404 且為 Markdown                           | 錯誤路徑                     | e2e  |
+| Test name                               | Scenario                       | Assertion                                                        | Why first                    | Tier |
+| --------------------------------------- | ------------------------------ | ---------------------------------------------------------------- | ---------------------------- | ---- |
+| `accept_header_prefers_markdown`        | 以標頭取得、一般瀏覽器不受影響 | 各種 `Accept` 組合判定正確                                       | 判斷錯誤會讓瀏覽器看到純文字 | unit |
+| `eclipse_page_is_available_as_markdown` | 以標頭取得                     | 類型正確、含一級標題與答案句、不含 `<` 標籤                      | 主要路徑                     | e2e  |
+| `format_param_returns_markdown`         | 以網址參數取得                 | `/en/moon?format=md` 為英文 Markdown                             | 沒有標頭控制權的代理程式     | e2e  |
+| `markdown_url_keeps_city_and_month`     | 保留城市與月份                 | 網址含 `city`、`month`，不含 `format`，與 API 的 `meta.url` 相同 | 引用連結要打開同一份內容     | e2e  |
+| `browsers_still_get_html`               | 一般瀏覽器不受影響             | 預設標頭 → HTML 且 `Vary` 含 Accept                              | 回歸防護                     | e2e  |
+| `missing_page_markdown_is_404`          | 不存在的頁面                   | 404 且為 Markdown                                                | 錯誤路徑                     | e2e  |
 
 ### Requirement: 可被發現
 

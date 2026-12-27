@@ -7,10 +7,10 @@
 
 ## 2. 時間膨脹頁
 
-- [ ] 2.1 RED: write tests `lorentz_factor_at_99_percent`, `trip_to_proxima_centauri`, `gravity_factor_at_one_and_half_radii`
-- [ ] 2.2 GREEN: 新增 `physics/time-dilation.ts`
-- [ ] 2.3 RED: write tests `time_dilation_url_reproduces_result`, `invalid_dilation_params_use_defaults`, `radius_cannot_reach_horizon`, `time_dilation_cites_navigation_satellites`
-- [ ] 2.4 GREEN: 新增 `/time-dilation` 頁面，登錄公開頁面
+- [x] 2.1 RED: write tests `lorentz_factor_at_99_percent`, `trip_to_proxima_centauri`, `gravity_factor_at_one_and_half_radii`
+- [x] 2.2 GREEN: 新增 `physics/time-dilation.ts`
+- [x] 2.3 RED: write tests `time_dilation_url_reproduces_result`, `invalid_dilation_params_use_defaults`, `radius_cannot_reach_horizon`, `time_dilation_cites_navigation_satellites`
+- [x] 2.4 GREEN: 新增 `/time-dilation` 頁面，登錄公開頁面
 
 ## 3. 蟲洞頁與實驗室索引
 

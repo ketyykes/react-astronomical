@@ -2,8 +2,8 @@
 
 ## Context
 
-- 各頁面的答案都來自 `src/lib` 的伺服器端函式（今晚天空、日月食、流星雨、月相、合併天象、發射、探測器、火星），網頁 loader 直接呼叫它們。
-- MCP 官方 TypeScript SDK 的 `@modelcontextprotocol/server`（2.x）提供 `WebStandardStreamableHTTPServerTransport`，可在 Workers 以每次請求建立一組無狀態的伺服器與傳輸層。
+- 各頁面的答案都來自 `src/lib` 的伺服器端函式（今晚天空、日月食、流星雨、月相、合併天象、發射、探測器、火星、太空站），網頁 loader 直接呼叫它們。
+- MCP 官方 TypeScript SDK 的 `@modelcontextprotocol/server`（2.x）提供 `createMcpHandler`，可在 Workers 每次請求建立一組無狀態的伺服器，並支援新舊兩版協定。
 - WebMCP 為 W3C 社群草案。2026-12-27 查閱規格原始碼，現行介面為 `window.toolManager.registerTool()`，`description` 與 `inputSchema`、`outputSchema` 放在 `naturalLanguageProperties`；網路上常見的 `navigator.modelContext` 已不在規格中。Chrome 149、Edge 150 為來源試用階段。
 
 ## Goals
@@ -32,7 +32,7 @@
 
 ### Decision: API 路由放在前端 Worker，並含版本號
 
-**Choice**: `/api/v1/$resource` 資源路由；共用錯誤格式 `{ error: { code, message, details } }`；`Cache-Control: public, max-age=300`；`Access-Control-Allow-Origin: *`，並回應 `OPTIONS`。
+**Choice**: `/api/v1/*` 資源路由（多段路徑也由它回應 JSON 404）；共用錯誤格式 `{ error: { code, message, details } }`；`Cache-Control: public, max-age=300`；`Access-Control-Allow-Origin: *`，並回應 `OPTIONS`。
 
 **Rationale**: 同網域容易被引用；版本號讓日後可變更格式。
 
@@ -42,7 +42,7 @@
 
 ### Decision: Markdown 由已渲染的 HTML 轉換
 
-**Choice**: 在 `entry.server.tsx` 判斷請求是否要 Markdown；是則等 HTML 全部渲染完，取出 `<main>`，移除 `[data-md-skip]`、`script`、`style`、`form`、`nav`、`svg`、`canvas`，以 `node-html-markdown` 轉換，前面加上標題、說明與正式網址。`text/markdown` 需明確出現在 `Accept` 且權重不低於 `text/html`。
+**Choice**: 在 `entry.server.tsx` 判斷請求是否要 Markdown；是則等 HTML 全部渲染完，取出 `<main>`，移除 `[data-md-skip]`、`script`、`style`、`form`、`nav`、`svg`、`canvas`，以 `node-html-markdown` 轉換，前面加上標題、說明、取得時間與網址；網址保留城市與月份等參數、去掉 `format`，讓引用者打開後看到同一份內容。頁面 HTML 的 alternate 連結則由正式網址組成，不帶這些參數。`text/markdown` 需明確出現在 `Accept` 且權重不低於 `text/html`。
 
 **Rationale**: 任何新頁面自動支援，內容不可能與網頁不同步。
 
@@ -75,7 +75,7 @@
 
 - [Risk] WebMCP 規格仍在變動 → Mitigation: 隔離在單一模組，任何例外都吞下並不影響頁面
 - [Risk] API 被大量呼叫 → Mitigation: 計算便宜、可快取；發射資料已有自己的快取
-- [Risk] HTML 轉 Markdown 的雜訊（表格、圖說）→ Mitigation: 以快照測試檢查主要頁面，裝飾元素加 `data-md-skip`
+- [Risk] HTML 轉 Markdown 的雜訊（表格、圖說）→ Mitigation: 以端對端測試檢查主要頁面的句型、表格與孤立標籤，裝飾元素加 `data-md-skip`
 - [Risk] SDK 增加伺服器套件大小 → Mitigation: 只在 `/mcp` 路由載入，量測套件大小
 
 ## Open Questions
@@ -83,3 +83,5 @@
 （無）
 
 ## Deferred Findings
+
+- §1 × §3（low，最終審查）：收到不認得的參數時，API 會列出可用名稱，MCP 只指出該參數；工具的輸入結構已列出所有參數，影響小。

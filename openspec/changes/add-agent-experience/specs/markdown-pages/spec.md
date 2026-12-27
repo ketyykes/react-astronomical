@@ -8,7 +8,7 @@
 
 ### Requirement: 以 Markdown 取得頁面
 
-系統 SHALL 在請求標頭偏好 `text/markdown` 或網址參數為 `format=md` 時，回傳該頁主要內容的 Markdown。內容 MUST 由同一頁面的 HTML 轉換，不含導覽、頁尾、表單與裝飾圖形，並附上標題、說明與正式網址。
+系統 SHALL 在請求標頭偏好 `text/markdown` 或網址參數為 `format=md` 時，回傳該頁主要內容的 Markdown。內容 MUST 由同一頁面的 HTML 轉換，不含導覽、頁尾、表單與裝飾圖形，並附上標題、說明、取得時間，以及打開後會看到相同內容的網址（保留城市與月份等參數）。
 
 #### Scenario: 以標頭取得
 
@@ -19,6 +19,11 @@
 
 - **WHEN** 請求 `/en/moon?format=md`
 - **THEN** 回傳英文月相頁的 Markdown
+
+#### Scenario: 保留城市與月份
+
+- **WHEN** 請求 `/en/moon?city=tokyo&month=2027-08&format=md`
+- **THEN** 標示的網址為 `/en/moon?city=tokyo&month=2027-08`，與 API 的 `meta.url` 一致
 
 #### Scenario: 一般瀏覽器不受影響
 
