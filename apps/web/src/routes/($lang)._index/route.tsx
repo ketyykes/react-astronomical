@@ -8,6 +8,7 @@ import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { CityPicker } from "./components/city-picker";
 import { PlanetTable } from "./components/planet-table";
 import { SkyChartFigure } from "./components/sky-chart";
 import { TonightSummary } from "./components/tonight-summary";
@@ -57,6 +58,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t(titleKey, { city: t(`cities:${city.id}`) })}
           </h1>
+          <CityPicker cityId={city.id} />
           <TonightSummary tonight={tonight} city={city} />
         </div>
         <SkyChartFigure chart={chart} moon={tonight.moon} city={city} />

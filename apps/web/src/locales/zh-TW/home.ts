@@ -7,6 +7,10 @@ export default {
     live: "{{city}}此刻的星空",
     tonight: "{{city}}今晚的星空",
   },
+  cityPicker: {
+    label: "觀測城市",
+    submit: "更新",
+  },
   summary: {
     darkNight: "{{date}}這一晚，{{city}} {{sunset}} 日落，{{duskEnd}} 天色全黑。",
     brightNight: "{{date}}這一晚，{{city}} {{sunset}} 日落，整夜都不會全黑。",

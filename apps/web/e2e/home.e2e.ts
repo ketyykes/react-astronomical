@@ -61,3 +61,45 @@ test("sky_chart_has_accessible_name", async ({ page }) => {
 
   await expect(page.getByRole("img", { name: /^台北.*\d{2}:\d{2} 的星圖$/ })).toBeVisible();
 });
+
+test("selecting_city_updates_url_and_content", async ({ page }) => {
+  await page.goto("/");
+  const select = page.getByRole("combobox", { name: "觀測城市" });
+  const heading = page.getByRole("heading", { level: 1 });
+
+  // 尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
+  await expect(async () => {
+    await select.selectOption("taipei");
+    await select.selectOption("tokyo");
+    await expect(page).toHaveURL("/?city=tokyo", { timeout: 1000 });
+  }).toPass();
+  await expect(heading).toContainText("東京");
+
+  // 上一頁時選單要跟著網址
+  await page.goBack();
+  await expect(heading).toContainText("台北");
+  await expect(select).toHaveValue("taipei");
+});
+
+test("city_form_works_without_javascript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/");
+
+  await page.getByRole("combobox", { name: "觀測城市" }).selectOption("tokyo");
+  await page.getByRole("button", { name: "更新" }).click();
+
+  await expect(page).toHaveURL("/?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("東京");
+  await context.close();
+});
+
+test("language_switch_keeps_city", async ({ page }) => {
+  await page.goto("/?city=tokyo");
+
+  await page.getByRole("link", { name: "English" }).click();
+
+  await expect(page).toHaveURL("/en?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tokyo");
+  await expect(page.getByRole("combobox", { name: "Observing city" })).toHaveValue("tokyo");
+});
