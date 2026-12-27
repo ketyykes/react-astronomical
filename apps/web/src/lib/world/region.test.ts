@@ -32,6 +32,13 @@ const PLACES = [
   // 有主權爭議的地方只用地理名稱
   ["克里米亞", 45.3, 34.3, "black-sea"],
   ["西撒哈拉", 24.5, -13, "EH"],
+  ["拉姆安拉", 31.9, 35.2, "levant"],
+  ["加薩", 31.5, 34.45, "levant"],
+  ["貝魯特", 33.9, 35.5, "levant"],
+  // 台灣海峽較窄，兩格都固定為海峽，不讓沿岸陸地或南海蓋過
+  ["台灣海峽", 24.5, 119.7, "taiwan-strait"],
+  ["金門", 24.45, 118.37, "taiwan-strait"],
+  ["澎湖", 23.57, 119.57, "taiwan-strait"],
 ] as const;
 
 async function createTranslator(locale: (typeof SUPPORTED_LOCALES)[number]) {

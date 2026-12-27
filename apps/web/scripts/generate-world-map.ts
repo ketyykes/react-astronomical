@@ -133,9 +133,9 @@ const SEAS: Record<string, string[]> = {
     "Gulf of Thailand",
     "Gulf of Tonkin",
     "Strait of Singapore",
-    "Taiwan Strait",
   ],
   "sulu-sea": ["Sulu Sea"],
+  "taiwan-strait": ["Taiwan Strait"],
   "tasman-sea": ["Tasman Sea"],
   "yellow-sea": ["Yellow Sea", "Bo Hai"],
 };
@@ -280,7 +280,20 @@ function getMostCommon(codes: string[]) {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+// 固定代碼的格子，不由取樣決定：台灣海峽太窄，會被沿岸陸地或南海蓋過；
+// 地中海東岸一格橫跨數個有主權爭議的地方，只用地理名稱
+const FIXED_CELLS = [
+  { code: "taiwan-strait", south: 22, north: 26, west: 118, east: 120 },
+  { code: "levant", south: 30, north: 34, west: 34, east: 36 },
+];
+
 function getCellCode(countries: Area[], seas: Area[], west: number, north: number) {
+  const fixed = FIXED_CELLS.find(
+    (cell) => west >= cell.west && west < cell.east && north > cell.south && north <= cell.north,
+  );
+  if (fixed) {
+    return fixed.code;
+  }
   const landCodes: string[] = [];
   const seaCodes: string[] = [];
   for (let row = 0; row < SAMPLES; row += 1) {

@@ -26,6 +26,7 @@ export default {
   "hudson-bay": "哈德遜灣",
   "indian-ocean": "印度洋",
   "java-sea": "爪哇海",
+  levant: "地中海東岸",
   "mediterranean-sea": "地中海",
   "north-atlantic": "北大西洋",
   "north-pacific": "北太平洋",
@@ -40,6 +41,7 @@ export default {
   "south-pacific": "南太平洋",
   "southern-ocean": "南冰洋",
   "sulu-sea": "蘇祿海",
+  "taiwan-strait": "台灣海峽",
   "tasman-sea": "塔斯曼海",
   "yellow-sea": "黃海",
 };

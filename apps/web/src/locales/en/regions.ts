@@ -26,6 +26,7 @@ export default {
   "hudson-bay": "Hudson Bay",
   "indian-ocean": "Indian Ocean",
   "java-sea": "Java Sea",
+  levant: "Eastern Mediterranean coast",
   "mediterranean-sea": "Mediterranean Sea",
   "north-atlantic": "North Atlantic Ocean",
   "north-pacific": "North Pacific Ocean",
@@ -40,6 +41,7 @@ export default {
   "south-pacific": "South Pacific Ocean",
   "southern-ocean": "Southern Ocean",
   "sulu-sea": "Sulu Sea",
+  "taiwan-strait": "Taiwan Strait",
   "tasman-sea": "Tasman Sea",
   "yellow-sea": "Yellow Sea",
 };
