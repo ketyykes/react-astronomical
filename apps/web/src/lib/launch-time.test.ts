@@ -1,0 +1,93 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { getLaunchTimePrecision, getNextLaunch, getUpcomingLaunches } from "./launch-time";
+import type { Launch } from "./launches.server";
+
+const NOW = new Date("2027-01-15T12:00:00Z");
+
+function createLaunch(id: string, net: string, precision = "MIN", status = "Go"): Launch {
+  return {
+    id,
+    name: id,
+    rocket: "Falcon 9",
+    mission: null,
+    missionDescription: null,
+    orbit: null,
+    provider: "SpaceX",
+    pad: "SLC-40",
+    location: "Cape Canaveral",
+    countryCode: "US",
+    net: new Date(net),
+    precision,
+    status,
+    webcastLive: false,
+  };
+}
+
+const getIds = (launches: Launch[]) => launches.map((launch) => launch.id);
+
+test("next_launch_skips_completed_launches", () => {
+  const launches = [
+    createLaunch("success", "2027-01-15T11:50:00Z", "MIN", "Success"),
+    createLaunch("failure", "2027-01-15T12:10:00Z", "MIN", "Failure"),
+    createLaunch("partial", "2027-01-15T12:20:00Z", "MIN", "Partial Failure"),
+    createLaunch("deployed", "2027-01-15T12:30:00Z", "MIN", "Deployed"),
+    createLaunch("later", "2027-01-17T00:00:00Z"),
+    createLaunch("next", "2027-01-16T00:00:00Z", "MIN", "TBC"),
+  ];
+
+  expect(getNextLaunch(launches, NOW)?.id).toBe("next");
+  expect(getIds(getUpcomingLaunches(launches, NOW))).toEqual(["next", "later"]);
+});
+
+test("launch_time_precision_is_classified", () => {
+  const expected = {
+    exact: ["SEC", "MIN"],
+    hour: ["HR"],
+    date: ["AM", "PM", "DAY"],
+    month: ["WK", "M"],
+    quarter: ["Q1", "Q2", "Q3", "Q4"],
+    year: ["H1", "H2", "Y", "FY", "DEC", "UNKNOWN", "", "toString"],
+  };
+
+  for (const [precision, abbrevs] of Object.entries(expected)) {
+    for (const abbrev of abbrevs) {
+      expect(getLaunchTimePrecision(abbrev), abbrev).toBe(precision);
+    }
+  }
+});
+
+describe("已過時間的判定", () => {
+  test("in_flight_launch_is_listed_but_not_next", () => {
+    const launches = [
+      createLaunch("flying", "2027-01-15T11:55:00Z", "MIN", "In Flight"),
+      createLaunch("next", "2027-01-16T00:00:00Z"),
+    ];
+
+    expect(getNextLaunch(launches, NOW)?.id).toBe("next");
+    expect(getIds(getUpcomingLaunches(launches, NOW))).toEqual(["flying", "next"]);
+  });
+
+  test("precise_launch_is_past_after_one_hour", () => {
+    for (const precision of ["SEC", "MIN", "HR"]) {
+      const recent = createLaunch("recent", "2027-01-15T11:00:00Z", precision);
+      const stale = createLaunch("stale", "2027-01-15T10:59:59Z", precision);
+
+      expect(getIds(getUpcomingLaunches([stale, recent], NOW)), precision).toEqual(["recent"]);
+    }
+  });
+
+  test.each([
+    ["DAY", "2027-01-15T00:00:00Z", "2027-01-16T00:00:00Z"],
+    ["M", "2027-01-01T00:00:00Z", "2027-02-01T00:00:00Z"],
+    ["Q1", "2027-01-01T00:00:00Z", "2027-04-01T00:00:00Z"],
+    ["Q4", "2027-10-01T00:00:00Z", "2028-01-01T00:00:00Z"],
+    ["Y", "2027-01-01T00:00:00Z", "2028-01-01T00:00:00Z"],
+  ])("imprecise_launch_is_kept_until_period_ends %s %s", (precision, net, end) => {
+    const launches = [createLaunch("launch", net, precision, "TBD")];
+    const endTime = new Date(end).getTime();
+
+    expect(getNextLaunch(launches, new Date(endTime - 1))?.id).toBe("launch");
+    expect(getNextLaunch(launches, new Date(endTime))).toBeNull();
+  });
+});
