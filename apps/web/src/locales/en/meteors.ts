@@ -70,7 +70,6 @@ export default {
     },
   },
   detail: {
-    breadcrumbs: "Breadcrumbs",
     meta: {
       title: "{{name}} {{year}}: when to watch, moonlight and meteors per hour",
       description:
@@ -83,16 +82,6 @@ export default {
       "Numbers are highest around {{time}}, when the radiant is almost overhead at about {{altitude}}°. Meteors appear all over the sky, so you can face any direction.",
     elsewhere: "You can see it from <cities/>.",
     nowhere: "This time it is hard to see from every city on the list.",
-    directions: {
-      n: "north",
-      ne: "northeast",
-      e: "east",
-      se: "southeast",
-      s: "south",
-      sw: "southwest",
-      w: "west",
-      nw: "northwest",
-    },
     chart: {
       title: "Meteors per hour through the night",
       note: "Estimates on the hour for {{city}}, from the evening of {{from}} to the morning of {{to}}. They assume no light pollution and allow for radiant height, twilight and moonlight.",

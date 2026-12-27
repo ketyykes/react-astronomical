@@ -44,11 +44,7 @@ export function getMoonKey(
 /** 說明所選城市何時看得到、大約幾顆，看不到時說明原因；每句都可單獨引用 */
 export function getViewingText(
   t: TFunction<"meteors">,
-  {
-    best,
-    moon,
-    isRadiantNeverUp,
-  }: Pick<ShowerNight, "best" | "moon"> & { isRadiantNeverUp: boolean },
+  { best, moon, isRadiantNeverUp }: Pick<ShowerNight, "best" | "moon" | "isRadiantNeverUp">,
   cityName: string,
   locale: Locale,
   timeZone: string,

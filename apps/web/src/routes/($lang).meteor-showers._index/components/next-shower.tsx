@@ -4,8 +4,7 @@ import { Link } from "react-router";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import { formatFullDate } from "@/lib/eclipse-format";
-import { formatTime } from "@/lib/format-time";
+import { formatFullDate, formatTime } from "@/lib/format-time";
 import { formatWindow, getViewingText, roundToHour } from "@/lib/meteor-format";
 
 import type { UpcomingShower } from "../upcoming-showers.server";

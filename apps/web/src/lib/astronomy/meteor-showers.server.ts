@@ -40,11 +40,15 @@ export interface ShowerNight {
   best: {
     from: Date;
     to: Date;
+    // 預估值最高的時刻，以下的顆數與輻射點位置都取自這一刻
+    time: Date;
     rate: number;
     radiantAltitude: number;
     radiantAzimuth: number;
     interference: MoonInterference;
   } | null;
+  // 沒有最佳時段時用來區分原因
+  isRadiantNeverUp: boolean;
   moon: { illumination: number };
 }
 
@@ -57,7 +61,9 @@ const PRECESSION_PER_CENTURY = 1.396971;
 // 1 月 1 日前後的太陽黃經
 const NEW_YEAR_SOLAR_LONGITUDE = 280;
 
-const SAMPLE_INTERVAL = HOUR / 2;
+export const SAMPLE_INTERVAL = HOUR / 2;
+// 觀測夜最晚在極大後一天多結束，往前多找幾天才不會漏掉還看得到的那一次
+const LOOKBACK = 3 * DAY;
 // 日出日落時太陽中心的仰角（度），含大氣折射與太陽半徑
 const SUNSET_SUN_ALTITUDE = -0.833;
 
@@ -102,6 +108,10 @@ export function getNextPeak(shower: MeteorShower, from: Date): Date {
     return peak;
   }
   return getPeakTime(shower, year + 1);
+}
+
+export function getFollowingPeak(shower: MeteorShower, peak: Date): Date {
+  return getNextPeak(shower, new Date(peak.getTime() + DAY));
 }
 
 export function findShower(id: string): MeteorShower | null {
@@ -266,6 +276,7 @@ function getBestWindow(
   return {
     from: samples[first].time,
     to: samples[last].time,
+    time: best.time,
     rate: best.rate,
     radiantAltitude: best.radiantAltitude,
     radiantAzimuth: best.radiantAzimuth,
@@ -308,6 +319,18 @@ export function getShowerNight(shower: MeteorShower, peak: Date, city: City): Sh
       moonAltitude,
     })),
     best: getBestWindow(night.samples, night.bestIndex, illumination),
+    isRadiantNeverUp: night.samples.every(({ radiantAltitude }) => radiantAltitude <= 0),
     moon: { illumination },
   };
+}
+
+// 觀測夜尚未結束的那一次極大
+export function getUpcomingNight(shower: MeteorShower, now: Date, city: City): ShowerNight {
+  const peak = getNextPeak(shower, new Date(now.getTime() - LOOKBACK));
+  const night = getShowerNight(shower, peak, city);
+  // 最後一筆樣本再過半小時內就日出
+  if (night.samples.at(-1)!.time.getTime() + SAMPLE_INTERVAL > now.getTime()) {
+    return night;
+  }
+  return getShowerNight(shower, getFollowingPeak(shower, peak), city);
 }

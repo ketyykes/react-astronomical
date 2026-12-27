@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 
-import type { Locale } from "@/i18n/config";
 import type {
   Eclipse,
   LunarEclipseKind,
@@ -8,7 +7,9 @@ import type {
   SolarEclipseKind,
 } from "@/lib/astronomy/eclipse-catalog-builder";
 import type { CityId } from "@/lib/cities";
-import { getFormatter } from "@/lib/format-time";
+
+// 暫時保留，火星頁等改從 format-time 匯入後移除
+export { formatFullDate } from "@/lib/format-time";
 
 export type EclipseType =
   | { type: "solar"; kind: SolarEclipseKind }
@@ -22,16 +23,6 @@ export function getPercent(obscuration: number): number {
     return 100;
   }
   return Math.min(99, Math.max(1, Math.round(obscuration * 100)));
-}
-
-/** 含年份的日期，例如 `2027年8月2日` */
-export function formatFullDate(date: Date, locale: Locale, timeZone: string): string {
-  return getFormatter(locale, {
-    timeZone,
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(date);
 }
 
 /** 全食或環食的長度；日食只有幾分鐘，差幾秒也有意義，月全食以分鐘表示 */

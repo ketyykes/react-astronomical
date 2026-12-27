@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { data, Link } from "react-router";
+import { data } from "react-router";
 
+import { AdjacentLinks } from "@/components/adjacent-links";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CityPicker } from "@/components/city-picker";
-import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { findShower } from "@/lib/astronomy/meteor-showers.server";
@@ -12,7 +13,6 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
-import { AdjacentShowers } from "./components/adjacent-showers";
 import { PeakForecasts } from "./components/peak-forecasts";
 import { RateChart } from "./components/rate-chart";
 import { ShowerAnswer } from "./components/shower-answer";
@@ -70,7 +70,6 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 
 export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("meteors");
-  const getCityPath = useCityPath();
   const { details, city } = loaderData;
   const name = t(`names.${details.shower.id}`);
 
@@ -78,20 +77,7 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
     <div className="space-y-12 lg:space-y-16">
       <div className="space-y-6 lg:pt-8">
         <div className="space-y-3">
-          <nav aria-label={t("detail.breadcrumbs")}>
-            <ol className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  to={getCityPath("/meteor-showers")}
-                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-                >
-                  {t("title")}
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page">{name}</li>
-            </ol>
-          </nav>
+          <Breadcrumbs parent={{ path: "/meteor-showers", name: t("title") }} current={name} />
           <h1 className="text-4xl break-keep leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {name}
           </h1>
@@ -105,7 +91,19 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
       <WatchingTips />
       <ShowerFactList shower={details.shower} />
       <PeakForecasts forecasts={details.forecasts} city={city} />
-      <AdjacentShowers previous={details.previous} next={details.next} />
+      <AdjacentLinks
+        label={t("detail.adjacent.label")}
+        previous={{
+          path: `/meteor-showers/${details.previous}`,
+          label: t("detail.adjacent.previous"),
+          name: t(`names.${details.previous}`),
+        }}
+        next={{
+          path: `/meteor-showers/${details.next}`,
+          label: t("detail.adjacent.next"),
+          name: t(`names.${details.next}`),
+        }}
+      />
     </div>
   );
 }

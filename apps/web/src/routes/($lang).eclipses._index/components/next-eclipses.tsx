@@ -5,8 +5,8 @@ import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
-import { formatTime } from "@/lib/format-time";
+import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
+import { formatFullDate, formatTime } from "@/lib/format-time";
 
 import type { NextLunarEclipse, NextSolarEclipse } from "../city-eclipses.server";
 

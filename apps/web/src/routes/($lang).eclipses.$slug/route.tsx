@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { data, Link } from "react-router";
+import { data } from "react-router";
 
+import { AdjacentLinks } from "@/components/adjacent-links";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CityPicker } from "@/components/city-picker";
-import { useCityPath } from "@/hooks/use-city-path";
+import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
@@ -12,7 +14,6 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
-import { AdjacentEclipses } from "./components/adjacent-eclipses";
 import { CityTable } from "./components/city-table";
 import { EclipseAnswer } from "./components/eclipse-answer";
 import { EclipseFactList } from "./components/eclipse-fact-list";
@@ -20,7 +21,7 @@ import { EclipseSafety } from "./components/eclipse-safety";
 import { EclipseSimulator } from "./components/eclipse-simulator";
 import { PhaseTable } from "./components/phase-table";
 import { getEclipseDetails } from "./eclipse-details.server";
-import { getKindName, getPageMeta } from "./eclipse-text";
+import { getEclipseName, getKindName, getPageMeta } from "./eclipse-text";
 
 export function loader({ url, params, context }: Route.LoaderArgs) {
   const eclipse = findEclipse(params.slug);
@@ -65,7 +66,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 
 export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
-  const getCityPath = useCityPath();
+  const { locale } = useLocale();
   const {
     eclipse,
     city,
@@ -85,20 +86,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <div className="space-y-6 lg:pt-8">
         <div className="space-y-3">
-          <nav aria-label={t("detail.breadcrumbs")}>
-            <ol className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-              <li>
-                <Link
-                  to={getCityPath("/eclipses")}
-                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-                >
-                  {t("title")}
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li aria-current="page">{page.name}</li>
-            </ol>
-          </nav>
+          <Breadcrumbs parent={{ path: "/eclipses", name: t("title") }} current={page.name} />
           <h1 className="text-4xl break-keep leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {/* 窄螢幕放不下時，在日期與類型之間換行 */}
             {page.name.slice(0, -kindName.length)}
@@ -130,7 +118,23 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
       />
       <CityTable type={eclipse.type} cities={cities} currentId={city.id} />
       {facts && <EclipseFactList eclipse={eclipse} facts={facts} />}
-      <AdjacentEclipses previous={previous} next={next} />
+      <AdjacentLinks
+        label={t("detail.adjacent.label")}
+        previous={
+          previous && {
+            path: `/eclipses/${previous.slug}`,
+            label: t("detail.adjacent.previous"),
+            name: getEclipseName(t, locale, previous),
+          }
+        }
+        next={
+          next && {
+            path: `/eclipses/${next.slug}`,
+            label: t("detail.adjacent.next"),
+            name: getEclipseName(t, locale, next),
+          }
+        }
+      />
     </div>
   );
 }

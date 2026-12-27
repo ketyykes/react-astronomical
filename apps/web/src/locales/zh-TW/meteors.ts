@@ -68,7 +68,6 @@ export default {
     },
   },
   detail: {
-    breadcrumbs: "麵包屑",
     meta: {
       title: "{{year}} {{name}}：幾點看、月光影響、每小時幾顆",
       description:
@@ -81,16 +80,6 @@ export default {
       "{{time}} 左右顆數最多，這時輻射點接近頭頂，仰角約 {{altitude}} 度；流星會出現在整片天空，朝哪個方向看都可以。",
     elsewhere: "這一次看得到的城市有<cities/>。",
     nowhere: "這一次在清單裡的城市都很難看到。",
-    directions: {
-      n: "北",
-      ne: "東北",
-      e: "東",
-      se: "東南",
-      s: "南",
-      sw: "西南",
-      w: "西",
-      nw: "西北",
-    },
     chart: {
       title: "當夜每小時看得到幾顆",
       note: "{{city}} {{from}}晚上到 {{to}}清晨，每個整點的預估值。假設天空沒有光害，並計入輻射點高度、暮光與月光。",

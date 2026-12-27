@@ -85,6 +85,14 @@ describe("城市觀賞條件", () => {
     expect(dark.some((sample) => sample.rate > 0)).toBe(true);
   });
 
+  test("best_time_has_highest_rate", () => {
+    const { samples, best } = getNight("geminids", 2027);
+    const highest = samples.find(({ time }) => time.getTime() === best!.time.getTime());
+
+    expect(highest!.rate).toBe(Math.max(...samples.map(({ rate }) => rate)));
+    expect(highest!.radiantAltitude).toBe(best!.radiantAltitude);
+  });
+
   test("moonlight_lowers_expected_rate", () => {
     const newMoon = getNight("perseids", 2026);
     const brightMoon = getNight("perseids", 2025);
@@ -119,11 +127,13 @@ describe("城市觀賞條件", () => {
   });
 
   test("best_is_null_when_radiant_never_rises", () => {
-    const { samples, best } = getNight("ursids", 2027, "sydney");
+    const { samples, best, isRadiantNeverUp } = getNight("ursids", 2027, "sydney");
 
     expect(samples.length).toBeGreaterThan(0);
     expect(samples.every((sample) => sample.radiantAltitude < 0 && sample.rate === 0)).toBe(true);
     expect(best).toBeNull();
+    expect(isRadiantNeverUp).toBe(true);
+    expect(getNight("ursids", 2027).isRadiantNeverUp).toBe(false);
   });
 
   test("no_moon_interference_without_best_window", () => {

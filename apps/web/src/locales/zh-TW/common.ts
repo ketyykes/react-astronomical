@@ -17,6 +17,18 @@ export default {
     label: "觀測城市",
     submit: "更新",
   },
+  breadcrumbs: "麵包屑",
+  // 句子裡的方位；星圖標示的縮寫在 sky.ts
+  directions: {
+    n: "北",
+    ne: "東北",
+    e: "東",
+    se: "東南",
+    s: "南",
+    sw: "西南",
+    w: "西",
+    nw: "西北",
+  },
   footer: {
     catalog: "星表",
     catalogSource: "d3-celestial（BSD-3-Clause）",

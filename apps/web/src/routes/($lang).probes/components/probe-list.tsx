@@ -6,7 +6,7 @@ import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import { PROBES } from "@/lib/astronomy/probes";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
-import { formatFullDate } from "@/lib/eclipse-format";
+import { formatFullDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
 import { formatAu, formatDistance, formatLightTime, formatNumber } from "./format-probe";

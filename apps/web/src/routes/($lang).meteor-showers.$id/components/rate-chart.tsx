@@ -35,10 +35,10 @@ function getHighest(hours: ShowerHour[], bestTime: Date): ShowerHour {
 export function RateChart({ details, city }: { details: ShowerDetails; city: City }) {
   const { t } = useTranslation(["meteors", "cities"]);
   const { locale } = useLocale();
-  const { hours, best, bestTime, moonlit } = details;
+  const { hours, best, moonlit } = details;
   const cityName = t(`cities:${city.id}`);
 
-  if (!best || !bestTime || hours.every(({ rate }) => rate === 0)) {
+  if (!best || hours.every(({ rate }) => rate === 0)) {
     return (
       <ContentSection title={t("detail.chart.title")}>
         <p className="leading-relaxed text-pretty">{t("detail.chart.empty", { city: cityName })}</p>
@@ -46,7 +46,7 @@ export function RateChart({ details, city }: { details: ShowerDetails; city: Cit
     );
   }
 
-  const highest = getHighest(hours, bestTime);
+  const highest = getHighest(hours, best.time);
 
   return (
     <ContentSection
@@ -63,7 +63,7 @@ export function RateChart({ details, city }: { details: ShowerDetails; city: Cit
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground tabular-nums">
           {t("detail.chart.halfHour", {
             rate: best.rate,
-            time: formatTime(bestTime, locale, city.timeZone),
+            time: formatTime(best.time, locale, city.timeZone),
           })}
         </p>
       )}

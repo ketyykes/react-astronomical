@@ -99,7 +99,6 @@ export default {
   },
   detail: {
     name: "{{date}} {{kind}}",
-    breadcrumbs: "Breadcrumbs",
     meta: {
       title: "{{name}}: where and when to see it",
       description:
@@ -164,16 +163,6 @@ export default {
       low: "fairly low at {{altitude}}° above the horizon",
       middle: "about halfway up the sky at {{altitude}}°",
       high: "high overhead at {{altitude}}°",
-    },
-    directions: {
-      n: "north",
-      ne: "northeast",
-      e: "east",
-      se: "southeast",
-      s: "south",
-      sw: "southwest",
-      w: "west",
-      nw: "northwest",
     },
     localDate: {
       later:

@@ -39,6 +39,16 @@ export function formatDate(
   return getFormatter(locale, { timeZone, month, day: "numeric" }).format(date);
 }
 
+/** 含年份的日期，例如 `2027年8月2日` */
+export function formatFullDate(date: Date, locale: Locale, timeZone: string): string {
+  return getFormatter(locale, {
+    timeZone,
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
 /** 城市當地日期，格式為 YYYY-MM-DD，可直接比較先後 */
 export function getLocalDate(date: Date, timeZone: string): string {
   return getFormatter("en-CA", {

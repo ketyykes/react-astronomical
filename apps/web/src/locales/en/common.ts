@@ -19,6 +19,17 @@ export default {
     label: "Observing city",
     submit: "Update",
   },
+  breadcrumbs: "Breadcrumbs",
+  directions: {
+    n: "north",
+    ne: "northeast",
+    e: "east",
+    se: "southeast",
+    s: "south",
+    sw: "southwest",
+    w: "west",
+    nw: "northwest",
+  },
   footer: {
     catalog: "Star catalog",
     catalogSource: "d3-celestial (BSD-3-Clause)",

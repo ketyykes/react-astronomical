@@ -30,10 +30,10 @@ describe("流星雨專頁的資料", () => {
 
   test("best_time_can_fall_between_whole_hours", () => {
     // 2027 年寶瓶座 η 在香港以 04:30 最高，前後的整點都比較低
-    const { hours, best, bestTime } = getDetails("eta-aquariids", now, hongKong);
+    const { hours, best } = getDetails("eta-aquariids", now, hongKong);
 
     expect(Math.max(...hours.map(({ rate }) => rate))).toBeLessThan(best!.rate);
-    expect(bestTime).toEqual(new Date("2027-05-07T04:30:00+08:00"));
+    expect(best!.time).toEqual(new Date("2027-05-07T04:30:00+08:00"));
   });
 
   test("moonlit_periods_match_moon_altitude", () => {

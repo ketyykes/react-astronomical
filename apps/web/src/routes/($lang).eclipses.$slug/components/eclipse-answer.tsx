@@ -1,13 +1,18 @@
-import { Fragment } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
+import { CityLinks } from "@/components/city-links";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { useLocale } from "@/hooks/use-locale";
 import type { City, CityId } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
-import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
-import { formatDate, formatTime, getFormatter, getLocalDate } from "@/lib/format-time";
+import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
+import {
+  formatDate,
+  formatFullDate,
+  formatTime,
+  getFormatter,
+  getLocalDate,
+} from "@/lib/format-time";
 
 import type { EclipseFacts, EclipseSummary, EclipseView } from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
@@ -56,7 +61,7 @@ function VisibleAnswer({
   view: EclipseView;
   city: City;
 }) {
-  const { t } = useTranslation(["eclipses", "cities"]);
+  const { t } = useTranslation(["eclipses", "cities", "common"]);
   const { locale } = useLocale();
   const { type, visibility, begin, best, end, risesDuring, setsDuring } = view;
   const cityName = t(`cities:${city.id}`);
@@ -102,7 +107,7 @@ function VisibleAnswer({
     return t("detail.end.finish", { time });
   }
 
-  const direction = t(`detail.directions.${getDirectionKey(view.azimuth)}`);
+  const direction = t(`common:directions.${getDirectionKey(view.azimuth)}`);
   const body = t(`detail.body.${type.type}`);
   let position: string;
   if (best.getTime() === begin.getTime()) {
@@ -241,28 +246,4 @@ function NotVisibleAnswer({
       )}
     </p>
   );
-}
-
-/** 城市名稱的清單，點選後切換觀測城市 */
-function CityLinks({ ids }: { ids: CityId[] }) {
-  const { t } = useTranslation("cities");
-  const { locale } = useLocale();
-  const parts = new Intl.ListFormat(locale).formatToParts(ids.map((id) => t(id)));
-  let index = 0;
-
-  return parts.map(({ type, value }) => {
-    if (type === "literal") {
-      return <Fragment key={`literal-${index}`}>{value}</Fragment>;
-    }
-    const id = ids[index++];
-    return (
-      <Link
-        key={id}
-        to={{ search: `?city=${id}` }}
-        className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-      >
-        {value}
-      </Link>
-    );
-  });
 }

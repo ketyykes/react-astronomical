@@ -2,7 +2,8 @@ import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
 import { CITIES } from "@/lib/cities";
-import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
+import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
+import { formatFullDate } from "@/lib/format-time";
 
 import type { EclipseFacts, EclipseSummary } from "./eclipse-details.server";
 

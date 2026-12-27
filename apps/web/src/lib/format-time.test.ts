@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { formatTime, getDaysBetween, getFormatter, getLocalDate } from "@/lib/format-time";
+import {
+  formatFullDate,
+  formatTime,
+  getDaysBetween,
+  getFormatter,
+  getLocalDate,
+} from "@/lib/format-time";
 
 describe("getFormatter", () => {
   test("reuses_formatter_for_same_locale_and_options", () => {
@@ -19,6 +25,13 @@ describe("getFormatter", () => {
 });
 
 describe("當地日期", () => {
+  test("format_full_date_includes_year", () => {
+    const date = new Date("2026-12-31T20:00:00Z");
+
+    expect(formatFullDate(date, "zh-TW", "Asia/Taipei")).toBe("2027年1月1日");
+    expect(formatFullDate(date, "en", "UTC")).toBe("December 31, 2026");
+  });
+
   test("get_local_date_uses_time_zone", () => {
     const date = new Date("2026-12-31T20:00:00Z");
 

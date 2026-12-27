@@ -98,7 +98,6 @@ export default {
   },
   detail: {
     name: "{{date}}{{kind}}",
-    breadcrumbs: "麵包屑",
     meta: {
       title: "{{name}}：各城市看得到嗎、幾點看",
       description:
@@ -158,16 +157,6 @@ export default {
       low: "仰角 {{altitude}} 度，位置偏低",
       middle: "仰角 {{altitude}} 度，大約在半空中",
       high: "仰角 {{altitude}} 度，接近頭頂",
-    },
-    directions: {
-      n: "北",
-      ne: "東北",
-      e: "東",
-      se: "東南",
-      s: "南",
-      sw: "西南",
-      w: "西",
-      nw: "西北",
     },
     localDate: {
       later: "標題用的是世界時的日期，最精彩的時刻在{{city}}已經是{{date}}。",

@@ -2,19 +2,16 @@ import { Body, Illumination, MoonPhase } from "astronomy-engine";
 
 import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
 import {
-  getNextPeak,
+  getFollowingPeak,
   getShowerNight,
+  getUpcomingNight,
+  SAMPLE_INTERVAL,
   type ShowerNight,
   type ShowerSample,
 } from "@/lib/astronomy/meteor-showers.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
 
 const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-// 樣本每 30 分鐘一筆
-const SAMPLE_INTERVAL = HOUR / 2;
-// 觀賞夜最晚在極大後一天多結束，往前多找幾天才不會漏掉還看得到的那一次
-const LOOKBACK = 3 * DAY;
 const FORECAST_YEARS = 5;
 const MAX_ELSEWHERE_CITIES = 4;
 
@@ -35,20 +32,6 @@ export interface PeakForecast {
   phaseAngle: number;
 }
 
-// 觀賞夜尚未結束的那一次極大，與列表頁的規則一致
-function getUpcomingNight(shower: MeteorShower, now: Date, city: City): ShowerNight {
-  const peak = getNextPeak(shower, new Date(now.getTime() - LOOKBACK));
-  const night = getShowerNight(shower, peak, city);
-  if (night.samples.at(-1)!.time.getTime() + SAMPLE_INTERVAL > now.getTime()) {
-    return night;
-  }
-  return getShowerNight(shower, getFollowingPeak(shower, peak), city);
-}
-
-function getFollowingPeak(shower: MeteorShower, peak: Date): Date {
-  return getNextPeak(shower, new Date(peak.getTime() + DAY));
-}
-
 function getHours({ samples, nightStart, best }: ShowerNight): ShowerHour[] {
   return samples
     .filter(({ time }) => (time.getTime() - nightStart.getTime()) % HOUR === 0)
@@ -59,14 +42,6 @@ function getHours({ samples, nightStart, best }: ShowerNight): ShowerHour[] {
       moonAltitude,
       isBest: best !== null && best.from <= time && time <= best.to,
     }));
-}
-
-// 預估值最高的時刻；best 的輻射點位置就是取自這一刻
-function getBestTime({ samples, best }: ShowerNight): Date | null {
-  if (!best) {
-    return null;
-  }
-  return samples.find(({ radiantAltitude }) => radiantAltitude === best.radiantAltitude)!.time;
 }
 
 // 月亮在地平線上的時段；每筆樣本代表前後各 15 分鐘
@@ -118,7 +93,7 @@ function getForecasts(shower: MeteorShower, firstPeak: Date): PeakForecast[] {
 /** 專頁需要的全部資料，時刻與仰角以所選城市為準 */
 export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
   const night = getUpcomingNight(shower, now, city);
-  const { peak, best, moon, samples } = night;
+  const { peak, best, isRadiantNeverUp, moon, samples } = night;
   // 清單依一年中的極大先後排列，首尾相接
   const index = METEOR_SHOWERS.indexOf(shower);
   const count = METEOR_SHOWERS.length;
@@ -128,8 +103,7 @@ export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
     peak,
     best,
     moon,
-    isRadiantNeverUp: samples.every(({ radiantAltitude }) => radiantAltitude <= 0),
-    bestTime: getBestTime(night),
+    isRadiantNeverUp,
     hours: getHours(night),
     moonlit: getMoonlitPeriods(samples),
     elsewhere: best ? [] : getElsewhere(shower, peak),
