@@ -1,6 +1,12 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  resolve: {
+    // 讓根目錄的 `vp test` 也能解析前端的 `@/`
+    alias: { "@": fileURLToPath(new URL("./apps/web/src", import.meta.url)) },
+  },
   lint: {
     ignorePatterns: [
       "node_modules/**",

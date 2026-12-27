@@ -1,4 +1,8 @@
 export default {
+  site: {
+    name: "觀天",
+    tagline: "坐在井底，也看得見整片星空",
+  },
   userMenu: {
     signIn: "登入",
     myAccount: "我的帳號",

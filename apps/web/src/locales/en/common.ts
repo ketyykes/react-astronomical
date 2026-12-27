@@ -1,6 +1,10 @@
 import type zhTW from "../zh-TW/common";
 
 export default {
+  site: {
+    name: "Skywell",
+    tagline: "The whole sky, from the bottom of the well",
+  },
   userMenu: {
     signIn: "Sign In",
     myAccount: "My Account",

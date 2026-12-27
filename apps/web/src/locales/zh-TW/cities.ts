@@ -1,0 +1,16 @@
+export default {
+  taipei: "台北",
+  taoyuan: "桃園",
+  taichung: "台中",
+  tainan: "台南",
+  kaohsiung: "高雄",
+  hualien: "花蓮",
+  penghu: "澎湖",
+  "hong-kong": "香港",
+  tokyo: "東京",
+  singapore: "新加坡",
+  sydney: "雪梨",
+  london: "倫敦",
+  "new-york": "紐約",
+  "los-angeles": "洛杉磯",
+};
