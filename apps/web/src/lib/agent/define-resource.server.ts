@@ -4,6 +4,14 @@ import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/
 import { CITIES, type City } from "@/lib/cities";
 import resources from "@/locales";
 
+/** API、OpenAPI 與 MCP 共用的說明文字 */
+export const DATA_SCOPE =
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, space station passes, rocket launches, deep space probes and Mars";
+export const CALCULATION_FAILED_MESSAGE =
+  "Something went wrong while computing the data. Try again later.";
+export const SOURCE_UNAVAILABLE_MESSAGE =
+  "The external data source is temporarily unavailable. This does not mean there are no events; try again later.";
+
 export interface Source {
   name: string;
   url: string;
@@ -123,6 +131,13 @@ export const metaSchema = z.object({
     .array(z.object({ name: z.string(), url: z.url() }))
     .describe("Where the data comes from"),
 });
+
+/** 供 z.toJSONSchema 的 override 使用：format 已足以說明格式，冗長的正規表示式只會讓文件變大 */
+export function omitFormatPattern({ jsonSchema }: { jsonSchema: z.core.JSONSchema.BaseSchema }) {
+  if (jsonSchema.format) {
+    delete jsonSchema.pattern;
+  }
+}
 
 /** 取得資料並附上引用資訊；input 需先通過 resource.input 驗證，外部來源沒有資料時為 null */
 export async function loadResource(

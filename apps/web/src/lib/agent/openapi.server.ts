@@ -1,6 +1,13 @@
 import z from "zod";
 
-import { metaSchema, type AgentResource } from "@/lib/agent/define-resource.server";
+import {
+  CALCULATION_FAILED_MESSAGE,
+  DATA_SCOPE,
+  metaSchema,
+  omitFormatPattern,
+  SOURCE_UNAVAILABLE_MESSAGE,
+  type AgentResource,
+} from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import resources from "@/locales";
 
@@ -9,14 +16,7 @@ const OPENAPI_VERSION = "3.1.1";
 const API_VERSION = "1.0.0";
 
 function createResponse(description: string, output: z.ZodObject) {
-  const { $schema: _, ...schema } = z.toJSONSchema(output, {
-    // format 已足以說明格式，冗長的正規表示式只會讓文件變大
-    override: ({ jsonSchema }) => {
-      if (jsonSchema.format) {
-        delete jsonSchema.pattern;
-      }
-    },
-  });
+  const { $schema: _, ...schema } = z.toJSONSchema(output, { override: omitFormatPattern });
   return { description, content: { "application/json": { schema } } };
 }
 
@@ -34,9 +34,9 @@ const createErrorResponses = () => ({
     "invalid_parameters",
     z.array(z.object({ parameter: z.string(), message: z.string() })),
   ),
-  500: createErrorResponse("The data could not be computed.", "internal_error", z.null()),
+  500: createErrorResponse(CALCULATION_FAILED_MESSAGE, "internal_error", z.null()),
   503: createErrorResponse(
-    "The external data source is temporarily unavailable, which does not mean there are no events. Only endpoints that depend on an external source return this.",
+    `${SOURCE_UNAVAILABLE_MESSAGE} Only endpoints that depend on an external source return this.`,
     "source_unavailable",
     metaSchema.shape.sources,
   ),
@@ -90,8 +90,7 @@ export function createOpenApiDocument(origin: string) {
     openapi: OPENAPI_VERSION,
     info: {
       title: `${resources.en.common.site.name} API`,
-      description:
-        "Read-only astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, space station passes, rocket launches, deep space probes and Mars. No key is required. All times are ISO 8601 in UTC.",
+      description: `Read-only ${DATA_SCOPE}. No key is required. All times are ISO 8601 in UTC.`,
       version: API_VERSION,
     },
     servers: [{ url: origin }],

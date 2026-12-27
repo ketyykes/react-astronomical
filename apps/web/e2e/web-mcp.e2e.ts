@@ -40,9 +40,9 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-/** 依規格模擬 window.toolManager：名稱不可重複，signal 中止時解除註冊 */
-async function installToolManager(page: Page) {
-  await page.addInitScript(() => {
+/** 依規格模擬 window.toolManager：名稱不可重複，signal 中止時解除註冊；earlier 為 Chrome 目前的 document.modelContext */
+async function installToolManager(page: Page, version: "latest" | "earlier" = "latest") {
+  await page.addInitScript((installedVersion) => {
     const tools = new Map<string, any>();
     const fake = { tools, registrations: 0, ready: null as Promise<unknown> | null };
     const toolManager = {
@@ -60,8 +60,14 @@ async function installToolManager(page: Page) {
       },
     };
     Object.assign(window, { fakeWebMcp: fake });
-    Object.defineProperty(window, "toolManager", { value: toolManager });
-  });
+    if (installedVersion === "earlier") {
+      // 較早的介面不一定有 waitForToolsUntil
+      const { registerTool } = toolManager;
+      Object.defineProperty(document, "modelContext", { value: { registerTool } });
+    } else {
+      Object.defineProperty(window, "toolManager", { value: toolManager });
+    }
+  }, version);
 }
 
 function getRegisteredNames(page: Page) {
@@ -169,11 +175,36 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
   );
 });
 
+test("webmcp_supports_earlier_interface", async ({ page }) => {
+  const errors = trackErrors(page);
+  await installToolManager(page, "earlier");
+  await page.goto("/");
+  await expect.poll(() => getRegisteredNames(page)).toEqual(TOOL_NAMES);
+
+  // 較早的介面只讀取頂層欄位，內容需與新版欄位相同
+  const tools = await page.evaluate(() =>
+    [...(window as any).fakeWebMcp.tools.values()].map((tool) => JSON.parse(JSON.stringify(tool))),
+  );
+  for (const { name, naturalLanguageProperties, ...fields } of tools) {
+    expect(fields.description, name).toBeTruthy();
+    expect(fields, name).toEqual({
+      ...naturalLanguageProperties,
+      annotations: { readOnlyHint: true },
+    });
+  }
+
+  const tokyo = await executeTool(page, "get_tonight_sky", { city: "tokyo" });
+  expect(tokyo.result.data.city.id).toBe("tokyo");
+  expect(errors).toEqual([]);
+});
+
 test("webmcp_is_silent_when_unsupported", async ({ page }) => {
   const downloads = trackDownloads(page);
   const errors = trackErrors(page);
   await page.goto("/", { waitUntil: "networkidle" });
-  expect(await page.evaluate(() => "toolManager" in window)).toBe(false);
+  expect(await page.evaluate(() => "toolManager" in window || "modelContext" in document)).toBe(
+    false,
+  );
 
   // 換頁後再等一次閒置，確認沒有延後的下載
   await navigateToMoon(page);

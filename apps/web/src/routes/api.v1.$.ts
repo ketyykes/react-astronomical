@@ -1,6 +1,11 @@
 import type z from "zod";
 
-import { loadResource, type AgentResource } from "@/lib/agent/define-resource.server";
+import {
+  CALCULATION_FAILED_MESSAGE,
+  loadResource,
+  SOURCE_UNAVAILABLE_MESSAGE,
+  type AgentResource,
+} from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 
 const ALLOWED_METHODS = "GET, HEAD, OPTIONS";
@@ -78,20 +83,10 @@ export async function loader({ request, params }: { request: Request; params: { 
     result = await loadResource(resource, input.data, origin);
   } catch (error) {
     console.error(`Failed to load API resource ${resource.slug}`, error);
-    return createError(
-      500,
-      "internal_error",
-      "Something went wrong while computing the data. Try again later.",
-      null,
-    );
+    return createError(500, "internal_error", CALCULATION_FAILED_MESSAGE, null);
   }
   if (!result) {
-    return createError(
-      503,
-      "source_unavailable",
-      "The external data source is temporarily unavailable. This does not mean there are no events; try again later.",
-      resource.sources,
-    );
+    return createError(503, "source_unavailable", SOURCE_UNAVAILABLE_MESSAGE, resource.sources);
   }
   return Response.json(result, {
     headers: { ...CORS_HEADERS, "Cache-Control": "public, max-age=300" },

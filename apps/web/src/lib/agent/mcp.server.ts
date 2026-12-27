@@ -1,17 +1,40 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import z from "zod";
 
-import { loadResource, metaSchema, type AgentResource } from "@/lib/agent/define-resource.server";
+import {
+  CALCULATION_FAILED_MESSAGE,
+  DATA_SCOPE,
+  loadResource,
+  metaSchema,
+  omitFormatPattern,
+  SOURCE_UNAVAILABLE_MESSAGE,
+  type AgentResource,
+} from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import resources from "@/locales";
 
 const SERVER_VERSION = "1.0.0";
 const SITE_NAME = resources.en.common.site.name;
 
-const INSTRUCTIONS = `${SITE_NAME} computes astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, space station passes, rocket launches, deep space probes and Mars. All times are ISO 8601 in UTC; convert them to the city's timeZone before answering. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
+const INSTRUCTIONS = `${SITE_NAME} computes ${DATA_SCOPE}. All times are ISO 8601 in UTC; convert them to the city's timeZone before answering. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
 
 function createToolError(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
+}
+
+/** SDK 沒有 JSON Schema 轉換選項，因此在 schema 的轉換函式加上 override */
+function createOutputSchema(output: z.ZodObject) {
+  const { jsonSchema, ...standard } = z.object({ data: output, meta: metaSchema })["~standard"];
+  return {
+    "~standard": {
+      ...standard,
+      jsonSchema: {
+        ...jsonSchema,
+        output: (options: Parameters<typeof jsonSchema.output>[0]) =>
+          jsonSchema.output({ ...options, libraryOptions: { override: omitFormatPattern } }),
+      },
+    },
+  };
 }
 
 function registerTool(server: McpServer, resource: AgentResource, origin: string) {
@@ -23,7 +46,7 @@ function registerTool(server: McpServer, resource: AgentResource, origin: string
       title,
       description,
       inputSchema: input,
-      outputSchema: z.object({ data: output, meta: metaSchema }),
+      outputSchema: createOutputSchema(output),
       annotations: { readOnlyHint: true },
     },
     async (args) => {
@@ -33,13 +56,11 @@ function registerTool(server: McpServer, resource: AgentResource, origin: string
       } catch (error) {
         // SDK 會把例外訊息原樣傳給用戶端，因此在這裡攔下
         console.error(`Failed to run MCP tool ${toolName}`, error);
-        return createToolError("Something went wrong while computing the data. Try again later.");
+        return createToolError(CALCULATION_FAILED_MESSAGE);
       }
       if (!result) {
         const sources = resource.sources.map(({ name }) => name).join(", ");
-        return createToolError(
-          `The external data source (${sources}) is temporarily unavailable. This does not mean there are no events; try again later.`,
-        );
+        return createToolError(`${SOURCE_UNAVAILABLE_MESSAGE} Source: ${sources}`);
       }
       return {
         content: [

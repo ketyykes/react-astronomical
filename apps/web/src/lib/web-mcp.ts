@@ -1,27 +1,33 @@
 import type { createOpenApiDocument } from "@/lib/agent/openapi.server";
 
 // 只宣告用到的部分，規格仍在變動：https://webmachinelearning.github.io/webmcp/
+interface ToolProperties {
+  title: string;
+  description: string;
+  inputSchema: object;
+  outputSchema: object;
+}
+
 export interface ToolManager {
   registerTool(
-    tool: {
+    // 頂層的說明欄位供 document.modelContext 讀取，window.toolManager 則讀取 naturalLanguageProperties
+    tool: ToolProperties & {
       name: string;
-      naturalLanguageProperties: {
-        title: string;
-        description: string;
-        inputSchema: object;
-        outputSchema: object;
-        annotations: { effectHint: "none" };
-      };
+      annotations: { readOnlyHint: true };
+      naturalLanguageProperties: ToolProperties & { annotations: { effectHint: "none" } };
       execute(input: Record<string, unknown>, options: { signal: AbortSignal }): Promise<unknown>;
     },
     options: { signal: AbortSignal },
   ): Promise<void>;
-  waitForToolsUntil(promise: Promise<unknown>): void;
+  waitForToolsUntil?(promise: Promise<unknown>): void;
 }
 
 declare global {
   interface Window {
     toolManager?: ToolManager;
+  }
+  interface Document {
+    modelContext?: ToolManager;
   }
 }
 
@@ -61,22 +67,24 @@ export async function registerWebMcpTools(toolManager: ToolManager, signal: Abor
   const { paths }: OpenApiDocument = await response.json();
 
   await Promise.all(
-    Object.entries(paths).map(([path, { get }]) =>
-      toolManager.registerTool(
+    Object.entries(paths).map(([path, { get }]) => {
+      const properties = {
+        title: get.summary,
+        description: get.description,
+        inputSchema: createInputSchema(get.parameters),
+        outputSchema: get.responses[200].content["application/json"].schema,
+      };
+      return toolManager.registerTool(
         {
           name: get.operationId,
-          naturalLanguageProperties: {
-            title: get.summary,
-            description: get.description,
-            inputSchema: createInputSchema(get.parameters),
-            outputSchema: get.responses[200].content["application/json"].schema,
-            // 只讀取資料，等同 MCP 的 readOnlyHint
-            annotations: { effectHint: "none" },
-          },
+          ...properties,
+          annotations: { readOnlyHint: true },
+          // effectHint 等同 readOnlyHint，表示只讀取資料
+          naturalLanguageProperties: { ...properties, annotations: { effectHint: "none" } },
           execute: (input, options) => callApi(path, input, options.signal),
         },
         { signal },
-      ),
-    ),
+      );
+    }),
   );
 }

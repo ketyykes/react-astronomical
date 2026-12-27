@@ -50,6 +50,9 @@ test("mcp_lists_read_only_tools", async () => {
       });
       expect(outputSchema?.required, name).toEqual(["data", "meta"]);
     }
+    // 已有 format 的欄位不附正規表示式，避免工具清單佔用代理程式的上下文
+    expect(JSON.stringify(tools), mode).toContain('"format":"date-time"');
+    expect(JSON.stringify(tools), mode).not.toMatch(/"format":"[^"]+","pattern"/);
     await client.close();
   }
 });
