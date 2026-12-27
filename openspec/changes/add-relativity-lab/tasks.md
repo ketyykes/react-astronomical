@@ -16,7 +16,7 @@
 
 Depends on: §1, §2
 
-- [ ] 3.1 RED: write tests `wormhole_html_has_definition_and_image`, `wormhole_faq_states_no_evidence`, `lab_lists_experiments`, `lab_navigation_covers_experiments`
-- [ ] 3.2 GREEN: 新增 `/wormhole` 說明內容、`/lab` 索引與導覽項目
-- [ ] 3.3 RED: write tests `distance_slider_updates_view_and_text`, `travel_button_moves_to_other_side`, `wormhole_falls_back_without_webgl`
-- [ ] 3.4 GREEN: 新增蟲洞 WebGL 畫面元件與靜態圖
+- [x] 3.1 RED: write tests `wormhole_html_has_definition_and_image`, `wormhole_faq_states_no_evidence`, `lab_lists_experiments`, `lab_navigation_covers_experiments`
+- [x] 3.2 GREEN: 新增 `/wormhole` 說明內容、`/lab` 索引與導覽項目
+- [x] 3.3 RED: write tests `distance_slider_updates_view_and_text`, `travel_button_moves_to_other_side`, `wormhole_falls_back_without_webgl`
+- [x] 3.4 GREEN: 新增蟲洞 WebGL 畫面元件與靜態圖
