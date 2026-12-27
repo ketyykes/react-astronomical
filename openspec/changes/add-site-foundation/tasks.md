@@ -34,9 +34,9 @@ Depends on: §1
 
 Depends on: §2, §3, §4
 
-- [ ] 5.1 RED: write tests `build_meta_creates_absolute_canonical_and_alternates`, `home_head_ignores_city_in_canonical`, `english_home_has_english_metadata`, `home_has_website_json_ld`
-- [ ] 5.2 GREEN: 新增 `lib/seo.ts` 的 `buildMeta()`，root loader 提供 origin，首頁輸出中繼資料與 JSON-LD
-- [ ] 5.3 RED: write tests `home_html_contains_tonight_summary`, `sky_chart_has_accessible_name`, `night_band_is_decorative`, `planet_labels_stay_inside_chart`，並把 `i18n.e2e.ts` 的 Hello World 檢查改為新首頁內容
-- [ ] 5.4 GREEN: 以 `getTonight()` 與 `getSkyChart()` 完成首頁的星圖、摘要、日月時刻與行星清單
-- [ ] 5.5 RED: write tests `selecting_city_updates_url_and_content`, `city_form_works_without_javascript`, `language_switch_keeps_city`
-- [ ] 5.6 GREEN: 新增城市選單元件
+- [x] 5.1 RED: write tests `build_meta_creates_absolute_canonical_and_alternates`, `home_head_ignores_city_in_canonical`, `english_home_has_english_metadata`, `home_has_website_json_ld`
+- [x] 5.2 GREEN: 新增 `lib/seo.ts` 的 `buildMeta()`，root loader 提供 origin，首頁輸出中繼資料與 JSON-LD
+- [x] 5.3 RED: write tests `home_html_contains_tonight_summary`, `sky_chart_has_accessible_name`, `night_band_is_decorative`, `planet_labels_stay_inside_chart`，並把 `i18n.e2e.ts` 的 Hello World 檢查改為新首頁內容
+- [x] 5.4 GREEN: 以 `getTonight()` 與 `getSkyChart()` 完成首頁的星圖、摘要、日月時刻與行星清單
+- [x] 5.5 RED: write tests `selecting_city_updates_url_and_content`, `city_form_works_without_javascript`, `language_switch_keeps_city`
+- [x] 5.6 GREEN: 新增城市選單元件
