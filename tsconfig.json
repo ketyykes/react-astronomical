@@ -1,0 +1,3 @@
+{
+  "extends": "@react-astronomical/config/tsconfig.base.json"
+}

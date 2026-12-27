@@ -1,0 +1,39 @@
+{
+  "name": "react-astronomical",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vp run -r dev",
+    "build": "vp run -r build",
+    "check-types": "vp run -r check-types",
+    "check": "vp check && vp run -r check-types",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "staged": "vp staged",
+    "hooks:setup": "vp config",
+    "dev:web": "vp run --filter web dev:bare",
+    "dev:server": "vp run --filter hono dev:bare",
+    "db:generate": "vp run --filter @react-astronomical/db db:generate",
+    "deploy": "vp run --filter @react-astronomical/infra deploy",
+    "destroy": "vp run --filter @react-astronomical/infra destroy",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@react-astronomical/config": "workspace:*",
+    "@types/node": "catalog:",
+    "rolldown": "1.6.0",
+    "typescript": "catalog:",
+    "varlock": "catalog:",
+    "vite-plus": "1.12.0"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

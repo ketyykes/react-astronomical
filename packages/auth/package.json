@@ -1,0 +1,23 @@
+{
+  "name": "@react-astronomical/auth",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/core": "1.7.32",
+    "@better-auth/drizzle-adapter": "1.7.32",
+    "@react-astronomical/db": "workspace:*",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@react-astronomical/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

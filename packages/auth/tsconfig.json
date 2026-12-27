@@ -1,0 +1,6 @@
+{
+  "extends": "@react-astronomical/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  }
+}
