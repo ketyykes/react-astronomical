@@ -9,26 +9,26 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED: write tests `evening_visit_uses_current_night`, `after_midnight_visit_stays_in_same_night`, `morning_visit_uses_upcoming_night`, `taipei_sunset_matches_reference`, `london_midsummer_has_no_astronomical_night`, `full_moon_is_named_and_fully_lit`, `lists_planets_visible_from_taipei`, `excludes_planets_below_ten_degrees`
-- [ ] 2.2 GREEN: 新增 `lib/astronomy/tonight.server.ts` 的 `getTonight()`
-- [ ] 2.3 RED: write tests `chart_uses_current_time_at_night`, `chart_uses_tonight_during_daytime`, `chart_keeps_all_objects_inside_circle`
-- [ ] 2.4 GREEN: 加入精簡星表與授權聲明，新增 `lib/astronomy/sky-chart.server.ts` 的 `getSkyChart()`
+- [x] 2.1 RED: write tests `evening_visit_uses_current_night`, `after_midnight_visit_stays_in_same_night`, `morning_visit_uses_upcoming_night`, `taipei_sunset_matches_reference`, `london_midsummer_has_no_astronomical_night`, `full_moon_is_named_and_fully_lit`, `lists_planets_visible_from_taipei`, `excludes_planets_below_ten_degrees`
+- [x] 2.2 GREEN: 新增 `lib/astronomy/tonight.server.ts` 的 `getTonight()`
+- [x] 2.3 RED: write tests `chart_uses_current_time_at_night`, `chart_uses_tonight_during_daytime`, `chart_keeps_all_objects_inside_circle`
+- [x] 2.4 GREEN: 加入精簡星表與授權聲明，新增 `lib/astronomy/sky-chart.server.ts` 的 `getSkyChart()`
 
 ## 3. 探索檔案
 
 Depends on: §1
 
-- [ ] 3.1 RED: write tests `sitemap_lists_public_pages_in_each_locale`, `robots_disallows_private_pages_and_links_sitemap`, `llms_text_describes_public_pages`
-- [ ] 3.2 GREEN: 新增 `lib/site-pages.ts` 與 `sitemap.xml`、`robots.txt`、`llms.txt` 三個資源路由
+- [x] 3.1 RED: write tests `sitemap_lists_public_pages_in_each_locale`, `robots_disallows_private_pages_and_links_sitemap`, `llms_text_describes_public_pages`
+- [x] 3.2 GREEN: 新增 `lib/site-pages.ts` 與 `sitemap.xml`、`robots.txt`、`llms.txt` 三個資源路由
 
 ## 4. 全站框架與主題
 
 Depends on: §1
 
-- [ ] 4.1 RED: write tests `theme_follows_system_by_default`, `theme_choice_survives_reload`, `text_contrast_meets_aa_in_both_themes`
-- [ ] 4.2 GREEN: 在 `globals.css` 套用設計權杖與 B612 字型，新增主題切換元件並設定 `ThemeProvider`
-- [ ] 4.3 RED: write tests `pages_show_header_and_footer`, `english_brand_links_to_english_home`, `not_found_page_keeps_shell`, `skip_link_moves_focus_to_main`, `page_fits_small_screen`
-- [ ] 4.4 GREEN: 新增頁首、頁尾與跳至主要內容連結，移入 `Layout`，錯誤頁沿用框架
+- [x] 4.1 RED: write tests `theme_follows_system_by_default`, `theme_choice_survives_reload`, `text_contrast_meets_aa_in_both_themes`
+- [x] 4.2 GREEN: 在 `globals.css` 套用設計權杖與 B612 字型，新增主題切換元件並設定 `ThemeProvider`
+- [x] 4.3 RED: write tests `pages_show_header_and_footer`, `english_brand_links_to_english_home`, `not_found_page_keeps_shell`, `skip_link_moves_focus_to_main`, `page_fits_small_screen`
+- [x] 4.4 GREEN: 新增頁首、頁尾與跳至主要內容連結，移入 `Layout`，錯誤頁沿用框架
 
 ## 5. 今晚天空首頁
 
