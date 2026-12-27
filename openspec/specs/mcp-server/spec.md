@@ -8,12 +8,12 @@
 
 ### Requirement: MCP 伺服器
 
-系統 SHALL 在 `/mcp` 以無狀態的 Streamable HTTP 提供 MCP 伺服器，工具涵蓋與公開 API 相同的九種資料。工具 MUST 標示為唯讀，並說明何時該使用。
+系統 SHALL 在 `/mcp` 以無狀態的 Streamable HTTP 提供 MCP 伺服器，每種公開資料各有一個工具。工具 MUST 標示為唯讀，並說明何時該使用。
 
 #### Scenario: 列出工具
 
 - **WHEN** MCP 用戶端初始化後請求工具清單
-- **THEN** 得到九個工具，每個都有說明與輸入結構，且標示唯讀
+- **THEN** 每種公開資料各有一個工具，都有說明與輸入結構，且標示唯讀
 
 #### Scenario: 呼叫工具
 
@@ -32,12 +32,12 @@
 #### Scenario: 支援的瀏覽器
 
 - **WHEN** 瀏覽器提供 WebMCP 介面
-- **THEN** 頁面載入後註冊九個工具，執行時取得公開 API 的結果
+- **THEN** 頁面載入後註冊與 MCP 伺服器相同的工具，執行時取得公開 API 的結果
 
 #### Scenario: 只有舊版介面的瀏覽器
 
 - **WHEN** 瀏覽器只提供較早的 `document.modelContext` 介面
-- **THEN** 同樣註冊九個工具，執行時取得公開 API 的結果
+- **THEN** 同樣註冊與 MCP 伺服器相同的工具，執行時取得公開 API 的結果
 
 #### Scenario: 不支援的瀏覽器
 

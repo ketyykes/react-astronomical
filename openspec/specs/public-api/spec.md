@@ -8,12 +8,17 @@
 
 ### Requirement: 唯讀資料端點
 
-系統 SHALL 以 `GET /api/v1/<資源>` 提供 `tonight`、`eclipses`、`meteor-showers`、`moon`、`events`、`launches`、`probes`、`mars` 與 `iss` 九種資料，結果 MUST 與對應網頁使用相同計算來源，並允許跨網域讀取。
+系統 SHALL 以 `GET /api/v1/<資源>` 提供 `tonight`、`eclipses`、`meteor-showers`、`moon`、`planets`、`events`、`launches`、`probes`、`mars` 與 `iss` 的資料，結果 MUST 與對應網頁使用相同計算來源，並允許跨網域讀取。
 
 #### Scenario: 取得今晚天空
 
 - **WHEN** 請求 `/api/v1/tonight?city=tokyo`
 - **THEN** 回應為 JSON，含城市、時區、日落與日出時刻、月相與可見行星，時刻為 ISO 8601 UTC
+
+#### Scenario: 取得行星資料
+
+- **WHEN** 請求 `/api/v1/planets?city=taipei`
+- **THEN** 回應含七顆行星當夜的可見時段、方位、仰角、亮度與器材，以及未來 12 個月的行星大事與當地可見性
 
 #### Scenario: 每個端點都可用
 
@@ -70,7 +75,7 @@
 #### Scenario: OpenAPI 文件涵蓋所有端點
 
 - **WHEN** 請求 `/openapi.json`
-- **THEN** 列出九個端點，每個都有說明與參數
+- **THEN** 每種公開資料各列出一個端點，都有說明與參數
 
 #### Scenario: 說明頁提供可複製的範例
 
