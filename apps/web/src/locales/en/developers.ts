@@ -76,7 +76,7 @@ export default {
     claudeCode: "Claude Code, run in a terminal",
     vsCode: "GitHub Copilot in VS Code, saved as .mcp.json in the project root",
     claude:
-      "In Claude on the web, open the <connectors>connectors page</connectors>, click “+ Add”, then “Add custom connector”. Paste the server URL and choose “No sign-in”.",
+      "In Claude on the web, open the <connectors>connectors page</connectors>, click “+ Add”, then “Add custom connector”. Paste the server URL, click “Continue”, choose “No sign-in”, then click “Add”. On Team and Enterprise plans, an admin adds it in the organization settings.",
     others: "Any other client that supports Streamable HTTP only needs the server URL.",
     webMcp:
       "In browsers with WebMCP, which is still experimental, every page on this site offers the same tools.",
@@ -85,7 +85,7 @@ export default {
     title: "Calendar",
     note: "For seeing sky events in the calendar on your phone or computer.",
     description:
-      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons and Mars oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language.",
+      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons and Mars oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
     url: "Subscription URL",
   },
   usage: {

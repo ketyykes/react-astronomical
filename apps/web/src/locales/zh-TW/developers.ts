@@ -70,7 +70,7 @@ export default {
     claudeCode: "Claude Code，在終端機執行",
     vsCode: "VS Code 的 GitHub Copilot，存成專案根目錄的 .mcp.json",
     claude:
-      "在 Claude 網頁版，到<connectors>連接器頁面</connectors>按「+ Add」，選「Add custom connector」，貼上連線網址，登入方式選「No sign-in」。",
+      "在 Claude 網頁版，到<connectors>連接器頁面</connectors>按「+ Add」，選「Add custom connector」，貼上連線網址後按「Continue」，登入方式選「No sign-in」，再按「Add」。團隊與企業方案由管理員在組織設定新增。",
     others: "其他支援 Streamable HTTP 的用戶端，填入連線網址就能使用。",
     webMcp: "瀏覽器支援 WebMCP（仍在實驗階段）時，本站每一頁也會提供相同的工具。",
   },
@@ -78,7 +78,7 @@ export default {
     title: "行事曆",
     note: "適合想在手機或電腦行事曆看到天象的人。",
     description:
-      "在行事曆 App 選擇用網址訂閱，貼上下面的網址，就會列出該城市未來一年的日月食、流星雨、滿月與火星衝，之後自動更新。網址裡的 city 與 lang 可以換成其他城市與語言。",
+      "在行事曆 App 選擇用網址訂閱，貼上下面的網址，就會列出該城市未來一年的日月食、流星雨、滿月與火星衝，之後自動更新。網址裡的 city 與 lang 可以換成其他城市與語言。city 代碼和上方 API 相同，但寫錯時行事曆會改用台北，不像 API 會回傳 400。",
     url: "訂閱網址",
   },
   usage: {

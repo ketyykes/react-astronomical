@@ -95,8 +95,10 @@ describe("探索檔案", () => {
     expect(body).toContain(`](${ORIGIN}/openapi.json): `);
     expect(body).toContain(`](${ORIGIN}/mcp): `);
     expect(body).toMatch(/`\?format=md`.+`Accept: text\/markdown`/);
-    for (const { slug } of AGENT_RESOURCES) {
-      expect(body).toContain(slug);
-    }
+    // 比對整段清單：只找單一代稱會被網頁清單裡的網址蒙混過去
+    const slugs = AGENT_RESOURCES.map(({ slug }) => slug).join(", ");
+    expect(body).toContain(
+      `where name is one of ${slugs}. Optional ?city= (default taipei) and ?lang=en; see the OpenAPI document for accepted values`,
+    );
   });
 });

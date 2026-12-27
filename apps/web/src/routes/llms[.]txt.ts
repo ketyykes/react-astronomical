@@ -10,7 +10,7 @@ function getDataAccessSection(origin: string) {
   return [
     "## Data access",
     "",
-    `- [JSON API](${origin}/api/v1/tonight): No key required. GET /api/v1/{name}, where name is one of ${slugs}`,
+    `- [JSON API](${origin}/api/v1/tonight): No key required. GET /api/v1/{name}, where name is one of ${slugs}. Optional ?city= (default taipei) and ?lang=en; see the OpenAPI document for accepted values`,
     `- [OpenAPI document](${origin}/openapi.json): Parameters and response schemas of the JSON API`,
     `- [MCP server](${origin}/mcp): The same data as read-only tools over Streamable HTTP, no sign-in`,
     `- [Markdown pages](${origin}/?format=md): Add \`?format=md\` to any page below, or request it with \`Accept: text/markdown\``,
