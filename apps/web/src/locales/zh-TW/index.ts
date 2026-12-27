@@ -13,6 +13,7 @@ import mars from "./mars";
 import meteors from "./meteors";
 import moon from "./moon";
 import probes from "./probes";
+import regions from "./regions";
 import sky from "./sky";
 import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
@@ -33,6 +34,7 @@ export default {
   meteors,
   moon,
   probes,
+  regions,
   sky,
   "time-dilation": timeDilation,
   wormhole,
