@@ -1,10 +1,24 @@
 import { useTranslation } from "react-i18next";
 
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
+import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
+import { getTonight } from "@/lib/astronomy/tonight.server";
+import { resolveCity } from "@/lib/cities";
 import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { PlanetTable } from "./components/planet-table";
+import { SkyChartFigure } from "./components/sky-chart";
+import { TonightSummary } from "./components/tonight-summary";
+import { TonightTimes } from "./components/tonight-times";
+
+export function loader({ url }: Route.LoaderArgs) {
+  const city = resolveCity(url.searchParams.get("city"));
+  const now = new Date();
+
+  return { city, tonight: getTonight(now, city), chart: getSkyChart(now, city) };
+}
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
@@ -31,12 +45,24 @@ export function meta({ params, matches }: Route.MetaArgs) {
   });
 }
 
-export default function Home() {
-  const { t } = useTranslation("home");
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation(["home", "cities"]);
+  const { city, tonight, chart } = loaderData;
+  const titleKey = chart.isLive ? "title.live" : "title.tonight";
 
   return (
-    <div>
-      <h1>{t("greeting")}</h1>
+    <div className="space-y-12 lg:space-y-16">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
+        <div className="space-y-6">
+          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+            {t(titleKey, { city: t(`cities:${city.id}`) })}
+          </h1>
+          <TonightSummary tonight={tonight} city={city} />
+        </div>
+        <SkyChartFigure chart={chart} moon={tonight.moon} city={city} />
+      </div>
+      <TonightTimes tonight={tonight} city={city} />
+      <PlanetTable planets={tonight.planets} city={city} />
     </div>
   );
 }
