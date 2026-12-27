@@ -119,8 +119,8 @@ test("orbit_shortcuts_jump_to_key_dates", async ({ page }) => {
     await section.getByRole("button", { name: "下一次火星衝" }).click();
     await expect(time).toHaveText(opposition, { timeout: 500 });
   }).toPass();
+  // 衝的日期可能落在前往火星的飛行期間（例如 2029 年 3 月），因此不檢查轉移軌道
   await expect(section.getByText("就是這天")).toBeVisible();
-  await expect(section.getByTestId("transfer-orbit")).toHaveCount(0);
 
   await section.getByRole("button", { name: "下一個發射窗口" }).click();
   await expect(time).toHaveText(new RegExp(`^${departure}\\d{1,2}日$`));
