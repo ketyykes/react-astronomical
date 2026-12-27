@@ -3,15 +3,6 @@ export const MARS_YEAR_DAYS = 686.98;
 
 const DAY_MS = 86_400_000;
 
-// TAI − UTC 閏秒（起始日由新到舊）；2000 年以前一律以 32 秒計，歷史日期會有數十秒內的誤差
-const LEAP_SECONDS = [
-  [Date.UTC(2017, 0, 1), 37],
-  [Date.UTC(2015, 6, 1), 36],
-  [Date.UTC(2012, 6, 1), 35],
-  [Date.UTC(2009, 0, 1), 34],
-  [Date.UTC(2006, 0, 1), 33],
-] as const;
-
 export function getMarsWeight(earthKg: number): number {
   return earthKg * MARS_GRAVITY_RATIO;
 }
@@ -35,7 +26,9 @@ export function getCoordinatedMarsTime(date: Date): {
   minutes: number;
   seconds: number;
 } {
-  const leapSeconds = LEAP_SECONDS.find(([start]) => date.getTime() >= start)?.[1] ?? 32;
+  // TAI − UTC 閏秒：2017 年起為 37 秒，更早一律用 32 秒；
+  // 2000 至 2016 年最多差 4 秒，1999 年以前可能差到數十秒
+  const leapSeconds = date.getTime() >= Date.UTC(2017, 0, 1) ? 37 : 32;
   const julianDateTt = date.getTime() / DAY_MS + 2_440_587.5 + (leapSeconds + 32.184) / 86_400;
   const marsSolDate = (julianDateTt - 2_405_522.0028779) / 1.0274912517;
   const solFraction = marsSolDate - Math.floor(marsSolDate);
