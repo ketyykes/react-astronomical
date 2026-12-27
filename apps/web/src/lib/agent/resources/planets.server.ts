@@ -24,7 +24,9 @@ type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellat
 const time = z.iso.datetime().nullable();
 const equipmentSchema = z
   .enum(["nakedEye", "binoculars"])
-  .describe("Minimum equipment: naked eye, or binoculars for Uranus and Neptune");
+  .describe(
+    "Minimum equipment: naked eye, or binoculars under a dark sky for Uranus and Neptune. NASA recommends a telescope for Uranus and says Neptune requires one",
+  );
 
 const hiddenReasonSchema = z
   .enum(["nearSun", "noDarkness", "belowHorizon", "tooLow"])
@@ -200,7 +202,7 @@ export const planets = defineResource({
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and binoculars. Weather is not included.",
+    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Weather is not included.",
   input: commonInput,
   output: z.object({
     city: citySchema,
