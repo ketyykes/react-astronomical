@@ -22,17 +22,24 @@
 
 ### Requirement: 時間確定程度
 
-| Test name                             | Scenario         | Assertion                                                       | Why first    | Tier |
-| ------------------------------------- | ---------------- | --------------------------------------------------------------- | ------------ | ---- |
-| `launch_time_precision_is_classified` | 只確定月份       | SEC/MIN → exact；HR → hour；DAY → date；M、Q1、Y → month 或更粗 | 誤導風險最高 | unit |
-| `countdown_updates_every_second`      | 精確時間顯示倒數 | 秒數在 2 秒內改變；伺服器 HTML 已有初始值                       | 互動         | e2e  |
-| `imprecise_launch_shows_no_countdown` | 只確定月份       | 該項只有年月與「時間未定」                                      | 防止誤導     | e2e  |
+| Test name                             | Scenario           | Assertion                                                       | Why first                | Tier |
+| ------------------------------------- | ------------------ | --------------------------------------------------------------- | ------------------------ | ---- |
+| `launch_time_precision_is_classified` | 只確定月份         | SEC/MIN → exact；HR → hour；DAY → date；M、Q1、Y → month 或更粗 | 誤導風險最高             | unit |
+| `countdown_updates_every_second`      | 精確時間顯示倒數   | 秒數在 2 秒內改變；伺服器 HTML 已有初始值                       | 互動                     | e2e  |
+| `countdown_requires_exact_time`       | 未定或暫停時不倒數 | exact＋TBD、exact＋Hold → 無倒數；exact＋Go、exact＋TBC → 有    | 防止倒數一個不成立的時間 | unit |
+| `imprecise_launch_shows_no_countdown` | 只確定月份         | 該項只有年月與「時間未定」                                      | 防止誤導                 | e2e  |
 
 ### Requirement: 資料來源標示
 
 | Test name                    | Scenario | Assertion                        | Why first | Tier |
 | ---------------------------- | -------- | -------------------------------- | --------- | ---- |
 | `launch_page_credits_source` | 顯示來源 | 有 The Space Devs 連結與更新時間 | 授權禮儀  | e2e  |
+
+### Requirement: 發射常見問題
+
+| Test name                            | Scenario       | Assertion                 | Why first    | Tier |
+| ------------------------------------ | -------------- | ------------------------- | ------------ | ---- |
+| `launch_faq_has_answers_and_sources` | 常見問題附來源 | HTML 每題有答案與來源連結 | AEO 與可信度 | e2e  |
 
 ## deep-space-tracker
 
