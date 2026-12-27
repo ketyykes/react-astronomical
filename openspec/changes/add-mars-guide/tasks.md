@@ -2,13 +2,13 @@
 
 ## 1. 火星天文計算
 
-- [ ] 1.1 RED: write tests `next_opposition_matches_reference`, `launch_windows_repeat_every_26_months`, `orbit_samples_match_distance_at_opposition`
-- [ ] 1.2 GREEN: 新增 `mars.server.ts` 的此刻資訊、衝、發射窗口與軌道取樣
+- [x] 1.1 RED: write tests `next_opposition_matches_reference`, `launch_windows_repeat_every_26_months`, `orbit_samples_match_distance_at_opposition`
+- [x] 1.2 GREEN: 新增 `mars.server.ts` 的此刻資訊、衝、發射窗口與軌道取樣
 
 ## 2. 火星換算
 
-- [ ] 2.1 RED: write tests `mars_weight_uses_gravity_ratio`, `mars_age_counts_martian_years`, `mars_time_matches_known_instant`
-- [ ] 2.2 GREEN: 新增 `mars-units.ts` 的重力、火星年與協調火星時換算
+- [x] 2.1 RED: write tests `mars_weight_uses_gravity_ratio`, `mars_age_counts_martian_years`, `mars_time_matches_known_instant`
+- [x] 2.2 GREEN: 新增 `mars-units.ts` 的重力、火星年與協調火星時換算
 
 ## 3. 火星頁
 
