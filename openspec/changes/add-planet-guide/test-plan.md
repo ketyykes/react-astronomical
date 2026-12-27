@@ -4,11 +4,12 @@
 
 ### Requirement: 今晚的行星
 
-| Test name                              | Scenario   | Assertion                                                              | Why first          | Tier |
-| -------------------------------------- | ---------- | ---------------------------------------------------------------------- | ------------------ | ---- |
-| `planet_nights_match_tonight`          | 與首頁一致 | 多城市、多日期：五顆肉眼行星名單、最佳時刻、仰角與 `getTonight()` 相同 | 兩頁矛盾最傷可信度 | unit |
-| `planet_windows_meet_visibility_rules` | 與首頁一致 | 每段時段內取樣：太陽低於門檻、行星仰角 ≥ 10 度，時段外則不符           | 時段計算核心       | unit |
-| `hidden_planet_has_reason`             | 整夜看不到 | 離太陽太近、天黑時太低、整夜在地平線下三種原因各一例                   | 直接回答為什麼     | unit |
+| Test name                              | Scenario         | Assertion                                                              | Why first          | Tier |
+| -------------------------------------- | ---------------- | ---------------------------------------------------------------------- | ------------------ | ---- |
+| `planet_nights_match_tonight`          | 與首頁一致       | 多城市、多日期：五顆肉眼行星名單、最佳時刻、仰角與 `getTonight()` 相同 | 兩頁矛盾最傷可信度 | unit |
+| `planet_windows_meet_visibility_rules` | 與首頁一致       | 每段時段內取樣：太陽低於門檻、行星仰角 ≥ 10 度，時段外則不符           | 時段計算核心       | unit |
+| `opposition_night_is_all_night`        | 衝的當晚整夜可見 | 台北、倫敦、雪梨在 2027 年木星、火星、土星衝當晚 → 整夜                | 直覺與文案         | unit |
+| `hidden_planet_has_reason`             | 整夜看不到       | 離太陽太近、天黑時太低、整夜在地平線下三種原因各一例                   | 直接回答為什麼     | unit |
 
 ### Requirement: 行星頁
 

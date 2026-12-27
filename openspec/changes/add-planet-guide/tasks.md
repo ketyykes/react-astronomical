@@ -2,7 +2,7 @@
 
 ## 1. 行星計算與大事資料
 
-- [ ] 1.1 RED: write tests `planet_nights_match_tonight`, `planet_windows_meet_visibility_rules`, `hidden_planet_has_reason`
+- [ ] 1.1 RED: write tests `planet_nights_match_tonight`, `planet_windows_meet_visibility_rules`, `hidden_planet_has_reason`, `opposition_night_is_all_night`
 - [ ] 1.2 GREEN: 新增 `planets.server.ts` 的當夜可見時段計算
 - [ ] 1.3 RED: write tests `planet_events_match_reference`, `conjunction_separations_match_reference`, `conjunction_near_sun_is_not_visible`, `planet_events_cover_coming_years`
 - [ ] 1.4 GREEN: 新增產生腳本、靜態資料與當地可見性計算
