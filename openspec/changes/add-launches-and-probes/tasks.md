@@ -11,7 +11,7 @@
 
 - [ ] 2.1 RED: write tests `probe_distance_matches_horizons`, `earth_distance_varies_through_year`
 - [ ] 2.2 GREEN: 新增探測器資料與位置計算
-- [ ] 2.3 RED: write tests `probe_page_answers_farthest_object`, `probe_distance_ticks_without_announcements`, `probe_map_has_text_equivalent`
+- [ ] 2.3 RED: write tests `probe_page_answers_farthest_object`, `probe_distance_ticks_without_announcements`, `probe_map_has_text_equivalent`, `message_round_trip_is_twice_one_way`, `probe_faq_has_answers_and_sources`
 - [ ] 2.4 GREEN: 新增 `/probes` 頁面，登錄導覽與公開頁面
 
 ## 3. 發射時程頁

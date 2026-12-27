@@ -45,11 +45,13 @@
 
 ### Requirement: 探測器頁
 
-| Test name                                    | Scenario     | Assertion                                            | Why first      | Tier |
-| -------------------------------------------- | ------------ | ---------------------------------------------------- | -------------- | ---- |
-| `probe_page_answers_farthest_object`         | 開頭直接回答 | HTML 含航海家一號、公里數與光行時間                  | AEO 承諾       | e2e  |
-| `probe_distance_ticks_without_announcements` | 數字即時更新 | 2 秒內數字改變；變動元素 `aria-hidden`，另有靜態文字 | 即時感與無障礙 | e2e  |
-| `probe_map_has_text_equivalent`              | 探測器方向圖 | 圖有名稱，五艘探測器都出現在表格                     | 無障礙         | e2e  |
+| Test name                                    | Scenario       | Assertion                                            | Why first      | Tier |
+| -------------------------------------------- | -------------- | ---------------------------------------------------- | -------------- | ---- |
+| `probe_page_answers_farthest_object`         | 開頭直接回答   | HTML 含航海家一號、公里數與光行時間                  | AEO 承諾       | e2e  |
+| `probe_distance_ticks_without_announcements` | 數字即時更新   | 2 秒內數字改變；變動元素 `aria-hidden`，另有靜態文字 | 即時感與無障礙 | e2e  |
+| `probe_map_has_text_equivalent`              | 探測器方向圖   | 圖有名稱，五艘探測器都出現在表格                     | 無障礙         | e2e  |
+| `message_round_trip_is_twice_one_way`        | 訊號往返時間   | 時間軸的回覆時間為抵達時間的兩倍（容許進位 1 分鐘）  | 防止換算錯誤   | e2e  |
+| `probe_faq_has_answers_and_sources`          | 常見問題附來源 | HTML 每題有答案，且有 NASA 來源連結                  | AEO 與可信度   | e2e  |
 
 ---
 
