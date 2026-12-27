@@ -73,14 +73,48 @@ function overlaps(a: Box, b: Box): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 }
 
-function isInsideChart({ left, right, top, bottom }: Box): boolean {
+function getOverlapArea(a: Box, b: Box): number {
+  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return Math.max(width, 0) * Math.max(height, 0);
+}
+
+// 方框離圓心最遠的角
+function getReach({ left, right, top, bottom }: Box): number {
   const x = Math.max(Math.abs(left), Math.abs(right));
   const y = Math.max(Math.abs(top), Math.abs(bottom));
-  return Math.hypot(x, y) <= LABEL_RADIUS;
+  return Math.hypot(x, y);
+}
+
+function isInsideChart(box: Box): boolean {
+  return getReach(box) <= LABEL_RADIUS;
 }
 
 function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
   return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
+}
+
+// 四個位置都放不下時的退路：加入朝圓心那側的斜上與斜下，先選圓內重疊最少的，
+// 都不在圓內才選最靠近圓心的
+function getFallback(label: ChartLabel, occupied: Box[], fontSize: number): PlacedLabel {
+  const lineGap = LABEL_GAP + fontSize / 2;
+  const anchor = label.x > 0 ? "end" : "start";
+  const candidates: PlacedLabel[] = [
+    ...getCandidates(label, fontSize),
+    { ...label, y: label.y + lineGap, anchor },
+    { ...label, y: label.y - lineGap, anchor },
+  ];
+  const options = candidates.map((candidate) => {
+    const box = getBox(candidate, fontSize);
+    const overlap = occupied.reduce((total, other) => total + getOverlapArea(box, other), 0);
+    return { candidate, overlap, reach: getReach(box), isInside: isInsideChart(box) };
+  });
+  const inside = options.filter(({ isInside }) => isInside);
+
+  if (inside.length > 0) {
+    return inside.sort((a, b) => a.overlap - b.overlap)[0].candidate;
+  }
+  return options.sort((a, b) => a.reach - b.reach)[0].candidate;
 }
 
 /**
@@ -116,7 +150,7 @@ export function placeLabels(
       .sort((a, b) => a.covered - b.covered)
       .map(({ candidate }) => candidate);
     if (!position && label.kind === "body") {
-      position = candidates[0];
+      position = getFallback(label, occupied, fontSize);
     }
 
     if (position) {

@@ -62,6 +62,27 @@ test("sky_chart_has_accessible_name", async ({ page }) => {
   await expect(page.getByRole("img", { name: /^台北.*\d{2}:\d{2} 的星圖$/ })).toBeVisible();
 });
 
+test("night_band_is_decorative", async ({ page }) => {
+  await page.goto("/");
+  const times = page.getByRole("region", { name: "今晚時刻" });
+
+  // 時間帶對報讀器隱藏，同樣的資訊由六個時刻的文字提供
+  const band = times.locator('[aria-hidden="true"]');
+  await expect(band).toBeVisible();
+  await expect(band).toContainText(/\d{2}:\d{2}/);
+  await expect(times.getByRole("term")).toHaveText([
+    "日落",
+    "天色全黑",
+    "曙光開始",
+    "日出",
+    "月出",
+    "月落",
+  ]);
+  await expect(times.getByRole("definition")).toHaveText(
+    Array.from({ length: 6 }, () => /\d{2}:\d{2}|今晚沒有/),
+  );
+});
+
 test("selecting_city_updates_url_and_content", async ({ page }) => {
   await page.goto("/");
   const select = page.getByRole("combobox", { name: "觀測城市" });
