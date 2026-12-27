@@ -4,6 +4,7 @@ import dashboard from "./dashboard";
 import eclipses from "./eclipses";
 import home from "./home";
 import login from "./login";
+import moon from "./moon";
 import sky from "./sky";
 
-export default { cities, common, dashboard, eclipses, home, login, sky };
+export default { cities, common, dashboard, eclipses, home, login, moon, sky };

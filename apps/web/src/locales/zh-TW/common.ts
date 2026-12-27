@@ -8,6 +8,7 @@ export default {
     label: "主要導覽",
     tonight: "今晚天空",
     eclipses: "日月食",
+    moon: "月相",
   },
   cityPicker: {
     label: "觀測城市",
