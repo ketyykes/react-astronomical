@@ -5,6 +5,7 @@ import { CityPicker } from "@/components/city-picker";
 import { useEclipsePath } from "@/hooks/use-eclipse-path";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
+import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
 import { buildMeta, getOrigin } from "@/lib/seo";
@@ -29,7 +30,12 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const t = getI18nInstance(context).getFixedT(locale, "eclipses");
 
-  return { ...details, city, page: getPageMeta(t, locale, details.eclipse, details.facts) };
+  return {
+    ...details,
+    city,
+    simulation: getEclipseSimulation(eclipse, city),
+    page: getPageMeta(t, locale, details.eclipse, details.facts),
+  };
 }
 
 export function meta({ params, matches, loaderData }: Route.MetaArgs) {

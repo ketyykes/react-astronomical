@@ -1,0 +1,345 @@
+import {
+  type AstroTime,
+  Body,
+  GeoMoon,
+  GeoVector,
+  KM_PER_AU,
+  MakeTime,
+  Observer,
+  ObserverVector,
+  Refraction,
+  RotateVector,
+  Rotation_EQJ_EQD,
+  Rotation_EQJ_HOR,
+  Search,
+  Vector,
+  VectorObserver,
+} from "astronomy-engine";
+
+import type { Eclipse, LunarEclipse, SolarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
+import type { City } from "@/lib/cities";
+import { getBestTime } from "@/lib/eclipse-format";
+
+export type SimulationEventKey = "peak" | keyof LunarEclipse["contacts"];
+
+export interface SimulationFrame {
+  time: string;
+  // 日食為月球中心相對太陽中心，月食為地影中心相對月球中心；
+  // x 向右為方位角增加的方向，y 向上為天頂方向，單位為被遮天體的視半徑
+  x: number;
+  y: number;
+  // 被遮住的面積比例（0–1）；月食只計本影
+  coverage: number;
+  // 被遮天體的仰角（度），含大氣折射，與專頁其他仰角及目錄的日出日落一致；地平線下為負值
+  altitude: number;
+}
+
+export interface EclipseSimulation {
+  type: Eclipse["type"];
+  // greatest 為日食的食甚地點，或月食食甚時月亮高掛的地點
+  viewpoint: "city" | "greatest";
+  location: { latitude: number; longitude: number };
+  // 被遮天體（日食為太陽、月食為月球）的半徑，作為長度單位
+  bodyRadius: 1;
+  // 遮蔽者（日食為月球、月食為地球本影）在 peakIndex 時的半徑
+  coverRadius: number;
+  // 只有月食提供
+  penumbraRadius?: number;
+  // 食甚；食甚在地平線下時為看得到的時段中最精彩的時刻
+  peakIndex: number;
+  // 影格間隔不完全相等，讓每個接觸時刻都有對應的影格
+  frames: SimulationFrame[];
+  // 依時間排序；資料沒有當地食甚時刻（食甚在地平線下）時不含 peak
+  events: { key: SimulationEventKey; index: number }[];
+}
+
+type Location = EclipseSimulation["location"];
+
+/** 以哪裡的視角、呈現哪段時間；時刻為毫秒 */
+interface Viewing {
+  viewpoint: EclipseSimulation["viewpoint"];
+  location: Location;
+  best: number;
+  events: { key: SimulationEventKey; time: number }[];
+}
+
+interface Sample {
+  x: number;
+  y: number;
+  coverRadius: number;
+  penumbraRadius?: number;
+  coverage: number;
+  altitude: number;
+}
+
+// 同一地點的日食由初虧到食甚、食甚到復圓都不到 3 小時
+const CONTACT_WINDOW = 3 * 3_600_000;
+const FRAME_INTERVALS = 88;
+const MARGIN_RATIO = 0.04;
+
+// 半徑（公里）採用 astronomy-engine 計算遮蔽比例與地影時的數值，結果才會與目錄一致
+const SUN_RADIUS = 695_700;
+const MOON_POLAR_RADIUS = 1736;
+const MOON_MEAN_RADIUS = 1737.4;
+// 平均半徑 6371 公里，加上會加大地影的 88 公里大氣
+const EARTH_SHADOW_RADIUS = 6459;
+
+function round(value: number, digits: number): number {
+  // 加 0 可將 -0 轉為 0
+  return Number(value.toFixed(digits)) + 0;
+}
+
+function toIsoSeconds(time: number): string {
+  return new Date(time).toISOString().replace(".000Z", "Z");
+}
+
+function subtract(a: Vector, b: Vector): Vector {
+  return new Vector(a.x - b.x, a.y - b.y, a.z - b.z, a.t);
+}
+
+function scale(vector: Vector, factor: number): Vector {
+  return new Vector(vector.x * factor, vector.y * factor, vector.z * factor, vector.t);
+}
+
+function dot(a: Vector, b: Vector): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/** 半徑為 1 的圓被半徑 coverRadius 的圓遮住的面積比例 */
+function getCoverage(coverRadius: number, distance: number): number {
+  if (distance >= 1 + coverRadius) {
+    return 0;
+  }
+  if (distance <= Math.abs(1 - coverRadius)) {
+    return Math.min(1, coverRadius ** 2);
+  }
+  // 兩圓重疊部分為兩個弓形，以公共弦分界
+  const bodyToChord = (1 - coverRadius ** 2 + distance ** 2) / (2 * distance);
+  const coverToChord = distance - bodyToChord;
+  const overlap =
+    Math.acos(bodyToChord) +
+    coverRadius ** 2 * Math.acos(coverToChord / coverRadius) -
+    distance * Math.sqrt(1 - bodyToChord ** 2);
+  return overlap / Math.PI;
+}
+
+/**
+ * 將垂直於視線的位移投影到面向 body 時的右方與上方。
+ * 兩個向量皆為地平座標（x 北、y 西、z 天頂）；以向量計算可避開方位角跨 360 度與天頂附近的問題
+ */
+function projectOffset(body: Vector, offset: Vector) {
+  const direction = scale(body, 1 / body.Length());
+  // 視線與天頂方向的夾角正弦，天體恰在天頂時沒有唯一的上方
+  const horizontal = Math.max(Math.hypot(direction.x, direction.y), 1e-9);
+  return {
+    x: (offset.x * direction.y - offset.y * direction.x) / horizontal,
+    y: (offset.z - dot(offset, direction) * direction.z) / horizontal,
+  };
+}
+
+function getAltitude(body: Vector): number {
+  const altitude = Math.asin(body.z / body.Length()) * (180 / Math.PI);
+  return altitude + Refraction("normal", altitude);
+}
+
+function getSolarSample(time: AstroTime, observer: Observer): Sample {
+  const place = ObserverVector(time, observer, false);
+  const rotation = Rotation_EQJ_HOR(time, observer);
+  const sun = RotateVector(rotation, subtract(GeoVector(Body.Sun, time, true), place));
+  const moon = RotateVector(rotation, subtract(GeoMoon(time), place));
+
+  // 以角半徑與角距離計算，並把月球放到與太陽相同的方向球面上
+  const sunRadius = Math.asin(SUN_RADIUS / KM_PER_AU / sun.Length());
+  const moonRadius = Math.asin(MOON_POLAR_RADIUS / KM_PER_AU / moon.Length());
+  const offset = subtract(scale(moon, 1 / moon.Length()), scale(sun, 1 / sun.Length()));
+  const { x, y } = projectOffset(sun, scale(offset, 1 / sunRadius));
+  const coverRadius = moonRadius / sunRadius;
+
+  return {
+    x,
+    y,
+    coverRadius,
+    coverage: getCoverage(coverRadius, offset.Length() / sunRadius),
+    altitude: getAltitude(sun),
+  };
+}
+
+function getLunarSample(time: AstroTime, observer: Observer): Sample {
+  const moon = GeoMoon(time);
+  const sun = GeoVector(Body.Sun, time, true);
+  // 地影軸線由地心指向太陽的反方向，取軸線上最接近月球的一點作為影子中心；
+  // 影子與月球距離相同，視差也相同，因此相對位移可直接用地心座標
+  const along = -dot(moon, sun) / dot(sun, sun);
+  const offset = scale(subtract(scale(sun, -along), moon), KM_PER_AU / MOON_MEAN_RADIUS);
+  const umbra = SUN_RADIUS - (1 + along) * (SUN_RADIUS - EARTH_SHADOW_RADIUS);
+  const penumbra = (1 + along) * (SUN_RADIUS + EARTH_SHADOW_RADIUS) - SUN_RADIUS;
+  const coverRadius = umbra / MOON_MEAN_RADIUS;
+
+  const rotation = Rotation_EQJ_HOR(time, observer);
+  const localMoon = RotateVector(rotation, subtract(moon, ObserverVector(time, observer, false)));
+
+  return {
+    ...projectOffset(localMoon, RotateVector(rotation, offset)),
+    coverRadius,
+    penumbraRadius: penumbra / MOON_MEAN_RADIUS,
+    coverage: getCoverage(coverRadius, offset.Length()),
+    altitude: getAltitude(localMoon),
+  };
+}
+
+function getEvents(times: Partial<Record<SimulationEventKey, string>>): Viewing["events"] {
+  return Object.entries(times)
+    .filter((entry): entry is [SimulationEventKey, string] => entry[1] !== undefined)
+    .map(([key, iso]) => ({ key, time: Date.parse(iso) }))
+    .sort((a, b) => a.time - b.time);
+}
+
+/** 目錄沒有食甚地點的接觸時刻，由兩圓外切（初虧、復圓）與內切（食既、生光）求得 */
+function getGreatestContacts(best: number, observer: Observer) {
+  const findContact = (limit: (coverRadius: number) => number, direction: 1 | -1) => {
+    // Search 只找由負轉正的時刻：食甚前兩圓接近、食甚後遠離
+    const getGap = (time: AstroTime) => {
+      const { x, y, coverRadius } = getSolarSample(time, observer);
+      return direction * (Math.hypot(x, y) - limit(coverRadius));
+    };
+    const outer = new Date(best + direction * CONTACT_WINDOW);
+    const [from, to] = direction === 1 ? [new Date(best), outer] : [outer, new Date(best)];
+    const time = Search(getGap, MakeTime(from), MakeTime(to));
+    return time ? toIsoSeconds(Math.round(time.date.getTime() / 1000) * 1000) : undefined;
+  };
+  const outside = (coverRadius: number) => 1 + coverRadius;
+  const inside = (coverRadius: number) => Math.abs(1 - coverRadius);
+
+  return {
+    partialBegin: findContact(outside, -1),
+    totalBegin: findContact(inside, -1),
+    totalEnd: findContact(inside, 1),
+    partialEnd: findContact(outside, 1),
+  };
+}
+
+function getSolarViewing(eclipse: SolarEclipse, city: City): Viewing | null {
+  const cityView = eclipse.cities[city.id];
+  if (cityView) {
+    const { begin, totalBegin, peak, totalEnd, end, visibleBegin, visibleEnd } = cityView;
+    // 日出或日落時遮得最多，表示當地食甚在地平線下，資料沒有該時刻
+    const isPeakHidden = peak === visibleBegin || peak === visibleEnd;
+    return {
+      viewpoint: "city",
+      location: { latitude: city.latitude, longitude: city.longitude },
+      best: Date.parse(peak),
+      events: getEvents({
+        partialBegin: begin,
+        totalBegin,
+        peak: isPeakHidden ? undefined : peak,
+        totalEnd,
+        partialEnd: end,
+      }),
+    };
+  }
+
+  if (!eclipse.greatest) {
+    return null;
+  }
+  const { latitude, longitude } = eclipse.greatest;
+  const best = Date.parse(eclipse.peak);
+  const observer = new Observer(latitude, longitude, 0);
+  const contacts = getGreatestContacts(best, observer);
+  return {
+    viewpoint: "greatest",
+    location: { latitude, longitude },
+    best,
+    events: getEvents({ ...contacts, peak: eclipse.peak }),
+  };
+}
+
+/** 當時月亮位於正南方、仰角 60 度的地點；不選月亮正下方，因為經過天頂前後畫面會急速翻轉 */
+function getMoonlitLocation(date: Date): Location {
+  const { latitude, longitude } = VectorObserver(
+    RotateVector(Rotation_EQJ_EQD(date), GeoMoon(date)),
+    true,
+  );
+  return { latitude: round(latitude + 30, 2), longitude: round(longitude, 2) };
+}
+
+function getLunarViewing(eclipse: LunarEclipse, city: City): Viewing {
+  const { penumbralBegin, partialBegin, totalBegin, totalEnd, partialEnd, penumbralEnd } =
+    eclipse.contacts;
+  const events = getEvents(
+    eclipse.kind === "penumbral"
+      ? { penumbralBegin, peak: eclipse.peak, penumbralEnd }
+      : { partialBegin, totalBegin, peak: eclipse.peak, totalEnd, partialEnd },
+  );
+  const best = getBestTime(eclipse, city.id);
+
+  if (eclipse.cities[city.id]) {
+    return {
+      viewpoint: "city",
+      location: { latitude: city.latitude, longitude: city.longitude },
+      best: best.getTime(),
+      events,
+    };
+  }
+  return {
+    viewpoint: "greatest",
+    location: getMoonlitLocation(best),
+    best: best.getTime(),
+    events,
+  };
+}
+
+/** 將接觸時刻之間各自等分，時間總長約分成 FRAME_INTERVALS 格，每段至少一格 */
+function getFrameTimes(keyTimes: number[]): number[] {
+  const begin = Math.min(...keyTimes);
+  const end = Math.max(...keyTimes);
+  const margin = (end - begin) * MARGIN_RATIO;
+  const bounds = [...new Set([begin - margin, ...keyTimes, end + margin])].sort((a, b) => a - b);
+  const interval = (end - begin + 2 * margin) / FRAME_INTERVALS;
+
+  const times = bounds.slice(1).flatMap((bound, index) => {
+    const from = bounds[index];
+    const count = Math.max(1, Math.round((bound - from) / interval));
+    return Array.from({ length: count }, (_, step) => from + ((bound - from) * step) / count);
+  });
+  return [...times, end + margin].map((time) => Math.round(time / 1000) * 1000);
+}
+
+/** 食相模擬的影格；日偏食沒有食甚地點，所選城市又看不到時為 null */
+export function getEclipseSimulation(eclipse: Eclipse, city: City): EclipseSimulation | null {
+  const viewing =
+    eclipse.type === "solar" ? getSolarViewing(eclipse, city) : getLunarViewing(eclipse, city);
+  if (!viewing) {
+    return null;
+  }
+
+  const { viewpoint, location, best, events } = viewing;
+  const observer = new Observer(location.latitude, location.longitude, 0);
+  const getSample = eclipse.type === "solar" ? getSolarSample : getLunarSample;
+  const times = getFrameTimes([best, ...events.map(({ time }) => time)]);
+  const samples = times.map((time) => getSample(MakeTime(new Date(time)), observer));
+  const peakIndex = times.indexOf(best);
+  const { coverRadius, penumbraRadius } = samples[peakIndex];
+
+  // 接觸時刻只到秒，月球半徑取法也略有不同，邊界上可能差一絲；全食階段（遮蔽者較大）一律視為完全遮住
+  const totalBegin = events.find(({ key }) => key === "totalBegin")?.time ?? Infinity;
+  const totalEnd = events.find(({ key }) => key === "totalEnd")?.time ?? -Infinity;
+  const isTotal = (time: number) => coverRadius >= 1 && time >= totalBegin && time <= totalEnd;
+
+  return {
+    type: eclipse.type,
+    viewpoint,
+    location,
+    bodyRadius: 1,
+    coverRadius: round(coverRadius, 4),
+    ...(penumbraRadius !== undefined && { penumbraRadius: round(penumbraRadius, 4) }),
+    peakIndex,
+    frames: samples.map(({ x, y, coverage, altitude }, index) => ({
+      time: toIsoSeconds(times[index]),
+      x: round(x, 3),
+      y: round(y, 3),
+      coverage: isTotal(times[index]) ? 1 : round(coverage, 4),
+      altitude: round(altitude, 1),
+    })),
+    events: events.map(({ key, time }) => ({ key, index: times.indexOf(time) })),
+  };
+}
