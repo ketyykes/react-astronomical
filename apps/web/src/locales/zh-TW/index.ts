@@ -12,6 +12,7 @@ import login from "./login";
 import mars from "./mars";
 import meteors from "./meteors";
 import moon from "./moon";
+import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
 import sky from "./sky";
@@ -33,6 +34,7 @@ export default {
   mars,
   meteors,
   moon,
+  planets,
   probes,
   regions,
   sky,

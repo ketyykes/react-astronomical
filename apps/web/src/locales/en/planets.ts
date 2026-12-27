@@ -1,0 +1,165 @@
+import type zhTW from "../zh-TW/planets";
+import sky from "./sky";
+
+const { aqr, ari, cap, cnc, gem, leo, lib, oph, ori, peg, psc, sco, sgr, tau, vir } =
+  sky.constellations;
+
+export default {
+  meta: {
+    title: "Which planets can you see tonight? Times and directions by city",
+    description:
+      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, and a year of oppositions, elongations and conjunctions. Choose from Taipei, Tokyo, London, New York and more.",
+  },
+  name: "Planets",
+  title: "Which planets can you see from {{city}} tonight?",
+  names: {
+    ...sky.planets,
+    uranus: "Uranus",
+    neptune: "Neptune",
+  },
+  constellations: {
+    aqr,
+    ari,
+    cap,
+    cnc,
+    gem,
+    leo,
+    lib,
+    oph,
+    ori,
+    peg,
+    psc,
+    sco,
+    sgr,
+    tau,
+    vir,
+    cet: "Cetus",
+    crv: "Corvus",
+    sex: "Sextans",
+  },
+  position: {
+    direction: "in the {{direction}}, about {{altitude}}° up",
+    overhead: "almost overhead, about {{altitude}}° up",
+  },
+  answer: {
+    visible_one:
+      "On the night of {{date}}, you can see {{count}} planet from {{city}} with the naked eye: {{groups}}.",
+    visible_other:
+      "On the night of {{date}}, you can see {{count}} planets from {{city}} with the naked eye: {{groups}}.",
+    none: "On the night of {{date}}, you can't see any planets from {{city}} with the naked eye. The list below explains why.",
+    groups: {
+      evening: "{{planets}} in the evening",
+      allNight: "{{planets}} all night",
+      midnight: "{{planets}} in the middle of the night",
+      morning: "{{planets}} in the early morning",
+    },
+    since: "{{planet}} (from {{start}})",
+    during: "{{planet}} ({{start}} to {{end}})",
+    brightest: "The brightest is {{planet}}, highest at {{time}} on {{date}}, {{position}}.",
+    only: "It is highest at {{time}} on {{date}}, {{position}}.",
+    faint: "With binoculars you can also find {{planets}}.",
+  },
+  list: {
+    title: "How to find each planet tonight",
+    note: "Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight.",
+    telescope:
+      "None of the five naked-eye planets needs a telescope. A small one adds Saturn's rings, Jupiter's four largest moons, and the phases of Venus, which look like those of the Moon.",
+    periods: {
+      evening: "Evening",
+      allNight: "All night",
+      midnight: "Middle of the night",
+      morning: "Early morning",
+    },
+    hidden: "Not visible tonight",
+    when: "Visible from <start>{{start}}</start> to <end>{{end}}</end>, highest at <best>{{best}}</best>, {{position}}.",
+    reasons: {
+      nearSun: "Too close to the Sun and lost in its glare.",
+      noDarkness:
+        "The sky never gets fully dark at this time of year, so a planet this faint is lost.",
+      belowHorizon: "Below the horizon while the sky is dark.",
+      tooLow: "Less than 10° above the horizon while the sky is dark.",
+    },
+    magnitude: "Magnitude",
+    magnitudeValue: "{{magnitude}}",
+    constellation: "Constellation",
+    equipment: "Use",
+    equipments: { nakedEye: "naked eye", binoculars: "binoculars" },
+  },
+  events: {
+    title: "Planet events in the next 12 months",
+    note: "At opposition, an outer planet is directly opposite the Sun. At greatest elongation, Mercury or Venus appears farthest from the Sun. In a conjunction, two planets appear close together. Dates are the best day to look from {{city}}; for events you can't see, they are the local date of the event itself.",
+    names: {
+      opposition: "{{planet}} at opposition",
+      elongation: {
+        east: "{{planet}} at greatest eastern elongation",
+        west: "{{planet}} at greatest western elongation",
+      },
+      conjunction: "Conjunction of {{first}} and {{second}}",
+    },
+    facts: {
+      opposition:
+        "{{planet}} is opposite the Sun. For a few weeks around this date it is at its closest and brightest.",
+      elongation: {
+        east: "{{planet}} appears farthest from the Sun, about {{degrees}}° away, in the sky after sunset.",
+        west: "{{planet}} appears farthest from the Sun, about {{degrees}}° away, in the sky before sunrise.",
+      },
+      conjunction: "At their closest they are about {{degrees}}° apart, {{comparison}}.",
+      veryClose:
+        "At their closest they are less than 0.1° apart and look almost merged to the naked eye.",
+    },
+    moonWidths: {
+      under: "less than the width of a full moon",
+      about: "about the width of a full moon",
+      over: "slightly more than the width of a full moon",
+      many: "about {{count}} full moons side by side",
+    },
+    views: {
+      allNight: "Visible all night ({{start}} to {{end}}), highest at {{time}}, {{position}}.",
+      partOfNight: "Visible from {{start}} to {{end}}, highest at {{time}}, {{position}}.",
+      binoculars: "You need binoculars.",
+      evening: "Visible in the evening: once it is dark enough at {{time}}, look {{position}}.",
+      morning:
+        "Visible in the early morning: just before the sky brightens at {{time}}, look {{position}}.",
+    },
+    hidden: {
+      nearSun: "Not visible: too close to the Sun. Do not look for it with a telescope.",
+      noDarkness: "Not visible from {{city}}: the sky never gets fully dark at this time of year.",
+      belowHorizon: "Not visible from {{city}}: below the horizon once the sky is dark enough.",
+      tooLow: "Not visible from {{city}}: less than 10° up once the sky is dark enough.",
+    },
+    warning:
+      "Never point a telescope or binoculars near the Sun to look for a planet. The moment the Sun enters the view, it causes <safety>instant, severe eye injury</safety>. For planets at dawn or dusk, put the telescope away before sunrise, or wait until the Sun has fully set.",
+  },
+  faq: {
+    title: "Common questions",
+    venusOrJupiter: {
+      question: "Is that Venus or Jupiter?",
+      answer:
+        "Start with the time: if it is high in the sky in the middle of the night, it is not Venus. Venus orbits closer to the Sun than we do, so it is <position>only visible before sunrise or after sunset</position>, while Jupiter can be high at midnight. When both are up, the brighter one is Venus; <brightness>Jupiter is much less bright</brightness>.",
+    },
+    twinkle: {
+      question: "Why don't planets twinkle much?",
+      answer:
+        "Planets hardly twinkle because they are far closer to us than the stars, so they appear as tiny disks rather than points of light. Moving air makes a point of light flicker, but <disc>the light from different parts of a disk evens out</disc>, so its brightness stays steadier. It is not a strict rule: near the horizon, where the light passes through more air, planets can twinkle too.",
+    },
+    uranusNeptune: {
+      question: "Can you see Uranus and Neptune?",
+      answer:
+        "Yes, but you need at least binoculars. Uranus, at about magnitude 5.7, is just visible to the naked eye only <uranus>under moonless skies free of light pollution, if you know exactly where to look</uranus>. Neptune is fainter still and <neptune>not visible to the naked eye</neptune>. Both can be spotted <binoculars>through most binoculars</binoculars> if you know where to point them, but they look like dim stars, so you need a star chart to tell them apart. For a better view, <telescope>NASA recommends a telescope</telescope>.",
+    },
+    parade: {
+      question: "What is a planet parade, and when is the next one?",
+      answer:
+        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, the best dates in Taipei are around October 21 to 24.",
+    },
+  },
+  sources: {
+    title: "Sources and limits",
+    engine:
+      "Planet positions, brightness and visible times are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
+    rules:
+      "“Visible” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
+    limits:
+      "Weather, light pollution, terrain and buildings are not taken into account, so check the forecast before you go out.",
+  },
+} satisfies typeof zhTW;

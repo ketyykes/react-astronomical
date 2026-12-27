@@ -1,0 +1,152 @@
+import sky from "./sky";
+
+const { aqr, ari, cap, cnc, gem, leo, lib, oph, ori, peg, psc, sco, sgr, tau, vir } =
+  sky.constellations;
+
+export default {
+  meta: {
+    title: "今晚看得到哪些行星？水星到海王星的時間與方位",
+    description:
+      "你的城市今晚看得到哪些行星、幾點往哪個方向找、需不需要望遠鏡，以及未來一年的行星衝、大距與相合。可選台北、高雄、香港、東京、倫敦、紐約等城市。",
+  },
+  name: "行星",
+  title: "{{city}}今晚看得到<wbr/>哪些行星？",
+  names: {
+    ...sky.planets,
+    uranus: "天王星",
+    neptune: "海王星",
+  },
+  // 只列行星會經過的星座
+  constellations: {
+    aqr,
+    ari,
+    cap,
+    cnc,
+    gem,
+    leo,
+    lib,
+    oph,
+    ori,
+    peg,
+    psc,
+    sco,
+    sgr,
+    tau,
+    vir,
+    cet: "鯨魚座",
+    crv: "烏鴉座",
+    sex: "六分儀座",
+  },
+  position: {
+    direction: "在{{direction}}方、仰角約 {{altitude}} 度",
+    overhead: "幾乎在頭頂，仰角約 {{altitude}} 度",
+  },
+  answer: {
+    visible_one: "{{date}}這一晚，在{{city}}用肉眼看得到 {{count}} 顆行星：{{groups}}。",
+    visible_other: "{{date}}這一晚，在{{city}}用肉眼看得到 {{count}} 顆行星：{{groups}}。",
+    none: "{{date}}這一晚，在{{city}}用肉眼看不到任何一顆行星，原因列在下方清單裡。",
+    groups: {
+      evening: "傍晚有{{planets}}",
+      allNight: "整夜有{{planets}}",
+      midnight: "深夜有{{planets}}",
+      morning: "清晨有{{planets}}",
+    },
+    // 清晨那組若在午夜前就看得到，標出從幾點開始；深夜那組與要用雙筒望遠鏡的標出起訖
+    since: "{{planet}}（{{start}} 起）",
+    during: "{{planet}}（{{start}} 到 {{end}}）",
+    brightest: "最亮的是{{planet}}，{{date}} {{time}} 位置最高，{{position}}。",
+    only: "它在 {{date}} {{time}} 位置最高，{{position}}。",
+    faint: "{{planets}}也在天上，但要用雙筒望遠鏡找。",
+  },
+  list: {
+    title: "七顆行星今晚怎麼找",
+    note: "時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度。看得到的時段偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。",
+    telescope:
+      "五顆肉眼行星都不需要望遠鏡。如果有小型天文望遠鏡，還能看到土星環、木星的四顆大衛星，以及金星像月亮一樣的盈虧。",
+    periods: { evening: "傍晚", allNight: "整夜", midnight: "深夜", morning: "清晨" },
+    hidden: "今晚看不到",
+    when: "<start>{{start}}</start> 到 <end>{{end}}</end> 看得到，<best>{{best}}</best> 位置最高，{{position}}。",
+    reasons: {
+      nearSun: "離太陽太近，被日光蓋過。",
+      noDarkness: "這個季節整夜天色都不會全暗，看不到這麼暗的行星。",
+      belowHorizon: "天黑的時候都在地平線下。",
+      tooLow: "天黑的時候位置太低，仰角不到 10 度。",
+    },
+    magnitude: "亮度",
+    magnitudeValue: "{{magnitude}} 等",
+    constellation: "星座",
+    equipment: "器材",
+    equipments: { nakedEye: "肉眼", binoculars: "雙筒望遠鏡" },
+  },
+  events: {
+    title: "未來一年的行星大事",
+    note: "「衝」是外側的行星來到太陽的正對面，「大距」是水星或金星看起來離太陽最遠，「相合」是兩顆行星看起來靠得很近。日期是在{{city}}最適合看的那一天；看不到的，列出事件發生的當地日期。",
+    names: {
+      opposition: "{{planet}}衝",
+      elongation: { east: "{{planet}}東大距", west: "{{planet}}西大距" },
+      conjunction: "{{first}}與{{second}}相合",
+    },
+    facts: {
+      opposition: "{{planet}}在太陽的正對面，前後幾週離地球最近，也最亮。",
+      elongation: {
+        east: "從地球看，{{planet}}離太陽最遠，約 {{degrees}} 度，在日落後的天空。",
+        west: "從地球看，{{planet}}離太陽最遠，約 {{degrees}} 度，在日出前的天空。",
+      },
+      conjunction: "最接近時相距約 {{degrees}} 度，{{comparison}}。",
+      veryClose: "最接近時相距不到 0.1 度，肉眼看起來幾乎疊在一起。",
+    },
+    // 滿月的視直徑約 0.5 度
+    moonWidths: {
+      under: "不到一個滿月的寬度",
+      about: "大約一個滿月的寬度",
+      over: "比一個滿月再寬一點",
+      many: "大約是 {{count}} 個滿月排成一排的寬度",
+    },
+    views: {
+      allNight: "整夜看得到（{{start}} 到 {{end}}），{{time}} 位置最高，{{position}}。",
+      partOfNight: "{{start}} 到 {{end}} 看得到，{{time}} 位置最高，{{position}}。",
+      binoculars: "要用雙筒望遠鏡找。",
+      evening: "傍晚看得到，{{time}} 天色夠暗時{{position}}。",
+      morning: "清晨看得到，{{time}} 天色變亮前{{position}}。",
+    },
+    hidden: {
+      nearSun: "看不到，因為離太陽太近。不要用望遠鏡找。",
+      noDarkness: "在{{city}}看不到，因為這時整夜天色都不會全暗。",
+      belowHorizon: "在{{city}}看不到，因為天色夠暗時它在地平線下。",
+      tooLow: "在{{city}}看不到，因為天色夠暗時仰角不到 10 度。",
+    },
+    warning:
+      "不要用望遠鏡或雙筒望遠鏡對著太陽附近找行星。太陽只要進入視野，就會<safety>立刻造成嚴重的眼睛傷害</safety>。看清晨或傍晚的行星，要在日出前收起望遠鏡，或等太陽完全落下再拿出來。",
+  },
+  faq: {
+    title: "常見問題",
+    venusOrJupiter: {
+      question: "怎麼分辨是金星還是木星？",
+      answer:
+        "先看時間：半夜還高掛在天上的，一定不是金星。金星的軌道在地球內側，<position>只在日出前或日落後看得到</position>，不會在深夜高掛，木星就可以。兩顆同時出現時，更亮的那顆是金星，<brightness>木星比它暗得多</brightness>。",
+    },
+    twinkle: {
+      question: "行星為什麼看起來不太閃？",
+      answer:
+        "行星不太閃，是因為它離我們比恆星近得多，看起來是一個很小的圓面，而不是一個光點。大氣的擾動會讓光點忽明忽暗，但<disc>圓面上各處的光會互相抵消</disc>，亮度就穩定得多。這不是絕對的：行星靠近地平線時，光要穿過更多大氣，也可能會閃。",
+    },
+    uranusNeptune: {
+      question: "天王星和海王星看得到嗎？",
+      answer:
+        "看得到，但至少要準備雙筒望遠鏡。天王星約 5.7 等，只有在<uranus>沒有月光和光害、也知道確切位置</uranus>時，才勉強能用肉眼看到；海王星更暗，<neptune>肉眼看不到</neptune>。只要知道往哪裡找，<binoculars>大多數雙筒望遠鏡</binoculars>都看得到這兩顆，不過看起來只像暗淡的星星，要對照星圖才認得出來。想看得更清楚，<telescope>NASA 建議用天文望遠鏡</telescope>。",
+    },
+    parade: {
+      question: "「行星連珠」是什麼？什麼時候有？",
+      answer:
+        "「行星連珠」通常是指好幾顆行星同時出現在天空中，不是它們在太空中排成一直線。行星繞太陽的軌道幾乎在同一個平面上，所以從地球看，<line>它們本來就會沿著一條線分布</line>。四、五顆肉眼看得到的行星同時出現，<often>通常每幾年才有一次</often>，每次會持續幾天到幾週。NASA 列出的五顆到齊，是 <list>2028 年 10 月下旬的日出前</list>；依本站計算，在台北大約是 10 月 21 日到 24 日。",
+    },
+  },
+  sources: {
+    title: "資料來源與限制",
+    engine:
+      "行星的位置、亮度與看得到的時段，由 <engine>Astronomy Engine</engine> 在開啟頁面時依城市計算；行星大事的時刻也用它事先算好。",
+    rules:
+      "「看得到」是指仰角至少 10 度，而且天色夠暗：肉眼行星以太陽低於地平線 6 度為準，天王星和海王星以低於 18 度（天色全暗）為準。亮度是視星等，數字越小越亮。相合只列五顆肉眼行星之間小於 5 度的。",
+    limits: "這裡沒有考慮天氣、光害、地形與大樓遮擋，出門前請再看一下天氣預報。",
+  },
+};

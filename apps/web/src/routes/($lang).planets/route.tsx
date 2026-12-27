@@ -1,0 +1,75 @@
+import { Trans, useTranslation } from "react-i18next";
+
+import { CityPicker } from "@/components/city-picker";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getPlanetNight } from "@/lib/astronomy/planets.server";
+import { resolveCity } from "@/lib/cities";
+import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import resources from "@/locales";
+
+import type { Route } from "./+types/route";
+import { PlanetEvents } from "./components/planet-events";
+import { PlanetFaq } from "./components/planet-faq";
+import { PlanetList } from "./components/planet-list";
+import { PlanetSources } from "./components/planet-sources";
+import { PlanetsAnswer } from "./components/planets-answer";
+import { getUpcomingPlanetEvents } from "./upcoming-planet-events.server";
+
+export function loader({ url }: Route.LoaderArgs) {
+  const city = resolveCity(url.searchParams.get("city"));
+  const now = new Date();
+
+  return {
+    city,
+    now,
+    night: getPlanetNight(now, city),
+    events: getUpcomingPlanetEvents(now, city),
+  };
+}
+
+export function meta({ params, matches }: Route.MetaArgs) {
+  const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
+  const { common, planets } = resources[locale];
+  const origin = getOrigin(matches);
+  const path = "/planets";
+
+  return buildMeta({
+    origin,
+    path,
+    locale,
+    title: planets.meta.title,
+    description: planets.meta.description,
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: planets.name, path },
+    ]),
+  });
+}
+
+export default function Planets({ loaderData }: Route.ComponentProps) {
+  const { t } = useTranslation(["planets", "cities"]);
+  const { city, now, night, events } = loaderData;
+
+  return (
+    <div className="space-y-12 lg:space-y-16">
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
+        <div className="space-y-6">
+          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+            <Trans
+              t={t}
+              i18nKey="title"
+              values={{ city: t(`cities:${city.id}`) }}
+              components={{ wbr: <wbr /> }}
+            />
+          </h1>
+          <CityPicker cityId={city.id} />
+        </div>
+        <PlanetsAnswer night={night} now={now} city={city} />
+      </div>
+      <PlanetList planets={night.planets} city={city} />
+      <PlanetEvents events={events} city={city} />
+      <PlanetFaq />
+      <PlanetSources />
+    </div>
+  );
+}

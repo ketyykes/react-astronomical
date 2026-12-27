@@ -10,6 +10,7 @@ export default {
     eclipses: "日月食",
     meteors: "流星雨",
     moon: "月相",
+    planets: "行星",
     iss: "太空站",
     launches: "發射",
     probes: "探測器",
