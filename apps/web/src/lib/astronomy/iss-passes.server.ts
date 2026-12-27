@@ -12,6 +12,7 @@ import {
   type SatRec,
 } from "satellite.js";
 
+import { KM_PER_AU } from "@/lib/astronomy/constants";
 import type { IssOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { DARK_SKY_SUN_ALTITUDE } from "@/lib/astronomy/tonight.server";
 import type { City, CityId } from "@/lib/cities";
@@ -37,7 +38,6 @@ export interface IssPass {
 
 const MIN_ALTITUDE = 10;
 const EARTH_RADIUS_KM = 6378.137;
-const KM_PER_AU = 149_597_870.7;
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
