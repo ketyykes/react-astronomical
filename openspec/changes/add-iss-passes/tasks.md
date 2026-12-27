@@ -2,10 +2,10 @@
 
 ## 1. 軌道資料與過境計算
 
-- [ ] 1.1 RED: write tests `orbit_elements_are_fetched_once_within_ttl`, `old_orbit_elements_disable_predictions`, `corrupted_orbit_elements_keep_last_good_data`
-- [ ] 1.2 GREEN: 抽出共用的來源快取，新增軌道根數擷取
-- [ ] 1.3 RED: write tests `passes_meet_visibility_rules`, `passes_match_dense_reference`, `pass_ends_at_earth_shadow`
-- [ ] 1.4 GREEN: 新增可見過境計算
+- [x] 1.1 RED: write tests `orbit_elements_are_fetched_once_within_ttl`, `old_orbit_elements_disable_predictions`, `corrupted_orbit_elements_keep_last_good_data`
+- [x] 1.2 GREEN: 抽出共用的來源快取，新增軌道根數擷取
+- [x] 1.3 RED: write tests `passes_meet_visibility_rules`, `passes_match_dense_reference`, `pass_ends_at_earth_shadow`
+- [x] 1.4 GREEN: 新增可見過境計算
 
 ## 2. 共用星圖與路徑
 
