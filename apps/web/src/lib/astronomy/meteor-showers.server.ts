@@ -1,14 +1,80 @@
-import { SearchSunLongitude } from "astronomy-engine";
+import {
+  Body,
+  Illumination,
+  Observer,
+  RotateVector,
+  Rotation_EQJ_HOR,
+  SearchSunLongitude,
+  Spherical,
+  VectorFromSphere,
+} from "astronomy-engine";
 
 import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
+import {
+  DARK_SKY_SUN_ALTITUDE,
+  getHorizontalPosition,
+  getLatestNoon,
+} from "@/lib/astronomy/tonight.server";
+import type { City } from "@/lib/cities";
 
-const DAY = 86_400_000;
+// 最佳時段的月光影響；none 表示月亮在地平線下或只是細月
+export type MoonInterference = "none" | "mild" | "severe";
+
+export interface ShowerHour {
+  time: Date;
+  // 理想暗空下每小時預估流星數（整數）
+  rate: number;
+  radiantAltitude: number;
+  sunAltitude: number;
+  moonAltitude: number;
+}
+
+export interface ShowerNight {
+  peak: Date;
+  // 觀測夜的起點（當地正午）
+  nightStart: Date;
+  // 日落到日出，每 30 分鐘一筆，對齊當地整點與半點
+  hours: ShowerHour[];
+  // 預估值整夜為 0 時為 null
+  best: {
+    from: Date;
+    to: Date;
+    rate: number;
+    radiantAltitude: number;
+    radiantAzimuth: number;
+  } | null;
+  moon: { illumination: number; interference: MoonInterference };
+}
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 const TROPICAL_YEAR_DAYS = 365.2422;
 const J2000 = Date.parse("2000-01-01T12:00:00Z");
 // 黃經總歲差（度／儒略世紀）
 const PRECESSION_PER_CENTURY = 1.396971;
 // 1 月 1 日前後的太陽黃經
 const NEW_YEAR_SOLAR_LONGITUDE = 280;
+
+const SAMPLE_INTERVAL = HOUR / 2;
+// 日出日落時太陽中心的仰角（度），含大氣折射與太陽半徑
+const SUNSET_SUN_ALTITUDE = -0.833;
+
+// 太陽低於此仰角（度）時天色全黑
+const DARKEST_SUN_ALTITUDE = -18;
+// 太陽比全黑時每高出這個度數，極限星等損失的平方根增加 1：-12 度損失 1 等，-6 度損失 4 等
+const TWILIGHT_DEGREES_PER_ROOT_MAGNITUDE = 6;
+// 滿月高掛時損失的極限星等（6.5 降到約 3.8）
+const FULL_MOON_MAGNITUDE_LOSS = 2.75;
+// 月亮越接近滿月，亮度增加越快；1.5 次方使弦月約損失 1 等，細月幾乎沒有影響
+const MOON_ILLUMINATION_EXPONENT = 1.5;
+// 月光每多穿過一個大氣質量約減弱 0.15 等，因此月亮高掛時影響幾乎相同，接近地平線才明顯變小
+const MOONLIGHT_EXTINCTION = 0.15;
+
+// 預估值達到最高值的這個比例以上，就算在最佳時段內
+const BEST_WINDOW_RATIO = 0.8;
+// 月光造成的極限星等損失：低於 MILD 可忽略；弦月高掛約 1 等，達到 SEVERE 表示比弦月更亮
+const MILD_MOONLIGHT_LOSS = 0.2;
+const SEVERE_MOONLIGHT_LOSS = 1.2;
 
 // 在估計時刻前後 5 天內，找出太陽到達指定 J2000 黃經的時刻
 function searchSolarLongitude(longitude: number, estimate: number): Date {
@@ -52,4 +118,204 @@ export function getActivePeriod(shower: MeteorShower, peak: Date): { from: Date;
 
 export function findShower(id: string): MeteorShower | null {
   return METEOR_SHOWERS.find((shower) => shower.id === id) ?? null;
+}
+
+interface NightSample extends ShowerHour {
+  exactRate: number;
+  radiantAzimuth: number;
+}
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+function getTwilightLoss(sunAltitude: number): number {
+  const degrees = Math.max(0, sunAltitude - DARKEST_SUN_ALTITUDE);
+  return (degrees / TWILIGHT_DEGREES_PER_ROOT_MAGNITUDE) ** 2;
+}
+
+function getMoonlightLoss(moonAltitude: number, illumination: number): number {
+  if (moonAltitude <= 0) {
+    return 0;
+  }
+  const airMass = 1 / Math.sin(toRadians(moonAltitude));
+  const zenithLoss = FULL_MOON_MAGNITUDE_LOSS * illumination ** MOON_ILLUMINATION_EXPONENT;
+  return Math.max(0, zenithLoss - MOONLIGHT_EXTINCTION * (airMass - 1));
+}
+
+// 輻射點的仰角與方位角（度）。座標為 J2000，需一併換算歲差；
+// 輻射點每日約漂移 1 度，極大夜與表列位置相差很小，因此忽略
+function getRadiantPosition(shower: MeteorShower, time: Date, observer: Observer) {
+  const { ra, dec } = shower.radiant;
+  const { x, y, z } = RotateVector(
+    Rotation_EQJ_HOR(time, observer),
+    VectorFromSphere(new Spherical(dec, ra, 1), time),
+  );
+  // 地平座標的 x 朝北、y 朝西、z 朝天頂
+  return {
+    altitude: (Math.asin(z) * 180) / Math.PI,
+    azimuth: ((Math.atan2(-y, x) * 180) / Math.PI + 360) % 360,
+  };
+}
+
+// ZHR × sin(輻射點仰角) ÷ r^(6.5 − 極限星等) × 活動衰減。
+// 6.5 是 ZHR 定義所用的理想暗空極限星等，因此指數就是天色造成的星等損失
+function getExpectedRate(
+  shower: MeteorShower,
+  peak: Date,
+  hour: Omit<ShowerHour, "rate">,
+  moonIllumination: number,
+): number {
+  if (hour.radiantAltitude <= 0 || hour.sunAltitude > DARK_SKY_SUN_ALTITUDE) {
+    return 0;
+  }
+  // 暮光與月光只計較亮的一方
+  const magnitudeLoss = Math.max(
+    getTwilightLoss(hour.sunAltitude),
+    getMoonlightLoss(hour.moonAltitude, moonIllumination),
+  );
+  // 前後一天內以太陽平均速度換算黃經差即可，誤差約 3%
+  const longitudeOffset =
+    ((hour.time.getTime() - peak.getTime()) / DAY) * (360 / TROPICAL_YEAR_DAYS);
+  const decayRate = longitudeOffset < 0 ? shower.riseRate : shower.fallRate;
+
+  return (
+    (shower.zhr *
+      Math.sin(toRadians(hour.radiantAltitude)) *
+      10 ** (-decayRate * Math.abs(longitudeOffset))) /
+    shower.populationIndex ** magnitudeLoss
+  );
+}
+
+// 與預估值共用同一個月光模型，避免月亮剛升起或將落下時標示與數字矛盾
+function getMoonInterference(moonAltitude: number, illumination: number): MoonInterference {
+  const loss = getMoonlightLoss(moonAltitude, illumination);
+  if (loss < MILD_MOONLIGHT_LOSS) {
+    return "none";
+  }
+  if (loss < SEVERE_MOONLIGHT_LOSS) {
+    return "mild";
+  }
+  return "severe";
+}
+
+function sampleNight(
+  shower: MeteorShower,
+  peak: Date,
+  nightStart: Date,
+  observer: Observer,
+): NightSample[] {
+  // 照亮比例一夜只變化幾個百分點，取午夜的值即可
+  const { phase_fraction: illumination } = Illumination(
+    Body.Moon,
+    new Date(nightStart.getTime() + DAY / 2),
+  );
+  const samples: NightSample[] = [];
+
+  // 清單中的城市與 UTC 都相差整數小時，從正午起算即可對齊當地整點
+  for (let offset = 0; offset < DAY; offset += SAMPLE_INTERVAL) {
+    const time = new Date(nightStart.getTime() + offset);
+    const sunAltitude = getHorizontalPosition(Body.Sun, time, observer).altitude;
+    if (sunAltitude > SUNSET_SUN_ALTITUDE) {
+      continue;
+    }
+    const radiant = getRadiantPosition(shower, time, observer);
+    const hour = {
+      time,
+      radiantAltitude: radiant.altitude,
+      sunAltitude,
+      moonAltitude: getHorizontalPosition(Body.Moon, time, observer).altitude,
+    };
+    const exactRate = getExpectedRate(shower, peak, hour, illumination);
+    samples.push({
+      ...hour,
+      rate: Math.round(exactRate),
+      exactRate,
+      radiantAzimuth: radiant.azimuth,
+    });
+  }
+  return samples;
+}
+
+function getBestIndex(samples: NightSample[]): number {
+  const rates = samples.map((sample) => sample.exactRate);
+  return rates.indexOf(Math.max(...rates));
+}
+
+// 從最高值往前後延伸，取預估值相近的連續時段
+function getBestWindow(samples: NightSample[], bestIndex: number): ShowerNight["best"] {
+  const best = samples[bestIndex];
+  if (best.rate === 0) {
+    return null;
+  }
+  const isGood = (sample: NightSample | undefined) =>
+    sample !== undefined && sample.exactRate >= best.exactRate * BEST_WINDOW_RATIO;
+
+  let first = bestIndex;
+  let last = bestIndex;
+  while (isGood(samples[first - 1])) {
+    first -= 1;
+  }
+  while (isGood(samples[last + 1])) {
+    last += 1;
+  }
+  // 只有一筆達標時併入較高的相鄰一筆，避免起訖相同
+  if (first === last) {
+    const previousRate = samples[first - 1]?.exactRate ?? -1;
+    const nextRate = samples[last + 1]?.exactRate ?? -1;
+    if (previousRate > nextRate) {
+      first -= 1;
+    } else {
+      last += 1;
+    }
+  }
+  return {
+    from: samples[first].time,
+    to: samples[last].time,
+    rate: best.rate,
+    radiantAltitude: best.radiantAltitude,
+    radiantAzimuth: best.radiantAzimuth,
+  };
+}
+
+// 極大在夜間時就是當夜；在白天時則是前後兩夜
+function getCandidateNights(peak: Date, city: City, observer: Observer): Date[] {
+  const noon = getLatestNoon(peak, city);
+  if (getHorizontalPosition(Body.Sun, peak, observer).altitude <= SUNSET_SUN_ALTITUDE) {
+    return [noon];
+  }
+  const isAfternoon = peak.getTime() - noon.getTime() < DAY / 2;
+  // 位移 12 或 36 小時落在相鄰日的午夜前後，不受日光節約時間轉換影響
+  const adjacent = noon.getTime() + (isAfternoon ? -DAY / 2 : DAY * 1.5);
+  return [noon, getLatestNoon(new Date(adjacent), city)];
+}
+
+// 離極大最近的觀測夜；有前後兩夜可選時，取最高預估值較高的一夜
+export function getShowerNight(shower: MeteorShower, peak: Date, city: City): ShowerNight {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const [night] = getCandidateNights(peak, city, observer)
+    .map((nightStart) => {
+      const samples = sampleNight(shower, peak, nightStart, observer);
+      const bestIndex = getBestIndex(samples);
+      return { nightStart, samples, bestIndex, best: samples[bestIndex] };
+    })
+    .sort((a, b) => b.best.exactRate - a.best.exactRate);
+
+  const { phase_fraction: illumination } = Illumination(Body.Moon, night.best.time);
+  return {
+    peak,
+    nightStart: night.nightStart,
+    hours: night.samples.map(({ time, rate, radiantAltitude, sunAltitude, moonAltitude }) => ({
+      time,
+      rate,
+      radiantAltitude,
+      sunAltitude,
+      moonAltitude,
+    })),
+    best: getBestWindow(night.samples, night.bestIndex),
+    moon: {
+      illumination,
+      interference: getMoonInterference(night.best.moonAltitude, illumination),
+    },
+  };
 }
