@@ -2,8 +2,8 @@
 
 ## 1. 蟲洞物理
 
-- [ ] 1.1 RED: write tests `critical_angle_matches_theory`, `rays_facing_away_are_not_deflected`, `throat_splits_view_in_half`
-- [ ] 1.2 GREEN: 新增 `physics/wormhole.ts` 的光線積分與查表
+- [x] 1.1 RED: write tests `critical_angle_matches_theory`, `rays_facing_away_are_not_deflected`, `throat_splits_view_in_half`
+- [x] 1.2 GREEN: 新增 `physics/wormhole.ts` 的光線積分與查表
 
 ## 2. 時間膨脹頁
 
