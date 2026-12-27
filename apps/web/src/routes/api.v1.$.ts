@@ -49,7 +49,8 @@ export async function loader({ request, params }: { request: Request; params: { 
     });
   }
 
-  const resource = AGENT_RESOURCES.find(({ slug }) => slug === params["*"]);
+  const path = params["*"]?.replace(/\/$/, "");
+  const resource = AGENT_RESOURCES.find(({ slug }) => slug === path);
   if (!resource) {
     const available = AGENT_RESOURCES.map(({ slug }) => slug);
     return createError(

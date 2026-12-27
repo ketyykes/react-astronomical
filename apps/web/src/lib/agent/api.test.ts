@@ -37,6 +37,9 @@ describe("公開 API", () => {
     // 東京 12 月 27 日約 16:33 日落、隔天約 06:49 日出（UTC+9）
     expect(data.sunset).toMatch(/^2026-12-27T07:3\d:\d\d\.\d{3}Z$/);
     expect(data.sunrise).toMatch(/^2026-12-27T21:4\d:\d\d\.\d{3}Z$/);
+
+    // 網址結尾多一個斜線時結果相同
+    expect((await loader(createArgs("tonight/"))).status).toBe(200);
     expect(data.moon).toMatchObject({ phase: "waningGibbous", phaseName: "waning gibbous" });
     expect(data.visiblePlanets.length).toBeGreaterThan(0);
     expect(data.visiblePlanets.map(({ id }: { id: string }) => id)).toEqual(
