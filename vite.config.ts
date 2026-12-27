@@ -29,6 +29,9 @@ export default defineConfig({
       ".alchemy/**",
       ".wrangler/**",
       "**/.wrangler/**",
+      // OpenSpec 產生的 skill 與 schema，更新時會被覆寫
+      ".agents/skills/openspec*/**",
+      "openspec/schemas/**",
     ],
     singleQuote: false,
     semi: true,
