@@ -63,6 +63,9 @@
   --constellation: oklch(0.5 0.07 250);
   --planet: oklch(0.78 0.15 50);
   --moon: oklch(0.93 0.06 95);
+  /* 食相模擬專用，畫面固定使用深色主題：白天的天空與地球本影內的紅銅色 */
+  --daylight: oklch(0.53 0.115 248);
+  --umbra: oklch(0.52 0.135 38);
 }
 
 @theme inline {

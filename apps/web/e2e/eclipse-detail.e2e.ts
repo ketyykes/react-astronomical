@@ -131,3 +131,129 @@ test.describe("觀測安全提醒", () => {
     expect(text).not.toContain("ISO 12312-2");
   });
 });
+
+test.describe("食相模擬", () => {
+  test("slider_updates_time_and_coverage", async ({ page }) => {
+    await page.goto(`${SOLAR}?city=london`);
+    const simulation = page.getByRole("region", { name: "看月亮怎麼遮住太陽" });
+    const slider = simulation.getByRole("slider", { name: "時刻" });
+    const moon = simulation.getByTestId("moon");
+    await expect(slider).toHaveAttribute("aria-valuetext", "10:00，遮住 42%，仰角 40 度");
+    await expect(simulation.getByRole("time")).toHaveText(/^10:00/);
+    const peak = Number(await slider.inputValue());
+    const peakX = await moon.getAttribute("cx");
+
+    // hydrate 之前按下時，畫面稍後才會更新
+    await expect(async () => {
+      await slider.press("Home");
+      await expect(slider).toHaveAttribute("aria-valuetext", /^08:58，遮住 0%/, { timeout: 500 });
+    }).toPass();
+    await expect(simulation.getByRole("time")).toHaveText(/^08:58/);
+    await expect(simulation.getByText("0%", { exact: true })).toBeVisible();
+    await expect(simulation.getByText("尚未開始")).toBeVisible();
+    expect(await moon.getAttribute("cx")).not.toBe(peakX);
+
+    // 方向鍵一次一格
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveValue("1");
+
+    await simulation.getByRole("button", { name: /^食甚/ }).click();
+    await expect(slider).toHaveValue(String(peak));
+    await expect(slider).toHaveAttribute("aria-valuetext", /^10:00，遮住 42%/);
+  });
+
+  test("slider_moved_before_hydration_keeps_value", async ({ page }) => {
+    // 延後載入程式，讓滑桿在 hydrate 之前就先被移動
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/entry\.client/, async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto(`${SOLAR}?city=london`, { waitUntil: "commit" });
+    const slider = page.getByRole("slider", { name: "時刻" });
+    await slider.press("Home");
+    await expect(slider).toHaveValue("0");
+    release();
+
+    await expect(slider).toHaveAttribute("aria-valuetext", /^08:58，遮住 0%/);
+    await expect(slider).toHaveValue("0");
+  });
+
+  test("play_button_advances_and_stops", async ({ page }) => {
+    await page.goto(`${SOLAR}?city=london`);
+    const slider = page.getByRole("slider", { name: "時刻" });
+    const play = page.getByRole("button", { name: "播放" });
+    const pause = page.getByRole("button", { name: "暫停" });
+    const last = Number(await slider.getAttribute("max"));
+
+    // 從結尾附近開始，不必等完整的 12 秒
+    await expect(async () => {
+      await slider.press("End");
+      await slider.press("ArrowLeft");
+      await expect(slider).toHaveValue(String(last - 1), { timeout: 500 });
+    }).toPass();
+    for (let step = 0; step < 9; step++) {
+      await slider.press("ArrowLeft");
+    }
+    await expect(slider).toHaveValue(String(last - 10));
+
+    await play.click();
+    await expect(pause).toBeVisible();
+    await expect(play).toHaveCount(0);
+    await expect(play).toBeVisible();
+    await expect(slider).toHaveValue(String(last));
+
+    // 在結尾按播放會從頭開始，並可中途暫停
+    await play.click();
+    await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(last / 2);
+    await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(1);
+    await pause.click();
+    await expect(play).toBeVisible();
+    const paused = await slider.inputValue();
+    await page.waitForTimeout(300);
+    await expect(slider).toHaveValue(paused);
+  });
+
+  test("simulation_starts_at_maximum_without_autoplay", async ({ page, request }) => {
+    // 伺服器輸出的就是食甚畫面，沒有 JavaScript 也看得到
+    const html = await (await request.get(SOLAR)).text();
+    expect(html).toContain('aria-valuetext="18:06，遮住 100%，仰角 82 度"');
+    expect(html).toContain('data-testid="corona"');
+    expect(getText(html)).toContain(
+      "台北看不到這次日食，這裡是食甚地點（北緯 25.5 度、東經 33.2 度）看到的樣子",
+    );
+
+    await page.goto(SOLAR);
+    const slider = page.getByRole("slider", { name: "時刻" });
+    const peak = await slider.inputValue();
+    await page.waitForTimeout(1000);
+    await expect(slider).toHaveValue(peak);
+    await expect(slider).toHaveAttribute("aria-valuetext", /^18:06，遮住 100%/);
+    await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+  });
+
+  test("corona_appears_only_during_totality", async ({ page }) => {
+    await page.goto(SOLAR);
+    const slider = page.getByRole("slider", { name: "時刻" });
+    const corona = page.getByTestId("corona");
+    await expect(corona).toBeVisible();
+    await expect(async () => {
+      await slider.press("Home");
+      await expect(corona).toHaveCount(0, { timeout: 500 });
+    }).toPass();
+
+    // 食既到生光之間才有，前後一格都沒有
+    await page.getByRole("button", { name: /^食既/ }).click();
+    await expect(corona).toBeVisible();
+    await slider.press("ArrowLeft");
+    await expect(corona).toHaveCount(0);
+
+    // 環食與當地只看得到偏食時都沒有日冕
+    for (const path of ["/eclipses/annular-solar-eclipse-2028-01-26", `${SOLAR}?city=london`]) {
+      await page.goto(path);
+      await expect(slider).toBeVisible();
+      await expect(corona).toHaveCount(0);
+    }
+  });
+});

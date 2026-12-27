@@ -224,6 +224,58 @@ export default {
           "A penumbral eclipse changes the Moon very little. Comparing photos taken before and at maximum shows it better than your eyes can.",
       },
     },
+    simulation: {
+      title: {
+        solar: "Watch the Moon cover the Sun",
+        lunar: "Watch the Moon enter Earth's shadow",
+      },
+      view: {
+        city: "Shown the way you would see it looking up from {{city}}, with the zenith at the top.",
+        solarGreatest:
+          "This eclipse is not visible from {{city}}, so this is the view from the point of greatest eclipse ({{place}}), with the zenith at the top.",
+        lunarGreatest:
+          "This eclipse is not visible from {{city}}, so this is the view from a place where the Moon is high in the sky ({{place}}), with the zenith at the top.",
+      },
+      outline: {
+        solar:
+          "You cannot actually see the Moon outside the Sun; it is drawn here so you can follow it.",
+        lunar:
+          "The two thin circles mark the edges of Earth's umbra and penumbra, which you cannot see in the real sky.",
+      },
+      zenith: "Zenith",
+      below: {
+        solar: "The Sun is below the horizon, so you cannot see this.",
+        lunar: "The Moon is below the horizon, so you cannot see this.",
+      },
+      coverage: { solar: "Covered", lunar: "In umbra" },
+      value: {
+        solar: "{{time}}, {{percent}}% covered, {{altitude}}",
+        lunar: "{{time}}, {{percent}}% in umbra, {{altitude}}",
+      },
+      altitude: "altitude {{altitude}}°",
+      label: "{{phase}}: {{value}}",
+      slider: "Time",
+      play: "Play",
+      pause: "Pause",
+      phases: {
+        before: "Not started",
+        penumbral: "Penumbral",
+        partial: "Partial",
+        total: "Totality",
+        annular: "Ring phase",
+        after: "Ended",
+      },
+      events: {
+        penumbralBegin: "Starts",
+        partialBegin: "Partial starts",
+        totalBegin: "Totality starts",
+        peak: "Maximum",
+        totalEnd: "Totality ends",
+        partialEnd: "Partial ends",
+        penumbralEnd: "Ends",
+      },
+      ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
+    },
     phases: {
       title: "Times of each phase",
       note: "Times are local to {{city}}. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",

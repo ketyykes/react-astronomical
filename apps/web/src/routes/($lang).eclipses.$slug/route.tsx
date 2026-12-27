@@ -17,6 +17,7 @@ import { CityTable } from "./components/city-table";
 import { EclipseAnswer } from "./components/eclipse-answer";
 import { EclipseFactList } from "./components/eclipse-fact-list";
 import { EclipseSafety } from "./components/eclipse-safety";
+import { EclipseSimulator } from "./components/eclipse-simulator";
 import { PhaseTable } from "./components/phase-table";
 import { getEclipseDetails } from "./eclipse-details.server";
 import { getKindName, getPageMeta } from "./eclipse-text";
@@ -75,8 +76,19 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
   const getEclipsePath = useEclipsePath();
-  const { eclipse, city, view, phases, cities, elsewhere, facts, previous, next, page } =
-    loaderData;
+  const {
+    eclipse,
+    city,
+    view,
+    phases,
+    cities,
+    elsewhere,
+    facts,
+    previous,
+    next,
+    simulation,
+    page,
+  } = loaderData;
   const kindName = getKindName(t, eclipse);
 
   return (
@@ -116,6 +128,10 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <EclipseSafety eclipse={eclipse} view={view} city={city} />
+      {simulation && (
+        // 換一次食或換城市時回到食甚
+        <EclipseSimulator key={`${eclipse.slug}-${city.id}`} simulation={simulation} city={city} />
+      )}
       <PhaseTable type={eclipse.type} phases={phases} isVisible={view !== null} city={city} />
       <CityTable type={eclipse.type} cities={cities} currentId={city.id} />
       {facts && <EclipseFactList eclipse={eclipse} facts={facts} />}

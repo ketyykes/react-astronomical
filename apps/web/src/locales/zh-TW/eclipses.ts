@@ -211,6 +211,53 @@ export default {
         penumbral: "半影月食的變化很小，比較食甚前後拍的照片，比用眼睛看容易察覺。",
       },
     },
+    simulation: {
+      title: { solar: "看月亮怎麼遮住太陽", lunar: "看月亮怎麼走進地球影子" },
+      view: {
+        city: "以{{city}}抬頭看到的方向呈現，上方是天頂。",
+        solarGreatest:
+          "{{city}}看不到這次日食，這裡是食甚地點（{{place}}）看到的樣子，上方是天頂。",
+        lunarGreatest:
+          "{{city}}看不到這次月食，這裡是當時月亮高掛的地點（{{place}}）看到的樣子，上方是天頂。",
+      },
+      outline: {
+        solar: "月亮在太陽外面時其實看不見，畫出來是為了方便對照。",
+        lunar: "兩圈細線是地球本影和半影的邊緣，實際上在天空中看不到。",
+      },
+      zenith: "天頂方向",
+      below: {
+        solar: "太陽在地平線下，這時看不到。",
+        lunar: "月亮在地平線下，這時看不到。",
+      },
+      coverage: { solar: "遮住面積", lunar: "進入本影" },
+      value: {
+        solar: "{{time}}，遮住 {{percent}}%，{{altitude}}",
+        lunar: "{{time}}，進入本影 {{percent}}%，{{altitude}}",
+      },
+      altitude: "仰角 {{altitude}} 度",
+      label: "{{phase}}：{{value}}",
+      slider: "時刻",
+      play: "播放",
+      pause: "暫停",
+      phases: {
+        before: "尚未開始",
+        penumbral: "半影食",
+        partial: "偏食",
+        total: "全食",
+        annular: "環食",
+        after: "已經結束",
+      },
+      events: {
+        penumbralBegin: "半影食始",
+        partialBegin: "初虧",
+        totalBegin: "食既",
+        peak: "食甚",
+        totalEnd: "生光",
+        partialEnd: "復圓",
+        penumbralEnd: "半影食終",
+      },
+      ring: { totalBegin: "環食始", totalEnd: "環食終" },
+    },
     phases: {
       title: "各階段時刻",
       note: "以{{city}}當地時間表示。初虧是開始缺角，食既到生光之間是全食或環食，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",

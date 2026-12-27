@@ -1,0 +1,118 @@
+import type {
+  EclipseSimulation,
+  SimulationEventKey,
+} from "@/lib/astronomy/eclipse-simulation.server";
+
+export type SimulationPhase =
+  | "before"
+  | "penumbral"
+  | "partial"
+  | "total"
+  | "annular"
+  | "after"
+  | SimulationEventKey;
+
+/** 模擬中某一刻的畫面 */
+export interface SimulationMoment {
+  time: Date;
+  x: number;
+  y: number;
+  coverage: number;
+  altitude: number;
+  phase: SimulationPhase;
+}
+
+// 播放全程的時間；日食的全食只占全程一小部分，至少播放 3 秒才看得清楚
+const PLAY_DURATION = 12_000;
+const MIN_FULL_DURATION = 3000;
+
+// 三角函式的最後幾位在伺服器與瀏覽器可能不同，取到小數 4 位讓兩邊輸出一致
+function round(value: number): number {
+  return Number(value.toFixed(4));
+}
+
+function interpolate(from: number, to: number, ratio: number): number {
+  return from + (to - from) * ratio;
+}
+
+function getEventIndex({ events }: EclipseSimulation, key: SimulationEventKey) {
+  return events.find((event) => event.key === key)?.index;
+}
+
+/** 全食或環食階段的影格範圍，沒有時長度為 0 */
+function getFullRange(simulation: EclipseSimulation) {
+  const begin = getEventIndex(simulation, "totalBegin");
+  const end = getEventIndex(simulation, "totalEnd");
+  return begin !== undefined && end !== undefined ? { begin, end } : { begin: 0, end: 0 };
+}
+
+export function isAnnular({ type, coverRadius }: EclipseSimulation): boolean {
+  return type === "solar" && coverRadius < 1;
+}
+
+function getPhase(simulation: EclipseSimulation, position: number): SimulationPhase {
+  const { type, events } = simulation;
+  const contact = events.find(({ index }) => index === position);
+  if (contact) {
+    return contact.key;
+  }
+
+  const isPenumbral = events.some(({ key }) => key === "penumbralBegin");
+  const isBefore = position < events[0].index;
+  const isAfter = position > events[events.length - 1].index;
+  if (isBefore || isAfter) {
+    // 月全食與月偏食由初虧畫到復圓，前後仍在半影食
+    if (type === "lunar" && !isPenumbral) {
+      return "penumbral";
+    }
+    return isBefore ? "before" : "after";
+  }
+  if (isPenumbral) {
+    return "penumbral";
+  }
+
+  const full = getFullRange(simulation);
+  if (position > full.begin && position < full.end) {
+    return isAnnular(simulation) ? "annular" : "total";
+  }
+  return "partial";
+}
+
+/** 影格之間的畫面；position 為影格編號，可以有小數 */
+export function getMoment(simulation: EclipseSimulation, position: number): SimulationMoment {
+  const { frames } = simulation;
+  const index = Math.floor(position);
+  const ratio = position - index;
+  const from = frames[index];
+  const to = frames[Math.min(index + 1, frames.length - 1)];
+
+  // 天體經過天頂附近時上方會急轉，以距離與角度內插，遮蔽者才不會抄近路穿過天體
+  const distance = interpolate(Math.hypot(from.x, from.y), Math.hypot(to.x, to.y), ratio);
+  const fromAngle = Math.atan2(from.y, from.x);
+  const turn = Math.atan2(to.y, to.x) - fromAngle;
+  const angle = fromAngle + Math.atan2(Math.sin(turn), Math.cos(turn)) * ratio;
+
+  return {
+    time: new Date(interpolate(Date.parse(from.time), Date.parse(to.time), ratio)),
+    x: round(distance * Math.cos(angle)),
+    y: round(distance * Math.sin(angle)),
+    coverage: round(interpolate(from.coverage, to.coverage, ratio)),
+    altitude: interpolate(from.altitude, to.altitude, ratio),
+    phase: getPhase(simulation, position),
+  };
+}
+
+/** 播放 elapsed 毫秒後的位置，最多到最後一個影格 */
+export function advance(simulation: EclipseSimulation, position: number, elapsed: number): number {
+  const last = simulation.frames.length - 1;
+  const full = getFullRange(simulation);
+  const fullFrames = full.end - full.begin;
+  const fullDuration =
+    fullFrames > 0 ? Math.max(MIN_FULL_DURATION, (PLAY_DURATION * fullFrames) / last) : 0;
+
+  const isFull = position >= full.begin && position < full.end;
+  const speed = isFull
+    ? fullFrames / fullDuration
+    : (last - fullFrames) / (PLAY_DURATION - fullDuration);
+  return Math.min(last, position + speed * elapsed);
+}
