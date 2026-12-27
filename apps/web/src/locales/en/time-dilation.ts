@@ -7,7 +7,6 @@ export default {
       "Change your speed or your distance from a black hole and see how far your clock drifts from Earth's. Fly to Proxima Centauri at 90% of light speed and Earth ages 4.7 years while you age 2.1. Plus why GPS clocks are corrected by about 38 microseconds a day.",
   },
   name: "Time dilation",
-  parent: "Space lab",
   title: "Time can slow down",
   intro:
     "This is time dilation: the faster you fly, or the closer you get to gravity as strong as a black hole's, the slower your time runs. Change the conditions and see how much.",

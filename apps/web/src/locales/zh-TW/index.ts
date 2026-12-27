@@ -4,6 +4,7 @@ import dashboard from "./dashboard";
 import eclipses from "./eclipses";
 import events from "./events";
 import home from "./home";
+import lab from "./lab";
 import launches from "./launches";
 import login from "./login";
 import mars from "./mars";
@@ -12,6 +13,7 @@ import moon from "./moon";
 import probes from "./probes";
 import sky from "./sky";
 import timeDilation from "./time-dilation";
+import wormhole from "./wormhole";
 
 export default {
   cities,
@@ -20,6 +22,7 @@ export default {
   eclipses,
   events,
   home,
+  lab,
   launches,
   login,
   mars,
@@ -28,4 +31,5 @@ export default {
   probes,
   sky,
   "time-dilation": timeDilation,
+  wormhole,
 };

@@ -13,6 +13,7 @@ export default {
     launches: "發射",
     probes: "探測器",
     mars: "火星",
+    lab: "宇宙實驗室",
   },
   cityPicker: {
     label: "觀測城市",

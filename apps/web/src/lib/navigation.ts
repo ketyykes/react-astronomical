@@ -1,4 +1,4 @@
-/** 主導覽項目，依顯示順序排列；key 對應 common.ts 的 nav */
+/** 主導覽項目，依顯示順序排列；key 對應 common.ts 的 nav，related 是網址不在 path 之下、但屬於同一單元的頁面 */
 export const NAV_ITEMS = [
   { path: "/", key: "tonight" },
   { path: "/eclipses", key: "eclipses" },
@@ -7,4 +7,5 @@ export const NAV_ITEMS = [
   { path: "/launches", key: "launches" },
   { path: "/probes", key: "probes" },
   { path: "/mars", key: "mars" },
-] as const;
+  { path: "/lab", key: "lab", related: ["/wormhole", "/time-dilation"] },
+] as const satisfies readonly { path: string; key: string; related?: readonly string[] }[];

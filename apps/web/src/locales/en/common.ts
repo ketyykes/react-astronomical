@@ -15,6 +15,7 @@ export default {
     launches: "Launches",
     probes: "Probes",
     mars: "Mars",
+    lab: "Lab",
   },
   cityPicker: {
     label: "Observing city",

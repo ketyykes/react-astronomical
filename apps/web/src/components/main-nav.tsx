@@ -57,9 +57,12 @@ export function MainNav() {
       className="order-last -mx-4 grow basis-full overflow-x-auto mask-[linear-gradient(to_right,transparent,black_var(--fade-left,0px),black_calc(100%-var(--fade-right,0px)),transparent)] px-1 [scrollbar-width:none] sm:-mx-6 sm:px-3 xl:order-none xl:mx-0 xl:ml-6 xl:min-w-0 xl:flex-1 xl:basis-0 xl:px-0"
     >
       <ul className="flex w-max">
-        {NAV_ITEMS.map(({ path, key }) => {
+        {NAV_ITEMS.map(({ path, key, ...item }) => {
           // 子頁也算在所屬單元；首頁的前綴是 "//"，因此只有完全相符時成立
-          const isCurrent = currentPath === path || currentPath.startsWith(`${path}/`);
+          const paths: string[] = "related" in item ? [path, ...item.related] : [path];
+          const isCurrent = paths.some(
+            (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`),
+          );
 
           return (
             <li key={key} className="shrink-0">
