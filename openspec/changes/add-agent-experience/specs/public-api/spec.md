@@ -8,7 +8,7 @@
 
 ### Requirement: 唯讀資料端點
 
-系統 SHALL 以 `GET /api/v1/<資源>` 提供 `tonight`、`eclipses`、`meteor-showers`、`moon`、`events`、`launches`、`probes` 與 `mars` 八種資料，結果 MUST 與對應網頁使用相同計算來源，並允許跨網域讀取。
+系統 SHALL 以 `GET /api/v1/<資源>` 提供 `tonight`、`eclipses`、`meteor-showers`、`moon`、`events`、`launches`、`probes`、`mars` 與 `iss` 九種資料，結果 MUST 與對應網頁使用相同計算來源，並允許跨網域讀取。
 
 #### Scenario: 取得今晚天空
 
@@ -36,12 +36,17 @@
 
 ### Requirement: 明確的錯誤
 
-系統 SHALL 對無效參數回傳 400 與說明可用值的 JSON 錯誤；不存在的端點 MUST 回傳 404 JSON。API 不可像網頁一樣默默改用預設城市。
+系統 SHALL 對無效參數回傳 400 與說明可用值的 JSON 錯誤；不存在的端點 MUST 回傳 404 JSON；外部來源完全沒有資料（發射、太空站）時 MUST 回傳 503 JSON，不可回傳空清單讓人誤以為沒有事件。API 不可像網頁一樣默默改用預設城市。
 
 #### Scenario: 無效的城市
 
 - **WHEN** 請求 `/api/v1/tonight?city=atlantis`
 - **THEN** 狀態為 400，錯誤訊息列出可用的城市代碼
+
+#### Scenario: 外部來源沒有資料
+
+- **WHEN** 發射資料來源失效且沒有舊資料時請求 `/api/v1/launches`
+- **THEN** 狀態為 503，JSON 錯誤說明資料暫時無法取得
 
 #### Scenario: 不存在的端點
 
@@ -55,7 +60,7 @@
 #### Scenario: OpenAPI 文件涵蓋所有端點
 
 - **WHEN** 請求 `/openapi.json`
-- **THEN** 列出八個端點，每個都有說明與參數
+- **THEN** 列出九個端點，每個都有說明與參數
 
 #### Scenario: 說明頁提供可複製的範例
 

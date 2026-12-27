@@ -18,16 +18,17 @@
 
 ### Requirement: 明確的錯誤
 
-| Test name                               | Scenario     | Assertion            | Why first          | Tier |
-| --------------------------------------- | ------------ | -------------------- | ------------------ | ---- |
-| `invalid_city_returns_400_with_options` | 無效的城市   | 400，訊息含 `taipei` | 代理程式可自行修正 | unit |
-| `unknown_endpoint_returns_json_404`     | 不存在的端點 | 404 且為 JSON        | 錯誤路徑           | unit |
+| Test name                               | Scenario         | Assertion                | Why first                | Tier |
+| --------------------------------------- | ---------------- | ------------------------ | ------------------------ | ---- |
+| `invalid_city_returns_400_with_options` | 無效的城市       | 400，訊息含 `taipei`     | 代理程式可自行修正       | unit |
+| `missing_source_returns_503`            | 外部來源沒有資料 | 來源失效 → 503 且為 JSON | 空清單會被誤解為沒有事件 | unit |
+| `unknown_endpoint_returns_json_404`     | 不存在的端點     | 404 且為 JSON            | 錯誤路徑                 | unit |
 
 ### Requirement: 文件
 
 | Test name                      | Scenario                 | Assertion                                  | Why first    | Tier |
 | ------------------------------ | ------------------------ | ------------------------------------------ | ------------ | ---- |
-| `openapi_lists_all_resources`  | OpenAPI 文件涵蓋所有端點 | `openapi: 3.1.x`，八個路徑，皆有說明與參數 | 單一來源驗證 | unit |
+| `openapi_lists_all_resources`  | OpenAPI 文件涵蓋所有端點 | `openapi: 3.1.x`，九個路徑，皆有說明與參數 | 單一來源驗證 | unit |
 | `developers_page_has_examples` | 說明頁提供可複製的範例   | 頁面含 API、Markdown、MCP 三種範例         | 人類入口     | e2e  |
 
 ## markdown-pages
@@ -54,7 +55,7 @@
 
 | Test name                       | Scenario | Assertion                                   | Why first  | Tier |
 | ------------------------------- | -------- | ------------------------------------------- | ---------- | ---- |
-| `mcp_lists_read_only_tools`     | 列出工具 | 以官方用戶端連線 → 八個工具，皆唯讀且有說明 | 協定相容性 | e2e  |
+| `mcp_lists_read_only_tools`     | 列出工具 | 以官方用戶端連線 → 九個工具，皆唯讀且有說明 | 協定相容性 | e2e  |
 | `mcp_tool_returns_citation`     | 呼叫工具 | 今晚天空 → `structuredContent` 與網頁網址   | 主要路徑   | e2e  |
 | `mcp_tool_reports_invalid_city` | 無效參數 | `isError` 且訊息列出城市                    | 可自行修正 | e2e  |
 
@@ -62,7 +63,7 @@
 
 | Test name                               | Scenario       | Assertion                                           | Why first  | Tier |
 | --------------------------------------- | -------------- | --------------------------------------------------- | ---------- | ---- |
-| `webmcp_registers_tools_when_supported` | 支援的瀏覽器   | 注入假的 `toolManager` → 註冊八個工具，執行取得結果 | 規格相容   | e2e  |
+| `webmcp_registers_tools_when_supported` | 支援的瀏覽器   | 注入假的 `toolManager` → 註冊九個工具，執行取得結果 | 規格相容   | e2e  |
 | `webmcp_is_silent_when_unsupported`     | 不支援的瀏覽器 | 沒有主控台錯誤，也沒有請求 `/openapi.json`          | 零成本保證 | e2e  |
 
 ## search-discovery
