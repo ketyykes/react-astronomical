@@ -1,0 +1,29 @@
+import { buttonVariants } from "@react-astronomical/ui/components/button";
+import { Link, useLocation } from "react-router";
+
+import { useLocale } from "@/hooks/use-locale";
+import { localizePath, stripLocalePrefix, type Locale } from "@/i18n/config";
+
+const NEXT_LOCALE: Record<Locale, { locale: Locale; label: string }> = {
+  "zh-TW": { locale: "en", label: "English" },
+  en: { locale: "zh-TW", label: "中文" },
+};
+
+export function LanguageSwitcher() {
+  const { pathname, search } = useLocation();
+  const { locale } = useLocale();
+  const next = NEXT_LOCALE[locale];
+
+  // 整頁重新載入，讓伺服器以新語系渲染
+  return (
+    <Link
+      to={{ pathname: localizePath(stripLocalePrefix(pathname), next.locale), search }}
+      reloadDocument
+      lang={next.locale}
+      hrefLang={next.locale}
+      className={buttonVariants({ variant: "outline" })}
+    >
+      {next.label}
+    </Link>
+  );
+}

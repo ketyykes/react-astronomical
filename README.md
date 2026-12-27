@@ -72,6 +72,19 @@ import { Button } from "@react-astronomical/ui/components/button";
 
 If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
 
+## 多國語系（i18n）
+
+使用 react-i18next 與 remix-i18next，語系由網址決定：
+
+- 繁體中文（預設）：`/login`
+- 英文：`/en/login`
+
+常用位置：
+
+- 翻譯檔：`apps/web/src/locales/<語系>/<頁面>.ts`，跨頁共用的文字放 `common.ts`。以 `zh-TW` 為準，其他語系缺少或多出 key 時型別檢查會失敗。
+- 頁面路由：放在 `apps/web/src/routes/($lang).<頁面>/route.tsx`，頁面專屬元件放同資料夾的 `components/`。
+- 站內連結：用 `useLocale()` 的 `toLocalizedPath("/login")` 產生路徑，才會維持目前語系。
+
 ## Environment Configuration
 
 Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation. Run `pnpm run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.

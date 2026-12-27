@@ -2,22 +2,29 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@react-astronomical/ui/components/button";
 import { Input } from "@react-astronomical/ui/components/input";
 import { Label } from "@react-astronomical/ui/components/label";
+import type { TFunction } from "i18next";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import z from "zod";
 
+import { useLocale } from "@/hooks/use-locale";
 import { authClient } from "@/lib/auth-client";
 
 import Loader from "./loader";
 
-const signUpSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
+function createSignUpSchema(t: TFunction<"login">) {
+  return z.object({
+    name: z.string().min(2, t("validation.nameMin")),
+    email: z.email(t("validation.emailInvalid")),
+    password: z.string().min(8, t("validation.passwordMin")),
+  });
+}
 
 export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void }) {
+  const { t } = useTranslation("login");
+  const { toLocalizedPath } = useLocale();
   const navigate = useNavigate();
   const { isPending, refetch } = authClient.useSession();
 
@@ -26,7 +33,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(createSignUpSchema(t)),
     defaultValues: {
       email: "",
       password: "",
@@ -44,8 +51,8 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
       {
         onSuccess: async () => {
           await refetch();
-          navigate("/dashboard");
-          toast.success("Sign up successful");
+          navigate(toLocalizedPath("/dashboard"));
+          toast.success(t("signUp.success"));
         },
         onError: (error) => {
           toast.error(error.error.message || error.error.statusText);
@@ -60,23 +67,23 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
 
   return (
     <div className="mx-auto w-full mt-10 max-w-md p-6">
-      <h1 className="mb-6 text-center text-3xl font-bold">Create Account</h1>
+      <h1 className="mb-6 text-center text-3xl font-bold">{t("signUp.title")}</h1>
 
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">{t("field.name")}</Label>
           <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
           {errors.name && <p className="text-red-500">{errors.name.message}</p>}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("field.email")}</Label>
           <Input id="email" type="email" aria-invalid={!!errors.email} {...register("email")} />
           {errors.email && <p className="text-red-500">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("field.password")}</Label>
           <Input
             id="password"
             type="password"
@@ -87,7 +94,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         </div>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Submitting..." : "Sign Up"}
+          {isSubmitting ? t("submitting") : t("signUp.submit")}
         </Button>
       </form>
 
@@ -97,7 +104,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
           onClick={onSwitchToSignIn}
           className="text-indigo-600 hover:text-indigo-800"
         >
-          Already have an account? Sign In
+          {t("signUp.switchToSignIn")}
         </Button>
       </div>
     </div>

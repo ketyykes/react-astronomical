@@ -9,11 +9,15 @@ import {
   DropdownMenuTrigger,
 } from "@react-astronomical/ui/components/dropdown-menu";
 import { Skeleton } from "@react-astronomical/ui/components/skeleton";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
+import { useLocale } from "@/hooks/use-locale";
 import { authClient } from "@/lib/auth-client";
 
 export default function UserMenu() {
+  const { t } = useTranslation();
+  const { toLocalizedPath } = useLocale();
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
 
@@ -23,8 +27,8 @@ export default function UserMenu() {
 
   if (!session) {
     return (
-      <Link to="/login">
-        <Button variant="outline">Sign In</Button>
+      <Link to={toLocalizedPath("/login")}>
+        <Button variant="outline">{t("userMenu.signIn")}</Button>
       </Link>
     );
   }
@@ -36,7 +40,7 @@ export default function UserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="bg-card">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("userMenu.myAccount")}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
           <DropdownMenuItem
@@ -45,13 +49,13 @@ export default function UserMenu() {
               authClient.signOut({
                 fetchOptions: {
                   onSuccess: () => {
-                    navigate("/");
+                    navigate(toLocalizedPath("/"));
                   },
                 },
               });
             }}
           >
-            Sign Out
+            {t("userMenu.signOut")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

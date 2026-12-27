@@ -1,13 +1,19 @@
+import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 
+import { useLocale } from "@/hooks/use-locale";
+
+import { LanguageSwitcher } from "./language-switcher";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
 export default function Header() {
+  const { t } = useTranslation();
+  const { toLocalizedPath } = useLocale();
   const links = [
-    { to: "/", label: "Home" },
-    { to: "/dashboard", label: "Dashboard" },
-  ] as const;
+    { to: toLocalizedPath("/"), label: t("nav.home") },
+    { to: toLocalizedPath("/dashboard"), label: t("nav.dashboard") },
+  ];
 
   return (
     <div>
@@ -27,6 +33,7 @@ export default function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <ModeToggle />
           <UserMenu />
         </div>

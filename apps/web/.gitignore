@@ -42,7 +42,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-*.log*
+# 不可寫成 *.log*，會忽略 routes/($lang).login
+*.log
+*.log.*
 
 # TypeScript
 *.tsbuildinfo
