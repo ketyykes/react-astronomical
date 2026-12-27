@@ -18,7 +18,9 @@ test("launch_window_is_marked_as_estimate", async ({ page }) => {
   await expect(
     section.getByText(/^下一次適合從地球出發去火星，大約在 \d{4}年\d{1,2}月/),
   ).toBeVisible();
-  await expect(section.getByText(/霍曼轉移.*理想估計.*差幾週/)).toBeVisible();
+  await expect(
+    section.getByText(/霍曼轉移.*理想估計.*差幾週.*兩三個月.*兩顆行星軌道面的傾斜/),
+  ).toBeVisible();
   // 只到年月，不寫出假精確的日期
   const rows = section
     .getByRole("table")
@@ -107,6 +109,36 @@ test("orbit_shortcuts_jump_to_key_dates", async ({ page }) => {
   await expect(section.getByRole("status")).toBeEmpty();
 });
 
+test("orbit_starts_with_same_numbers_as_answer", async ({ request }) => {
+  for (const [path, pattern] of [
+    ["/mars", /此刻火星距離地球約 (.+?)，無線電訊號單程要 (.+?)。/],
+    ["/en/mars", /Mars is about (.+?) \(.+? a radio signal takes (.+?) to get there/],
+  ] as const) {
+    const html = await (await request.get(path)).text();
+    const [, distance, lightTime] = html.match(pattern)!;
+
+    expect(html, path).toContain(`>${distance}</dd>`);
+    expect(html, path).toContain(`>${lightTime}</dd>`);
+  }
+});
+
+test("orbit_shortcuts_fit_narrow_screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+
+  for (const [path, name] of [
+    ["/mars", "看地球怎麼追上火星"],
+    ["/en/mars", "Watch Earth catch up with Mars"],
+  ]) {
+    await page.goto(path);
+    const buttons = page.getByRole("region", { name }).getByRole("listitem").getByRole("button");
+    await expect(buttons).toHaveCount(3);
+    for (const button of await buttons.all()) {
+      const overflow = await button.evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test("orbit_map_is_static_without_javascript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
@@ -133,6 +165,9 @@ test("mars_calculator_shows_results", async ({ page }) => {
   await section.getByLabel("生日").fill("1990-01-01");
   await expect(section.getByText("19.7 個火星年", { exact: true })).toBeVisible();
   await expect(section.getByText("下一個火星生日：2027年8月14日")).toBeVisible();
+  await expect(
+    section.getByText("在地球跳 50 公分，在火星約能跳 132 公分，約是地球的 2.6 倍。"),
+  ).toBeVisible();
   await expect(section.getByRole("status")).toHaveText(/22\.7 公斤.*19\.7 個火星年/);
   expect(page.url()).toBe(url);
 });
@@ -148,23 +183,75 @@ test.describe(() => {
     const weight = section.getByLabel("地球上的體重（公斤）");
     const birthday = section.getByLabel("生日");
 
-    for (const value of ["-5", "0", "501"]) {
+    for (const value of ["-5", "0", "501", "abc"]) {
       await weight.fill(value);
+      await weight.blur();
       await expect(weight).toHaveAttribute("aria-invalid", "true");
-      await expect(weight).toHaveAccessibleDescription("請輸入大於 0、不超過 500 的公斤數。");
+      await expect(weight).toHaveAccessibleDescription("請輸入大於 0、不超過 500 的公斤數");
       await expect(section.getByText(/^-?[\d.]+ 公斤$/)).toHaveCount(0);
     }
 
-    await birthday.fill("2026-12-29");
-    await expect(birthday).toHaveAttribute("aria-invalid", "true");
-    await expect(birthday).toHaveAccessibleDescription("生日不能是未來的日期。");
-    await expect(section.getByText(/個火星年$/)).toHaveCount(0);
+    for (const value of ["1899-12-31", "2026-12-29"]) {
+      await birthday.fill(value);
+      await birthday.blur();
+      await expect(birthday).toHaveAttribute("aria-invalid", "true");
+      await expect(birthday).toHaveAccessibleDescription("請輸入 1900 年以後、不晚於今天的日期");
+      await expect(section.getByText(/個火星年$/)).toHaveCount(0);
+    }
 
     // 當地的今天不算未來
     await birthday.fill("2026-12-28");
     await expect(birthday).toHaveAttribute("aria-invalid", "false");
     await expect(section.getByText("0.0 個火星年", { exact: true })).toBeVisible();
+    // 今天出生，下一個火星生日約在 687 天後
+    await expect(section.getByText("下一個火星生日：2028年11月13日")).toBeVisible();
   });
+});
+
+test("mars_calculator_waits_until_typing_finishes", async ({ page }) => {
+  await page.goto("/mars");
+  const section = page.getByRole("region", { name: "你在火星上" });
+  const birthday = section.getByLabel("生日");
+
+  // 逐位輸入年份 1990 的途中
+  await birthday.fill("0199-01-15");
+  await expect(birthday).toHaveValue("0199-01-15");
+  await expect(section.getByText(/個火星年$/)).toHaveCount(0);
+  await expect(birthday).toHaveAttribute("aria-invalid", "false");
+
+  await birthday.fill("1990-01-15");
+  await expect(section.getByText(/個火星年$/)).toBeVisible();
+
+  await birthday.fill("0199-01-15");
+  await birthday.blur();
+  await expect(birthday).toHaveAttribute("aria-invalid", "true");
+});
+
+test("mars_calculator_announces_without_doubled_punctuation", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-28T04:00:00Z"));
+
+  for (const [path, title, weight, birthday, announcement] of [
+    [
+      "/mars",
+      "你在火星上",
+      "地球上的體重（公斤）",
+      "生日",
+      "請輸入大於 0、不超過 500 的公斤數；19.7 個火星年；下一個火星生日：2027年8月14日",
+    ],
+    [
+      "/en/mars",
+      "You on Mars",
+      "Your weight on Earth (kg)",
+      "Birthday",
+      "Enter a weight above 0 and no more than 500 kg. 19.7 Martian years. Next Martian birthday: August 14, 2027",
+    ],
+  ]) {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await section.getByLabel(weight).fill("0");
+    await section.getByLabel(birthday).fill("1990-01-01");
+    await expect(section.getByRole("status")).toHaveText(announcement);
+  }
 });
 
 test("mars_clock_ticks_silently", async ({ page }) => {

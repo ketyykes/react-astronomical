@@ -2,6 +2,7 @@ export const MARS_GRAVITY_RATIO = 0.379;
 export const MARS_YEAR_DAYS = 686.98;
 
 const DAY_MS = 86_400_000;
+const EARLIEST_BIRTHDAY = "1900-01-01";
 
 export function getMarsWeight(earthKg: number): number {
   return earthKg * MARS_GRAVITY_RATIO;
@@ -9,6 +10,11 @@ export function getMarsWeight(earthKg: number): number {
 
 export function getMarsJump(earthCm: number): number {
   return earthCm / MARS_GRAVITY_RATIO;
+}
+
+/** 兩個參數都是 YYYY-MM-DD；先確認格式，五位數的年份才不會通過字串比較 */
+export function isValidBirthday(birthday: string, today: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday >= EARLIEST_BIRTHDAY && birthday <= today;
 }
 
 export function getMarsAge(birthDate: Date, now: Date): { years: number; nextBirthday: Date } {

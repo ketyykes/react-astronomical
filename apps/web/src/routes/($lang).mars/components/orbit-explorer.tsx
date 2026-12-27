@@ -37,10 +37,12 @@ function getUtcDays(from: Date, to: Date): number {
 /** 地球與火星的軌道圖：拖曳日期或播放，看兩顆行星的位置與距離；一開始停在今天 */
 export function OrbitExplorer({
   orbit: { now, samples, earthPath, marsPath },
+  currentDistanceKm,
   oppositions,
   nextWindow,
 }: {
   orbit: OrbitData;
+  currentDistanceKm: number;
   oppositions: MarsOpposition[];
   nextWindow: LaunchWindow;
 }) {
@@ -58,7 +60,10 @@ export function OrbitExplorer({
   const day = Math.floor(position);
   const getTime = (days: number) => new Date(now.getTime() + days * DAY);
   const date = getTime(day);
-  const { earth, mars, distanceKm } = getOrbitPositions(samples, getTime(position).getTime());
+  const positions = getOrbitPositions(samples, getTime(position).getTime());
+  const { earth, mars } = positions;
+  // 內插的距離是近似值；起點改用此刻的精確值，才會與頁面開頭的數字相同
+  const distanceKm = position === 0 ? currentDistanceKm : positions.distanceKm;
 
   const windowDay = getUtcDays(now, nextWindow.date);
   const isInFlight = day >= windowDay && day <= getUtcDays(now, nextWindow.arrival);
@@ -226,7 +231,7 @@ export function OrbitExplorer({
                   <span className={cn("block", position === shortcut.day && "font-bold")}>
                     {t(`orbit.shortcuts.${shortcut.key}`)}
                   </span>{" "}
-                  <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground tabular-nums min-[22rem]:whitespace-nowrap">
                     {shortcut.text}
                   </span>
                 </button>

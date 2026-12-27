@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-/** 畫面載入後經過的毫秒數，每秒更新；since 是伺服器的載入時刻，改變時重新起算 */
-export function useElapsedMs(since: Date): number {
+/** 畫面載入後經過的毫秒數，預設每秒更新；since 是伺服器的載入時刻，改變時重新起算 */
+export function useElapsedMs(since: Date, interval = 1000): number {
   // 首次渲染與伺服器一致
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -10,9 +10,9 @@ export function useElapsedMs(since: Date): number {
     const start = Date.now();
     const update = () => setElapsedMs(Date.now() - start);
     update();
-    const timer = setInterval(update, 1000);
+    const timer = setInterval(update, interval);
     return () => clearInterval(timer);
-  }, [since]);
+  }, [since, interval]);
 
   return elapsedMs;
 }

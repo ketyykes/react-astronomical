@@ -99,7 +99,7 @@ export default {
     next: "The next good time to leave Earth for Mars is around {{departure}}. The flight takes about {{days}} days and arrives in {{arrival}}.",
     recent: "The last one was around {{departure}}, not long ago.",
     estimate:
-      "These months are ideal estimates based on a Hohmann transfer, and real missions differ by a few weeks. A Hohmann transfer is one of the most fuel-efficient routes: leave Earth's orbit, travel halfway around the Sun, and just touch the orbit of Mars.",
+      "These months are ideal estimates based on a Hohmann transfer, and real missions usually differ by a few weeks. In some years the gap grows to two or three months, because the tilt between the two planets' orbits is not included here. A Hohmann transfer is one of the most fuel-efficient routes: leave Earth's orbit, travel halfway around the Sun, and just touch the orbit of Mars.",
     table: "The next four launch windows",
     departure: "Leave Earth",
     arrival: "Reach Mars",
@@ -111,17 +111,17 @@ export default {
     privacy: "Your weight and birthday are calculated in your browser and never sent anywhere.",
     noscript: "Turn on JavaScript to use the calculator.",
     weightLabel: "Your weight on Earth (kg)",
-    weightError: "Enter a weight above 0 and no more than {{max}} kg.",
+    weightError: "Enter a weight above 0 and no more than {{max}} kg",
     weight: "A scale on Mars would read",
     weightValue: "{{kg}} kg",
     birthdayLabel: "Birthday",
-    birthdayError: "Your birthday can't be in the future.",
+    birthdayError: "Enter a date from 1900 onward, no later than today",
     age: "Your age on Mars",
     ageValue: "{{years}} Martian years",
     nextBirthday: "Next Martian birthday: {{date}}",
     massNote:
       "A scale measures weight. Gravity on Mars is only about 38% of Earth's, so the reading drops, but your body has exactly as much mass as before.",
-    jump: "If you can jump {{earth}} cm on Earth, you could jump about {{mars}} cm on Mars.",
+    jump: "If you can jump {{earth}} cm on Earth, you could jump about {{mars}} cm on Mars, roughly 2.6 times as high.",
     separator: ". ",
   },
   clock: {
@@ -165,6 +165,6 @@ export default {
     positions:
       "Distance, magnitude, apparent diameter, opposition dates and the orbit map are calculated by <engine>Astronomy Engine</engine> when you open the page.",
     windows:
-      "Launch windows are calculated from planet positions and the Hohmann transfer formula. For the 26-month cycle, see <nasa>NASA's Mars mission timeline</nasa>.",
+      "Launch windows are calculated from planet positions and the Hohmann transfer formula. For the 26-month cycle, see <nasa>NASA's Mars mission timeline</nasa>. For more precise departure dates from 2026 to 2045, see <handbook>NASA's Earth-to-Mars mission design handbook</handbook>.",
   },
 } satisfies typeof zhTW;

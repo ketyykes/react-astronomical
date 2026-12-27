@@ -94,7 +94,12 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
         <DistanceScale status={status} nextOpposition={nextOpposition} />
       </div>
       <MarsNow status={status} viewing={viewing} nextOpposition={nextOpposition} />
-      <OrbitExplorer orbit={orbit} oppositions={oppositions} nextWindow={launchWindows[0]} />
+      <OrbitExplorer
+        orbit={orbit}
+        currentDistanceKm={status.distanceKm}
+        oppositions={oppositions}
+        nextWindow={launchWindows[0]}
+      />
       <OppositionTable oppositions={oppositions} />
       <LaunchWindows windows={launchWindows} recentWindow={recentWindow} />
       <MarsCalculator />

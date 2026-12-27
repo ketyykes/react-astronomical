@@ -24,6 +24,7 @@ export function MarsSources() {
               nasa: (
                 <SourceLink href="https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/" />
               ),
+              handbook: <SourceLink href="https://ntrs.nasa.gov/citations/20100037210" />,
             }}
           />
         </p>

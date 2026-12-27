@@ -5,6 +5,7 @@ import {
   getMarsAge,
   getMarsJump,
   getMarsWeight,
+  isValidBirthday,
   MARS_GRAVITY_RATIO,
   MARS_YEAR_DAYS,
 } from "./mars-units";
@@ -27,6 +28,17 @@ describe("mars-units", () => {
     expect(nextBirthday.getTime() - now.getTime()).toBeLessThan(MARS_YEAR_DAYS * DAY_MS);
     // 第 20 個火星生日
     expect(nextBirthday.toISOString().slice(0, 10)).toBe("2027-08-14");
+  });
+
+  test("birthday_must_be_between_1900_and_today", () => {
+    const today = "2026-12-28";
+
+    for (const value of ["1900-01-01", "1990-01-15", today]) {
+      expect(isValidBirthday(value, today), value).toBe(true);
+    }
+    for (const value of ["1899-12-31", "0199-01-15", "19900-01-15", "2026-12-29", "abc"]) {
+      expect(isValidBirthday(value, today), value).toBe(false);
+    }
   });
 
   test("mars_time_matches_known_instant", () => {

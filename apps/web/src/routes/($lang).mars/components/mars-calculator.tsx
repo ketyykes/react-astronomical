@@ -10,14 +10,19 @@ import z from "zod";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import { formatFullDate, getLocalDate } from "@/lib/format-time";
-import { getMarsAge, getMarsJump, getMarsWeight } from "@/lib/mars-units";
+import { getMarsAge, getMarsJump, getMarsWeight, isValidBirthday } from "@/lib/mars-units";
 
 import { formatNumber } from "./format-mars";
 
 const MAX_WEIGHT_KG = 500;
-const JUMP_CM = 40;
+const JUMP_CM = 50;
 // 停止輸入這麼久之後才播報結果，避免每按一個鍵就報一次
 const ANNOUNCE_DELAY = 1000;
+
+/** 使用者當地的今天，格式為 YYYY-MM-DD */
+function getToday(): string {
+  return getLocalDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+}
 
 /** 兩個欄位都可以留空；留空不算錯，也不顯示結果 */
 function createCalculatorSchema(t: TFunction<"mars">) {
@@ -28,11 +33,12 @@ function createCalculatorSchema(t: TFunction<"mars">) {
         (value) => value === "" || (Number(value) > 0 && Number(value) <= MAX_WEIGHT_KG),
         t("calculator.weightError", { max: MAX_WEIGHT_KG }),
       ),
-    // 以使用者當地的日期判斷是否為未來
-    birthday: z.string().refine((value) => {
-      const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-      return value <= getLocalDate(new Date(), timeZone);
-    }, t("calculator.birthdayError")),
+    birthday: z
+      .string()
+      .refine(
+        (value) => value === "" || isValidBirthday(value, getToday()),
+        t("calculator.birthdayError"),
+      ),
   });
 }
 
@@ -47,7 +53,8 @@ export function MarsCalculator() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
-    mode: "onChange",
+    // 輸入到一半不顯示錯誤，離開欄位後才檢查
+    mode: "onTouched",
     defaultValues: { weight: "", birthday: "" },
   });
   const { weight, birthday } = useWatch({ control });
@@ -67,7 +74,8 @@ export function MarsCalculator() {
   let ageText: string | undefined;
   let birthdayText: string | undefined;
   if (birthday && schema.shape.birthday.safeParse(birthday).success) {
-    const { years, nextBirthday } = getMarsAge(new Date(birthday), new Date());
+    // 生日只有日期，今天也只取日期，兩者才能相減
+    const { years, nextBirthday } = getMarsAge(new Date(birthday), new Date(getToday()));
     ageText = t("calculator.ageValue", { years: formatNumber(years, locale, 1) });
     birthdayText = t("calculator.nextBirthday", {
       date: formatFullDate(nextBirthday, locale, "UTC"),
@@ -99,7 +107,7 @@ export function MarsCalculator() {
           <Field
             label={t("calculator.weightLabel")}
             error={errors.weight?.message}
-            type="number"
+            type="text"
             inputMode="decimal"
             autoComplete="off"
             {...register("weight")}
@@ -133,7 +141,7 @@ export function MarsCalculator() {
       </p>
       <div className="mt-8 max-w-prose space-y-4 leading-relaxed text-pretty">
         <p>{t("calculator.massNote")}</p>
-        <p>{t("calculator.jump", { earth: JUMP_CM, mars: Math.floor(getMarsJump(JUMP_CM)) })}</p>
+        <p>{t("calculator.jump", { earth: JUMP_CM, mars: Math.round(getMarsJump(JUMP_CM)) })}</p>
       </div>
     </ContentSection>
   );

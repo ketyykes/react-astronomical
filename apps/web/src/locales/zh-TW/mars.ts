@@ -97,7 +97,7 @@ export default {
     next: "下一次適合從地球出發去火星，大約在 {{departure}}，飛行約 {{days}} 天，{{arrival}}抵達。",
     recent: "上一次大約在 {{departure}}，才剛過不久。",
     estimate:
-      "這些年月是霍曼轉移的理想估計，實際任務會差幾週。霍曼轉移是最省燃料的飛法之一：從地球軌道出發，繞太陽半圈，剛好碰到火星軌道。",
+      "這些年月是霍曼轉移的理想估計，實際任務通常差幾週，有些年份會差到兩三個月，因為這裡沒有計入兩顆行星軌道面的傾斜。霍曼轉移是最省燃料的飛法之一：從地球軌道出發，繞太陽半圈，剛好碰到火星軌道。",
     table: "接下來四個發射窗口",
     departure: "出發",
     arrival: "抵達",
@@ -109,18 +109,18 @@ export default {
     privacy: "體重和生日只在你的瀏覽器裡計算，不會送出。",
     noscript: "計算機需要啟用 JavaScript 才能使用。",
     weightLabel: "地球上的體重（公斤）",
-    weightError: "請輸入大於 0、不超過 {{max}} 的公斤數。",
+    weightError: "請輸入大於 0、不超過 {{max}} 的公斤數",
     weight: "火星上的體重計讀數",
     weightValue: "{{kg}} 公斤",
     birthdayLabel: "生日",
-    birthdayError: "生日不能是未來的日期。",
+    birthdayError: "請輸入 1900 年以後、不晚於今天的日期",
     age: "火星年齡",
     ageValue: "{{years}} 個火星年",
     nextBirthday: "下一個火星生日：{{date}}",
     massNote:
       "體重計量的是重量。火星的重力大約只有地球的 38%，所以讀數變小，但你身體的質量一點都沒有減少。",
-    jump: "在地球跳 {{earth}} 公分，在火星約能跳 {{mars}} 公分。",
-    // 播報時串接各段結果
+    jump: "在地球跳 {{earth}} 公分，在火星約能跳 {{mars}} 公分，約是地球的 2.6 倍。",
+    // 播報時串接各段結果與錯誤訊息，因此錯誤訊息結尾不加句號
     separator: "；",
   },
   clock: {
@@ -164,6 +164,6 @@ export default {
     positions:
       "火星的距離、亮度、視直徑、火星衝的日期與軌道圖，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
     windows:
-      "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>。",
+      "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>；2026 到 2045 年更精確的出發日期，可對照 <handbook>NASA 的地球到火星任務設計手冊</handbook>。",
   },
 };

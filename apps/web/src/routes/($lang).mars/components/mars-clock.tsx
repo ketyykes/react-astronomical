@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { getCoordinatedMarsTime } from "@/lib/mars-units";
 
 function formatMarsTime(date: Date): string {
@@ -15,17 +15,8 @@ function formatMarsTime(date: Date): string {
  */
 export function MarsClock({ now }: { now: Date }) {
   const { t } = useTranslation("mars");
-  // 首次渲染與伺服器一致
-  const [elapsedMs, setElapsedMs] = useState(0);
-
-  useEffect(() => {
-    // 只取裝置時鐘的差值，時鐘不準也不影響
-    const start = Date.now();
-    const update = () => setElapsedMs(Date.now() - start);
-    update();
-    const timer = setInterval(update, 500);
-    return () => clearInterval(timer);
-  }, [now]);
+  // 火星秒比地球秒稍長，更新得比每秒密一些，跳動才平均
+  const elapsedMs = useElapsedMs(now, 500);
 
   return (
     <ContentSection title={t("clock.title")} note={t("clock.note")}>
