@@ -11,6 +11,7 @@ const TOOL_NAMES = [
   "get_mars",
   "get_meteor_showers",
   "get_moon",
+  "get_planets",
   "get_rocket_launches",
   "get_sky_events",
   "get_tonight_sky",

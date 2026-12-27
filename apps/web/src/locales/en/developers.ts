@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, ISS passes, rocket launches, deep space probes and Mars. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, rocket launches, deep space probes and Mars. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -29,12 +29,14 @@ export default {
       tonight:
         "Tonight's sunset, darkness and sunrise, the Moon phase and the planets you can see.",
       events:
-        "The next events you can see, in time order: eclipses, meteor showers, full moons and Mars oppositions.",
+        "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions.",
       eclipses:
         "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years.",
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
       moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
+      planets:
+        "When and where to see each of the seven planets tonight, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them.",
       iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
       launches:
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
@@ -85,7 +87,7 @@ export default {
     title: "Calendar",
     note: "For seeing sky events in the calendar on your phone or computer.",
     description:
-      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons and Mars oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
+      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
     url: "Subscription URL",
   },
   usage: {

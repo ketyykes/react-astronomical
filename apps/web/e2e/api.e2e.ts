@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import z from "zod";
 
+import developers from "../src/locales/zh-TW/developers";
+
 // 外部來源（發射與太空站軌道）來自 fixtures/launch-server.ts
 
 test("every_documented_endpoint_responds", async ({ request, baseURL }) => {
@@ -9,7 +11,8 @@ test("every_documented_endpoint_responds", async ({ request, baseURL }) => {
 
   const { servers, paths } = await response.json();
   expect(servers).toEqual([{ url: baseURL }]);
-  expect(Object.keys(paths)).toHaveLength(9);
+  // Playwright 載不進資源登錄表；說明頁的端點說明由單元測試保證與登錄表一致
+  expect(Object.keys(paths)).toHaveLength(Object.keys(developers.endpoints.descriptions).length);
 
   for (const [path, { get }] of Object.entries<any>(paths)) {
     const result = await request.get(path);

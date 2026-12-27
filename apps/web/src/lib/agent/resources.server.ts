@@ -6,6 +6,7 @@ import { launches } from "@/lib/agent/resources/launches.server";
 import { mars } from "@/lib/agent/resources/mars.server";
 import { meteorShowers } from "@/lib/agent/resources/meteor-showers.server";
 import { moon } from "@/lib/agent/resources/moon.server";
+import { planets } from "@/lib/agent/resources/planets.server";
 import { probes } from "@/lib/agent/resources/probes.server";
 import { tonight } from "@/lib/agent/resources/tonight.server";
 
@@ -16,6 +17,7 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   eclipses,
   meteorShowers,
   moon,
+  planets,
   iss,
   launches,
   probes,

@@ -11,6 +11,7 @@ const ENDPOINTS = {
   eclipses: "get_eclipses",
   "meteor-showers": "get_meteor_showers",
   moon: "get_moon",
+  planets: "get_planets",
   iss: "get_iss_passes",
   launches: "get_rocket_launches",
   probes: "get_deep_space_probes",

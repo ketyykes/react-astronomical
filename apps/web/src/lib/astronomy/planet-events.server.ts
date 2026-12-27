@@ -11,6 +11,7 @@ import {
 import {
   DARK_SKY_SUN_ALTITUDE,
   getHorizontalPosition,
+  getNightStart,
   MIN_PLANET_ALTITUDE,
   PLANETS,
   type NakedEyePlanet,
@@ -63,6 +64,9 @@ export type PlanetEvent =
 
 // 看不到相合時，離太陽較近的一顆小於此角距（度）即為離太陽太近；與行星當夜的判定一致
 const NEAR_SUN_SEPARATION = MIN_PLANET_ALTITUDE - DARK_SKY_SUN_ALTITUDE;
+const DAY = 86_400_000;
+// 事件與當地觀賞時刻最多相差的天數
+const MAX_VIEW_OFFSET_DAYS = 2;
 // 有些季節黃昏或黎明逐日變晚，下一次可能在 24 小時又幾分鐘後，因此找 2 天
 const TWILIGHT_SEARCH_DAYS = 2;
 
@@ -134,4 +138,28 @@ export function* getPlanetEvents(from: Date, to: Date, city: City): Generator<Pl
       yield getLocalEvent(record, city);
     }
   }
+}
+
+// date 是在當地觀賞的時刻，看不到時為事件本身的時刻
+export type UpcomingPlanetEvent = PlanetEvent & { date: Date };
+
+function getViewingDate(event: PlanetEvent): Date {
+  if (!event.view.isVisible) {
+    return event.time;
+  }
+  // 衝以觀賞夜開始的那一天為準，不用可能已過午夜的最佳時刻
+  return "start" in event.view ? event.view.start : event.view.bestTime;
+}
+
+/** 未來 12 個月的行星大事，依當地觀賞時刻排序；觀賞夜或事件當夜的日出後才移除 */
+export function getUpcomingPlanetEvents(now: Date, city: City): UpcomingPlanetEvent[] {
+  const nightStart = getNightStart(now, city);
+  const from = new Date(nightStart.getTime() - MAX_VIEW_OFFSET_DAYS * DAY);
+  const to = new Date(now);
+  to.setUTCFullYear(to.getUTCFullYear() + 1);
+
+  return [...getPlanetEvents(from, to, city)]
+    .map((event) => ({ ...event, date: getViewingDate(event) }))
+    .filter(({ date, time }) => date >= nightStart || time >= nightStart)
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
 }

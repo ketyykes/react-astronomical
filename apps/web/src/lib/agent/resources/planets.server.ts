@@ -1,0 +1,242 @@
+import z from "zod";
+
+import type { Locale } from "@/i18n/config";
+import {
+  ASTRONOMY_ENGINE,
+  citySchema,
+  commonInput,
+  constellationSchema,
+  defineResource,
+  getCityInfo,
+  round,
+  toIso,
+} from "@/lib/agent/define-resource.server";
+import {
+  getUpcomingPlanetEvents,
+  type UpcomingPlanetEvent,
+} from "@/lib/astronomy/planet-events.server";
+import { getPlanetNight, type PlanetId, type PlanetNight } from "@/lib/astronomy/planets.server";
+import { resolveCity } from "@/lib/cities";
+import resources from "@/locales";
+
+type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
+
+const time = z.iso.datetime().nullable();
+const equipmentSchema = z
+  .enum(["nakedEye", "binoculars"])
+  .describe("Minimum equipment: naked eye, or binoculars for Uranus and Neptune");
+
+const hiddenReasonSchema = z
+  .enum(["nearSun", "noDarkness", "belowHorizon", "tooLow"])
+  .describe(
+    "Why it cannot be seen: nearSun (too close to the Sun), noDarkness (the sky never gets dark enough), belowHorizon (below the horizon while dark) or tooLow (never 10 degrees above the horizon while dark)",
+  );
+
+// 看得到時才有的位置欄位
+const position = {
+  bestTime: z.iso
+    .datetime()
+    .optional()
+    .describe("Only if visible: when to look; altitude and azimuth are for this time"),
+  altitudeDegrees: z.number().optional().describe("Height above the horizon at bestTime"),
+  azimuthDegrees: z.number().optional().describe("Direction at bestTime: 0 north, 90 east"),
+};
+
+const period = {
+  visibleFrom: z.iso.datetime().optional().describe("Start of the visible window"),
+  visibleUntil: z.iso.datetime().optional().describe("End of the visible window"),
+  period: z
+    .enum(["evening", "midnight", "allNight", "morning"])
+    .optional()
+    .describe(
+      "Part of the night of the visible window: allNight covers at least 80% of the dark hours; midnight rises after dark, sets before dawn and spans the middle of the night; otherwise evening or morning by which half of the night the window is centred in",
+    ),
+};
+
+const planetSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  equipment: equipmentSchema,
+  isVisible: z.boolean().describe("Whether it can be seen from the city this night"),
+  reason: hiddenReasonSchema.optional(),
+  ...period,
+  ...position,
+  magnitude: z
+    .number()
+    .optional()
+    .describe("Only if visible: apparent magnitude; lower is brighter"),
+  constellation: constellationSchema.optional().describe("Only if visible"),
+});
+
+const eventSchema = z.object({
+  type: z
+    .enum(["opposition", "elongation", "conjunction"])
+    .describe(
+      "opposition: opposite the Sun; elongation: Mercury or Venus farthest from the Sun; conjunction: two planets close together",
+    ),
+  name: z.string(),
+  planets: z.array(z.string()).describe("Planet ids; two for a conjunction"),
+  equipment: equipmentSchema,
+  peakTime: z.iso
+    .datetime()
+    .describe("Exact moment of the event, which can be outside the viewing time"),
+  viewTime: z.iso
+    .datetime()
+    .describe("When to watch from the city, or peakTime if it cannot be seen; sorting order"),
+  separationDegrees: z
+    .number()
+    .optional()
+    .describe(
+      "Conjunctions only: angle between the two planets at closest approach (peakTime), not at the viewing time",
+    ),
+  direction: z
+    .enum(["east", "west"])
+    .optional()
+    .describe("Elongations only: east is seen in the evening, west in the morning"),
+  sunSeparationDegrees: z
+    .number()
+    .optional()
+    .describe("Elongations only: angle from the Sun at peakTime"),
+  localView: z.object({
+    isVisible: z.boolean(),
+    reason: hiddenReasonSchema
+      .optional()
+      .describe(
+        "Why it cannot be seen. For a conjunction with nearSun, never search for it with binoculars or a telescope: seeing the Sun through them causes serious eye damage",
+      ),
+    ...period,
+    ...position,
+    magnitude: z.number().optional().describe("Visible oppositions only: lower is brighter"),
+  }),
+});
+
+function toPlanet(planet: PlanetNight["planets"][number], lang: Locale) {
+  const { names, constellations } = resources[lang].planets;
+  const { id, equipment } = planet;
+  const base = { id, name: names[id], equipment };
+
+  if (!planet.isVisible) {
+    return { ...base, isVisible: false, reason: planet.reason };
+  }
+  return {
+    ...base,
+    isVisible: true,
+    visibleFrom: planet.start.toISOString(),
+    visibleUntil: planet.end.toISOString(),
+    period: planet.period,
+    bestTime: planet.bestTime.toISOString(),
+    altitudeDegrees: round(planet.altitude, 1),
+    azimuthDegrees: round(planet.azimuth, 1),
+    magnitude: round(planet.magnitude, 1),
+    constellation: {
+      id: planet.constellation,
+      name: constellations[planet.constellation as ConstellationKey],
+    },
+  };
+}
+
+function getLocalView({ view }: UpcomingPlanetEvent): z.input<typeof eventSchema>["localView"] {
+  if (!view.isVisible) {
+    return { isVisible: false, reason: view.reason };
+  }
+  const localView = {
+    isVisible: true,
+    bestTime: view.bestTime.toISOString(),
+    altitudeDegrees: round(view.altitude, 1),
+    azimuthDegrees: round(view.azimuth, 1),
+  };
+  // 只有衝有整段可見時段與亮度
+  if (!("period" in view)) {
+    return localView;
+  }
+  return {
+    ...localView,
+    visibleFrom: view.start.toISOString(),
+    visibleUntil: view.end.toISOString(),
+    period: view.period,
+    magnitude: round(view.magnitude, 1),
+  };
+}
+
+function getEquipment(planets: PlanetId[]) {
+  if (planets.includes("uranus") || planets.includes("neptune")) {
+    return "binoculars";
+  }
+  return "nakedEye";
+}
+
+function toEvent(event: UpcomingPlanetEvent, lang: Locale): z.input<typeof eventSchema> {
+  const { names, events } = resources[lang].planets;
+  const planets = event.type === "conjunction" ? event.planets : [event.planet];
+  const base = {
+    type: event.type,
+    planets,
+    equipment: getEquipment(planets),
+    peakTime: event.time.toISOString(),
+    viewTime: event.date.toISOString(),
+    localView: getLocalView(event),
+  } as const;
+
+  if (event.type === "conjunction") {
+    const [first, second] = event.planets;
+    return {
+      ...base,
+      name: events.names.conjunction
+        .replace("{{first}}", names[first])
+        .replace("{{second}}", names[second]),
+      separationDegrees: event.separation,
+    };
+  }
+  if (event.type === "elongation") {
+    return {
+      ...base,
+      name: events.names.elongation[event.direction].replace("{{planet}}", names[event.planet]),
+      direction: event.direction,
+      sunSeparationDegrees: event.separation,
+    };
+  }
+  return { ...base, name: events.names.opposition.replace("{{planet}}", names[event.planet]) };
+}
+
+export const planets = defineResource({
+  slug: "planets",
+  toolName: "get_planets",
+  title: "Planets",
+  description:
+    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and binoculars. Weather is not included.",
+  input: commonInput,
+  output: z.object({
+    city: citySchema,
+    sunset: time,
+    darkStart: time.describe(
+      "When the Sun is 6 degrees below the horizon and naked-eye planets count as visible; null if that does not happen",
+    ),
+    darkEnd: time.describe("When the Sun rises back to 6 degrees below the horizon"),
+    astronomicalDuskEnd: time.describe(
+      "When the sky becomes fully dark (Sun 18 degrees below the horizon); null if that does not happen",
+    ),
+    astronomicalDawnStart: time.describe("When full darkness ends; null if there is none"),
+    sunrise: time.describe("Sunrise that ends this night"),
+    planets: z.array(planetSchema).describe("All seven planets, from Mercury to Neptune"),
+    events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
+  }),
+  path: "/planets",
+  sources: [ASTRONOMY_ENGINE],
+  load({ city: cityId, lang }) {
+    const city = resolveCity(cityId);
+    const now = new Date();
+    const night = getPlanetNight(now, city);
+
+    return {
+      city: getCityInfo(city, lang),
+      sunset: toIso(night.sunset),
+      darkStart: toIso(night.darkStart),
+      darkEnd: toIso(night.darkEnd),
+      astronomicalDuskEnd: toIso(night.duskEnd),
+      astronomicalDawnStart: toIso(night.dawnStart),
+      sunrise: toIso(night.sunrise),
+      planets: night.planets.map((planet) => toPlanet(planet, lang)),
+      events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
+    };
+  },
+});

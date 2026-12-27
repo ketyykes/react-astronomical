@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { moon } from "@/lib/agent/resources/moon.server";
+import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { getUpcomingPlanetEvents } from "@/routes/($lang).planets/upcoming-planet-events.server";
 import { action, loader } from "@/routes/api.v1.$";
 
 const ORIGIN = "https://example.com";
@@ -44,6 +46,86 @@ describe("公開 API", () => {
     expect(data.visiblePlanets.length).toBeGreaterThan(0);
     expect(data.visiblePlanets.map(({ id }: { id: string }) => id)).toEqual(
       expected.planets.map(({ id }) => id),
+    );
+  });
+
+  test("planets_endpoint_returns_all_planets", async () => {
+    const response = await loader(createArgs("planets", "?city=london&lang=en"));
+    expect(response.status).toBe(200);
+
+    const { data, meta } = await response.json();
+    const city = resolveCity("london");
+    const night = getPlanetNight(NOW, city);
+    const events = getUpcomingPlanetEvents(NOW, city);
+    // JSON 回應中的時刻是字串，數值與 API 一樣四捨五入到小數一位
+    const toIso = (date: Date | null) => date?.toISOString() ?? null;
+    // JSON 不保留 -0，加 0 讓兩邊一致
+    const toTenth = (value: number) => Number(value.toFixed(1)) + 0;
+
+    expect(meta.url).toBe(`${ORIGIN}/en/planets?city=london`);
+    expect(data.city).toMatchObject({ id: "london", timeZone: "Europe/London" });
+    expect(data).toMatchObject({
+      sunset: toIso(night.sunset),
+      darkStart: toIso(night.darkStart),
+      darkEnd: toIso(night.darkEnd),
+      astronomicalDuskEnd: toIso(night.duskEnd),
+      astronomicalDawnStart: toIso(night.dawnStart),
+      sunrise: toIso(night.sunrise),
+    });
+
+    expect(data.planets).toHaveLength(7);
+    expect(data.planets).toMatchObject(
+      night.planets.map((planet) => {
+        const { id, equipment, isVisible } = planet;
+        if (!planet.isVisible) {
+          return { id, equipment, isVisible, reason: planet.reason };
+        }
+        return {
+          id,
+          equipment,
+          isVisible,
+          visibleFrom: toIso(planet.start),
+          visibleUntil: toIso(planet.end),
+          period: planet.period,
+          bestTime: toIso(planet.bestTime),
+          altitudeDegrees: toTenth(planet.altitude),
+          azimuthDegrees: toTenth(planet.azimuth),
+          magnitude: toTenth(planet.magnitude),
+          constellation: { id: planet.constellation },
+        };
+      }),
+    );
+
+    expect(new Set(events.map(({ type }) => type))).toEqual(
+      new Set(["opposition", "elongation", "conjunction"]),
+    );
+    expect(data.events).toHaveLength(events.length);
+    expect(data.events).toMatchObject(
+      events.map((event) => {
+        const { view } = event;
+        const localView = view.isVisible
+          ? {
+              isVisible: true,
+              bestTime: toIso(view.bestTime),
+              altitudeDegrees: toTenth(view.altitude),
+              azimuthDegrees: toTenth(view.azimuth),
+            }
+          : { isVisible: false, reason: view.reason };
+        const item = {
+          type: event.type,
+          planets: event.type === "conjunction" ? event.planets : [event.planet],
+          peakTime: toIso(event.time),
+          viewTime: toIso(event.date),
+          localView,
+        };
+        if (event.type === "conjunction") {
+          return { ...item, separationDegrees: event.separation };
+        }
+        if (event.type === "elongation") {
+          return { ...item, sunSeparationDegrees: event.separation, direction: event.direction };
+        }
+        return item;
+      }),
     );
   });
 
