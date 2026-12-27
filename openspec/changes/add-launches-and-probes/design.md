@@ -22,7 +22,7 @@
 
 ### Decision: 伺服器端擷取並分兩層快取
 
-**Choice**: `launches.server.ts` 以 `fetch(url, { cf: { cacheTtlByStatus: { "200-299": 1800, "400-599": 0 } }, signal: AbortSignal.timeout(5000) })` 取得資料；另在模組層級保留最近一次成功結果與時間，30 分鐘內直接使用，失敗時回傳舊資料。失敗後 5 分鐘內不再重試。
+**Choice**: `launches.server.ts` 以 `fetch(url, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 1800, "400-599": 0 } }, signal: AbortSignal.timeout(5000) })` 取得資料；另在模組層級保留最近一次成功結果與時間，30 分鐘內直接使用，失敗時回傳舊資料。失敗後 5 分鐘內不再重試。只共用解析後的資料，不共用進行中的 promise，因為 Workers 不允許跨請求使用 I/O 物件。
 
 **Rationale**: 邊緣快取擋掉多數請求；記憶體層處理失效時的舊資料；不需改部署設定。伺服器端擷取讓爬蟲與 AI 引擎讀得到內容。
 
