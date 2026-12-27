@@ -4,40 +4,73 @@ import {
   buildDeflectionTable,
   getCriticalAngle,
   getTableIndex,
-  integrateRay,
   traceRay,
   type DeflectionTable,
 } from "./wormhole";
 
 const DEG = Math.PI / 180;
 
-// Carlson 橢圓積分 R_F，用來取得與數值積分無關的對照值
-function carlsonRf(x: number, y: number, z: number): number {
-  for (let i = 0; i < 60; i++) {
-    const shift = Math.sqrt(x * y) + Math.sqrt(y * z) + Math.sqrt(z * x);
-    x = (x + shift) / 4;
-    y = (y + shift) / 4;
-    z = (z + shift) / 4;
+// 每步的仿射參數為 STEP × r：喉部附近步長小，遠處自動放大
+const STEP = 0.05;
+// 恰為臨界角的光線會無限繞行喉部，以步數上限停止；一般光線約 300 步
+const MAX_STEPS = 2000;
+
+// 直接對運動方程式做數值積分，作為與解析解無關的對照
+function integrateRay(
+  position: number,
+  viewAngle: number,
+): { l: number; phi: number; radialMomentum: number; angularMomentum: number } {
+  // 度規對 l 對稱，一律把觀察者放在正側
+  let l = Math.abs(position);
+  let p = -Math.cos(viewAngle);
+  let phi = 0;
+  const angularMomentum = Math.sqrt(1 + l * l) * Math.sin(viewAngle);
+  const momentumSquared = angularMomentum * angularMomentum;
+  const farDistance = 2 * l + 50;
+
+  // 四階 Runge–Kutta；迴圈展開以避免每步配置陣列
+  for (let i = 0; i < MAX_STEPS && Math.abs(l) < farDistance; i++) {
+    let r2 = 1 + l * l;
+    const h = STEP * Math.sqrt(r2);
+
+    const l1 = p;
+    const phi1 = angularMomentum / r2;
+    const p1 = (momentumSquared * l) / (r2 * r2);
+
+    let nextL = l + (h / 2) * l1;
+    r2 = 1 + nextL * nextL;
+    const l2 = p + (h / 2) * p1;
+    const phi2 = angularMomentum / r2;
+    const p2 = (momentumSquared * nextL) / (r2 * r2);
+
+    nextL = l + (h / 2) * l2;
+    r2 = 1 + nextL * nextL;
+    const l3 = p + (h / 2) * p2;
+    const phi3 = angularMomentum / r2;
+    const p3 = (momentumSquared * nextL) / (r2 * r2);
+
+    nextL = l + h * l3;
+    r2 = 1 + nextL * nextL;
+    const l4 = p + h * p3;
+    const phi4 = angularMomentum / r2;
+    const p4 = (momentumSquared * nextL) / (r2 * r2);
+
+    l += (h / 6) * (l1 + 2 * l2 + 2 * l3 + l4);
+    phi += (h / 6) * (phi1 + 2 * phi2 + 2 * phi3 + phi4);
+    p += (h / 6) * (p1 + 2 * p2 + 2 * p3 + p4);
   }
-  return 1 / Math.sqrt((x + y + z) / 3);
+
+  return { l, phi, radialMomentum: p, angularMomentum };
 }
 
-// φ = B·∫dl / √((1+l²)(1+l²−B²)) 的解析解；向內的光線要扣除觀察者外側那一段
-function getExactAngle(position: number, viewAngle: number): number {
-  const sin = Math.sin(viewAngle);
-  const cos = Math.cos(viewAngle);
-  const radiusSquared = 1 + position ** 2;
-  const momentum = Math.sqrt(radiusSquared) * sin;
-  const outer = carlsonRf(position ** 2, radiusSquared, radiusSquared * cos ** 2);
-  if (cos <= 0) {
-    return Math.PI - momentum * outer;
+function getIntegratedAngle(position: number, viewAngle: number): number {
+  const { l, phi, angularMomentum } = integrateRay(position, viewAngle);
+  // 停止處之外視為平直空間，剩餘的方位角為 asin(B/r)
+  const finalPhi = phi + Math.asin(Math.min(1, angularMomentum / Math.sqrt(1 + l * l)));
+  if (l < 0) {
+    return finalPhi;
   }
-  // 1 − B²，寫成乘積以保留臨界角附近的精度
-  const barrier = (cos - position * sin) * (cos + position * sin);
-  if (barrier > 0) {
-    return momentum * (2 * carlsonRf(0, 1, barrier) - outer);
-  }
-  return Math.PI - momentum * (2 * carlsonRf(0, momentum ** 2, -barrier) - outer);
+  return Math.PI - finalPhi;
 }
 
 // 與著色器相同的查表方式：相鄰兩格線性內插
@@ -89,15 +122,22 @@ describe("wormhole", () => {
       const critical = getCriticalAngle(position);
       const viewAngles = [0.2, 0.9, 0.999, 1.001, 1.1, 1.5].map((ratio) => ratio * critical);
       for (const viewAngle of [...viewAngles, 100 * DEG, 170 * DEG]) {
-        const error = traceRay(position, viewAngle).angle - getExactAngle(position, viewAngle);
+        const error = traceRay(position, viewAngle).angle - getIntegratedAngle(position, viewAngle);
 
         expect(Math.abs(error) / DEG).toBeLessThan(0.05);
       }
     }
   });
 
+  test("throat_angles_match_known_values", () => {
+    // 觀察者在喉部時 angle = sin α·K(sin α)，K 為第一類完全橢圓積分，數值取自函數表
+    expect(traceRay(0, 30 * DEG).angle).toBeCloseTo(0.5 * 1.685750354812596, 12);
+    expect(traceRay(0, 45 * DEG).angle).toBeCloseTo(Math.SQRT1_2 * 1.854074677301372, 12);
+  });
+
   test("critical_ray_stays_finite", () => {
-    for (const position of [0, 5, 1000]) {
+    // 2 與 1000 的 1 − B² 恰好算出 0
+    for (const position of [0, 2, 5, 1000]) {
       expect(Number.isFinite(traceRay(position, getCriticalAngle(position)).angle)).toBe(true);
     }
   });
