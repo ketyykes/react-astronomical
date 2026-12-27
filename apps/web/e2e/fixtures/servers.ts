@@ -5,5 +5,7 @@ export const NO_LAUNCHES_WEB_PORT = WEB_PORT + 2;
 
 export const WEB_URL = `http://localhost:${WEB_PORT}`;
 export const LAUNCH_SOURCE_URL = `http://localhost:${LAUNCH_SOURCE_PORT}`;
-/** 發射資料來源失效的前端；資料快取在伺服器的記憶體，無法在同一個伺服器切換 */
+export const ISS_SOURCE_URL = `${LAUNCH_SOURCE_URL}/iss-tle`;
+export const UNAVAILABLE_SOURCE_URL = `${LAUNCH_SOURCE_URL}/unavailable`;
+/** 發射資料與太空站軌道來源都失效的前端；資料快取在伺服器的記憶體，無法在同一個伺服器切換 */
 export const NO_LAUNCHES_WEB_URL = `http://localhost:${NO_LAUNCHES_WEB_PORT}`;

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 
-// 發射資料的假來源，欄位結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，只保留會用到的欄位。
+// 發射資料與太空站軌道的假來源，都只保留會用到的欄位。
+// 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles。
 // 由 Node.js 直接執行，不經過打包
 
 interface LaunchOptions {
@@ -150,6 +151,23 @@ const launches = [
   }),
 ];
 
+// 2026-12-27 的真實根數，只將根數時間換成今天（UTC）零時，避免超過期限而無法預報
+const ISS_LINE1 = "1 25544U 98067A   26360.66968306  .00005637  00000+0  10664-3 0  9991";
+const ISS_LINE2 = "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598";
+
+function createIssOrbit() {
+  // 根數時間是兩位數年份加上當年第幾天，1 月 1 日為第 1 天
+  const year = today.getUTCFullYear();
+  const day = (getDate(0).getTime() - Date.UTC(year, 0, 0)) / 86_400_000;
+  const epoch = `${year % 100}${String(day).padStart(3, "0")}.00000000`;
+  const body = ISS_LINE1.replace("26360.66968306", epoch).slice(0, -1);
+
+  // 行末的檢查碼：前面的數字相加（減號算 1）後取個位數
+  const digits = body.replaceAll("-", "1").replaceAll(/\D/g, "");
+  const checksum = [...digits].reduce((sum, digit) => sum + Number(digit), 0) % 10;
+  return { line1: `${body}${checksum}`, line2: ISS_LINE2 };
+}
+
 createServer((request, response) => {
   // 模擬來源超過使用上限
   if (request.url === "/unavailable") {
@@ -157,5 +175,9 @@ createServer((request, response) => {
     return;
   }
   response.writeHead(200, { "Content-Type": "application/json" });
+  if (request.url === "/iss-tle") {
+    response.end(JSON.stringify(createIssOrbit()));
+    return;
+  }
   response.end(JSON.stringify({ count: launches.length, results: launches }));
 }).listen(Number(process.env.PORT));

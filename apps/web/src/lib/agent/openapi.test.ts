@@ -1,0 +1,77 @@
+import { expect, test } from "vite-plus/test";
+
+import { CITIES } from "@/lib/cities";
+import { loader } from "@/routes/openapi[.]json";
+
+const ORIGIN = "https://example.com";
+
+const ENDPOINTS = {
+  tonight: "get_tonight_sky",
+  events: "get_sky_events",
+  eclipses: "get_eclipses",
+  "meteor-showers": "get_meteor_showers",
+  moon: "get_moon",
+  iss: "get_iss_passes",
+  launches: "get_rocket_launches",
+  probes: "get_deep_space_probes",
+  mars: "get_mars",
+};
+
+test("openapi_lists_all_resources", async () => {
+  const response = loader({ request: new Request(`${ORIGIN}/openapi.json`) });
+  const document = await response.json();
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Content-Type")).toBe("application/json");
+  expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  expect(response.headers.get("Cache-Control")).toBe("public, max-age=300");
+
+  expect(document.openapi).toMatch(/^3\.1\.\d+$/);
+  expect(document.info).toEqual({
+    title: expect.stringMatching(/./),
+    description: expect.stringMatching(/./),
+    version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
+  });
+  expect(document.servers).toEqual([{ url: ORIGIN }]);
+  expect(Object.keys(document.paths).sort()).toEqual(
+    Object.keys(ENDPOINTS)
+      .map((slug) => `/api/v1/${slug}`)
+      .sort(),
+  );
+
+  for (const [slug, toolName] of Object.entries(ENDPOINTS)) {
+    const { get } = document.paths[`/api/v1/${slug}`];
+
+    expect(get.operationId, slug).toBe(toolName);
+    expect(get.summary, slug).toBeTruthy();
+    expect(get.description, slug).toBeTruthy();
+
+    // 參數都有預設值或可省略，並列出可用的值
+    expect(get.parameters, slug).toContainEqual({
+      name: "city",
+      in: "query",
+      required: false,
+      description: expect.stringMatching(/./),
+      schema: { type: "string", enum: CITIES.map(({ id }) => id), default: "taipei" },
+    });
+    for (const parameter of get.parameters) {
+      expect(parameter, slug).toMatchObject({ in: "query", required: false });
+      expect(parameter.description, `${slug} ${parameter.name}`).toBeTruthy();
+      expect(parameter.schema.type, `${slug} ${parameter.name}`).toBeTruthy();
+    }
+
+    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "503"]);
+    for (const [status, { description, content }] of Object.entries<any>(get.responses)) {
+      const { schema } = content["application/json"];
+      expect(description, `${slug} ${status}`).toBeTruthy();
+      expect(schema.required, `${slug} ${status}`).toEqual(
+        status === "200" ? ["data", "meta"] : ["error"],
+      );
+    }
+  }
+
+  const getParameterNames = (slug: string) =>
+    document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);
+  expect(getParameterNames("moon")).toEqual(["city", "lang", "month"]);
+  expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
+});

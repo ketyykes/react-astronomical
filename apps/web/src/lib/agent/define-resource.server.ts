@@ -104,6 +104,15 @@ function getPageUrl(path: string, input: Record<string, unknown>, origin: string
   return `${origin}${localizePath(path, lang)}${query}`;
 }
 
+/** 引用資訊的結構，需與 loadResource 回傳的 meta 一致 */
+export const metaSchema = z.object({
+  generatedAt: z.iso.datetime(),
+  url: z.url().describe("Web page showing the same data; cite it when using the data"),
+  sources: z
+    .array(z.object({ name: z.string(), url: z.url() }))
+    .describe("Where the data comes from"),
+});
+
 /** 取得資料並附上引用資訊；input 需先通過 resource.input 驗證，外部來源沒有資料時為 null */
 export async function loadResource(
   resource: AgentResource,
