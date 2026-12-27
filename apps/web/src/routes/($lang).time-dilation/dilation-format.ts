@@ -52,7 +52,12 @@ export function formatLightYears(t: T, lightYears: number, locale: Locale): stri
   if (lightYears >= LARGE_NUMBER) {
     return t("units.lightYearsLarge", { value: formatLargeNumber(lightYears, locale) });
   }
-  return t("units.lightYears", { value: formatQuantity(lightYears, locale).value });
+  // 只有比鄰星不到 10 光年，取兩位小數才和內文的 4.25 一致
+  const value =
+    lightYears < 10
+      ? lightYears.toLocaleString(locale, { maximumFractionDigits: 2 })
+      : formatQuantity(lightYears, locale).value;
+  return t("units.lightYears", { value });
 }
 
 function formatYears(t: T, years: number, locale: Locale): string {
