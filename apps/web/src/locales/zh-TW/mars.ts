@@ -104,6 +104,33 @@ export default {
     flight: "飛行時間",
     flightDays: "{{days}} 天",
   },
+  calculator: {
+    title: "你在火星上",
+    privacy: "體重和生日只在你的瀏覽器裡計算，不會送出。",
+    noscript: "計算機需要啟用 JavaScript 才能使用。",
+    weightLabel: "地球上的體重（公斤）",
+    weightError: "請輸入大於 0、不超過 {{max}} 的公斤數。",
+    weight: "火星上的體重計讀數",
+    weightValue: "{{kg}} 公斤",
+    birthdayLabel: "生日",
+    birthdayError: "生日不能是未來的日期。",
+    age: "火星年齡",
+    ageValue: "{{years}} 個火星年",
+    nextBirthday: "下一個火星生日：{{date}}",
+    massNote:
+      "體重計量的是重量。火星的重力大約只有地球的 38%，所以讀數變小，但你身體的質量一點都沒有減少。",
+    jump: "在地球跳 {{earth}} 公分，在火星約能跳 {{mars}} 公分。",
+    // 播報時串接各段結果
+    separator: "；",
+  },
+  clock: {
+    title: "火星時間",
+    note: "一個火星日大約是 24 小時 40 分，比地球日長約 40 分鐘。",
+    label: "協調火星時（MTC）",
+    spoken: "載入頁面時，協調火星時是 {{time}}。",
+    explain:
+      "MTC 相當於火星的「世界時」，以火星本初子午線的時間為準。它把一個火星日分成 24 個火星小時，所以每一秒都比地球的一秒稍長。",
+  },
   faq: {
     title: "上火星的難題",
     visited: {

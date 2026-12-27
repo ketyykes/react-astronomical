@@ -106,6 +106,32 @@ export default {
     flight: "Flight time",
     flightDays: "{{days}} days",
   },
+  calculator: {
+    title: "You on Mars",
+    privacy: "Your weight and birthday are calculated in your browser and never sent anywhere.",
+    noscript: "Turn on JavaScript to use the calculator.",
+    weightLabel: "Your weight on Earth (kg)",
+    weightError: "Enter a weight above 0 and no more than {{max}} kg.",
+    weight: "A scale on Mars would read",
+    weightValue: "{{kg}} kg",
+    birthdayLabel: "Birthday",
+    birthdayError: "Your birthday can't be in the future.",
+    age: "Your age on Mars",
+    ageValue: "{{years}} Martian years",
+    nextBirthday: "Next Martian birthday: {{date}}",
+    massNote:
+      "A scale measures weight. Gravity on Mars is only about 38% of Earth's, so the reading drops, but your body has exactly as much mass as before.",
+    jump: "If you can jump {{earth}} cm on Earth, you could jump about {{mars}} cm on Mars.",
+    separator: ". ",
+  },
+  clock: {
+    title: "Time on Mars",
+    note: "A day on Mars lasts about 24 hours and 40 minutes, roughly 40 minutes longer than a day on Earth.",
+    label: "Coordinated Mars Time (MTC)",
+    spoken: "When the page loaded, Coordinated Mars Time was {{time}}.",
+    explain:
+      "MTC is the Martian counterpart of Universal Time, measured at the prime meridian of Mars. It splits a Mars day into 24 Martian hours, so each of its seconds is slightly longer than a second on Earth.",
+  },
   faq: {
     title: "Why going to Mars is hard",
     visited: {

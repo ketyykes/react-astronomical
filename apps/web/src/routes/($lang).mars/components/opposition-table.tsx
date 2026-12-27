@@ -31,7 +31,7 @@ export function OppositionTable({ oppositions }: { oppositions: MarsOpposition[]
       </p>
       <table aria-label={t("oppositions.title")} className="mt-6 w-full text-left tabular-nums">
         <thead className="text-xs text-muted-foreground sm:text-sm">
-          <tr className="border-b border-foreground *:pb-2 *:align-bottom *:font-normal *:break-keep *:not-last:pr-3">
+          <tr className="border-b border-foreground *:pb-2 *:align-bottom *:font-normal *:break-keep *:not-last:pr-1.5 sm:*:not-last:pr-3">
             <th scope="col">{t("oppositions.date")}</th>
             <th scope="col">{t("oppositions.distance")}</th>
             <th scope="col">{t("oppositions.magnitude")}</th>
@@ -42,7 +42,7 @@ export function OppositionTable({ oppositions }: { oppositions: MarsOpposition[]
           {oppositions.map(({ time, distanceKm, magnitude, angularDiameterArcsec }) => (
             <tr
               key={time.toISOString()}
-              className="h-14 border-b text-sm *:not-last:pr-3 sm:text-base"
+              className="h-14 border-b text-sm *:not-last:pr-1.5 sm:text-base sm:*:not-last:pr-3"
             >
               <th scope="row" className="font-bold whitespace-nowrap">
                 <time dateTime={time.toISOString().slice(0, 10)}>{dateFormatter.format(time)}</time>
@@ -50,10 +50,10 @@ export function OppositionTable({ oppositions }: { oppositions: MarsOpposition[]
               <td>{t("oppositions.distanceValue", getDistanceValues(distanceKm, locale))}</td>
               <td>{formatNumber(magnitude, locale, 1)}</td>
               <td>
-                <span className="flex items-center gap-2">
-                  <span className="flex w-9 shrink-0 justify-center">
+                <span className="flex items-center gap-1 sm:gap-2">
+                  <span className="flex w-4.5 shrink-0 justify-center sm:w-9">
                     <span
-                      className="aspect-square rounded-full bg-planet"
+                      className="aspect-square shrink-0 scale-50 rounded-full bg-planet sm:scale-100"
                       style={{ width: Math.round(angularDiameterArcsec * PX_PER_ARCSEC) }}
                     />
                   </span>

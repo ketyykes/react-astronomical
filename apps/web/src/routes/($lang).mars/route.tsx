@@ -15,6 +15,8 @@ import type { Route } from "./+types/route";
 import { DistanceScale } from "./components/distance-scale";
 import { LaunchWindows } from "./components/launch-windows";
 import { MarsAnswer } from "./components/mars-answer";
+import { MarsCalculator } from "./components/mars-calculator";
+import { MarsClock } from "./components/mars-clock";
 import { MarsFaq } from "./components/mars-faq";
 import { MarsNow } from "./components/mars-now";
 import { MarsSources } from "./components/mars-sources";
@@ -95,6 +97,8 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
       <OrbitExplorer orbit={orbit} oppositions={oppositions} nextWindow={launchWindows[0]} />
       <OppositionTable oppositions={oppositions} />
       <LaunchWindows windows={launchWindows} recentWindow={recentWindow} />
+      <MarsCalculator />
+      <MarsClock now={orbit.now} />
       <MarsFaq />
       <MarsSources />
     </div>

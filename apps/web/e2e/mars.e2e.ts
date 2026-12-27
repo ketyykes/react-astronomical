@@ -119,3 +119,67 @@ test("orbit_map_is_static_without_javascript", async ({ browser, baseURL }) => {
   await expect(section.getByRole("button")).toHaveCount(0);
   await context.close();
 });
+
+test("mars_calculator_shows_results", async ({ page }) => {
+  // 火星年齡取決於今天，固定瀏覽器的日期
+  await page.clock.setFixedTime(new Date("2026-12-28T04:00:00Z"));
+  await page.goto("/mars");
+  const url = page.url();
+  const section = page.getByRole("region", { name: "你在火星上" });
+
+  await section.getByLabel("地球上的體重（公斤）").fill("60");
+  await expect(section.getByText("22.7 公斤", { exact: true })).toBeVisible();
+
+  await section.getByLabel("生日").fill("1990-01-01");
+  await expect(section.getByText("19.7 個火星年", { exact: true })).toBeVisible();
+  await expect(section.getByText("下一個火星生日：2027年8月14日")).toBeVisible();
+  await expect(section.getByRole("status")).toHaveText(/22\.7 公斤.*19\.7 個火星年/);
+  expect(page.url()).toBe(url);
+});
+
+test.describe(() => {
+  test.use({ timezoneId: "Asia/Taipei" });
+
+  test("mars_calculator_rejects_invalid_input", async ({ page }) => {
+    // 台灣清晨：UTC 仍是前一天
+    await page.clock.setFixedTime(new Date("2026-12-27T23:00:00Z"));
+    await page.goto("/mars");
+    const section = page.getByRole("region", { name: "你在火星上" });
+    const weight = section.getByLabel("地球上的體重（公斤）");
+    const birthday = section.getByLabel("生日");
+
+    for (const value of ["-5", "0", "501"]) {
+      await weight.fill(value);
+      await expect(weight).toHaveAttribute("aria-invalid", "true");
+      await expect(weight).toHaveAccessibleDescription("請輸入大於 0、不超過 500 的公斤數。");
+      await expect(section.getByText(/^-?[\d.]+ 公斤$/)).toHaveCount(0);
+    }
+
+    await birthday.fill("2026-12-29");
+    await expect(birthday).toHaveAttribute("aria-invalid", "true");
+    await expect(birthday).toHaveAccessibleDescription("生日不能是未來的日期。");
+    await expect(section.getByText(/個火星年$/)).toHaveCount(0);
+
+    // 當地的今天不算未來
+    await birthday.fill("2026-12-28");
+    await expect(birthday).toHaveAttribute("aria-invalid", "false");
+    await expect(section.getByText("0.0 個火星年", { exact: true })).toBeVisible();
+  });
+});
+
+test("mars_clock_ticks_silently", async ({ page }) => {
+  await page.goto("/mars");
+  const section = page.getByRole("region", { name: "火星時間" });
+  const clock = section.getByTestId("mars-clock");
+
+  await expect(clock).toHaveAttribute("aria-hidden", "true");
+  await expect(clock).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+  const spoken = section.getByText(/^載入頁面時，協調火星時是 \d{2}:\d{2}。$/);
+  const spokenText = (await spoken.textContent())!;
+
+  // hydrate 完成後欄位才會啟用
+  await expect(page.getByLabel("生日")).toBeEnabled();
+  const first = (await clock.textContent())!;
+  await expect(clock).not.toHaveText(first, { timeout: 2000 });
+  await expect(spoken).toHaveText(spokenText);
+});
