@@ -9,7 +9,7 @@ import { moon } from "@/lib/agent/resources/moon.server";
 import { probes } from "@/lib/agent/resources/probes.server";
 import { tonight } from "@/lib/agent/resources/tonight.server";
 
-/** 對外提供的所有資料；新增一項即會出現在 API 與 OpenAPI 文件 */
+/** 對外提供的所有資料；新增一項即會出現在 API、OpenAPI 文件與 MCP 工具 */
 export const AGENT_RESOURCES: readonly AgentResource[] = [
   tonight,
   events,

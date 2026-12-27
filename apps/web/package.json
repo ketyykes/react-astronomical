@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/b612": "^6.0.0",
     "@hookform/resolvers": "^7.0.29",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@react-astronomical/ui": "workspace:*",
     "@react-router/fs-routes": "^8.5.5",
     "@react-router/node": "^8.5.5",
@@ -36,6 +37,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@playwright/test": "^1.66.1",
     "@react-astronomical/config": "workspace:*",
     "@react-router/dev": "^8.5.5",

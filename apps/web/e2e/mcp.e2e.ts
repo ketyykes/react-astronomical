@@ -1,0 +1,129 @@
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { expect, test } from "@playwright/test";
+
+import { CITIES } from "../src/lib/cities";
+import { NO_LAUNCHES_WEB_URL, WEB_URL } from "./fixtures/servers";
+
+const TOOL_NAMES = [
+  "get_deep_space_probes",
+  "get_eclipses",
+  "get_iss_passes",
+  "get_mars",
+  "get_meteor_showers",
+  "get_moon",
+  "get_rocket_launches",
+  "get_sky_events",
+  "get_tonight_sky",
+];
+
+/** 以官方用戶端連線；auto 會使用 2026-07-28 版協定，legacy 則是多數現有用戶端使用的 2025 年版 */
+async function connect(origin = WEB_URL, mode: "auto" | "legacy" = "auto") {
+  const client = new Client({ name: "e2e", version: "1.0.0" }, { versionNegotiation: { mode } });
+  await client.connect(new StreamableHTTPClientTransport(new URL("/mcp", origin)));
+  return client;
+}
+
+function getText({ content }: Awaited<ReturnType<Client["callTool"]>>) {
+  return content.map((block) => (block.type === "text" ? block.text : "")).join("\n");
+}
+
+test("mcp_lists_read_only_tools", async () => {
+  for (const [mode, era] of [
+    ["auto", "modern"],
+    ["legacy", "legacy"],
+  ] as const) {
+    const client = await connect(WEB_URL, mode);
+    expect(client.getProtocolEra()).toBe(era);
+    expect(client.getInstructions(), mode).toContain("meta.url");
+
+    const { tools } = await client.listTools();
+    expect(tools.map(({ name }) => name).sort(), mode).toEqual(TOOL_NAMES);
+    for (const { name, title, description, inputSchema, outputSchema, annotations } of tools) {
+      expect(title, name).toBeTruthy();
+      expect(description, name).toBeTruthy();
+      expect(annotations?.readOnlyHint, name).toBe(true);
+      // 參數都有預設值或可省略，並列出可用的城市
+      expect(inputSchema.required ?? [], name).toEqual([]);
+      expect(inputSchema.properties?.city, name).toMatchObject({
+        enum: CITIES.map(({ id }) => id),
+        default: "taipei",
+      });
+      expect(outputSchema?.required, name).toEqual(["data", "meta"]);
+    }
+    await client.close();
+  }
+});
+
+test("mcp_tool_returns_citation", async () => {
+  for (const mode of ["auto", "legacy"] as const) {
+    const client = await connect(WEB_URL, mode);
+
+    const taipei = await client.callTool({
+      name: "get_tonight_sky",
+      arguments: { city: "taipei" },
+    });
+    expect(taipei.isError, mode).toBeFalsy();
+    expect(taipei.structuredContent, mode).toMatchObject({
+      data: { city: { id: "taipei", timeZone: "Asia/Taipei" } },
+      meta: { url: `${WEB_URL}/` },
+    });
+    expect(getText(taipei)).toContain(JSON.stringify(taipei.structuredContent));
+
+    // 引用的網頁與所選的語言、城市一致
+    const tokyo = await client.callTool({
+      name: "get_tonight_sky",
+      arguments: { city: "tokyo", lang: "en" },
+    });
+    expect(getText(tokyo), mode).toContain(`Cite this page: ${WEB_URL}/en?city=tokyo`);
+    await client.close();
+  }
+});
+
+test("mcp_tools_match_output_schemas", async () => {
+  const client = await connect();
+  // 列出工具後，用戶端會以 outputSchema 驗證每次的結構化內容
+  await client.listTools();
+
+  for (const name of TOOL_NAMES) {
+    const result = await client.callTool({ name });
+    expect(result.isError, name).toBeFalsy();
+    expect(result.structuredContent, name).toHaveProperty("meta.url");
+  }
+  await client.close();
+});
+
+test("mcp_tool_reports_invalid_city", async () => {
+  const client = await connect();
+  const result = await client.callTool({
+    name: "get_tonight_sky",
+    arguments: { city: "atlantis" },
+  });
+
+  expect(result.isError).toBe(true);
+  for (const { id } of CITIES) {
+    expect(getText(result)).toContain(id);
+  }
+  await client.close();
+});
+
+test("mcp_tool_reports_missing_source", async () => {
+  const client = await connect(NO_LAUNCHES_WEB_URL);
+
+  for (const name of ["get_rocket_launches", "get_iss_passes"]) {
+    const result = await client.callTool({ name });
+    expect(result.isError, name).toBe(true);
+    expect(result.structuredContent, name).toBeUndefined();
+    expect(getText(result), name).toContain("does not mean there are no events");
+  }
+  await client.close();
+});
+
+test("mcp_is_stateless", async ({ request }) => {
+  for (const method of ["GET", "DELETE"]) {
+    const response = await request.fetch("/mcp", {
+      method,
+      headers: { Accept: "text/event-stream" },
+    });
+    expect(response.status(), method).toBe(405);
+  }
+});
