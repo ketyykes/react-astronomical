@@ -164,7 +164,7 @@ describe("wormhole", () => {
     }
   });
 
-  test("table_matches_direct_integration", () => {
+  test("table_matches_traced_rays", () => {
     for (const position of [0, 0.5, 5, -5, 30]) {
       const table = buildDeflectionTable(position, 1024);
       const critical = getCriticalAngle(position);
