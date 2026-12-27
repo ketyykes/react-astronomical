@@ -12,28 +12,25 @@ import {
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import {
-  getEclipses,
   getNextVisibleLunarEclipse,
   getNextVisibleSolarEclipse,
+  getUpcomingEclipses,
 } from "@/lib/astronomy/eclipses.server";
 import { resolveCity, type CityId } from "@/lib/cities";
 import { getBestTime, getFullSeconds, type EclipseType } from "@/lib/eclipse-format";
 import resources from "@/locales";
 
-const DAY = 86_400_000;
-const LIST_YEARS = 10;
+const kindSchema = z.enum(["total", "annular", "hybrid", "partial", "penumbral"]);
 
 const eclipseSchema = z.object({
   id: z.string().describe("Also the slug of the web page at /eclipses/{id}"),
   type: z.enum(["solar", "lunar"]),
-  kind: z
-    .string()
-    .describe("Kind for the whole Earth: total, annular, hybrid, partial or penumbral"),
+  kind: kindSchema.describe("Kind for the whole Earth"),
   name: z.string(),
   greatestTime: z.iso.datetime().describe("Moment of greatest eclipse for the whole Earth"),
   localView: z
     .object({
-      kind: z.string().describe("Kind seen from the city, which can differ from the global kind"),
+      kind: kindSchema.describe("Kind seen from the city, which can differ from the global kind"),
       name: z.string(),
       bestTime: z.iso.datetime().describe("When the most is covered as seen from the city"),
       coveredFraction: z
@@ -50,7 +47,9 @@ const eclipseSchema = z.object({
       visibleUntil: z.iso.datetime(),
     })
     .nullable()
-    .describe("What the city sees; null if the eclipse is below the horizon there"),
+    .describe(
+      "What the city sees; null if it cannot be seen from the city (below the horizon, or outside the area where the solar eclipse is visible)",
+    ),
 });
 
 export function getEclipseName({ type, kind }: EclipseType, lang: Locale): string {
@@ -108,21 +107,14 @@ export const eclipses = defineResource({
   load({ city: cityId, lang }) {
     const city = resolveCity(cityId);
     const now = new Date();
-    const until = new Date(now);
-    until.setUTCFullYear(until.getUTCFullYear() + LIST_YEARS);
-
     const solar = getNextVisibleSolarEclipse(now, cityId);
     const lunar = getNextVisibleLunarEclipse(now, cityId);
-    // 往前多取一天，才會包含食甚已過但在該城市尚未結束的那一次
-    const upcoming = getEclipses(new Date(now.getTime() - DAY), until).filter(
-      (eclipse) => Date.parse(eclipse.cities[cityId]?.visibleEnd ?? eclipse.peak) > now.getTime(),
-    );
 
     return {
       city: getCityInfo(city, lang),
       nextVisibleSolar: solar && toItem(solar, cityId, lang),
       nextVisibleLunar: lunar && toItem(lunar, cityId, lang),
-      upcoming: upcoming.map((eclipse) => toItem(eclipse, cityId, lang)),
+      upcoming: getUpcomingEclipses(now, cityId).map((eclipse) => toItem(eclipse, cityId, lang)),
     };
   },
 });

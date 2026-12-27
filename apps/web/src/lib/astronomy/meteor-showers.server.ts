@@ -373,3 +373,14 @@ export function getUpcomingNight(shower: MeteorShower, now: Date, city: City): S
   }
   return getShowerNight(shower, getFollowingPeak(shower, peak), city);
 }
+
+/** 每場流星雨在該城市下一次的觀賞條件，依極大時間排序 */
+export function getUpcomingNights(
+  now: Date,
+  city: City,
+): (ShowerNight & { shower: MeteorShower })[] {
+  return METEOR_SHOWERS.map((shower) => ({
+    shower,
+    ...getUpcomingNight(shower, now, city),
+  })).sort((a, b) => a.peak.getTime() - b.peak.getTime());
+}

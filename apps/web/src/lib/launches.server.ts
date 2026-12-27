@@ -1,6 +1,7 @@
 import z from "zod";
 
 import { createCachedLoader, fetchSource } from "@/lib/cached-source";
+import { getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
 
 const LAUNCHES_URL =
   "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=30&mode=normal&hide_recent_previous=true";
@@ -89,3 +90,14 @@ export function createLaunchLoader() {
 }
 
 export const getLaunchData = createLaunchLoader();
+
+/** 尚未完成的發射與其中的下一次；來源沒有可用資料時為 null */
+export async function getLaunchSchedule(now: Date) {
+  const data = await getLaunchData(now);
+  const upcoming = data ? getUpcomingLaunches(data.launches, now) : [];
+  // 來源失效太久時，舊資料可能全部過期，視同沒有資料
+  if (!data || upcoming.length === 0) {
+    return null;
+  }
+  return { upcoming, next: getNextLaunch(upcoming, now), updatedAt: data.updatedAt };
+}

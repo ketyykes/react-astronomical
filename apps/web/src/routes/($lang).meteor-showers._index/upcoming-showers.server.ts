@@ -1,15 +1,18 @@
-import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
-import { getUpcomingNight, type ShowerNight } from "@/lib/astronomy/meteor-showers.server";
+import type { MeteorShower } from "@/lib/astronomy/meteor-showers";
+import { getUpcomingNights, type ShowerNight } from "@/lib/astronomy/meteor-showers.server";
 import type { City } from "@/lib/cities";
 
 export type UpcomingShower = Pick<MeteorShower, "id" | "zhr"> &
   Pick<ShowerNight, "peak" | "best" | "isRadiantNeverUp" | "moon">;
 
-/** 每場流星雨在所選城市下一次的觀賞條件，依極大時間排序 */
+/** 清單只需要這些欄位，不把逐時樣本送到瀏覽器 */
 export function getUpcomingShowers(now: Date, city: City): UpcomingShower[] {
-  return METEOR_SHOWERS.map((shower) => {
-    const { peak, best, isRadiantNeverUp, moon } = getUpcomingNight(shower, now, city);
-    const { id, zhr } = shower;
-    return { id, zhr, peak, best, isRadiantNeverUp, moon };
-  }).sort((a, b) => a.peak.getTime() - b.peak.getTime());
+  return getUpcomingNights(now, city).map(({ shower, peak, best, isRadiantNeverUp, moon }) => ({
+    id: shower.id,
+    zhr: shower.zhr,
+    peak,
+    best,
+    isRadiantNeverUp,
+    moon,
+  }));
 }

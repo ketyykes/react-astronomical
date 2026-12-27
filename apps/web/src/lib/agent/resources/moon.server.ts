@@ -6,6 +6,7 @@ import {
   commonInput,
   defineResource,
   getCityInfo,
+  moonPhaseSchema,
   round,
   toIso,
 } from "@/lib/agent/define-resource.server";
@@ -40,7 +41,7 @@ export const moon = defineResource({
   output: z.object({
     city: citySchema,
     now: z.object({
-      phase: z.string(),
+      phase: moonPhaseSchema,
       phaseName: z.string(),
       phaseAngleDegrees: z.number().describe("0 new moon, 90 first quarter, 180 full moon"),
       illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
@@ -66,7 +67,7 @@ export const moon = defineResource({
       days: z.array(
         z.object({
           date: z.iso.date().describe("Local date in the city"),
-          phase: z.string(),
+          phase: moonPhaseSchema,
           phaseName: z.string(),
           illuminationFraction: z.number().describe("At 21:00 local time, 0 to 1"),
           phaseTime: z.iso

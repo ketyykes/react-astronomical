@@ -2,6 +2,9 @@ import type { Eclipse, LunarEclipse, SolarEclipse } from "@/lib/astronomy/eclips
 import eclipseData from "@/lib/astronomy/eclipse-data.json";
 import type { CityId } from "@/lib/cities";
 
+const DAY = 86_400_000;
+const UPCOMING_YEARS = 10;
+
 // 資料檔已依食甚時間排序
 const eclipses = eclipseData as Eclipse[];
 
@@ -11,6 +14,17 @@ export function getEclipses(from: Date, to: Date): Eclipse[] {
     const peak = Date.parse(eclipse.peak);
     return peak >= from.getTime() && peak <= to.getTime();
   });
+}
+
+// 未來 10 年的日食與月食，包含在該城市尚未結束的那一次；看不到的以食甚時刻為準
+export function getUpcomingEclipses(now: Date, cityId: CityId): Eclipse[] {
+  const until = new Date(now);
+  until.setUTCFullYear(until.getUTCFullYear() + UPCOMING_YEARS);
+
+  // 往前多取一天，才會包含食甚已過但尚未結束的那一次
+  return getEclipses(new Date(now.getTime() - DAY), until).filter(
+    (eclipse) => Date.parse(eclipse.cities[cityId]?.visibleEnd ?? eclipse.peak) > now.getTime(),
+  );
 }
 
 export function getAllEclipses(): Eclipse[] {

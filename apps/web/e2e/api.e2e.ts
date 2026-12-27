@@ -21,3 +21,11 @@ test("every_documented_endpoint_responds", async ({ request, baseURL }) => {
     expect(error?.issues ?? [], path).toEqual([]);
   }
 });
+
+test("unknown_api_paths_return_json_404", async ({ request }) => {
+  for (const path of ["/api/v1", "/api/v1/", "/api/v1/unknown", "/api/v1/tonight/extra"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    expect((await response.json()).error.code, path).toBe("not_found");
+  }
+});

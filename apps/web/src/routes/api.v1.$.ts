@@ -1,4 +1,6 @@
-import { loadResource } from "@/lib/agent/define-resource.server";
+import type z from "zod";
+
+import { loadResource, type AgentResource } from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 
 const ALLOWED_METHODS = "GET, HEAD, OPTIONS";
@@ -17,14 +19,24 @@ function createError(
   );
 }
 
+/** 參數錯誤逐項列出；不認得的參數附上可用名稱，呼叫者才能自行修正 */
+function getParameterIssues({ issues }: z.ZodError, { input }: AgentResource) {
+  const available = Object.keys(input.shape).join(", ");
+
+  return issues.flatMap((issue) => {
+    if (issue.code === "unrecognized_keys") {
+      return issue.keys.map((parameter) => ({
+        parameter,
+        message: `Unknown parameter. Available parameters: ${available}`,
+      }));
+    }
+    return { parameter: issue.path.join("."), message: issue.message };
+  });
+}
+
+// 以 splat 比對，/api/v1 本身與多段路徑才會回傳 JSON 的 404，而不是網頁。
 // React Router 將 GET、HEAD 與 OPTIONS 都交給 loader，HEAD 回應的內容由它移除
-export async function loader({
-  request,
-  params,
-}: {
-  request: Request;
-  params: { resource: string };
-}) {
+export async function loader({ request, params }: { request: Request; params: { "*": string } }) {
   if (request.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
@@ -37,7 +49,7 @@ export async function loader({
     });
   }
 
-  const resource = AGENT_RESOURCES.find(({ slug }) => slug === params.resource);
+  const resource = AGENT_RESOURCES.find(({ slug }) => slug === params["*"]);
   if (!resource) {
     const available = AGENT_RESOURCES.map(({ slug }) => slug);
     return createError(
@@ -51,10 +63,7 @@ export async function loader({
   const { origin, searchParams } = new URL(request.url);
   const input = resource.input.safeParse(Object.fromEntries(searchParams));
   if (!input.success) {
-    const issues = input.error.issues.map(({ path, message }) => ({
-      parameter: path.join("."),
-      message,
-    }));
+    const issues = getParameterIssues(input.error, resource);
     return createError(
       400,
       "invalid_parameters",
@@ -63,7 +72,18 @@ export async function loader({
     );
   }
 
-  const result = await loadResource(resource, input.data, origin);
+  let result: Awaited<ReturnType<typeof loadResource>>;
+  try {
+    result = await loadResource(resource, input.data, origin);
+  } catch (error) {
+    console.error(`Failed to load API resource ${resource.slug}`, error);
+    return createError(
+      500,
+      "internal_error",
+      "Something went wrong while computing the data. Try again later.",
+      null,
+    );
+  }
   if (!result) {
     return createError(
       503,

@@ -1,8 +1,8 @@
 import z from "zod";
 
 import { commonInput, defineResource } from "@/lib/agent/define-resource.server";
-import { getLaunchTimePrecision, getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
-import { getLaunchData } from "@/lib/launches.server";
+import { getLaunchTimePrecision } from "@/lib/launch-time";
+import { getLaunchSchedule } from "@/lib/launches.server";
 
 export const launches = defineResource({
   slug: "launches",
@@ -43,18 +43,15 @@ export const launches = defineResource({
   path: "/launches",
   sources: [{ name: "Launch Library 2 by The Space Devs", url: "https://thespacedevs.com/llapi" }],
   async load() {
-    const now = new Date();
-    const data = await getLaunchData(now);
-    const upcoming = data ? getUpcomingLaunches(data.launches, now) : [];
-    // 來源失效太久時，舊資料可能全部過期，視同沒有資料
-    if (!data || upcoming.length === 0) {
+    const schedule = await getLaunchSchedule(new Date());
+    if (!schedule) {
       return null;
     }
 
     return {
-      updatedAt: data.updatedAt.toISOString(),
-      nextLaunchId: getNextLaunch(upcoming, now)?.id ?? null,
-      launches: upcoming.map(({ net, precision, ...launch }) => ({
+      updatedAt: schedule.updatedAt.toISOString(),
+      nextLaunchId: schedule.next?.id ?? null,
+      launches: schedule.upcoming.map(({ net, precision, ...launch }) => ({
         ...launch,
         time: net.toISOString(),
         timePrecision: getLaunchTimePrecision(precision),

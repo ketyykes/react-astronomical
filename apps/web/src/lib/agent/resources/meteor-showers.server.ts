@@ -9,8 +9,7 @@ import {
   IMO_CALENDAR,
   round,
 } from "@/lib/agent/define-resource.server";
-import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
-import { getUpcomingNight } from "@/lib/astronomy/meteor-showers.server";
+import { getUpcomingNights } from "@/lib/astronomy/meteor-showers.server";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales";
 
@@ -57,30 +56,27 @@ export const meteorShowers = defineResource({
   sources: [IMO_CALENDAR, ASTRONOMY_ENGINE],
   load({ city: cityId, lang }) {
     const city = resolveCity(cityId);
-    const now = new Date();
-    const nights = METEOR_SHOWERS.map((shower) => ({
-      shower,
-      ...getUpcomingNight(shower, now, city),
-    })).sort((a, b) => a.peak.getTime() - b.peak.getTime());
 
     return {
       city: getCityInfo(city, lang),
-      showers: nights.map(({ shower, peak, best, isRadiantNeverUp, moon }) => ({
-        id: shower.id,
-        name: resources[lang].meteors.names[shower.id],
-        peakTime: peak.toISOString(),
-        zenithalHourlyRate: shower.zhr,
-        moonIlluminationFraction: round(moon.illumination, 3),
-        radiantNeverRises: isRadiantNeverUp,
-        bestViewing: best && {
-          from: best.from.toISOString(),
-          until: best.to.toISOString(),
-          meteorsPerHour: best.rate,
-          radiantAltitudeDegrees: round(best.radiantAltitude, 1),
-          radiantAzimuthDegrees: round(best.radiantAzimuth, 1),
-          moonlight: best.interference,
-        },
-      })),
+      showers: getUpcomingNights(new Date(), city).map(
+        ({ shower, peak, best, isRadiantNeverUp, moon }) => ({
+          id: shower.id,
+          name: resources[lang].meteors.names[shower.id],
+          peakTime: peak.toISOString(),
+          zenithalHourlyRate: shower.zhr,
+          moonIlluminationFraction: round(moon.illumination, 3),
+          radiantNeverRises: isRadiantNeverUp,
+          bestViewing: best && {
+            from: best.from.toISOString(),
+            until: best.to.toISOString(),
+            meteorsPerHour: best.rate,
+            radiantAltitudeDegrees: round(best.radiantAltitude, 1),
+            radiantAzimuthDegrees: round(best.radiantAzimuth, 1),
+            moonlight: best.interference,
+          },
+        }),
+      ),
     };
   },
 });

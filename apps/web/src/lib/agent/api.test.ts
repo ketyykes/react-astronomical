@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { moon } from "@/lib/agent/resources/moon.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import { action, loader } from "@/routes/api.v1.$resource";
+import { action, loader } from "@/routes/api.v1.$";
 
 const ORIGIN = "https://example.com";
 const NOW = new Date("2026-12-27T10:00:00Z");
 
-function createArgs(resource: string, search = "", method = "GET") {
-  const request = new Request(`${ORIGIN}/api/v1/${resource}${search}`, { method });
-  return { request, params: { resource } };
+function createArgs(path: string, search = "", method = "GET") {
+  const request = new Request(`${ORIGIN}/api/v1/${path}${search}`, { method });
+  return { request, params: { "*": path } };
 }
 
 describe("公開 API", () => {
@@ -74,15 +75,62 @@ describe("公開 API", () => {
     expect(error.details).toEqual([{ parameter: "city", message: expect.any(String) }]);
   });
 
-  test("unknown_endpoint_returns_json_404", async () => {
-    const response = await loader(createArgs("unknown"));
-    const { error } = await response.json();
+  test("unknown_parameter_returns_400", async () => {
+    const getError = async (resource: string, search: string) => {
+      const response = await loader(createArgs(resource, search));
+      expect(response.status).toBe(400);
+      return (await response.json()).error;
+    };
 
-    expect(response.status).toBe(404);
+    const error = await getError("tonight", "?location=tokyo");
+    expect(error.code).toBe("invalid_parameters");
+    expect(error.message).toContain("city");
+    expect(error.message).toContain("lang");
+    expect(error.details).toEqual([{ parameter: "location", message: expect.any(String) }]);
+
+    // 各端點列出自己的參數，並與其他錯誤一起回報
+    const { details } = await getError("moon", "?city=atlantis&date=2027-01&year=2027");
+    expect(details).toEqual([
+      { parameter: "city", message: expect.any(String) },
+      { parameter: "date", message: expect.stringContaining("month") },
+      { parameter: "year", message: expect.stringContaining("month") },
+    ]);
+  });
+
+  test("unknown_endpoint_returns_json_404", async () => {
+    for (const path of ["unknown", "tonight/extra", ""]) {
+      const response = await loader(createArgs(path));
+      const { error } = await response.json();
+
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get("Content-Type")).toBe("application/json");
+      expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(error.code).toBe("not_found");
+      expect(error.message).toContain("tonight");
+    }
+  });
+
+  test("calculation_failure_returns_json_500", async () => {
+    const failure = new Error("secret detail");
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(moon, "load").mockImplementation(() => {
+      throw failure;
+    });
+
+    const response = await loader(createArgs("moon"));
+    const body = await response.text();
+
+    expect(response.status).toBe(500);
     expect(response.headers.get("Content-Type")).toBe("application/json");
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
-    expect(error.code).toBe("not_found");
-    expect(error.message).toContain("tonight");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(JSON.parse(body).error).toEqual({
+      code: "internal_error",
+      message: expect.any(String),
+      details: null,
+    });
+    expect(body).not.toContain(failure.message);
+    expect(logError).toHaveBeenCalledWith(expect.any(String), failure);
   });
 
   test("missing_source_returns_503", async () => {

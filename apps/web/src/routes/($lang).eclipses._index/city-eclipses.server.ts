@@ -1,9 +1,9 @@
 import type { LunarEclipseKind, SolarEclipseKind } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
 import {
-  getEclipses,
   getNextVisibleLunarEclipse,
   getNextVisibleSolarEclipse,
+  getUpcomingEclipses,
 } from "@/lib/astronomy/eclipses.server";
 import type { City, CityId } from "@/lib/cities";
 import {
@@ -14,9 +14,6 @@ import {
   getVisibility,
 } from "@/lib/eclipse-format";
 import { getFormatter } from "@/lib/format-time";
-
-const DAY = 86_400_000;
-const LIST_YEARS = 10;
 
 interface NextEclipse {
   slug: string;
@@ -132,17 +129,12 @@ export function getNextEclipses(now: Date, city: City) {
 
 /** 未來 10 年的日食與月食（含進行中），依所選城市的當地年份分組 */
 export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean): UpcomingYear[] {
-  const until = new Date(now);
-  until.setUTCFullYear(until.getUTCFullYear() + LIST_YEARS);
   const yearFormatter = getFormatter("en", { timeZone: city.timeZone, year: "numeric" });
   const years: UpcomingYear[] = [];
 
-  // 往前多取一天，才會包含食甚已過但尚未結束的那一次
-  for (const eclipse of getEclipses(new Date(now.getTime() - DAY), until)) {
-    const view = eclipse.cities[city.id];
+  for (const eclipse of getUpcomingEclipses(now, city.id)) {
     const visibility = getVisibility(eclipse, city.id);
-    const isOver = Date.parse(view?.visibleEnd ?? eclipse.peak) <= now.getTime();
-    if (isOver || (visibleOnly && (visibility === "none" || visibility === "faint"))) {
+    if (visibleOnly && (visibility === "none" || visibility === "faint")) {
       continue;
     }
 

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
-import { getCountdownTarget, getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
-import { getLaunchData } from "@/lib/launches.server";
+import { getCountdownTarget } from "@/lib/launch-time";
+import { getLaunchSchedule } from "@/lib/launches.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
@@ -17,19 +17,12 @@ import { LaunchSource } from "./components/launch-source";
 import { NextLaunchFacts } from "./components/next-launch-facts";
 
 async function getSchedule(now: Date) {
-  const data = await getLaunchData(now);
-  const upcoming = data ? getUpcomingLaunches(data.launches, now) : [];
-  // 來源失效太久時，舊資料可能全部過期，視同沒有資料
-  if (!data || upcoming.length === 0) {
+  const schedule = await getLaunchSchedule(now);
+  if (!schedule) {
     return null;
   }
-
-  const next = getNextLaunch(upcoming, now);
-  return {
-    next,
-    later: upcoming.filter((launch) => launch !== next),
-    updatedAt: data.updatedAt,
-  };
+  const { upcoming, next, updatedAt } = schedule;
+  return { next, later: upcoming.filter((launch) => launch !== next), updatedAt };
 }
 
 export async function loader({ url }: Route.LoaderArgs) {

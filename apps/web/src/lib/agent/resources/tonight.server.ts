@@ -6,6 +6,7 @@ import {
   commonInput,
   defineResource,
   getCityInfo,
+  moonPhaseSchema,
   round,
   toIso,
 } from "@/lib/agent/define-resource.server";
@@ -31,7 +32,7 @@ export const tonight = defineResource({
     astronomicalDawnStart: time.describe("When full darkness ends; null if there is none"),
     sunrise: time.describe("Sunrise that ends this night"),
     moon: z.object({
-      phase: z.string(),
+      phase: moonPhaseSchema,
       phaseName: z.string(),
       illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
       moonrise: time.describe("Null if the Moon does not rise within the 24 hours from local noon"),

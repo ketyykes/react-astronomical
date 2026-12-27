@@ -60,7 +60,7 @@ test("openapi_lists_all_resources", async () => {
       expect(parameter.schema.type, `${slug} ${parameter.name}`).toBeTruthy();
     }
 
-    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "503"]);
+    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "500", "503"]);
     for (const [status, { description, content }] of Object.entries<any>(get.responses)) {
       const { schema } = content["application/json"];
       expect(description, `${slug} ${status}`).toBeTruthy();
@@ -69,6 +69,20 @@ test("openapi_lists_all_resources", async () => {
       );
     }
   }
+
+  // 已有 format 的欄位不附正規表示式，避免文件過長
+  expect(JSON.stringify(document)).toContain('"format":"date-time"');
+  expect(JSON.stringify(document)).not.toMatch(/"format":"[^"]+","pattern"/);
+
+  // 代碼欄位列出所有可能的值
+  const getDataSchema = (slug: string) =>
+    document.paths[`/api/v1/${slug}`].get.responses["200"].content["application/json"].schema
+      .properties.data.properties;
+  const { phase } = getDataSchema("tonight").moon.properties;
+  expect(phase.enum).toHaveLength(8);
+  expect(getDataSchema("moon").now.properties.phase).toEqual(phase);
+  expect(getDataSchema("moon").calendar.properties.days.items.properties.phase).toEqual(phase);
+  expect(getDataSchema("eclipses").upcoming.items.properties.kind.enum).toContain("hybrid");
 
   const getParameterNames = (slug: string) =>
     document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);

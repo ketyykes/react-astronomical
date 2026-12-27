@@ -40,8 +40,8 @@ export function defineResource<Input extends z.ZodObject, Output extends z.ZodOb
 
 const DEFAULT_CITY = CITIES[0].id;
 
-/** 每個資源都接受的參數 */
-export const commonInput = z.object({
+/** 每個資源都接受的參數；不認得的參數視為錯誤，避免默默回傳預設城市的資料 */
+export const commonInput = z.strictObject({
   city: z
     .enum(CITIES.map(({ id }) => id))
     .default(DEFAULT_CITY)
@@ -66,6 +66,17 @@ export const constellationSchema = z.object({
   id: z.string().describe("IAU abbreviation in lowercase"),
   name: z.string(),
 });
+
+export const moonPhaseSchema = z.enum([
+  "new",
+  "waxingCrescent",
+  "firstQuarter",
+  "waxingGibbous",
+  "full",
+  "waningGibbous",
+  "lastQuarter",
+  "waningCrescent",
+]);
 
 export const ASTRONOMY_ENGINE: Source = {
   name: "Astronomy Engine",
@@ -92,7 +103,7 @@ export function round(value: number, digits = 0): number {
 
 /** 對應網頁的絕對網址；城市不是預設值或有指定月份時一併帶上，網頁才會顯示相同的資料 */
 function getPageUrl(path: string, input: Record<string, unknown>, origin: string): string {
-  const { city, lang } = commonInput.parse(input);
+  const { city, lang } = commonInput.strip().parse(input);
   const search = new URLSearchParams();
   if (city !== DEFAULT_CITY) {
     search.set("city", city);
