@@ -18,18 +18,13 @@ const FULL_MOON_DIAMETER = 0.5;
 
 export function PlanetEvents({ events, city }: { events: UpcomingPlanetEvent[]; city: City }) {
   const { t } = useTranslation(["planets", "cities"]);
+  const cityName = t(`cities:${city.id}`);
+  const visible = events.filter(({ view }) => view.isVisible);
+  const hidden = events.filter(({ view }) => !view.isVisible);
 
   return (
-    <ContentSection
-      title={t("events.title")}
-      note={t("events.note", { city: t(`cities:${city.id}`) })}
-    >
-      <ol className="border-t border-foreground">
-        {events.map((event) => (
-          <EventRow key={`${event.type}-${event.time.toISOString()}`} event={event} city={city} />
-        ))}
-      </ol>
-      <p className="mt-4 max-w-prose text-sm leading-relaxed text-pretty">
+    <ContentSection title={t("events.title")} note={t("events.note", { city: cityName })}>
+      <p className="mb-6 max-w-prose text-sm leading-relaxed text-pretty">
         <Trans
           t={t}
           i18nKey="events.warning"
@@ -38,7 +33,28 @@ export function PlanetEvents({ events, city }: { events: UpcomingPlanetEvent[]; 
           }}
         />
       </p>
+      <EventList events={visible} city={city} />
+      {hidden.length > 0 && (
+        <details className="mt-4">
+          <summary className="w-fit cursor-pointer py-1 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
+            {t("events.hiddenSummary", { city: cityName, count: hidden.length })}
+          </summary>
+          <div className="mt-4">
+            <EventList events={hidden} city={city} />
+          </div>
+        </details>
+      )}
     </ContentSection>
+  );
+}
+
+function EventList({ events, city }: { events: UpcomingPlanetEvent[]; city: City }) {
+  return (
+    <ol className="border-t border-foreground">
+      {events.map((event) => (
+        <EventRow key={`${event.type}-${event.time.toISOString()}`} event={event} city={city} />
+      ))}
+    </ol>
   );
 }
 
@@ -149,10 +165,13 @@ function getViewTexts(
     return [t(isMorning ? "events.views.morning" : "events.views.evening", { time, position })];
   }
 
+  // 該項標示的是觀賞夜開始的日期，最佳時刻已過午夜時要註明
+  const isNextDay =
+    getLocalDate(view.bestTime, city.timeZone) !== getLocalDate(view.start, city.timeZone);
   const visibleText = t(
     view.period === "allNight" ? "events.views.allNight" : "events.views.partOfNight",
     {
-      time,
+      time: isNextDay ? t("events.views.nextDay", { time }) : time,
       position,
       start: formatTime(view.start, locale, city.timeZone),
       end: formatTime(view.end, locale, city.timeZone),

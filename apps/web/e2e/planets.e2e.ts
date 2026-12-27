@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const PLANETS = ["水星", "金星", "火星", "木星", "土星", "天王星", "海王星"];
 const NAKED_EYE_PLANETS = PLANETS.slice(0, 5);
@@ -144,26 +144,62 @@ test("planets_follow_selected_city", async ({ page }) => {
 test("planet_events_warn_about_sun", async ({ page }) => {
   await page.goto("/planets");
   const section = page.getByRole("region", { name: "未來一年的行星大事" });
-  const events = section
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("heading", { level: 3 }) });
+  const warning = section.getByText(/不要用望遠鏡或雙筒望遠鏡對著太陽附近/);
+  await expect(warning).toBeVisible();
+
+  // 看不到的項目收合在後面，內容仍在 HTML 裡
+  const getEvents = (list: Locator) => list.locator("li").filter({ has: page.locator("h3") });
+  const visible = getEvents(section.locator("ol").first());
+  const details = section.locator("details");
+  const hidden = getEvents(details);
+  const hiddenCount = await hidden.count();
+  await expect(details).toHaveCount(hiddenCount > 0 ? 1 : 0);
+
+  // 警告在清單之前，不必捲到最後才看到
+  const warningBox = (await warning.boundingBox())!;
+  const listBox = (await section.locator("ol").first().boundingBox())!;
+  expect(warningBox.y + warningBox.height).toBeLessThanOrEqual(listBox.y);
 
   // 任何一年內至少有兩次外行星衝、六次大距
-  expect(await events.filter({ hasText: /星衝/ }).count()).toBeGreaterThanOrEqual(2);
-  expect(await events.filter({ hasText: /大距/ }).count()).toBeGreaterThanOrEqual(6);
+  const texts = [...(await visible.allTextContents()), ...(await hidden.allTextContents())];
+  expect(texts.filter((text) => /星衝/.test(text)).length).toBeGreaterThanOrEqual(2);
+  expect(texts.filter((text) => /大距/.test(text)).length).toBeGreaterThanOrEqual(6);
 
-  const dates: string[] = [];
-  for (const event of await events.all()) {
-    await expect(event).toHaveText(/看得到|看不到/);
-    dates.push((await event.getByRole("time").first().getAttribute("datetime"))!);
+  for (const [events, status] of [
+    [visible, /看得到/],
+    [hidden, /看不到/],
+  ] as const) {
+    const dates: string[] = [];
+    for (const event of await events.all()) {
+      await expect(event).toHaveText(status);
+      dates.push((await event.locator("time").first().getAttribute("datetime"))!);
+    }
+    expect(dates).toEqual([...dates].sort());
   }
-  expect(dates).toEqual([...dates].sort());
 
-  const nearSun = events.filter({ hasText: "離太陽太近" });
-  for (const event of await nearSun.all()) {
-    await expect(event).toHaveText(/看不到.*不要用望遠鏡/);
+  for (const text of texts.filter((text) => text.includes("離太陽太近"))) {
+    expect(text).toMatch(/看不到.*不要用望遠鏡或雙筒望遠鏡找/);
   }
-  await expect(section.getByText(/不要用望遠鏡或雙筒望遠鏡對著太陽附近/)).toBeVisible();
+
+  if (hiddenCount > 0) {
+    await expect(hidden.first()).toBeHidden();
+    await details.getByText(`在台北看不到的 ${hiddenCount} 項`).click();
+    await expect(hidden.first()).toBeVisible();
+  }
+});
+
+test("collapsed_planet_events_stay_in_markdown", async ({ page, request }) => {
+  // 倫敦夏季黃昏很長，一年內必有看不到的大事
+  await page.goto("/planets?city=london");
+  const names = await page.locator("details h3").allTextContents();
+  expect(names.length).toBeGreaterThan(0);
+
+  const markdown = await (await request.get("/planets?city=london&format=md")).text();
+  expect(markdown).toContain(`在倫敦看不到的 ${names.length} 項`);
+  const collapsed = markdown.slice(markdown.indexOf("在倫敦看不到的"));
+  for (const name of names) {
+    expect(collapsed).toContain(name);
+  }
 });
 
 test("planets_page_fits_small_screen", async ({ page }) => {

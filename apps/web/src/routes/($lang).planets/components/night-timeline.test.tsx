@@ -54,4 +54,22 @@ describe("整夜時間軸", () => {
     expect(html).toContain("整夜天色都不會全暗");
     expect(html).not.toContain("天色全暗");
   });
+
+  test("timeline_hour_labels_keep_distance", () => {
+    const getHourLabels = (html: string) =>
+      [...html.matchAll(/text-anchor="middle">(\d{2}:\d{2})</g)].map(([, label]) => label);
+
+    // 紐約 2027-03-14 02:00 直接跳到 03:00，00:00 與 03:00 實際只差 2 小時
+    expect(getHourLabels(render("2027-03-13T12:00:00-05:00", "new-york"))).toEqual([
+      "21:00",
+      "00:00",
+      "06:00",
+    ]);
+    expect(getHourLabels(render("2027-03-14T12:00:00-04:00", "new-york"))).toEqual([
+      "21:00",
+      "00:00",
+      "03:00",
+      "06:00",
+    ]);
+  });
 });

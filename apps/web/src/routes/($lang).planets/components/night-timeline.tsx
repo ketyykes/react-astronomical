@@ -131,6 +131,15 @@ function Chart({
     { length: hourCount },
     (_, index) => new Date((firstHour + index) * HOUR),
   );
+  // 日光節約時間開始的那一夜，00:00 與 03:00 實際只差 2 小時，窄螢幕上會相黏，因此略過後者
+  const labelledHours = hours
+    .filter(
+      (hour) => Number(formatTime(hour, "en", timeZone).slice(0, 2)) % HOUR_LABEL_INTERVAL === 0,
+    )
+    .filter(
+      (hour, index, all) =>
+        index === 0 || hour.getTime() - all[index - 1].getTime() >= HOUR_LABEL_INTERVAL * HOUR,
+    );
 
   return (
     <div className="pl-18">
@@ -162,8 +171,7 @@ function Chart({
 
         {hours.map((hour) => {
           const x = `${toPercent(hour)}%`;
-          const text = formatTime(hour, locale, timeZone);
-          const isLabelled = Number(text.slice(0, 2)) % HOUR_LABEL_INTERVAL === 0;
+          const isLabelled = labelledHours.includes(hour);
           return (
             <g key={hour.toISOString()}>
               <line
@@ -175,7 +183,7 @@ function Chart({
               />
               {isLabelled && (
                 <text x={x} y={plotBottom + 20} textAnchor="middle">
-                  {text}
+                  {formatTime(hour, locale, timeZone)}
                 </text>
               )}
             </g>

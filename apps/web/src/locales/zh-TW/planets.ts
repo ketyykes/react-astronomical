@@ -56,7 +56,7 @@ export default {
     during: "{{planet}}（{{start}} 到 {{end}}）",
     brightest: "最亮的是{{planet}}，{{date}} {{time}} 位置最高，{{position}}。",
     only: "它在 {{date}} {{time}} 位置最高，{{position}}。",
-    faint: "{{planets}}也在天上，但要用雙筒望遠鏡找。",
+    faint: "{{planets}}也在天上，但要在沒有光害的地方用雙筒望遠鏡找。",
   },
   timeline: {
     title: "今晚從日落到日出",
@@ -71,7 +71,7 @@ export default {
     now: "現在 {{time}}",
     legend: {
       nakedEye: "肉眼看得到",
-      binoculars: "要用雙筒望遠鏡",
+      binoculars: "需要雙筒望遠鏡以上",
       best: "位置最高",
       bright: "天還亮",
       twilight: "天色漸暗或漸亮",
@@ -97,7 +97,7 @@ export default {
     magnitudeValue: "{{magnitude}} 等",
     constellation: "星座",
     equipment: "器材",
-    equipments: { nakedEye: "肉眼", binoculars: "雙筒望遠鏡" },
+    equipments: { nakedEye: "肉眼", binoculars: "雙筒望遠鏡以上" },
   },
   events: {
     title: "未來一年的行星大事",
@@ -126,16 +126,20 @@ export default {
     views: {
       allNight: "整夜看得到（{{start}} 到 {{end}}），{{time}} 位置最高，{{position}}。",
       partOfNight: "{{start}} 到 {{end}} 看得到，{{time}} 位置最高，{{position}}。",
-      binoculars: "要用雙筒望遠鏡找。",
+      binoculars: "需要雙筒望遠鏡以上的器材。",
+      // 最佳時刻已過午夜，與該項標示的日期不同天
+      nextDay: "隔天 {{time}}",
       evening: "傍晚看得到，{{time}} 天色夠暗時{{position}}。",
       morning: "清晨看得到，{{time}} 天色變亮前{{position}}。",
     },
     hidden: {
-      nearSun: "看不到，因為離太陽太近。不要用望遠鏡找。",
+      nearSun: "看不到，因為離太陽太近。不要用望遠鏡或雙筒望遠鏡找。",
       noDarkness: "在{{city}}看不到，因為這時整夜天色都不會全暗。",
       belowHorizon: "在{{city}}看不到，因為天色夠暗時它在地平線下。",
       tooLow: "在{{city}}看不到，因為天色夠暗時仰角不到 10 度。",
     },
+    hiddenSummary_one: "在{{city}}看不到的 {{count}} 項",
+    hiddenSummary_other: "在{{city}}看不到的 {{count}} 項",
     warning:
       "不要用望遠鏡或雙筒望遠鏡對著太陽附近找行星。太陽只要進入視野，就會<safety>立刻造成嚴重的眼睛傷害</safety>。看清晨或傍晚的行星，要在日出前收起望遠鏡，或等太陽完全落下再拿出來。",
   },
@@ -154,12 +158,12 @@ export default {
     uranusNeptune: {
       question: "天王星和海王星看得到嗎？",
       answer:
-        "看得到，但至少要準備雙筒望遠鏡。天王星約 5.7 等，只有在<uranus>沒有月光和光害、也知道確切位置</uranus>時，才勉強能用肉眼看到；海王星更暗，<neptune>肉眼看不到</neptune>。只要知道往哪裡找，<binoculars>大多數雙筒望遠鏡</binoculars>都看得到這兩顆，不過看起來只像暗淡的星星，要對照星圖才認得出來。想看得更清楚，<telescope>NASA 建議用天文望遠鏡</telescope>。",
+        "看得到，但需要器材。天王星約 5.7 等，只有在<uranus>沒有月光和光害、也知道確切位置</uranus>時，才勉強能用肉眼看到；海王星更暗，<neptune>肉眼看不到</neptune>。<telescope>NASA 建議用天文望遠鏡看天王星，並說海王星一定要用天文望遠鏡</telescope>。在沒有光害的地方，有經驗、知道往哪裡找的人用<binoculars>大多數雙筒望遠鏡</binoculars>也找得到這兩顆，不過看起來只像暗淡的星星，要對照星圖才認得出來。",
     },
     parade: {
       question: "「行星連珠」是什麼？什麼時候有？",
       answer:
-        "「行星連珠」通常是指好幾顆行星同時出現在天空中，不是它們在太空中排成一直線。行星繞太陽的軌道幾乎在同一個平面上，所以從地球看，<line>它們本來就會沿著一條線分布</line>。四、五顆肉眼看得到的行星同時出現，<often>通常每幾年才有一次</often>，每次會持續幾天到幾週。NASA 列出的五顆到齊，是 <list>2028 年 10 月下旬的日出前</list>；依本站計算，在台北大約是 10 月 21 日到 24 日。",
+        "「行星連珠」通常是指好幾顆行星同時出現在天空中，不是它們在太空中排成一直線。行星繞太陽的軌道幾乎在同一個平面上，所以從地球看，<line>它們本來就會沿著一條線分布</line>。四、五顆肉眼看得到的行星同時出現，<often>通常每幾年才有一次</often>，每次會持續幾天到幾週。NASA 列出的五顆到齊，是 <list>2028 年 10 月下旬的日出前</list>；依本站計算，在台北是 10 月 22 日到 24 日的清晨，天亮前只有幾分鐘。同一夜先後出現、沒有同時在天上的不算。",
     },
   },
   sources: {

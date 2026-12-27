@@ -57,7 +57,7 @@ export default {
     during: "{{planet}} ({{start}} to {{end}})",
     brightest: "The brightest is {{planet}}, highest at {{time}} on {{date}}, {{position}}.",
     only: "It is highest at {{time}} on {{date}}, {{position}}.",
-    faint: "With binoculars you can also find {{planets}}.",
+    faint: "Away from light pollution, you can also find {{planets}} with binoculars.",
   },
   timeline: {
     title: "Tonight from sunset to sunrise",
@@ -72,7 +72,7 @@ export default {
     now: "Now {{time}}",
     legend: {
       nakedEye: "Visible to the naked eye",
-      binoculars: "Needs binoculars",
+      binoculars: "Needs binoculars or a telescope",
       best: "Highest",
       bright: "Still light",
       twilight: "Twilight",
@@ -104,7 +104,7 @@ export default {
     magnitudeValue: "{{magnitude}}",
     constellation: "Constellation",
     equipment: "Use",
-    equipments: { nakedEye: "naked eye", binoculars: "binoculars" },
+    equipments: { nakedEye: "naked eye", binoculars: "binoculars or a telescope" },
   },
   events: {
     title: "Planet events in the next 12 months",
@@ -137,17 +137,21 @@ export default {
     views: {
       allNight: "Visible all night ({{start}} to {{end}}), highest at {{time}}, {{position}}.",
       partOfNight: "Visible from {{start}} to {{end}}, highest at {{time}}, {{position}}.",
-      binoculars: "You need binoculars.",
+      binoculars: "You need binoculars or a telescope.",
+      nextDay: "{{time}} the next day",
       evening: "Visible in the evening: once it is dark enough at {{time}}, look {{position}}.",
       morning:
         "Visible in the early morning: just before the sky brightens at {{time}}, look {{position}}.",
     },
     hidden: {
-      nearSun: "Not visible: too close to the Sun. Do not look for it with a telescope.",
+      nearSun:
+        "Not visible: too close to the Sun. Do not look for it with a telescope or binoculars.",
       noDarkness: "Not visible from {{city}}: the sky never gets fully dark at this time of year.",
       belowHorizon: "Not visible from {{city}}: below the horizon once the sky is dark enough.",
       tooLow: "Not visible from {{city}}: less than 10° up once the sky is dark enough.",
     },
+    hiddenSummary_one: "{{count}} event you can't see from {{city}}",
+    hiddenSummary_other: "{{count}} events you can't see from {{city}}",
     warning:
       "Never point a telescope or binoculars near the Sun to look for a planet. The moment the Sun enters the view, it causes <safety>instant, severe eye injury</safety>. For planets at dawn or dusk, put the telescope away before sunrise, or wait until the Sun has fully set.",
   },
@@ -166,12 +170,12 @@ export default {
     uranusNeptune: {
       question: "Can you see Uranus and Neptune?",
       answer:
-        "Yes, but you need at least binoculars. Uranus, at about magnitude 5.7, is just visible to the naked eye only <uranus>under moonless skies free of light pollution, if you know exactly where to look</uranus>. Neptune is fainter still and <neptune>not visible to the naked eye</neptune>. Both can be spotted <binoculars>through most binoculars</binoculars> if you know where to point them, but they look like dim stars, so you need a star chart to tell them apart. For a better view, <telescope>NASA recommends a telescope</telescope>.",
+        "Yes, but you need equipment. Uranus, at about magnitude 5.7, is just visible to the naked eye only <uranus>under moonless skies free of light pollution, if you know exactly where to look</uranus>. Neptune is fainter still and <neptune>not visible to the naked eye</neptune>. <telescope>NASA recommends a telescope for Uranus and says Neptune absolutely requires one</telescope>. Away from light pollution, experienced observers who know where to look can also spot both <binoculars>through most binoculars</binoculars>, but they look like dim stars, so you need a star chart to tell them apart.",
     },
     parade: {
       question: "What is a planet parade, and when is the next one?",
       answer:
-        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, the best dates in Taipei are around October 21 to 24.",
+        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, for only a few minutes before dawn. Planets that appear at different times of the same night do not count.",
     },
   },
   sources: {
