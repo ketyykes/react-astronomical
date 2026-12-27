@@ -51,6 +51,8 @@ describe("convertToMarkdown", () => {
       <dl><div><dt>亮度</dt><dd>0.0<span class="mt-1 block">愈小愈亮</span></dd></div></dl>
       <table><thead><tr><th>城市</th><th>時刻</th></tr></thead>
       <tbody><tr><td><a href="/en">台北</a></td><td><svg><title>圖</title></svg>17:12</td></tr></tbody></table>
+      <img src="/wormhole.webp" alt="蟲洞"/><img src="/thumbnail.webp" alt=""/>
+      <ul><li><h2><a href="/lab">實驗</a></h2><p>說明文字</p></li></ul>
       <form><select><option>台北</option></select></form><button>播放</button>
       </main><footer>頁尾</footer></body></html>`;
 
@@ -75,6 +77,12 @@ About 687. Saving
 | 城市                           | 時刻    |
 | ---------------------------- | ----- |
 | [台北](https://example.com/en) | 17:12 |
+
+![蟲洞](https://example.com/wormhole.webp)
+
+## [實驗](https://example.com/lab)
+
+說明文字
 `);
   });
 

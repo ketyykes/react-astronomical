@@ -1,8 +1,8 @@
 import { NodeHtmlMarkdown, type TranslatorConfigObject } from "node-html-markdown";
 
-// 圖形、導覽與只有在瀏覽器裡才能操作的元素；aria-hidden 的內容旁邊都有給輔助科技的靜態文字
+// 圖形、裝飾圖片、導覽與只有在瀏覽器裡才能操作的元素；aria-hidden 的內容旁邊都有給輔助科技的靜態文字
 const SKIPPED_ELEMENTS =
-  "[data-md-skip], [aria-hidden=true], [role=img], script, style, form, nav, svg, canvas, button, input";
+  "[data-md-skip], [aria-hidden=true], [role=img], script, style, form, nav, svg, canvas, button, input, img[alt='']";
 
 /** 從 Accept 取得每種類型的權重，沒有寫 q 時為 1 */
 function parseAccept(accept: string) {
@@ -59,6 +59,10 @@ function prepareContent(main: ParsedElement, pageUrl: string) {
     link.setAttribute("href", url.href);
   }
 
+  for (const image of main.querySelectorAll("img[src]")) {
+    image.setAttribute("src", new URL(image.getAttribute("src")!, pageUrl).href);
+  }
+
   // 名稱與數值的清單改為項目符號，每組都包在一個 div 裡
   for (const group of main.querySelectorAll("dl > *")) {
     group.tagName = "li";
@@ -66,7 +70,7 @@ function prepareContent(main: ParsedElement, pageUrl: string) {
   }
 
   // 清單項目裡有標題時，內容是一個小節，不當成項目符號
-  for (const heading of main.querySelectorAll("li h3")) {
+  for (const heading of main.querySelectorAll("li h2, li h3")) {
     const item = heading.closest("li");
     // 同一個項目有多個標題時，前一輪已經改過
     if (!item) continue;
