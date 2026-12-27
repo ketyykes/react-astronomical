@@ -20,7 +20,7 @@
 
 ### Decision: 流星雨參數寫在程式碼中，極大時刻以太陽黃經計算
 
-**Choice**: `meteor-showers.ts` 列出 13 場主要流星雨：代稱、IAU 代碼、極大黃經、活動起訖黃經、ZHR、群體指數 r、速度、輻射點 J2000 座標、母天體。極大時刻用 `SearchSunLongitude`，目標黃經加上自 J2000 起的總歲差（每世紀 1.396971 度）。ZHR 會變動者取代表值並保留範圍。
+**Choice**: `meteor-showers.ts` 列出 13 場主要流星雨：代稱、IAU 代碼、極大黃經、活動起訖（月-日）、ZHR、群體指數 r、速度、輻射點 J2000 座標、母天體。極大時刻用 `SearchSunLongitude`，目標黃經加上自 J2000 起的總歲差（每世紀 1.396971 度）。ZHR 會變動者取代表值並保留範圍。
 
 **Rationale**: IMO 的黃經以 J2000 表示，函式庫使用當日春分點，不換算會差約 9 小時；用黃經計算則不需每年更新。
 
@@ -82,7 +82,7 @@
 ## Risks / Trade-offs
 
 - [Risk] 預估流星數被當成保證 → Mitigation: 標示估計條件，並說明市區只看得到其中一小部分
-- [Risk] ZHR 每年變動（例如獅子座、天龍座）→ Mitigation: 顯示範圍並註明變動大
+- [Risk] ZHR 每年變動（例如象限儀座、天龍座）→ Mitigation: 顯示範圍並註明變動大
 - [Risk] 首頁多算一份時間表增加 CPU → Mitigation: 只計算到湊滿 5 項為止
 - [Risk] 部分行事曆軟體不更新訂閱 → Mitigation: 提供 `REFRESH-INTERVAL` 與一次涵蓋一年
 

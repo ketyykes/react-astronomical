@@ -2,10 +2,10 @@
 
 ## 1. 流星雨計算
 
-- [ ] 1.1 RED: write tests `peak_time_matches_published_forecast`, `next_peak_crosses_year_boundary`
-- [ ] 1.2 GREEN: 新增流星雨參數表與極大時刻計算
-- [ ] 1.3 RED: write tests `rate_is_zero_when_radiant_is_down`, `moonlight_lowers_expected_rate`, `taipei_geminids_best_window`
-- [ ] 1.4 GREEN: 新增城市觀賞條件計算
+- [x] 1.1 RED: write tests `peak_time_matches_published_forecast`, `next_peak_crosses_year_boundary`
+- [x] 1.2 GREEN: 新增流星雨參數表與極大時刻計算
+- [x] 1.3 RED: write tests `rate_is_zero_when_radiant_is_down`, `moonlight_lowers_expected_rate`, `taipei_geminids_best_window`
+- [x] 1.4 GREEN: 新增城市觀賞條件計算
 
 ## 2. 月相頁
 

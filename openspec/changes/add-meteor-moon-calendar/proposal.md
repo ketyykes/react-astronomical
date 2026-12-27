@@ -27,6 +27,6 @@
 ## Impact
 
 - 程式碼：`apps/web` 的路由、語系檔、`src/lib/astronomy`、`src/lib/site-pages.ts`、`src/lib/navigation.ts`
-- 資料：13 場主要流星雨的活動參數（整理自 Stellarium 收錄的 IMO 資料）
+- 資料：13 場主要流星雨的活動參數（取自 IMO 2027 年流星雨年曆，衰減係數取自 Stellarium）
 - 相依套件：無新增
 - 不影響：登入、dashboard、後端 API 與部署設定
