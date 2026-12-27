@@ -64,10 +64,11 @@
 
 ### Requirement: 瀏覽器端工具
 
-| Test name                               | Scenario       | Assertion                                           | Why first  | Tier |
-| --------------------------------------- | -------------- | --------------------------------------------------- | ---------- | ---- |
-| `webmcp_registers_tools_when_supported` | 支援的瀏覽器   | 注入假的 `toolManager` → 註冊九個工具，執行取得結果 | 規格相容   | e2e  |
-| `webmcp_is_silent_when_unsupported`     | 不支援的瀏覽器 | 沒有主控台錯誤，也沒有請求 `/openapi.json`          | 零成本保證 | e2e  |
+| Test name                               | Scenario             | Assertion                                             | Why first                | Tier |
+| --------------------------------------- | -------------------- | ----------------------------------------------------- | ------------------------ | ---- |
+| `webmcp_registers_tools_when_supported` | 支援的瀏覽器         | 注入假的 `toolManager` → 註冊九個工具，執行取得結果   | 規格相容                 | e2e  |
+| `webmcp_supports_earlier_interface`     | 只有舊版介面的瀏覽器 | 只注入 `document.modelContext` → 註冊九個工具並可執行 | 目前瀏覽器實際提供的介面 | e2e  |
+| `webmcp_is_silent_when_unsupported`     | 不支援的瀏覽器       | 沒有主控台錯誤，也沒有請求 `/openapi.json`            | 零成本保證               | e2e  |
 
 ## search-discovery
 

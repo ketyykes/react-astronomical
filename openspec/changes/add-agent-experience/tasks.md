@@ -18,7 +18,7 @@ Depends on: §1
 
 - [x] 3.1 RED: write tests `mcp_lists_read_only_tools`, `mcp_tool_returns_citation`, `mcp_tool_reports_invalid_city`
 - [x] 3.2 GREEN: 新增 `/mcp`
-- [ ] 3.3 RED: write tests `webmcp_registers_tools_when_supported`, `webmcp_is_silent_when_unsupported`
+- [ ] 3.3 RED: write tests `webmcp_registers_tools_when_supported`, `webmcp_supports_earlier_interface`, `webmcp_is_silent_when_unsupported`
 - [ ] 3.4 GREEN: 新增 WebMCP 註冊模組
 
 ## 4. 說明頁與探索

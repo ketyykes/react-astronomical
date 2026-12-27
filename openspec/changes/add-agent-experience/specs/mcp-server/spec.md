@@ -34,6 +34,11 @@
 - **WHEN** 瀏覽器提供 WebMCP 介面
 - **THEN** 頁面載入後註冊九個工具，執行時取得公開 API 的結果
 
+#### Scenario: 只有舊版介面的瀏覽器
+
+- **WHEN** 瀏覽器只提供較早的 `document.modelContext` 介面
+- **THEN** 同樣註冊九個工具，執行時取得公開 API 的結果
+
 #### Scenario: 不支援的瀏覽器
 
 - **WHEN** 瀏覽器沒有 WebMCP 介面

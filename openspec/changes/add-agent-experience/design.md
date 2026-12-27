@@ -63,7 +63,7 @@
 
 ### Decision: WebMCP 採功能偵測與延遲註冊
 
-**Choice**: 前端在 `window.toolManager` 存在時才動態載入註冊模組，向 `/openapi.json` 取得工具描述，執行時呼叫公開 API；以 `AbortSignal` 解除註冊。
+**Choice**: 前端在 `window.toolManager`（最新規格）或 `document.modelContext`（Chrome 目前以旗標提供的介面）存在時才動態載入註冊模組，註冊物件同時帶兩種介面需要的欄位，向 `/openapi.json` 取得工具描述，執行時呼叫公開 API；以 `AbortSignal` 解除註冊。
 
 **Rationale**: 不支援的瀏覽器零成本；工具描述不必打包進前端。
 
