@@ -26,12 +26,12 @@
 
 ### Requirement: 你在火星上
 
-| Test name                               | Scenario               | Assertion                                               | Why first | Tier |
-| --------------------------------------- | ---------------------- | ------------------------------------------------------- | --------- | ---- |
-| `mars_weight_uses_gravity_ratio`        | 計算體重               | 60 → 22.7                                               | 公式      | unit |
-| `mars_age_counts_martian_years`         | 計算火星年齡           | 1990-01-01 至 2026-12-28 → 19.7，下一個火星生日晚於今天 | 日期計算  | unit |
-| `mars_calculator_shows_results`         | 計算體重、計算火星年齡 | 輸入後顯示結果，網址不變                                | 主要互動  | e2e  |
-| `mars_calculator_rejects_invalid_input` | 無效輸入               | 負數、未來生日 → 訊息且沒有結果                         | 邊界      | e2e  |
+| Test name                               | Scenario               | Assertion                                                        | Why first | Tier |
+| --------------------------------------- | ---------------------- | ---------------------------------------------------------------- | --------- | ---- |
+| `mars_weight_uses_gravity_ratio`        | 計算體重               | 60 → 22.7                                                        | 公式      | unit |
+| `mars_age_counts_martian_years`         | 計算火星年齡           | 1990-01-01 至 2026-12-28 → 19.7，下一個火星生日晚於今天          | 日期計算  | unit |
+| `mars_calculator_shows_results`         | 計算體重、計算火星年齡 | 輸入後顯示結果，網址不變                                         | 主要互動  | e2e  |
+| `mars_calculator_rejects_invalid_input` | 無效輸入               | 負數、非數字、五位數年份、1900 年以前與未來生日 → 訊息且沒有結果 | 邊界      | e2e  |
 
 ### Requirement: 火星時間
 
