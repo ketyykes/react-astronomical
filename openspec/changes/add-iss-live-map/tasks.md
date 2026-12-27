@@ -11,7 +11,7 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED: write tests `iss_page_says_where_it_is`, `live_map_is_hidden_without_orbit`, `map_has_legend_and_text`
+- [ ] 2.1 RED: write tests `iss_page_says_where_it_is`, `live_map_is_hidden_without_orbit`, `map_has_legend_and_text`, `night_side_is_clearly_darker`, `iss_endpoint_returns_current_position`
 - [ ] 2.2 GREEN: `/iss` 新增地圖與文字說明，公開 API 的太空站資料加入目前位置
-- [ ] 2.3 RED: write tests `iss_marker_moves_silently`, `track_is_reloaded_before_it_ends`
+- [ ] 2.3 RED: write tests `iss_marker_moves_silently`, `track_is_reloaded_before_it_ends`, `live_region_follows_station`, `failed_reload_keeps_page_and_retries`, `back_navigation_shows_current_position`, `position_text_matches_between_server_and_browser`
 - [ ] 2.4 GREEN: 每秒更新與自動重新取得軌跡
