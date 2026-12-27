@@ -130,7 +130,7 @@ export function getHorizontalPosition(body: Body, date: Date, observer: Observer
   return { altitude, azimuth };
 }
 
-function getMoonPhaseName(date: Date): MoonPhaseName {
+export function getMoonPhaseName(date: Date): MoonPhaseName {
   const angle = MoonPhase(date);
   const nearestPrincipal = Math.round(angle / 90);
 
