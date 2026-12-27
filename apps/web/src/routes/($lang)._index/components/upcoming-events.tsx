@@ -162,6 +162,8 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
     return {
       name: t("marsOpposition"),
       details: t("upcoming.details.marsOpposition", {
+        begin: time,
+        end: formatTime(event.end, locale, city.timeZone),
         magnitude: formatMagnitude(event.magnitude),
       }),
     };

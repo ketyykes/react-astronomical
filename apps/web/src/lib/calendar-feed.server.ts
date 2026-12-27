@@ -14,7 +14,7 @@ const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 // 事件內容最後修訂的時間（DTSTAMP）；文案或演算法改變時更新
-const FEED_REVISED = "20261227T234500Z";
+const FEED_REVISED = "20261228T000000Z";
 // 滿月與衝在行事曆上最多佔開始看得到後的這段時間，不必占滿整夜
 const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
 // 流星雨每年的觀賞時段相隔 365 天多，多留幾天才不會在這次結束後、下次納入前出現缺口
@@ -69,15 +69,16 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
     time: formatTime(toMinute(event.time), locale, city.timeZone),
   };
 
-  if (event.type === "fullMoon" || event.type === "marsOpposition") {
+  if (event.type === "fullMoon") {
     return { summary: t(event.type), description: t(`calendar.description.${event.type}`, values) };
   }
 
-  if (event.type === "opposition") {
-    const planet = i18n.getFixedT(locale, "sky")(`planets.${event.planet}`);
+  if (event.type === "opposition" || event.type === "marsOpposition") {
+    const planetId = event.type === "opposition" ? event.planet : "mars";
+    const planet = i18n.getFixedT(locale, "sky")(`planets.${planetId}`);
     return {
-      summary: t("opposition", { planet }),
-      description: t("calendar.description.opposition", {
+      summary: t(event.type, { planet }),
+      description: t(`calendar.description.${event.type}`, {
         ...values,
         planet,
         begin: formatTime(event.begin, locale, city.timeZone),

@@ -148,6 +148,7 @@ describe("行事曆訂閱", () => {
     const opposition = events.get("mars-opposition-2033-06-28-london@skywell")!;
     expect(opposition).toContain("DTSTART:20330627T2318");
     expect(opposition).toContain("DTEND:20330628T0051");
+    expect(opposition).toContain("00:18 到 01:51 看得到火星");
   });
 
   test("calendar_includes_planet_events", () => {
@@ -199,7 +200,7 @@ describe("行事曆訂閱", () => {
     // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
     expect(body).not.toContain("METHOD:");
     // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
-    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T234500Z"]));
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261228T000000Z"]));
   });
 
   test("feed_is_reused_within_a_day", () => {

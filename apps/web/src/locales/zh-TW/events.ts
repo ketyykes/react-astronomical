@@ -21,7 +21,7 @@ export default {
       lunarTotal: "{{time}} 月面完全在地球本影裡",
       fullMoon: "{{time}} 最圓，整夜可見",
       fullMoonDaytime: "{{time}} 最圓，當天晚上整夜可見",
-      marsOpposition: "整夜可見，亮度 {{magnitude}} 等，是約兩年一次最亮的時候",
+      marsOpposition: "{{begin}} 到 {{end}} 看得到，亮度 {{magnitude}} 等，是約兩年一次最亮的時候",
       opposition: "{{begin}} 到 {{end}} 看得到，亮度 {{magnitude}} 等，是約一年一次最亮的時候",
       conjunctionMorning: "清晨 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
       conjunctionEvening: "傍晚 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
@@ -44,7 +44,7 @@ export default {
         "食甚時月亮在地平線下，{{time}}（{{city}}時間）是看得到時最接近食甚的時刻。月食可以直接用肉眼看。",
       fullMoon: "最圓的時刻是 {{date}} {{time}}（{{city}}時間），這一晚整夜可見。",
       marsOpposition:
-        "火星衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和火星之間。這一晚火星整夜可見，也是約兩年一次最亮的時候。",
+        "火星衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和火星之間。這一晚 {{begin}} 到 {{end}} 看得到火星，也是約兩年一次最亮的時候。",
       opposition:
         "{{planet}}衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和{{planet}}之間。這一晚 {{begin}} 到 {{end}} 看得到{{planet}}，也是約一年一次最亮的時候。",
       conjunctionMorning:

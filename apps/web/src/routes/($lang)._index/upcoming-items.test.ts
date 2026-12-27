@@ -50,6 +50,9 @@ describe("首頁的天象預告", () => {
 
     expect(opposition).toMatchObject({ type: "marsOpposition", when: "tonight", path: "/mars" });
     expect("magnitude" in opposition && opposition.magnitude).toBeCloseTo(-1.2, 1);
+    // 列出看得到的起訖：台北 18:31 到隔天 05:56
+    expect(opposition.time.toISOString()).toMatch(/^2027-02-19T10:31/);
+    expect("end" in opposition && opposition.end.toISOString()).toMatch(/^2027-02-19T21:56/);
   });
 
   test("planet_events_use_viewing_time", () => {

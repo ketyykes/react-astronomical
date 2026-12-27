@@ -11,7 +11,7 @@ const ITEM_COUNT = 5;
 export type UpcomingItem = {
   id: string;
   path: string;
-  // 流星雨為最佳時段的開始，相合為觀賞的時刻，木星衝與土星衝為開始看得到的時刻，其他為最精彩的時刻
+  // 流星雨為最佳時段的開始，相合為觀賞的時刻，行星衝為開始看得到的時刻，其他為最精彩的時刻
   time: Date;
   // 數字為距今天數
   when: "today" | "tonight" | "tomorrow" | number;
@@ -26,7 +26,7 @@ export type UpcomingItem = {
       isMorning: boolean;
     }
   | { type: "opposition"; planet: NakedEyePlanet; magnitude: number; end: Date }
-  | { type: "marsOpposition"; magnitude: number }
+  | { type: "marsOpposition"; magnitude: number; end: Date }
   // isDaytime 表示滿月時刻在白天，要等當天晚上才看得到
   | { type: "fullMoon"; isDaytime: boolean }
 );
@@ -52,7 +52,11 @@ function getWhen(
 }
 
 function getDisplayTime(event: SkyEvent): Date {
-  if (event.type === "meteorShower" || event.type === "opposition") {
+  if (
+    event.type === "meteorShower" ||
+    event.type === "opposition" ||
+    event.type === "marsOpposition"
+  ) {
     return event.begin;
   }
   if (event.type === "conjunction") {
@@ -80,7 +84,7 @@ export function getUpcomingItems(now: Date, city: City, sunrise: Date | null): U
       return { ...base, type, planet, magnitude, end };
     }
     if (event.type === "marsOpposition") {
-      return { ...base, type: event.type, magnitude: event.magnitude };
+      return { ...base, type: event.type, magnitude: event.magnitude, end: event.end };
     }
     if (event.type === "fullMoon") {
       return { ...base, type: event.type, isDaytime: event.time < event.begin };

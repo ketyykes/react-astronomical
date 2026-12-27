@@ -22,7 +22,7 @@ export default {
       fullMoon: "Fullest at {{time}}, visible all night",
       fullMoonDaytime: "Fullest at {{time}}, visible all that night",
       marsOpposition:
-        "Visible all night at magnitude {{magnitude}}, as bright as it gets about once every two years",
+        "Visible {{begin}}–{{end}} at magnitude {{magnitude}}, as bright as it gets about once every two years",
       opposition:
         "Visible {{begin}}–{{end}} at magnitude {{magnitude}}, as bright as it gets about once a year",
       conjunctionMorning:
@@ -51,7 +51,7 @@ export default {
       fullMoon:
         "The Moon is fullest at {{time}} on {{date}} ({{city}} time) and visible all this night.",
       marsOpposition:
-        "Mars reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible all this night and as bright as it gets about once every two years.",
+        "Mars reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once every two years.",
       opposition:
         "{{planet}} reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once a year.",
       conjunctionMorning:
