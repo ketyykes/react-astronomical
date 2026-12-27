@@ -1,5 +1,4 @@
 import {
-  AngleFromSun,
   Body,
   Constellation,
   Ecliptic,
@@ -11,7 +10,8 @@ import {
   SearchRelativeLongitude,
 } from "astronomy-engine";
 
-import { KM_PER_AU } from "@/lib/astronomy/probes";
+import type { OrbitPoint, OrbitSample } from "@/lib/astronomy/mars";
+import { KM_PER_AU, SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/probes";
 
 export interface MarsStatus {
   distanceKm: number;
@@ -20,7 +20,6 @@ export interface MarsStatus {
   angularDiameterArcsec: number;
   // IAU 小寫三碼
   constellation: string;
-  elongationDeg: number;
 }
 
 export interface MarsOpposition {
@@ -36,21 +35,7 @@ export interface LaunchWindow {
   arrival: Date;
 }
 
-export interface OrbitPoint {
-  // 日心黃經（度）
-  longitude: number;
-  distanceAu: number;
-}
-
-export interface OrbitSample {
-  // YYYY-MM-DD，該日 00:00 UTC
-  time: string;
-  earth: OrbitPoint;
-  mars: OrbitPoint;
-}
-
 const DAY = 86_400_000;
-const SPEED_OF_LIGHT_KM_S = 299_792.458;
 const MARS_RADIUS_KM = 3389.5;
 const EARTH_SEMI_MAJOR_AU = 1;
 const MARS_SEMI_MAJOR_AU = 1.523679;
@@ -83,7 +68,6 @@ export function getMarsStatus(date: Date): MarsStatus {
     ...appearance,
     lightTimeSeconds: appearance.distanceKm / SPEED_OF_LIGHT_KM_S,
     constellation: Constellation(ra, dec).symbol.toLowerCase(),
-    elongationDeg: AngleFromSun(Body.Mars, date),
   };
 }
 

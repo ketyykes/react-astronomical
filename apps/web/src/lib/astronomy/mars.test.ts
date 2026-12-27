@@ -1,34 +1,22 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import {
-  getLaunchWindows,
-  getNextOppositions,
-  getOrbitSamples,
-  type OrbitSample,
-} from "@/lib/astronomy/mars.server";
-import { KM_PER_AU } from "@/lib/astronomy/probes";
+import { getOrbitPositions, type OrbitSample } from "@/lib/astronomy/mars";
+import { getLaunchWindows, getNextOppositions, getOrbitSamples } from "@/lib/astronomy/mars.server";
 
 const DAY = 86_400_000;
 const FROM = new Date("2026-12-28T00:00:00Z");
-
-// 依時間線性內插兩顆行星的位置，再算出平面上的連線距離（公里）
-function getDistanceKm(samples: OrbitSample[], time: Date): number {
-  const index = samples.findIndex((sample) => Date.parse(sample.time) > time.getTime());
-  const start = samples[index - 1];
-  const end = samples[index];
-  const ratio =
-    (time.getTime() - Date.parse(start.time)) / (Date.parse(end.time) - Date.parse(start.time));
-
-  const [earth, mars] = (["earth", "mars"] as const).map((planet) => {
-    const turn = ((end[planet].longitude - start[planet].longitude + 540) % 360) - 180;
-    const angle = ((start[planet].longitude + turn * ratio) * Math.PI) / 180;
-    const radius =
-      start[planet].distanceAu + (end[planet].distanceAu - start[planet].distanceAu) * ratio;
-    return [radius * Math.cos(angle), radius * Math.sin(angle)];
-  });
-
-  return Math.hypot(mars[0] - earth[0], mars[1] - earth[1]) * KM_PER_AU;
-}
+const CROSSING: OrbitSample[] = [
+  {
+    time: "2027-01-01",
+    earth: { longitude: 359, distanceAu: 1 },
+    mars: { longitude: 1, distanceAu: 1.4 },
+  },
+  {
+    time: "2027-01-03",
+    earth: { longitude: 3, distanceAu: 1 },
+    mars: { longitude: 357, distanceAu: 1.6 },
+  },
+];
 
 describe("火星天文計算", () => {
   test("next_opposition_matches_reference", () => {
@@ -63,8 +51,27 @@ describe("火星天文計算", () => {
     const oppositions = getNextOppositions(FROM, 2);
 
     for (const { time, distanceKm } of oppositions) {
-      expect(Math.abs(getDistanceKm(samples, time) - distanceKm) / distanceKm).toBeLessThan(0.01);
+      const interpolated = getOrbitPositions(samples, time.getTime()).distanceKm;
+      expect(Math.abs(interpolated - distanceKm) / distanceKm).toBeLessThan(0.01);
     }
     expect(JSON.stringify(samples).length).toBeLessThan(25 * 1024);
+  });
+
+  test("orbit_positions_cross_zero_longitude", () => {
+    // 黃經 359 → 3 度應往前走 4 度，不可反向繞一整圈
+    const { earth, mars } = getOrbitPositions(CROSSING, Date.parse("2027-01-02T00:00:00Z"));
+
+    expect(earth.longitude).toBeCloseTo(1);
+    expect(mars.longitude).toBeCloseTo(359);
+    expect(mars.distanceAu).toBeCloseTo(1.5);
+  });
+
+  test("orbit_positions_clamp_to_sample_range", () => {
+    const before = getOrbitPositions(CROSSING, Date.parse("2026-01-01T00:00:00Z"));
+    const after = getOrbitPositions(CROSSING, Date.parse("2028-01-01T00:00:00Z"));
+
+    expect(before.earth.longitude).toBeCloseTo(359);
+    expect(after.earth.longitude).toBeCloseTo(3);
+    expect(after.mars.distanceAu).toBeCloseTo(1.6);
   });
 });

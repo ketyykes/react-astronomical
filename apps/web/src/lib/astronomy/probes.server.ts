@@ -13,6 +13,7 @@ import {
 import {
   KM_PER_AU,
   PROBES,
+  SPEED_OF_LIGHT_KM_S,
   type Probe,
   type ProbeId,
   type ProbeState,
@@ -38,7 +39,6 @@ export interface ProbeStatus {
 
 const SECONDS_PER_DAY = 86_400;
 const MS_PER_DAY = SECONDS_PER_DAY * 1000;
-const SPEED_OF_LIGHT_KM_S = 299_792.458;
 // Horizons 的時刻是 TDB，2017 年以後比 UTC 快 69.184 秒
 const TDB_MINUS_UTC_MS = 69_184;
 
