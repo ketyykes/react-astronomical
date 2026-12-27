@@ -1,0 +1,101 @@
+import z from "zod";
+
+import type { Locale } from "@/i18n/config";
+import {
+  ASTRONOMY_ENGINE,
+  citySchema,
+  commonInput,
+  defineResource,
+  getCityInfo,
+  IMO_CALENDAR,
+  round,
+} from "@/lib/agent/define-resource.server";
+import { getEclipseName } from "@/lib/agent/resources/eclipses.server";
+import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
+import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
+import { resolveCity, type City } from "@/lib/cities";
+import resources from "@/locales";
+
+function getDetails(event: SkyEvent, city: City, lang: Locale) {
+  const { events, meteors } = resources[lang];
+
+  if (event.type === "meteorShower") {
+    return {
+      name: meteors.names[event.id],
+      meteorsPerHour: event.rate,
+      moonlight: event.interference,
+    };
+  }
+  if (event.type === "marsOpposition") {
+    return { name: events.marsOpposition, magnitude: round(event.magnitude, 1) };
+  }
+  if (event.type === "fullMoon") {
+    return { name: events.fullMoon };
+  }
+  const local = getLocalEclipse(event.eclipse, city.id);
+  return { name: getEclipseName(local, lang), coveredFraction: round(local.obscuration, 3) };
+}
+
+export const events = defineResource({
+  slug: "events",
+  toolName: "get_sky_events",
+  title: "Upcoming sky events",
+  description:
+    "The next sky events visible from a city in one time-ordered list: eclipses, meteor showers, full moons and Mars oppositions. Use it for open questions such as what is coming up in the sky; use the eclipse, meteor shower or Moon data for details.",
+  input: commonInput.extend({
+    limit: z.coerce.number().int().min(1).max(20).default(5).describe("Number of events to return"),
+  }),
+  output: z.object({
+    city: citySchema,
+    events: z
+      .array(
+        z.object({
+          id: z.string(),
+          type: z.enum([
+            "solarEclipse",
+            "lunarEclipse",
+            "meteorShower",
+            "marsOpposition",
+            "fullMoon",
+          ]),
+          name: z.string(),
+          peakTime: z.iso
+            .datetime()
+            .describe("Exact moment of the event, which can be outside the viewing period"),
+          viewFrom: z.iso.datetime().describe("Start of the period to watch from the city"),
+          viewUntil: z.iso.datetime(),
+          coveredFraction: z
+            .number()
+            .optional()
+            .describe("Eclipses only: largest covered fraction seen from the city, 0 to 1"),
+          meteorsPerHour: z
+            .number()
+            .optional()
+            .describe("Meteor showers only: expected under a dark sky"),
+          moonlight: z
+            .enum(["none", "mild", "severe"])
+            .optional()
+            .describe("Meteor showers only: interference by moonlight"),
+          magnitude: z.number().optional().describe("Mars oppositions only: lower is brighter"),
+        }),
+      )
+      .describe("In order of viewFrom, including events in progress"),
+  }),
+  path: "/",
+  sources: [ASTRONOMY_ENGINE, IMO_CALENDAR],
+  load({ city: cityId, lang, limit }) {
+    const city = resolveCity(cityId);
+
+    return {
+      city: getCityInfo(city, lang),
+      events: getUpcomingEvents(new Date(), city, { count: limit }).map((event) => ({
+        id: event.id,
+        type: event.type,
+        peakTime: event.time.toISOString(),
+        viewFrom: event.begin.toISOString(),
+        viewUntil: event.end.toISOString(),
+        ...getDetails(event, city, lang),
+      })),
+    };
+  },
+});

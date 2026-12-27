@@ -1,0 +1,125 @@
+import z from "zod";
+
+import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { CITIES, type City } from "@/lib/cities";
+import resources from "@/locales";
+
+export interface Source {
+  name: string;
+  url: string;
+}
+
+/**
+ * 公開資料的定義，API、OpenAPI 與 MCP 工具都由此產生。
+ * 標題、說明與欄位描述供程式與代理閱讀，一律使用英文，不放語系檔。
+ */
+export interface AgentResource<
+  Input extends z.ZodObject = z.ZodObject,
+  Output extends z.ZodObject = z.ZodObject,
+> {
+  // API 路徑的代稱，例如 /api/v1/tonight
+  slug: string;
+  toolName: string;
+  title: string;
+  description: string;
+  input: Input;
+  output: Output;
+  // 對應網頁的路徑，不含語系前綴
+  path: string;
+  sources: Source[];
+  // 外部來源沒有任何資料時回傳 null。以方法宣告，不同輸入的資源才能放進同一個陣列
+  load(input: z.output<Input>): z.input<Output> | null | Promise<z.input<Output> | null>;
+}
+
+/** 讓 load 的參數與回傳值依輸入、輸出結構檢查型別 */
+export function defineResource<Input extends z.ZodObject, Output extends z.ZodObject>(
+  resource: AgentResource<Input, Output>,
+) {
+  return resource;
+}
+
+const DEFAULT_CITY = CITIES[0].id;
+
+/** 每個資源都接受的參數 */
+export const commonInput = z.object({
+  city: z
+    .enum(CITIES.map(({ id }) => id))
+    .default(DEFAULT_CITY)
+    .describe(
+      "Observing city. Local visibility and times are computed for it; launches, probes and mars return the same data for every city.",
+    ),
+  lang: z
+    .enum(SUPPORTED_LOCALES)
+    .default(DEFAULT_LOCALE)
+    .describe("Language of the name fields and of the linked web page."),
+});
+
+export const citySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  timeZone: z.string().describe("IANA time zone, for converting the UTC times to local time"),
+  latitude: z.number(),
+  longitude: z.number(),
+});
+
+export const constellationSchema = z.object({
+  id: z.string().describe("IAU abbreviation in lowercase"),
+  name: z.string(),
+});
+
+export const ASTRONOMY_ENGINE: Source = {
+  name: "Astronomy Engine",
+  url: "https://github.com/cosinekitty/astronomy",
+};
+
+export const IMO_CALENDAR: Source = {
+  name: "IMO 2027 Meteor Shower Calendar",
+  url: "https://www.imo.net/files/meteor-shower/cal2027.pdf",
+};
+
+export function getCityInfo(city: City, lang: Locale): z.input<typeof citySchema> {
+  return { ...city, name: resources[lang].cities[city.id] };
+}
+
+/** 時刻轉為 ISO 8601 UTC，當晚沒有發生的維持 null */
+export function toIso(date: Date | null): string | null {
+  return date?.toISOString() ?? null;
+}
+
+export function round(value: number, digits = 0): number {
+  return Number(value.toFixed(digits));
+}
+
+/** 對應網頁的絕對網址；城市不是預設值或有指定月份時一併帶上，網頁才會顯示相同的資料 */
+function getPageUrl(path: string, input: Record<string, unknown>, origin: string): string {
+  const { city, lang } = commonInput.parse(input);
+  const search = new URLSearchParams();
+  if (city !== DEFAULT_CITY) {
+    search.set("city", city);
+  }
+  if (typeof input.month === "string") {
+    search.set("month", input.month);
+  }
+  const query = search.size > 0 ? `?${search}` : "";
+  return `${origin}${localizePath(path, lang)}${query}`;
+}
+
+/** 取得資料並附上引用資訊；input 需先通過 resource.input 驗證，外部來源沒有資料時為 null */
+export async function loadResource(
+  resource: AgentResource,
+  input: Record<string, unknown>,
+  origin: string,
+) {
+  const data = await resource.load(input);
+  if (!data) {
+    return null;
+  }
+  return {
+    data,
+    meta: {
+      generatedAt: new Date().toISOString(),
+      url: getPageUrl(resource.path, input, origin),
+      sources: resource.sources,
+    },
+  };
+}

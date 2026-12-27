@@ -1,0 +1,121 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
+import { getTonight } from "@/lib/astronomy/tonight.server";
+import { CITIES, resolveCity } from "@/lib/cities";
+import { action, loader } from "@/routes/api.v1.$resource";
+
+const ORIGIN = "https://example.com";
+const NOW = new Date("2026-12-27T10:00:00Z");
+
+function createArgs(resource: string, search = "", method = "GET") {
+  const request = new Request(`${ORIGIN}/api/v1/${resource}${search}`, { method });
+  return { request, params: { resource } };
+}
+
+describe("公開 API", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test("tonight_endpoint_returns_city_sky", async () => {
+    const response = await loader(createArgs("tonight", "?city=tokyo&lang=en"));
+    const { data, meta } = await response.json();
+    const expected = getTonight(NOW, resolveCity("tokyo"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/json");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=300");
+    expect(meta.generatedAt).toBe(NOW.toISOString());
+    expect(data.city).toMatchObject({ id: "tokyo", name: "Tokyo", timeZone: "Asia/Tokyo" });
+    // 東京 12 月 27 日約 16:33 日落、隔天約 06:49 日出（UTC+9）
+    expect(data.sunset).toMatch(/^2026-12-27T07:3\d:\d\d\.\d{3}Z$/);
+    expect(data.sunrise).toMatch(/^2026-12-27T21:4\d:\d\d\.\d{3}Z$/);
+    expect(data.moon).toMatchObject({ phase: "waningGibbous", phaseName: "waning gibbous" });
+    expect(data.visiblePlanets.length).toBeGreaterThan(0);
+    expect(data.visiblePlanets.map(({ id }: { id: string }) => id)).toEqual(
+      expected.planets.map(({ id }) => id),
+    );
+  });
+
+  test("api_meta_links_to_page", async () => {
+    const getMeta = async (search: string) => {
+      const response = await loader(createArgs("eclipses", search));
+      return (await response.json()).meta;
+    };
+
+    const meta = await getMeta("?city=taipei&lang=zh-TW");
+    expect(meta.url).toBe(`${ORIGIN}/eclipses`);
+    expect(meta.sources.length).toBeGreaterThan(0);
+    expect(meta.sources[0]).toEqual({
+      name: expect.any(String),
+      url: expect.stringMatching(/^https:/),
+    });
+
+    // 引用的網頁要顯示同一個城市的資料
+    expect((await getMeta("?city=tokyo&lang=en")).url).toBe(`${ORIGIN}/en/eclipses?city=tokyo`);
+  });
+
+  test("invalid_city_returns_400_with_options", async () => {
+    const response = await loader(createArgs("tonight", "?city=atlantis"));
+    const { error } = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(error.code).toBe("invalid_parameters");
+    for (const { id } of CITIES) {
+      expect(error.message).toContain(id);
+    }
+    expect(error.details).toEqual([{ parameter: "city", message: expect.any(String) }]);
+  });
+
+  test("unknown_endpoint_returns_json_404", async () => {
+    const response = await loader(createArgs("unknown"));
+    const { error } = await response.json();
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toBe("application/json");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(error.code).toBe("not_found");
+    expect(error.message).toContain("tonight");
+  });
+
+  test("missing_source_returns_503", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("Too Many Requests", { status: 429 })),
+    );
+    // 失敗時會記錄原因，測試中不輸出
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    for (const resource of ["launches", "iss"]) {
+      const response = await loader(createArgs(resource));
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect((await response.json()).error.code).toBe("source_unavailable");
+    }
+  });
+
+  test("api_allows_cross_origin_reads", async () => {
+    const response = await loader(createArgs("moon"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+
+    const preflight = await loader(createArgs("moon", "", "OPTIONS"));
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(preflight.headers.get("Access-Control-Allow-Methods")).toBe("GET, HEAD, OPTIONS");
+
+    // 唯讀：其他方法一律拒絕，錯誤內容仍可跨網域讀取
+    const rejected = action();
+    expect(rejected.status).toBe(405);
+    expect(rejected.headers.get("Allow")).toBe("GET, HEAD, OPTIONS");
+    expect(rejected.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  });
+});

@@ -1,0 +1,23 @@
+import type { AgentResource } from "@/lib/agent/define-resource.server";
+import { eclipses } from "@/lib/agent/resources/eclipses.server";
+import { events } from "@/lib/agent/resources/events.server";
+import { iss } from "@/lib/agent/resources/iss.server";
+import { launches } from "@/lib/agent/resources/launches.server";
+import { mars } from "@/lib/agent/resources/mars.server";
+import { meteorShowers } from "@/lib/agent/resources/meteor-showers.server";
+import { moon } from "@/lib/agent/resources/moon.server";
+import { probes } from "@/lib/agent/resources/probes.server";
+import { tonight } from "@/lib/agent/resources/tonight.server";
+
+/** 對外提供的所有資料；新增一項即會出現在 API */
+export const AGENT_RESOURCES: readonly AgentResource[] = [
+  tonight,
+  events,
+  eclipses,
+  meteorShowers,
+  moon,
+  iss,
+  launches,
+  probes,
+  mars,
+];
