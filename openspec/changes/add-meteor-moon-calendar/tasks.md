@@ -27,9 +27,9 @@ Depends on: §1, §2
 
 Depends on: §3
 
-- [ ] 4.1 RED: write tests `events_are_sorted_by_time`, `events_exclude_eclipses_not_visible`, `events_include_mars_opposition`, `full_moon_links_to_its_month`
-- [ ] 4.2 GREEN: 新增 `getUpcomingEvents()`
-- [ ] 4.3 RED: write tests `calendar_feed_is_valid_ics`, `calendar_uids_are_stable`
-- [ ] 4.4 GREEN: 新增 `/calendar.ics`
-- [ ] 4.5 RED: write tests `home_lists_five_upcoming_events`, `home_links_to_calendar_subscription`
-- [ ] 4.6 GREEN: 首頁新增「接下來的天象」與訂閱連結
+- [x] 4.1 RED: write tests `events_are_sorted_by_time`, `events_exclude_eclipses_not_visible`, `events_include_mars_opposition`, `full_moon_links_to_its_month`
+- [x] 4.2 GREEN: 新增 `getUpcomingEvents()`
+- [x] 4.3 RED: write tests `calendar_feed_is_valid_ics`, `calendar_uids_are_stable`
+- [x] 4.4 GREEN: 新增 `/calendar.ics`
+- [x] 4.5 RED: write tests `home_lists_five_upcoming_events`, `home_links_to_calendar_subscription`
+- [x] 4.6 GREEN: 首頁新增「接下來的天象」與訂閱連結

@@ -92,3 +92,5 @@
 （無）
 
 ## Deferred Findings
+
+- §2.4／§3.2（low，最終審查）：`moon-faq.tsx`、`meteor-faq.tsx` 的版面與其他頁的常見問題元件重複（全站 6 份），待各頁完成後以獨立重構抽成共用元件。
