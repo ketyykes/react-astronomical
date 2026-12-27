@@ -27,7 +27,7 @@ Depends on: §1, §2
 
 Depends on: §3
 
-- [ ] 4.1 RED: write tests `events_are_sorted_by_time`, `events_exclude_eclipses_not_visible`
+- [ ] 4.1 RED: write tests `events_are_sorted_by_time`, `events_exclude_eclipses_not_visible`, `events_include_mars_opposition`, `full_moon_links_to_its_month`
 - [ ] 4.2 GREEN: 新增 `getUpcomingEvents()`
 - [ ] 4.3 RED: write tests `calendar_feed_is_valid_ics`, `calendar_uids_are_stable`
 - [ ] 4.4 GREEN: 新增 `/calendar.ics`

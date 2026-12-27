@@ -53,10 +53,12 @@
 
 ### Requirement: 合併天象時間表
 
-| Test name                             | Scenario       | Assertion                                         | Why first | Tier |
-| ------------------------------------- | -------------- | ------------------------------------------------- | --------- | ---- |
-| `events_are_sorted_by_time`           | 依時間排序     | 自 2026-12-28 台北 → 首項象限儀座，其後 1/22 滿月 | 主要路徑  | unit |
-| `events_exclude_eclipses_not_visible` | 排除看不到的食 | 台北 2027 不含 8/2 日食，倫敦包含                 | 防止誤導  | unit |
+| Test name                             | Scenario         | Assertion                                                | Why first      | Tier |
+| ------------------------------------- | ---------------- | -------------------------------------------------------- | -------------- | ---- |
+| `events_are_sorted_by_time`           | 依時間排序       | 自 2026-12-28 台北 → 首項象限儀座，其後 1/22 滿月        | 主要路徑       | unit |
+| `events_exclude_eclipses_not_visible` | 排除看不到的食   | 台北 2027 不含 8/2 日食，倫敦包含                        | 防止誤導       | unit |
+| `events_include_mars_opposition`      | 納入火星衝       | 台北自 2026-12-28 → 含 2027-02-19 火星衝，路徑 `/mars`   | 首頁內容多樣性 | unit |
+| `full_moon_links_to_its_month`        | 滿月連到當月月曆 | 2027 年 2 月滿月 → `/moon?month=2027-02`（城市當地月份） | 連結正確性     | unit |
 
 ### Requirement: 首頁預告
 
