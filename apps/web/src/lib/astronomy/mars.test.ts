@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { getOrbitPositions, type OrbitSample } from "@/lib/astronomy/mars";
-import { getLaunchWindows, getNextOppositions, getOrbitSamples } from "@/lib/astronomy/mars.server";
+import {
+  getLaunchWindows,
+  getNextOppositions,
+  getOrbitPath,
+  getOrbitSamples,
+} from "@/lib/astronomy/mars.server";
 
 const DAY = 86_400_000;
 const FROM = new Date("2026-12-28T00:00:00Z");
@@ -30,13 +35,21 @@ describe("火星天文計算", () => {
     const windows = getLaunchWindows(new Date("2027-02-01T00:00:00Z"), 3);
 
     expect(windows).toHaveLength(3);
-    expect(windows[0].date.getTime()).toBeGreaterThanOrEqual(Date.parse("2028-11-01T00:00:00Z"));
-    expect(windows[0].date.getTime()).toBeLessThan(Date.parse("2029-03-01T00:00:00Z"));
+    const daysOff = (windows[0].date.getTime() - Date.parse("2028-12-07T00:00:00Z")) / DAY;
+    expect(Math.abs(daysOff)).toBeLessThanOrEqual(3);
 
-    for (const [i, { date, arrival }] of windows.entries()) {
-      const flightDays = (arrival.getTime() - date.getTime()) / DAY;
-      expect(flightDays).toBeGreaterThanOrEqual(250);
-      expect(flightDays).toBeLessThanOrEqual(270);
+    for (const [i, { date, arrival, flightDays, earth, mars }] of windows.entries()) {
+      expect(flightDays).toBe(Math.round((arrival.getTime() - date.getTime()) / DAY));
+      expect(flightDays).toBeGreaterThanOrEqual(235);
+      expect(flightDays).toBeLessThanOrEqual(285);
+
+      // 抵達時火星真的在出發時地球的正對面
+      const [departurePoint] = getOrbitPath("earth", date);
+      const [arrivalPoint] = getOrbitPath("mars", arrival);
+      const turn = (arrivalPoint.longitude - departurePoint.longitude + 360) % 360;
+      expect(Math.abs(turn - 180)).toBeLessThanOrEqual(1);
+      expect(earth).toEqual(departurePoint);
+      expect(mars).toEqual(arrivalPoint);
 
       if (i > 0) {
         const months = (date.getTime() - windows[i - 1].date.getTime()) / (DAY * 30.44);

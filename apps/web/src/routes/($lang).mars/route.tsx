@@ -7,7 +7,6 @@ import {
   getNextOppositions,
   getOrbitPath,
   getOrbitSamples,
-  TRANSFER_DAYS,
 } from "@/lib/astronomy/mars.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -48,7 +47,6 @@ export function loader() {
     oppositions,
     recentWindow: windows.find(({ date }) => date <= now),
     launchWindows: upcomingWindows.slice(0, WINDOW_COUNT),
-    transferDays: TRANSFER_DAYS,
     orbit: {
       now,
       samples: getOrbitSamples(now, ORBIT_YEARS, ORBIT_STEP_DAYS),
@@ -79,8 +77,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Mars({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("mars");
-  const { status, viewing, oppositions, recentWindow, launchWindows, transferDays, orbit } =
-    loaderData;
+  const { status, viewing, oppositions, recentWindow, launchWindows, orbit } = loaderData;
   const [nextOpposition] = oppositions;
 
   return (
@@ -95,18 +92,9 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
         <DistanceScale status={status} nextOpposition={nextOpposition} />
       </div>
       <MarsNow status={status} viewing={viewing} nextOpposition={nextOpposition} />
-      <OrbitExplorer
-        orbit={orbit}
-        oppositions={oppositions}
-        nextWindow={launchWindows[0]}
-        transferDays={transferDays}
-      />
+      <OrbitExplorer orbit={orbit} oppositions={oppositions} nextWindow={launchWindows[0]} />
       <OppositionTable oppositions={oppositions} />
-      <LaunchWindows
-        windows={launchWindows}
-        recentWindow={recentWindow}
-        transferDays={transferDays}
-      />
+      <LaunchWindows windows={launchWindows} recentWindow={recentWindow} />
       <MarsFaq />
       <MarsSources />
     </div>

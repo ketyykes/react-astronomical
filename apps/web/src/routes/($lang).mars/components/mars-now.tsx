@@ -6,7 +6,7 @@ import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { MarsOpposition, MarsStatus } from "@/lib/astronomy/mars.server";
-import { formatFullDate } from "@/lib/eclipse-format";
+import { formatFullDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
 import type { MarsViewing } from "../mars-viewing.server";

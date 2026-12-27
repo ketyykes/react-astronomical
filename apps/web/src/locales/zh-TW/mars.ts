@@ -79,7 +79,7 @@ export default {
     pause: "暫停",
     shortcuts: { today: "今天", opposition: "下一次火星衝", window: "下一個發射窗口" },
     transfer:
-      "虛線是霍曼轉移的理想路線：從地球軌道出發，繞太陽半圈，約 {{days}} 天後碰到火星軌道，那時火星會在終點附近。",
+      "虛線是霍曼轉移的理想路線：從地球軌道出發，繞太陽半圈，約 {{days}} 天後碰到火星軌道，火星也剛好在這時走到終點。",
   },
   oppositions: {
     title: "接下來五次火星衝",
@@ -101,6 +101,8 @@ export default {
     table: "接下來四個發射窗口",
     departure: "出發",
     arrival: "抵達",
+    flight: "飛行時間",
+    flightDays: "{{days}} 天",
   },
   faq: {
     title: "上火星的難題",
@@ -112,7 +114,7 @@ export default {
     duration: {
       question: "去火星要多久？",
       answer:
-        "去火星單程大約要 7 到 9 個月。<perseverance>毅力號</perseverance>在 2020 年 7 月 30 日發射，2021 年 2 月 18 日登陸，花了將近 7 個月；最省燃料的路線則要大約 8 個半月。想飛得更快也可以，<faster>但比較沒效率</faster>，要多帶燃料，成本也更高。",
+        "去火星單程大約要 7 到 9 個月。<perseverance>毅力號</perseverance>在 2020 年 7 月 30 日發射，2021 年 2 月 18 日登陸，花了將近 7 個月；最省燃料的路線則要大約 8 到 9 個月。想飛得更快也可以，<faster>但比較沒效率</faster>，要多帶燃料，成本也更高。",
     },
     radiation: {
       question: "去火星會受到多少輻射？",

@@ -81,7 +81,7 @@ export default {
     pause: "Pause",
     shortcuts: { today: "Today", opposition: "Next opposition", window: "Next launch window" },
     transfer:
-      "The dashed line is an ideal Hohmann transfer. It leaves Earth's orbit, goes halfway around the Sun and touches the orbit of Mars about {{days}} days later, when Mars will be near that point.",
+      "The dashed line is an ideal Hohmann transfer. It leaves Earth's orbit, goes halfway around the Sun and touches the orbit of Mars about {{days}} days later, just as Mars reaches the same point.",
   },
   oppositions: {
     title: "The next five Mars oppositions",
@@ -103,6 +103,8 @@ export default {
     table: "The next four launch windows",
     departure: "Leave Earth",
     arrival: "Reach Mars",
+    flight: "Flight time",
+    flightDays: "{{days}} days",
   },
   faq: {
     title: "Why going to Mars is hard",
@@ -114,7 +116,7 @@ export default {
     duration: {
       question: "How long does it take to get to Mars?",
       answer:
-        "Getting to Mars takes about 7 to 9 months one way. <perseverance>Perseverance</perseverance> launched on July 30, 2020, and landed on February 18, 2021, a trip of nearly 7 months. The most fuel-efficient route takes about 8 and a half. Going faster is possible, but it is <faster>less efficient</faster>: it takes more fuel and costs more.",
+        "Getting to Mars takes about 7 to 9 months one way. <perseverance>Perseverance</perseverance> launched on July 30, 2020, and landed on February 18, 2021, a trip of nearly 7 months. The most fuel-efficient route takes about 8 to 9 months. Going faster is possible, but it is <faster>less efficient</faster>: it takes more fuel and costs more.",
     },
     radiation: {
       question: "How much radiation would you get on a trip to Mars?",

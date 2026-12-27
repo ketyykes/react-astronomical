@@ -33,22 +33,23 @@ export interface MarsOpposition {
 export interface LaunchWindow {
   date: Date;
   arrival: Date;
+  flightDays: number;
+  // 出發時的地球與抵達時的火星，即轉移軌道的兩端
+  earth: OrbitPoint;
+  mars: OrbitPoint;
 }
 
 const DAY = 86_400_000;
 const MARS_RADIUS_KM = 3389.5;
-const EARTH_SEMI_MAJOR_AU = 1;
-const MARS_SEMI_MAJOR_AU = 1.523679;
 const EARTH_YEAR_DAYS = 365.256;
 const PATH_POINTS = 120;
 const BODIES = { earth: Body.Earth, mars: Body.Mars };
 
-// 霍曼轉移為橢圓軌道的一半，依克卜勒第三定律計算飛行天數
-const TRANSFER_AU = (EARTH_SEMI_MAJOR_AU + MARS_SEMI_MAJOR_AU) / 2;
-export const TRANSFER_DAYS = Math.round((EARTH_YEAR_DAYS / 2) * TRANSFER_AU ** 1.5);
-
-// 發射時火星需領先地球的日心黃經（約 44.3 度），抵達時才會剛好在轉移軌道對面
-const LAUNCH_PHASE_DEG = 180 - (360 / PlanetOrbitalPeriod(Body.Mars)) * TRANSFER_DAYS;
+const TRANSFER_ITERATIONS = 6;
+// 約等於窗口日期差 1 小時
+const MAX_OFFSET_DEG = 0.02;
+// 地球平均每天比火星多走的角度
+const LEAD_LOSS_DEG_PER_DAY = 360 / EARTH_YEAR_DAYS - 360 / PlanetOrbitalPeriod(Body.Mars);
 
 function getAppearance(date: Date) {
   const { geo_dist, mag } = Illumination(Body.Mars, date);
@@ -88,41 +89,58 @@ function getOrbitPoint(body: Body, date: Date): OrbitPoint {
   return { longitude: Ecliptic(vector).elon, distanceAu: vector.Length() };
 }
 
-// 火星領先地球的角度與發射相位的差，範圍 -180 至 180
-function getPhaseOffset(date: Date): number {
-  const lead = getOrbitPoint(Body.Mars, date).longitude - getOrbitPoint(Body.Earth, date).longitude;
-  return ((((lead - LAUNCH_PHASE_DEG + 180) % 360) + 360) % 360) - 180;
-}
-
-export function getLaunchWindows(from: Date, count: number): LaunchWindow[] {
-  const windows: LaunchWindow[] = [];
-  let time = from.getTime();
-  let previous = getPhaseOffset(from);
-
-  while (windows.length < count) {
-    time += DAY;
-    const current = getPhaseOffset(new Date(time));
-
-    // 地球比火星快，差值由正轉負的那天即為窗口，再線性內插
-    if (previous > 0 && current <= 0) {
-      const date = new Date(time - DAY + (DAY * previous) / (previous - current));
-      windows.push({ date, arrival: new Date(date.getTime() + TRANSFER_DAYS * DAY) });
-      // 會合週期約 780 天，直接跳過前段不必逐日掃描
-      time += 700 * DAY;
-      previous = getPhaseOffset(new Date(time));
-    } else {
-      previous = current;
-    }
-  }
-  return windows;
-}
-
 // 四捨五入以控制傳給前端的資料量
 function roundPoint({ longitude, distanceAu }: OrbitPoint): OrbitPoint {
   return {
     longitude: Math.round(longitude * 10) / 10,
     distanceAu: Math.round(distanceAu * 1000) / 1000,
   };
+}
+
+// 該時刻出發的霍曼轉移：軌道兩端是地球出發時與火星抵達時的實際日距
+function getTransfer(time: number) {
+  const date = new Date(time);
+  const earth = getOrbitPoint(Body.Earth, date);
+  let arrival = date;
+  let mars = getOrbitPoint(Body.Mars, date);
+
+  // 飛行時間取決於抵達時的火星日距，兩者互相影響；每次疊代誤差約縮為五分之一
+  for (let i = 0; i < TRANSFER_ITERATIONS; i++) {
+    const semiMajorAu = (earth.distanceAu + mars.distanceAu) / 2;
+    // 飛行時間是橢圓軌道週期的一半，依克卜勒第三定律計算
+    arrival = new Date(time + (EARTH_YEAR_DAYS / 2) * semiMajorAu ** 1.5 * DAY);
+    mars = getOrbitPoint(Body.Mars, arrival);
+  }
+  // 抵達時的火星超前轉移軌道終點幾度，範圍 0 至 360
+  const lead = (mars.longitude - earth.longitude + 180 + 360) % 360;
+  return { date, arrival, earth, mars, lead };
+}
+
+// 找出火星抵達時剛好在出發時地球正對面的日期
+export function getLaunchWindows(from: Date, count: number): LaunchWindow[] {
+  const windows: LaunchWindow[] = [];
+  let start = from.getTime();
+
+  while (windows.length < count) {
+    // 出發日愈晚超前愈少，先以平均速度估計歸零的日期，再逐步修正
+    let transfer = getTransfer(start);
+    let offset = transfer.lead;
+    while (Math.abs(offset) > MAX_OFFSET_DEG) {
+      transfer = getTransfer(transfer.date.getTime() + (offset / LEAD_LOSS_DEG_PER_DAY) * DAY);
+      offset = ((transfer.lead + 180) % 360) - 180;
+    }
+
+    const { date, arrival, earth, mars } = transfer;
+    windows.push({
+      date,
+      arrival,
+      flightDays: Math.round((arrival.getTime() - date.getTime()) / DAY),
+      earth: roundPoint(earth),
+      mars: roundPoint(mars),
+    });
+    start = date.getTime() + 100 * DAY;
+  }
+  return windows;
 }
 
 export function getOrbitSamples(from: Date, years: number, stepDays: number): OrbitSample[] {

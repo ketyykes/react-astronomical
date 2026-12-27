@@ -8,8 +8,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { getOrbitPositions, type OrbitPoint, type OrbitSample } from "@/lib/astronomy/mars";
 import type { LaunchWindow, MarsOpposition } from "@/lib/astronomy/mars.server";
 import { SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/probes";
-import { formatFullDate } from "@/lib/eclipse-format";
-import { getFormatter } from "@/lib/format-time";
+import { formatFullDate, getFormatter } from "@/lib/format-time";
 
 import { getTransferPath } from "../transfer-orbit";
 import { formatDistance, formatLightTime, formatMonth } from "./format-mars";
@@ -40,12 +39,10 @@ export function OrbitExplorer({
   orbit: { now, samples, earthPath, marsPath },
   oppositions,
   nextWindow,
-  transferDays,
 }: {
   orbit: OrbitData;
   oppositions: MarsOpposition[];
   nextWindow: LaunchWindow;
-  transferDays: number;
 }) {
   const { t } = useTranslation("mars");
   const { locale } = useLocale();
@@ -64,11 +61,11 @@ export function OrbitExplorer({
   const { earth, mars, distanceKm } = getOrbitPositions(samples, getTime(position).getTime());
 
   const windowDay = getUtcDays(now, nextWindow.date);
-  const isInFlight = day >= windowDay && day <= windowDay + transferDays;
-  const transferPath = useMemo(() => {
-    const departure = getOrbitPositions(samples, nextWindow.date.getTime()).earth;
-    return getTransferPath(departure, marsPath);
-  }, [samples, nextWindow, marsPath]);
+  const isInFlight = day >= windowDay && day <= getUtcDays(now, nextWindow.arrival);
+  const transferPath = useMemo(
+    () => getTransferPath(nextWindow.earth, nextWindow.mars),
+    [nextWindow],
+  );
 
   // hydrate 之前滑桿可能已經被移動，讓畫面跟上
   useEffect(() => {
@@ -253,7 +250,7 @@ export function OrbitExplorer({
             ))}
         </ul>
         <p role="status" className="mt-4 max-w-prose leading-relaxed text-pretty empty:mt-0">
-          {isInFlight && t("orbit.transfer", { days: transferDays })}
+          {isInFlight && t("orbit.transfer", { days: nextWindow.flightDays })}
         </p>
       </div>
     </section>

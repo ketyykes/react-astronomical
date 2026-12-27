@@ -8,9 +8,6 @@ import type {
 } from "@/lib/astronomy/eclipse-catalog-builder";
 import type { CityId } from "@/lib/cities";
 
-// 暫時保留，火星頁等改從 format-time 匯入後移除
-export { formatFullDate } from "@/lib/format-time";
-
 export type EclipseType =
   | { type: "solar"; kind: SolarEclipseKind }
   | { type: "lunar"; kind: LunarEclipseKind };

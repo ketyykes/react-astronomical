@@ -26,7 +26,7 @@ test("launch_window_is_marked_as_estimate", async ({ page }) => {
     .filter({ has: page.getByRole("cell") });
   await expect(rows).toHaveCount(4);
   for (const row of await rows.all()) {
-    await expect(row).toHaveText(/^\d{4}年\d{1,2}月\d{4}年\d{1,2}月$/);
+    await expect(row).toHaveText(/^\d{4}年\d{1,2}月\d{4}年\d{1,2}月2\d{2} 天$/);
   }
 });
 
@@ -100,7 +100,7 @@ test("orbit_shortcuts_jump_to_key_dates", async ({ page }) => {
   await section.getByRole("button", { name: "下一個發射窗口" }).click();
   await expect(time).toHaveText(new RegExp(`^${departure}\\d{1,2}日$`));
   await expect(section.getByTestId("transfer-orbit")).toHaveCount(1);
-  await expect(section.getByRole("status")).toHaveText(/霍曼轉移/);
+  await expect(section.getByRole("status")).toHaveText(/霍曼轉移.*約 2\d{2} 天後/);
 
   await section.getByRole("button", { name: "今天" }).click();
   await expect(time).toHaveText(today);
