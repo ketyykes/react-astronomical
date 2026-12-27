@@ -32,6 +32,29 @@ test("launch_window_is_marked_as_estimate", async ({ page }) => {
   }
 });
 
+test("mars_lists_next_five_oppositions", async ({ page }) => {
+  await page.goto("/mars");
+  const rows = page
+    .getByRole("table", { name: "接下來五次火星衝" })
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell") });
+  await expect(rows).toHaveCount(5);
+
+  const dates: string[] = [];
+  for (const row of await rows.all()) {
+    await expect(row.getByRole("rowheader")).toHaveText(/^\d{4}年\d{1,2}月\d{1,2}日$/);
+    // 距離、亮度、視直徑
+    await expect(row.getByRole("cell")).toHaveText([
+      /^\d\.\d{2}$/,
+      /^\u2212\d\.\d$/,
+      /^\d{2}\.\d$/,
+    ]);
+    dates.push((await row.getByRole("time").getAttribute("datetime"))!);
+  }
+  // YYYY-MM-DD 可直接比較先後，也不可重複
+  expect(dates).toEqual([...new Set(dates)].sort());
+});
+
 test("mars_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();

@@ -7,13 +7,13 @@ import { useTranslation } from "react-i18next";
 import { RangeSlider } from "@/components/range-slider";
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLocale } from "@/hooks/use-locale";
+import { SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/constants";
 import { getOrbitPositions, type OrbitPoint, type OrbitSample } from "@/lib/astronomy/mars";
 import type { LaunchWindow, MarsOpposition } from "@/lib/astronomy/mars.server";
-import { SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/probes";
-import { formatFullDate, getFormatter } from "@/lib/format-time";
+import { formatFullDate, formatMonth, getFormatter } from "@/lib/format-time";
 
 import { getTransferPath } from "../transfer-orbit";
-import { formatDistance, formatLightTime, formatMonth } from "./format-mars";
+import { formatDistance, formatLightTime } from "./format-mars";
 import { OrbitMap } from "./orbit-map";
 
 const DAY = 86_400_000;
@@ -120,7 +120,7 @@ export function OrbitExplorer({
       text: shortDateFormatter.format(oppositions[0].time),
     },
     // 窗口是理想估計，只寫到年月
-    { key: "window", day: windowDay, text: formatMonth(nextWindow.date, locale) },
+    { key: "window", day: windowDay, text: formatMonth(nextWindow.date, locale, "UTC") },
   ] as const;
 
   const years = [];

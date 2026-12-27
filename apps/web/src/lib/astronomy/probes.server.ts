@@ -10,10 +10,9 @@ import {
   Vector,
 } from "astronomy-engine";
 
+import { KM_PER_AU, SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/constants";
 import {
-  KM_PER_AU,
   PROBES,
-  SPEED_OF_LIGHT_KM_S,
   type Probe,
   type ProbeId,
   type ProbeState,

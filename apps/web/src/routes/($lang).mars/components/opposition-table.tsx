@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { MarsOpposition } from "@/lib/astronomy/mars.server";
-import { getFormatter } from "@/lib/format-time";
+import { formatNumber } from "@/lib/format-number";
+import { formatMonth, getFormatter } from "@/lib/format-time";
 
-import { formatDistance, formatMonth, formatNumber, getDistanceValues } from "./format-mars";
+import { formatDistance, getDistanceValues } from "./format-mars";
 
 // 圓點直徑（px）與視直徑（角秒）的比例，讓各次衝的大小可以直接比較
 const PX_PER_ARCSEC = 1.4;
@@ -25,7 +26,7 @@ export function OppositionTable({ oppositions }: { oppositions: MarsOpposition[]
     <ContentSection title={t("oppositions.title")} note={t("oppositions.note")}>
       <p className="max-w-prose leading-relaxed text-pretty">
         {t("oppositions.why", {
-          month: formatMonth(closest.time, locale),
+          month: formatMonth(closest.time, locale, "UTC"),
           distance: formatDistance(t, closest.distanceKm, locale),
         })}
       </p>

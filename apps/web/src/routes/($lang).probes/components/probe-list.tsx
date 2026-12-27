@@ -7,10 +7,11 @@ import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import { PROBES } from "@/lib/astronomy/probes";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
+import { formatNumber } from "@/lib/format-number";
 import { formatFullDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
-import { formatAu, formatDistance, formatLightTime, formatNumber } from "./format-probe";
+import { formatAu, formatDistance, formatLightTime } from "./format-probe";
 import { LiveDistance } from "./live-distance";
 import { PROBE_MISSIONS } from "./probe-missions";
 

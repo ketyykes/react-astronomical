@@ -1,7 +1,6 @@
 import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
-
-import { formatNumber } from "./format-probe";
+import { formatNumber } from "@/lib/format-number";
 
 /**
  * 每秒更新的公里數，由載入時的距離加上變化率推算。

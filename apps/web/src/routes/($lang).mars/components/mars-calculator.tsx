@@ -9,10 +9,9 @@ import z from "zod";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
+import { formatNumber } from "@/lib/format-number";
 import { formatFullDate, getLocalDate } from "@/lib/format-time";
 import { getMarsAge, getMarsJump, getMarsWeight, isValidBirthday } from "@/lib/mars-units";
-
-import { formatNumber } from "./format-mars";
 
 const MAX_WEIGHT_KG = 500;
 const JUMP_CM = 50;

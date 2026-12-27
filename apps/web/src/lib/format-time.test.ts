@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import {
   formatFullDate,
+  formatMonth,
   formatTime,
   getDaysBetween,
   getFormatter,
@@ -30,6 +31,15 @@ describe("當地日期", () => {
 
     expect(formatFullDate(date, "zh-TW", "Asia/Taipei")).toBe("2027年1月1日");
     expect(formatFullDate(date, "en", "UTC")).toBe("December 31, 2026");
+  });
+
+  test("format_month_only_shortens_english", () => {
+    const date = new Date("2026-12-31T20:00:00Z");
+
+    expect(formatMonth(date, "zh-TW", "Asia/Taipei")).toBe("2027年1月");
+    expect(formatMonth(date, "zh-TW", "Asia/Taipei", "short")).toBe("2027年1月");
+    expect(formatMonth(date, "en", "UTC")).toBe("December 2026");
+    expect(formatMonth(date, "en", "UTC", "short")).toBe("Dec 2026");
   });
 
   test("get_local_date_uses_time_zone", () => {

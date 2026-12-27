@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { PROBES, KM_PER_AU, type ProbeId } from "@/lib/astronomy/probes";
+import { KM_PER_AU } from "@/lib/astronomy/constants";
+import { PROBES, type ProbeId } from "@/lib/astronomy/probes";
 import { getProbeStatuses } from "@/lib/astronomy/probes.server";
 
 function getStatus(date: Date, id: ProbeId) {

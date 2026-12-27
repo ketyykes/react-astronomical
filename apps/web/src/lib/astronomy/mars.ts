@@ -1,5 +1,5 @@
 // 火星軌道的型別與內插；純函式，前端可匯入（不可匯入 astronomy-engine）
-import { KM_PER_AU } from "@/lib/astronomy/probes";
+import { KM_PER_AU } from "@/lib/astronomy/constants";
 
 export interface OrbitPoint {
   // 日心黃經（度）

@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
+import { formatNumber } from "@/lib/format-number";
 
-import { formatLightTime, formatNumber } from "./format-probe";
+import { formatLightTime } from "./format-probe";
 
 /** 對航海家一號說聲嗨：訊號抵達與最快收到回覆要多久 */
 export function MessageTimeline({ probe }: { probe: ProbeStatus }) {

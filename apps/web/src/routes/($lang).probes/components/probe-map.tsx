@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
-import { KM_PER_AU } from "@/lib/astronomy/probes";
+import { KM_PER_AU } from "@/lib/astronomy/constants";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
+import { formatNumber } from "@/lib/format-number";
 
-import { formatNumber } from "./format-probe";
 import { PROBE_MISSIONS } from "./probe-missions";
 
 // 圖的座標以天文單位為單位，太陽在原點

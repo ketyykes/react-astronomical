@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type { ProbeStatus } from "@/lib/astronomy/probes.server";
+import { formatNumber } from "@/lib/format-number";
 
-import { formatDistance, formatNumber } from "./format-probe";
+import { formatDistance } from "./format-probe";
 import { LiveDistance } from "./live-distance";
 
 /** 航海家一號與太陽的距離：與地球的距離會隨公轉增減，與太陽的距離則只增不減 */

@@ -1,5 +1,6 @@
-/** 星等取到小數一位；四捨五入後的 -0 改為 0，負號使用減號字元才會與數字等寬 */
+import { formatNumber } from "@/lib/format-number";
+
+/** 星等取到小數一位；兩種語系的寫法相同，不需要傳入語系 */
 export function formatMagnitude(magnitude: number): string {
-  const rounded = Math.round(magnitude * 10) / 10 || 0;
-  return rounded.toFixed(1).replace("-", "\u2212");
+  return formatNumber(magnitude, "en", 1);
 }

@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { LaunchWindow } from "@/lib/astronomy/mars.server";
-
-import { formatMonth } from "./format-mars";
+import { formatMonth } from "@/lib/format-time";
 
 /** 接下來的發射窗口；霍曼轉移是理想估計，因此日期只到年月 */
 export function LaunchWindows({
@@ -23,13 +22,13 @@ export function LaunchWindows({
       <div className="max-w-prose space-y-4 leading-relaxed text-pretty">
         <p className="text-lg leading-relaxed">
           {t("windows.next", {
-            departure: formatMonth(next.date, locale),
-            arrival: formatMonth(next.arrival, locale),
+            departure: formatMonth(next.date, locale, "UTC"),
+            arrival: formatMonth(next.arrival, locale, "UTC"),
             days: next.flightDays,
           })}
         </p>
         {recentWindow && (
-          <p>{t("windows.recent", { departure: formatMonth(recentWindow.date, locale) })}</p>
+          <p>{t("windows.recent", { departure: formatMonth(recentWindow.date, locale, "UTC") })}</p>
         )}
         <p>{t("windows.estimate")}</p>
       </div>
@@ -45,9 +44,9 @@ export function LaunchWindows({
           {windows.map(({ date, arrival, flightDays }) => (
             <tr key={date.toISOString()} className="border-b *:py-3 *:not-last:pr-3">
               <th scope="row" className="font-bold">
-                {formatMonth(date, locale)}
+                {formatMonth(date, locale, "UTC")}
               </th>
-              <td>{formatMonth(arrival, locale)}</td>
+              <td>{formatMonth(arrival, locale, "UTC")}</td>
               <td>{t("windows.flightDays", { days: flightDays })}</td>
             </tr>
           ))}

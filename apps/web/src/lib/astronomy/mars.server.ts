@@ -10,8 +10,8 @@ import {
   SearchRelativeLongitude,
 } from "astronomy-engine";
 
+import { KM_PER_AU, SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/constants";
 import type { OrbitPoint, OrbitSample } from "@/lib/astronomy/mars";
-import { KM_PER_AU, SPEED_OF_LIGHT_KM_S } from "@/lib/astronomy/probes";
 
 export interface MarsStatus {
   distanceKm: number;

@@ -19,9 +19,6 @@ export interface Probe {
   states: [ProbeState, ProbeState];
 }
 
-export const KM_PER_AU = 149_597_870.7;
-export const SPEED_OF_LIGHT_KM_S = 299_792.458;
-
 export const PROBES: readonly Probe[] = [
   {
     id: "voyager-1",

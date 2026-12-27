@@ -6,11 +6,11 @@ import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { MarsOpposition, MarsStatus } from "@/lib/astronomy/mars.server";
+import { formatNumber } from "@/lib/format-number";
 import { formatFullDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
 import type { MarsViewing } from "../mars-viewing.server";
-import { formatNumber } from "./format-mars";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["mars"]["constellations"];
 

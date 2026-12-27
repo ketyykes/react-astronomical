@@ -1,16 +1,8 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
-import { KM_PER_AU } from "@/lib/astronomy/probes";
-
-const KM_PER_MILE = 1.609344;
-
-export function formatNumber(value: number, locale: Locale, fractionDigits = 0): string {
-  return value.toLocaleString(locale, {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  });
-}
+import { KM_PER_AU } from "@/lib/astronomy/constants";
+import { formatNumber, KM_PER_MILE } from "@/lib/format-number";
 
 /** 中文以億公里、英文以十億公里表示 */
 export function formatDistance(t: TFunction<"probes">, km: number, locale: Locale): string {

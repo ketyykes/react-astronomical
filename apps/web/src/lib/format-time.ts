@@ -39,6 +39,16 @@ export function formatDate(
   return getFormatter(locale, { timeZone, month, day: "numeric" }).format(date);
 }
 
+/** 年月，例如 `2027年1月`；month 只影響英文（`January 2027` 或 `Jan 2027`） */
+export function formatMonth(
+  date: Date,
+  locale: Locale,
+  timeZone: string,
+  month: "long" | "short" = "long",
+): string {
+  return getFormatter(locale, { timeZone, year: "numeric", month }).format(date);
+}
+
 /** 含年份的日期，例如 `2027年8月2日` */
 export function formatFullDate(date: Date, locale: Locale, timeZone: string): string {
   return getFormatter(locale, {

@@ -1,21 +1,12 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
-import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
+import { formatDate, formatMonth, formatTime } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
 import type { Launch } from "@/lib/launches.server";
 import type resources from "@/locales";
 
 type LaunchText = (typeof resources)["zh-TW"]["launches"];
-
-/** 年月，例如 `2027年1月` */
-export function formatMonth(date: Date, locale: Locale, timeZone: string): string {
-  return getFormatter(locale, {
-    timeZone,
-    year: "numeric",
-    month: locale === "en" ? "short" : "long",
-  }).format(date);
-}
 
 /**
  * 依來源的時間精度顯示日期與時刻，不顯示尚未確定的部分。
@@ -44,7 +35,7 @@ export function formatLaunchTime(
     case "date":
       return { date: formatDate(net, locale, "UTC", "short"), time: undetermined };
     case "month":
-      return { date: formatMonth(net, locale, "UTC"), time: undetermined };
+      return { date: formatMonth(net, locale, "UTC", "short"), time: undetermined };
     case "quarter":
       return {
         date: t("time.quarter", { year, quarter: Math.floor(net.getUTCMonth() / 3) + 1 }),

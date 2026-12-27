@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
+import { formatMonth } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
 import type { Launch } from "@/lib/launches.server";
 
 import { groupLaunches } from "../launch-groups";
-import { formatLaunchTime, formatMonth, getOrbitName, getSiteName } from "./format-launch";
+import { formatLaunchTime, getOrbitName, getSiteName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";
 
 export function LaunchList({ launches, city }: { launches: Launch[]; city: City }) {
@@ -36,10 +37,10 @@ function LaunchGroup({ launches, city }: { launches: Launch[]; city: City }) {
   switch (getLaunchTimePrecision(first.precision)) {
     case "exact":
     case "hour":
-      title = formatMonth(first.net, locale, city.timeZone);
+      title = formatMonth(first.net, locale, city.timeZone, "short");
       break;
     case "date":
-      title = formatMonth(first.net, locale, "UTC");
+      title = formatMonth(first.net, locale, "UTC", "short");
       break;
     default:
       title = formatLaunchTime(t, first, locale, city.timeZone).date;
