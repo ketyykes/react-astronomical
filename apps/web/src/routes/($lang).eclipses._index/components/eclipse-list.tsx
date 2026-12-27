@@ -95,7 +95,7 @@ function EclipseRow({ eclipse, city }: { eclipse: UpcomingEclipse; city: City })
       <time dateTime={time.toISOString()} className="whitespace-nowrap tabular-nums">
         {formatDate(time, locale, city.timeZone, "short")}
       </time>{" "}
-      <span className="grid gap-x-3 sm:grid-cols-[11.5rem_1fr]">
+      <span className="grid gap-x-3 sm:grid-cols-[6rem_1fr] sm:[&:lang(en)]:grid-cols-[12rem_1fr]">
         <span
           className={cn(
             "underline decoration-transparent underline-offset-4 group-hover:decoration-current first-letter:uppercase",
