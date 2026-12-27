@@ -5,6 +5,12 @@ export default {
     name: "Skywell",
     tagline: "The whole sky, from the bottom of the well",
   },
+  theme: {
+    label: "Change theme",
+    light: "Light",
+    dark: "Dark",
+    system: "System",
+  },
   userMenu: {
     signIn: "Sign In",
     myAccount: "My Account",

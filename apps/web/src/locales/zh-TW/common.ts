@@ -3,6 +3,12 @@ export default {
     name: "觀天",
     tagline: "坐在井底，也看得見整片星空",
   },
+  theme: {
+    label: "切換主題",
+    light: "亮色",
+    dark: "暗色",
+    system: "跟隨系統",
+  },
   userMenu: {
     signIn: "登入",
     myAccount: "我的帳號",

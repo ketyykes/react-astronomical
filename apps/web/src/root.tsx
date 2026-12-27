@@ -13,6 +13,7 @@ import "./index.css";
 import type { Route } from "./+types/root";
 import { LanguageSwitcher } from "./components/language-switcher";
 import { ThemeProvider } from "./components/theme-provider";
+import { ThemeToggle } from "./components/theme-toggle";
 import { i18nextMiddleware } from "./i18n/middleware";
 
 export const middleware: Route.MiddlewareFunction[] = [i18nextMiddleware];
@@ -44,8 +45,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <ThemeProvider attribute="class">
-      <header className="flex justify-end p-4">
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <header className="flex justify-end gap-2 p-4">
+        <ThemeToggle />
         <LanguageSwitcher />
       </header>
       <Outlet />
