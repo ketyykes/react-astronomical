@@ -32,7 +32,7 @@
 | Test name                      | Scenario                 | Assertion                                  | Why first    | Tier |
 | ------------------------------ | ------------------------ | ------------------------------------------ | ------------ | ---- |
 | `openapi_lists_all_resources`  | OpenAPI 文件涵蓋所有端點 | `openapi: 3.1.x`，九個路徑，皆有說明與參數 | 單一來源驗證 | unit |
-| `developers_page_has_examples` | 說明頁提供可複製的範例   | 頁面含 API、Markdown、MCP 三種範例         | 人類入口     | e2e  |
+| `developers_page_has_examples` | 說明頁提供可複製的範例   | 頁面含 API、Markdown、MCP、行事曆四種範例  | 人類入口     | e2e  |
 
 ## markdown-pages
 

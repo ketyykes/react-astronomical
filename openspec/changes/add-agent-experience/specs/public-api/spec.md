@@ -65,7 +65,7 @@
 
 ### Requirement: 文件
 
-系統 SHALL 提供 `/openapi.json`（OpenAPI 3.1）與說明頁 `/developers`，內容 MUST 涵蓋每個端點、Markdown 取得方式與 MCP 連線方式。
+系統 SHALL 提供 `/openapi.json`（OpenAPI 3.1）與說明頁 `/developers`，內容 MUST 涵蓋每個端點、Markdown 取得方式與 MCP 連線方式，並說明行事曆訂閱網址的參數。
 
 #### Scenario: OpenAPI 文件涵蓋所有端點
 
@@ -75,4 +75,4 @@
 #### Scenario: 說明頁提供可複製的範例
 
 - **WHEN** 訪客開啟 `/developers`
-- **THEN** 頁面有 API、Markdown 與 MCP 的使用範例
+- **THEN** 頁面有 API、Markdown、MCP 與行事曆訂閱的使用範例
