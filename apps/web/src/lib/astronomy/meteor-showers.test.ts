@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
+import { METEOR_SHOWERS, type MeteorShowerId } from "@/lib/astronomy/meteor-showers";
 import {
   findShower,
   getNextPeak,
@@ -11,6 +11,16 @@ import { type CityId, resolveCity } from "@/lib/cities";
 
 const HOUR = 3_600_000;
 const quadrantids = findShower("quadrantids")!;
+
+describe("流星雨參數表", () => {
+  test("zhr_range_contains_zhr", () => {
+    const outOfRange = METEOR_SHOWERS.filter(
+      ({ zhr, zhrRange }) => zhrRange && (zhr < zhrRange[0] || zhr > zhrRange[1]),
+    );
+
+    expect(outOfRange).toEqual([]);
+  });
+});
 
 describe("流星雨極大時刻", () => {
   test("peak_time_matches_published_forecast", () => {
@@ -25,6 +35,37 @@ describe("流星雨極大時刻", () => {
 
     expect(Math.abs(peak - Date.parse("2027-01-04T03:30:00Z"))).toBeLessThanOrEqual(HOUR);
   });
+
+  test("peak_dates_match_imo_2027_calendar", () => {
+    const peakDates = Object.fromEntries(
+      METEOR_SHOWERS.map((shower) => [
+        shower.iauCode,
+        getPeakTime(shower, 2027).toISOString().slice(0, 10),
+      ]),
+    );
+
+    expect(peakDates).toEqual({
+      QUA: "2027-01-04",
+      LYR: "2027-04-23",
+      ETA: "2027-05-06",
+      CAP: "2027-07-31",
+      SDA: "2027-07-31",
+      PER: "2027-08-13",
+      DRA: "2027-10-09",
+      ORI: "2027-10-22",
+      STA: "2027-11-06",
+      NTA: "2027-11-13",
+      LEO: "2027-11-18",
+      GEM: "2027-12-14",
+      URS: "2027-12-23",
+    });
+  });
+
+  test("quadrantids_peak_matches_imo_2027_time", () => {
+    const peak = getPeakTime(quadrantids, 2027).getTime();
+
+    expect(Math.abs(peak - Date.parse("2027-01-04T03:25:00Z"))).toBeLessThanOrEqual(HOUR / 2);
+  });
 });
 
 function getNight(showerId: MeteorShowerId, year: number, cityId: CityId = "taipei") {
@@ -34,14 +75,14 @@ function getNight(showerId: MeteorShowerId, year: number, cityId: CityId = "taip
 
 describe("城市觀賞條件", () => {
   test("rate_is_zero_when_radiant_is_down", () => {
-    const { hours } = getNight("quadrantids", 2027);
+    const { samples } = getNight("quadrantids", 2027);
     // 只看天色全黑的時刻，確認歸零的原因是輻射點而不是暮光
-    const dark = hours.filter((hour) => hour.sunAltitude < -18);
-    const radiantDown = dark.filter((hour) => hour.radiantAltitude <= 0);
+    const dark = samples.filter((sample) => sample.sunAltitude < -18);
+    const radiantDown = dark.filter((sample) => sample.radiantAltitude <= 0);
 
     expect(radiantDown.length).toBeGreaterThan(0);
-    expect(radiantDown.every((hour) => hour.rate === 0)).toBe(true);
-    expect(dark.some((hour) => hour.rate > 0)).toBe(true);
+    expect(radiantDown.every((sample) => sample.rate === 0)).toBe(true);
+    expect(dark.some((sample) => sample.rate > 0)).toBe(true);
   });
 
   test("moonlight_lowers_expected_rate", () => {
@@ -49,8 +90,8 @@ describe("城市觀賞條件", () => {
     const brightMoon = getNight("perseids", 2025);
 
     expect(newMoon.best!.rate).toBeGreaterThan(brightMoon.best!.rate);
-    expect(newMoon.moon.interference).toBe("none");
-    expect(brightMoon.moon.interference).toBe("severe");
+    expect(newMoon.best!.interference).toBe("none");
+    expect(brightMoon.best!.interference).toBe("severe");
   });
 
   test("taipei_geminids_best_window", () => {
@@ -72,10 +113,18 @@ describe("城市觀賞條件", () => {
   });
 
   test("best_is_null_when_radiant_never_rises", () => {
-    const { hours, best } = getNight("ursids", 2027, "sydney");
+    const { samples, best } = getNight("ursids", 2027, "sydney");
 
-    expect(hours.length).toBeGreaterThan(0);
-    expect(hours.every((hour) => hour.radiantAltitude < 0 && hour.rate === 0)).toBe(true);
+    expect(samples.length).toBeGreaterThan(0);
+    expect(samples.every((sample) => sample.radiantAltitude < 0 && sample.rate === 0)).toBe(true);
     expect(best).toBeNull();
+  });
+
+  test("no_moon_interference_without_best_window", () => {
+    // 2027 年英仙座極大時月亮明亮，但雪梨整夜看不到輻射點，月光影響沒有意義
+    const { best, moon } = getNight("perseids", 2027, "sydney");
+
+    expect(best).toBeNull();
+    expect(moon).toEqual({ illumination: expect.any(Number) });
   });
 });

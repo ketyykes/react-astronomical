@@ -11,6 +11,7 @@ import {
 
 import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
 import {
+  ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE,
   DARK_SKY_SUN_ALTITUDE,
   getHorizontalPosition,
   getLatestNoon,
@@ -20,7 +21,7 @@ import type { City } from "@/lib/cities";
 // 最佳時段的月光影響；none 表示月亮在地平線下或只是細月
 export type MoonInterference = "none" | "mild" | "severe";
 
-export interface ShowerHour {
+export interface ShowerSample {
   time: Date;
   // 理想暗空下每小時預估流星數（整數）
   rate: number;
@@ -34,7 +35,7 @@ export interface ShowerNight {
   // 觀測夜的起點（當地正午）
   nightStart: Date;
   // 日落到日出，每 30 分鐘一筆，對齊當地整點與半點
-  hours: ShowerHour[];
+  samples: ShowerSample[];
   // 預估值整夜為 0 時為 null
   best: {
     from: Date;
@@ -42,8 +43,9 @@ export interface ShowerNight {
     rate: number;
     radiantAltitude: number;
     radiantAzimuth: number;
+    interference: MoonInterference;
   } | null;
-  moon: { illumination: number; interference: MoonInterference };
+  moon: { illumination: number };
 }
 
 const HOUR = 3_600_000;
@@ -59,8 +61,6 @@ const SAMPLE_INTERVAL = HOUR / 2;
 // 日出日落時太陽中心的仰角（度），含大氣折射與太陽半徑
 const SUNSET_SUN_ALTITUDE = -0.833;
 
-// 太陽低於此仰角（度）時天色全黑
-const DARKEST_SUN_ALTITUDE = -18;
 // 太陽比全黑時每高出這個度數，極限星等損失的平方根增加 1：-12 度損失 1 等，-6 度損失 4 等
 const TWILIGHT_DEGREES_PER_ROOT_MAGNITUDE = 6;
 // 滿月高掛時損失的極限星等（6.5 降到約 3.8）
@@ -104,23 +104,11 @@ export function getNextPeak(shower: MeteorShower, from: Date): Date {
   return getPeakTime(shower, year + 1);
 }
 
-// 包含指定極大時刻的活動期間
-export function getActivePeriod(shower: MeteorShower, peak: Date): { from: Date; to: Date } {
-  const timeAt = (longitude: number) => {
-    const degrees = longitude - shower.peakSolarLongitude;
-    return searchSolarLongitude(
-      longitude,
-      peak.getTime() + (degrees / 360) * TROPICAL_YEAR_DAYS * DAY,
-    );
-  };
-  return { from: timeAt(shower.activeFrom), to: timeAt(shower.activeTo) };
-}
-
 export function findShower(id: string): MeteorShower | null {
   return METEOR_SHOWERS.find((shower) => shower.id === id) ?? null;
 }
 
-interface NightSample extends ShowerHour {
+interface NightSample extends ShowerSample {
   exactRate: number;
   radiantAzimuth: number;
 }
@@ -130,7 +118,7 @@ function toRadians(degrees: number): number {
 }
 
 function getTwilightLoss(sunAltitude: number): number {
-  const degrees = Math.max(0, sunAltitude - DARKEST_SUN_ALTITUDE);
+  const degrees = Math.max(0, sunAltitude - ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE);
   return (degrees / TWILIGHT_DEGREES_PER_ROOT_MAGNITUDE) ** 2;
 }
 
@@ -163,25 +151,25 @@ function getRadiantPosition(shower: MeteorShower, time: Date, observer: Observer
 function getExpectedRate(
   shower: MeteorShower,
   peak: Date,
-  hour: Omit<ShowerHour, "rate">,
+  sample: Omit<ShowerSample, "rate">,
   moonIllumination: number,
 ): number {
-  if (hour.radiantAltitude <= 0 || hour.sunAltitude > DARK_SKY_SUN_ALTITUDE) {
+  if (sample.radiantAltitude <= 0 || sample.sunAltitude > DARK_SKY_SUN_ALTITUDE) {
     return 0;
   }
   // 暮光與月光只計較亮的一方
   const magnitudeLoss = Math.max(
-    getTwilightLoss(hour.sunAltitude),
-    getMoonlightLoss(hour.moonAltitude, moonIllumination),
+    getTwilightLoss(sample.sunAltitude),
+    getMoonlightLoss(sample.moonAltitude, moonIllumination),
   );
   // 前後一天內以太陽平均速度換算黃經差即可，誤差約 3%
   const longitudeOffset =
-    ((hour.time.getTime() - peak.getTime()) / DAY) * (360 / TROPICAL_YEAR_DAYS);
+    ((sample.time.getTime() - peak.getTime()) / DAY) * (360 / TROPICAL_YEAR_DAYS);
   const decayRate = longitudeOffset < 0 ? shower.riseRate : shower.fallRate;
 
   return (
     (shower.zhr *
-      Math.sin(toRadians(hour.radiantAltitude)) *
+      Math.sin(toRadians(sample.radiantAltitude)) *
       10 ** (-decayRate * Math.abs(longitudeOffset))) /
     shower.populationIndex ** magnitudeLoss
   );
@@ -220,15 +208,15 @@ function sampleNight(
       continue;
     }
     const radiant = getRadiantPosition(shower, time, observer);
-    const hour = {
+    const sample = {
       time,
       radiantAltitude: radiant.altitude,
       sunAltitude,
       moonAltitude: getHorizontalPosition(Body.Moon, time, observer).altitude,
     };
-    const exactRate = getExpectedRate(shower, peak, hour, illumination);
+    const exactRate = getExpectedRate(shower, peak, sample, illumination);
     samples.push({
-      ...hour,
+      ...sample,
       rate: Math.round(exactRate),
       exactRate,
       radiantAzimuth: radiant.azimuth,
@@ -243,7 +231,11 @@ function getBestIndex(samples: NightSample[]): number {
 }
 
 // 從最高值往前後延伸，取預估值相近的連續時段
-function getBestWindow(samples: NightSample[], bestIndex: number): ShowerNight["best"] {
+function getBestWindow(
+  samples: NightSample[],
+  bestIndex: number,
+  moonIllumination: number,
+): ShowerNight["best"] {
   const best = samples[bestIndex];
   if (best.rate === 0) {
     return null;
@@ -275,6 +267,7 @@ function getBestWindow(samples: NightSample[], bestIndex: number): ShowerNight["
     rate: best.rate,
     radiantAltitude: best.radiantAltitude,
     radiantAzimuth: best.radiantAzimuth,
+    interference: getMoonInterference(best.moonAltitude, moonIllumination),
   };
 }
 
@@ -305,17 +298,14 @@ export function getShowerNight(shower: MeteorShower, peak: Date, city: City): Sh
   return {
     peak,
     nightStart: night.nightStart,
-    hours: night.samples.map(({ time, rate, radiantAltitude, sunAltitude, moonAltitude }) => ({
+    samples: night.samples.map(({ time, rate, radiantAltitude, sunAltitude, moonAltitude }) => ({
       time,
       rate,
       radiantAltitude,
       sunAltitude,
       moonAltitude,
     })),
-    best: getBestWindow(night.samples, night.bestIndex),
-    moon: {
-      illumination,
-      interference: getMoonInterference(night.best.moonAltitude, illumination),
-    },
+    best: getBestWindow(night.samples, night.bestIndex, illumination),
+    moon: { illumination },
   };
 }

@@ -51,7 +51,7 @@ export interface Tonight {
 // 太陽低於此仰角（度）時，天色才暗到看得見行星與亮星
 export const DARK_SKY_SUN_ALTITUDE = -6;
 
-const ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE = -18;
+export const ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE = -18;
 const MIN_PLANET_ALTITUDE = 10;
 const PRINCIPAL_PHASE_TOLERANCE = 6;
 
