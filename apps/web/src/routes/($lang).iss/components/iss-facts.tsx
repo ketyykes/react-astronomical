@@ -27,12 +27,13 @@ export function IssFacts({
     <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
       <Fact label={t("now.facts.region")}>{regionName}</Fact>
       <Fact label={t("now.facts.coordinates")}>
-        <span className="inline-block">
+        {/* 固定分成兩行，數字變長時才不會忽然換行而推動下方內容 */}
+        <span className="block">
           {t(latitude < 0 ? "now.facts.south" : "now.facts.north", {
             degrees: formatNumber(Math.abs(latitude), locale, 1),
           })}
         </span>{" "}
-        <span className="inline-block">
+        <span className="block">
           {t(longitude < 0 ? "now.facts.west" : "now.facts.east", {
             degrees: formatNumber(Math.abs(longitude), locale, 1),
           })}

@@ -93,6 +93,8 @@ export default {
     note: "The station's orbit is a tilted circle, which turns into a wave when Earth is flattened into a map. Earth also turns by about 23° during each orbit, so the next track is shifted to the west.",
     answer:
       "Right now over: {{region}}. At {{time}} {{city}} time, the International Space Station is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, travelling at about {{speed}} km/h ({{speedMiles}} mph).",
+    outdated:
+      "The track on this page has run out, and a new one is being fetched. The map will update by itself once you are back online.",
     map: {
       label:
         "World map showing the International Space Station and {{city}}, the station's track for one orbit before and after now, and where it is night",

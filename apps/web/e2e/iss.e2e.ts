@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import { CITIES } from "../src/lib/cities";
 import { NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
@@ -262,4 +262,155 @@ test("map_has_legend_and_text", async ({ page }) => {
     /^[南北]緯 \d+\.\d° [東西]經 \d+\.\d°$/,
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+/** 標記在世界地圖上的位置，單位是地圖的座標 */
+async function getMarkerPosition(page: Page) {
+  const transform = await page.getByTestId("iss-marker").getAttribute("transform");
+  const [x, y] = transform!.match(/[\d.]+/g)!.map(Number);
+  return { x, y };
+}
+
+/** 模擬切換到別的分頁再回來 */
+async function setPageHidden(page: Page, isHidden: boolean) {
+  await page.evaluate((hidden) => {
+    Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, isHidden);
+}
+
+/** 計算重新取得資料的次數；shouldFail 為 true 時模擬斷網 */
+async function watchReloads(page: Page) {
+  const reloads = { count: 0, shouldFail: false };
+  await page.route(/\/iss\.data/, async (route) => {
+    reloads.count += 1;
+    await (reloads.shouldFail ? route.abort("internetdisconnected") : route.continue());
+  });
+  return reloads;
+}
+
+/** 開啟頁面並等到標記開始移動，也就是完成 hydration */
+async function openLiveMap(page: Page, path: string) {
+  await page.clock.install();
+  await page.goto(path);
+  const marker = page.getByTestId("iss-marker");
+  await expect(marker).not.toHaveAttribute("transform", (await marker.getAttribute("transform"))!);
+}
+
+test("iss_marker_moves_silently", async ({ page, request }) => {
+  const staticText = getText(await getHtml(request, "/iss?city=tokyo&format=md"));
+  // Markdown 版略過變動的內容，仍要有載入時的數值
+  expect(staticText).toMatch(/東京時間 \d{2}:\d{2}，國際太空站在/);
+  expect(staticText).toMatch(/經緯度\W+[南北]緯 \d+\.\d° [東西]經 \d+\.\d°/);
+
+  await page.goto("/iss?city=tokyo");
+  const section = page.getByRole("region", { name: "太空站現在在哪裡" });
+  const marker = section.getByTestId("iss-marker");
+  const live = section.getByTestId("iss-live-facts");
+  const spokenBefore = await section.getByRole("definition").allTextContents();
+
+  // 第一次移動代表已完成 hydration，之後才計時
+  await expect(marker).not.toHaveAttribute("transform", (await marker.getAttribute("transform"))!);
+  const liveBefore = (await live.textContent())!;
+  await expect(marker).not.toHaveAttribute("transform", (await marker.getAttribute("transform"))!, {
+    timeout: 2000,
+  });
+  await expect(live).not.toHaveText(liveBefore, { timeout: 4000 });
+
+  // 變動的數字不給報讀器，載入時的文字維持不變，也沒有會主動播報的區域
+  await expect(live).toHaveAttribute("aria-hidden", "true");
+  expect(spokenBefore).toHaveLength(6);
+  expect(await section.getByRole("definition").allTextContents()).toEqual(spokenBefore);
+  await expect(section.locator("[aria-live], [role=status], [role=timer]")).toHaveCount(0);
+
+  // 看不到頁面時不更新，回來時立刻更新
+  await setPageHidden(page, true);
+  const hiddenAt = (await marker.getAttribute("transform"))!;
+  await page.waitForTimeout(2500);
+  await expect(marker).toHaveAttribute("transform", hiddenAt);
+  await setPageHidden(page, false);
+  await expect(marker).not.toHaveAttribute("transform", hiddenAt, { timeout: 500 });
+});
+
+test("live_region_follows_station", async ({ page }) => {
+  await openLiveMap(page, "/iss?city=taipei");
+  const live = page.getByTestId("iss-live-facts");
+  const region = live.locator("dd").first();
+  const loaded = (await region.textContent())!;
+
+  // 半圈後在地球另一側
+  await page.clock.fastForward(46 * 60_000);
+  await expect(region).not.toHaveText(loaded);
+  await expect(region).toHaveText(/^[^a-z]+$/);
+});
+
+test("track_is_reloaded_before_it_ends", async ({ page, request }) => {
+  const { city, passes } = await findCityWithPasses(request);
+  const reloads = await watchReloads(page);
+  const pass = `${passes[1].peak.time.slice(0, 16)}Z`;
+  await openLiveMap(page, `/iss?city=${city.id}&pass=${encodeURIComponent(pass)}#now`);
+  const answer = page.getByText(/^這是你選的過境，不是下一次：/);
+  const answerText = (await answer.textContent())!;
+
+  // 離軌跡結束還有一圈以上時，不必重新取得
+  await page.clock.fastForward(60 * 60_000);
+  await page.clock.runFor(3000);
+  expect(reloads.count).toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const response = page.waitForResponse(/\/iss\.data/);
+  await page.clock.fastForward(60 * 60_000);
+  await response;
+
+  // 新的軌跡從伺服器現在的時刻起算，標記回到目前的位置並繼續移動
+  const { latitude, longitude } = await getCurrentPosition(request);
+  await expect(async () => {
+    const { x, y } = await getMarkerPosition(page);
+    // 先後相差數秒，太空站每秒最多移動 0.2 個單位；左右邊緣相連
+    const distance = Math.abs(x - (longitude + 180) * 2);
+    expect(Math.min(distance, 720 - distance)).toBeLessThan(8);
+    expect(Math.abs(y - (90 - latitude) * 2)).toBeLessThan(8);
+  }).toPass({ timeout: 5000 });
+  const moved = await getMarkerPosition(page);
+  await page.clock.runFor(3000);
+  expect(await getMarkerPosition(page)).not.toEqual(moved);
+  expect(reloads.count).toBe(1);
+
+  // 不影響正在看的內容
+  expect(new URL(page.url()).searchParams.get("pass")).toBe(pass);
+  await expect(answer).toHaveText(answerText);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+});
+
+test("failed_reload_keeps_page_and_retries", async ({ page }) => {
+  const reloads = await watchReloads(page);
+  await openLiveMap(page, "/iss?city=taipei");
+  const section = page.getByRole("region", { name: "太空站現在在哪裡" });
+  const marker = section.getByTestId("iss-marker");
+  const outdated = section.getByText("手上的軌跡已經過期");
+  reloads.shouldFail = true;
+
+  await page.clock.fastForward(2 * 60 * 60_000);
+  await expect.poll(() => reloads.count).toBe(1);
+  // 手上的軌跡還沒用完，照常顯示；重試的間隔逐次拉長，不是每秒一次
+  await expect(marker).toBeVisible();
+  await expect(outdated).toHaveCount(0);
+  await page.clock.runFor(5000);
+  expect(reloads.count).toBe(1);
+  await page.clock.runFor(10_000);
+  await expect.poll(() => reloads.count).toBe(2);
+
+  // 用完之後沒有正確的位置可以顯示
+  await page.clock.fastForward(8 * 60 * 60_000);
+  await expect(outdated).toBeVisible();
+  await expect(marker).toHaveCount(0);
+  await expect(section.getByTestId("iss-live-facts")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("台北");
+
+  // 恢復連線後自動更新
+  reloads.shouldFail = false;
+  await page.clock.fastForward(60_000);
+  await expect(marker).toBeVisible();
+  await expect(outdated).toHaveCount(0);
 });

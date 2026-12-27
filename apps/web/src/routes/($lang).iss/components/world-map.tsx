@@ -15,8 +15,11 @@ import {
 import type { City } from "@/lib/cities";
 import land from "@/lib/world/land-path.json";
 
-// 繞地球一圈的時間
-const ORBIT_MS = 93 * 60_000;
+import { getRemainingMs, ORBIT_MS } from "../track-range";
+
+// 標記以外的部分每秒的變化小到看不出來，隔一段時間才重畫
+const NIGHT_INTERVAL = 60_000;
+const TRACK_INTERVAL = 10_000;
 
 // 經線與緯線每 30 度一條
 const GRID_STEP = MAP_HEIGHT / 6;
@@ -31,17 +34,23 @@ const TRACK_STYLE = "fill-none stroke-planet";
 const PAST_DASHES = "2 4";
 
 function getTransform(point: MapPoint) {
-  // 各瀏覽器與伺服器的三角函數末位可能不同，取到小數一位才不會造成 hydration 不一致
-  return `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`;
+  // 各瀏覽器與伺服器的三角函數末位可能不同，取到小數兩位才不會造成 hydration 不一致
+  // 太空站每秒約移動 0.1 至 0.2 個單位，換算後不到一個像素，因此不需要補間動畫
+  return `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)})`;
 }
 
 function getPathData(segments: MapPoint[][]): string {
   return segments.map((segment) => `M${segment.map(({ x, y }) => `${x} ${y}`).join("L")}`).join("");
 }
 
-/** 由軌跡與時刻（毫秒）畫出太空站的位置、前後各一圈的軌跡與夜晚的範圍 */
+function floorTime(time: number, interval: number) {
+  return Math.floor(time / interval) * interval;
+}
+
+/** 由軌跡與時刻（毫秒）畫出太空站的位置、前後各一圈的軌跡與夜晚的範圍；時刻超出軌跡時不畫太空站 */
 export function WorldMap({ track, time, city }: { track: IssTrack; time: number; city: City }) {
   const { t } = useTranslation(["iss", "cities"]);
+  const hasStation = getRemainingMs(track, time) >= 0;
 
   return (
     <figure className="@container">
@@ -53,19 +62,20 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
       >
         <path d={`M0 0H${MAP_WIDTH}V${MAP_HEIGHT}H0Z`} className="fill-secondary" />
         {/* 夜晚畫在陸地底下，深色主題的夜側才看得清楚外框 */}
-        <path d={getNightArea(time)} className={NIGHT_STYLE} />
+        <Night time={floorTime(time, NIGHT_INTERVAL)} />
         <Land />
-        <TrackLine testId="past-track" segments={splitTrack(track, time - ORBIT_MS, time)} isPast />
-        <TrackLine testId="next-track" segments={splitTrack(track, time, time + ORBIT_MS)} />
+        {hasStation && <Tracks track={track} time={floorTime(time, TRACK_INTERVAL)} />}
         <g transform={getTransform(projectToMap(city))}>
           <CityMarker className="@min-[32rem]:scale-55" />
         </g>
-        <g
-          data-testid="iss-marker"
-          transform={getTransform(projectToMap(getIssPosition(track, time)))}
-        >
-          <IssMarker className="@min-[32rem]:scale-55" />
-        </g>
+        {hasStation && (
+          <g
+            data-testid="iss-marker"
+            transform={getTransform(projectToMap(getIssPosition(track, time)))}
+          >
+            <IssMarker className="@min-[32rem]:scale-55" />
+          </g>
+        )}
       </svg>
       <figcaption data-md-skip>
         <ul
@@ -114,6 +124,19 @@ const Land = memo(function Land() {
         strokeLinejoin="round"
         className="fill-constellation/20 stroke-constellation"
       />
+    </>
+  );
+});
+
+const Night = memo(function Night({ time }: { time: number }) {
+  return <path d={getNightArea(time)} className={NIGHT_STYLE} />;
+});
+
+const Tracks = memo(function Tracks({ track, time }: { track: IssTrack; time: number }) {
+  return (
+    <>
+      <TrackLine testId="past-track" segments={splitTrack(track, time - ORBIT_MS, time)} isPast />
+      <TrackLine testId="next-track" segments={splitTrack(track, time, time + ORBIT_MS)} />
     </>
   );
 });

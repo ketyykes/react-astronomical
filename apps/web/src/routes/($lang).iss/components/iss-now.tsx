@@ -8,24 +8,27 @@ import { formatNumber, KM_PER_MILE } from "@/lib/format-number";
 import { formatTime } from "@/lib/format-time";
 
 import { IssFacts } from "./iss-facts";
-import { WorldMap } from "./world-map";
+import { LivePosition } from "./live-position";
 
 export const NOW_ID = "now";
 
 /**
- * 太空站現在的位置：一句話、世界地圖與數值。
- * regionName 由伺服器提供，因為各瀏覽器內建的國名可能與伺服器不同。
+ * 太空站現在的位置：世界地圖與每秒更新的數值。
+ * 持續變動的數字不給螢幕報讀器，改讀載入時的一句話與數值；Markdown 版也只有這一份。
+ * regionName 是載入時所在的地區，由伺服器提供，因為各瀏覽器內建的國名可能與伺服器不同。
  */
 export function IssNow({
   track,
   regionName,
   now,
   city,
+  onReload,
 }: {
   track: IssTrack;
   regionName: string;
   now: Date;
   city: City;
+  onReload: () => Promise<void>;
 }) {
   const { t } = useTranslation(["iss", "cities"]);
   const { locale } = useLocale();
@@ -37,21 +40,27 @@ export function IssNow({
   return (
     <div id={NOW_ID} className="scroll-mt-4">
       <ContentSection title={t("now.title")} note={t("now.note")}>
-        <p className="max-w-prose text-lg leading-relaxed text-pretty">
-          {t("now.answer", {
-            city: t(`cities:${city.id}`),
-            time: formatTime(now, locale, city.timeZone),
-            region: regionName,
-            altitude: formatNumber(position.altitudeKm, locale),
-            altitudeMiles: formatNumber(position.altitudeKm / KM_PER_MILE, locale),
-            speed: formatSpeed(position.speedKmh),
-            speedMiles: formatSpeed(position.speedKmh / KM_PER_MILE),
-          })}
-        </p>
-        <div className="mt-6 space-y-8">
-          <WorldMap track={track} time={time} city={city} />
+        <div className="sr-only">
+          <p>
+            {t("now.answer", {
+              city: t(`cities:${city.id}`),
+              time: formatTime(now, locale, city.timeZone),
+              region: regionName,
+              altitude: formatNumber(position.altitudeKm, locale),
+              altitudeMiles: formatNumber(position.altitudeKm / KM_PER_MILE, locale),
+              speed: formatSpeed(position.speedKmh),
+              speedMiles: formatSpeed(position.speedKmh / KM_PER_MILE),
+            })}
+          </p>
           <IssFacts position={position} regionName={regionName} city={city} />
         </div>
+        <LivePosition
+          track={track}
+          regionName={regionName}
+          now={now}
+          city={city}
+          onReload={onReload}
+        />
       </ContentSection>
     </div>
   );

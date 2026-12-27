@@ -1,4 +1,5 @@
 import { Trans, useTranslation } from "react-i18next";
+import { useLocation, useRevalidator } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
@@ -65,6 +66,23 @@ export async function loader({ url, params, context }: Route.LoaderArgs) {
   };
 }
 
+// 自動重新取得期間的網址與手上的資料
+let reloading: {
+  path: string;
+  data: Awaited<ReturnType<Route.ClientLoaderArgs["serverLoader"]>>;
+} | null = null;
+
+/** 自動重新取得失敗時沿用手上的資料，否則斷網一次整頁就會換成錯誤畫面；其他情況與沒有 clientLoader 相同 */
+export async function clientLoader({ url, serverLoader }: Route.ClientLoaderArgs) {
+  if (reloading?.path !== url.pathname + url.search) {
+    return serverLoader();
+  }
+  const { data } = reloading;
+  const newData = await serverLoader().catch(() => null);
+  // 來源暫時失效時，手上的軌道資料仍然可用
+  return newData?.forecast ? newData : data;
+}
+
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const { common, iss } = resources[locale];
@@ -87,8 +105,16 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Iss({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["iss", "cities"]);
   const { city, now, forecast } = loaderData;
+  const { pathname, search } = useLocation();
+  const { revalidate } = useRevalidator();
   const chart = forecast?.chart;
   const answer = <IssAnswer passes={forecast?.passes ?? null} now={now} city={city} />;
+
+  async function handleReload() {
+    reloading = { path: pathname + search, data: loaderData };
+    await revalidate();
+    reloading = null;
+  }
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -120,7 +146,13 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
         <PassTable passes={forecast.passes} selectedIndex={forecast.selectedIndex} city={city} />
       )}
       {forecast && (
-        <IssNow track={forecast.track} regionName={forecast.regionName} now={now} city={city} />
+        <IssNow
+          track={forecast.track}
+          regionName={forecast.regionName}
+          now={now}
+          city={city}
+          onReload={handleReload}
+        />
       )}
       <IssFaq />
       {forecast && <IssSource orbitEpoch={forecast.orbitEpoch} city={city} />}
