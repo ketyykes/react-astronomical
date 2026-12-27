@@ -1,0 +1,89 @@
+import { useTranslation } from "react-i18next";
+
+import { ContentSection } from "@/components/content-section";
+import { useLocale } from "@/hooks/use-locale";
+import type { City } from "@/lib/cities";
+import { getLaunchTimePrecision } from "@/lib/launch-time";
+import type { Launch } from "@/lib/launches.server";
+
+import { groupLaunches } from "../launch-groups";
+import { formatLaunchTime, formatMonth, getOrbitName, getSiteName } from "./format-launch";
+import { LaunchStatus } from "./launch-status";
+
+export function LaunchList({ launches, city }: { launches: Launch[]; city: City }) {
+  const { t } = useTranslation(["launches", "cities"]);
+
+  return (
+    <ContentSection title={t("list.title")} note={t("list.note", { city: t(`cities:${city.id}`) })}>
+      <div className="space-y-10">
+        {groupLaunches(launches, city.timeZone).map((group) => (
+          <LaunchGroup key={group[0].id} launches={group} city={city} />
+        ))}
+      </div>
+      <p className="mt-6 text-sm leading-relaxed text-pretty text-muted-foreground">
+        {t("list.statusNote")}
+      </p>
+    </ContentSection>
+  );
+}
+
+function LaunchGroup({ launches, city }: { launches: Launch[]; city: City }) {
+  const { t } = useTranslation("launches");
+  const { locale } = useLocale();
+  const [first] = launches;
+
+  let title: string;
+  switch (getLaunchTimePrecision(first.precision)) {
+    case "exact":
+    case "hour":
+      title = formatMonth(first.net, locale, city.timeZone);
+      break;
+    case "date":
+      title = formatMonth(first.net, locale, "UTC");
+      break;
+    default:
+      title = formatLaunchTime(t, first, locale, city.timeZone).date;
+  }
+
+  return (
+    <div>
+      <h3 className="border-b border-foreground pb-2 text-lg font-bold tabular-nums">{title}</h3>
+      <ul className="grid grid-cols-[6.5rem_1fr] gap-x-3 sm:grid-cols-[7rem_1fr_auto] sm:gap-x-6">
+        {launches.map((launch) => (
+          <LaunchRow key={launch.id} launch={launch} city={city} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
+  const { t } = useTranslation("launches");
+  const { locale } = useLocale();
+  const { mission, rocket, provider, location, orbit, status } = launch;
+  const { date, time } = formatLaunchTime(t, launch, locale, city.timeZone);
+
+  return (
+    <li className="col-span-full grid grid-cols-subgrid border-b py-4">
+      <p className="tabular-nums">
+        {date} <span className="block text-sm text-muted-foreground">{time}</span>
+      </p>
+      <div className="min-w-0 space-y-1">
+        <p className="font-bold text-pretty wrap-anywhere">
+          {mission ? <span lang="en">{mission}</span> : t("list.unknownMission")}
+        </p>
+        <p lang="en" className="flex flex-wrap gap-x-4 text-sm">
+          <span>{rocket} </span>
+          <span>{provider}</span>
+        </p>
+        <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+          <span>{getSiteName(t, location)} </span>
+          {orbit && <span>{getOrbitName(t, orbit)}</span>}
+        </p>
+      </div>
+      <p className="col-start-2 mt-2 text-sm sm:col-start-3 sm:mt-0.5 sm:min-w-24">
+        <LaunchStatus status={status} />
+      </p>
+    </li>
+  );
+}

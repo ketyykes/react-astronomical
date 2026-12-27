@@ -1,0 +1,115 @@
+import type zhTW from "../zh-TW/launches";
+
+export default {
+  meta: {
+    title: "Rocket launch schedule: when is the next launch?",
+    description:
+      "The date, time, rocket, mission and launch site of the next rocket launch, plus upcoming launches around the world. See times in Taipei, Tokyo, London, New York and other cities, with unconfirmed dates clearly marked.",
+  },
+  title: "Rocket launch schedule",
+  time: {
+    exact: "{{date}} at {{time}} ({{city}} time)",
+    hour: "{{date}} around {{hour}}:00 ({{city}} time)",
+    date: "{{date}} (time not set)",
+    aroundHour: "around {{hour}}:00",
+    undetermined: "time not set",
+    quarter: "Q{{quarter}} {{year}}",
+    year: "{{year}}",
+  },
+  answer: {
+    next: "The next launch is {{rocket}} on {{when}}, lifting off from {{site}}, with the <original>{{mission}}</original> mission.",
+    nextWithoutMission:
+      "The next launch is {{rocket}} on {{when}}, lifting off from {{site}}. Its mission has not been announced.",
+    undetermined:
+      "None of the upcoming launches has a firm date yet. So far only an approximate month, quarter or year is known.",
+    missing:
+      "Launch data is temporarily unavailable. Please check back in a while, or look up the latest schedule at <spaceDevs>The Space Devs</spaceDevs> or <spaceLaunchNow>Space Launch Now</spaceLaunchNow>.",
+  },
+  facts: {
+    status: "Status",
+    provider: "Operator",
+    orbit: "Orbit",
+    description: "About the mission",
+    unknown: "Not announced",
+  },
+  list: {
+    title: "Later launches",
+    note: "Times are local to {{city}}. Where the time is not set, the date is the UTC date given by the source and may still change.",
+    unknownMission: "Mission not announced",
+    statusNote:
+      "“Go” means the time is confirmed by official or reliable sources. “To be confirmed” means the date is fairly certain but awaits official confirmation. “To be determined” means the date is only an estimate.",
+  },
+  status: {
+    Go: "Go",
+    TBC: "To be confirmed",
+    TBD: "To be determined",
+    Hold: "On hold",
+    "In Flight": "In flight",
+  },
+  orbits: {
+    LEO: "Low Earth orbit",
+    SSO: "Sun-synchronous orbit",
+    PO: "Polar orbit",
+    MEO: "Medium Earth orbit",
+    HEO: "High Earth orbit",
+    Elliptical: "Elliptical orbit",
+    GTO: "Geostationary transfer orbit",
+    GSTO: "Geosynchronous transfer orbit",
+    GSO: "Geosynchronous orbit",
+    "Direct-GEO": "Geostationary orbit",
+    Sub: "Suborbital",
+    LO: "Lunar orbit",
+    Mars: "Mars orbit",
+    "N/A": "Not announced",
+  },
+  sites: {
+    "Cape Canaveral SFS": "Cape Canaveral, Florida",
+    "Kennedy Space Center": "Kennedy Space Center, Florida",
+    "Vandenberg SFB": "Vandenberg, California",
+    "SpaceX Starbase": "Starbase, Texas",
+    "Wallops Flight Facility": "Wallops Flight Facility, Virginia",
+    "Corn Ranch": "Van Horn, Texas",
+    "Pacific Spaceport Complex": "Pacific Spaceport Complex, Alaska",
+    "Guiana Space Centre": "Guiana Space Centre, French Guiana",
+    "Rocket Lab Launch Complex 1": "Mahia Peninsula, New Zealand",
+    "Tanegashima Space Center": "Tanegashima Space Center, Japan",
+    "Uchinoura Space Center": "Uchinoura Space Center, Japan",
+    "Spaceport Kii": "Spaceport Kii, Japan",
+    "Hokkaido Spaceport": "Hokkaido Spaceport, Japan",
+    "Naro Space Center": "Naro Space Center, South Korea",
+    "Satish Dhawan Space Centre": "Satish Dhawan Space Centre, India",
+    "Wenchang Space Launch Site": "Wenchang, China",
+    "Jiuquan Satellite Launch Center": "Jiuquan, China",
+    "Xichang Satellite Launch Center": "Xichang, China",
+    "Taiyuan Satellite Launch Center": "Taiyuan, China",
+    "Haiyang Oriental Spaceport": "Haiyang, China",
+    "Baikonur Cosmodrome": "Baikonur Cosmodrome, Kazakhstan",
+    "Plesetsk Cosmodrome": "Plesetsk Cosmodrome, Russia",
+    "Vostochny Cosmodrome": "Vostochny Cosmodrome, Russia",
+    "Andøya Spaceport": "Andøya Spaceport, Norway",
+    "SaxaVord Spaceport": "SaxaVord Spaceport, Scotland",
+  },
+  faq: {
+    title: "Common questions",
+    delays: {
+      question: "Why do launch times keep changing?",
+      answer:
+        "Launch times keep changing because the weather, the rocket, its payload and the safety of the launch range all have to be ready at once, and a problem with any of them means a delay. Strong high-altitude winds, an odd sensor reading or a ship straying into the hazard area can all stop a countdown. The further away a mission is, the more can change, so launches months ahead usually have only a month or quarter, and the exact time is set closer to the date.",
+    },
+    webcast: {
+      question: "Where can I watch rocket launches live?",
+      answer:
+        "Rocket launches are usually streamed by the company or agency that runs them, on its own website. NASA missions are on the free <nasa>NASA+</nasa> service, and SpaceX streams its launches on <spacex>its launches page</spacex>. For other operators, <spaceLaunchNow>Space Launch Now</spaceLaunchNow> collects webcast links. Not every launch has a public stream.",
+    },
+    taiwan: {
+      question: "Can you see rocket launches from Taiwan?",
+      answer:
+        "From Taiwan you can sometimes see another country's rocket cross the night sky as a bright light with a long tail. People in Taitung saw one on the evening of August 1, 2024, and Taiwan's defense ministry <pts>confirmed</pts> it was a rocket China had launched that night, flying above the atmosphere. Experts said the glow probably came from the exhaust gas and water the rocket released. Whether you can see one depends on its direction, the launch time and the local weather.",
+    },
+  },
+  sources: {
+    title: "Data source",
+    data: "Launch data comes from <spaceDevs>Launch Library 2 by The Space Devs</spaceDevs>, updated {{date}} at {{time}} ({{city}} time).",
+    changes: "Schedules can change at any time. Check the launch operator's own announcements.",
+  },
+} satisfies typeof zhTW;

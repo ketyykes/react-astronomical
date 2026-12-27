@@ -1,0 +1,126 @@
+import { expect, test, type APIRequestContext } from "@playwright/test";
+
+import { NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
+
+// 發射資料來自 fixtures/launch-server.ts：日期相對於今天，時刻固定
+
+/** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
+async function getHtml(request: APIRequestContext, path: string) {
+  const response = await request.get(path);
+  expect(response.status(), path).toBe(200);
+  return response.text();
+}
+
+/** 去除標籤與 React 的註解節點，方便比對含有標記的完整句子 */
+function getText(html: string) {
+  return html.replace(/<script.*?<\/script>|<!--.*?-->|<[^>]+>/gs, "");
+}
+
+test("launch_page_answers_next_launch", async ({ request, baseURL }) => {
+  const html = await getHtml(request, "/launches");
+  // 剛發射完的項目不算下一次
+  expect(getText(html)).toMatch(
+    /下一次發射是 \d{1,2}月\d{1,2}日 17:44（台北時間），Vega-C 火箭從法屬圭亞那太空中心發射，執行 IRIDE 1 任務。/,
+  );
+  expect(html).not.toContain("Already Launched");
+  expect(html).toContain('<span lang="en">IRIDE 1</span>');
+  expect(html).toContain(`<link rel="canonical" href="${baseURL}/launches"/>`);
+  expect(html).toContain('"@type":"BreadcrumbList"');
+
+  const newYork = getText(await getHtml(request, "/en/launches?city=new-york"));
+  expect(newYork).toMatch(
+    /The next launch is Vega-C on [A-Z][a-z]+ \d{1,2} at 0[45]:44 \(New York time\), lifting off from Guiana Space Centre, French Guiana, with the IRIDE 1 mission\./,
+  );
+});
+
+test("launch_list_items_are_complete", async ({ page }) => {
+  await page.goto("/launches");
+  const items = page.getByRole("region", { name: "後續發射" }).getByRole("listitem");
+
+  // 時間、任務、火箭、營運單位、發射場、軌道、狀態
+  const expected = [
+    [
+      /\d{1,2}月\d{1,2}日\s*01:38/,
+      "Starlink Group 15-19",
+      "Falcon 9 Block 5",
+      "SpaceX",
+      "美國范登堡太空軍基地",
+      "近地軌道",
+      "確認發射",
+    ],
+    [
+      /\d{1,2}月\d{1,2}日\s*約 22 時/,
+      "SatNet LEO Group TBD?",
+      "Long March 12",
+      "China Aerospace Science and Technology Corporation",
+      "中國文昌發射場",
+      "太陽同步軌道",
+      "待確認",
+    ],
+    [
+      /\d{1,2}月\d{1,2}日\s*時間未定/,
+      "QZS-7 & others",
+      "H3-22",
+      "Mitsubishi Heavy Industries",
+      "日本種子島太空中心",
+      "地球同步轉移軌道",
+      "未定",
+    ],
+    [
+      /\d{4}年\d{1,2}月\s*時間未定/,
+      "Metop-SG B1",
+      "Ariane 62",
+      "Arianespace",
+      "法屬圭亞那太空中心",
+      "太陽同步軌道",
+      "未定",
+    ],
+    [
+      /\d{4}年第\d季\s*時間未定/,
+      "Aspera",
+      "Electron",
+      "Rocket Lab",
+      "紐西蘭瑪希亞半島發射場",
+      "近地軌道",
+      "未定",
+    ],
+    // 清單以外的狀態與發射場顯示原文
+    [
+      /\d{4}年\s*時間未定/,
+      "任務未公布",
+      "Terran R",
+      "Relativity Space",
+      "Unlisted Launch Site, Somewhere",
+      "Scrubbed",
+    ],
+  ];
+  await expect(items).toHaveCount(expected.length);
+  for (const [index, texts] of expected.entries()) {
+    for (const text of texts) {
+      await expect(items.nth(index)).toContainText(text);
+    }
+  }
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("launch_page_credits_source", async ({ page }) => {
+  await page.goto("/launches");
+  const section = page.getByRole("region", { name: "資料來源" });
+
+  await expect(section.getByRole("link", { name: /The Space Devs/ })).toHaveAttribute(
+    "href",
+    "https://thespacedevs.com/llapi",
+  );
+  await expect(section).toContainText(/更新於 \d{1,2}月\d{1,2}日 \d{2}:\d{2}（台北時間）/);
+});
+
+test("launch_page_explains_missing_data", async ({ request }) => {
+  const html = await getHtml(request, `${NO_LAUNCHES_WEB_URL}/launches`);
+
+  expect(getText(html)).toContain("現在暫時無法取得發射資料");
+  expect(html).toContain('href="https://thespacedevs.com/"');
+  expect(html).toContain('href="https://spacelaunchnow.app/"');
+  expect(html).not.toContain("後續發射");
+});

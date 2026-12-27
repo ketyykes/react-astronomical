@@ -3,6 +3,7 @@ import common from "./common";
 import dashboard from "./dashboard";
 import eclipses from "./eclipses";
 import home from "./home";
+import launches from "./launches";
 import login from "./login";
 import mars from "./mars";
 import meteors from "./meteors";
@@ -16,6 +17,7 @@ export default {
   dashboard,
   eclipses,
   home,
+  launches,
   login,
   mars,
   meteors,

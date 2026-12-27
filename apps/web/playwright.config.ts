@@ -1,8 +1,24 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// 使用獨立的 port，避免與 `pnpm dev` 的 5173 衝突；同時執行多份測試時以 E2E_PORT 錯開
-const WEB_PORT = process.env.E2E_PORT ?? 5174;
-const WEB_URL = `http://localhost:${WEB_PORT}`;
+import {
+  LAUNCH_SOURCE_PORT,
+  LAUNCH_SOURCE_URL,
+  NO_LAUNCHES_WEB_PORT,
+  NO_LAUNCHES_WEB_URL,
+  WEB_PORT,
+  WEB_URL,
+} from "./e2e/fixtures/servers";
+
+const reuseExistingServer = !process.env.CI;
+
+function createWebServer(port: number, url: string, launchApiUrl: string) {
+  return {
+    command: `react-router dev --port ${port} --strictPort`,
+    url,
+    env: { VITE_SERVER_URL: "http://localhost:3000", LAUNCH_API_URL: launchApiUrl },
+    reuseExistingServer,
+  };
+}
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,11 +33,15 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // 只啟動前端；後端 API 由各測試以 page.route 模擬
-  webServer: {
-    command: `react-router dev --port ${WEB_PORT} --strictPort`,
-    url: WEB_URL,
-    env: { VITE_SERVER_URL: "http://localhost:3000" },
-    reuseExistingServer: !process.env.CI,
-  },
+  // 只啟動前端；後端 API 由各測試以 page.route 模擬，伺服器端擷取的發射資料來自假來源
+  webServer: [
+    {
+      command: "node e2e/fixtures/launch-server.ts",
+      url: LAUNCH_SOURCE_URL,
+      env: { PORT: String(LAUNCH_SOURCE_PORT) },
+      reuseExistingServer,
+    },
+    createWebServer(WEB_PORT, WEB_URL, LAUNCH_SOURCE_URL),
+    createWebServer(NO_LAUNCHES_WEB_PORT, NO_LAUNCHES_WEB_URL, `${LAUNCH_SOURCE_URL}/unavailable`),
+  ],
 });
