@@ -139,6 +139,15 @@ GitHub repo 需要的設定（Settings → Secrets and variables → Actions）�
 
 首次部署前還不知道 web 網址，`*_CORS_ORIGIN` 可先填 `http://localhost:5173`，部署後改成實際網址再手動執行一次 workflow。
 
+### 不可刪除的 Cloudflare 資源
+
+Alchemy 用下列資源記錄已部署的 Worker 與 D1，預覽版與正式區共用。刪除後，下次部署可能會建出新的網址和空的資料庫：
+
+- Worker：`alchemy-state-store`
+- Secrets Store：`AlchemyStateStoreToken`、`AlchemyStateStoreEncryptionKey`
+
+若不慎刪除，先不要 push 或重新部署，確認原有資源後再處理。
+
 ### Production origins
 
 - Required after the first deploy: set `CORS_ORIGIN` in `apps/server/.env` to the exact deployed web origin, such as `https://app.example.com`, then deploy the server again.

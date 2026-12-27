@@ -68,3 +68,4 @@ pnpm exec vp check --fix   # 自動修正格式
 - 從 `develop` 開分支，PR 目標也是 `develop`。
 - push 到 `develop` 會自動部署預覽版；`main` 只跑檢查，正式區由使用者手動部署。
 - 部署一律交給 GitHub Actions，不要在本機或雲端執行 `deploy`、`destroy`。
+- 不可刪除 Cloudflare 上的 `alchemy-state-store` Worker 與 Secrets Store 裡 `AlchemyStateStore` 開頭的金鑰，原因見 `README.md`。
