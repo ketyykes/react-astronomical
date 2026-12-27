@@ -13,12 +13,21 @@ import { PlanetTable } from "./components/planet-table";
 import { SkyChartFigure } from "./components/sky-chart";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
+import { UpcomingEvents } from "./components/upcoming-events";
+import { getUpcomingItems } from "./upcoming-items.server";
 
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
 
-  return { city, tonight: getTonight(now, city), chart: getSkyChart(now, city) };
+  const tonight = getTonight(now, city);
+
+  return {
+    city,
+    tonight,
+    chart: getSkyChart(now, city),
+    events: getUpcomingItems(now, city, tonight.sunrise),
+  };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -46,9 +55,9 @@ export function meta({ params, matches }: Route.MetaArgs) {
   });
 }
 
-export default function Home({ loaderData }: Route.ComponentProps) {
+export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, chart } = loaderData;
+  const { city, tonight, chart, events } = loaderData;
   const titleKey = chart.isLive ? "title.live" : "title.tonight";
 
   return (
@@ -63,6 +72,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
         <SkyChartFigure chart={chart} moon={tonight.moon} city={city} />
       </div>
+      <UpcomingEvents events={events} city={city} origin={getOrigin(matches)} />
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={tonight.planets} city={city} />
     </div>

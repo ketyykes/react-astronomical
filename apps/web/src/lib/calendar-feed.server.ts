@@ -1,10 +1,10 @@
 import i18next from "i18next";
 
 import { localizePath, type Locale } from "@/i18n/config";
-import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
+import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
 import type { City } from "@/lib/cities";
-import { getFullSeconds, getPercent } from "@/lib/eclipse-format";
+import { getPercent } from "@/lib/eclipse-format";
 import { formatTime } from "@/lib/format-time";
 import resources from "@/locales";
 
@@ -77,27 +77,17 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   }
 
   const eclipses = i18n.getFixedT(locale, "eclipses");
-  const { eclipse } = event;
-
-  if (eclipse.type === "solar") {
-    const view = eclipse.cities[city.id]!;
-    let summary: string = eclipses(`solar.${view.kind}`);
-    if (view.kind !== "total") {
-      summary = t("calendar.eclipse", { kind: summary, percent: getPercent(view.obscuration) });
-    }
-    return { summary, description: t("calendar.description.solar", values) };
+  const { type, kind, obscuration } = getLocalEclipse(event.eclipse, city.id);
+  let summary = type === "solar" ? eclipses(`solar.${kind}`) : eclipses(`lunar.${kind}`);
+  // 看得到全食時不需要遮蔽比例
+  if (kind !== "total") {
+    summary = t("calendar.eclipse", { kind: summary, percent: getPercent(obscuration) });
   }
 
-  const view = eclipse.cities[city.id]!;
-  let summary: string = eclipses(`lunar.${eclipse.kind}`);
-  // 看得到全食時不需要遮蔽比例；全食時月亮在地平線下的，只能算月偏食
-  if (eclipse.kind !== "total" || getFullSeconds(eclipse.contacts, view) === 0) {
-    const kind = eclipse.kind === "total" ? eclipses("lunar.partial") : summary;
-    const percent = getPercent(getVisibleLunarObscuration(eclipse, city.id));
-    summary = t("calendar.eclipse", { kind, percent });
+  let key: "solar" | "lunar" | "lunarHidden" = type;
+  if (type === "lunar" && Date.parse(event.eclipse.peak) !== event.time.getTime()) {
+    key = "lunarHidden";
   }
-  const isPeakVisible = Date.parse(eclipse.peak) === event.time.getTime();
-  const key = isPeakVisible ? "lunar" : "lunarHidden";
   return { summary, description: t(`calendar.description.${key}`, values) };
 }
 

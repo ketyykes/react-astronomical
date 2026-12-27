@@ -18,7 +18,7 @@ import {
 
 import type { Eclipse, LunarEclipse, SolarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import type { City, CityId } from "@/lib/cities";
-import { getBestTime, getFullSeconds, isPeakHidden } from "@/lib/eclipse-format";
+import { type EclipseType, getBestTime, getFullSeconds, isPeakHidden } from "@/lib/eclipse-format";
 
 export type SimulationEventKey = "peak" | keyof LunarEclipse["contacts"];
 
@@ -196,6 +196,25 @@ export function getVisibleLunarObscuration(eclipse: LunarEclipse, cityId: CityId
     return eclipse.obscuration;
   }
   return round(getShadow(MakeTime(best)).coverage, 4);
+}
+
+/** 所選城市看到的類型與最大遮蔽比例，可能與全球不同；只能用在該城市看得到的日月食 */
+export function getLocalEclipse(
+  eclipse: Eclipse,
+  cityId: CityId,
+): EclipseType & { obscuration: number } {
+  if (eclipse.type === "solar") {
+    const { kind, obscuration } = eclipse.cities[cityId]!;
+    return { type: "solar", kind, obscuration };
+  }
+  // 全食時月亮在地平線下的，只能算月偏食
+  const isTotalityHidden =
+    eclipse.kind === "total" && getFullSeconds(eclipse.contacts, eclipse.cities[cityId]!) === 0;
+  return {
+    type: "lunar",
+    kind: isTotalityHidden ? "partial" : eclipse.kind,
+    obscuration: getVisibleLunarObscuration(eclipse, cityId),
+  };
 }
 
 function getLunarSample(time: AstroTime, observer: Observer): Sample {

@@ -1,6 +1,28 @@
 // 天象時間表的事件名稱與說明，行事曆與首頁共用；流星雨與日月食的名稱在 meteors.ts 與 eclipses.ts
 export default {
   fullMoon: "滿月",
+  upcoming: {
+    title: "接下來的天象",
+    note: "以{{city}}當地時間表示，只列出看得到的日食與月食。流星顆數以沒有光害的暗空估計，市區會少很多。",
+    today: "今天",
+    tonight: "今晚",
+    tomorrow: "明天",
+    // 接在天數後面
+    days: "天後",
+    meteorShower: "{{name}}",
+    details: {
+      meteorShower: "{{begin}} 到 {{end}} 最佳，每小時約 {{rate}} 顆",
+      solar: "{{time}} 遮得最多，太陽有 {{percent}}% 被遮住",
+      solarTotal: "{{time}} 太陽會完全被遮住",
+      lunar: "{{time}} 遮得最多，月面有 {{percent}}% 進入地球本影",
+      lunarTotal: "{{time}} 月面完全在地球本影裡",
+      fullMoon: "{{time}} 最圓，整夜可見",
+    },
+    subscribe: "訂閱行事曆",
+    download: "下載 .ics",
+    subscribeNote:
+      "加到手機行事曆，之後的天象會自動更新。沒辦法訂閱時可以下載檔案，但內容不會更新。",
+  },
   calendar: {
     name: "觀天：{{city}}天象",
     meteorShower: "{{name}}：最佳觀賞時段",
