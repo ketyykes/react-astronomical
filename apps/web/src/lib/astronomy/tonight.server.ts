@@ -11,6 +11,7 @@ import {
 } from "astronomy-engine";
 
 import type { City } from "@/lib/cities";
+import { getFormatter } from "@/lib/format-time";
 
 export type MoonPhaseName =
   | "new"
@@ -75,7 +76,7 @@ const INTERMEDIATE_PHASES: MoonPhaseName[] = [
 
 // 該時刻在指定時區的時鐘讀數，以 UTC 毫秒表示，方便計算
 function getWallClock(time: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = getFormatter("en-US", {
     timeZone,
     hourCycle: "h23",
     year: "numeric",

@@ -15,6 +15,16 @@ export function getOrigin(matches: readonly ({ id: string; loaderData?: unknown 
   return "";
 }
 
+/** 頁面各語系版本的 hreflang 與絕對網址，含 x-default；path 不含語系前綴 */
+export function getAlternates(origin: string, path: string) {
+  const getHref = (locale: Locale) => `${origin}${localizePath(path, locale)}`;
+
+  return [
+    ...SUPPORTED_LOCALES.map((locale) => ({ hrefLang: locale, href: getHref(locale) })),
+    { hrefLang: "x-default", href: getHref(DEFAULT_LOCALE) },
+  ];
+}
+
 /** 產生公開頁面的中繼資料；path 不含語系前綴，網址一律為不含查詢參數的絕對網址 */
 export function buildMeta({
   origin,
@@ -31,18 +41,13 @@ export function buildMeta({
   description: string;
   jsonLd?: object;
 }): MetaDescriptor[] {
-  const getUrl = (target: Locale) => `${origin}${localizePath(path, target)}`;
-  const url = getUrl(locale);
-  const alternates = [
-    ...SUPPORTED_LOCALES.map((target) => ({ hrefLang: target, href: getUrl(target) })),
-    { hrefLang: "x-default", href: getUrl(DEFAULT_LOCALE) },
-  ];
+  const url = `${origin}${localizePath(path, locale)}`;
 
   const meta: MetaDescriptor[] = [
     { title },
     { name: "description", content: description },
     { tagName: "link", rel: "canonical", href: url },
-    ...alternates.map(
+    ...getAlternates(origin, path).map(
       (alternate) => ({ tagName: "link", rel: "alternate", ...alternate }) as const,
     ),
     { property: "og:title", content: title },

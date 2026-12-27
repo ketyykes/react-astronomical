@@ -1,18 +1,15 @@
-import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { localizePath, SUPPORTED_LOCALES } from "@/i18n/config";
+import { getAlternates } from "@/lib/seo";
 import { PUBLIC_PAGES } from "@/lib/site-pages";
 
 export function loader({ request }: { request: Request }) {
   const { origin } = new URL(request.url);
 
   const urls = PUBLIC_PAGES.flatMap(({ path }) => {
-    const targets: { hreflang: string; locale: Locale }[] = [
-      ...SUPPORTED_LOCALES.map((locale) => ({ hreflang: locale, locale })),
-      { hreflang: "x-default", locale: DEFAULT_LOCALE },
-    ];
-    const alternates = targets
+    const alternates = getAlternates(origin, path)
       .map(
-        ({ hreflang, locale }) =>
-          `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${origin}${localizePath(path, locale)}"/>`,
+        ({ hrefLang, href }) =>
+          `<xhtml:link rel="alternate" hreflang="${hrefLang}" href="${href}"/>`,
       )
       .join("");
 

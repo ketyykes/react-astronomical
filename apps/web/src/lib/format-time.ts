@@ -1,8 +1,25 @@
 import type { Locale } from "@/i18n/config";
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** 取得日期格式器；建立格式器很耗 CPU，相同語系與選項共用同一個 */
+export function getFormatter(
+  locale: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = JSON.stringify([locale, options]);
+  let formatter = formatters.get(key);
+
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 /** 城市當地時刻，例如 `20:05`；午夜為 `00:00` */
 export function formatTime(date: Date, locale: Locale, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return getFormatter(locale, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -17,5 +34,5 @@ export function formatDate(
   timeZone: string,
   month: "long" | "short" = "long",
 ): string {
-  return new Intl.DateTimeFormat(locale, { timeZone, month, day: "numeric" }).format(date);
+  return getFormatter(locale, { timeZone, month, day: "numeric" }).format(date);
 }
