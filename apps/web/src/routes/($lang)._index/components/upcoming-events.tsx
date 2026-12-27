@@ -9,7 +9,9 @@ import { MoonDisc } from "@/components/moon-disc";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
+import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
+import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import type { UpcomingItem } from "../upcoming-items.server";
@@ -34,8 +36,7 @@ export function UpcomingEvents({
     >
       <ol className="border-t border-foreground">
         {events.map((event) => (
-          // 兩場流星雨的最佳時段可能同時開始
-          <li key={`${event.path}-${event.time.toISOString()}`} className="border-b">
+          <li key={event.id} className="border-b">
             <EventRow event={event} city={city} />
           </li>
         ))}
@@ -96,7 +97,15 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
   if (event.type === "meteorShower") {
     return <MeteorGlyph className={className} />;
   }
-  if (event.type === "marsOpposition") {
+  if (event.type === "conjunction") {
+    return (
+      <svg viewBox="-12 -12 24 24" aria-hidden className={cn("shrink-0", className)}>
+        <circle cx="-4" cy="3" r="4.5" className="fill-planet" />
+        <circle cx="5" cy="-4" r="3" className="fill-planet" />
+      </svg>
+    );
+  }
+  if (event.type === "marsOpposition" || event.type === "opposition") {
     return (
       <svg viewBox="-12 -12 24 24" aria-hidden className={cn("shrink-0", className)}>
         <circle r="7" className="fill-planet" />
@@ -110,7 +119,7 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
 }
 
 function useEventText(event: UpcomingItem, city: City): { name: string; details: string } {
-  const { t } = useTranslation(["events", "meteors", "eclipses"]);
+  const { t } = useTranslation(["events", "meteors", "eclipses", "sky", "common"]);
   const { locale } = useLocale();
   const time = formatTime(event.time, locale, city.timeZone);
 
@@ -121,6 +130,31 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
         rate: event.rate,
+      }),
+    };
+  }
+  if (event.type === "conjunction") {
+    const [first, second] = event.planets;
+    const detailsKey = event.isMorning ? "conjunctionMorning" : "conjunctionEvening";
+    return {
+      name: t("conjunction", {
+        first: t(`sky:planets.${first}`),
+        second: t(`sky:planets.${second}`),
+      }),
+      details: t(`upcoming.details.${detailsKey}`, {
+        time,
+        direction: t(`common:directions.${getDirectionKey(event.azimuth)}`),
+        separation: formatNumber(event.separation, locale, 1),
+      }),
+    };
+  }
+  if (event.type === "opposition") {
+    return {
+      name: t("opposition", { planet: t(`sky:planets.${event.planet}`) }),
+      details: t("upcoming.details.opposition", {
+        begin: time,
+        end: formatTime(event.end, locale, city.timeZone),
+        magnitude: formatMagnitude(event.magnitude),
       }),
     };
   }

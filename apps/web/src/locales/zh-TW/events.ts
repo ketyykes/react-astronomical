@@ -2,9 +2,11 @@
 export default {
   fullMoon: "滿月",
   marsOpposition: "火星衝",
+  opposition: "{{planet}}衝",
+  conjunction: "{{first}}與{{second}}靠得很近",
   upcoming: {
     title: "接下來的天象",
-    note: "以{{city}}當地時間表示，只列出看得到的日食與月食。流星顆數以沒有光害的暗空估計，市區會少很多。",
+    note: "以{{city}}當地時間表示，只列出看得到的日食、月食與行星相合。流星顆數以沒有光害的暗空估計，市區會少很多。",
     today: "今天",
     tonight: "今晚",
     tomorrow: "明天",
@@ -20,6 +22,9 @@ export default {
       fullMoon: "{{time}} 最圓，整夜可見",
       fullMoonDaytime: "{{time}} 最圓，當天晚上整夜可見",
       marsOpposition: "整夜可見，亮度 {{magnitude}} 等，是約兩年一次最亮的時候",
+      opposition: "{{begin}} 到 {{end}} 看得到，亮度 {{magnitude}} 等，是約一年一次最亮的時候",
+      conjunctionMorning: "清晨 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
+      conjunctionEvening: "傍晚 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
     },
     subscribe: "訂閱行事曆",
     download: "下載 .ics",
@@ -40,6 +45,12 @@ export default {
       fullMoon: "最圓的時刻是 {{date}} {{time}}（{{city}}時間），這一晚整夜可見。",
       marsOpposition:
         "火星衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和火星之間。這一晚火星整夜可見，也是約兩年一次最亮的時候。",
+      opposition:
+        "{{planet}}衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和{{planet}}之間。這一晚 {{begin}} 到 {{end}} 看得到{{planet}}，也是約一年一次最亮的時候。",
+      conjunctionMorning:
+        "清晨 {{viewTime}}（{{city}}時間）往{{direction}}方看，仰角約 {{altitude}} 度。兩顆行星最接近的時刻是 {{date}} {{time}}，相距約 {{separation}} 度；滿月的寬度約 0.5 度。",
+      conjunctionEvening:
+        "傍晚 {{viewTime}}（{{city}}時間）往{{direction}}方看，仰角約 {{altitude}} 度。兩顆行星最接近的時刻是 {{date}} {{time}}，相距約 {{separation}} 度；滿月的寬度約 0.5 度。",
     },
   },
 };

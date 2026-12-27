@@ -38,5 +38,6 @@ export default {
     altitude: "仰角",
     magnitude: "亮度",
     empty: "今晚天黑期間，沒有行星升到仰角 10 度以上。",
+    guide: "看每顆行星幾點看得到",
   },
 };

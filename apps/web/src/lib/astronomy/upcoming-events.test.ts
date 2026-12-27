@@ -60,6 +60,52 @@ describe("天象時間表", () => {
     expect(ongoing.id).toBe(opposition.id);
   });
 
+  test("events_include_visible_planet_events", () => {
+    const getPlanetEvents = (cityId: string) => {
+      const city = resolveCity(cityId);
+      return getUpcomingEvents(new Date("2027-01-01T00:00:00Z"), city, {
+        until: new Date("2028-01-01T00:00:00Z"),
+      })
+        .filter((event) => event.type === "conjunction" || event.type === "opposition")
+        .map(({ id, path, begin, end }) => ({
+          id,
+          path,
+          date: getLocalDate(begin, city.timeZone),
+          hours: (end.getTime() - begin.getTime()) / HOUR,
+        }));
+    };
+    const path = "/planets";
+
+    // 8 月 26 日金星與木星相合時離太陽太近；大距、天王星衝與海王星衝只列在行星頁
+    const inTaipei = getPlanetEvents("taipei");
+    expect(inTaipei).toMatchObject([
+      { id: "jupiter-opposition-2027-02-11", path, date: "2027-02-11" },
+      { id: "mars-jupiter-conjunction-2027-03-31", path, date: "2027-03-31", hours: 1 },
+      { id: "venus-saturn-conjunction-2027-05-07", path, date: "2027-05-08", hours: 1 },
+      { id: "saturn-opposition-2027-10-18", path, date: "2027-10-18" },
+      { id: "venus-mars-conjunction-2027-11-25", path, date: "2027-11-25", hours: 1 },
+    ]);
+    // 衝的當夜從天黑到天亮
+    expect(inTaipei[0].hours).toBeGreaterThan(10);
+
+    // 倫敦的 5 月與 11 月相合都太低；兩次衝的時刻在當地深夜，屬於前一天晚上
+    expect(getPlanetEvents("london")).toMatchObject([
+      { id: "jupiter-opposition-2027-02-11", path, date: "2027-02-10" },
+      { id: "mars-jupiter-conjunction-2027-03-31", path, date: "2027-03-31" },
+      { id: "saturn-opposition-2027-10-18", path, date: "2027-10-17" },
+    ]);
+  });
+
+  test("conjunction_is_listed_until_its_twilight_ends", () => {
+    // 金星與火星在台北 2027-11-25 08:39 最接近，傍晚才看得到
+    const getFirst = (time: string) =>
+      getUpcomingEvents(new Date(time), taipei, { count: 1 })[0].id;
+
+    expect(getFirst("2027-11-25T12:00:00+08:00")).toBe("venus-mars-conjunction-2027-11-25");
+    expect(getFirst("2027-11-25T17:50:00+08:00")).toBe("venus-mars-conjunction-2027-11-25");
+    expect(getFirst("2027-11-25T18:10:00+08:00")).not.toBe("venus-mars-conjunction-2027-11-25");
+  });
+
   test("full_moon_links_to_its_month", () => {
     const getFullMoonPaths = (from: string, cityId: string) =>
       getUpcomingEvents(new Date(from), resolveCity(cityId), { count: 5 })
@@ -89,9 +135,10 @@ describe("天象時間表", () => {
     const from = new Date("2027-01-01T00:00:00Z");
     const year = getUpcomingEvents(from, taipei, { until: new Date("2028-01-01T00:00:00Z") });
 
-    expect(getUpcomingEvents(from, taipei, { count: 12 })).toMatchObject(
-      year.slice(0, 12).map(({ type, id, path }) => ({ type, id, path })),
-    );
+    // 任何筆數都不能因為提早結束而漏掉
+    for (let count = 1; count <= year.length; count++) {
+      expect(getUpcomingEvents(from, taipei, { count })).toEqual(year.slice(0, count));
+    }
   });
 
   test("ongoing_event_is_still_listed", () => {

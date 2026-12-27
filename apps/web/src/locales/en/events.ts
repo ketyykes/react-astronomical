@@ -3,9 +3,11 @@ import type zhTW from "../zh-TW/events";
 export default {
   fullMoon: "Full moon",
   marsOpposition: "Mars at opposition",
+  opposition: "{{planet}} at opposition",
+  conjunction: "{{first}} and {{second}} close together",
   upcoming: {
     title: "Coming up in the sky",
-    note: "Shown in {{city}} local time, with only the eclipses you can see from there. Meteor counts assume a dark sky without light pollution; expect far fewer in a city.",
+    note: "Shown in {{city}} local time, with only the eclipses and planet conjunctions you can see from there. Meteor counts assume a dark sky without light pollution; expect far fewer in a city.",
     today: "Today",
     tonight: "Tonight",
     tomorrow: "Tomorrow",
@@ -21,6 +23,12 @@ export default {
       fullMoonDaytime: "Fullest at {{time}}, visible all that night",
       marsOpposition:
         "Visible all night at magnitude {{magnitude}}, as bright as it gets about once every two years",
+      opposition:
+        "Visible {{begin}}–{{end}} at magnitude {{magnitude}}, as bright as it gets about once a year",
+      conjunctionMorning:
+        "Look {{direction}} at {{time}}, before sunrise; about {{separation}}° apart at their closest",
+      conjunctionEvening:
+        "Look {{direction}} at {{time}}, after sunset; about {{separation}}° apart at their closest",
     },
     subscribe: "Subscribe to calendar",
     download: "Download .ics",
@@ -44,6 +52,12 @@ export default {
         "The Moon is fullest at {{time}} on {{date}} ({{city}} time) and visible all this night.",
       marsOpposition:
         "Mars reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible all this night and as bright as it gets about once every two years.",
+      opposition:
+        "{{planet}} reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once a year.",
+      conjunctionMorning:
+        "Look {{direction}} at {{viewTime}} ({{city}} time), before sunrise, about {{altitude}}° above the horizon. The two planets are closest at {{time}} on {{date}}, about {{separation}}° apart; the full Moon is about 0.5° wide.",
+      conjunctionEvening:
+        "Look {{direction}} at {{viewTime}} ({{city}} time), after sunset, about {{altitude}}° above the horizon. The two planets are closest at {{time}} on {{date}}, about {{separation}}° apart; the full Moon is about 0.5° wide.",
     },
   },
 } satisfies typeof zhTW;

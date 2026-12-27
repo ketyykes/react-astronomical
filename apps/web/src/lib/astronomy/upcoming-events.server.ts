@@ -13,10 +13,15 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
+import {
+  type ConjunctionRecord,
+  getPlanetEvents,
+  type PlanetEvent,
+} from "@/lib/astronomy/planet-events.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getBestTime } from "@/lib/eclipse-format";
-import { getLocalDate } from "@/lib/format-time";
+import { formatTime, getLocalDate } from "@/lib/format-time";
 
 interface BaseEvent {
   // 最精彩的時刻
@@ -39,18 +44,43 @@ export type SkyEvent = BaseEvent &
         rate: number;
         interference: MoonInterference;
       }
+    | {
+        type: "conjunction";
+        id: string;
+        planets: ConjunctionRecord["planets"];
+        // 最接近時的角距（度）；觀賞時可能已稍微分開
+        separation: number;
+        // 觀賞的時刻，以及當時較低那顆行星的位置
+        bestTime: Date;
+        altitude: number;
+        azimuth: number;
+        // 清晨看為 true，傍晚看為 false
+        isMorning: boolean;
+      }
+    | {
+        type: "opposition";
+        id: string;
+        planet: "jupiter" | "saturn";
+        magnitude: number;
+        // 當夜行星夠高、看得到的起訖
+        visibleFrom: Date;
+        visibleUntil: Date;
+      }
     | { type: "marsOpposition"; id: string; magnitude: number }
     | { type: "fullMoon"; id: string }
   );
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
+// 相合在觀賞時刻前後各留的時間
+const CONJUNCTION_VIEW_MARGIN = HOUR / 2;
 // 依筆數查詢時，每次往後多算的期間
 const STEP = 31 * DAY;
 // 事件起訖與它的極大（或滿月）時刻最多相差的期間
 const MARGIN = 3 * DAY;
-// 流星雨的觀賞時段最早在極大前、最晚在極大後不到 2 天（觀賞夜離極大最多一天半）
-const SHOWER_SPAN = 2 * DAY;
+// 流星雨與行星天象的觀賞時段，最早在極大（或相合、衝）前、最晚在其後不到 2 天。
+// 流星雨的觀賞夜離極大最多一天半，行星天象的觀賞時刻離相合或衝最多約一天
+const VIEW_SPAN = 2 * DAY;
 
 // 該城市看得到的日食與本影月食
 function getEclipseEvents(city: City): SkyEvent[] {
@@ -131,6 +161,76 @@ function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
   return { begin, end };
 }
 
+// 看得到的行星相合、木星衝與土星衝；其餘行星大事只列在行星頁，火星衝另外處理
+function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
+  if (event.type === "elongation" || !event.view.isVisible) {
+    return null;
+  }
+  const { type, time } = event;
+  const date = time.toISOString().slice(0, 10);
+  const path = "/planets";
+
+  if (event.type === "conjunction") {
+    const { planets, separation, view } = event;
+    const { bestTime, altitude, azimuth } = view;
+    return {
+      type: "conjunction",
+      id: `${planets.join("-")}-${type}-${date}`,
+      time,
+      begin: new Date(bestTime.getTime() - CONJUNCTION_VIEW_MARGIN),
+      end: new Date(bestTime.getTime() + CONJUNCTION_VIEW_MARGIN),
+      path,
+      planets,
+      separation,
+      bestTime,
+      altitude,
+      azimuth,
+      isMorning: formatTime(bestTime, "en", city.timeZone) < "12:00",
+    };
+  }
+
+  const { planet, view } = event;
+  if (planet !== "jupiter" && planet !== "saturn") {
+    return null;
+  }
+  return {
+    type: "opposition",
+    id: `${planet}-${type}-${date}`,
+    time,
+    ...getDarkNight(view.bestTime, city),
+    path,
+    planet,
+    magnitude: view.magnitude,
+    visibleFrom: view.start,
+    visibleUntil: view.end,
+  };
+}
+
+interface Candidate {
+  // 流星雨極大、行星相合或衝的時刻
+  time: Date;
+  // 不值得列出時為 null
+  getEvent: () => SkyEvent | null;
+}
+
+// 時刻在 (after, to] 之間的流星雨與行星天象，依時間排序。觀賞時段很耗 CPU，取用到該項時才計算
+function* getCandidates(after: Date, to: Date, city: City): Generator<Candidate> {
+  function* getPlanetCandidates(start: Date, end: Date): Generator<Candidate> {
+    // getPlanetEvents 包含起點，加 1 毫秒避免重複
+    for (const event of getPlanetEvents(new Date(start.getTime() + 1), end, city)) {
+      yield { time: event.time, getEvent: () => getPlanetSkyEvent(event, city) };
+    }
+  }
+
+  let searched = after;
+  for (const shower of getShowerPeaks(after, to)) {
+    yield* getPlanetCandidates(searched, shower.peak);
+    yield { time: shower.peak, getEvent: () => getShowerEvent(shower, city) };
+    searched = shower.peak;
+  }
+  yield* getPlanetCandidates(searched, to);
+}
+
 // 兩次火星衝相隔約 780 天，時間表最多只會用到最近的一次
 function getMarsOppositionEvent(after: Date, city: City): SkyEvent {
   const [{ time, magnitude }] = getNextOppositions(after, 1);
@@ -185,20 +285,18 @@ export function getUpcomingEvents(
     const to = new Date(horizon.getTime() + MARGIN);
     events.push(...getFullMoonEvents(searched, to, city));
 
-    for (const candidate of getShowerPeaks(searched, to)) {
-      // 早已結束的不必算觀賞夜
-      if (candidate.peak.getTime() + SHOWER_SPAN <= from.getTime()) {
-        continue;
-      }
+    // 早已結束的不必算觀賞時段
+    const after = new Date(Math.max(searched.getTime(), from.getTime() - VIEW_SPAN));
+    for (const candidate of getCandidates(after, to, city)) {
       if ("count" in options) {
-        // 這一場與之後的流星雨最早從此時開始；更早開始的已湊滿筆數就不必再算
-        const earliest = new Date(candidate.peak.getTime() - SHOWER_SPAN);
+        // 這一項與之後的項目最早從此時開始；更早開始的已湊滿筆數就不必再算
+        const earliest = new Date(candidate.time.getTime() - VIEW_SPAN);
         const settled = selectEvents(events, from, earliest);
         if (settled.length >= options.count) {
           return settled.slice(0, options.count);
         }
       }
-      const event = getShowerEvent(candidate, city);
+      const event = candidate.getEvent();
       if (event) {
         events.push(event);
       }

@@ -11,7 +11,7 @@ test("home_lists_five_upcoming_events", async ({ page }) => {
     // 專頁連結保留所選城市
     await expect(item.getByRole("link")).toHaveAttribute(
       "href",
-      /^\/(moon\?month=\d{4}-\d{2}&|(mars|meteor-showers\/[a-z-]+|eclipses\/[a-z0-9-]+)\?)city=tokyo$/,
+      /^\/(moon\?month=\d{4}-\d{2}&|(mars|planets|meteor-showers\/[a-z-]+|eclipses\/[a-z0-9-]+)\?)city=tokyo$/,
     );
   }
 

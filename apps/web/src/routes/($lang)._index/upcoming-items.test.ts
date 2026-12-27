@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
+import { formatTime, getLocalDate } from "@/lib/format-time";
 
 import { getUpcomingItems } from "./upcoming-items.server";
 
@@ -49,6 +50,32 @@ describe("首頁的天象預告", () => {
 
     expect(opposition).toMatchObject({ type: "marsOpposition", when: "tonight", path: "/mars" });
     expect("magnitude" in opposition && opposition.magnitude).toBeCloseTo(-1.2, 1);
+  });
+
+  test("planet_events_use_viewing_time", () => {
+    // 金星與土星在 5 月 8 日清晨看，5 月 7 日晚上起算是今晚
+    const [conjunction] = getItems("2027-05-07T20:00:00+08:00");
+    expect(conjunction).toMatchObject({
+      type: "conjunction",
+      planets: ["venus", "saturn"],
+      when: "tonight",
+      isMorning: true,
+      path: "/planets",
+    });
+    expect(formatTime(conjunction.time, "zh-TW", taipei.timeZone)).toBe("04:49");
+    expect("azimuth" in conjunction && conjunction.azimuth).toBeCloseTo(88, 0);
+
+    // 金星與火星在 11 月 25 日傍晚看
+    expect(getItems("2027-11-24T12:00:00+08:00")[0]).toMatchObject({
+      type: "conjunction",
+      when: "tomorrow",
+      isMorning: false,
+    });
+
+    // 土星衝在 2028-10-31 01:17，要在 10 月 30 日晚上看
+    const [opposition] = getItems("2028-10-29T12:00:00+08:00");
+    expect(opposition).toMatchObject({ type: "opposition", planet: "saturn", when: "tomorrow" });
+    expect(getLocalDate(opposition.time, taipei.timeZone)).toBe("2028-10-30");
   });
 
   test("solar_eclipse_is_today_not_tonight", () => {

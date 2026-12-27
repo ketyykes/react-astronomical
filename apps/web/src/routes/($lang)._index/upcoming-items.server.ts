@@ -1,5 +1,6 @@
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
+import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
 import type { City } from "@/lib/cities";
 import type { EclipseType } from "@/lib/eclipse-format";
@@ -8,14 +9,23 @@ import { getDaysBetween, getLocalDate } from "@/lib/format-time";
 const ITEM_COUNT = 5;
 
 export type UpcomingItem = {
+  id: string;
   path: string;
-  // 流星雨為最佳時段的開始，其他為最精彩的時刻
+  // 流星雨為最佳時段的開始，相合為觀賞的時刻，木星衝與土星衝為開始看得到的時刻，其他為最精彩的時刻
   time: Date;
   // 數字為距今天數
   when: "today" | "tonight" | "tomorrow" | number;
 } & (
   | { type: "meteorShower"; id: MeteorShowerId; end: Date; rate: number }
   | (EclipseType & { obscuration: number })
+  | {
+      type: "conjunction";
+      planets: [NakedEyePlanet, NakedEyePlanet];
+      separation: number;
+      azimuth: number;
+      isMorning: boolean;
+    }
+  | { type: "opposition"; planet: NakedEyePlanet; magnitude: number; end: Date }
   | { type: "marsOpposition"; magnitude: number }
   // isDaytime 表示滿月時刻在白天，要等當天晚上才看得到
   | { type: "fullMoon"; isDaytime: boolean }
@@ -41,14 +51,36 @@ function getWhen(
   return days === 1 ? "tomorrow" : days;
 }
 
+function getDisplayTime(event: SkyEvent): Date {
+  if (event.type === "meteorShower") {
+    return event.begin;
+  }
+  if (event.type === "conjunction") {
+    return event.bestTime;
+  }
+  if (event.type === "opposition") {
+    return event.visibleFrom;
+  }
+  return event.time;
+}
+
 /** 首頁列出的接下來幾項天象；sunrise 為今晚結束的日出時刻 */
 export function getUpcomingItems(now: Date, city: City, sunrise: Date | null): UpcomingItem[] {
   return getUpcomingEvents(now, city, { count: ITEM_COUNT }).map((event): UpcomingItem => {
-    const time = event.type === "meteorShower" ? event.begin : event.time;
-    const base = { path: event.path, time, when: getWhen(event, time, now, city, sunrise) };
+    const time = getDisplayTime(event);
+    const when = getWhen(event, time, now, city, sunrise);
+    const base = { id: event.id, path: event.path, time, when };
 
     if (event.type === "meteorShower") {
       return { ...base, type: event.type, id: event.id, end: event.end, rate: event.rate };
+    }
+    if (event.type === "conjunction") {
+      const { type, planets, separation, azimuth, isMorning } = event;
+      return { ...base, type, planets, separation, azimuth, isMorning };
+    }
+    if (event.type === "opposition") {
+      const { type, planet, magnitude, visibleUntil } = event;
+      return { ...base, type, planet, magnitude, end: visibleUntil };
     }
     if (event.type === "marsOpposition") {
       return { ...base, type: event.type, magnitude: event.magnitude };

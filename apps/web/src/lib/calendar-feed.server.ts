@@ -4,7 +4,9 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
 import type { City } from "@/lib/cities";
+import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
+import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 import resources from "@/locales";
 
@@ -12,7 +14,7 @@ const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 // 事件內容最後修訂的時間（DTSTAMP）；文案或演算法改變時更新
-const FEED_REVISED = "20261227T000000Z";
+const FEED_REVISED = "20261227T230000Z";
 // 整夜可見的天象只佔行事曆天黑後的這段時間，不必占滿整夜
 const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
 // 流星雨每年的觀賞時段相隔 365 天多，多留幾天才不會在這次結束後、下次納入前出現缺口
@@ -71,6 +73,39 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
     return { summary: t(event.type), description: t(`calendar.description.${event.type}`, values) };
   }
 
+  if (event.type === "opposition") {
+    const planet = i18n.getFixedT(locale, "sky")(`planets.${event.planet}`);
+    return {
+      summary: t("opposition", { planet }),
+      description: t("calendar.description.opposition", {
+        ...values,
+        planet,
+        begin: formatTime(event.visibleFrom, locale, city.timeZone),
+        end: formatTime(event.visibleUntil, locale, city.timeZone),
+      }),
+    };
+  }
+
+  if (event.type === "conjunction") {
+    const sky = i18n.getFixedT(locale, "sky");
+    const [first, second] = event.planets;
+    const key = event.isMorning ? "conjunctionMorning" : "conjunctionEvening";
+    const direction = getDirectionKey(event.azimuth);
+    return {
+      summary: t("conjunction", {
+        first: sky(`planets.${first}`),
+        second: sky(`planets.${second}`),
+      }),
+      description: t(`calendar.description.${key}`, {
+        ...values,
+        viewTime: formatTime(event.bestTime, locale, city.timeZone),
+        direction: i18n.getFixedT(locale, "common")(`directions.${direction}`),
+        altitude: Math.round(event.altitude),
+        separation: formatNumber(event.separation, locale, 1),
+      }),
+    };
+  }
+
   if (event.type === "meteorShower") {
     const meteors = i18n.getFixedT(locale, "meteors");
     // 月光影響為 none 時，月亮可能仍在天上，因此只說最佳時段不受影響
@@ -111,7 +146,7 @@ function getEventLines(event: SkyEvent, city: City, locale: Locale, origin: stri
   const id = event.type === "meteorShower" ? `${event.id}-${event.year}` : event.id;
 
   let end = event.end;
-  if (event.type === "fullMoon" || event.type === "marsOpposition") {
+  if (event.type === "fullMoon" || event.type === "marsOpposition" || event.type === "opposition") {
     end = new Date(event.begin.getTime() + WHOLE_NIGHT_EVENT_DURATION);
   }
 

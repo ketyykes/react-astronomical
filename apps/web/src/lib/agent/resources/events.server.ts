@@ -17,7 +17,7 @@ import { resolveCity, type City } from "@/lib/cities";
 import resources from "@/locales";
 
 function getDetails(event: SkyEvent, city: City, lang: Locale) {
-  const { events, meteors } = resources[lang];
+  const { events, meteors, sky } = resources[lang];
 
   if (event.type === "meteorShower") {
     return {
@@ -28,6 +28,21 @@ function getDetails(event: SkyEvent, city: City, lang: Locale) {
   }
   if (event.type === "marsOpposition") {
     return { name: events.marsOpposition, magnitude: round(event.magnitude, 1) };
+  }
+  if (event.type === "opposition") {
+    return {
+      name: events.opposition.replace("{{planet}}", sky.planets[event.planet]),
+      magnitude: round(event.magnitude, 1),
+    };
+  }
+  if (event.type === "conjunction") {
+    const [first, second] = event.planets;
+    return {
+      name: events.conjunction
+        .replace("{{first}}", sky.planets[first])
+        .replace("{{second}}", sky.planets[second]),
+      separationDegrees: event.separation,
+    };
   }
   if (event.type === "fullMoon") {
     return { name: events.fullMoon };
@@ -41,7 +56,7 @@ export const events = defineResource({
   toolName: "get_sky_events",
   title: "Upcoming sky events",
   description:
-    "The next sky events visible from a city in one time-ordered list: eclipses, meteor showers, full moons and Mars oppositions. Use it for open questions such as what is coming up in the sky; use the eclipse, meteor shower or Moon data for details.",
+    "The next sky events visible from a city in one time-ordered list: eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions. Use it for open questions such as what is coming up in the sky; use the eclipse, meteor shower or Moon data for details.",
   input: commonInput.extend({
     limit: z.coerce.number().int().min(1).max(20).default(5).describe("Number of events to return"),
   }),
@@ -56,6 +71,8 @@ export const events = defineResource({
             "lunarEclipse",
             "meteorShower",
             "marsOpposition",
+            "opposition",
+            "conjunction",
             "fullMoon",
           ]),
           name: z.string(),
@@ -76,7 +93,11 @@ export const events = defineResource({
             .enum(["none", "mild", "severe"])
             .optional()
             .describe("Meteor showers only: interference by moonlight"),
-          magnitude: z.number().optional().describe("Mars oppositions only: lower is brighter"),
+          magnitude: z.number().optional().describe("Oppositions only: lower is brighter"),
+          separationDegrees: z
+            .number()
+            .optional()
+            .describe("Conjunctions only: angle between the two planets at peakTime"),
         }),
       )
       .describe("In order of viewFrom, including events in progress"),

@@ -134,6 +134,43 @@ describe("行事曆訂閱", () => {
     expect(fullMoon).toContain("URL:https://example.com/moon?month=2027-02&city=taipei\r\n");
   });
 
+  test("calendar_includes_planet_events", () => {
+    const build = (locale: "zh-TW" | "en") =>
+      getEvents(
+        buildCalendarFeed({
+          from: new Date("2026-12-28T00:00:00Z"),
+          city: taipei,
+          locale,
+          origin: "https://example.com",
+        }),
+      );
+    const zhTW = build("zh-TW");
+    const conjunctionId = "venus-saturn-conjunction-2027-05-07-taipei@skywell";
+    const oppositionId = "jupiter-opposition-2027-02-11-taipei@skywell";
+
+    // 觀賞時刻 04:49 前後各 30 分鐘
+    const conjunction = zhTW.get(conjunctionId)!;
+    expect(conjunction).toContain("DTSTART:20270507T2019");
+    expect(conjunction).toContain("DTEND:20270507T2119");
+    expect(conjunction).toContain("SUMMARY:金星與土星靠得很近\r\n");
+    expect(conjunction).toContain("清晨 04:49（台北時間）往東方看，仰角約 11 度");
+    expect(conjunction).toContain("最接近的時刻是 5月8日 02:40，相距約 0.6 度");
+    expect(conjunction).toContain("URL:https://example.com/planets?city=taipei\r\n");
+
+    // 從天黑開始，佔 3 小時
+    const opposition = zhTW.get(oppositionId)!;
+    expect(opposition).toContain("DTSTART:20270211T1008");
+    expect(opposition).toContain("DTEND:20270211T1308");
+    expect(opposition).toContain("SUMMARY:木星衝\r\n");
+    expect(opposition).toContain("2月11日 08:17（台北時間）");
+    expect(opposition).toContain("18:24 到 05:48 看得到木星");
+
+    const en = build("en");
+    expect(en.get(conjunctionId)).toContain("SUMMARY:Venus and Saturn close together\r\n");
+    expect(en.get(conjunctionId)).toContain("Look east at 04:49 (Taipei time)\\, before sunrise");
+    expect(en.get(oppositionId)).toContain("SUMMARY:Jupiter at opposition\r\n");
+  });
+
   test("feed_follows_subscription_rules", () => {
     const body = buildCalendarFeed({
       from: new Date("2026-12-28T00:00:00Z"),
@@ -146,7 +183,7 @@ describe("行事曆訂閱", () => {
     // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
     expect(body).not.toContain("METHOD:");
     // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
-    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T000000Z"]));
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T230000Z"]));
   });
 
   test("feed_is_reused_within_a_day", () => {

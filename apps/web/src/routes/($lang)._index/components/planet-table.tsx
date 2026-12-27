@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { VisiblePlanet } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
@@ -12,6 +14,7 @@ import { formatMagnitude } from "./format-magnitude";
 export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city: City }) {
   const { t } = useTranslation(["home", "sky"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
 
   return (
     <ContentSection title={t("planets.title")} note={t("planets.note")}>
@@ -58,6 +61,12 @@ export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city:
           </tbody>
         </table>
       )}
+      <Link
+        to={getCityPath("/planets")}
+        className="mt-3 inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+      >
+        {t("planets.guide")}
+      </Link>
     </ContentSection>
   );
 }
