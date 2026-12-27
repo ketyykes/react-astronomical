@@ -1,0 +1,108 @@
+export default {
+  meta: {
+    title: "國際太空站過境預報：今晚看得到太空站嗎",
+    description:
+      "下一次用肉眼看得到國際太空站是哪一天、幾點、往哪個方向看、會升到多高，以及未來 7 天的過境時刻與星圖路徑。可選台北、高雄、香港、東京、倫敦、紐約等城市。",
+  },
+  name: "國際太空站過境預報",
+  // <wbr/> 是可以換行的位置，避免把「太空站」拆成兩行
+  title: "{{city}}的<wbr/>國際太空站<wbr/>過境預報",
+  // 依當地日期與時段選用
+  when: {
+    today: {
+      lateNight: "今天凌晨（{{date}}）{{time}}",
+      morning: "今天清晨（{{date}}）{{time}}",
+      evening: "今天傍晚（{{date}}）{{time}}",
+      night: "今晚（{{date}}）{{time}}",
+    },
+    tomorrow: {
+      lateNight: "明天凌晨（{{date}}）{{time}}",
+      morning: "明天清晨（{{date}}）{{time}}",
+      evening: "明天傍晚（{{date}}）{{time}}",
+      night: "明晚（{{date}}）{{time}}",
+    },
+    later: {
+      lateNight: "{{date}}凌晨 {{time}}",
+      morning: "{{date}}清晨 {{time}}",
+      evening: "{{date}}傍晚 {{time}}",
+      night: "{{date}}晚上 {{time}}",
+    },
+  },
+  duration: {
+    underMinute: "不到 1 分鐘",
+    minutes_one: "約 {{count}} 分鐘",
+    minutes_other: "約 {{count}} 分鐘",
+  },
+  answer: {
+    next: "下一次在{{city}}看得到國際太空站，是{{when}}，持續{{duration}}。",
+    inProgress: "國際太空站正在飛過{{city}}的天空，現在抬頭就看得到。",
+    // 接在上面的句子之後，依最高點落在途中、起點或終點選用
+    peakBetween: "{{start}}，{{time}} 在{{direction}}方升到最高，仰角 {{altitude}} 度，{{end}}。",
+    peakAtStart: "{{start}}，那時就是最高點，接著越飛越低，{{end}}。",
+    peakAtEnd: "{{start}}，接著越飛越高，{{end}}，那裡也是最高點。",
+    start: {
+      horizon: "它會從{{direction}}方升起",
+      shadow: "它會在{{direction}}方仰角 {{altitude}} 度的地方從地球影子中出現",
+      twilight: "天色夠暗時，它已經在{{direction}}方仰角 {{altitude}} 度的地方",
+      inProgress: "這次 {{time}} 從{{direction}}方仰角 {{altitude}} 度開始",
+    },
+    end: {
+      horizon: "{{time}} 在{{direction}}方落下",
+      shadow: "{{time}} 在{{direction}}方仰角 {{altitude}} 度的地方進入地球影子後消失",
+      twilight: "{{time}} 在{{direction}}方仰角 {{altitude}} 度的地方因天色變亮而看不見",
+    },
+    none: "未來 7 天在{{city}}看不到國際太空站。它要升到仰角 10 度以上、當時天色已暗，而且還照得到陽光才看得見，這幾天飛過的時候都不符合。過幾天再回來看，預報會跟著更新。",
+    missing:
+      "現在暫時無法預報太空站過境，因為沒有 7 天內的軌道資料，用更舊的資料算出來的時刻不準。請過一陣子再回來看，或改用 NASA 的手機 App <nasa>Spot the Station</nasa>。",
+  },
+  chart: {
+    label: "{{city}} {{date}} {{time}} 的星圖，畫出國際太空站從{{start}}方到{{end}}方的路徑",
+    caption: "{{date}} {{time}} 的星空，箭頭是太空站飛行的方向。",
+  },
+  passes: {
+    title: "未來 7 天的過境",
+    note: "時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度，頭頂正上方是 90 度。",
+    date: "日期",
+    start: "開始",
+    peak: "最高",
+    end: "結束",
+    duration: "持續",
+    best: "最值得看",
+    startReasons: { shadow: "離開影子", twilight: "天色變暗" },
+    endReasons: { shadow: "進入影子", twilight: "天色變亮" },
+    minutes: "{{count}} 分鐘",
+    underMinute: "不到 1 分鐘",
+    legend:
+      "「最值得看」是這 7 天升得最高的一次。「離開影子」與「進入影子」表示太空站在半空中突然出現或消失，沒有標示的是從低空升起或落下。「最高」是看得見的期間裡最高的位置。",
+  },
+  faq: {
+    title: "常見問題",
+    look: {
+      question: "國際太空站看起來像什麼？",
+      answer:
+        "國際太空站看起來像一顆很亮的星星，幾分鐘內就橫越天空。NASA 說它是<spot>天空中第三亮的天體</spot>，用肉眼就看得到，不需要望遠鏡。",
+    },
+    plane: {
+      question: "怎麼分辨太空站和飛機？",
+      answer:
+        "太空站的光是穩定的，<spot>不會閃燈，也不會轉彎</spot>，飛機則有一閃一閃的燈。太空站看起來也比一般飛機快得多，它的時速約 2 萬 8 千公里，飛機大約只有 965 公里。",
+    },
+    vanish: {
+      question: "太空站為什麼會飛到一半突然消失？",
+      answer:
+        "太空站飛到一半消失，是因為它<faq>進入了地球的影子</faq>。我們看到的是太空站反射的陽光，照不到陽光就看不見，但它還在繼續飛。反過來，它離開影子時會在半空中突然出現。",
+    },
+    gaps: {
+      question: "為什麼有時好幾天都看不到太空站？",
+      answer:
+        "好幾天看不到，是因為太空站只有在地面天色已暗、高空的它還照得到陽光時才看得見，通常是日落後或日出前的幾小時內。它每次飛過同一個地方的時刻都不一樣，有一段時間會剛好都落在白天，或落在它也進入影子的深夜。NASA 說，同一個地方看得到的次數<faq>從一個月一次到一週好幾次都有</faq>。",
+    },
+  },
+  sources: {
+    title: "資料來源與限制",
+    data: "過境時刻依 <issData>Where the ISS at?</issData> 提供的軌道資料計算，這份軌道資料的時間是 {{date}} {{time}}（{{city}}時間）。",
+    changes: "太空站不時會調整軌道，調整後過境的時刻會跟著改變，出門前請再看一次這一頁。",
+    limits:
+      "這裡只列出仰角 10 度以上、天色已暗、太空站又照得到陽光的過境，不預報亮度，也沒有考慮天氣、地形與大樓遮擋。",
+  },
+};

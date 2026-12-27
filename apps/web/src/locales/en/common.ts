@@ -12,6 +12,7 @@ export default {
     eclipses: "Eclipses",
     meteors: "Meteors",
     moon: "Moon",
+    iss: "ISS",
     launches: "Launches",
     probes: "Probes",
     mars: "Mars",

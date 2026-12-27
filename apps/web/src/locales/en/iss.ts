@@ -1,0 +1,112 @@
+import type zhTW from "../zh-TW/iss";
+
+export default {
+  meta: {
+    title: "When can you see the International Space Station? Pass times by city",
+    description:
+      "The next date and time you can see the International Space Station with the naked eye, which way to look and how high it climbs, plus every visible pass in the next 7 days with its path on a star chart. Choose from Taipei, Tokyo, London, New York and more.",
+  },
+  name: "Space station passes",
+  title: "Space station passes over {{city}}",
+  when: {
+    today: {
+      lateNight: "early this morning ({{date}}) at {{time}}",
+      morning: "this morning ({{date}}) at {{time}}",
+      evening: "this evening ({{date}}) at {{time}}",
+      night: "tonight ({{date}}) at {{time}}",
+    },
+    tomorrow: {
+      lateNight: "early tomorrow morning ({{date}}) at {{time}}",
+      morning: "early tomorrow morning ({{date}}) at {{time}}",
+      evening: "tomorrow evening ({{date}}) at {{time}}",
+      night: "tomorrow night ({{date}}) at {{time}}",
+    },
+    later: {
+      lateNight: "on {{date}} at {{time}}",
+      morning: "on {{date}} at {{time}}",
+      evening: "on {{date}} at {{time}}",
+      night: "on {{date}} at {{time}}",
+    },
+  },
+  duration: {
+    underMinute: "less than a minute",
+    minutes_one: "about {{count}} minute",
+    minutes_other: "about {{count}} minutes",
+  },
+  answer: {
+    next: "The next time you can see the International Space Station from {{city}} is {{when}}, for {{duration}}.",
+    inProgress:
+      "The International Space Station is crossing the sky over {{city}} right now, so look up.",
+    peakBetween:
+      "{{start}}. It is highest at {{time}} in the {{direction}}, {{altitude}}° up, and {{end}}.",
+    peakAtStart: "{{start}}. It is highest at that moment, then sinks lower and {{end}}.",
+    peakAtEnd: "{{start}}. It keeps climbing until it {{end}}, which is its highest point.",
+    start: {
+      horizon: "It rises in the {{direction}}",
+      shadow: "It comes out of Earth's shadow in the {{direction}}, {{altitude}}° up",
+      twilight:
+        "By the time the sky is dark enough, it is already in the {{direction}}, {{altitude}}° up",
+      inProgress: "This pass began at {{time}} in the {{direction}}, {{altitude}}° up",
+    },
+    end: {
+      horizon: "sets in the {{direction}} at {{time}}",
+      shadow: "fades into Earth's shadow at {{time}} in the {{direction}}, {{altitude}}° up",
+      twilight: "is lost in the brightening sky at {{time}} in the {{direction}}, {{altitude}}° up",
+    },
+    none: "The International Space Station cannot be seen from {{city}} in the next 7 days. It has to climb at least 10° above the horizon in a dark sky while still in sunlight, and none of its passes this week do. Check back in a few days, when the forecast will have moved on.",
+    missing:
+      "Space station passes cannot be predicted right now, because no orbit data from the past 7 days is available and times based on older data would be wrong. Please check back in a while, or use NASA's <nasa>Spot the Station</nasa> mobile app.",
+  },
+  chart: {
+    label:
+      "Star chart for {{city}} on {{date}} at {{time}}, showing the space station's path from the {{start}} to the {{end}}",
+    caption: "The sky on {{date}} at {{time}}. The arrow shows which way the station is moving.",
+  },
+  passes: {
+    title: "Passes in the next 7 days",
+    note: "Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°, and straight overhead is 90°.",
+    date: "Date",
+    start: "Start",
+    peak: "Highest",
+    end: "End",
+    duration: "Lasts",
+    best: "Best pass",
+    startReasons: { shadow: "leaves shadow", twilight: "sky darkens" },
+    endReasons: { shadow: "enters shadow", twilight: "sky brightens" },
+    minutes: "{{count}} min",
+    underMinute: "under 1 min",
+    legend:
+      "“Best pass” is the one that climbs highest in these 7 days. “Leaves shadow” and “enters shadow” mean the station suddenly appears or disappears in mid-sky; unmarked passes rise or set low in the sky. “Highest” is the highest position while the station is visible.",
+  },
+  faq: {
+    title: "Common questions",
+    look: {
+      question: "What does the International Space Station look like?",
+      answer:
+        "The International Space Station looks like a very bright star crossing the sky within a few minutes. NASA calls it the <spot>third brightest object in the sky</spot>. You can see it with the naked eye, without a telescope.",
+    },
+    plane: {
+      question: "How do you tell the space station from a plane?",
+      answer:
+        "The space station shines with a steady light: it has <spot>no flashing lights and does not change direction</spot>, while a plane's lights blink. It also moves much faster, at about 28,000 km/h (17,500 mph) compared with roughly 965 km/h (600 mph) for a plane.",
+    },
+    vanish: {
+      question: "Why does the space station suddenly disappear?",
+      answer:
+        "The space station disappears in mid-sky because it <faq>moves into Earth's shadow</faq>. What you see is sunlight reflected by the station, so it goes dark when the sunlight is cut off, even though it is still flying on. In the same way, it can appear suddenly in mid-sky when it leaves the shadow.",
+    },
+    gaps: {
+      question: "Why can't I see the space station for days at a time?",
+      answer:
+        "You can go days without seeing it because the space station is only visible when the ground is dark while the station, high above, is still in sunlight. That is usually within a few hours after sunset or before sunrise. The time it passes over any one place keeps shifting, so for a while every pass can fall in daylight, or late at night when the station is in shadow too. NASA says a given place gets anything <faq>from one viewing opportunity a month to several a week</faq>.",
+    },
+  },
+  sources: {
+    title: "Data source and limits",
+    data: "Pass times are calculated from orbit data provided by <issData>Where the ISS at?</issData>, dated {{date}} at {{time}} ({{city}} time).",
+    changes:
+      "The space station adjusts its orbit from time to time, which changes its pass times, so check this page again before you go out.",
+    limits:
+      "Only passes at least 10° above the horizon, in a dark sky and with the station in sunlight are listed. Brightness is not predicted, and weather, terrain and buildings are not taken into account.",
+  },
+} satisfies typeof zhTW;

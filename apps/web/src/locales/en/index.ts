@@ -4,6 +4,7 @@ import dashboard from "./dashboard";
 import eclipses from "./eclipses";
 import events from "./events";
 import home from "./home";
+import iss from "./iss";
 import lab from "./lab";
 import launches from "./launches";
 import login from "./login";
@@ -22,6 +23,7 @@ export default {
   eclipses,
   events,
   home,
+  iss,
   lab,
   launches,
   login,

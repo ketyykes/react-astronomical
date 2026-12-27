@@ -1,0 +1,90 @@
+import i18next from "i18next";
+import { expect, test } from "vite-plus/test";
+
+import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+import { resolveCity } from "@/lib/cities";
+import resources from "@/locales";
+
+import { getPassAnswer } from "./pass-text";
+
+const TAIPEI = resolveCity("taipei");
+// 台北 12 月 27 日 12:00
+const NOW = new Date("2026-12-27T04:00:00Z");
+
+async function getAnswer(pass: IssPass, locale: "zh-TW" | "en" = "zh-TW", now = NOW) {
+  const i18n = i18next.createInstance();
+  await i18n.init({ lng: locale, resources, interpolation: { escapeValue: false } });
+  return getPassAnswer(i18n.getFixedT(locale, ["iss", "common", "cities"]), {
+    pass,
+    now,
+    city: TAIPEI,
+    locale,
+  });
+}
+
+/** 台北當地時刻 */
+function point(time: string, altitude: number, azimuth: number): IssPassPoint {
+  return { time: new Date(`${time}+08:00`), altitude, azimuth };
+}
+
+const HORIZON_PASS: IssPass = {
+  start: point("2026-12-28T05:41:10", 10, 225),
+  startReason: "horizon",
+  peak: point("2026-12-28T05:43:20", 62.3, 135),
+  end: point("2026-12-28T05:45:30", 10, 45),
+  endReason: "horizon",
+};
+
+test("pass_answer_describes_full_pass", async () => {
+  expect(await getAnswer(HORIZON_PASS)).toBe(
+    "下一次在台北看得到國際太空站，是明天清晨（12月28日）05:41，持續約 4 分鐘。它會從西南方升起，05:43 在東南方升到最高，仰角 62 度，05:45 在東北方落下。",
+  );
+  expect(await getAnswer(HORIZON_PASS, "en")).toBe(
+    "The next time you can see the International Space Station from Taipei is early tomorrow morning (December 28) at 05:41, for about 4 minutes. It rises in the southwest. It is highest at 05:43 in the southeast, 62° up, and sets in the northeast at 05:45.",
+  );
+});
+
+test("pass_answer_starting_at_peak_does_not_rise", async () => {
+  // 從影子中出現時已過了整段的最高點
+  const start = point("2026-12-27T18:12:00", 48.4, 0);
+  const answer = await getAnswer({
+    ...HORIZON_PASS,
+    start,
+    startReason: "shadow",
+    peak: { ...start },
+    end: point("2026-12-27T18:14:30", 10, 90),
+  });
+
+  expect(answer).toBe(
+    "下一次在台北看得到國際太空站，是今天傍晚（12月27日）18:12，持續約 3 分鐘。它會在北方仰角 48 度的地方從地球影子中出現，那時就是最高點，接著越飛越低，18:14 在東方落下。",
+  );
+  expect(answer).not.toContain("升起");
+});
+
+test("pass_answer_ending_at_peak_fades_into_shadow", async () => {
+  const end = point("2026-12-30T19:32:10", 35.6, 270);
+  const answer = await getAnswer({
+    ...HORIZON_PASS,
+    start: point("2026-12-30T19:31:30", 10, 315),
+    peak: { ...end },
+    end,
+    endReason: "shadow",
+  });
+
+  // 兩天後起只寫日期
+  expect(answer).toBe(
+    "下一次在台北看得到國際太空站，是12月30日晚上 19:31，持續不到 1 分鐘。它會從西北方升起，接著越飛越高，19:32 在西方仰角 36 度的地方進入地球影子後消失，那裡也是最高點。",
+  );
+});
+
+test("pass_answer_covers_pass_in_progress", async () => {
+  const answer = await getAnswer(
+    HORIZON_PASS,
+    "zh-TW",
+    new Date(HORIZON_PASS.start.time.getTime() + 30_000),
+  );
+
+  expect(answer).toBe(
+    "國際太空站正在飛過台北的天空，現在抬頭就看得到。這次 05:41 從西南方仰角 10 度開始，05:43 在東南方升到最高，仰角 62 度，05:45 在東北方落下。",
+  );
+});

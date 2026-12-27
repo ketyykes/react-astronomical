@@ -12,6 +12,7 @@ export const PUBLIC_PAGES = [
   { path: "/eclipses", namespace: "eclipses" },
   { path: "/meteor-showers", namespace: "meteors" },
   { path: "/moon", namespace: "moon" },
+  { path: "/iss", namespace: "iss" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
   { path: "/mars", namespace: "mars" },
