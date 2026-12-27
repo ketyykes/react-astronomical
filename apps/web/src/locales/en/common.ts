@@ -10,6 +10,7 @@ export default {
     label: "Main",
     tonight: "Tonight",
     eclipses: "Eclipses",
+    meteors: "Meteors",
     moon: "Moon",
   },
   cityPicker: {

@@ -9,6 +9,7 @@ import type resources from "@/locales";
 export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
   { path: "/eclipses", namespace: "eclipses" },
+  { path: "/meteor-showers", namespace: "meteors" },
   { path: "/moon", namespace: "moon" },
 ] as const satisfies readonly {
   path: string;
