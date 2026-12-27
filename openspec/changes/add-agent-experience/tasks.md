@@ -2,7 +2,7 @@
 
 ## 1. 資源登錄表與公開 API
 
-- [ ] 1.1 RED: write tests `tonight_endpoint_returns_city_sky`, `api_meta_links_to_page`, `invalid_city_returns_400_with_options`, `unknown_endpoint_returns_json_404`, `missing_source_returns_503`, `api_allows_cross_origin_reads`
+- [ ] 1.1 RED: write tests `tonight_endpoint_returns_city_sky`, `api_meta_links_to_page`, `invalid_city_returns_400_with_options`, `unknown_endpoint_returns_json_404`, `missing_source_returns_503`, `unknown_parameter_returns_400`, `calculation_failure_returns_json_500`, `api_allows_cross_origin_reads`
 - [ ] 1.2 GREEN: 新增資源登錄表與 `/api/v1/$resource`
 - [ ] 1.3 RED: write tests `openapi_lists_all_resources`, `every_documented_endpoint_responds`
 - [ ] 1.4 GREEN: 新增 `/openapi.json`
@@ -23,7 +23,7 @@ Depends on: §1
 
 ## 4. 說明頁與探索
 
-Depends on: §2, §3
+Depends on: §2, §3；另需 `add-iss-passes` 的 `/iss` 頁面先完成（API 的 `meta.url` 會連到該頁）
 
 - [ ] 4.1 RED: write tests `developers_page_has_examples`, `llms_text_lists_agent_entry_points`
 - [ ] 4.2 GREEN: 新增 `/developers`，更新 `llms.txt` 與公開頁面清單

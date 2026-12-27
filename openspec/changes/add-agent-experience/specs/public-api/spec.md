@@ -36,12 +36,22 @@
 
 ### Requirement: 明確的錯誤
 
-系統 SHALL 對無效參數回傳 400 與說明可用值的 JSON 錯誤；不存在的端點 MUST 回傳 404 JSON；外部來源完全沒有資料（發射、太空站）時 MUST 回傳 503 JSON，不可回傳空清單讓人誤以為沒有事件。API 不可像網頁一樣默默改用預設城市。
+系統 SHALL 對無效或不認得的參數回傳 400 與說明可用值的 JSON 錯誤；不存在的端點 MUST 回傳 404 JSON；外部來源完全沒有資料（發射、太空站）時 MUST 回傳 503 JSON，不可回傳空清單讓人誤以為沒有事件；計算過程發生錯誤時 MUST 回傳 500 JSON，不含內部細節。API 不可像網頁一樣默默改用預設城市。
 
 #### Scenario: 無效的城市
 
 - **WHEN** 請求 `/api/v1/tonight?city=atlantis`
 - **THEN** 狀態為 400，錯誤訊息列出可用的城市代碼
+
+#### Scenario: 不認得的參數
+
+- **WHEN** 請求 `/api/v1/tonight?location=tokyo`
+- **THEN** 狀態為 400，錯誤訊息列出可用的參數名稱，不會默默回傳台北的資料
+
+#### Scenario: 計算失敗
+
+- **WHEN** 端點計算過程拋出例外
+- **THEN** 狀態為 500，內容為相同格式的 JSON 錯誤並允許跨網域讀取
 
 #### Scenario: 外部來源沒有資料
 
@@ -50,7 +60,7 @@
 
 #### Scenario: 不存在的端點
 
-- **WHEN** 請求 `/api/v1/unknown`
+- **WHEN** 請求 `/api/v1/unknown`、`/api/v1` 或 `/api/v1/tonight/extra`
 - **THEN** 狀態為 404，內容為 JSON
 
 ### Requirement: 文件

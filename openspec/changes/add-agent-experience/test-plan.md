@@ -18,11 +18,13 @@
 
 ### Requirement: 明確的錯誤
 
-| Test name                               | Scenario         | Assertion                | Why first                | Tier |
-| --------------------------------------- | ---------------- | ------------------------ | ------------------------ | ---- |
-| `invalid_city_returns_400_with_options` | 無效的城市       | 400，訊息含 `taipei`     | 代理程式可自行修正       | unit |
-| `missing_source_returns_503`            | 外部來源沒有資料 | 來源失效 → 503 且為 JSON | 空清單會被誤解為沒有事件 | unit |
-| `unknown_endpoint_returns_json_404`     | 不存在的端點     | 404 且為 JSON            | 錯誤路徑                 | unit |
+| Test name                               | Scenario         | Assertion                                     | Why first                | Tier |
+| --------------------------------------- | ---------------- | --------------------------------------------- | ------------------------ | ---- |
+| `invalid_city_returns_400_with_options` | 無效的城市       | 400，訊息含 `taipei`                          | 代理程式可自行修正       | unit |
+| `unknown_parameter_returns_400`         | 不認得的參數     | `location=tokyo` → 400，訊息含 `city`         | 防止誤用預設城市         | unit |
+| `calculation_failure_returns_json_500`  | 計算失敗         | `load` 拋例外 → 500 JSON、有 CORS、`no-store` | 錯誤路徑                 | unit |
+| `missing_source_returns_503`            | 外部來源沒有資料 | 來源失效 → 503 且為 JSON                      | 空清單會被誤解為沒有事件 | unit |
+| `unknown_endpoint_returns_json_404`     | 不存在的端點     | 404 且為 JSON                                 | 錯誤路徑                 | unit |
 
 ### Requirement: 文件
 
