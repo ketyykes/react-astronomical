@@ -11,6 +11,7 @@ export default {
     meteors: "流星雨",
     moon: "月相",
     probes: "探測器",
+    mars: "火星",
   },
   cityPicker: {
     label: "觀測城市",

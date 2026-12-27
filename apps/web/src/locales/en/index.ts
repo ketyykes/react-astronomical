@@ -4,9 +4,22 @@ import dashboard from "./dashboard";
 import eclipses from "./eclipses";
 import home from "./home";
 import login from "./login";
+import mars from "./mars";
 import meteors from "./meteors";
 import moon from "./moon";
 import probes from "./probes";
 import sky from "./sky";
 
-export default { cities, common, dashboard, eclipses, home, login, meteors, moon, probes, sky };
+export default {
+  cities,
+  common,
+  dashboard,
+  eclipses,
+  home,
+  login,
+  mars,
+  meteors,
+  moon,
+  probes,
+  sky,
+};

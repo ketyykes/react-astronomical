@@ -1,0 +1,122 @@
+import sky from "./sky";
+
+const { aqr, ari, cap, cnc, gem, leo, lib, oph, psc, sco, sgr, tau, vir } = sky.constellations;
+
+export default {
+  meta: {
+    title: "火星現在多遠？下一次火星衝與出發窗口",
+    description:
+      "火星此刻離地球多遠、訊號要走多久、現在適不適合看，接下來四次火星衝的日期與亮度，下一次適合出發去火星的時間，以及輻射、降落與返程等上火星的難題。",
+  },
+  name: "火星",
+  title: "去火星",
+  // 只列火星會經過的星座
+  constellations: {
+    aqr,
+    ari,
+    cap,
+    cnc,
+    gem,
+    leo,
+    lib,
+    oph,
+    psc,
+    sco,
+    sgr,
+    tau,
+    vir,
+    cet: "鯨魚座",
+  },
+  units: {
+    distance: "{{hundredMillionKm}} 億公里",
+    lightTime: "{{minutes}} 分 {{seconds}} 秒",
+    arcsec: "{{arcsec}} 角秒",
+  },
+  answer: {
+    now: "此刻火星距離地球約 {{distance}}，無線電訊號單程要 {{lightTime}}。",
+    opposition:
+      "下一次火星衝是 {{date}}（世界時），這時地球剛好在太陽和火星之間，前後幾天火星離地球最近、也最亮，距離約 {{distance}}。",
+  },
+  scale: {
+    label:
+      "依比例畫出的距離：此刻火星離地球 {{distance}}，{{date}}火星衝時約 {{distanceAtOpposition}}，刻度到 4 億公里",
+    signal: "訊號單程 {{lightTime}}",
+    earth: "地球",
+    mars: "火星此刻",
+    opposition: "{{date}}火星衝，約 {{distanceAtOpposition}}",
+    tick: "{{hundredMillionKm}} 億",
+  },
+  now: {
+    title: "現在適合看火星嗎？",
+    viewing: {
+      rising: "現在適合看火星。它比絕大多數恆星都亮，而且會愈來愈亮，直到 {{date}} 的火星衝前後。",
+      fading:
+        "現在還適合看火星，但要把握時間。火星衝已經過了，它仍比絕大多數恆星都亮，之後會愈來愈暗。",
+      fair: "現在看得到火星，但不是最好的時候。它只像一顆普通的亮星，等到 {{date}} 的火星衝前後會亮得多。",
+      hidden:
+        "現在不適合看火星。它在天空中離太陽太近，會被曙光或暮光蓋過；下一次最適合看的時候是 {{date}} 的火星衝前後。",
+    },
+    magnitude: "亮度（星等）",
+    magnitudeNote: "數字愈小愈亮，夜空最亮的恆星天狼星約 −1.5",
+    diameter: "視直徑",
+    diameterNote: "約是滿月的 1/{{ratio}}",
+    constellation: "所在星座",
+    tonight: "想知道你的城市今晚幾點看得到，可以查<tonight>今晚天空</tonight>。",
+  },
+  oppositions: {
+    title: "接下來四次火星衝",
+    note: "火星衝大約每 26 個月一次，這時火星整晚都看得到。日期以世界時計算，圓點依看起來的大小比例畫出。",
+    why: "每次衝的距離不同，是因為火星軌道比地球橢圓得多：衝發生時火星愈靠近太陽，離地球也愈近。這四次裡，{{month}}那次特別近，約 {{distance}}。",
+    date: "日期",
+    distance: "距離（億公里）",
+    distanceValue: "{{hundredMillionKm}}",
+    magnitude: "亮度（星等）",
+    diameter: "視直徑（角秒）",
+  },
+  windows: {
+    title: "下一次適合出發去火星是什麼時候？",
+    note: "地球繞太陽一圈約 365 天，火星約 687 天。要省燃料，得等兩顆行星排到適合的相對位置，這樣的機會大約每 26 個月一次，叫做發射窗口。",
+    next: "下一次適合從地球出發去火星，大約在 {{departure}}，飛行約 {{days}} 天，{{arrival}}抵達。",
+    recent: "上一次大約在 {{departure}}，才剛過不久。",
+    estimate:
+      "這些年月是霍曼轉移的理想估計，實際任務會差幾週。霍曼轉移是最省燃料的飛法之一：從地球軌道出發，繞太陽半圈，剛好碰到火星軌道。",
+    table: "接下來四個發射窗口",
+    departure: "出發",
+    arrival: "抵達",
+  },
+  faq: {
+    title: "上火星的難題",
+    visited: {
+      question: "人類去過火星嗎？",
+      answer:
+        "人類還沒有去過火星，到目前為止登陸火星的<robots>都是機器</robots>。人類離地球最遠的紀錄，是 2026 年 4 月阿提米絲二號飛掠月球時的<record>約 40.7 萬公里</record>，還不到火星最近時距離的 1%。NASA 的目標是<plan>最快在 2030 年代</plan>把太空人送上火星。",
+    },
+    duration: {
+      question: "去火星要多久？",
+      answer:
+        "去火星單程大約要 7 到 9 個月。<perseverance>毅力號</perseverance>在 2020 年 7 月 30 日發射，2021 年 2 月 18 日登陸，花了將近 7 個月；最省燃料的路線則要大約 8 個半月。想飛得更快也可以，<faster>但比較沒效率</faster>，要多帶燃料，成本也更高。",
+    },
+    radiation: {
+      question: "去火星會受到多少輻射？",
+      answer:
+        "去火星一趟，估計會受到約 1 西弗的輻射。這是<rad>用好奇號的量測推算</rad>的結果，假設去程 180 天、在火星待 500 天、回程 180 天，三段各約占三分之一。1 西弗大約會讓罹患致命癌症的風險<risk>增加 5%</risk>。實際數字會隨太陽活動和太空船的防護而不同。",
+    },
+    landing: {
+      question: "為什麼降落火星很難？",
+      answer:
+        "降落火星很難，是因為火星的大氣厚到會讓太空船燒毀，卻又<thin>薄到光靠降落傘慢不下來</thin>，密度大約只有<density>地球的 1%</density>。好奇號從進入大氣層到落地只有<minutes>七分鐘</minutes>，要從時速約 2 萬 1 千公里減到靜止，全程由電腦自動完成，因此有「恐怖七分鐘」的說法。過去降落的探測器最重約 1 公噸，<heavy>載人任務要超過 20 公噸</heavy>，得用新的降落方法。",
+    },
+    return: {
+      question: "到了火星能馬上回來嗎？",
+      answer:
+        "到了火星通常不能馬上回來，要等兩顆行星再次排到適合的位置。<wait>回程的窗口</wait>大約在抵達一年後才會打開，加上來回的飛行時間，整趟任務<total>大約要三年</total>。",
+    },
+  },
+  sources: {
+    title: "資料來源",
+    positions:
+      "火星的距離、亮度、視直徑與火星衝的日期，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
+    windows:
+      "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>。",
+  },
+};

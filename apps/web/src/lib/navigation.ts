@@ -5,4 +5,5 @@ export const NAV_ITEMS = [
   { path: "/meteor-showers", key: "meteors" },
   { path: "/moon", key: "moon" },
   { path: "/probes", key: "probes" },
+  { path: "/mars", key: "mars" },
 ] as const;

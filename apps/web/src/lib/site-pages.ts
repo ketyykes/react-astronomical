@@ -13,6 +13,7 @@ export const PUBLIC_PAGES = [
   { path: "/meteor-showers", namespace: "meteors" },
   { path: "/moon", namespace: "moon" },
   { path: "/probes", namespace: "probes" },
+  { path: "/mars", namespace: "mars" },
 ] as const satisfies readonly {
   path: string;
   namespace: keyof (typeof resources)[Locale];

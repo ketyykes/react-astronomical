@@ -1,0 +1,123 @@
+import type zhTW from "../zh-TW/mars";
+import sky from "./sky";
+
+const { aqr, ari, cap, cnc, gem, leo, lib, oph, psc, sco, sgr, tau, vir } = sky.constellations;
+
+export default {
+  meta: {
+    title: "How far is Mars right now? Next opposition and launch windows",
+    description:
+      "How far Mars is from Earth right now, how long a signal takes, whether it is a good time to see it, the next four oppositions, the next launch windows to Mars, and why radiation, landing and getting home are so hard.",
+  },
+  name: "Mars",
+  title: "Going to Mars",
+  constellations: {
+    aqr,
+    ari,
+    cap,
+    cnc,
+    gem,
+    leo,
+    lib,
+    oph,
+    psc,
+    sco,
+    sgr,
+    tau,
+    vir,
+    cet: "Cetus",
+  },
+  units: {
+    distance: "{{millionKm}} million km",
+    lightTime: "{{minutes}} min {{seconds}} s",
+    arcsec: "{{arcsec}}″",
+  },
+  answer: {
+    now: "Mars is about {{distance}} ({{millionMiles}} million miles) from Earth right now, and a radio signal takes {{lightTime}} to get there.",
+    opposition:
+      "The next Mars opposition is on {{date}} (UTC), when Earth passes between the Sun and Mars. Within a few days of that date, Mars is at its closest and brightest, about {{distance}} away.",
+  },
+  scale: {
+    label:
+      "Distances drawn to scale: Mars is {{distance}} from Earth now and will be about {{distanceAtOpposition}} away at opposition on {{date}}. The scale runs to 400 million km",
+    signal: "One-way signal: {{lightTime}}",
+    earth: "Earth",
+    mars: "Mars now",
+    opposition: "Opposition, {{date}}: about {{distanceAtOpposition}}",
+    tick: "{{millionKm}}M",
+  },
+  now: {
+    title: "Is now a good time to see Mars?",
+    viewing: {
+      rising:
+        "Yes, now is a good time to see Mars. It outshines almost every star and will keep getting brighter until around its opposition on {{date}}.",
+      fading:
+        "Now is still a good time to see Mars, but don't wait too long. Opposition has passed, and although Mars still outshines almost every star, it is getting dimmer.",
+      fair: "You can see Mars now, but this is not its best. It looks like an ordinary bright star and will be much brighter around its opposition on {{date}}.",
+      hidden:
+        "Now is not a good time to see Mars. It is too close to the Sun in the sky and gets lost in twilight. The next best time is around its opposition on {{date}}.",
+    },
+    magnitude: "Magnitude",
+    magnitudeNote: "Lower is brighter. Sirius, the brightest star at night, is about −1.5",
+    diameter: "Apparent diameter",
+    diameterNote: "About 1/{{ratio}} of the full moon",
+    constellation: "Constellation",
+    tonight: "To find out when Mars is up in your city, check <tonight>tonight's sky</tonight>.",
+  },
+  oppositions: {
+    title: "The next four Mars oppositions",
+    note: "Mars reaches opposition about every 26 months and is then visible all night. Dates are in UTC, and the dots show its relative apparent size.",
+    why: "The distance changes each time because the orbit of Mars is much more elliptical than Earth's. The closer Mars is to the Sun at opposition, the closer it is to Earth. Of these four, {{month}} brings it especially close, about {{distance}} away.",
+    date: "Date",
+    distance: "Distance (million km)",
+    distanceValue: "{{millionKm}}",
+    magnitude: "Magnitude",
+    diameter: "Diameter (arcsec)",
+  },
+  windows: {
+    title: "When is the next good time to leave for Mars?",
+    note: "Earth takes about 365 days to orbit the Sun and Mars about 687. Saving fuel means waiting until the two planets line up the right way. That chance, called a launch window, comes about every 26 months.",
+    next: "The next good time to leave Earth for Mars is around {{departure}}. The flight takes about {{days}} days and arrives in {{arrival}}.",
+    recent: "The last one was around {{departure}}, not long ago.",
+    estimate:
+      "These months are ideal estimates based on a Hohmann transfer, and real missions differ by a few weeks. A Hohmann transfer is one of the most fuel-efficient routes: leave Earth's orbit, travel halfway around the Sun, and just touch the orbit of Mars.",
+    table: "The next four launch windows",
+    departure: "Leave Earth",
+    arrival: "Reach Mars",
+  },
+  faq: {
+    title: "Why going to Mars is hard",
+    visited: {
+      question: "Has anyone been to Mars?",
+      answer:
+        "No one has been to Mars. Everything that has landed there so far has been <robots>a robot</robots>. The farthest people have ever been from Earth is <record>about 407,000 km</record>, when Artemis II flew past the Moon in April 2026. That is less than 1% of the distance to Mars at its closest. NASA aims to send astronauts to Mars <plan>as early as the 2030s</plan>.",
+    },
+    duration: {
+      question: "How long does it take to get to Mars?",
+      answer:
+        "Getting to Mars takes about 7 to 9 months one way. <perseverance>Perseverance</perseverance> launched on July 30, 2020, and landed on February 18, 2021, a trip of nearly 7 months. The most fuel-efficient route takes about 8 and a half. Going faster is possible, but it is <faster>less efficient</faster>: it takes more fuel and costs more.",
+    },
+    radiation: {
+      question: "How much radiation would you get on a trip to Mars?",
+      answer:
+        "A round trip to Mars would expose you to an estimated 1 sievert of radiation. That figure is <rad>based on Curiosity's measurements</rad> and assumes 180 days there, 500 days on Mars and 180 days back, with each part adding about a third. One sievert is associated with <risk>a 5% increase</risk> in the risk of fatal cancer. The actual dose depends on solar activity and the spacecraft's shielding.",
+    },
+    landing: {
+      question: "Why is landing on Mars so hard?",
+      answer:
+        "Landing on Mars is hard because its atmosphere is thick enough to burn up a spacecraft but <thin>too thin for parachutes alone</thin> to slow it down. It is only about <density>1% as dense as Earth's</density>. Curiosity had just <minutes>seven minutes</minutes> to go from about 21,000 km/h to a standstill, with a computer doing all the work, which is why people talk about “seven minutes of terror.” The heaviest landers so far weighed about 1 metric ton. <heavy>Crewed missions need more than 20</heavy>, which calls for new ways to land.",
+    },
+    return: {
+      question: "Could you come straight back from Mars?",
+      answer:
+        "You usually could not come straight back from Mars, because you have to wait for the planets to line up again. The <wait>window for the trip home</wait> opens about a year after you land. With the flights there and back, the whole mission takes <total>roughly three years</total>.",
+    },
+  },
+  sources: {
+    title: "Sources",
+    positions:
+      "Distance, magnitude, apparent diameter and opposition dates are calculated by <engine>Astronomy Engine</engine> when you open the page.",
+    windows:
+      "Launch windows are calculated from planet positions and the Hohmann transfer formula. For the 26-month cycle, see <nasa>NASA's Mars mission timeline</nasa>.",
+  },
+} satisfies typeof zhTW;
