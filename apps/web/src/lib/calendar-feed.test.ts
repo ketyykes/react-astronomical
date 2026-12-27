@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import * as upcomingEvents from "@/lib/astronomy/upcoming-events.server";
 import {
@@ -15,6 +15,11 @@ vi.mock("@/lib/astronomy/upcoming-events.server", { spy: true });
 const encoder = new TextEncoder();
 const taipei = resolveCity("taipei");
 
+// 還原 vi.setSystemTime 固定的時間
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // 接回折行後取出各事件的內容，以 UID 為鍵
 function getEvents(ics: string): Map<string, string> {
   const blocks = ics.replaceAll("\r\n ", "").match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) ?? [];
@@ -23,6 +28,8 @@ function getEvents(ics: string): Map<string, string> {
 
 describe("行事曆訂閱", () => {
   test("calendar_feed_is_valid_ics", async () => {
+    // 路由以現在時刻產生內容，固定時間才不會隨執行日期改變
+    vi.setSystemTime("2026-12-28T00:00:00Z");
     const response = loader({
       request: new Request("https://example.com/calendar.ics?city=taipei"),
     });
@@ -44,6 +51,18 @@ describe("行事曆訂閱", () => {
     expect(count("BEGIN:VEVENT")).toBeGreaterThan(20);
     expect(count("END:VEVENT")).toBe(count("BEGIN:VEVENT"));
     expect(body.replaceAll("\r\n ", "")).toContain("象限儀座流星雨：最佳觀賞時段");
+  });
+
+  test("calendar_covers_next_yearly_shower", async () => {
+    // 2027 年的象限儀座剛結束，下一次在 365 天多之後
+    vi.setSystemTime("2027-01-04T00:00:00Z");
+    const response = loader({
+      request: new Request("https://example.com/calendar.ics?city=taipei"),
+    });
+    const events = getEvents(await response.text());
+
+    expect([...events.keys()]).not.toContain("quadrantids-2027-taipei@skywell");
+    expect([...events.keys()]).toContain("quadrantids-2028-taipei@skywell");
   });
 
   test("calendar_uids_are_stable", () => {

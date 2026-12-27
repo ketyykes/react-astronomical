@@ -15,6 +15,8 @@ const MINUTE = 60_000;
 const FEED_REVISED = "20261227T000000Z";
 // 整夜可見的天象只佔行事曆天黑後的這段時間，不必占滿整夜
 const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
+// 流星雨每年的觀賞時段相隔 365 天多，多留幾天才不會在這次結束後、下次納入前出現缺口
+const FEED_SPAN = 370 * DAY;
 // RFC 5545 的行長上限（UTF-8 位元組，不含 CRLF）
 const MAX_LINE_BYTES = 75;
 
@@ -133,7 +135,7 @@ interface FeedOptions {
   origin: string;
 }
 
-/** 自 from 起一年內、該城市天象的 iCalendar（RFC 5545）內容 */
+/** 自 from 起一年多（FEED_SPAN）內、該城市天象的 iCalendar（RFC 5545）內容 */
 export function buildCalendarFeed({
   from,
   city,
@@ -142,7 +144,7 @@ export function buildCalendarFeed({
 }: FeedOptions & { from: Date }): string {
   const cityName = i18n.getFixedT(locale, "cities")(city.id);
   const name = i18n.getFixedT(locale, "events")("calendar.name", { city: cityName });
-  const events = getUpcomingEvents(from, city, { until: new Date(from.getTime() + 365 * DAY) });
+  const events = getUpcomingEvents(from, city, { until: new Date(from.getTime() + FEED_SPAN) });
 
   const lines = [
     "BEGIN:VCALENDAR",

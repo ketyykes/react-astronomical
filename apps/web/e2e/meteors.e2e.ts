@@ -81,6 +81,19 @@ test("shower_page_answers_when_to_watch", async ({ request, baseURL }) => {
   expect(sydney).toMatch(/<a[^>]*href="\/en\/meteor-showers\/perseids\?city=[a-z-]+"/);
 });
 
+test("shower_meta_date_matches_page", async ({ request }) => {
+  // 極大時刻在世界時與台北可能是不同日期；雙子座 2027 年即相差一天
+  for (const id of ["quadrantids", "perseids", "geminids"]) {
+    const html = await getHtml(request, `/meteor-showers/${id}`);
+    const [, year, date] = /極大時刻是 (\d{4})年(\d{1,2}月\d{1,2}日)約/.exec(getText(html))!;
+
+    expect(html, id).toMatch(new RegExp(`<title>${year} `));
+    expect(html, id).toMatch(
+      new RegExp(`<meta name="description" content="[^"]*流星雨在 ${date}前後達到極大`),
+    );
+  }
+});
+
 test("rate_chart_has_table_equivalent", async ({ page }) => {
   await page.goto("/meteor-showers/geminids");
   const chart = page.getByRole("img", { name: /^台北每小時預估流星數長條圖，最高是 / });

@@ -8,7 +8,7 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { findShower } from "@/lib/astronomy/meteor-showers.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import { formatDate } from "@/lib/format-time";
+import { formatDate, getLocalDate } from "@/lib/format-time";
 import { roundToHour } from "@/lib/meteor-format";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -32,16 +32,17 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const t = getI18nInstance(context).getFixedT(locale, "meteors");
   const name = t(`names.${shower.id}`);
+  // 標題與描述不含所選城市，日期以標準頁（不帶參數）的預設城市為準
+  const { timeZone } = resolveCity(null);
 
   return {
     details,
     city,
-    // 標題與描述不含所選城市，因此日期以世界時表示
     page: {
-      title: t("detail.meta.title", { name, year: peak.getUTCFullYear() }),
+      title: t("detail.meta.title", { name, year: getLocalDate(peak, timeZone).slice(0, 4) }),
       description: t("detail.meta.description", {
         name,
-        date: formatDate(peak, locale, "UTC"),
+        date: formatDate(peak, locale, timeZone),
         count: CITIES.length,
       }),
     },

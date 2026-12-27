@@ -15,6 +15,7 @@ import {
 } from "@/lib/astronomy/meteor-showers.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { getBestTime } from "@/lib/eclipse-format";
 import { getLocalDate } from "@/lib/format-time";
 
 interface BaseEvent {
@@ -61,21 +62,17 @@ function getEclipseEvents(city: City): SkyEvent[] {
     if (!view) {
       return [];
     }
-    const begin = new Date(view.visibleBegin);
-    const end = new Date(view.visibleEnd);
-    let type: "solarEclipse" | "lunarEclipse" = "solarEclipse";
-    let time: Date;
-
-    if ("peak" in view) {
-      time = new Date(view.peak);
-    } else {
-      // 月食取食甚；食甚時月亮在地平線下則取最接近的可見時刻
-      type = "lunarEclipse";
-      const peak = Date.parse(eclipse.peak);
-      time = new Date(Math.min(Math.max(peak, begin.getTime()), end.getTime()));
-    }
-    const path = `/eclipses/${eclipse.slug}`;
-    return [{ type, id: eclipse.slug, time, begin, end, path, eclipse }];
+    return [
+      {
+        type: eclipse.type === "solar" ? "solarEclipse" : "lunarEclipse",
+        id: eclipse.slug,
+        time: getBestTime(eclipse, city.id),
+        begin: new Date(view.visibleBegin),
+        end: new Date(view.visibleEnd),
+        path: `/eclipses/${eclipse.slug}`,
+        eclipse,
+      },
+    ];
   });
 }
 
