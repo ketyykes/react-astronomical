@@ -68,8 +68,8 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
       <p className="tabular-nums">
         {date} <span className="block text-sm text-muted-foreground">{time}</span>
       </p>
-      <div className="min-w-0 space-y-1">
-        <p className="font-bold text-pretty wrap-anywhere">
+      <div className="min-w-0 space-y-1 wrap-anywhere">
+        <p className="font-bold text-pretty">
           {mission ? <span lang="en">{mission}</span> : t("list.unknownMission")}
         </p>
         <p lang="en" className="flex flex-wrap gap-x-4 text-sm">
