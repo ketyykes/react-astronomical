@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
       reloadDocument
       lang={next.locale}
       hrefLang={next.locale}
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ variant: "ghost" })}
     >
       {next.label}
     </Link>

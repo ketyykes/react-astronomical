@@ -15,8 +15,8 @@ export default function Home() {
   const { t } = useTranslation("home");
 
   return (
-    <main className="p-4">
+    <div>
       <h1>{t("greeting")}</h1>
-    </main>
+    </div>
   );
 }

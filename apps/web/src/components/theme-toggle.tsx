@@ -19,7 +19,7 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="icon" aria-label={t("theme.label")} />}
+        render={<Button variant="ghost" size="icon" aria-label={t("theme.label")} />}
       >
         {/* 圖示交給 CSS 切換：伺服器不知道主題，依 state 渲染會造成 hydration 不一致 */}
         <SunIcon className="dark:hidden" />

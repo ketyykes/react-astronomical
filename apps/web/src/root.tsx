@@ -2,6 +2,7 @@ import { Toaster } from "@react-astronomical/ui/components/sonner";
 import { useTranslation } from "react-i18next";
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -11,9 +12,10 @@ import {
 
 import "./index.css";
 import type { Route } from "./+types/root";
-import { LanguageSwitcher } from "./components/language-switcher";
+import { SiteFooter } from "./components/site-footer";
+import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
-import { ThemeToggle } from "./components/theme-toggle";
+import { useLocale } from "./hooks/use-locale";
 import { i18nextMiddleware } from "./i18n/middleware";
 
 export const middleware: Route.MiddlewareFunction[] = [i18nextMiddleware];
@@ -24,7 +26,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <html lang={i18n.language} suppressHydrationWarning>
@@ -34,8 +36,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
-        {children}
+      <body className="flex min-h-dvh flex-col">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <a
+            href="#content"
+            className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2 sm:focus:left-1/2 sm:focus:-translate-x-1/2"
+          >
+            {t("skipToContent")}
+          </a>
+          <SiteHeader />
+          {/* 全站唯一的 main，頁面內不要再加；tabIndex 讓跳至主要內容連結能移動焦點 */}
+          <main
+            id="content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6"
+          >
+            {children}
+          </main>
+          <SiteFooter />
+          <Toaster richColors />
+        </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -44,20 +69,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <header className="flex justify-end gap-2 p-4">
-        <ThemeToggle />
-        <LanguageSwitcher />
-      </header>
-      <Outlet />
-      <Toaster richColors />
-    </ThemeProvider>
-  );
+  return <Outlet />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const { t } = useTranslation();
+  const { toLocalizedPath } = useLocale();
   let message = t("error.title");
   let details = t("error.unexpected");
   let stack: string | undefined;
@@ -69,14 +86,20 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     stack = error.stack;
   }
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
+    <div className="py-8 sm:py-16">
+      <h1 className="text-4xl font-bold sm:text-5xl">{message}</h1>
+      <p className="mt-4">{details}</p>
+      <Link
+        to={toLocalizedPath("/")}
+        className="mt-8 inline-block text-primary underline underline-offset-4"
+      >
+        {t("error.backHome")}
+      </Link>
       {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
+        <pre className="mt-8 w-full overflow-x-auto border p-4 text-sm">
           <code>{stack}</code>
         </pre>
       )}
-    </main>
+    </div>
   );
 }

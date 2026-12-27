@@ -3,6 +3,14 @@ export default {
     name: "觀天",
     tagline: "坐在井底，也看得見整片星空",
   },
+  skipToContent: "跳至主要內容",
+  footer: {
+    catalog: "星表",
+    catalogSource: "d3-celestial（BSD-3-Clause）",
+    computation: "天文計算",
+    computationSource: "Astronomy Engine",
+    note: "時刻由天文演算法計算，未考慮地形與天氣。",
+  },
   theme: {
     label: "切換主題",
     light: "亮色",
@@ -18,6 +26,7 @@ export default {
     title: "發生錯誤",
     unexpected: "發生未預期的錯誤。",
     notFound: "找不到您要的頁面。",
+    backHome: "回首頁",
   },
   loading: "載入中…",
 };

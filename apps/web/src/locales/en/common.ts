@@ -5,6 +5,14 @@ export default {
     name: "Skywell",
     tagline: "The whole sky, from the bottom of the well",
   },
+  skipToContent: "Skip to main content",
+  footer: {
+    catalog: "Star catalog",
+    catalogSource: "d3-celestial (BSD-3-Clause)",
+    computation: "Astronomical calculations",
+    computationSource: "Astronomy Engine",
+    note: "Times come from astronomical algorithms and do not account for terrain or weather.",
+  },
   theme: {
     label: "Change theme",
     light: "Light",
@@ -20,6 +28,7 @@ export default {
     title: "Oops!",
     unexpected: "An unexpected error occurred.",
     notFound: "The requested page could not be found.",
+    backHome: "Back to home",
   },
   loading: "Loading...",
 } satisfies typeof zhTW;
