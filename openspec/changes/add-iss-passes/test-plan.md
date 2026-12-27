@@ -4,11 +4,12 @@
 
 ### Requirement: 軌道資料
 
-| Test name                                    | Scenario           | Assertion                            | Why first    | Tier |
-| -------------------------------------------- | ------------------ | ------------------------------------ | ------------ | ---- |
-| `orbit_elements_are_fetched_once_within_ttl` | 快取期間不重複請求 | 6 小時內多次呼叫 → 假 fetch 一次     | 尊重免費來源 | unit |
-| `old_orbit_elements_disable_predictions`     | 資料過舊           | 根數時間為 8 天前且來源失效 → `null` | 防止錯誤時刻 | unit |
-| `iss_page_explains_missing_orbit`            | 資料過舊           | 來源失效 → 200、說明與 NASA 連結     | 降級畫面     | e2e  |
+| Test name                                      | Scenario           | Assertion                                         | Why first    | Tier |
+| ---------------------------------------------- | ------------------ | ------------------------------------------------- | ------------ | ---- |
+| `orbit_elements_are_fetched_once_within_ttl`   | 快取期間不重複請求 | 6 小時內多次呼叫 → 假 fetch 一次                  | 尊重免費來源 | unit |
+| `old_orbit_elements_disable_predictions`       | 資料過舊           | 根數時間為 8 天前且來源失效 → `null`              | 防止錯誤時刻 | unit |
+| `corrupted_orbit_elements_keep_last_good_data` | 來源回傳損壞的根數 | 先成功、後收到亂碼或時間錯誤的根數 → 仍回傳舊根數 | 避免錯誤答案 | unit |
+| `iss_page_explains_missing_orbit`              | 資料過舊           | 來源失效 → 200、說明與 NASA 連結                  | 降級畫面     | e2e  |
 
 ### Requirement: 可見過境計算
 
