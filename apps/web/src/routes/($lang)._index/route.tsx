@@ -1,16 +1,18 @@
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
+import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
+import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
+import { formatDate, formatTime } from "@/lib/format-time";
 import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
 import { PlanetTable } from "./components/planet-table";
-import { SkyChartFigure } from "./components/sky-chart";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
 import { UpcomingEvents } from "./components/upcoming-events";
@@ -58,6 +60,11 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
   const { city, tonight, chart, events } = loaderData;
+  const { locale } = useLocale();
+  const chartMoment = {
+    date: formatDate(chart.time, locale, city.timeZone),
+    time: formatTime(chart.time, locale, city.timeZone),
+  };
   const titleKey = chart.isLive ? "title.live" : "title.tonight";
 
   return (
@@ -70,7 +77,13 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           <CityPicker cityId={city.id} />
           <TonightSummary tonight={tonight} city={city} />
         </div>
-        <SkyChartFigure chart={chart} moon={tonight.moon} city={city} />
+        <SkyChartFigure
+          chart={chart}
+          moon={tonight.moon}
+          city={city}
+          label={t("chart.label", { city: t(`cities:${city.id}`), ...chartMoment })}
+          caption={t("chart.moment", chartMoment)}
+        />
       </div>
       <UpcomingEvents events={events} city={city} origin={getOrigin(matches)} />
       <TonightTimes tonight={tonight} city={city} />

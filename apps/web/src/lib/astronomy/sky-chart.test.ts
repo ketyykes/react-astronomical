@@ -1,12 +1,33 @@
 import { Body, Observer } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
-import { getSkyChart, type SkyChart } from "@/lib/astronomy/sky-chart.server";
+import type { IssOrbit } from "@/lib/astronomy/iss-orbit.server";
+import { getIssPasses, getPassTrack, type IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+import {
+  getChartTrack,
+  getSkyChart,
+  getSkyChartAt,
+  type SkyChart,
+} from "@/lib/astronomy/sky-chart.server";
 import { getHorizontalPosition, getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
 
 const taipei = resolveCity("taipei");
 const taipeiEvening = new Date("2026-12-28T20:00:00+08:00");
+
+// 2026-12-27 取自 wheretheiss.at 的真實根數；接下來 7 天同時有最高點在途中與最高點即終點的過境
+const orbit: IssOrbit = {
+  line1: "1 25544U 98067A   26360.66968306  .00005637  00000+0  10664-3 0  9991",
+  line2: "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598",
+  epoch: new Date("2026-12-26T16:04:21Z"),
+};
+
+// 不經過實作的向量換算，直接由仰角與方位角求星圖座標：北在上、東在左
+function getExpectedPoint({ altitude, azimuth }: IssPassPoint) {
+  const radius = 100 * Math.tan(((90 - altitude) / 2) * (Math.PI / 180));
+  const angle = azimuth * (Math.PI / 180);
+  return { x: -radius * Math.sin(angle), y: -radius * Math.cos(angle) };
+}
 
 // 取出路徑中的所有座標；`h0` 只是讓端點畫出圓點，不含座標
 function readPathPoints(path: string) {
@@ -46,6 +67,14 @@ describe("即時星圖", () => {
     expect(chart.isLive).toBe(false);
     expect(chart.time.getTime()).toBeGreaterThan(sunset!.getTime());
     expect(chart.time.getTime()).toBeLessThan(duskEnd!.getTime());
+  });
+
+  test("chart_at_given_time_ignores_twilight", () => {
+    // 太陽仍在地平線下不到 6 度：即時星圖會改畫稍晚的時刻，指定時刻的星圖不會
+    const time = new Date("2026-12-28T17:30:00+08:00");
+
+    expect(getSkyChart(time, taipei).time).not.toEqual(time);
+    expect(getSkyChartAt(time, taipei).time).toEqual(time);
   });
 
   test("chart_places_polaris_north_at_latitude_altitude", () => {
@@ -96,5 +125,36 @@ describe("即時星圖", () => {
         expect(chart.moon !== null).toBe(moonAltitude >= 0);
       }
     }
+  });
+
+  test("pass_track_stays_inside_chart", () => {
+    const passes = getIssPasses(new Date("2027-01-02T00:00:00Z"), taipei, orbit);
+    const tracks = passes.map((pass) => ({
+      pass,
+      track: getChartTrack(getPassTrack(pass, taipei, orbit), pass.peak),
+    }));
+    expect(tracks.length).toBeGreaterThan(3);
+
+    for (const { pass, track } of tracks) {
+      const outside = track.points.filter(({ x, y }) => !(Math.hypot(x, y) <= 100));
+      expect(outside).toEqual([]);
+
+      // 座標取到小數一位，因此容許 0.1 的誤差
+      const { start, peak, end } = pass;
+      const nearest = [start, peak, end].map((point) => {
+        const expected = getExpectedPoint(point);
+        return Math.min(
+          ...track.points.map(({ x, y }) => Math.hypot(x - expected.x, y - expected.y)),
+        );
+      });
+      expect(Math.max(...nearest)).toBeLessThan(0.15);
+      expect(track.start).toEqual({ ...track.points[0], time: start.time });
+      expect(track.end).toEqual({ ...track.points.at(-1), time: end.time });
+    }
+
+    // 最高點與起點或終點重疊時不另外標示
+    const peaks = tracks.map(({ track }) => track.peak);
+    expect(peaks).toContain(null);
+    expect(peaks.some((peak) => peak !== null)).toBe(true);
   });
 });

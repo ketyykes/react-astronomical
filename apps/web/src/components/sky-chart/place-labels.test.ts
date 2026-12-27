@@ -74,4 +74,56 @@ describe("星圖標籤", () => {
     expect(placeMercury(69, 69).anchor).toBe("end");
     expect(placeMercury(-69, 69).anchor).toBe("start");
   });
+
+  test("track_labels_avoid_path_and_each_other", () => {
+    // 三條路徑：接近水平且通過天頂、低仰角的短路徑、貼近地平線右下角
+    const tracks = [
+      [-30, -6, -15, -3, 0, 0, 15, 3, 30, 6],
+      [-20, 80, -12, 82, -4, 83, 4, 83, 12, 82],
+      [70, 45, 66, 50, 62, 55, 57, 60, 52, 64],
+    ].map((values) =>
+      values.flatMap((x, index) => (index % 2 === 0 ? [{ x, y: values[index + 1] }] : [])),
+    );
+
+    for (const track of tracks) {
+      const markers = [track[2], track[0], track[4]].map(({ x, y }, index) =>
+        createLabel(`19:0${index}`, x, y, "track"),
+      );
+      // 行星緊鄰最高點，標籤仍要讓開路徑與時刻
+      const planet = createLabel("Venus", track[2].x + 4, track[2].y - 4, "body");
+      const placed = placeLabels([...markers, planet], [], FONT_SIZE, track);
+      expect(placed).toHaveLength(4);
+
+      for (const label of placed) {
+        const box = getTextBox(label);
+        expect(getFarthestCorner(label), label.id).toBeLessThanOrEqual(CHART_RADIUS);
+        const obstacles = [
+          ...placed.filter(({ id }) => id !== label.id).map(getTextBox),
+          ...track.map(({ x, y }) => ({ left: x, right: x, top: y, bottom: y })),
+        ];
+        const covered = obstacles.filter(
+          (other) =>
+            box.left < other.right &&
+            other.left < box.right &&
+            box.top < other.bottom &&
+            other.top < box.bottom,
+        );
+        expect(covered, label.id).toEqual([]);
+      }
+    }
+  });
+
+  test("track_label_is_not_closer_to_another_marker", () => {
+    // 兩個標記很近；起點右側雖然放得下，文字中央卻離終點更近
+    const start = createLabel("20:50", 0, 0, "track");
+    const end = createLabel("20:51", 10, 8, "track");
+    const [label] = placeLabels([start, end], [], FONT_SIZE);
+
+    const { left, right } = getTextBox(label);
+    const center = (left + right) / 2;
+    expect(label.id).toBe(start.id);
+    expect(Math.hypot(center - start.x, label.y - start.y)).toBeLessThan(
+      Math.hypot(center - end.x, label.y - end.y),
+    );
+  });
 });
