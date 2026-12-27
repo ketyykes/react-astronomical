@@ -42,6 +42,19 @@ describe("下一次看得到的日食與月食", () => {
     expect(getDetail("2029-12-01T00:00:00Z", "taipei")?.detail).toBe("totalCut");
   });
 
+  test("next_lunar_eclipse_reports_visible_obscuration", () => {
+    const getLunar = (now: string, city: string) =>
+      getNextEclipses(new Date(now), resolveCity(city)).lunar;
+
+    const london = getLunar("2039-06-01T00:00:00Z", "london");
+    expect(london?.detail).toBe("partialCut");
+    expect(london?.obscuration).toBeCloseTo(0.107, 2);
+
+    const taipei = getLunar("2050-05-01T00:00:00Z", "taipei");
+    expect(taipei?.detail).toBe("totalMissed");
+    expect(taipei?.obscuration).toBeCloseTo(0.3, 1);
+  });
+
   test("next_eclipses_are_null_after_catalog_ends", () => {
     expect(getNextEclipses(new Date("2051-01-01T00:00:00Z"), resolveCity("taipei"))).toEqual({
       solar: null,

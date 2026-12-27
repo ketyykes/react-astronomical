@@ -132,7 +132,12 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         // 換一次食或換城市時回到食甚
         <EclipseSimulator key={`${eclipse.slug}-${city.id}`} simulation={simulation} city={city} />
       )}
-      <PhaseTable type={eclipse.type} phases={phases} isVisible={view !== null} city={city} />
+      <PhaseTable
+        localType={view?.type ?? eclipse}
+        phases={phases}
+        isVisible={view !== null}
+        city={city}
+      />
       <CityTable type={eclipse.type} cities={cities} currentId={city.id} />
       {facts && <EclipseFactList eclipse={eclipse} facts={facts} />}
       <AdjacentEclipses previous={previous} next={next} />

@@ -52,10 +52,10 @@ export default {
         "it peaks at {{time}}, with the Moon fully inside Earth's umbra for about {{duration}}",
       totalCut: "you can watch from {{begin}} to {{end}}, including about {{duration}} of totality",
       totalMissed:
-        "the Moon is below the horizon during totality, so you only see the partial phase from {{begin}} to {{end}}",
+        "the Moon is below the horizon during totality, so you only see the partial phase from {{begin}} to {{end}}, with at most about {{percent}}% of the Moon inside Earth's umbra",
       partial: "it peaks at {{time}}, with about {{percent}}% of the Moon inside Earth's umbra",
       partialCut:
-        "the Moon is below the horizon at maximum, but you can watch from {{begin}} to {{end}}",
+        "the Moon is below the horizon at maximum, but you can watch from {{begin}} to {{end}}, when at most about {{percent}}% of it is inside Earth's umbra",
     },
     penumbralNote:
       "Penumbral lunar eclipses are not counted as visible: they only dim the Moon slightly, which is nearly impossible to notice with the naked eye.",
@@ -141,11 +141,14 @@ export default {
       solarSunset: "it is deepest just before sunset with about {{percent}}% of the Sun covered",
       lunarTotal: "it peaks at {{time}} with about {{duration}} of totality in view",
       lunarTotalCut: "about {{duration}} of totality is in view",
-      lunarTotalMissed: "the Moon is below the horizon during totality",
+      lunarTotalMissed:
+        "the Moon is below the horizon during totality, so you only see the partial phase, with at most about {{percent}}% of the Moon inside Earth's umbra",
       lunarPartial:
         "it is deepest at {{time}} with about {{percent}}% of the Moon inside Earth's umbra",
       lunarPenumbral: "it is deepest at {{time}}",
-      lunarCut: "the Moon is below the horizon at the deepest point",
+      lunarPartialCut:
+        "the Moon is below the horizon at the deepest point, so you see at most about {{percent}}% of it inside Earth's umbra",
+      lunarPenumbralCut: "the Moon is below the horizon at the deepest point",
     },
     body: { solar: "The Sun", lunar: "The Moon" },
     position: {
@@ -182,8 +185,9 @@ export default {
       solar: "This {{kind}} is not visible from {{city}}.",
       lunar:
         "This {{kind}} is not visible from {{city}}, because the Moon is below the horizon while the change is noticeable.",
-      penumbral:
-        "This penumbral lunar eclipse is not visible from {{city}}. Even where the Moon is up, it dims so slightly that the change is hard to notice.",
+      penumbral: "This penumbral lunar eclipse is not visible from {{city}}.",
+      penumbralNote:
+        "Even where the Moon is up, it dims so slightly that the change is hard to notice.",
       cities: "You can see it from <cities/>.",
       someCities: "It is visible from {{count}} of the cities listed here, including <cities/>.",
       noCity: "None of the cities listed here can see it.",
@@ -242,6 +246,11 @@ export default {
         lunar:
           "The two thin circles mark the edges of Earth's umbra and penumbra, which you cannot see in the real sky.",
       },
+      illustrative: {
+        solar:
+          "The corona shown during totality is only illustrative; its shape is different at every eclipse.",
+        lunar: "The dark patches on the Moon are only illustrative.",
+      },
       zenith: "Zenith",
       below: {
         solar: "The Sun is below the horizon, so you cannot see this.",
@@ -274,11 +283,13 @@ export default {
         partialEnd: "Partial ends",
         penumbralEnd: "Ends",
       },
-      ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
     },
+    ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
     phases: {
       title: "Times of each phase",
       note: "Times are local to {{city}}. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
+      noteAnnular:
+        "Times are local to {{city}}. The Sun appears as a ring between “Ring starts” and “Ring ends”. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
       noteNotVisible:
         "The eclipse is not visible from {{city}}, so these are the global times. Use them to follow a live stream.",
       phase: "Phase",
@@ -314,6 +325,7 @@ export default {
       lunarPartialDuration: "First to fourth contact",
       lunarDuration: "Whole penumbral phase",
       lunarCoverage: "Moon inside the umbra",
+      approximate: "about {{duration}}",
       hoursMinutes: "{{hours}} h {{minutes}} min",
     },
     adjacent: {

@@ -51,9 +51,11 @@ export default {
     lunarDetail: {
       total: "食甚在 {{time}}，月亮會完全進入地球本影約 {{duration}}",
       totalCut: "看得到的時段是 {{begin}} 到 {{end}}，其中約 {{duration}} 是全食",
-      totalMissed: "但全食時月亮在地平線下，只看得到 {{begin}} 到 {{end}} 的偏食",
+      totalMissed:
+        "但全食時月亮在地平線下，只看得到 {{begin}} 到 {{end}} 的偏食，月面最多約 {{percent}}% 進入地球本影",
       partial: "食甚在 {{time}}，月面約有 {{percent}}% 進入地球本影",
-      partialCut: "但食甚時月亮在地平線下，看得到的時段是 {{begin}} 到 {{end}}",
+      partialCut:
+        "但食甚時月亮在地平線下，看得到的時段是 {{begin}} 到 {{end}}，月面最多約 {{percent}}% 進入地球本影",
     },
     penumbralNote: "半影月食只讓月面稍微變暗，肉眼幾乎看不出來，因此不算在看得到的月食裡。",
     minutes: "{{minutes}} 分鐘",
@@ -137,10 +139,12 @@ export default {
       solarSunset: "日落前遮得最多，太陽約有 {{percent}}% 被遮住",
       lunarTotal: "{{time}} 最精彩，看得到約 {{duration}}的全食",
       lunarTotalCut: "看得到約 {{duration}}的全食",
-      lunarTotalMissed: "但全食時月亮在地平線下，只看得到偏食",
+      lunarTotalMissed:
+        "但全食時月亮在地平線下，只看得到偏食，月面最多約 {{percent}}% 進入地球本影",
       lunarPartial: "{{time}} 食得最深，月面約有 {{percent}}% 進入地球本影",
       lunarPenumbral: "{{time}} 最明顯",
-      lunarCut: "但食得最深時月亮在地平線下",
+      lunarPartialCut: "但食得最深時月亮在地平線下，看得到時月面最多約 {{percent}}% 進入地球本影",
+      lunarPenumbralCut: "但食得最深時月亮在地平線下",
     },
     body: { solar: "太陽", lunar: "月亮" },
     position: {
@@ -172,8 +176,8 @@ export default {
     notVisible: {
       solar: "{{city}}看不到這次{{kind}}。",
       lunar: "{{city}}看不到這次{{kind}}，看得出變化的時候，月亮在地平線下。",
-      penumbral:
-        "{{city}}看不到這次半影月食。不過半影月食只讓月面稍微變暗，在看得到月亮的地方也很難察覺。",
+      penumbral: "{{city}}看不到這次半影月食。",
+      penumbralNote: "不過半影月食只讓月面稍微變暗，在看得到月亮的地方也很難察覺。",
       cities: "看得到的城市有<cities/>。",
       someCities: "共有 {{count}} 個城市看得到，包括<cities/>。",
       noCity: "這裡列出的城市都看不到。",
@@ -224,6 +228,10 @@ export default {
         solar: "月亮在太陽外面時其實看不見，畫出來是為了方便對照。",
         lunar: "兩圈細線是地球本影和半影的邊緣，實際上在天空中看不到。",
       },
+      illustrative: {
+        solar: "全食時日冕的形狀是示意，實際每次都不同。",
+        lunar: "月面的斑紋是示意。",
+      },
       zenith: "天頂方向",
       below: {
         solar: "太陽在地平線下，這時看不到。",
@@ -256,11 +264,14 @@ export default {
         partialEnd: "復圓",
         penumbralEnd: "半影食終",
       },
-      ring: { totalBegin: "環食始", totalEnd: "環食終" },
     },
+    // 環食沒有食既與生光，改用這兩個名稱
+    ring: { totalBegin: "環食始", totalEnd: "環食終" },
     phases: {
       title: "各階段時刻",
-      note: "以{{city}}當地時間表示。初虧是開始缺角，食既到生光之間是全食或環食，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",
+      note: "以{{city}}當地時間表示。初虧是開始缺角，食既到生光之間是全食，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",
+      noteAnnular:
+        "以{{city}}當地時間表示。初虧是開始缺角，環食始到環食終之間看得到一圈光環，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",
       noteNotVisible: "{{city}}看不到，因此列出全球的時刻，收看網路直播時可以對照。",
       phase: "階段",
       localTime: "當地時刻",
@@ -293,6 +304,7 @@ export default {
       lunarPartialDuration: "初虧到復圓",
       lunarDuration: "半影食全程",
       lunarCoverage: "進入本影的月面",
+      approximate: "約 {{duration}}",
       hoursMinutes: "{{hours}} 小時 {{minutes}} 分",
     },
     adjacent: {

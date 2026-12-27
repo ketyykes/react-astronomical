@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/config";
 import type {
   Eclipse,
   LunarEclipseKind,
+  SolarCityView,
   SolarEclipseKind,
 } from "@/lib/astronomy/eclipse-catalog-builder";
 import type { CityId } from "@/lib/cities";
@@ -48,6 +49,11 @@ export function formatDuration(
     return t("answer.seconds", { seconds });
   }
   return t("answer.minutesSeconds", { minutes, seconds });
+}
+
+/** 日出或日落時遮得最多，表示當地食甚在地平線下；資料沒有食甚的時刻 */
+export function isPeakHidden({ peak, visibleBegin, visibleEnd }: SolarCityView): boolean {
+  return peak === visibleBegin || peak === visibleEnd;
 }
 
 /** 所選城市看得到的時段中最接近食甚的時刻；看不到時為全球食甚 */

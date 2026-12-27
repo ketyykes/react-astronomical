@@ -78,6 +78,39 @@ test.describe("所選城市的可見情形", () => {
     await expect(page.getByText(/倫敦看得到這次日食/)).toBeVisible();
   });
 
+  test("lunar_answer_uses_visible_obscuration", async ({ request }) => {
+    const getAnswer = async (path: string) => getText(await (await request.get(path)).text());
+
+    // 食得最深時月亮在地平線下，寫出看得到時的比例而不是全球的 93%
+    const partial = "/eclipses/partial-lunar-eclipse-2039-06-06?city=london";
+    expect(await getAnswer(partial)).toContain(
+      "但食得最深時月亮在地平線下，看得到時月面最多約 11% 進入地球本影，",
+    );
+    expect(await getAnswer(`/en${partial}`)).toMatch(
+      /below the horizon at the deepest point, so you see at most about 11% of it inside Earth[^ ]*s umbra/,
+    );
+
+    const total = "/eclipses/total-lunar-eclipse-2050-05-06?city=taipei";
+    expect(await getAnswer(total)).toMatch(/只看得到偏食，月面最多約 (29|30|31)% 進入地球本影，/);
+    expect(await getAnswer(`/en${total}`)).toMatch(
+      /you only see the partial phase, with at most about (29|30|31)% of the Moon/,
+    );
+
+    // 半影月食沒有進入本影，不寫比例
+    const penumbral = await getAnswer("/eclipses/penumbral-lunar-eclipse-2027-02-20");
+    expect(penumbral).toMatch(/但食得最深時月亮在地平線下，[^。%]*。/);
+  });
+
+  test("penumbral_answer_lists_cities_when_not_visible", async ({ request }) => {
+    const path = "/eclipses/penumbral-lunar-eclipse-2027-08-17";
+    expect(getText(await (await request.get(path)).text())).toMatch(
+      /台北看不到這次半影月食。看得到的城市有[^。]*雪梨[^。]*。不過半影月食[^。]*很難察覺。/,
+    );
+    expect(getText(await (await request.get(`/en${path}`)).text())).toMatch(
+      /not visible from Taipei\. You can see it from [^.]*Sydney[^.]*\. Even where the Moon is up/,
+    );
+  });
+
   test("lunar_eclipse_lists_all_contacts", async ({ page }) => {
     await page.goto(LUNAR);
     const table = page.getByRole("table", { name: "各階段時刻" });
@@ -104,6 +137,26 @@ test.describe("所選城市的可見情形", () => {
     // 食甚在台北已是隔天，內文要說明與標題不同
     await expect(page.getByText(/在台北已經是 ?2029年1月1日/)).toBeVisible();
   });
+});
+
+test("eclipse_facts_mark_durations_as_approximate", async ({ page }) => {
+  await page.goto(SOLAR);
+  await expect(page.getByRole("definition").filter({ hasText: "6 分 27 秒" })).toHaveText(
+    "約 6 分 27 秒",
+  );
+
+  await page.goto(LUNAR);
+  const facts = page.getByRole("region", { name: "這次月全食的數字" });
+  await expect(facts.getByRole("definition")).toHaveText([
+    /^約 \d+ 分鐘$/,
+    /^約 3 小時/,
+    /^約 5 小時/,
+  ]);
+
+  await page.goto(`/en${SOLAR}`);
+  await expect(page.getByRole("definition").filter({ hasText: "27 s" })).toHaveText(
+    "about 6 min 27 s",
+  );
 });
 
 test.describe("觀測安全提醒", () => {
@@ -238,10 +291,15 @@ test.describe("食相模擬", () => {
     const slider = page.getByRole("slider", { name: "時刻" });
     const corona = page.getByTestId("corona");
     await expect(corona).toBeVisible();
+    const sky = page.locator("div:has(> svg[role=img])");
+    const getSkyColor = () => sky.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const totalityColor = await getSkyColor();
     await expect(async () => {
       await slider.press("Home");
       await expect(corona).toHaveCount(0, { timeout: 500 });
     }).toPass();
+    // 全食時天空變暗
+    expect(await getSkyColor()).not.toBe(totalityColor);
 
     // 食既到生光之間才有，前後一格都沒有
     await page.getByRole("button", { name: /^食既/ }).click();
@@ -255,5 +313,15 @@ test.describe("食相模擬", () => {
       await expect(slider).toBeVisible();
       await expect(corona).toHaveCount(0);
     }
+  });
+
+  test("simulation_notes_mark_illustrative_details", async ({ request }) => {
+    const getSimulationText = async (path: string) =>
+      getText(await (await request.get(path)).text());
+
+    // 日冕只在會出現全食的模擬中說明
+    expect(await getSimulationText(SOLAR)).toMatch(/日冕的形狀是示意/);
+    expect(await getSimulationText(`${SOLAR}?city=london`)).not.toContain("日冕");
+    expect(await getSimulationText(LUNAR)).toMatch(/月面的斑紋是示意/);
   });
 });

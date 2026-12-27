@@ -1,4 +1,5 @@
 import type { LunarEclipseKind, SolarEclipseKind } from "@/lib/astronomy/eclipse-catalog-builder";
+import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
 import {
   getEclipses,
   getNextVisibleLunarEclipse,
@@ -21,6 +22,7 @@ interface NextEclipse {
   slug: string;
   // 所選城市看得到的那一段中，遮得最多的時刻
   time: Date;
+  // 看得到的時段中最大的遮蔽比例
   obscuration: number;
   visibleBegin: Date;
   visibleEnd: Date;
@@ -116,7 +118,7 @@ function getNextLunar(now: Date, cityId: CityId): NextLunarEclipse | null {
     kind,
     detail,
     time: getBestTime(eclipse, cityId),
-    obscuration: eclipse.obscuration,
+    obscuration: getVisibleLunarObscuration(eclipse, cityId),
     visibleBegin: new Date(visibleBegin),
     visibleEnd: new Date(visibleEnd),
     fullSeconds,

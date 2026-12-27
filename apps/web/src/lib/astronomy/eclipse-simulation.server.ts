@@ -17,8 +17,8 @@ import {
 } from "astronomy-engine";
 
 import type { Eclipse, LunarEclipse, SolarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
-import type { City } from "@/lib/cities";
-import { getBestTime } from "@/lib/eclipse-format";
+import type { City, CityId } from "@/lib/cities";
+import { getBestTime, getFullSeconds, isPeakHidden } from "@/lib/eclipse-format";
 
 export type SimulationEventKey = "peak" | keyof LunarEclipse["contacts"];
 
@@ -164,7 +164,8 @@ function getSolarSample(time: AstroTime, observer: Observer): Sample {
   };
 }
 
-function getLunarSample(time: AstroTime, observer: Observer): Sample {
+/** 地影相對月球的位置與大小，長度以月球半徑為單位；各地看到的都相同 */
+function getShadow(time: AstroTime) {
   const moon = GeoMoon(time);
   const sun = GeoVector(Body.Sun, time, true);
   // 地影軸線由地心指向太陽的反方向，取軸線上最接近月球的一點作為影子中心；
@@ -175,14 +176,38 @@ function getLunarSample(time: AstroTime, observer: Observer): Sample {
   const penumbra = (1 + along) * (SUN_RADIUS + EARTH_SHADOW_RADIUS) - SUN_RADIUS;
   const coverRadius = umbra / MOON_MEAN_RADIUS;
 
+  return {
+    moon,
+    offset,
+    coverRadius,
+    penumbraRadius: penumbra / MOON_MEAN_RADIUS,
+    coverage: getCoverage(coverRadius, offset.Length()),
+  };
+}
+
+/** 所選城市看得到的時段中，月面進入地球本影的最大比例（0–1） */
+export function getVisibleLunarObscuration(eclipse: LunarEclipse, cityId: CityId): number {
+  const view = eclipse.cities[cityId];
+  const best = getBestTime(eclipse, cityId);
+  // 看得到食甚或一部分全食時，最大比例與全球相同
+  if (
+    !view ||
+    best.getTime() === Date.parse(eclipse.peak) ||
+    getFullSeconds(eclipse.contacts, view) > 0
+  ) {
+    return eclipse.obscuration;
+  }
+  return round(getShadow(MakeTime(best)).coverage, 4);
+}
+
+function getLunarSample(time: AstroTime, observer: Observer): Sample {
+  const { moon, offset, ...shadow } = getShadow(time);
   const rotation = Rotation_EQJ_HOR(time, observer);
   const localMoon = RotateVector(rotation, subtract(moon, ObserverVector(time, observer, false)));
 
   return {
     ...projectOffset(localMoon, RotateVector(rotation, offset)),
-    coverRadius,
-    penumbraRadius: penumbra / MOON_MEAN_RADIUS,
-    coverage: getCoverage(coverRadius, offset.Length()),
+    ...shadow,
     altitude: getAltitude(localMoon),
   };
 }
@@ -221,9 +246,7 @@ function getGreatestContacts(best: number, observer: Observer) {
 function getSolarViewing(eclipse: SolarEclipse, city: City): Viewing | null {
   const cityView = eclipse.cities[city.id];
   if (cityView) {
-    const { begin, totalBegin, peak, totalEnd, end, visibleBegin, visibleEnd } = cityView;
-    // 日出或日落時遮得最多，表示當地食甚在地平線下，資料沒有該時刻
-    const isPeakHidden = peak === visibleBegin || peak === visibleEnd;
+    const { begin, totalBegin, peak, totalEnd, end } = cityView;
     return {
       viewpoint: "city",
       location: { latitude: city.latitude, longitude: city.longitude },
@@ -231,7 +254,7 @@ function getSolarViewing(eclipse: SolarEclipse, city: City): Viewing | null {
       events: getEvents({
         partialBegin: begin,
         totalBegin,
-        peak: isPeakHidden ? undefined : peak,
+        peak: isPeakHidden(cityView) ? undefined : peak,
         totalEnd,
         partialEnd: end,
       }),

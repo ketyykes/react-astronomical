@@ -24,13 +24,17 @@ export function EclipseFactList({
     });
   }
 
+  function getApproximate(duration: string): string {
+    return t("detail.facts.approximate", { duration });
+  }
+
   if (facts.type === "solar") {
     const { durationSeconds, obscuration } = facts;
     const isTotal = obscuration === 1;
     if (durationSeconds) {
       items.push({
         label: t(isTotal ? "detail.facts.totalDuration" : "detail.facts.annularDuration"),
-        value: formatDuration(t, "solar", durationSeconds),
+        value: getApproximate(formatDuration(t, "solar", durationSeconds)),
       });
     }
     if (!isTotal) {
@@ -42,7 +46,7 @@ export function EclipseFactList({
     if (totalSeconds > 0) {
       items.push({
         label: t("detail.facts.lunarTotalDuration"),
-        value: formatDuration(t, "lunar", totalSeconds),
+        value: getApproximate(formatDuration(t, "lunar", totalSeconds)),
       });
     } else if (partialSeconds > 0) {
       items.push({ label: t("detail.facts.lunarCoverage"), value: `${getPercent(obscuration)}%` });
@@ -50,10 +54,13 @@ export function EclipseFactList({
     if (partialSeconds > 0) {
       items.push({
         label: t("detail.facts.lunarPartialDuration"),
-        value: formatHours(partialSeconds),
+        value: getApproximate(formatHours(partialSeconds)),
       });
     }
-    items.push({ label: t("detail.facts.lunarDuration"), value: formatHours(penumbralSeconds) });
+    items.push({
+      label: t("detail.facts.lunarDuration"),
+      value: getApproximate(formatHours(penumbralSeconds)),
+    });
   }
 
   return (

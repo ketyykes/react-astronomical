@@ -5,7 +5,7 @@ import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { useEclipsePath } from "@/hooks/use-eclipse-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import { formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
+import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
 import { formatTime } from "@/lib/format-time";
 
 import type { NextLunarEclipse, NextSolarEclipse } from "../city-eclipses.server";
@@ -85,11 +85,14 @@ function Answer({
     kind = t(`lunar.${eclipse.kind}`);
   }
 
+  // 全食時月亮在地平線下，實際只看得到偏食，示意圖也畫成偏食
+  const glyphType: EclipseType =
+    eclipse.detail === "totalMissed" ? { type: "lunar", kind: "partial" } : eclipse;
   const date = formatFullDate(time, locale, city.timeZone);
 
   return (
     <div className="flex items-start gap-4 sm:gap-6">
-      <EclipseGlyph {...eclipse} className="mt-1 size-14 sm:size-20" />
+      <EclipseGlyph {...glyphType} obscuration={obscuration} className="mt-1 size-14 sm:size-20" />
       <p>
         <Trans
           t={t}

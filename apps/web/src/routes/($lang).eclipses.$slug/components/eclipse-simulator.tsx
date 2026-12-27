@@ -98,7 +98,7 @@ export function EclipseSimulator({
 
   function getEventName(key: SimulationEventKey): string {
     if (isAnnular(simulation) && (key === "totalBegin" || key === "totalEnd")) {
-      return t(`detail.simulation.ring.${key}`);
+      return t(`detail.ring.${key}`);
     }
     return t(`detail.simulation.events.${key}`);
   }
@@ -109,8 +109,13 @@ export function EclipseSimulator({
       viewpoint === "city"
         ? t("detail.simulation.view.city", { city: cityName })
         : t(`detail.simulation.view.${type}Greatest`, { city: cityName, place });
+    const sentences = [view, t(`detail.simulation.outline.${type}`)];
+    // 日冕只在太陽完全被遮住時才畫出來
+    if (type === "lunar" || frames.some(({ coverage }) => coverage === 1)) {
+      sentences.push(t(`detail.simulation.illustrative.${type}`));
+    }
     // 英文句子之間需要空格，中文不用
-    return [view, t(`detail.simulation.outline.${type}`)].join(locale === "en" ? " " : "");
+    return sentences.join(locale === "en" ? " " : "");
   }
 
   const time = formatTime(moment.time, locale, city.timeZone);

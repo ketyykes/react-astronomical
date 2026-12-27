@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { useLocale } from "@/hooks/use-locale";
 import type { City, CityId } from "@/lib/cities";
-import { formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
+import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
 import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 
 import type { EclipseFacts, EclipseSummary, EclipseView } from "../eclipse-details.server";
@@ -27,7 +27,11 @@ export function EclipseAnswer({
   facts: EclipseFacts | null;
   city: City;
 }) {
-  const type = view?.type ?? eclipse;
+  let type: EclipseType = view?.type ?? eclipse;
+  // 全食時月亮在地平線下，實際只看得到偏食
+  if (view && type.type === "lunar" && type.kind === "total" && view.fullSeconds === 0) {
+    type = { type: "lunar", kind: "partial" };
+  }
   const obscuration = view?.obscuration ?? facts?.obscuration;
 
   return (
@@ -190,10 +194,10 @@ function getBestKey({ type, begin, best, end, fullSeconds }: EclipseView) {
     }
     return isPeakHidden ? "lunarTotalCut" : "lunarTotal";
   }
-  if (isPeakHidden) {
-    return "lunarCut";
+  if (type.kind === "partial") {
+    return isPeakHidden ? "lunarPartialCut" : "lunarPartial";
   }
-  return type.kind === "partial" ? "lunarPartial" : "lunarPenumbral";
+  return isPeakHidden ? "lunarPenumbralCut" : "lunarPenumbral";
 }
 
 function NotVisibleAnswer({
@@ -213,9 +217,6 @@ function NotVisibleAnswer({
   const values = { city: t(`cities:${city.id}`), kind: getKindName(t, eclipse) };
 
   function getOtherPlaces() {
-    if (eclipse.kind === "penumbral") {
-      return null;
-    }
     if (ids.length === 0) {
       if (facts?.type === "solar") {
         return t("detail.notVisible.greatest", { place: getPlaceName(t, facts) });
@@ -232,13 +233,19 @@ function NotVisibleAnswer({
     );
   }
 
+  const isPenumbral = eclipse.kind === "penumbral";
+
   return (
     <p className="text-lg leading-relaxed text-pretty">
-      {eclipse.kind === "penumbral"
-        ? t("detail.notVisible.penumbral", values)
-        : t(`detail.notVisible.${eclipse.type}`, values)}
+      {t(`detail.notVisible.${isPenumbral ? "penumbral" : eclipse.type}`, values)}
       {locale === "en" && " "}
       {getOtherPlaces()}
+      {isPenumbral && (
+        <>
+          {locale === "en" && " "}
+          {t("detail.notVisible.penumbralNote")}
+        </>
+      )}
     </p>
   );
 }

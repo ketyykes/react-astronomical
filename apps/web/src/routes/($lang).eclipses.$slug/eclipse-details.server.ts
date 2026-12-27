@@ -1,6 +1,7 @@
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 
 import type { Eclipse, LunarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
+import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
 import { getAdjacentEclipses } from "@/lib/astronomy/eclipses.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
 import {
@@ -9,6 +10,7 @@ import {
   getBestTime,
   getFullSeconds,
   getVisibility,
+  isPeakHidden,
 } from "@/lib/eclipse-format";
 
 const MAX_ELSEWHERE_CITIES = 5;
@@ -31,6 +33,7 @@ export interface EclipsePhase {
 export interface EclipseView {
   type: EclipseType;
   visibility: Exclude<EclipseVisibility, "none">;
+  // 看得到的時段中最大的遮蔽比例，可能小於全球的數值
   obscuration: number;
   begin: Date;
   best: Date;
@@ -119,11 +122,11 @@ function getView(eclipse: Eclipse, city: City): EclipseView | null {
     };
   }
 
-  const { contacts, kind, obscuration } = eclipse;
+  const { contacts, kind } = eclipse;
   return {
     ...common,
     type: { type: "lunar", kind },
-    obscuration,
+    obscuration: getVisibleLunarObscuration(eclipse, city.id),
     risesDuring: visibleBegin > (contacts.partialBegin ?? contacts.penumbralBegin),
     setsDuring: visibleEnd < (contacts.partialEnd ?? contacts.penumbralEnd),
     fullSeconds: getFullSeconds(contacts, cityView),
@@ -142,10 +145,8 @@ function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): Ecli
       times.totalEnd = solarView.totalEnd;
       times.partialEnd = solarView.end;
     }
-    // 日出或日落時遮得最多，表示當地食甚在地平線下，資料也沒有該時刻，改由日出或日落那一列說明
-    const isPeakHidden =
-      solarView?.peak === solarView?.visibleBegin || solarView?.peak === solarView?.visibleEnd;
-    if (!solarView || !isPeakHidden) {
+    // 當地食甚在地平線下時，改由日出或日落那一列說明
+    if (!solarView || !isPeakHidden(solarView)) {
       times.peak = solarView?.peak ?? eclipse.peak;
     }
   }

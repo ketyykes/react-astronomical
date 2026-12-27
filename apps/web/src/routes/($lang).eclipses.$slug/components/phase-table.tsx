@@ -3,40 +3,50 @@ import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import type { City } from "@/lib/cities";
+import type { EclipseType } from "@/lib/eclipse-format";
 
-import type { EclipsePhase, EclipseSummary } from "../eclipse-details.server";
+import type { EclipsePhase } from "../eclipse-details.server";
 import { LocalTime } from "./local-time";
 
 /** 各階段的時刻：看得到時為當地時刻與仰角，看不到時改列世界時供對照 */
 export function PhaseTable({
-  type,
+  localType,
   phases,
   isVisible,
   city,
 }: {
-  type: EclipseSummary["type"];
+  // 所選城市看到的類型，看不到時為全球類型
+  localType: EclipseType;
   phases: EclipsePhase[];
   isVisible: boolean;
   city: City;
 }) {
   const { t } = useTranslation(["eclipses", "cities"]);
   const cityName = t(`cities:${city.id}`);
+  const { type, kind } = localType;
+
+  function getNote(): string {
+    if (!isVisible) {
+      return t("detail.phases.noteNotVisible", { city: cityName });
+    }
+    return t(kind === "annular" ? "detail.phases.noteAnnular" : "detail.phases.note", {
+      city: cityName,
+    });
+  }
 
   function getPhaseName({ id, isBest }: EclipsePhase): string {
     if (id === "rise" || id === "set") {
       const name = t(`detail.phases.${type}${id === "rise" ? "Rise" : "Set"}`);
       return type === "solar" && isBest ? `${name}${t("detail.phases.deepest")}` : name;
     }
+    if (kind === "annular" && (id === "totalBegin" || id === "totalEnd")) {
+      return t(`detail.ring.${id}`);
+    }
     return t(`contacts.${id}`);
   }
 
   return (
-    <ContentSection
-      title={t("detail.phases.title")}
-      note={t(isVisible ? "detail.phases.note" : "detail.phases.noteNotVisible", {
-        city: cityName,
-      })}
-    >
+    <ContentSection title={t("detail.phases.title")} note={getNote()}>
       <table aria-label={t("detail.phases.title")} className="w-full text-left tabular-nums">
         <thead className="text-xs text-muted-foreground sm:text-sm">
           <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">

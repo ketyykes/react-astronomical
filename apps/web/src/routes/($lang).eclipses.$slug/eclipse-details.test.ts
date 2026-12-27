@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { findEclipse } from "@/lib/astronomy/eclipses.server";
-import { resolveCity } from "@/lib/cities";
+import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
+import { findEclipse, getAllEclipses } from "@/lib/astronomy/eclipses.server";
+import { CITIES, resolveCity } from "@/lib/cities";
 
 import { getEclipseDetails } from "./eclipse-details.server";
 
@@ -55,5 +56,36 @@ describe("日月食專頁資料", () => {
     expect(elsewhere.ids).toHaveLength(5);
     expect(elsewhere.ids).toContain("taipei");
     expect(elsewhere.ids).not.toContain("tainan");
+  });
+
+  test("lunar_view_obscuration_uses_visible_moment", () => {
+    // 倫敦 2039-06-06 月出時本影食已近尾聲，全球食甚為 0.9283
+    const london = getDetails("partial-lunar-eclipse-2039-06-06", "london");
+    expect(london.view?.obscuration).toBeCloseTo(0.107, 2);
+    expect(london.facts?.obscuration).toBe(0.9283);
+
+    // 台北 2050-05-07 清晨在食既之前月落
+    const taipei = getDetails("total-lunar-eclipse-2050-05-06", "taipei").view;
+    expect(taipei?.fullSeconds).toBe(0);
+    expect(taipei?.obscuration).toBeCloseTo(0.3, 1);
+
+    // 食甚在地平線下，但看得到一部分全食
+    expect(getDetails("total-lunar-eclipse-2029-12-20", "taipei").view?.obscuration).toBe(1);
+  });
+
+  test("lunar_view_obscuration_matches_simulation", () => {
+    for (const eclipse of getAllEclipses()) {
+      if (eclipse.type !== "lunar") continue;
+      for (const city of CITIES) {
+        const { view } = getEclipseDetails(eclipse, city);
+        if (!view) continue;
+        const { frames, peakIndex } = getEclipseSimulation(eclipse, city)!;
+        const label = `${eclipse.slug} ${city.id}`;
+
+        expect(view.obscuration, label).toBeCloseTo(frames[peakIndex].coverage, 2);
+        // 看不到全食時不能寫成 100%
+        if (view.fullSeconds === 0) expect(view.obscuration, label).toBeLessThan(1);
+      }
+    }
   });
 });
