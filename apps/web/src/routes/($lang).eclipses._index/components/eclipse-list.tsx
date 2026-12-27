@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
-import { useEclipsePath } from "@/hooks/use-eclipse-path";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { getPercent } from "@/lib/eclipse-format";
@@ -79,13 +79,13 @@ function VisibilityFilter({ visibleOnly }: { visibleOnly: boolean }) {
 function EclipseRow({ eclipse, city }: { eclipse: UpcomingEclipse; city: City }) {
   const { t } = useTranslation("eclipses");
   const { locale } = useLocale();
-  const getEclipsePath = useEclipsePath();
+  const getCityPath = useCityPath();
   const { type, kind, slug, time, visibility, obscuration = 0 } = eclipse;
   const isVisible = visibility !== "none" && visibility !== "faint";
 
   return (
     <Link
-      to={getEclipsePath(slug)}
+      to={getCityPath(`/eclipses/${slug}`)}
       className={cn(
         "group grid grid-cols-[1.5rem_4.5rem_1fr_1rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2",
         !isVisible && "text-muted-foreground",
@@ -95,7 +95,7 @@ function EclipseRow({ eclipse, city }: { eclipse: UpcomingEclipse; city: City })
       <time dateTime={time.toISOString()} className="whitespace-nowrap tabular-nums">
         {formatDate(time, locale, city.timeZone, "short")}
       </time>{" "}
-      <span className="grid gap-x-3 sm:grid-cols-[6rem_1fr] sm:[&:lang(en)]:grid-cols-[12rem_1fr]">
+      <span className="grid gap-x-3 sm:grid-cols-[6rem_1fr] sm:[&:lang(en)]:grid-cols-1 xl:[&:lang(en)]:grid-cols-[12rem_1fr]">
         <span
           className={cn(
             "underline decoration-transparent underline-offset-4 group-hover:decoration-current first-letter:uppercase",

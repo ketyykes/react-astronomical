@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { Link, useLocation } from "react-router";
 
-import { useLocale } from "@/hooks/use-locale";
+import { useCityPath } from "@/hooks/use-city-path";
 import { stripLocalePrefix } from "@/i18n/config";
 import { NAV_ITEMS } from "@/lib/navigation";
 
@@ -22,12 +22,8 @@ function updateFade(nav: HTMLElement) {
 export function MainNav() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
-  const { toLocalizedPath } = useLocale();
+  const getCityPath = useCityPath();
   const currentPath = stripLocalePrefix(pathname);
-  // 換單元時只帶觀測城市，其他查詢參數是各頁專屬的
-  const city = searchParams.get("city");
-  const citySearch = city ? `?${new URLSearchParams({ city })}` : "";
   const navRef = useRef<HTMLElement>(null);
 
   // 載入或換頁時，只捲動導覽列本身讓目前單元可見（scrollIntoView 會連整頁一起捲）
@@ -68,7 +64,7 @@ export function MainNav() {
           return (
             <li key={key} className="shrink-0">
               <Link
-                to={{ pathname: toLocalizedPath(path), search: citySearch }}
+                to={getCityPath(path)}
                 aria-current={isCurrent ? "page" : undefined}
                 className="flex h-11 min-w-11 items-center justify-center px-3 text-sm whitespace-nowrap text-muted-foreground decoration-primary decoration-2 underline-offset-8 -outline-offset-2 outline-ring hover:text-foreground focus-visible:outline-2 aria-[current=page]:text-foreground aria-[current=page]:underline"
               >

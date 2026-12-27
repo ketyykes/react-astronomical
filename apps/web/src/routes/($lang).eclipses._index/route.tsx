@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
-import { DEFAULT_LOCALE, localizePath, parseLocalePrefix } from "@/i18n/config";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
-import { buildMeta, getOrigin } from "@/lib/seo";
+import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
@@ -30,10 +30,6 @@ export function meta({ params, matches }: Route.MetaArgs) {
   const { common, eclipses } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/eclipses";
-  const breadcrumbs = [
-    { name: common.site.name, path: "/" },
-    { name: eclipses.title, path },
-  ];
 
   return buildMeta({
     origin,
@@ -41,16 +37,10 @@ export function meta({ params, matches }: Route.MetaArgs) {
     locale,
     title: eclipses.meta.title,
     description: eclipses.meta.description,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: breadcrumbs.map((item, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: item.name,
-        item: `${origin}${localizePath(item.path, locale)}`,
-      })),
-    },
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: eclipses.title, path },
+    ]),
   });
 }
 

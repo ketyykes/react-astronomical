@@ -79,7 +79,10 @@ test("visible_only_filter_is_shareable", async ({ page }) => {
   expect(new URL(page.url()).searchParams.get("visible")).toBe("1");
   await expect(rows.filter({ hasNotText: "看得到" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "全部顯示" }).click();
+  // 等換城市後的畫面更新完，否則會點到帶著舊城市的連結
+  const showAll = page.getByRole("link", { name: "全部顯示" });
+  await expect(showAll).toHaveAttribute("href", "/eclipses?city=tokyo");
+  await showAll.click();
   await expect(page).toHaveURL("/eclipses?city=tokyo");
   await expect(rows).not.toHaveCount(visible);
 });

@@ -51,7 +51,7 @@ describe("日月食資料", () => {
     const eclipse = findEclipse(committedEclipses, "solar", "2046-02-05");
     const taipei = eclipse?.type === "solar" ? eclipse.cities.taipei : undefined;
 
-    expect(taipei).toMatchObject({ kind: "partial", peakAltitude: 0 });
+    expect(taipei?.kind).toBe("partial");
     expect(taipei?.obscuration).toBeCloseTo(0.0071, 4);
     expect(taipei?.visibleBegin).toBe(taipei?.peak);
     expect(taipei?.visibleEnd).toBe(taipei?.end);

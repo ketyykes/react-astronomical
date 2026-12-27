@@ -2,7 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { EclipseGlyph } from "@/components/eclipse-glyph";
-import { useEclipsePath } from "@/hooks/use-eclipse-path";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
@@ -64,7 +64,7 @@ function Answer({
 }) {
   const { t } = useTranslation(["eclipses", "cities"]);
   const { locale } = useLocale();
-  const getEclipsePath = useEclipsePath();
+  const getCityPath = useCityPath();
   const { time, visibleBegin, visibleEnd, obscuration, fullSeconds } = eclipse;
 
   const detailValues = {
@@ -101,7 +101,7 @@ function Answer({
           components={{
             event: (
               <Link
-                to={getEclipsePath(eclipse.slug)}
+                to={getCityPath(`/eclipses/${eclipse.slug}`)}
                 className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),

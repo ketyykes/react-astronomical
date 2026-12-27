@@ -24,7 +24,6 @@ function getEclipse(kind: "total" | "annular"): SolarEclipse {
     end: "2028-01-26T04:00:00Z",
     visibleBegin: "2028-01-26T01:00:00Z",
     visibleEnd: "2028-01-26T04:00:00Z",
-    peakAltitude: 40,
   };
   return {
     type: "solar",

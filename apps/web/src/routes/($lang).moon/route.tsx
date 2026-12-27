@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
-import { DEFAULT_LOCALE, localizePath, parseLocalePrefix } from "@/i18n/config";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import {
   getMoonMonth,
@@ -12,7 +12,7 @@ import {
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
 import { getFormatter } from "@/lib/format-time";
-import { buildMeta, getOrigin } from "@/lib/seo";
+import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
@@ -56,10 +56,6 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
   const { common, moon } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/moon";
-  const breadcrumbs = [
-    { name: common.site.name, path: "/" },
-    { name: moon.name, path },
-  ];
 
   return buildMeta({
     origin,
@@ -67,16 +63,10 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
     locale,
     title: loaderData?.title ?? moon.meta.title,
     description: moon.meta.description,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: breadcrumbs.map((item, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: item.name,
-        item: `${origin}${localizePath(item.path, locale)}`,
-      })),
-    },
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: moon.name, path },
+    ]),
   });
 }
 

@@ -2,13 +2,13 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
-import { useEclipsePath } from "@/hooks/use-eclipse-path";
+import { useCityPath } from "@/hooks/use-city-path";
 
 const QUESTIONS = ["phases", "eclipses", "quarters"] as const;
 
 export function MoonFaq() {
   const { t } = useTranslation("moon");
-  const getEclipsePath = useEclipsePath();
+  const getCityPath = useCityPath();
 
   return (
     <ContentSection title={t("faq.title")}>
@@ -23,7 +23,7 @@ export function MoonFaq() {
                 components={{
                   eclipses: (
                     <Link
-                      to={getEclipsePath()}
+                      to={getCityPath("/eclipses")}
                       className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                     />
                   ),

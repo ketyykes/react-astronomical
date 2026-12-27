@@ -2,13 +2,13 @@ import { useTranslation } from "react-i18next";
 import { data, Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
-import { useEclipsePath } from "@/hooks/use-eclipse-path";
-import { DEFAULT_LOCALE, localizePath, parseLocalePrefix } from "@/i18n/config";
+import { useCityPath } from "@/hooks/use-city-path";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
-import { buildMeta, getOrigin } from "@/lib/seo";
+import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
@@ -48,11 +48,6 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
   const { name, title, description } = loaderData.page;
   const origin = getOrigin(matches);
   const path = `/eclipses/${params.slug}`;
-  const breadcrumbs = [
-    { name: common.site.name, path: "/" },
-    { name: eclipses.title, path: "/eclipses" },
-    { name, path },
-  ];
 
   return buildMeta({
     origin,
@@ -60,22 +55,17 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
     locale,
     title,
     description,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: breadcrumbs.map((item, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: item.name,
-        item: `${origin}${localizePath(item.path, locale)}`,
-      })),
-    },
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: eclipses.title, path: "/eclipses" },
+      { name, path },
+    ]),
   });
 }
 
 export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
-  const getEclipsePath = useEclipsePath();
+  const getCityPath = useCityPath();
   const {
     eclipse,
     city,
@@ -99,7 +89,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
             <ol className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
               <li>
                 <Link
-                  to={getEclipsePath()}
+                  to={getCityPath("/eclipses")}
                   className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
                   {t("title")}

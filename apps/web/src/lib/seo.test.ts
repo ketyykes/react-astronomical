@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { buildMeta } from "@/lib/seo";
+import { buildBreadcrumbs, buildMeta } from "@/lib/seo";
 
 const ORIGIN = "https://example.com";
 
@@ -28,5 +28,23 @@ describe("buildMeta", () => {
       })),
     );
     expect(meta).toContainEqual({ property: "og:url", content: `${ORIGIN}/` });
+  });
+});
+
+describe("buildBreadcrumbs", () => {
+  test("build_breadcrumbs_creates_localized_absolute_items", () => {
+    const items = [
+      { name: "Home", path: "/" },
+      { name: "Eclipses", path: "/eclipses" },
+    ];
+
+    expect(buildBreadcrumbs(ORIGIN, "en", items)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/en` },
+        { "@type": "ListItem", position: 2, name: "Eclipses", item: `${ORIGIN}/en/eclipses` },
+      ],
+    });
   });
 });

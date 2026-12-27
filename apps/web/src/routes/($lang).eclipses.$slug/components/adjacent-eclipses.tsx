@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { useEclipsePath } from "@/hooks/use-eclipse-path";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 
 import type { EclipseSummary } from "../eclipse-details.server";
@@ -22,7 +22,7 @@ export function AdjacentEclipses({
 }) {
   const { t } = useTranslation("eclipses");
   const { locale } = useLocale();
-  const getEclipsePath = useEclipsePath();
+  const getCityPath = useCityPath();
 
   return (
     <nav
@@ -30,7 +30,7 @@ export function AdjacentEclipses({
       className="flex flex-col border-y max-sm:divide-y sm:flex-row sm:justify-between sm:gap-6"
     >
       {previous && (
-        <Link to={getEclipsePath(previous.slug)} className={LINK_CLASS}>
+        <Link to={getCityPath(`/eclipses/${previous.slug}`)} className={LINK_CLASS}>
           <ChevronLeft aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span>
             <span className="text-sm text-muted-foreground">{t("detail.adjacent.previous")}</span>{" "}
@@ -40,7 +40,7 @@ export function AdjacentEclipses({
       )}
       {next && (
         <Link
-          to={getEclipsePath(next.slug)}
+          to={getCityPath(`/eclipses/${next.slug}`)}
           className={`${LINK_CLASS} max-sm:justify-between sm:ml-auto sm:text-right`}
         >
           <span>

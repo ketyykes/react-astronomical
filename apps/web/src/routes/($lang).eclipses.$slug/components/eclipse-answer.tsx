@@ -5,13 +5,12 @@ import { Link } from "react-router";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { useLocale } from "@/hooks/use-locale";
 import type { City, CityId } from "@/lib/cities";
+import { getDirectionKey } from "@/lib/direction";
 import { type EclipseType, formatDuration, formatFullDate, getPercent } from "@/lib/eclipse-format";
 import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 
 import type { EclipseFacts, EclipseSummary, EclipseView } from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
-
-const DIRECTIONS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
 export function EclipseAnswer({
@@ -103,7 +102,7 @@ function VisibleAnswer({
     return t("detail.end.finish", { time });
   }
 
-  const direction = t(`detail.directions.${DIRECTIONS[Math.round(view.azimuth / 45) % 8]}`);
+  const direction = t(`detail.directions.${getDirectionKey(view.azimuth)}`);
   const body = t(`detail.body.${type.type}`);
   let position: string;
   if (best.getTime() === begin.getTime()) {

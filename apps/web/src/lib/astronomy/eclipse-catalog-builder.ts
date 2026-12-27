@@ -30,7 +30,7 @@ import { CITIES, type CityId } from "@/lib/cities";
 export type SolarEclipseKind = "total" | "annular" | "hybrid" | "partial";
 export type LunarEclipseKind = "total" | "partial" | "penumbral";
 
-// 時刻一律為 UTC 的 ISO 字串（到秒），仰角為含大氣折射的整數度
+// 時刻一律為 UTC 的 ISO 字串（到秒）
 export interface SolarCityView {
   // 太陽在地平線上時看得到的類型；全食階段若在日出前或日落後則為 partial
   kind: "total" | "annular" | "partial";
@@ -47,8 +47,6 @@ export interface SolarCityView {
   // 初虧至復圓期間太陽在地平線上的起訖；若太陽落下後又升起而分成兩段，取遮蔽最大的那段
   visibleBegin: string;
   visibleEnd: string;
-  // peak 當時的太陽仰角
-  peakAltitude: number;
 }
 
 export interface SolarEclipse {
@@ -73,8 +71,6 @@ export interface LunarCityView {
   // 上述階段中月亮在地平線上的起訖
   visibleBegin: string;
   visibleEnd: string;
-  // 食甚當時的月亮仰角；食甚時月亮在地平線下則為負值
-  peakAltitude: number;
 }
 
 export interface LunarEclipse {
@@ -358,7 +354,6 @@ function getSolarCityView(globalPeak: number, observer: Observer): SolarCityView
     end: toIsoSeconds(end),
     visibleBegin: toIsoSeconds(best.period.begin),
     visibleEnd: toIsoSeconds(best.period.end),
-    peakAltitude: round(getAltitude(Body.Sun, best.time, observer), 0),
   };
   const { total_begin: totalBegin, total_end: totalEnd } = local;
   if (totalBegin && totalEnd && (totalBegin.altitude > 0 || totalEnd.altitude > 0)) {
@@ -426,7 +421,6 @@ function buildLunarEclipse(eclipse: LunarEclipseInfo): LunarEclipse {
         visibility: period.begin === begin && period.end === end ? "all" : "part",
         visibleBegin: toIsoSeconds(period.begin),
         visibleEnd: toIsoSeconds(period.end),
-        peakAltitude: round(getAltitude(Body.Moon, peakTime, observer), 0),
       };
     }
   }

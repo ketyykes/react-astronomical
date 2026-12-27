@@ -25,6 +25,24 @@ export function getAlternates(origin: string, path: string) {
   ];
 }
 
+/** 產生 BreadcrumbList 的 JSON-LD；items 由首頁依序到目前頁面，path 不含語系前綴 */
+export function buildBreadcrumbs(
+  origin: string,
+  locale: Locale,
+  items: { name: string; path: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(({ name, path }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: `${origin}${localizePath(path, locale)}`,
+    })),
+  };
+}
+
 /** 產生公開頁面的中繼資料；path 不含語系前綴，網址一律為不含查詢參數的絕對網址 */
 export function buildMeta({
   origin,

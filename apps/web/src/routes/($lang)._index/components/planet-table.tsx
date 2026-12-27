@@ -4,9 +4,8 @@ import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { VisiblePlanet } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
-
-const DIRECTIONS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
 // 四捨五入後的 -0 改為 0，負號使用減號字元才會與數字等寬
 function formatMagnitude(magnitude: number): string {
@@ -53,7 +52,7 @@ export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city:
                   </time>
                 </td>
                 <td>
-                  {t(`sky:directions.${DIRECTIONS[Math.round(azimuth / 45) % 8]}`)}{" "}
+                  {t(`sky:directions.${getDirectionKey(azimuth)}`)}{" "}
                   <span className="text-muted-foreground">{Math.round(azimuth) % 360}°</span>
                 </td>
                 <td className="text-right">{Math.round(altitude)}°</td>

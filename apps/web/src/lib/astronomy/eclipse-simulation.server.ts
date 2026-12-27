@@ -39,11 +39,9 @@ export interface EclipseSimulation {
   // greatest 為日食的食甚地點，或月食食甚時月亮高掛的地點
   viewpoint: "city" | "greatest";
   location: { latitude: number; longitude: number };
-  // 被遮天體（日食為太陽、月食為月球）的半徑，作為長度單位
-  bodyRadius: 1;
-  // 遮蔽者（日食為月球、月食為地球本影）在 peakIndex 時的半徑
+  // 遮蔽者（日食為月球、月食為地球本影）在 peakIndex 時的半徑，單位為被遮天體（日食為太陽、月食為月球）的視半徑
   coverRadius: number;
-  // 只有月食提供
+  // 只有月食提供，單位同上
   penumbraRadius?: number;
   // 食甚；食甚在地平線下時為看得到的時段中最精彩的時刻
   peakIndex: number;
@@ -352,7 +350,6 @@ export function getEclipseSimulation(eclipse: Eclipse, city: City): EclipseSimul
     type: eclipse.type,
     viewpoint,
     location,
-    bodyRadius: 1,
     coverRadius: round(coverRadius, 4),
     ...(penumbraRadius !== undefined && { penumbraRadius: round(penumbraRadius, 4) }),
     peakIndex,
