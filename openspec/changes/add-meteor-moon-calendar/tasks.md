@@ -18,10 +18,10 @@
 
 Depends on: §1, §2
 
-- [ ] 3.1 RED: write tests `meteor_list_answers_next_shower`, `meteor_list_rows_are_complete`
-- [ ] 3.2 GREEN: 新增 `/meteor-showers` 列表頁，登錄導覽與公開頁面
-- [ ] 3.3 RED: write tests `shower_page_answers_when_to_watch`, `rate_chart_has_table_equivalent`, `unknown_shower_returns_404`
-- [ ] 3.4 GREEN: 新增流星雨專頁與每小時預估圖表
+- [x] 3.1 RED: write tests `meteor_list_answers_next_shower`, `meteor_list_rows_are_complete`
+- [x] 3.2 GREEN: 新增 `/meteor-showers` 列表頁，登錄導覽與公開頁面
+- [x] 3.3 RED: write tests `shower_page_answers_when_to_watch`, `rate_chart_has_table_equivalent`, `unknown_shower_returns_404`
+- [x] 3.4 GREEN: 新增流星雨專頁與每小時預估圖表
 
 ## 4. 天象時間表與行事曆
 
