@@ -134,7 +134,7 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
       naturalLanguageProperties;
     expect(title, name).toBeTruthy();
     expect(description, name).toBeTruthy();
-    expect(annotations, name).toEqual({ effectHint: "none" });
+    expect(annotations, name).toEqual({ effectHint: "none", readOnlyHint: true });
     expect(inputSchema, name).toMatchObject({
       type: "object",
       properties: {
@@ -189,7 +189,7 @@ test("webmcp_supports_earlier_interface", async ({ page }) => {
     expect(fields.description, name).toBeTruthy();
     expect(fields, name).toEqual({
       ...naturalLanguageProperties,
-      annotations: { readOnlyHint: true },
+      annotations: { effectHint: "none", readOnlyHint: true },
     });
   }
 

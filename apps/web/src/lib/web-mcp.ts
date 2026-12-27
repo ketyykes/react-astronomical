@@ -6,6 +6,7 @@ interface ToolProperties {
   description: string;
   inputSchema: object;
   outputSchema: object;
+  annotations: { effectHint: "none"; readOnlyHint: true };
 }
 
 export interface ToolManager {
@@ -13,8 +14,7 @@ export interface ToolManager {
     // 頂層的說明欄位供 document.modelContext 讀取，window.toolManager 則讀取 naturalLanguageProperties
     tool: ToolProperties & {
       name: string;
-      annotations: { readOnlyHint: true };
-      naturalLanguageProperties: ToolProperties & { annotations: { effectHint: "none" } };
+      naturalLanguageProperties: ToolProperties;
       execute(input: Record<string, unknown>, options: { signal: AbortSignal }): Promise<unknown>;
     },
     options: { signal: AbortSignal },
@@ -68,19 +68,19 @@ export async function registerWebMcpTools(toolManager: ToolManager, signal: Abor
 
   await Promise.all(
     Object.entries(paths).map(([path, { get }]) => {
-      const properties = {
+      const properties: ToolProperties = {
         title: get.summary,
         description: get.description,
         inputSchema: createInputSchema(get.parameters),
         outputSchema: get.responses[200].content["application/json"].schema,
+        // 規格為 effectHint，瀏覽器目前讀取 readOnlyHint，兩者都表示只讀取資料
+        annotations: { effectHint: "none", readOnlyHint: true },
       };
       return toolManager.registerTool(
         {
           name: get.operationId,
           ...properties,
-          annotations: { readOnlyHint: true },
-          // effectHint 等同 readOnlyHint，表示只讀取資料
-          naturalLanguageProperties: { ...properties, annotations: { effectHint: "none" } },
+          naturalLanguageProperties: properties,
           execute: (input, options) => callApi(path, input, options.signal),
         },
         { signal },
