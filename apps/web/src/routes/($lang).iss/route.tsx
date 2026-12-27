@@ -16,6 +16,7 @@ import { IssFaq } from "./components/iss-faq";
 import { IssSource } from "./components/iss-source";
 import { PassChart } from "./components/pass-chart";
 import { PassTable } from "./components/pass-table";
+import { findPassIndex } from "./selected-pass";
 
 /** 過境最高點那一刻的星圖與路徑 */
 function getPassChart(pass: IssPass, city: City, orbit: IssOrbit) {
@@ -37,14 +38,16 @@ export async function loader({ url }: Route.LoaderArgs) {
   }
 
   const passes = getIssPasses(now, city, orbit);
-  const [next] = passes;
+  const selectedIndex = findPassIndex(passes, url.searchParams.get("pass"));
+  const selected = passes.at(selectedIndex);
   return {
     city,
     now,
     forecast: {
       orbitEpoch: orbit.epoch,
       passes,
-      chart: next ? getPassChart(next, city, orbit) : null,
+      selectedIndex,
+      chart: selected ? getPassChart(selected, city, orbit) : null,
     },
   };
 }
@@ -90,13 +93,19 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
               t("name")
             )}
           </h1>
-          {forecast && <CityPicker cityId={city.id} />}
+          {forecast && <CityPicker cityId={city.id} resetParam="pass" />}
           {chart && answer}
         </div>
         {/* 沒有星圖時，由答案補上右欄 */}
-        {chart ? <PassChart {...chart} city={city} /> : answer}
+        {chart ? (
+          <PassChart {...chart} isNext={forecast.selectedIndex === 0} now={now} city={city} />
+        ) : (
+          answer
+        )}
       </div>
-      {forecast && forecast.passes.length > 0 && <PassTable passes={forecast.passes} city={city} />}
+      {forecast && forecast.passes.length > 0 && (
+        <PassTable passes={forecast.passes} selectedIndex={forecast.selectedIndex} city={city} />
+      )}
       <IssFaq />
       {forecast && <IssSource orbitEpoch={forecast.orbitEpoch} city={city} />}
     </div>

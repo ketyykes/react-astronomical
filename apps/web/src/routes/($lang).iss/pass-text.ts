@@ -30,10 +30,19 @@ function isSamePoint(a: IssPassPoint, b: IssPassPoint): boolean {
   return Math.abs(a.time.getTime() - b.time.getTime()) < SAME_POINT_MS;
 }
 
-/** 開頭的答案：什麼時候開始、持續多久，以及從哪裡出現、最高多高、在哪裡消失 */
+/**
+ * 一次過境的說明：什麼時候開始、持續多久，以及從哪裡出現、最高多高、在哪裡消失。
+ * isSelected 代表這是訪客選的過境，不是下一次
+ */
 export function getPassAnswer(
   t: IssText,
-  { pass, now, city, locale }: { pass: IssPass; now: Date; city: City; locale: Locale },
+  {
+    pass,
+    now,
+    city,
+    locale,
+    isSelected = false,
+  }: { pass: IssPass; now: Date; city: City; locale: Locale; isSelected?: boolean },
 ): string {
   const { start, startReason, peak, end, endReason } = pass;
   const { timeZone } = city;
@@ -65,8 +74,15 @@ export function getPassAnswer(
     shape = "peakAtEnd";
   }
 
+  let introKey: "next" | "inProgress" | "selected" = "next";
+  if (isSelected) {
+    introKey = "selected";
+  } else if (isInProgress) {
+    introKey = "inProgress";
+  }
+
   const minutes = getPassMinutes(pass);
-  const intro = t(isInProgress ? "answer.inProgress" : "answer.next", {
+  const intro = t(`answer.${introKey}`, {
     city: t(`cities:${city.id}`),
     when,
     duration: minutes === 0 ? t("duration.underMinute") : t("duration.minutes", { count: minutes }),

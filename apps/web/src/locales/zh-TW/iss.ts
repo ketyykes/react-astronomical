@@ -36,6 +36,8 @@ export default {
   answer: {
     next: "下一次在{{city}}看得到國際太空站，是{{when}}，持續{{duration}}。",
     inProgress: "國際太空站正在飛過{{city}}的天空，現在抬頭就看得到。",
+    // 放在星圖旁，與開頭「下一次」的答案區別
+    selected: "這是你選的過境，不是下一次：{{when}} 在{{city}}看得到國際太空站，持續{{duration}}。",
     // 接在上面的句子之後，依最高點落在途中、起點或終點選用
     peakBetween: "{{start}}，{{time}} 在{{direction}}方升到最高，仰角 {{altitude}} 度，{{end}}。",
     peakAtStart: "{{start}}，那時就是最高點，接著越飛越低，{{end}}。",
@@ -58,16 +60,21 @@ export default {
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖，畫出國際太空站從{{start}}方到{{end}}方的路徑",
     caption: "{{date}} {{time}} 的星空，箭頭是太空站飛行的方向。",
+    next: "下一次過境",
+    selected: "你選的過境",
+    backToNext: "回到下一次過境",
   },
   passes: {
     title: "未來 7 天的過境",
-    note: "時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度，頭頂正上方是 90 度。",
+    note: "點選日期，上面的星圖會換成那一次的路徑。時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度，頭頂正上方是 90 度。",
     date: "日期",
     start: "開始",
     peak: "最高",
     end: "結束",
     duration: "持續",
     best: "最值得看",
+    show: "{{time}} 的星圖",
+    current: "星圖顯示中",
     startReasons: { shadow: "離開影子", twilight: "天色變暗" },
     endReasons: { shadow: "進入影子", twilight: "天色變亮" },
     minutes: "{{count}} 分鐘",
@@ -85,7 +92,7 @@ export default {
     plane: {
       question: "怎麼分辨太空站和飛機？",
       answer:
-        "太空站的光是穩定的，<spot>不會閃燈，也不會轉彎</spot>，飛機則有一閃一閃的燈。太空站看起來也比一般飛機快得多，它的時速約 2 萬 8 千公里，飛機大約只有 965 公里。",
+        "太空站的光是穩定的，<spot>不會閃燈，也不會轉彎</spot>，飛機則有一閃一閃的燈。太空站看起來也比一般飛機快得多，它的時速約 2 萬 8 千公里，飛機大約只有 1,000 公里。",
     },
     vanish: {
       question: "太空站為什麼會飛到一半突然消失？",

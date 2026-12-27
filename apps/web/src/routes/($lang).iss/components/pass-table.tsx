@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
 import type { City } from "@/lib/cities";
@@ -8,9 +10,19 @@ import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 
 import { getPassMinutes } from "../pass-text";
+import { CHART_ID, getPassParam } from "../selected-pass";
 
-export function PassTable({ passes, city }: { passes: IssPass[]; city: City }) {
+export function PassTable({
+  passes,
+  selectedIndex,
+  city,
+}: {
+  passes: IssPass[];
+  selectedIndex: number;
+  city: City;
+}) {
   const { t } = useTranslation(["iss", "cities"]);
+  const getCityPath = useCityPath();
   const highest = passes.reduce((a, b) => (b.peak.altitude > a.peak.altitude ? b : a));
 
   return (
@@ -34,10 +46,13 @@ export function PassTable({ passes, city }: { passes: IssPass[]; city: City }) {
           </tr>
         </thead>
         <tbody>
-          {passes.map((pass) => (
+          {passes.map((pass, index) => (
             <PassRow
               key={pass.start.time.toISOString()}
               pass={pass}
+              // 下一次是預設值，網址不必指定
+              path={getCityPath(index === 0 ? "/iss" : `/iss?pass=${getPassParam(pass)}`)}
+              isSelected={index === selectedIndex}
               // 只有一次時不必比較
               isBest={pass === highest && passes.length > 1}
               city={city}
@@ -52,7 +67,19 @@ export function PassTable({ passes, city }: { passes: IssPass[]; city: City }) {
   );
 }
 
-function PassRow({ pass, isBest, city }: { pass: IssPass; isBest: boolean; city: City }) {
+function PassRow({
+  pass,
+  path,
+  isSelected,
+  isBest,
+  city,
+}: {
+  pass: IssPass;
+  path: string;
+  isSelected: boolean;
+  isBest: boolean;
+  city: City;
+}) {
   const { t } = useTranslation("iss");
   const { locale } = useLocale();
   const { start, startReason, peak, end, endReason } = pass;
@@ -60,15 +87,32 @@ function PassRow({ pass, isBest, city }: { pass: IssPass; isBest: boolean; city:
   const minutes = getPassMinutes(pass);
 
   return (
-    <tr className="border-b *:py-3 *:align-baseline *:not-last:pr-2">
+    <tr className="border-b *:align-baseline *:not-last:pr-2 [&>td]:py-3">
       <th scope="row" className="font-bold">
-        {formatDate(start.time, locale, city.timeZone, "short")}{" "}
-        <span className="block text-xs font-normal text-muted-foreground sm:inline">
-          {weekdayFormatter.format(start.time)}
-        </span>
-        {isBest && (
-          <span className="mt-1 block text-xs text-primary sm:text-sm">{t("passes.best")}</span>
-        )}
+        {/* 連結填滿整格，方便手指點選 */}
+        <Link
+          to={`${path}#${CHART_ID}`}
+          aria-current={isSelected ? "true" : undefined}
+          className="group block py-3 outline-ring focus-visible:outline-2"
+        >
+          <span className="underline decoration-border underline-offset-4 group-hover:decoration-current group-aria-current:decoration-primary group-aria-current:decoration-2">
+            {formatDate(start.time, locale, city.timeZone, "short")}
+          </span>{" "}
+          <span className="block text-xs font-normal text-muted-foreground sm:inline">
+            {weekdayFormatter.format(start.time)}
+          </span>
+          {/* 同一天可能有兩次，以時刻區別 */}
+          <span className="sr-only">
+            {" "}
+            {t("passes.show", { time: formatTime(start.time, locale, city.timeZone) })}
+          </span>
+          {isBest && (
+            <span className="mt-1 block text-xs text-primary sm:text-sm">{t("passes.best")}</span>
+          )}
+          {isSelected && (
+            <span className="mt-1 block text-xs font-normal sm:text-sm">{t("passes.current")}</span>
+          )}
+        </Link>
       </th>
       <PointCell
         point={start}

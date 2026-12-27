@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { CITIES } from "../src/lib/cities";
 import { NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
 
 // 軌道根數來自 fixtures/launch-server.ts，時間是今天；過境次數隨日期改變，可能一次都沒有
@@ -20,8 +21,24 @@ function getText(html: string) {
 async function getPasses(request: APIRequestContext, city: string) {
   const response = await request.get(`/api/v1/iss?city=${city}`);
   expect(response.status(), city).toBe(200);
-  const { data } = (await response.json()) as { data: { passes: { start: { time: string } }[] } };
+  const { data } = (await response.json()) as {
+    data: { passes: Record<"start" | "peak" | "end", { time: string }>[] };
+  };
   return data.passes;
+}
+
+/**
+ * 找一座 7 天內至少有兩次過境的城市。以假根數試算全年每一天，隨時都至少有兩座城市符合；
+ * 第一次過境快結束的不選，避免測試途中「下一次」換成別次
+ */
+async function findCityWithPasses(request: APIRequestContext) {
+  for (const city of CITIES) {
+    const passes = await getPasses(request, city.id);
+    if (passes.length > 1 && Date.parse(passes[0].end.time) - Date.now() > 5 * 60_000) {
+      return { city, passes };
+    }
+  }
+  throw new Error("沒有任何城市有兩次以上的過境");
 }
 
 test("iss_page_answers_next_pass", async ({ request, baseURL }) => {
@@ -78,6 +95,67 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
 
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) => {
+  const { city, passes } = await findCityWithPasses(request);
+  const second = passes[1];
+  const param = `${second.peak.time.slice(0, 16)}Z`;
+  const peakTime = new Date(second.peak.time).toLocaleTimeString("zh-TW", {
+    timeZone: city.timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+
+  const chart = page.getByRole("img", { name: /星圖/ });
+  const currentLink = page.locator("tbody a[aria-current=true]");
+  const links = page.getByRole("table", { name: "未來 7 天的過境" }).getByRole("link");
+  const nextAnswer = page.getByText(/^下一次在.*看得到國際太空站|^國際太空站正在飛過/);
+  const selectedAnswer = page.getByText(/^這是你選的過境，不是下一次：/);
+
+  // 手機上星圖在清單上方，選取後要看得到變化
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/iss?city=${city.id}`);
+  const answer = await nextAnswer.textContent();
+  const chartName = (await chart.getAttribute("aria-label"))!;
+  await expect(currentLink).toHaveCount(1);
+  await expect(links.first()).toHaveAttribute("aria-current", "true");
+  await expect(selectedAnswer).toHaveCount(0);
+
+  await links.nth(1).click();
+  await expect(selectedAnswer).toBeVisible();
+  const url = new URL(page.url());
+  expect(url.searchParams.get("pass")).toBe(param);
+  expect(url.searchParams.get("city")).toBe(city.id);
+  await expect(chart).not.toHaveAccessibleName(chartName);
+  await expect(chart).toHaveAccessibleName(new RegExp(peakTime));
+  await expect(chart).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByRole("group", { name: "你選的過境" })).toBeFocused();
+  await expect(currentLink).toHaveCount(1);
+  await expect(links.nth(1)).toHaveAttribute("aria-current", "true");
+  // 開頭仍然回答下一次
+  await expect(nextAnswer).toHaveText(answer!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // 分享的網址不需要 JavaScript，正式網址不含選取的過境
+  const html = await getHtml(request, `${url.pathname}${url.search}`);
+  expect(getText(html)).toContain("這是你選的過境，不是下一次：");
+  expect(html).toContain(`<link rel="canonical" href="${baseURL}/iss"/>`);
+
+  await page.getByRole("link", { name: "回到下一次過境" }).click();
+  await expect(selectedAnswer).toHaveCount(0);
+  await expect(chart).toHaveAccessibleName(chartName);
+  expect(new URL(page.url()).searchParams.has("pass")).toBe(false);
+  await expect(page.getByRole("group", { name: "下一次過境" })).toBeFocused();
+
+  // 別座城市的過境不同，換城市時不保留選取
+  await links.nth(1).click();
+  await expect(selectedAnswer).toBeVisible();
+  const other = CITIES.find(({ id }) => id !== city.id)!;
+  await page.getByRole("combobox", { name: "觀測城市" }).selectOption(other.id);
+  await expect(page).toHaveURL(`/iss?city=${other.id}`);
+  await expect(selectedAnswer).toHaveCount(0);
 });
 
 test("iss_page_explains_missing_orbit", async ({ request }) => {

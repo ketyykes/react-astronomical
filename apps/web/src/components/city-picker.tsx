@@ -5,12 +5,15 @@ import { Form, useSearchParams, useSubmit } from "react-router";
 
 import { CITIES, type CityId } from "@/lib/cities";
 
-/** 觀測城市選單：GET 表單把選擇寫進網址並保留其他查詢參數，沒有 JavaScript 時用按鈕送出 */
-export function CityPicker({ cityId }: { cityId: CityId }) {
+/**
+ * 觀測城市選單：GET 表單把選擇寫進網址並保留其他查詢參數，沒有 JavaScript 時用按鈕送出。
+ * resetParam 是只對目前城市有意義的查詢參數，換城市時清除
+ */
+export function CityPicker({ cityId, resetParam }: { cityId: CityId; resetParam?: string }) {
   const { t } = useTranslation(["common", "cities"]);
   const submit = useSubmit();
   const [searchParams] = useSearchParams();
-  const otherParams = [...searchParams].filter(([name]) => name !== "city");
+  const otherParams = [...searchParams].filter(([name]) => name !== "city" && name !== resetParam);
   const selectRef = useRef<HTMLSelectElement>(null);
 
   // 上一頁、下一頁時讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失

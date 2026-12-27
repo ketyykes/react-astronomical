@@ -37,6 +37,8 @@ export default {
     next: "The next time you can see the International Space Station from {{city}} is {{when}}, for {{duration}}.",
     inProgress:
       "The International Space Station is crossing the sky over {{city}} right now, so look up.",
+    selected:
+      "This is the pass you picked, not the next one: you can see the International Space Station from {{city}} {{when}}, for {{duration}}.",
     peakBetween:
       "{{start}}. It is highest at {{time}} in the {{direction}}, {{altitude}}° up, and {{end}}.",
     peakAtStart: "{{start}}. It is highest at that moment, then sinks lower and {{end}}.",
@@ -61,16 +63,21 @@ export default {
     label:
       "Star chart for {{city}} on {{date}} at {{time}}, showing the space station's path from the {{start}} to the {{end}}",
     caption: "The sky on {{date}} at {{time}}. The arrow shows which way the station is moving.",
+    next: "Next pass",
+    selected: "The pass you picked",
+    backToNext: "Back to the next pass",
   },
   passes: {
     title: "Passes in the next 7 days",
-    note: "Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°, and straight overhead is 90°.",
+    note: "Pick a date to see that pass on the star chart above. Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°, and straight overhead is 90°.",
     date: "Date",
     start: "Start",
     peak: "Highest",
     end: "End",
     duration: "Lasts",
     best: "Best pass",
+    show: "at {{time}} on the star chart",
+    current: "On the chart",
     startReasons: { shadow: "leaves shadow", twilight: "sky darkens" },
     endReasons: { shadow: "enters shadow", twilight: "sky brightens" },
     minutes: "{{count}} min",
@@ -88,7 +95,7 @@ export default {
     plane: {
       question: "How do you tell the space station from a plane?",
       answer:
-        "The space station shines with a steady light: it has <spot>no flashing lights and does not change direction</spot>, while a plane's lights blink. It also moves much faster, at about 28,000 km/h (17,500 mph) compared with roughly 965 km/h (600 mph) for a plane.",
+        "The space station shines with a steady light: it has <spot>no flashing lights and does not change direction</spot>, while a plane's lights blink. It also moves much faster, at about 28,000 km/h (17,500 mph) compared with roughly 1,000 km/h (600 mph) for a plane.",
     },
     vanish: {
       question: "Why does the space station suddenly disappear?",
