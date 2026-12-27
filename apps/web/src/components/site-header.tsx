@@ -14,7 +14,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6 lg:flex-nowrap">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6 xl:flex-nowrap">
         <Link
           to={toLocalizedPath("/")}
           className="my-4 flex items-center gap-3 outline-offset-4 outline-ring focus-visible:outline-2"
