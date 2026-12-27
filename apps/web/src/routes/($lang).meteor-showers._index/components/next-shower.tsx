@@ -6,36 +6,29 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatFullDate } from "@/lib/eclipse-format";
 import { formatTime } from "@/lib/format-time";
+import { formatWindow, getViewingText, roundToHour } from "@/lib/meteor-format";
 
 import type { UpcomingShower } from "../upcoming-showers.server";
-import { formatWindow, getMoonKey } from "./format-window";
-
-const HOUR = 3_600_000;
 
 /** 開頭的答案：下一場流星雨與所選城市的觀賞條件，每句都可單獨引用 */
-export function NextShower({ shower, city }: { shower: UpcomingShower; city: City }) {
+export function NextShower({ showers, city }: { showers: UpcomingShower[]; city: City }) {
   const { t } = useTranslation(["meteors", "cities"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  const { id, peak, best, moon, isRadiantNeverUp } = shower;
+  const [next] = showers;
+  // 下一場看不到時，改找之後第一場看得到的
+  const visible = next.best ? undefined : showers.find(({ best }) => best);
   const cityName = t(`cities:${city.id}`);
-  // 預報本身有數小時誤差，只呈現到整點
-  const roundedPeak = new Date(Math.round(peak.getTime() / HOUR) * HOUR);
-  const time = formatTime(roundedPeak, locale, city.timeZone);
+  const peak = roundToHour(next.peak);
+  const time = formatTime(peak, locale, city.timeZone);
 
-  let viewing: string;
-  if (best) {
-    viewing = t("answer.best", {
-      city: cityName,
-      window: formatWindow(t, best, locale, city.timeZone),
-      rate: best.rate,
-      moon: t(`moon.${getMoonKey(best.interference, moon.illumination)}`),
-    });
-  } else if (isRadiantNeverUp) {
-    viewing = t("answer.belowHorizon", { city: cityName });
-  } else {
-    viewing = t("answer.lowRate", { city: cityName });
-  }
+  // 流星雨名稱的連結，文字由翻譯填入
+  const getShowerLink = (id: UpcomingShower["id"]) => (
+    <Link
+      to={getCityPath(`/meteor-showers/${id}`)}
+      className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -45,23 +38,35 @@ export function NextShower({ shower, city }: { shower: UpcomingShower; city: Cit
             t={t}
             i18nKey="answer.next"
             values={{
-              name: t(`names.${id}`),
-              date: formatFullDate(roundedPeak, locale, city.timeZone),
+              name: t(`names.${next.id}`),
+              date: formatFullDate(peak, locale, city.timeZone),
               time,
               hour: Number(time.slice(0, 2)),
               city: cityName,
             }}
             components={{
-              shower: (
-                <Link
-                  to={getCityPath(`/meteor-showers/${id}`)}
-                  className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-                />
-              ),
+              shower: getShowerLink(next.id),
             }}
           />
         </p>
-        <p>{viewing}</p>
+        <p>
+          {getViewingText(t, next, cityName, locale, city.timeZone)}
+          {visible?.best && (
+            <>
+              {locale === "en" && " "}
+              <Trans
+                t={t}
+                i18nKey="answer.nextVisible"
+                values={{
+                  city: cityName,
+                  name: t(`names.${visible.id}`),
+                  window: formatWindow(t, visible.best, locale, city.timeZone),
+                }}
+                components={{ shower: getShowerLink(visible.id) }}
+              />
+            </>
+          )}
+        </p>
       </div>
       <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
         {t("answer.note")}

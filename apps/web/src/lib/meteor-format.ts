@@ -1,7 +1,15 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
+import type { ShowerNight } from "@/lib/astronomy/meteor-showers.server";
 import { formatDate, formatTime } from "@/lib/format-time";
+
+const HOUR = 3_600_000;
+
+/** 極大時刻的預報本身有數小時誤差，只呈現到整點 */
+export function roundToHour(peak: Date): Date {
+  return new Date(Math.round(peak.getTime() / HOUR) * HOUR);
+}
 
 /** 最佳觀賞時段的當地日期與時刻；跨過午夜時起訖各自標日期 */
 export function formatWindow(
@@ -31,4 +39,30 @@ export function getMoonKey(
     return "outsideWindow";
   }
   return interference;
+}
+
+/** 說明所選城市何時看得到、大約幾顆，看不到時說明原因；每句都可單獨引用 */
+export function getViewingText(
+  t: TFunction<"meteors">,
+  {
+    best,
+    moon,
+    isRadiantNeverUp,
+  }: Pick<ShowerNight, "best" | "moon"> & { isRadiantNeverUp: boolean },
+  cityName: string,
+  locale: Locale,
+  timeZone: string,
+): string {
+  if (best) {
+    return t("answer.best", {
+      city: cityName,
+      window: formatWindow(t, best, locale, timeZone),
+      rate: best.rate,
+      moon: t(`moon.${getMoonKey(best.interference, moon.illumination)}`),
+    });
+  }
+  if (isRadiantNeverUp) {
+    return t("answer.belowHorizon", { city: cityName });
+  }
+  return t("answer.lowRate", { city: cityName });
 }

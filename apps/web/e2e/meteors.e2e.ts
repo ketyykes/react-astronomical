@@ -29,6 +29,10 @@ test("meteor_list_answers_next_shower", async ({ request, baseURL }) => {
   expect(sydney).toMatch(
     /The next meteor shower is the [A-Za-z ]+, peaking around \d{2}:00 on [A-Z][a-z]+ \d{1,2}, \d{4} \(Sydney time\)\./,
   );
+  // 下一場在雪梨看不到時，接著說明看得到的是哪一場
+  expect(sydney).toMatch(
+    /The best time to watch from Sydney is|The next shower you can see from Sydney is the [A-Za-z ]+, best watched [^.]*\d{2}:\d{2}/,
+  );
 });
 
 test("meteor_list_rows_are_complete", async ({ page }) => {
@@ -49,4 +53,65 @@ test("meteor_list_rows_are_complete", async ({ page }) => {
 
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("shower_page_answers_when_to_watch", async ({ request, baseURL }) => {
+  const html = await getHtml(request, "/meteor-showers/quadrantids");
+  const text = getText(html);
+  expect(text).toMatch(
+    /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*每小時約 \d+ 顆[^。]*月光[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
+  );
+  expect(text).toMatch(/極大時刻是 \d{4}年1月\d{1,2}日約 \d{1,2} 時（台北時間）。/);
+  expect(text).toContain("2003 EH1");
+  expect(html).toMatch(/<title>\d{4} 象限儀座流星雨：[^<]+<\/title>/);
+  expect(html).toContain(`<link rel="canonical" href="${baseURL}/meteor-showers/quadrantids"/>`);
+  expect(html).toContain('"@type":"BreadcrumbList"');
+
+  // 雙子座每年在台北都看得到，因此答案一定有時段、顆數與方位
+  const geminids = getText(await getHtml(request, "/meteor-showers/geminids"));
+  expect(geminids).toMatch(
+    /台北最佳觀賞時段是 12月\d{1,2}日 \d{2}:\d{2} 到 [^。]*\d{2}:\d{2}，理想暗空下每小時約 \d+ 顆，[^。]*月光[^。]*。\d{2}:\d{2} 左右顆數最多，這時輻射點(在[東西南北]+方|接近頭頂)，仰角約 \d+ 度/,
+  );
+
+  // 英仙座的輻射點在雪梨整夜不升起，改列看得到的城市
+  const sydney = await getHtml(request, "/en/meteor-showers/perseids?city=sydney");
+  expect(getText(sydney)).toMatch(
+    /This shower cannot be seen from Sydney: [^.]+\. You can see it from [A-Z][^.]+\./,
+  );
+  expect(sydney).toMatch(/<a[^>]*href="\/en\/meteor-showers\/perseids\?city=[a-z-]+"/);
+});
+
+test("rate_chart_has_table_equivalent", async ({ page }) => {
+  await page.goto("/meteor-showers/geminids");
+  const chart = page.getByRole("img", { name: /^台北每小時預估流星數長條圖，最高是 / });
+  await expect(chart).toBeVisible();
+
+  await page.getByText("查看每個整點的數字").click();
+  const rows = page.getByRole("table", { name: "每個整點的預估流星數" }).locator("tbody tr");
+  const bars = chart.getByTestId("rate-bar");
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(8);
+  await expect(bars).toHaveCount(await rows.count());
+
+  const cells = await rows.evaluateAll((items) =>
+    items.map((row) => [...row.children].map((cell) => cell.textContent ?? "")),
+  );
+  for (const [time, rate, radiant, moon] of cells) {
+    expect(time).toMatch(/\d{2}:00/);
+    expect(rate).toMatch(/^\d+$/);
+    expect(radiant).toMatch(/^(\d+°|地平線下)$/);
+    expect(moon).toMatch(/^(\d+°|地平線下)$/);
+  }
+  const highest = Math.max(...cells.map(([, rate]) => Number(rate)));
+  await expect(chart).toHaveAccessibleName(new RegExp(` ${highest} 顆$`));
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("unknown_shower_returns_404", async ({ request }) => {
+  for (const path of ["/meteor-showers/unknown", "/en/meteor-showers/unknown"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  expect((await request.get("/en/meteor-showers/geminids")).status()).toBe(200);
 });

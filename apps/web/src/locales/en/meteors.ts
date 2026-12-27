@@ -38,6 +38,8 @@ export default {
     belowHorizon:
       "This shower cannot be seen from {{city}}: its radiant stays below the horizon all night.",
     lowRate: "Fewer than 1 meteor per hour is expected in {{city}}, so it is hard to see.",
+    nextVisible:
+      "The next shower you can see from {{city}} is the <shower>{{name}}</shower>, best watched from {{window}}.",
     note: "The peak time is a forecast and may be off by several hours. Counts assume a dark sky without light pollution; you will see far fewer in a city.",
   },
   list: {
@@ -65,6 +67,155 @@ export default {
       question: "What is ZHR?",
       answer:
         "ZHR, the zenithal hourly rate, is the number of meteors one person would see in an hour with the radiant straight overhead and stars down to magnitude 6.5 visible. You will usually see far fewer, because the radiant is rarely overhead and moonlight and twilight hide the fainter meteors. City light pollution matters most and can leave only about a tenth of the ideal count.",
+    },
+  },
+  detail: {
+    breadcrumbs: "Breadcrumbs",
+    meta: {
+      title: "{{name}} {{year}}: when to watch, moonlight and meteors per hour",
+      description:
+        "The {{name}} peak around {{date}}. See the best hours, expected meteors per hour, moonlight and which way to look for {{count}} cities including Taipei, Hong Kong, Tokyo, London and New York.",
+    },
+    peak: "The shower peaks around {{time}} on {{date}} ({{city}} time).",
+    radiant:
+      "Numbers are highest around {{time}}, when the radiant is in the {{direction}}, about {{altitude}}° above the horizon. Meteors appear all over the sky, so there is no need to stare in that direction.",
+    radiantOverhead:
+      "Numbers are highest around {{time}}, when the radiant is almost overhead at about {{altitude}}°. Meteors appear all over the sky, so you can face any direction.",
+    elsewhere: "You can see it from <cities/>.",
+    nowhere: "This time it is hard to see from every city on the list.",
+    directions: {
+      n: "north",
+      ne: "northeast",
+      e: "east",
+      se: "southeast",
+      s: "south",
+      sw: "southwest",
+      w: "west",
+      nw: "northwest",
+    },
+    chart: {
+      title: "Meteors per hour through the night",
+      note: "Estimates on the hour for {{city}}, from the evening of {{from}} to the morning of {{to}}. They assume no light pollution and allow for radiant height, twilight and moonlight.",
+      label:
+        "Bar chart of expected meteors per hour in {{city}}, highest at {{time}} with {{rate}}",
+      hour: "{{time}}, about {{rate}}",
+      best: "Best hours",
+      other: "Other hours",
+      moon: "Moon above the horizon",
+      halfHour: "The highest value, {{rate}} per hour, falls at {{time}}, between two bars.",
+      empty:
+        "Fewer than 1 meteor is expected at every hour of this night in {{city}}, so there is no chart.",
+      details: "Show the numbers for each hour",
+      table: "Expected meteors at each hour",
+      time: "Time",
+      rate: "Meteors per hour",
+      radiantAltitude: "Radiant altitude",
+      moonAltitude: "Moon altitude",
+      belowHorizon: "Below horizon",
+    },
+    tips: {
+      title: "How to watch",
+      dark: {
+        title: "Get away from lights",
+        text: "Find an open spot without street lights. The counts above assume a sky free of light pollution; a city shows far fewer.",
+      },
+      adapt: {
+        title: "Let your eyes adapt",
+        text: "Give them at least 20 minutes and stay off your phone, or you will miss the fainter meteors.",
+      },
+      eyes: {
+        title: "Use only your eyes",
+        text: "You do not need a telescope. Its field of view is so small that you would miss most of the meteors.",
+      },
+      wholeSky: {
+        title: "Watch the whole sky",
+        text: "Lie back and look up. Meteors farther from the radiant leave longer trails, so do not fix your eyes on it.",
+      },
+    },
+    facts: {
+      title: "About the {{name}}",
+      active: "Active",
+      activeRange: "{{from}} to {{to}}",
+      zhr: "ZHR",
+      zhrRange: "{{zhr}} (about {{min}} to {{max}} depending on the year)",
+      zhrNote: "Meteors per hour with the radiant overhead and no light pollution at all",
+      speed: "Meteor speed",
+      speedValue: "{{speed}} km/s, {{word}}",
+      slow: "slow",
+      medium: "medium",
+      fast: "very fast",
+      parent: "Parent body",
+      radiant: "Radiant location",
+    },
+    intros: {
+      quadrantids:
+        "The Quadrantids are named after Quadrans Muralis, a constellation that is no longer in use. Their peak is short, usually only a few hours, so it matters a lot whether it falls late at night where you are.",
+      lyrids:
+        "The Lyrids are among the oldest meteor showers on record: Chinese chronicles described them in 687 BC. Numbers are modest in most years, with occasional short bursts such as the one in 1982.",
+      "eta-aquariids":
+        "The Eta Aquariids come from dust left by Halley's Comet, as do the Orionids in October. Their radiant rises only a few hours before dawn, so the southern hemisphere and low latitudes see more of them than the far north.",
+      "southern-delta-aquariids":
+        "The Southern Delta Aquariids have a broad peak, with similar numbers for several nights around it. Their radiant lies in the southern sky, so the southern hemisphere and low latitudes get the better view.",
+      "alpha-capricornids":
+        "The Alpha Capricornids are few in number, but they are slow and now and then produce a very bright fireball. They peak at almost the same time as the Southern Delta Aquariids, so you can watch both on one night.",
+      perseids:
+        "The Perseids are the favourite summer shower of the northern hemisphere, with high numbers and frequent bright fireballs. They come from dust left by Comet Swift-Tuttle, which last passed the Sun in 1992.",
+      draconids:
+        "The Draconids usually bring only a few meteors per hour, but they burst into activity in rare years: in 1933 and 1946 they became storms of thousands per hour. Their radiant is highest at nightfall, so watch as soon as it gets dark.",
+      "southern-taurids":
+        "The Southern Taurids are active for two months and bring only a few meteors per hour, but they are slow and sometimes include very bright fireballs. Both they and the Northern Taurids are linked to Comet Encke.",
+      orionids:
+        "The Orionids come from dust left by Halley's Comet, the same source as the Eta Aquariids in May. They are very fast, and the brighter ones often leave a glowing trail for a moment.",
+      "northern-taurids":
+        "The Northern Taurids peak about a week after the southern branch, and the two are active together for a month, so you can see both in early November. Numbers are low, but the meteors are slow and now and then very bright.",
+      leonids:
+        "The Leonids are the fastest of the major meteor showers. Their parent comet returns about every 33 years, and they became storms in 1833 and 1966, but an ordinary year brings only around 15 per hour.",
+      geminids:
+        "The Geminids are among the richest and most reliable meteor showers of the year. Their parent body, Phaethon, is an asteroid, while most showers come from comets. In the northern hemisphere the radiant rises soon after nightfall, so there is no need to wait until the small hours.",
+      ursids:
+        "The Ursids peak a few days before Christmas. Their radiant is near the North Star, so it stays up all night at middle and high northern latitudes and cannot be seen from most of the southern hemisphere.",
+    },
+    parents: {
+      quadrantids: "an asteroid that may be the core of a comet that is no longer active",
+      lyrids: "Comet Thatcher, which orbits the Sun in about 415 years",
+      "eta-aquariids": "Halley's Comet, which orbits the Sun in about 76 years",
+      "southern-delta-aquariids": "Comet Machholz, which orbits the Sun in about 5 years",
+      "alpha-capricornids": "a comet that orbits the Sun in about 4 years",
+      perseids: "Comet Swift-Tuttle, which orbits the Sun in about 133 years",
+      draconids: "Comet Giacobini-Zinner, which orbits the Sun in about 6.5 years",
+      "southern-taurids": "Comet Encke, which orbits the Sun in about 3.3 years",
+      orionids: "Halley's Comet, which orbits the Sun in about 76 years",
+      "northern-taurids": "Comet Encke, which orbits the Sun in about 3.3 years",
+      leonids: "Comet Tempel-Tuttle, which orbits the Sun in about 33 years",
+      geminids: "the asteroid Phaethon, which orbits the Sun in about 1.4 years",
+      ursids: "Comet Tuttle, which orbits the Sun in about 13.6 years",
+    },
+    radiants: {
+      quadrantids: "Boötes",
+      lyrids: "Hercules, near Vega in Lyra",
+      "eta-aquariids": "Aquarius",
+      "southern-delta-aquariids": "Aquarius",
+      "alpha-capricornids": "Capricornus",
+      perseids: "Cassiopeia, next to Perseus",
+      draconids: "Draco",
+      "southern-taurids": "Taurus",
+      orionids: "Orion",
+      "northern-taurids": "Taurus",
+      leonids: "Leo",
+      geminids: "Gemini, near Castor",
+      ursids: "Ursa Minor",
+    },
+    forecast: {
+      title: "Peak dates for the next 5 years",
+      note: "Between {{from}} and {{to}}, moonlight at the peak is lowest in {{year}} (Moon {{percent}}% lit). The lower the figure, the fewer meteors are lost in moonlight.",
+      year: "Year",
+      date: "Peak date ({{city}})",
+      moon: "Moon lit",
+    },
+    adjacent: {
+      label: "Previous and next showers",
+      previous: "Previous",
+      next: "Next",
     },
   },
 } satisfies typeof zhTW;

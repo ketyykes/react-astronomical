@@ -49,7 +49,7 @@ export default function MeteorShowers({ loaderData }: Route.ComponentProps) {
         </h1>
         <CityPicker cityId={city.id} />
         <div className="pt-4">
-          <NextShower shower={showers[0]} city={city} />
+          <NextShower showers={showers} city={city} />
         </div>
       </div>
       <ShowerList showers={showers} city={city} />

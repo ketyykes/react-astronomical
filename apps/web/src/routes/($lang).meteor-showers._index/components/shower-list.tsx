@@ -7,9 +7,9 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatDate } from "@/lib/format-time";
+import { formatWindow, getMoonKey } from "@/lib/meteor-format";
 
 import type { UpcomingShower } from "../upcoming-showers.server";
-import { formatWindow, getMoonKey } from "./format-window";
 
 export function ShowerList({ showers, city }: { showers: UpcomingShower[]; city: City }) {
   const { t } = useTranslation(["meteors", "cities"]);
