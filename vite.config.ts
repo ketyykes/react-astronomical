@@ -36,6 +36,8 @@ export default defineConfig({
     singleQuote: false,
     semi: true,
     sortPackageJson: true,
+    // 分組順序：外部套件 → @/ → 相對路徑
+    sortImports: true,
   },
   staged: {
     "*.{js,ts,jsx,tsx,vue,svelte,json,jsonc,css,md}": "vp check --fix",
