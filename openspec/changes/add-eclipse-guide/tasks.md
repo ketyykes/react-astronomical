@@ -2,10 +2,10 @@
 
 ## 1. 日月食資料目錄
 
-- [ ] 1.1 RED: write tests `catalog_matches_known_total_solar_eclipse`, `catalog_matches_known_total_lunar_eclipse`, `solar_visibility_ignores_phases_below_horizon`, `committed_data_matches_builder`
-- [ ] 1.2 GREEN: 新增目錄產生邏輯、產生程式與 `eclipse-data.json`
-- [ ] 1.3 RED: write tests `next_visible_solar_eclipse_from_taipei`, `next_visible_solar_eclipse_from_london`
-- [ ] 1.4 GREEN: 新增 `eclipses.server.ts` 的查詢函式
+- [x] 1.1 RED: write tests `catalog_matches_known_total_solar_eclipse`, `catalog_matches_known_total_lunar_eclipse`, `solar_visibility_ignores_phases_below_horizon`, `committed_data_matches_builder`
+- [x] 1.2 GREEN: 新增目錄產生邏輯、產生程式與 `eclipse-data.json`
+- [x] 1.3 RED: write tests `next_visible_solar_eclipse_from_taipei`, `next_visible_solar_eclipse_from_london`
+- [x] 1.4 GREEN: 新增 `eclipses.server.ts` 的查詢函式
 
 ## 2. 日月食列表頁
 
