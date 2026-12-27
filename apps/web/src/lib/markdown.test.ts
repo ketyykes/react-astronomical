@@ -54,10 +54,12 @@ describe("convertToMarkdown", () => {
       <form><select><option>台北</option></select></form><button>播放</button>
       </main><footer>頁尾</footer></body></html>`;
 
-    expect(convertToMarkdown(html, "https://example.com/moon?format=md")).toBe(`---
+    const now = new Date("2026-08-12T10:30:45.678Z");
+    expect(convertToMarkdown(html, "https://example.com/moon?format=md", now)).toBe(`---
 title: "A & B"
 description: "說明"
 url: "https://example.com/moon"
+retrieved: "2026-08-12T10:30:45Z"
 ---
 
 # 標題
@@ -74,5 +76,10 @@ About 687. Saving
 | ---------------------------- | ----- |
 | [台北](https://example.com/en) | 17:12 |
 `);
+  });
+
+  test("error_page_has_no_front_matter", () => {
+    const html = "<html><head></head><body><main><h1>404</h1></main></body></html>";
+    expect(convertToMarkdown(html, "https://example.com/nope", new Date())).toBe("# 404\n");
   });
 });

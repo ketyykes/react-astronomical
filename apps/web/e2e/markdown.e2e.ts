@@ -23,6 +23,8 @@ test("eclipse_page_is_available_as_markdown", async ({ request, baseURL }) => {
 
   expect(markdown).toMatch(/^# \S+/m);
   expect(markdown).toContain(`url: "${baseURL}/eclipses"`);
+  // 內容含有隨時間改變的數值，要標示取得時間
+  expect(markdown).toMatch(/^retrieved: "\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"$/m);
   // 答案隨日期改變，因此只比對句型；日期是連到專頁的絕對網址
   expect(markdown).toMatch(/台北下一次看得到的日食是.*\d{4}年\d{1,2}月\d{1,2}日的日[偏環全]食/);
   expect(markdown).toMatch(/\]\(http:\/\/[^)\s]+\/eclipses\/[a-z]+-solar-eclipse-[\d-]{10}\)/);
@@ -47,6 +49,36 @@ test("browsers_still_get_html", async ({ page }) => {
     expect(response?.headers()["vary"], path).toContain("Accept");
     expect(response?.headers()["x-robots-tag"], path).toBeUndefined();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+});
+
+test("head_response_varies_by_accept", async ({ request }) => {
+  for (const accept of ["text/html", "text/markdown"]) {
+    const response = await request.head("/moon", { headers: { Accept: accept } });
+    expect(response.status(), accept).toBe(200);
+    expect(response.headers()["vary"], accept).toContain("Accept");
+  }
+});
+
+test("markdown_skips_decorative_labels", async ({ request }) => {
+  // 只在圖形或跳動數字旁才有意義的文字；kept 是同一區塊仍要保留的內容
+  for (const { path, skipped, kept } of [
+    { path: "/probes", skipped: /^公里，而且每秒/m, kept: "## 航海家一號" },
+    {
+      path: "/meteor-showers/geminids",
+      skipped: /^(?:\* )?(?:最佳時段|其他時段|月亮在地平線上)$/m,
+      kept: "| 時刻",
+    },
+    {
+      path: "/eclipses/total-solar-eclipse-2027-08-02",
+      skipped: /^天頂方向$/m,
+      kept: "上方是天頂",
+    },
+    { path: "/mars", skipped: /^協調火星時（MTC）$/m, kept: "載入頁面時，協調火星時是" },
+  ]) {
+    const markdown = await getMarkdown(await request.get(`${path}?format=md`));
+    expect(markdown, path).not.toMatch(skipped);
+    expect(markdown, path).toContain(kept);
   }
 });
 

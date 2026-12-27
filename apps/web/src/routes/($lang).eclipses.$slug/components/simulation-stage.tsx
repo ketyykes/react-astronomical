@@ -76,7 +76,10 @@ export function SimulationStage({
           />
         )}
       </svg>
-      <p className="absolute top-3 left-3 flex items-center gap-1 text-sm sm:top-4 sm:left-4">
+      <p
+        data-md-skip
+        className="absolute top-3 left-3 flex items-center gap-1 text-sm sm:top-4 sm:left-4"
+      >
         <ArrowUp aria-hidden className="size-4" />
         {t("detail.simulation.zenith")}
       </p>

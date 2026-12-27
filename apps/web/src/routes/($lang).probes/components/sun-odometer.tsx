@@ -29,7 +29,7 @@ export function SunOdometer({ probe, now }: { probe: ProbeStatus; now: Date }) {
           spoken={t("odometer.spoken", { distance: formatDistance(t, sunDistanceKm, locale) })}
         />
       </p>
-      <p className="mt-4 text-lg text-muted-foreground">
+      <p data-md-skip className="mt-4 text-lg text-muted-foreground">
         {t("odometer.rate", { rate: formatNumber(sunRateKmS, locale, 1) })}
       </p>
     </section>

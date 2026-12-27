@@ -199,7 +199,10 @@ function ChartLegend({ hasMoon }: { hasMoon: boolean }) {
   const { t } = useTranslation("meteors");
 
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
+    <ul
+      data-md-skip
+      className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground *:flex *:items-center *:gap-2"
+    >
       <li>
         <span aria-hidden className="size-3 rounded-xs bg-primary" />
         {t("detail.chart.best")}

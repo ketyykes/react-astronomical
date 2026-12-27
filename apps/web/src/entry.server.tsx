@@ -16,6 +16,9 @@ export default async function handleRequest(
   routerContext: EntryContext,
   loadContext: RouterContextProvider,
 ) {
+  // 同一個網址依 Accept 回傳 HTML 或 Markdown，快取要分開存
+  responseHeaders.append("Vary", "Accept");
+
   // https://httpwg.org/specs/rfc9110.html#HEAD
   if (request.method.toUpperCase() === "HEAD") {
     return new Response(null, {
@@ -53,15 +56,12 @@ export default async function handleRequest(
     await body.allReady;
   }
 
-  // 同一個網址依 Accept 回傳 HTML 或 Markdown，快取要分開存
-  responseHeaders.append("Vary", "Accept");
-
   if (wantsMarkdown) {
     const html = await new Response(body).text();
     responseHeaders.set("Content-Type", "text/markdown; charset=utf-8");
     // 內容與網頁相同，避免搜尋引擎重複收錄
     responseHeaders.set("X-Robots-Tag", "noindex");
-    return new Response(convertToMarkdown(html, request.url), {
+    return new Response(convertToMarkdown(html, request.url, new Date()), {
       headers: responseHeaders,
       status: responseStatusCode,
     });

@@ -22,7 +22,9 @@ export function MarsClock({ now }: { now: Date }) {
     <ContentSection title={t("clock.title")} note={t("clock.note")}>
       <p className="sr-only">{t("clock.spoken", { time: formatMarsTime(now).slice(0, 5) })}</p>
       <div>
-        <p className="text-sm text-muted-foreground">{t("clock.label")}</p>
+        <p data-md-skip className="text-sm text-muted-foreground">
+          {t("clock.label")}
+        </p>
         <p
           aria-hidden="true"
           data-testid="mars-clock"

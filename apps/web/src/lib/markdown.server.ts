@@ -28,8 +28,8 @@ type Translator = Extract<TranslatorConfigObject[string], (...args: never[]) => 
 // 套件的型別同時包含瀏覽器的 DOM，實際上一律是 node-html-parser 的元素
 type ParsedElement = Extract<Parameters<Translator>[0]["node"], { rawTagName: string }>;
 
-/** 標題、說明與正式網址；錯誤頁沒有這些資料時回傳空字串 */
-function getFrontMatter(head: ParsedElement) {
+/** 標題、說明、正式網址與取得時間；錯誤頁沒有標題等資料時回傳空字串 */
+function getFrontMatter(head: ParsedElement, now: Date) {
   const fields = {
     title: head.querySelector("title")?.text,
     description: head.querySelector('meta[name="description"]')?.getAttribute("content"),
@@ -39,7 +39,11 @@ function getFrontMatter(head: ParsedElement) {
     .filter(([, value]) => value)
     // JSON 字串也是合法的 YAML 字串
     .map(([name, value]) => `${name}: ${JSON.stringify(value)}`);
-  return lines.length > 0 ? ["---", ...lines, "---"].join("\n") : "";
+  if (lines.length === 0) return "";
+
+  // 內文有「此刻」等隨時間改變的數值，標示取得時間，精確到秒
+  const retrieved = `retrieved: "${now.toISOString().slice(0, 19)}Z"`;
+  return ["---", ...lines, retrieved, "---"].join("\n");
 }
 
 /** 移除不需要的元素，並把只靠版面樣式區分的內容改成 Markdown 看得出來的結構 */
@@ -72,7 +76,7 @@ function prepareContent(main: ParsedElement, pageUrl: string) {
 }
 
 /** 把已渲染完成的整頁 HTML 轉成 Markdown，只保留 main 的內容 */
-export function convertToMarkdown(html: string, pageUrl: string) {
+export function convertToMarkdown(html: string, pageUrl: string, now: Date) {
   const head = html.slice(html.indexOf("<head"), html.indexOf("</head>"));
   const main = html
     .slice(html.indexOf("<main"), html.indexOf("</main>"))
@@ -95,7 +99,7 @@ export function convertToMarkdown(html: string, pageUrl: string) {
     {
       head: ({ node }) => ({
         ignore: false,
-        content: getFrontMatter(node as ParsedElement),
+        content: getFrontMatter(node as ParsedElement, now),
         surroundingNewlines: 2,
       }),
       main: ({ node }) => {
