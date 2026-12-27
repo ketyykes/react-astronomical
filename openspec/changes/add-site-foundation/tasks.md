@@ -9,7 +9,7 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED: write tests `evening_visit_uses_current_night`, `after_midnight_visit_stays_in_same_night`, `taipei_sunset_matches_reference`, `london_midsummer_has_no_astronomical_night`, `full_moon_is_named_and_fully_lit`, `lists_planets_visible_from_taipei`, `excludes_planets_below_ten_degrees`
+- [ ] 2.1 RED: write tests `evening_visit_uses_current_night`, `after_midnight_visit_stays_in_same_night`, `morning_visit_uses_upcoming_night`, `taipei_sunset_matches_reference`, `london_midsummer_has_no_astronomical_night`, `full_moon_is_named_and_fully_lit`, `lists_planets_visible_from_taipei`, `excludes_planets_below_ten_degrees`
 - [ ] 2.2 GREEN: 新增 `lib/astronomy/tonight.server.ts` 的 `getTonight()`
 - [ ] 2.3 RED: write tests `chart_uses_current_time_at_night`, `chart_uses_tonight_during_daytime`, `chart_keeps_all_objects_inside_circle`
 - [ ] 2.4 GREEN: 加入精簡星表與授權聲明，新增 `lib/astronomy/sky-chart.server.ts` 的 `getSkyChart()`

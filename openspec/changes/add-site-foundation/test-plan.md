@@ -29,10 +29,11 @@
 
 ### Requirement: 觀測夜的界定
 
-| Test name                                  | Scenario | Assertion                                     | Why first            | Tier |
-| ------------------------------------------ | -------- | --------------------------------------------- | -------------------- | ---- |
-| `evening_visit_uses_current_night`         | 傍晚造訪 | 12/28 20:00 台北 → 日落在 12/28、日出在 12/29 | 其他時刻都依賴此界定 | unit |
-| `after_midnight_visit_stays_in_same_night` | 凌晨造訪 | 12/29 02:00 台北 → 結果與前一列相同           | 最容易出錯的邊界     | unit |
+| Test name                                  | Scenario | Assertion                                                                     | Why first            | Tier |
+| ------------------------------------------ | -------- | ----------------------------------------------------------------------------- | -------------------- | ---- |
+| `evening_visit_uses_current_night`         | 傍晚造訪 | 12/28 20:00 台北 → 日落在 12/28、日出在 12/29                                 | 其他時刻都依賴此界定 | unit |
+| `after_midnight_visit_stays_in_same_night` | 凌晨造訪 | 12/29 02:00 台北 → 結果與前一列相同                                           | 最容易出錯的邊界     | unit |
+| `morning_visit_uses_upcoming_night`        | 早晨造訪 | 12/29 09:00 台北 → 日落在 12/29、日出在 12/30，`getSkyChart` 時刻介於兩者之間 | 星圖與時刻表必須一致 | unit |
 
 ### Requirement: 日月時刻與月相
 
