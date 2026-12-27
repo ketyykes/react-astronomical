@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
@@ -14,7 +15,6 @@ import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
-import { getUpcomingPlanetEvents } from "./upcoming-planet-events.server";
 
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));

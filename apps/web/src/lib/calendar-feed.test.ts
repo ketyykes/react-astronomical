@@ -102,7 +102,7 @@ describe("行事曆訂閱", () => {
     expect(body).toContain("DESCRIPTION:Expected rate: about ");
   });
 
-  test("whole_night_events_take_three_hours_after_dark", () => {
+  test("whole_night_events_take_three_hours", () => {
     const events = getEvents(
       buildCalendarFeed({
         from: new Date("2026-12-28T00:00:00Z"),
@@ -120,8 +120,8 @@ describe("行事曆訂閱", () => {
     const opposition = events.get("mars-opposition-2027-02-19-taipei@skywell")!;
     const [oppositionBegin, oppositionEnd] = getTimes(opposition);
     expect(oppositionEnd - oppositionBegin).toBe(3 * 3_600_000);
-    // 台北 2 月 19 日約 18:15 天黑
-    expect(new Date(oppositionBegin).toISOString()).toMatch(/^2027-02-19T10:/);
+    // 台北 2 月 19 日約 18:31 開始看得到火星
+    expect(new Date(oppositionBegin).toISOString()).toMatch(/^2027-02-19T10:31/);
     expect(opposition).toContain("2月19日 23:44（台北時間）");
     expect(opposition).toContain("URL:https://example.com/mars?city=taipei\r\n");
 
@@ -132,6 +132,22 @@ describe("行事曆訂閱", () => {
     expect(new Date(fullMoonBegin).toISOString()).toMatch(/^2027-02-21T10:/);
     expect(fullMoon).toContain("2月21日 07:24（台北時間）");
     expect(fullMoon).toContain("URL:https://example.com/moon?month=2027-02&city=taipei\r\n");
+  });
+
+  test("short_opposition_ends_when_planet_is_no_longer_visible", () => {
+    const events = getEvents(
+      buildCalendarFeed({
+        from: new Date("2033-06-01T00:00:00Z"),
+        city: resolveCity("london"),
+        locale: "zh-TW",
+        origin: "https://example.com",
+      }),
+    );
+
+    // 倫敦只有約 1.6 小時看得到，不到 3 小時
+    const opposition = events.get("mars-opposition-2033-06-28-london@skywell")!;
+    expect(opposition).toContain("DTSTART:20330627T2318");
+    expect(opposition).toContain("DTEND:20330628T0051");
   });
 
   test("calendar_includes_planet_events", () => {
@@ -157,10 +173,10 @@ describe("行事曆訂閱", () => {
     expect(conjunction).toContain("最接近的時刻是 5月8日 02:40，相距約 0.6 度");
     expect(conjunction).toContain("URL:https://example.com/planets?city=taipei\r\n");
 
-    // 從天黑開始，佔 3 小時
+    // 從開始看得到時起，佔 3 小時
     const opposition = zhTW.get(oppositionId)!;
-    expect(opposition).toContain("DTSTART:20270211T1008");
-    expect(opposition).toContain("DTEND:20270211T1308");
+    expect(opposition).toContain("DTSTART:20270211T1024");
+    expect(opposition).toContain("DTEND:20270211T1324");
     expect(opposition).toContain("SUMMARY:木星衝\r\n");
     expect(opposition).toContain("2月11日 08:17（台北時間）");
     expect(opposition).toContain("18:24 到 05:48 看得到木星");
@@ -183,7 +199,7 @@ describe("行事曆訂閱", () => {
     // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
     expect(body).not.toContain("METHOD:");
     // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
-    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T230000Z"]));
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261227T234500Z"]));
   });
 
   test("feed_is_reused_within_a_day", () => {

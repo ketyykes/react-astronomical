@@ -5,12 +5,12 @@ import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
+import type { UpcomingPlanetEvent } from "@/lib/astronomy/planet-events.server";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
 import { formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 
 import { getPositionText, type PlanetsText } from "../planet-text";
-import type { UpcomingPlanetEvent } from "../upcoming-planet-events.server";
 import { PlanetGlyph } from "./planet-glyph";
 
 // 滿月的平均視直徑（度）

@@ -17,7 +17,7 @@ import { resolveCity, type City } from "@/lib/cities";
 import resources from "@/locales";
 
 function getDetails(event: SkyEvent, city: City, lang: Locale) {
-  const { events, meteors, sky } = resources[lang];
+  const { events, meteors, planets, sky } = resources[lang];
 
   if (event.type === "meteorShower") {
     return {
@@ -38,7 +38,7 @@ function getDetails(event: SkyEvent, city: City, lang: Locale) {
   if (event.type === "conjunction") {
     const [first, second] = event.planets;
     return {
-      name: events.conjunction
+      name: planets.events.names.conjunction
         .replace("{{first}}", sky.planets[first])
         .replace("{{second}}", sky.planets[second]),
       separationDegrees: event.separation,
@@ -66,15 +66,17 @@ export const events = defineResource({
       .array(
         z.object({
           id: z.string(),
-          type: z.enum([
-            "solarEclipse",
-            "lunarEclipse",
-            "meteorShower",
-            "marsOpposition",
-            "opposition",
-            "conjunction",
-            "fullMoon",
-          ]),
+          type: z
+            .enum([
+              "solarEclipse",
+              "lunarEclipse",
+              "meteorShower",
+              "marsOpposition",
+              "opposition",
+              "conjunction",
+              "fullMoon",
+            ])
+            .describe("opposition covers only Jupiter and Saturn; Mars is marsOpposition"),
           name: z.string(),
           peakTime: z.iso
             .datetime()

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { getUpcomingEvents } from "@/lib/astronomy/upcoming-events.server";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -48,7 +49,7 @@ describe("天象時間表", () => {
     const [opposition] = oppositions;
     expect(opposition).toMatchObject({ id: "mars-opposition-2027-02-19", path: "/mars" });
     expect(opposition.magnitude).toBeCloseTo(-1.2, 1);
-    // 衝在台北 2 月 19 日 23:44，落在當夜的天黑到天亮之間
+    // 衝在台北 2 月 19 日 23:44，落在當夜看得到的時段之間
     expect(getLocalDate(opposition.begin, taipei.timeZone)).toBe("2027-02-19");
     expect(getLocalDate(opposition.end, taipei.timeZone)).toBe("2027-02-20");
     expect(opposition.end.getTime() - opposition.begin.getTime()).toBeGreaterThan(10 * HOUR);
@@ -85,7 +86,7 @@ describe("天象時間表", () => {
       { id: "saturn-opposition-2027-10-18", path, date: "2027-10-18" },
       { id: "venus-mars-conjunction-2027-11-25", path, date: "2027-11-25", hours: 1 },
     ]);
-    // 衝的當夜從天黑到天亮
+    // 衝的當夜看得到的時段
     expect(inTaipei[0].hours).toBeGreaterThan(10);
 
     // 倫敦的 5 月與 11 月相合都太低；兩次衝的時刻在當地深夜，屬於前一天晚上
@@ -94,6 +95,26 @@ describe("天象時間表", () => {
       { id: "mars-jupiter-conjunction-2027-03-31", path, date: "2027-03-31" },
       { id: "saturn-opposition-2027-10-18", path, date: "2027-10-17" },
     ]);
+  });
+
+  test.each([
+    ["taipei", "jupiter", "jupiter-opposition-2027-02-11"],
+    ["taipei", "mars", "mars-opposition-2027-02-19"],
+    ["taipei", "saturn", "saturn-opposition-2027-10-18"],
+    // 倫敦在 10 月 17 日晚上看
+    ["london", "saturn", "saturn-opposition-2027-10-18"],
+    // 仰角低，天黑近 6 小時中只有約 1.6 小時看得到
+    ["london", "mars", "mars-opposition-2033-06-28"],
+  ] as const)("opposition_period_is_when_planet_is_visible %s %s %s", (cityId, planet, id) => {
+    const city = resolveCity(cityId);
+    const day = Date.parse(id.slice(-10));
+    const event = getUpcomingEvents(new Date(day - 24 * HOUR), city, {
+      until: new Date(day + 24 * HOUR),
+    }).find((item) => item.id === id)!;
+    const night = getSinglePlanetNight(planet, event.time, city);
+
+    expect(night.isVisible).toBe(true);
+    expect(night).toMatchObject({ start: event.begin, end: event.end });
   });
 
   test("conjunction_is_listed_until_its_twilight_ends", () => {

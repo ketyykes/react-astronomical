@@ -18,6 +18,7 @@ import {
   getPlanetEvents,
   type PlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
+import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getBestTime } from "@/lib/eclipse-format";
@@ -62,9 +63,6 @@ export type SkyEvent = BaseEvent &
         id: string;
         planet: "jupiter" | "saturn";
         magnitude: number;
-        // 當夜行星夠高、看得到的起訖
-        visibleFrom: Date;
-        visibleUntil: Date;
       }
     | { type: "marsOpposition"; id: string; magnitude: number }
     | { type: "fullMoon"; id: string }
@@ -146,7 +144,7 @@ function getShowerEvent({ shower, year, peak }: ShowerPeak, city: City): SkyEven
   };
 }
 
-// 整夜可見的天象該在哪一夜看：time 在夜間時就是當夜，在白天時是當天晚上。回傳天黑與天亮的時刻
+// 滿月該在哪一夜看：time 在夜間時就是當夜，在白天時是當天晚上。回傳天黑與天亮的時刻
 function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const search = (direction: 1 | -1, from: Date) =>
@@ -197,12 +195,11 @@ function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
     type: "opposition",
     id: `${planet}-${type}-${date}`,
     time,
-    ...getDarkNight(view.bestTime, city),
+    begin: view.start,
+    end: view.end,
     path,
     planet,
     magnitude: view.magnitude,
-    visibleFrom: view.start,
-    visibleUntil: view.end,
   };
 }
 
@@ -232,16 +229,23 @@ function* getCandidates(after: Date, to: Date, city: City): Generator<Candidate>
 }
 
 // 兩次火星衝相隔約 780 天，時間表最多只會用到最近的一次
-function getMarsOppositionEvent(after: Date, city: City): SkyEvent {
+function getMarsOppositionEvents(after: Date, city: City): SkyEvent[] {
   const [{ time, magnitude }] = getNextOppositions(after, 1);
-  return {
-    type: "marsOpposition",
-    id: `mars-opposition-${time.toISOString().slice(0, 10)}`,
-    time,
-    ...getDarkNight(time, city),
-    path: "/mars",
-    magnitude,
-  };
+  const view = getSinglePlanetNight("mars", time, city);
+  if (!view.isVisible) {
+    return [];
+  }
+  return [
+    {
+      type: "marsOpposition",
+      id: `mars-opposition-${time.toISOString().slice(0, 10)}`,
+      time,
+      begin: view.start,
+      end: view.end,
+      path: "/mars",
+      magnitude,
+    },
+  ];
 }
 
 // 滿月時刻在 after 至 to 之間的滿月
@@ -278,7 +282,7 @@ export function getUpcomingEvents(
   options: { count: number } | { until: Date },
 ): SkyEvent[] {
   let searched = new Date(from.getTime() - MARGIN);
-  const events = [...getEclipseEvents(city), getMarsOppositionEvent(searched, city)];
+  const events = [...getEclipseEvents(city), ...getMarsOppositionEvents(searched, city)];
   let horizon = "until" in options ? options.until : new Date(from.getTime() + STEP);
 
   for (;;) {

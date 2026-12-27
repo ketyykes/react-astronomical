@@ -14,8 +14,8 @@ const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 // 事件內容最後修訂的時間（DTSTAMP）；文案或演算法改變時更新
-const FEED_REVISED = "20261227T230000Z";
-// 整夜可見的天象只佔行事曆天黑後的這段時間，不必占滿整夜
+const FEED_REVISED = "20261227T234500Z";
+// 滿月與衝在行事曆上最多佔開始看得到後的這段時間，不必占滿整夜
 const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
 // 流星雨每年的觀賞時段相隔 365 天多，多留幾天才不會在這次結束後、下次納入前出現缺口
 const FEED_SPAN = 370 * DAY;
@@ -80,8 +80,8 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
       description: t("calendar.description.opposition", {
         ...values,
         planet,
-        begin: formatTime(event.visibleFrom, locale, city.timeZone),
-        end: formatTime(event.visibleUntil, locale, city.timeZone),
+        begin: formatTime(event.begin, locale, city.timeZone),
+        end: formatTime(event.end, locale, city.timeZone),
       }),
     };
   }
@@ -147,7 +147,9 @@ function getEventLines(event: SkyEvent, city: City, locale: Locale, origin: stri
 
   let end = event.end;
   if (event.type === "fullMoon" || event.type === "marsOpposition" || event.type === "opposition") {
-    end = new Date(event.begin.getTime() + WHOLE_NIGHT_EVENT_DURATION);
+    end = new Date(
+      Math.min(event.begin.getTime() + WHOLE_NIGHT_EVENT_DURATION, event.end.getTime()),
+    );
   }
 
   return [

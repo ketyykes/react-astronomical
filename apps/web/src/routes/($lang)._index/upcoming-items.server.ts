@@ -52,14 +52,11 @@ function getWhen(
 }
 
 function getDisplayTime(event: SkyEvent): Date {
-  if (event.type === "meteorShower") {
+  if (event.type === "meteorShower" || event.type === "opposition") {
     return event.begin;
   }
   if (event.type === "conjunction") {
     return event.bestTime;
-  }
-  if (event.type === "opposition") {
-    return event.visibleFrom;
   }
   return event.time;
 }
@@ -79,8 +76,8 @@ export function getUpcomingItems(now: Date, city: City, sunrise: Date | null): U
       return { ...base, type, planets, separation, azimuth, isMorning };
     }
     if (event.type === "opposition") {
-      const { type, planet, magnitude, visibleUntil } = event;
-      return { ...base, type, planet, magnitude, end: visibleUntil };
+      const { type, planet, magnitude, end } = event;
+      return { ...base, type, planet, magnitude, end };
     }
     if (event.type === "marsOpposition") {
       return { ...base, type: event.type, magnitude: event.magnitude };

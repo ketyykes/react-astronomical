@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { moon } from "@/lib/agent/resources/moon.server";
+import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import { getUpcomingPlanetEvents } from "@/routes/($lang).planets/upcoming-planet-events.server";
 import { action, loader } from "@/routes/api.v1.$";
 
 const ORIGIN = "https://example.com";
@@ -114,6 +114,7 @@ describe("公開 API", () => {
         const item = {
           type: event.type,
           planets: event.type === "conjunction" ? event.planets : [event.planet],
+          equipment: event.type === "opposition" ? event.view.equipment : "nakedEye",
           peakTime: toIso(event.time),
           viewTime: toIso(event.date),
           localView,
@@ -127,6 +128,25 @@ describe("公開 API", () => {
         return item;
       }),
     );
+  });
+
+  test("conjunction_name_matches_between_endpoints", async () => {
+    const getConjunction = async (path: string, search: string) => {
+      const response = await loader(createArgs(path, search));
+      const { data } = await response.json();
+      return data.events.find(({ type }: { type: string }) => type === "conjunction");
+    };
+
+    for (const [lang, name] of [
+      ["zh-TW", "火星與木星相合"],
+      ["en", "Conjunction of Mars and Jupiter"],
+    ]) {
+      const event = await getConjunction("events", `?city=taipei&lang=${lang}&limit=20`);
+      const planetEvent = await getConjunction("planets", `?city=taipei&lang=${lang}`);
+
+      expect(event.name).toBe(name);
+      expect(planetEvent.name).toBe(name);
+    }
   });
 
   test("api_meta_links_to_page", async () => {

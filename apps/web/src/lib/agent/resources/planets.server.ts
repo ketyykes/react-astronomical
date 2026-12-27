@@ -15,7 +15,7 @@ import {
   getUpcomingPlanetEvents,
   type UpcomingPlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
-import { getPlanetNight, type PlanetId, type PlanetNight } from "@/lib/astronomy/planets.server";
+import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales";
 
@@ -82,7 +82,9 @@ const eventSchema = z.object({
     .describe("Exact moment of the event, which can be outside the viewing time"),
   viewTime: z.iso
     .datetime()
-    .describe("When to watch from the city, or peakTime if it cannot be seen; sorting order"),
+    .describe(
+      "When to watch from the city, or peakTime if it cannot be seen; sorting order. For an opposition this is the start of the visible window; see localView.bestTime for the best moment",
+    ),
   separationDegrees: z
     .number()
     .optional()
@@ -97,17 +99,19 @@ const eventSchema = z.object({
     .number()
     .optional()
     .describe("Elongations only: angle from the Sun at peakTime"),
-  localView: z.object({
-    isVisible: z.boolean(),
-    reason: hiddenReasonSchema
-      .optional()
-      .describe(
-        "Why it cannot be seen. For a conjunction with nearSun, never search for it with binoculars or a telescope: seeing the Sun through them causes serious eye damage",
-      ),
-    ...period,
-    ...position,
-    magnitude: z.number().optional().describe("Visible oppositions only: lower is brighter"),
-  }),
+  localView: z
+    .object({
+      isVisible: z.boolean(),
+      reason: hiddenReasonSchema
+        .optional()
+        .describe(
+          "Why it cannot be seen. For a conjunction with nearSun, never search for it with binoculars or a telescope: seeing the Sun through them causes serious eye damage",
+        ),
+      ...period,
+      ...position,
+      magnitude: z.number().optional().describe("Visible oppositions only: lower is brighter"),
+    })
+    .describe("For a conjunction, altitude and azimuth are those of the lower of the two planets"),
 });
 
 function toPlanet(planet: PlanetNight["planets"][number], lang: Locale) {
@@ -158,20 +162,13 @@ function getLocalView({ view }: UpcomingPlanetEvent): z.input<typeof eventSchema
   };
 }
 
-function getEquipment(planets: PlanetId[]) {
-  if (planets.includes("uranus") || planets.includes("neptune")) {
-    return "binoculars";
-  }
-  return "nakedEye";
-}
-
 function toEvent(event: UpcomingPlanetEvent, lang: Locale): z.input<typeof eventSchema> {
   const { names, events } = resources[lang].planets;
   const planets = event.type === "conjunction" ? event.planets : [event.planet];
   const base = {
     type: event.type,
     planets,
-    equipment: getEquipment(planets),
+    equipment: event.type === "opposition" ? event.view.equipment : "nakedEye",
     peakTime: event.time.toISOString(),
     viewTime: event.date.toISOString(),
     localView: getLocalView(event),
