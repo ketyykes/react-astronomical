@@ -12,6 +12,7 @@ export default {
     eclipses: "Eclipses",
     meteors: "Meteors",
     moon: "Moon",
+    probes: "Probes",
   },
   cityPicker: {
     label: "Observing city",

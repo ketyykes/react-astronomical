@@ -10,6 +10,7 @@ export default {
     eclipses: "日月食",
     meteors: "流星雨",
     moon: "月相",
+    probes: "探測器",
   },
   cityPicker: {
     label: "觀測城市",
