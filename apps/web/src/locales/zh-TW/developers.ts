@@ -61,7 +61,7 @@ export default {
   format: {
     title: "回應格式",
     success:
-      "成功時，<code>data</code> 是資料，<code>meta</code> 是產生時間、對應的網頁與資料來源。時刻一律是 ISO 8601 的世界時（UTC），和城市有關的資料附有 <code>data.city.timeZone</code>，可以用來換算當地時間。",
+      "成功時，<code>data</code> 是資料，<code>meta</code> 是產生時間、對應的網頁與資料來源。時刻一律是 ISO 8601，寫成所選城市的當地時間並附時差，例如 <code>2026-12-28T18:06:51+09:00</code>，可以直接引用。",
     error:
       "失敗時只有 <code>error</code>，包含錯誤代碼、說明與細節。參數有錯是 400，沒有這個端點是 404，計算失敗是 500。發射或太空站的外部來源暫時沒有資料時是 503，這不代表沒有發射或過境。",
     example: "400 錯誤",

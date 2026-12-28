@@ -7,6 +7,7 @@ import {
   defineResource,
   getCityInfo,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { getIssOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { getIssPasses, type IssPassPoint } from "@/lib/astronomy/iss-passes.server";
@@ -20,7 +21,7 @@ const i18n = i18next.createInstance();
 void i18n.init({ resources, initAsync: false });
 
 const pointSchema = z.object({
-  time: z.iso.datetime(),
+  time: timeSchema,
   altitudeDegrees: z.number().describe("Height above the horizon"),
   azimuthDegrees: z.number().describe("0 north, 90 east"),
 });
@@ -44,14 +45,12 @@ export const iss = defineResource({
   input: commonInput,
   output: z.object({
     city: citySchema,
-    orbitEpoch: z.iso.datetime().describe("Time of the orbital elements used for the prediction"),
+    orbitEpoch: timeSchema.describe("Time of the orbital elements used for the prediction"),
     currentPosition: z
       .object({
-        asOf: z.iso
-          .datetime()
-          .describe(
-            "Time of this position. Responses may be cached for up to 5 minutes, in which the station travels about 2300 km, so report the position as of this time",
-          ),
+        asOf: timeSchema.describe(
+          "Time of this position. Responses may be cached for up to 5 minutes, in which the station travels about 2300 km, so report the position as of this time",
+        ),
         latitude: z.number().describe("Degrees, north positive"),
         longitude: z.number().describe("Degrees, east positive"),
         altitudeKm: z.number(),

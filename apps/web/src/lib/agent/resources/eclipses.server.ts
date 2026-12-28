@@ -8,6 +8,7 @@ import {
   defineResource,
   getCityInfo,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
@@ -27,12 +28,12 @@ const eclipseSchema = z.object({
   type: z.enum(["solar", "lunar"]),
   kind: kindSchema.describe("Kind for the whole Earth"),
   name: z.string(),
-  greatestTime: z.iso.datetime().describe("Moment of greatest eclipse for the whole Earth"),
+  greatestTime: timeSchema.describe("Moment of greatest eclipse for the whole Earth"),
   localView: z
     .object({
       kind: kindSchema.describe("Kind seen from the city, which can differ from the global kind"),
       name: z.string(),
-      bestTime: z.iso.datetime().describe("When the most is covered as seen from the city"),
+      bestTime: timeSchema.describe("When the most is covered as seen from the city"),
       coveredFraction: z
         .number()
         .describe(
@@ -43,8 +44,8 @@ const eclipseSchema = z.object({
         .describe(
           "How long totality or the annular phase is visible from the city; 0 if it is not",
         ),
-      visibleFrom: z.iso.datetime(),
-      visibleUntil: z.iso.datetime(),
+      visibleFrom: timeSchema,
+      visibleUntil: timeSchema,
     })
     .nullable()
     .describe(

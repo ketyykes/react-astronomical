@@ -100,7 +100,7 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
 test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) => {
   const { city, passes } = await findCityWithPasses(request);
   const second = passes[1];
-  const param = `${second.peak.time.slice(0, 16)}Z`;
+  const param = `${new Date(second.peak.time).toISOString().slice(0, 16)}Z`;
   const peakTime = new Date(second.peak.time).toLocaleTimeString("zh-TW", {
     timeZone: city.timeZone,
     hour: "2-digit",
@@ -472,7 +472,7 @@ for (const theme of ["light", "dark", "night"]) {
 test("track_is_reloaded_before_it_ends", async ({ page, request }) => {
   const { city, passes } = await findCityWithPasses(request);
   const reloads = await watchReloads(page);
-  const pass = `${passes[1].peak.time.slice(0, 16)}Z`;
+  const pass = `${new Date(passes[1].peak.time).toISOString().slice(0, 16)}Z`;
   await openLiveMap(page, `/iss?city=${city.id}&pass=${encodeURIComponent(pass)}#now`);
   const answer = page.getByText(/^這是你選的過境，不是下一次：/);
   const answerText = (await answer.textContent())!;

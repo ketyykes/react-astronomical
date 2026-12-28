@@ -4,10 +4,10 @@ import z from "zod";
 import {
   CALCULATION_FAILED_MESSAGE,
   DATA_SCOPE,
+  getSourceUnavailableMessage,
   loadResource,
   metaSchema,
   omitFormatPattern,
-  SOURCE_UNAVAILABLE_MESSAGE,
   type AgentResource,
 } from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
@@ -16,7 +16,7 @@ import resources from "@/locales";
 const SERVER_VERSION = "1.0.0";
 const SITE_NAME = resources.en.common.site.name;
 
-const INSTRUCTIONS = `${SITE_NAME} computes ${DATA_SCOPE}. All times are ISO 8601 in UTC; convert them to the city's timeZone before answering. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
+const INSTRUCTIONS = `${SITE_NAME} computes ${DATA_SCOPE}. All times are ISO 8601 in the city's local time with the UTC offset, so you can state them as they are. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
 
 function createToolError(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
@@ -60,7 +60,7 @@ function registerTool(server: McpServer, resource: AgentResource, origin: string
       }
       if (!result) {
         const sources = resource.sources.map(({ name }) => name).join(", ");
-        return createToolError(`${SOURCE_UNAVAILABLE_MESSAGE} Source: ${sources}`);
+        return createToolError(`${getSourceUnavailableMessage(resource)} Source: ${sources}`);
       }
       return {
         content: [

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { toLocalIso } from "@/lib/agent/define-resource.server";
 import { moon } from "@/lib/agent/resources/moon.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
@@ -37,8 +38,9 @@ describe("公開 API", () => {
     expect(meta.generatedAt).toBe(NOW.toISOString());
     expect(data.city).toMatchObject({ id: "tokyo", name: "Tokyo", timeZone: "Asia/Tokyo" });
     // 東京 12 月 27 日約 16:33 日落、隔天約 06:49 日出（UTC+9）
-    expect(data.sunset).toMatch(/^2026-12-27T07:3\d:\d\d\.\d{3}Z$/);
-    expect(data.sunrise).toMatch(/^2026-12-27T21:4\d:\d\d\.\d{3}Z$/);
+    expect(data.night).toBe("2026-12-27");
+    expect(data.sunset).toMatch(/^2026-12-27T16:3\d:\d\d\+09:00$/);
+    expect(data.sunrise).toMatch(/^2026-12-28T06:4\d:\d\d\+09:00$/);
 
     // 網址結尾多一個斜線時結果相同
     expect((await loader(createArgs("tonight/"))).status).toBe(200);
@@ -58,7 +60,7 @@ describe("公開 API", () => {
     const night = getPlanetNight(NOW, city);
     const events = getUpcomingPlanetEvents(NOW, city);
     // JSON 回應中的時刻是字串，數值與 API 一樣四捨五入到小數一位
-    const toIso = (date: Date | null) => date?.toISOString() ?? null;
+    const toIso = (date: Date | null) => date && toLocalIso(date, city.timeZone);
     // JSON 不保留 -0，加 0 讓兩邊一致
     const toTenth = (value: number) => Number(value.toFixed(1)) + 0;
 
@@ -238,6 +240,14 @@ describe("公開 API", () => {
     expect(logError).toHaveBeenCalledWith(expect.any(String), failure);
   });
 
+  test("solar_system_names_nearest_planet", async () => {
+    const response = await loader(createArgs("solar-system", "?date=2026-12-28"));
+    expect((await response.json()).data).toMatchObject({
+      nearestToEarth: "venus",
+      farthestFromEarth: "neptune",
+    });
+  });
+
   test("missing_source_returns_503", async () => {
     vi.stubGlobal(
       "fetch",
@@ -251,7 +261,14 @@ describe("公開 API", () => {
 
       expect(response.status).toBe(503);
       expect(response.headers.get("Cache-Control")).toBe("no-store");
-      expect((await response.json()).error.code).toBe("source_unavailable");
+      expect(Number(response.headers.get("Retry-After")), resource).toBeGreaterThan(0);
+      const { error } = await response.json();
+      expect(error.code).toBe("source_unavailable");
+      expect(error.message).toMatch(/Try again in \d+ minutes/);
+      if (resource === "launches") {
+        // 額度依 IP 計算，代理可以從自己的網路直接查詢
+        expect(error.message).toContain("https://ll.thespacedevs.com/2.3.0/launches/upcoming/");
+      }
     }
   });
 

@@ -9,6 +9,7 @@ import {
   getCityInfo,
   IMO_CALENDAR,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { getEclipseName } from "@/lib/agent/resources/eclipses.server";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
@@ -78,11 +79,11 @@ export const events = defineResource({
             ])
             .describe("opposition covers only Jupiter and Saturn; Mars is marsOpposition"),
           name: z.string(),
-          peakTime: z.iso
-            .datetime()
-            .describe("Exact moment of the event, which can be outside the viewing period"),
-          viewFrom: z.iso.datetime().describe("Start of the period to watch from the city"),
-          viewUntil: z.iso.datetime(),
+          peakTime: timeSchema.describe(
+            "Exact moment of the event, which can be outside the viewing period",
+          ),
+          viewFrom: timeSchema.describe("Start of the period to watch from the city"),
+          viewUntil: timeSchema,
           coveredFraction: z
             .number()
             .optional()

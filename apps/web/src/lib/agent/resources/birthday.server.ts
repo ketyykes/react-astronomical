@@ -10,6 +10,7 @@ import {
   HYG_CATALOG,
   moonPhaseSchema,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { type BirthdayError, getBirthdayError, getBirthdayRange } from "@/lib/astronomy/birthday";
 import { type BirthdayStarResult, getBirthdaySky } from "@/lib/astronomy/birthday.server";
@@ -82,11 +83,9 @@ export const birthday = defineResource({
   output: z.object({
     city: citySchema,
     date: z.iso.date().describe("Local date in the city"),
-    chartTime: z.iso
-      .datetime()
-      .describe(
-        "21:00 local time, or when it got dark if that was later; the Moon is for this time",
-      ),
+    chartTime: timeSchema.describe(
+      "21:00 local time, or when it got dark if that was later; the Moon is for this time",
+    ),
     isTwilightAllNight: z
       .boolean()
       .describe("True if the sky never became fully dark (Sun 18 degrees below the horizon)"),
@@ -100,7 +99,9 @@ export const birthday = defineResource({
         z.object({
           id: z.string(),
           name: z.string(),
-          bestTime: z.iso.datetime().describe("When the planet was highest in a dark sky"),
+          bestTime: timeSchema.describe(
+            "When the planet was highest while the Sun was at least 6 degrees below the horizon",
+          ),
           altitudeDegrees: z.number().describe("Height above the horizon at bestTime"),
           azimuthDegrees: z.number().describe("Direction at bestTime: 0 north, 90 east"),
           magnitude: z.number().describe("Apparent magnitude; lower is brighter"),

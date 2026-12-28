@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { commonInput, defineResource, round } from "@/lib/agent/define-resource.server";
+import { commonInput, defineResource, round, timeSchema } from "@/lib/agent/define-resource.server";
 import { KM_PER_AU } from "@/lib/astronomy/constants";
 import {
   FIRST_DATE,
@@ -47,7 +47,9 @@ export const solarSystem = defineResource({
   }),
   output: z.object({
     date: z.iso.date(),
-    time: z.iso.datetime().describe("Moment of the positions, 12:00 UTC on the date"),
+    time: timeSchema.describe("Moment of the positions, 12:00 UTC on the date"),
+    nearestToEarth: z.string().describe("Id of the planet closest to Earth on this date"),
+    farthestFromEarth: z.string().describe("Id of the planet farthest from Earth on this date"),
     planets: z
       .array(planetSchema)
       .describe(
@@ -64,11 +66,17 @@ export const solarSystem = defineResource({
   load({ city, lang, date = getLocalDate(new Date(), resolveCity(city).timeZone) }) {
     const time = new Date(`${date}T12:00:00Z`);
     const { names } = resources[lang]["solar-system"];
+    const positions = getPlanetPositions(time);
+    const byDistance = positions
+      .filter(({ id }) => id !== "earth")
+      .sort((a, b) => a.earthDistanceAu - b.earthDistanceAu);
 
     return {
       date,
       time: time.toISOString(),
-      planets: getPlanetPositions(time).map((planet) => {
+      nearestToEarth: byDistance[0].id,
+      farthestFromEarth: byDistance.at(-1)!.id,
+      planets: positions.map((planet) => {
         const base = {
           id: planet.id,
           name: names[planet.id],

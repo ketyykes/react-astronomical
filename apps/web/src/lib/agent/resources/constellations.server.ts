@@ -10,6 +10,7 @@ import {
   getCityInfo,
   HYG_CATALOG,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import {
   getConstellationChart,
@@ -43,7 +44,9 @@ const summarySchema = z.object({
     ),
   maxAltitudeDegrees: z
     .number()
-    .describe("Highest its center ever gets; negative if always below the horizon"),
+    .describe(
+      "Highest its center gets over the whole year, not tonight; negative if always below the horizon",
+    ),
   direction: z.enum(["north", "south"]).describe("Which way to look when its center is highest"),
   visibleStars: z
     .array(z.string())
@@ -56,7 +59,7 @@ const summarySchema = z.object({
     ),
   tonight: z
     .object({
-      bestTime: z.iso.datetime(),
+      bestTime: timeSchema,
       altitudeDegrees: z.number(),
       azimuthDegrees: z.number().describe("0 north, 90 east"),
     })

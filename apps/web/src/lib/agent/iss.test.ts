@@ -34,7 +34,7 @@ test("iss_endpoint_returns_current_position", async () => {
   const track = getIssTrack(NOW, { line1: LINE1, line2: LINE2, epoch: NOW });
   const expected = getIssPosition(track, NOW.getTime());
   expect(currentPosition).toEqual({
-    asOf: NOW.toISOString(),
+    asOf: "2026-12-27T19:00:00+09:00",
     latitude: Number(expected.latitude.toFixed(2)),
     longitude: Number(expected.longitude.toFixed(2)),
     altitudeKm: Math.round(expected.altitudeKm),

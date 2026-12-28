@@ -10,6 +10,7 @@ import {
   getCityInfo,
   round,
   toIso,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import {
   getUpcomingPlanetEvents,
@@ -21,7 +22,7 @@ import resources from "@/locales";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 
-const time = z.iso.datetime().nullable();
+const time = timeSchema.nullable();
 const equipmentSchema = z
   .enum(["nakedEye", "binoculars"])
   .describe(
@@ -36,8 +37,7 @@ const hiddenReasonSchema = z
 
 // 看得到時才有的位置欄位
 const position = {
-  bestTime: z.iso
-    .datetime()
+  bestTime: timeSchema
     .optional()
     .describe("Only if visible: when to look; altitude and azimuth are for this time"),
   altitudeDegrees: z.number().optional().describe("Height above the horizon at bestTime"),
@@ -45,8 +45,8 @@ const position = {
 };
 
 const period = {
-  visibleFrom: z.iso.datetime().optional().describe("Start of the visible window"),
-  visibleUntil: z.iso.datetime().optional().describe("End of the visible window"),
+  visibleFrom: timeSchema.optional().describe("Start of the visible window"),
+  visibleUntil: timeSchema.optional().describe("End of the visible window"),
   period: z
     .enum(["evening", "midnight", "allNight", "morning"])
     .optional()
@@ -79,14 +79,10 @@ const eventSchema = z.object({
   name: z.string(),
   planets: z.array(z.string()).describe("Planet ids; two for a conjunction"),
   equipment: equipmentSchema,
-  peakTime: z.iso
-    .datetime()
-    .describe("Exact moment of the event, which can be outside the viewing time"),
-  viewTime: z.iso
-    .datetime()
-    .describe(
-      "When to watch from the city, or peakTime if it cannot be seen; sorting order. For an opposition this is the start of the visible window; see localView.bestTime for the best moment",
-    ),
+  peakTime: timeSchema.describe("Exact moment of the event, which can be outside the viewing time"),
+  viewTime: timeSchema.describe(
+    "When to watch from the city, or peakTime if it cannot be seen; sorting order. For an opposition this is the start of the visible window; see localView.bestTime for the best moment",
+  ),
   separationDegrees: z
     .number()
     .optional()

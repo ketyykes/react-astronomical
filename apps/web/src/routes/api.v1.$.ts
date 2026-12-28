@@ -2,8 +2,9 @@ import type z from "zod";
 
 import {
   CALCULATION_FAILED_MESSAGE,
+  getSourceUnavailableMessage,
   loadResource,
-  SOURCE_UNAVAILABLE_MESSAGE,
+  SOURCE_RETRY_SECONDS,
   type AgentResource,
 } from "@/lib/agent/define-resource.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
@@ -86,7 +87,13 @@ export async function loader({ request, params }: { request: Request; params: { 
     return createError(500, "internal_error", CALCULATION_FAILED_MESSAGE, null);
   }
   if (!result) {
-    return createError(503, "source_unavailable", SOURCE_UNAVAILABLE_MESSAGE, resource.sources);
+    return createError(
+      503,
+      "source_unavailable",
+      getSourceUnavailableMessage(resource),
+      resource.sources,
+      { "Retry-After": String(SOURCE_RETRY_SECONDS) },
+    );
   }
   return Response.json(result, {
     headers: { ...CORS_HEADERS, "Cache-Control": "public, max-age=300" },

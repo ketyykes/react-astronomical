@@ -66,7 +66,7 @@ export default {
   format: {
     title: "Response format",
     success:
-      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. All times are ISO 8601 in UTC; data for a city includes <code>data.city.timeZone</code> for converting them to local time.",
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. All times are ISO 8601 in the selected city's local time with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are.",
     error:
       "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches or the space station has no data for now, you get 503, which does not mean there are no launches or passes.",
     example: "A 400 error",

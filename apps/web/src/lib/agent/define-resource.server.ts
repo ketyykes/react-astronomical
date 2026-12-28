@@ -1,7 +1,9 @@
 import z from "zod";
 
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
-import { CITIES, type City } from "@/lib/cities";
+import { RETRY_COOLDOWN_MS } from "@/lib/cached-source";
+import { CITIES, type City, resolveCity } from "@/lib/cities";
+import { getFormatter } from "@/lib/format-time";
 import resources from "@/locales";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
@@ -9,8 +11,17 @@ export const DATA_SCOPE =
   "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, and the 88 constellations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
-export const SOURCE_UNAVAILABLE_MESSAGE =
-  "The external data source is temporarily unavailable. This does not mean there are no events; try again later.";
+/** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */
+export const SOURCE_RETRY_SECONDS = RETRY_COOLDOWN_MS / 1000;
+
+/** 外部來源沒有資料時的說明，讓代理知道下一步 */
+export function getSourceUnavailableMessage({ queryUrl }: AgentResource): string {
+  const message = `The external data source is temporarily unavailable. This does not mean there are no events. Try again in ${SOURCE_RETRY_SECONDS / 60} minutes.`;
+  if (!queryUrl) {
+    return message;
+  }
+  return `${message} The source limits requests per IP address, so you may be able to query it from your own network now: ${queryUrl}`;
+}
 
 export interface Source {
   name: string;
@@ -39,6 +50,8 @@ export interface AgentResource<
   // 輸入只選取一項、而且該項有自己的網頁時，回傳那一頁的路徑
   getDetailPath?(input: z.output<Input>): string | undefined;
   sources: Source[];
+  // 外部來源允許任何人直接查詢時的網址，沒有資料時提供給呼叫者
+  queryUrl?: string;
   // 外部來源沒有任何資料時回傳 null。以方法宣告，不同輸入的資源才能放進同一個陣列
   load(input: z.output<Input>): z.input<Output> | null | Promise<z.input<Output> | null>;
 }
@@ -51,6 +64,9 @@ export function defineResource<Input extends z.ZodObject, Output extends z.ZodOb
 }
 
 const DEFAULT_CITY = CITIES[0].id;
+
+/** 資料中的時刻，附有時差 */
+export const timeSchema = z.iso.datetime({ offset: true });
 
 /** 每個資源都接受的參數；不認得的參數視為錯誤，避免默默回傳預設城市的資料 */
 export const commonInput = z.strictObject({
@@ -69,7 +85,7 @@ export const commonInput = z.strictObject({
 export const citySchema = z.object({
   id: z.string(),
   name: z.string(),
-  timeZone: z.string().describe("IANA time zone, for converting the UTC times to local time"),
+  timeZone: z.string().describe("IANA time zone; times are already given in it"),
   latitude: z.number(),
   longitude: z.number(),
 });
@@ -109,7 +125,7 @@ export function getCityInfo(city: City, lang: Locale): z.input<typeof citySchema
   return { ...city, name: resources[lang].cities[city.id] };
 }
 
-/** 時刻轉為 ISO 8601 UTC，當晚沒有發生的維持 null */
+/** 時刻轉為 ISO 8601，loadResource 會再換成城市的當地時間；當晚沒有發生的維持 null */
 export function toIso(date: Date | null): string | null {
   return date?.toISOString() ?? null;
 }
@@ -150,6 +166,56 @@ export function omitFormatPattern({ jsonSchema }: { jsonSchema: z.core.JSONSchem
   }
 }
 
+/** 以指定時區的當地時間加上時差表示，例如 `2026-12-28T18:06:51+09:00` */
+export function toLocalIso(date: Date, timeZone: string): string {
+  const parts = getFormatter("en-US", {
+    timeZone,
+    era: "short",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)!.value);
+  const localTime = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second"),
+  );
+  // 早年的地方平時有秒數，ISO 8601 的時差只到分鐘，因此取整後再推回當地時間
+  const offset = Math.round((localTime - date.getTime()) / 60_000);
+  const local = new Date(date.getTime() + offset * 60_000).toISOString().slice(0, 19);
+  const sign = offset < 0 ? "-" : "+";
+  const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
+  const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
+  return `${local}${sign}${hours}:${minutes}`;
+}
+
+const UTC_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+/** 把資料裡以 Z 結尾的時刻都改為當地時間；要維持世界時的時刻由資源以 +00:00 結尾輸出 */
+function localizeTimes(value: unknown, timeZone: string): unknown {
+  if (typeof value === "string") {
+    return UTC_TIME.test(value) ? toLocalIso(new Date(value), timeZone) : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => localizeTimes(item, timeZone));
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, localizeTimes(item, timeZone)]),
+    );
+  }
+  return value;
+}
+
 /** 取得資料並附上引用資訊；input 需先通過 resource.input 驗證，外部來源沒有資料時為 null */
 export async function loadResource(
   resource: AgentResource,
@@ -160,8 +226,9 @@ export async function loadResource(
   if (!data) {
     return null;
   }
+  const { timeZone } = resolveCity(commonInput.strip().parse(input).city);
   return {
-    data,
+    data: localizeTimes(data, timeZone) as typeof data,
     meta: {
       generatedAt: new Date().toISOString(),
       url: getPageUrl(resource.getDetailPath?.(input) ?? resource.path, input, origin),

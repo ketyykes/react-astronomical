@@ -90,7 +90,7 @@ export function createOpenApiDocument(origin: string) {
     openapi: OPENAPI_VERSION,
     info: {
       title: `${resources.en.common.site.name} API`,
-      description: `Read-only ${DATA_SCOPE}. No key is required. All times are ISO 8601 in UTC.`,
+      description: `Read-only ${DATA_SCOPE}. No key is required. All times are ISO 8601 in the selected city's local time with the UTC offset.`,
       version: API_VERSION,
     },
     servers: [{ url: origin }],

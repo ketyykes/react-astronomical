@@ -230,7 +230,7 @@ test("birthday_resource_matches_page", async ({ page, request, baseURL }) => {
   expect(meta.url).toBe(`${baseURL}/birthday?date=1995-08-17`);
   expect(data).toMatchObject({
     date: "1995-08-17",
-    chartTime: "1995-08-17T13:00:00.000Z",
+    chartTime: "1995-08-17T21:00:00+08:00",
     isTwilightAllNight: false,
     sunConstellation: { id: "leo", name: "獅子座" },
   });
