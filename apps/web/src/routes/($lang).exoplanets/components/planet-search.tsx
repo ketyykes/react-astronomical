@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
+import { formatNumber } from "@/lib/format-number";
 
 import { getDisplayName } from "../exoplanet-text";
 import { createSearchEntries, searchPlanets } from "../search-planets";
+import type { LoadStatus } from "../use-all-exoplanets";
 
 // 符合的太多時只列出前面的，再多打幾個字就會變少
 const MAX_OPTIONS = 50;
@@ -14,12 +16,12 @@ const MAX_OPTIONS = 50;
 /** 以名稱搜尋行星，中文、英文與資料庫的原名都找得到 */
 export function PlanetSearch({
   planets,
-  isLoading,
+  status,
   onFocus,
   onSelect,
 }: {
   planets: Exoplanet[];
-  isLoading: boolean;
+  status: LoadStatus;
   onFocus: () => void;
   onSelect: (id: string) => void;
 }) {
@@ -42,6 +44,11 @@ export function PlanetSearch({
     }
   }, [isExpanded, activeIndex]);
 
+  function open() {
+    setIsOpen(true);
+    setActiveIndex(0);
+  }
+
   function choose(planet: Exoplanet) {
     onSelect(planet.id);
     setQuery("");
@@ -59,6 +66,10 @@ export function PlanetSearch({
       return;
     }
     if (!isExpanded) {
+      if (event.key === "ArrowDown" && query !== "") {
+        event.preventDefault();
+        open();
+      }
       return;
     }
     if (event.key === "Enter") {
@@ -77,10 +88,19 @@ export function PlanetSearch({
     if (!hasQuery) {
       return "";
     }
+    if (results.length > MAX_OPTIONS) {
+      return t("search.limited", {
+        total: formatNumber(results.length, locale),
+        limit: MAX_OPTIONS,
+      });
+    }
     if (results.length > 0) {
       return t("search.results", { count: results.length });
     }
-    return t(isLoading ? "chart.loading" : "search.none");
+    if (status === "ready") {
+      return t("search.none");
+    }
+    return t(status === "failed" ? "search.failed" : "chart.loading");
   }
 
   return (
@@ -104,8 +124,12 @@ export function PlanetSearch({
         onFocus={onFocus}
         onChange={(event) => {
           setQuery(event.currentTarget.value);
-          setIsOpen(true);
-          setActiveIndex(0);
+          open();
+        }}
+        onClick={() => {
+          if (!isOpen) {
+            open();
+          }
         }}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}

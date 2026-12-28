@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { getPosition } from "../src/routes/($lang).exoplanets/chart-scale";
+
 const ANSWER =
   "截至 2026年12月28日，已確認的系外行星有 6,488 顆。離地球最近的是比鄰星 b，距離 4.24 光年。";
 const NEAREST = "離地球最近的系外行星";
@@ -50,6 +52,17 @@ test("exoplanet_page_works_without_javascript", async ({ browser, request, baseU
   expect(await nearest.getByRole("rowheader").count()).toBeGreaterThanOrEqual(10);
   const similar = page.getByRole("table", { name: SIMILAR });
   await expect(similar.getByRole("row", { name: /^TRAPPIST-1 e/ })).toContainText("0.646");
+  // 推估的大小在清單標「約」，在圖上是空心圓
+  await expect(nearest.getByRole("row", { name: /^比鄰星 b/ })).toContainText("約 1.0");
+  await expect(similar.getByText(/約/)).toHaveCount(0);
+  const marks = getChart(page).locator("[data-kind=estimated], [data-kind=measured]");
+  await expect(marks).not.toHaveCount(0);
+  for (const mark of await marks.all()) {
+    const isHollow = (await mark.getAttribute("data-kind")) === "estimated";
+    const color = await mark.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(color === "rgba(0, 0, 0, 0)").toBe(isHollow);
+  }
+  await expect(getFact(page, "體重")).toHaveText("大小或質量還沒有可靠的測量");
   await expect(page.getByText(/目前不知道有沒有大氣或水/).first()).toBeVisible();
   const notable = page.getByRole("region", { name: NOTABLE });
   await expect(notable.getByRole("heading", { level: 3 })).toHaveCount(12);
@@ -58,6 +71,9 @@ test("exoplanet_page_works_without_javascript", async ({ browser, request, baseU
   await notable.getByRole("link", { name: "飛馬座 51 b" }).click();
   await expect(page).toHaveURL("/exoplanets?planet=51-peg-b");
   await expect(getTitle(page)).toHaveText("飛馬座 51 b");
+  // 體重的倍數與公斤數四捨五入後仍然一致
+  await page.goto("/exoplanets?planet=kepler-16-b");
+  await expect(getFact(page, "體重")).toHaveText("地球的 1.5 倍，60 公斤變成 90 公斤");
   // 沒有的行星使用預設
   await page.goto("/exoplanets?planet=earth");
   await expect(getTitle(page)).toHaveText("比鄰星 b");
@@ -72,6 +88,8 @@ test("exoplanet_page_works_without_javascript", async ({ browser, request, baseU
   expect(markdown).toMatch(/^\|.*\[比鄰星 b\]\(.*planet=proxima-cen-b\).*4\.24.*\|$/m);
   expect(markdown).toMatch(/^\|.*\[TRAPPIST-1 e\]\(.*\| 0\.92 .*0\.646.*\|$/m);
   expect(markdown).toMatch(/\[WASP-12 b\]\(.*planet=wasp-12-b\)/);
+  // Markdown 沒有圖，不必說明圖上的位置
+  expect(markdown).not.toMatch(/直條|右下角/);
   const enMarkdown = await (await request.get("/en/exoplanets?format=md")).text();
   expect(enMarkdown).toContain(
     "there are 6,488 confirmed exoplanets. The closest to Earth is Proxima Centauri b, 4.24 light-years away.",
@@ -139,6 +157,22 @@ test("planet_can_be_found_and_shared", async ({ page, browser, baseURL }) => {
   await search.press("Escape");
   await expect(page.getByText("找不到這個名稱")).toBeHidden();
 
+  // 符合的太多時只列出前面的；關閉後按向下鍵或點一下重新展開
+  await search.fill("克卜勒");
+  await expect(page.getByText(/^2,\d{3} 個結果，只列出前 50 個$/)).toBeVisible();
+  await expect(options).toHaveCount(50);
+  await search.blur();
+  await expect(options).toHaveCount(0);
+  await search.focus();
+  await search.press("ArrowDown");
+  await expect(options).toHaveCount(50);
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await search.blur();
+  await expect(options).toHaveCount(0);
+  await search.click();
+  await expect(options).toHaveCount(50);
+  await search.press("Escape");
+
   // 缺少的資料要說明，不在圖上的也要說明
   const link = page
     .getByRole("region", { name: NOTABLE })
@@ -178,12 +212,19 @@ test("chart_failure_keeps_page_usable", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: FAILED })).toBeVisible();
   await expect(getChart(page).locator("canvas")).toHaveCount(0);
   await expect(getTitle(page)).toHaveText("比鄰星 b");
+  await expect(page.getByText("無法載入網址指定的行星，先顯示比鄰星 b。")).toBeVisible();
+  // 沒有載入的行星不能說找不到
+  await getSearch(page).fill("kepler-1000");
+  await expect(page.getByText("全部行星沒有載入，只能找清單裡的行星")).toBeVisible();
+  await expect(page.getByText("找不到這個名稱")).toHaveCount(0);
+  await getSearch(page).press("Escape");
 
   await page
     .getByRole("table", { name: SIMILAR })
     .getByRole("link", { name: "TRAPPIST-1 e" })
     .click();
   await expect(getTitle(page)).toHaveText("TRAPPIST-1 e");
+  await expect(page.getByText(/^無法載入網址指定的行星/)).toHaveCount(0);
   await expect(getFact(page, "體重")).toHaveText("地球的 0.82 倍，60 公斤變成 49 公斤");
   await getSearch(page).fill("k218b");
   await page.getByRole("option", { name: "K2-18 b" }).click();
@@ -191,6 +232,91 @@ test("chart_failure_keeps_page_usable", async ({ page }) => {
   await getChart(page).focus();
   await getChart(page).press("ArrowDown");
   await expect(getTitle(page)).not.toHaveText("K2-18 b");
+});
+
+test("shared_planet_outside_lists_is_loaded_on_phone", async ({ page }) => {
+  // 英文版的圖在第一個畫面之外，還沒捲到時不載入全部行星
+  await page.setViewportSize({ width: 320, height: 480 });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/data/exoplanets.json")) {
+      requests.push(request.url());
+    }
+  });
+  await page.goto("/en/exoplanets", { waitUntil: "networkidle" });
+  expect(requests).toHaveLength(0);
+
+  // 網址指定的行星不在清單裡，不必捲動也要載入
+  await page.goto("/en/exoplanets?planet=lkca-15-b");
+  const details = page.getByRole("region", { name: "Selected planet" });
+  await expect(details.getByRole("heading", { level: 2 })).toHaveText("LkCa 15 b");
+  expect(requests.length).toBeGreaterThan(0);
+
+  // 有爭議的行星要標明
+  await page.goto("/exoplanets?planet=lkca-15-b");
+  await expect(getTitle(page)).toHaveText("LkCa 15 b");
+  await expect(getDetails(page)).toContainText("有研究質疑它是不是行星");
+
+  // 資料庫裡沒有的行星
+  await page.goto("/exoplanets?planet=earth");
+  await expect(page.getByText("找不到網址指定的行星，先顯示比鄰星 b。")).toBeVisible();
+});
+
+/** 畫布上某顆行星中心的顏色（0–255）與不透明度，以及邊緣最高的不透明度 */
+async function readPoint(page: Page, planet: { starlight: number; radius: number }) {
+  return getChart(page)
+    .locator("canvas")
+    .evaluate((canvas: HTMLCanvasElement, { x, y }) => {
+      const ratio = canvas.width / canvas.clientWidth;
+      const [left, top] = [x * canvas.width, y * canvas.height].map(Math.floor);
+      const read = (dx: number, dy: number) =>
+        canvas.getContext("2d")!.getImageData(left + dx, top + dy, 1, 1).data;
+      const [red, , , alpha] = read(0, 0);
+      const edges = [];
+      for (let offset = 1; offset <= 4 * ratio; offset++) {
+        edges.push(read(offset, 0)[3]);
+      }
+      return { red, alpha, edge: Math.max(...edges), width: canvas.width };
+    }, getPosition(planet));
+}
+
+// 圖上孤立的兩顆：HD 100546 b 的大小是推估的，Kepler-1979 b 測量過
+const ESTIMATED = { starlight: 0.0113, radius: 77.3 };
+const MEASURED = { starlight: 51.3, radius: 29.3 };
+
+test("chart_points_follow_theme_print_and_zoom", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  // 視窗比版面的最大寬度還寬，之後縮放時圖的大小不變，只有縮放比例改變
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await openChart(page);
+  // 推估的是空心圓，測量過的是實心圓點
+  const estimated = await readPoint(page, ESTIMATED);
+  expect(estimated.alpha).toBe(0);
+  expect(estimated.edge).toBeGreaterThan(20);
+  const measured = await readPoint(page, MEASURED);
+  expect(measured.alpha).toBeGreaterThan(100);
+  expect(measured.red).toBeLessThan(80);
+
+  // 切換主題後改用新的顏色
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(async () => (await readPoint(page, MEASURED)).red).toBeGreaterThan(200);
+  // 列印一律是亮色
+  await page.emulateMedia({ colorScheme: "dark", media: "print" });
+  await expect.poll(async () => (await readPoint(page, MEASURED)).red).toBeLessThan(80);
+  await page.emulateMedia({ colorScheme: "dark", media: "screen" });
+  await expect.poll(async () => (await readPoint(page, MEASURED)).red).toBeGreaterThan(200);
+
+  // 縮放比例改變時重畫，圖才不會模糊
+  const { width } = await readPoint(page, MEASURED);
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setDeviceMetricsOverride", {
+    // 縮放時視窗的寬度也會改變，瀏覽器才會通知
+    width: 1490,
+    height: 900,
+    deviceScaleFactor: 2,
+    mobile: false,
+  });
+  await expect.poll(async () => (await readPoint(page, MEASURED)).width).toBe(width * 2);
 });
 
 test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {

@@ -74,6 +74,22 @@ test("exoplanet_data_matches_archive_snapshot", () => {
   expect(find("trappist-1-e")).toMatchObject({ isRadiusEstimated: false, mass: 0.692 });
   expect(find("kepler-186-f")).toMatchObject({ isControversial: true, method: "transit" });
 
+  // 不曾從恆星前面經過的行星，大小由質量或模型推估
+  expect(find("hd-100546-b")).toMatchObject({ isRadiusEstimated: true, mass: null });
+  expect(find("hr-8799-e")).toMatchObject({ isRadiusEstimated: true, mass: null });
+  // 質量不合理（岩石行星的密度超過 25 g/cm³）或誤差太大的，不用來計算體重
+  expect(find("koi-2513-01").mass).toBeNull();
+  expect(find("kepler-415-b").mass).toBeNull();
+  expect(find("kepler-197-c").mass).toBeNull();
+  for (const { id, mass, radius } of all) {
+    if (mass !== null && radius! < 4) {
+      expect((5.51 * mass) / radius! ** 3, id).toBeLessThan(26);
+    }
+  }
+  // 星光與恆星亮度、軌道大小明顯矛盾的，視為沒有資料
+  expect(find("toi-6478-b").starlight).toBeNull();
+  expect(find("toi-4600-c").starlight).toBeNull();
+
   // 常見問題寫「大約四分之三」與「大約五分之一」
   const getShare = (method: string) =>
     all.filter((planet) => planet.method === method).length / all.length;

@@ -41,7 +41,9 @@ export default {
     placeholder: "Try Proxima or TRAPPIST-1",
     results_one: "{{count}} result",
     results_other: "{{count}} results",
+    limited: "{{total}} results, showing the first {{limit}}",
     none: "No planet with that name",
+    failed: "The full set did not load, so only the planets listed below can be found",
   },
   chart: {
     label:
@@ -51,7 +53,7 @@ export default {
     radius: "Size (Earth = 1)",
     hot: "Hotter",
     cold: "Colder",
-    water: "Liquid water possible",
+    water: "Temperature may suit liquid water",
     sizes: { jupiter: "Jupiter-size", neptune: "Neptune-size", earth: "Earth-size" },
     legend: {
       measured: "Size measured",
@@ -64,9 +66,11 @@ export default {
     loading: "Loading all planets…",
     failed:
       "The full set of planets could not be loaded. The chart shows only the planets listed below, and you can still select them.",
+    planetFailed: "The planet in the link could not be loaded, so this shows {{planet}} instead.",
+    planetNotFound: "The planet in the link was not found, so this shows {{planet}} instead.",
     noScript: "Without JavaScript, the chart shows only the planets listed below.",
     caption:
-      "Both size and starlight are known for {{charted}} planets. For {{estimated}} of them, the size is estimated from the mass, not measured. The other {{missing}} lack one or the other and are not on the chart.",
+      "Both size and starlight are known for {{charted}} planets. For {{estimated}} of them, the size is estimated from the mass or a model, not measured. The other {{missing}} lack one or the other, or have values that clearly contradict each other, and are not on the chart.",
     gap: "The lower right is almost empty, but that doesn't mean there are no planets there: <nasa>small planets far from their stars are hard to find</nasa>.",
     waterNote:
       "The band marks where the temperature could allow liquid water: 0.2 to 1.8 times the starlight Earth gets, based on the wider limits <kopparapu>calculated by Kopparapu et al. in 2014</kopparapu>. The range is different for every star, and whether there is any water also depends on the atmosphere.",
@@ -113,7 +117,7 @@ export default {
     starlightValue: "{{value}} × Earth",
     weight: "Your weight",
     weightValue: "{{value}} × Earth: 60 kg would feel like {{kilograms}} kg",
-    noWeight: "Size or mass not measured yet",
+    noWeight: "No reliable size or mass yet",
     light: "Trip at the speed of light",
     lightValue: "{{value}} years",
     voyager: "Trip at Voyager 1's speed",
@@ -143,7 +147,7 @@ export default {
       "51-peg-b":
         "The first planet found around a Sun-like star. It was announced in 1995 and earned its discoverers a share of the <nobel>2019 Nobel Prize in Physics</nobel>. It is a gas giant like Jupiter, but it circles its star in just over four days.",
       "psr-b1257-12-c":
-        "One of <first>the first exoplanets ever confirmed</first>, announced in 1992. It doesn't orbit an ordinary star but a pulsar, an extremely dense object that spins very fast.",
+        "One of <nasa>the first exoplanets ever confirmed</nasa>, announced in 1992. It doesn't orbit an ordinary star but a pulsar, an extremely dense object that spins very fast.",
       "trappist-1-e":
         "Its star has seven planets about the size of Earth, and this is the fourth one out. The Webb telescope is <webb>still checking whether it has an atmosphere</webb>, with no firm answer so far.",
       "kepler-186-f":
@@ -157,9 +161,9 @@ export default {
       "kepler-16-b":
         "It <doyle>orbits two stars at once</doyle>, so its sky has two suns. It is close to Saturn in size and mass and takes 229 days to go around.",
       "lhs-1140-b":
-        "It is 1.7 times as wide as Earth but less dense than a rocky planet should be. It <webb>may hold a lot of water, or be wrapped in a thin layer of hydrogen</webb>. Nobody is sure yet.",
+        "It is 1.7 times as wide as Earth but less dense than a rocky planet should be. It may hold a lot of water. Early Webb observations <webb>argue against a hydrogen-rich atmosphere</webb>, and it is not yet clear whether it has one at all.",
       "toi-700-e":
-        "Only slightly smaller than Earth. It and its neighbor TOI-700 d are similar in size, and <tess>both could be at the right temperature for liquid water</tess> if they have a suitable atmosphere.",
+        "Only slightly smaller than Earth. <tess>Both it and its larger neighbor TOI-700 d could be at the right temperature for liquid water</tess>, if they have a suitable atmosphere.",
       "wasp-12-b":
         "It is so close to its star that a year lasts only 26 hours, and <decay>its orbit is slowly shrinking</decay>. The Hubble telescope found that it reflects almost no light and is <hubble>as black as asphalt</hubble>.",
     },
@@ -184,14 +188,14 @@ export default {
     names: {
       question: "Why do exoplanets have such strange names?",
       answer:
-        "Because most are simply named after their star's catalog number. The first part is the telescope that found the star or the catalog that lists it, plus a number. The lowercase letter gives <naming>the order of discovery, starting with b</naming>. HD 189733 b, for example, is the first planet found around star number 189733 in the HD catalog. Some planets also have official names: 51 Pegasi b is called Dimidium.",
+        "Because most are simply named after their star's catalog number. The first part is the telescope that found the planet, or the catalog that lists the star, plus a number. The lowercase letter gives <naming>the order of discovery, starting with b</naming>. HD 189733 b, for example, is the first planet found around star number 189733 in the HD catalog. Some planets also have official names: 51 Pegasi b is called Dimidium.",
     },
   },
   sources: {
     title: "Sources",
     data: "Planet data come from the <composite>Planetary Systems Composite Parameters</composite> table of the <archive>NASA Exoplanet Archive</archive>, retrieved on {{date}}. The archive combines the most complete set of values for each planet, so they may come from different studies.",
     estimates:
-      "Where a size has not been measured, the archive estimates it from <calculation>a statistical relation between mass and size</calculation>. Sizes of the solar system planets come from <nssdc>NASA's planetary fact sheet</nssdc>. Star colors are drawn from their temperatures and are approximate.",
+      "Where a size has not been measured, the archive usually estimates it from <calculation>a statistical relation between mass and size</calculation>. For planets seen directly, researchers work it out with models. Sizes of the solar system planets come from <nssdc>NASA's planetary fact sheet</nssdc>. Star colors are drawn from their temperatures and are approximate.",
     acknowledgement: "Acknowledgment requested by the archive:",
   },
 } satisfies typeof zhTW;

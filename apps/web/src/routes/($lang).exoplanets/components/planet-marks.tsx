@@ -11,6 +11,7 @@ export function PlanetMark({
   return (
     <span
       aria-hidden
+      data-kind={kind}
       className={cn(
         "block shrink-0",
         kind === "measured" && "size-1.5 rounded-full bg-star",

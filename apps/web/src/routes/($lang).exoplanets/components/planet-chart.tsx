@@ -30,6 +30,7 @@ import {
   STARLIGHT_TICKS,
 } from "../chart-scale";
 import { formatRadius, formatValue, getDisplayName } from "../exoplanet-text";
+import type { LoadStatus } from "../use-all-exoplanets";
 import { PlanetMark } from "./planet-marks";
 import { PlanetPoints } from "./planet-points";
 
@@ -145,14 +146,7 @@ export function PlanetChart({
           onKeyDown={handleKeyDown}
           className="relative aspect-[5/6] min-w-0 flex-1 cursor-crosshair overflow-hidden border border-foreground bg-sky outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 sm:aspect-[4/3]"
         >
-          <WaterBand />
-          {REFERENCE_PLANETS.map((id) => (
-            <ReferenceLine
-              key={id}
-              label={t(`chart.sizes.${id}`)}
-              radius={SOLAR_SYSTEM.find((planet) => planet.id === id)!.radius}
-            />
-          ))}
+          {/* 畫布在最下層，列印時才不會蓋住直條與橫線 */}
           {planets ? (
             <PlanetPoints planets={planets} />
           ) : (
@@ -162,6 +156,14 @@ export function PlanetChart({
               </Marker>
             ))
           )}
+          <WaterBand />
+          {REFERENCE_PLANETS.map((id) => (
+            <ReferenceLine
+              key={id}
+              label={t(`chart.sizes.${id}`)}
+              radius={SOLAR_SYSTEM.find((planet) => planet.id === id)!.radius}
+            />
+          ))}
           {SOLAR_SYSTEM.map((planet) => (
             <Marker key={planet.id} style={getPlanetStyle(planet)}>
               <PlanetMark kind="solarSystem" />
@@ -258,7 +260,7 @@ function WaterBand() {
       className="pointer-events-none absolute inset-y-0 border-x border-constellation bg-constellation/25"
       style={{ left: toPercent(left), width: toPercent(right - left) }}
     >
-      <span className="absolute top-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-foreground">
+      <span className="absolute top-2 left-1/2 w-28 -translate-x-1/2 text-center text-foreground sm:w-max">
         {t("chart.water")}
       </span>
     </span>
@@ -283,11 +285,14 @@ export function PlanetChartNotes({
   estimated,
   total,
   status,
+  missingPlanet,
 }: {
   charted: number;
   estimated: number;
   total: number;
-  status: "loading" | "ready" | "failed";
+  status: LoadStatus;
+  // 網址指定的行星無法顯示時，改為顯示的行星名稱
+  missingPlanet: string | null;
 }) {
   const { t } = useTranslation("exoplanets");
   const { locale } = useLocale();
@@ -305,6 +310,13 @@ export function PlanetChartNotes({
       {/* 預留一行，載入完成後下方的內容才不會移動 */}
       <p data-md-skip role="status" className="min-h-[1lh] noscript:hidden">
         {status === "ready" ? t("chart.hint") : t(`chart.${status}`)}
+        {missingPlanet && status !== "loading" && (
+          <span className="block text-foreground">
+            {t(status === "failed" ? "chart.planetFailed" : "chart.planetNotFound", {
+              planet: missingPlanet,
+            })}
+          </span>
+        )}
       </p>
       <noscript className="block">
         <p>{t("chart.noScript")}</p>
@@ -316,14 +328,15 @@ export function PlanetChartNotes({
           missing: formatNumber(total - charted, locale),
         })}
       </p>
-      <p>
+      {/* 說明圖上的位置，Markdown 沒有圖 */}
+      <p data-md-skip>
         <Trans
           t={t}
           i18nKey="chart.waterNote"
           components={{ kopparapu: <SourceLink href="https://arxiv.org/abs/1404.5292" /> }}
         />
       </p>
-      <p>
+      <p data-md-skip>
         <Trans
           t={t}
           i18nKey="chart.gap"

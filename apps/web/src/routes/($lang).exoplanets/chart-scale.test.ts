@@ -38,8 +38,23 @@ test("chart_positions_follow_log_axes", () => {
   }
 
   // 太陽系八顆行星；地球在液態水的範圍裡，水星與木星不在
-  expect(SOLAR_SYSTEM.map(({ id }) => id)).toHaveLength(8);
-  expect(SOLAR_SYSTEM.find(({ id }) => id === "earth")).toMatchObject({ starlight: 1, radius: 1 });
+  const values = SOLAR_SYSTEM.map(({ id, starlight, radius }) => [
+    id,
+    Number(starlight.toPrecision(2)),
+    radius,
+  ]);
+  expect(values).toEqual([
+    ["mercury", 6.7, 0.383],
+    ["venus", 1.9, 0.949],
+    ["earth", 1, 1],
+    ["mars", 0.43, 0.532],
+    ["jupiter", 0.037, 11.21],
+    ["saturn", 0.011, 9.45],
+    ["uranus", 0.0027, 4.01],
+    ["neptune", 0.0011, 3.88],
+  ]);
+  // 說明文字寫 0.2 到 1.8 倍
+  expect(LIQUID_WATER_STARLIGHT).toEqual([0.2, 1.8]);
   const [min, max] = LIQUID_WATER_STARLIGHT;
   const inside = SOLAR_SYSTEM.filter(({ starlight }) => starlight > min && starlight < max);
   expect(inside.map(({ id }) => id)).toEqual(["earth", "mars"]);

@@ -63,7 +63,7 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
   const detailsRef = useRef<HTMLElement>(null);
   // 圖快要進入畫面、開始搜尋，或網址指定的行星不在清單裡時，才載入全部行星
   const [isRequested, setIsRequested] = useState(false);
-  const { planets, hasFailed } = useAllExoplanets(isRequested);
+  const { planets, status } = useAllExoplanets(isRequested);
   const { selected, isMissing, select } = useSelectedPlanet(planets ?? highlights);
 
   useEffect(() => {
@@ -98,13 +98,6 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
     ids.map((id) => highlights.find((planet) => planet.id === id)!);
   const [closest] = getPlanets(nearest);
 
-  function getStatus() {
-    if (hasFailed) {
-      return "failed";
-    }
-    return planets ? "ready" : "loading";
-  }
-
   return (
     <div className="space-y-12 lg:space-y-16">
       <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
@@ -133,7 +126,7 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
           </div>
           <PlanetSearch
             planets={planets ?? highlights}
-            isLoading={getStatus() === "loading"}
+            status={status}
             onFocus={() => setIsRequested(true)}
             onSelect={select}
           />
@@ -150,7 +143,8 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
             charted={charted}
             estimated={estimated}
             total={total}
-            status={getStatus()}
+            status={status}
+            missingPlanet={isMissing ? getDisplayName(selected.name, locale) : null}
           />
         </div>
         <PlanetDetails ref={detailsRef} planet={selected} />

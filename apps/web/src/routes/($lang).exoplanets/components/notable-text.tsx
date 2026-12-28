@@ -9,12 +9,14 @@ const ARXIV = "https://arxiv.org/abs";
 const SOURCES: Record<NotableId, Record<string, string>> = {
   "proxima-cen-b": { eso: "https://www.eso.org/public/news/eso1629/" },
   "51-peg-b": { nobel: "https://www.nobelprize.org/prizes/physics/2019/press-release/" },
-  "psr-b1257-12-c": { first: "https://en.wikipedia.org/wiki/PSR_B1257%2B12" },
+  "psr-b1257-12-c": {
+    nasa: "https://science.nasa.gov/universe/exoplanets/will-the-real-first-exoplanet-please-stand-up/",
+  },
   "trappist-1-e": {
     webb: "https://science.nasa.gov/missions/webb/nasa-webb-looks-at-earth-sized-habitable-zone-exoplanet-trappist-1-e/",
   },
   "kepler-186-f": {
-    first: "https://en.wikipedia.org/wiki/Kepler-186f",
+    first: "https://www.nasa.gov/image-article/kepler-186f-first-earth-size-planet-habitable-zone/",
     doubt: `${ARXIV}/1901.00506`,
   },
   "k2-18-b": { webb: `${ARXIV}/2507.12622`, doubt: `${ARXIV}/2505.13407` },

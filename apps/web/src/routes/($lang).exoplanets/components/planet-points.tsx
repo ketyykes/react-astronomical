@@ -48,7 +48,20 @@ function draw(canvas: HTMLCanvasElement, planets: Exoplanet[]) {
   }
 }
 
-/** 把幾千顆行星畫在同一張畫布上；大小、縮放比例與主題改變時重畫 */
+/** 縮放比例改變時呼叫 onChange；媒體查詢只能比對固定的比例，因此每次改變後要重新建立 */
+function watchPixelRatio(onChange: () => void, signal: AbortSignal) {
+  const media = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  media.addEventListener(
+    "change",
+    () => {
+      onChange();
+      watchPixelRatio(onChange, signal);
+    },
+    { once: true, signal },
+  );
+}
+
+/** 把幾千顆行星畫在同一張畫布上；大小、縮放比例與主題改變，以及列印時重畫 */
 export function PlanetPoints({ planets }: { planets: Exoplanet[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -61,7 +74,12 @@ export function PlanetPoints({ planets }: { planets: Exoplanet[] }) {
     // next-themes 以 <html> 的 class 切換主題
     const themeObserver = new MutationObserver(redraw);
     themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
+    const controller = new AbortController();
+    // 列印一律使用亮色主題的顏色
+    window.matchMedia("print").addEventListener("change", redraw, { signal: controller.signal });
+    watchPixelRatio(redraw, controller.signal);
     return () => {
+      controller.abort();
       sizeObserver.disconnect();
       themeObserver.disconnect();
     };

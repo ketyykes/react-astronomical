@@ -39,7 +39,8 @@ function getTexts(t: TFunction<"exoplanets">, planet: Exoplanet, locale: Locale)
         ? t("standing.noWeight")
         : t("standing.weightValue", {
             value: formatValue(weight, locale, 2),
-            kilograms: format(Math.round(weight * BODY_KILOGRAMS)),
+            // 用顯示的倍數計算，讀者自己乘才會得到相同的公斤數
+            kilograms: format(Math.round(Number(weight.toPrecision(2)) * BODY_KILOGRAMS)),
           }),
     light: lightYears === null ? noData : t("standing.lightValue", { value: format(lightYears) }),
     voyager:

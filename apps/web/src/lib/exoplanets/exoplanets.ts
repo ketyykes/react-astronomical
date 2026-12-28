@@ -25,13 +25,13 @@ export interface Exoplanet {
   distance: number | null;
   // 半徑，地球 = 1
   radius: number | null;
-  // 沒有量過大小，由質量推估
+  // 沒有量過大小，由質量或模型推估
   isRadiusEstimated: boolean;
-  // 質量，地球 = 1；只有大小與質量都實際測過時才有
+  // 質量，地球 = 1；只有大小與質量都有可靠的測量時才有
   mass: number | null;
   // 公轉週期（日）
   period: number | null;
-  // 接收到的星光，地球 = 1
+  // 接收到的星光，地球 = 1；與恆星亮度、軌道大小明顯矛盾的視為沒有
   starlight: number | null;
   // 恆星的大略溫度（K），一位有效數字；starSize 是 null 時也沒有
   starTemperature: number | null;
