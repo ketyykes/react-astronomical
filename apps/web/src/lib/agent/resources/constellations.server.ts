@@ -59,7 +59,9 @@ const summarySchema = z.object({
     ),
   tonight: z
     .object({
-      bestTime: timeSchema.describe("When its center is highest tonight"),
+      bestTime: timeSchema.describe(
+        "When it is highest tonight: its center, or the first of visibleStars if partial",
+      ),
       altitudeDegrees: z.number(),
       azimuthDegrees: z.number().describe("0 north, 90 east"),
     })
