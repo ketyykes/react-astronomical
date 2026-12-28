@@ -1,6 +1,7 @@
 import { BirthdayGlyph } from "@/components/birthday-glyph";
 import { DilationGlyph } from "@/components/dilation-glyph";
 import { GravityGlyph } from "@/components/gravity-glyph";
+import { ScaleGlyph } from "@/components/scale-glyph";
 
 /** 宇宙實驗室的項目，實驗室頁與首頁共用；id 對應 lab 語系檔的 experiments */
 export const EXPERIMENTS = [
@@ -8,6 +9,7 @@ export const EXPERIMENTS = [
   { id: "wormhole", path: "/wormhole", image: "/wormhole.webp" },
   { id: "time-dilation", path: "/time-dilation", image: DilationGlyph },
   { id: "gravity", path: "/gravity", image: GravityGlyph },
+  { id: "scale", path: "/scale", image: ScaleGlyph },
   { id: "birthday", path: "/birthday", image: BirthdayGlyph },
 ] as const;
 

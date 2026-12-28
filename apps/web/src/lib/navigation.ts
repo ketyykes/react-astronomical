@@ -13,6 +13,6 @@ export const NAV_ITEMS = [
   {
     path: "/lab",
     key: "lab",
-    related: ["/black-hole", "/wormhole", "/time-dilation", "/gravity", "/birthday"],
+    related: ["/black-hole", "/wormhole", "/time-dilation", "/gravity", "/scale", "/birthday"],
   },
 ] as const satisfies readonly { path: string; key: string; related?: readonly string[] }[];

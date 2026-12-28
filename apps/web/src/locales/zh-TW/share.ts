@@ -19,6 +19,7 @@ export default {
   wormhole: { title: "蟲洞", tagline: "如果眼前有一個蟲洞，看起來會是這樣。" },
   "time-dilation": { title: "時間膨脹", tagline: "飛得愈快，你的時間就過得愈慢。" },
   gravity: { title: "其他星球上的體重", tagline: "看你在月球上有多重，再跳一次看看。" },
+  scale: { title: "宇宙有多大？", tagline: "從人到可觀測宇宙，用同一個比例比大小。" },
   birthday: { title: "生日星空", tagline: "看那晚有哪些星，算你在火星上幾歲。" },
   developers: { title: "給開發者與 AI", tagline: "免金鑰的天文資料：JSON、Markdown 與 MCP。" },
 };

@@ -55,6 +55,10 @@ export default {
     title: "Your weight on other planets",
     tagline: "Step on a scale on the Moon or Jupiter, then jump.",
   },
+  scale: {
+    title: "How big is the universe?",
+    tagline: "From a person to the observable universe, all on one scale.",
+  },
   birthday: {
     title: "The sky the night you were born",
     tagline: "Your birthday star chart, and your age on other planets.",

@@ -212,6 +212,19 @@ const FIGURES: Record<PagePath, Figure> = {
       return `<div class="flex size-full flex-col justify-center text-xl">${chart.outerHTML}</div>`;
     },
   },
+  "/scale": {
+    // 停在太陽，左邊是木星、右邊是大角星的邊緣
+    source: "/scale?at=sun",
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("#chart svg")!;
+      chart.querySelectorAll("path[data-index]").forEach((leader) => leader.remove());
+      // 較窄的版面只裁掉右側
+      chart.setAttribute("preserveAspectRatio", "xMinYMid slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      return chart.outerHTML;
+    },
+  },
   "/birthday": {
     // 把某一晚的星圖放大到天頂附近，標出其中一顆星當作生日星
     source: "/birthday?date=1995-08-17&city=taipei",
