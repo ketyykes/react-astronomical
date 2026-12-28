@@ -76,6 +76,14 @@ export function MilkyWayAnswer({
     <Answer>
       <p>{sentences.join(locale === "en" ? " " : "")}</p>
       <p>{t("answer.dark")}</p>
+      <p className="text-base">
+        <Link
+          to={getCityPath("/stargazing")}
+          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("answer.clouds")}
+        </Link>
+      </p>
     </Answer>
   );
 }

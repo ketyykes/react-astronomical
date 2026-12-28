@@ -10,6 +10,7 @@ import {
   createKpForecast,
   createOutlook,
 } from "../../../e2e/fixtures/aurora-sources";
+import { createWeather } from "../../../e2e/fixtures/weather-source";
 
 const NOW = new Date("2026-12-27T10:00:00Z");
 // 2026-12-27 取自 wheretheiss.at 的真實根數
@@ -18,7 +19,7 @@ const ISS_ELEMENTS = {
   line2: "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598",
 };
 
-// 發射、太空站與極光的外部來源；其他資源不需要
+// 發射、太空站、極光與天氣的外部來源；其他資源不需要
 function createSourceFetch() {
   const createLaunch = (id: string, net: string, precision: string) => ({
     id,
@@ -47,6 +48,9 @@ function createSourceFetch() {
     }
     if (url.includes("27-day")) {
       return new Response(createOutlook(NOW));
+    }
+    if (url.includes("locationforecast")) {
+      return Response.json(createWeather(NOW));
     }
     return Response.json(ISS_ELEMENTS);
   });

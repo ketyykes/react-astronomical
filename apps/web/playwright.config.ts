@@ -8,6 +8,7 @@ import {
   NO_SOURCES_WEB_PORT,
   NO_SOURCES_WEB_URL,
   UNAVAILABLE_SOURCE_URL,
+  WEATHER_SOURCE_URL,
   WEB_PORT,
   WEB_URL,
 } from "./e2e/fixtures/servers";
@@ -20,6 +21,7 @@ function createWebServer(
   launchApiUrl: string,
   issTleUrl: string,
   auroraUrls: typeof AURORA_SOURCE_URLS,
+  weatherUrl: string,
   cacheName: string,
 ) {
   return {
@@ -30,6 +32,7 @@ function createWebServer(
       LAUNCH_API_URL: launchApiUrl,
       ISS_TLE_URL: issTleUrl,
       ...auroraUrls,
+      WEATHER_API_URL: weatherUrl,
       VITE_CACHE_DIR: `node_modules/.vite/${cacheName}`,
     },
     reuseExistingServer,
@@ -49,7 +52,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // 只啟動前端；後端 API 由各測試以 page.route 模擬，伺服器端擷取的發射資料、太空站軌道與極光資料來自假來源
+  // 只啟動前端；後端 API 由各測試以 page.route 模擬，伺服器端擷取的發射資料、太空站軌道、極光與天氣來自假來源
   webServer: [
     {
       command: "node e2e/fixtures/source-server.ts",
@@ -63,6 +66,7 @@ export default defineConfig({
       LAUNCH_SOURCE_URL,
       ISS_SOURCE_URL,
       AURORA_SOURCE_URLS,
+      WEATHER_SOURCE_URL,
       "e2e",
     ),
     createWebServer(
@@ -75,6 +79,7 @@ export default defineConfig({
         AURORA_MAP_URL: UNAVAILABLE_SOURCE_URL,
         AURORA_OUTLOOK_URL: UNAVAILABLE_SOURCE_URL,
       },
+      UNAVAILABLE_SOURCE_URL,
       "e2e-no-sources",
     ),
   ],

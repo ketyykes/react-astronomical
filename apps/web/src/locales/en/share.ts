@@ -6,6 +6,10 @@ export default {
     title: "Astronomy calendar",
     tagline: "The date of every eclipse, meteor shower and full moon in a year.",
   },
+  stargazing: {
+    title: "Is tonight good for stargazing?",
+    tagline: "Clouds, dark hours and moonlight, hour by hour.",
+  },
   constellations: {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",

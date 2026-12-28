@@ -1,6 +1,10 @@
 /** 主導覽項目，依顯示順序排列；key 對應 common.ts 的 nav，related 是網址不在 path 之下、但屬於同一單元的頁面 */
 export const NAV_ITEMS = [
-  { path: "/", key: "tonight", related: ["/constellations", "/milky-way", "/calendar"] },
+  {
+    path: "/",
+    key: "tonight",
+    related: ["/stargazing", "/constellations", "/milky-way", "/calendar"],
+  },
   { path: "/eclipses", key: "eclipses" },
   { path: "/meteor-showers", key: "meteors" },
   { path: "/aurora", key: "aurora" },

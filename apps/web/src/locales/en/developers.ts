@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, the aurora, rocket launches, deep space probes, Mars, space history and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, the aurora, stargazing conditions, rocket launches, deep space probes, Mars, space history and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -49,6 +49,8 @@ export default {
         "Whether you can see each of the 88 constellations from the city, the best months, and when and where each is highest tonight. Pass id for a single one to also get its bright stars, nearby constellations, area and the latitudes that can see it.",
       "milky-way":
         "Whether the brightest part of the Milky Way, its center, is visible on a night: hours, direction, altitude and moonlight, the reason if it is not, and the next night when it is. Weather and light pollution are not included.",
+      stargazing:
+        "Whether tonight and the next two nights are good for stargazing: rating, clearest time, dark hours, moonlight, and hourly cloud cover from sunset to sunrise. The cloud forecast is based on data from MET Norway (CC BY 4.0) and the ratings are ours. Light pollution and how clear the air is are not included.",
     },
   },
   parameters: {
@@ -71,7 +73,7 @@ export default {
     success:
       "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (for the aurora, the selected place's) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
     error:
-      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches, the space station or the aurora has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches, passes or auroras. The aurora has three sources: if only some of them fail you still get 200, with <code>null</code> for what is missing.",
+      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches, the space station, the aurora or clouds has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches, passes, auroras or clouds. The aurora has three sources: if only some of them fail you still get 200, with <code>null</code> for what is missing.",
     example: "A 400 error",
   },
   markdown: {
@@ -118,6 +120,6 @@ export default {
   sources: {
     title: "Sources and limits",
     limits:
-      "Event times are calculated and do not account for weather, terrain or buildings. Launch schedules can change at any time, and space station passes shift when it adjusts its orbit, so fetch the data again before you rely on it. Aurora forecasts change often, and clouds can hide the aurora. Launch windows to Mars are ideal estimates; real missions usually differ by a few weeks.",
+      "Event times are calculated and do not account for weather, terrain or buildings; stargazing provides cloud cover separately. Launch schedules can change at any time, and space station passes shift when it adjusts its orbit, so fetch the data again before you rely on it. Aurora forecasts change often, and clouds can hide the aurora. Launch windows to Mars are ideal estimates; real missions usually differ by a few weeks.",
   },
 } satisfies typeof zhTW;

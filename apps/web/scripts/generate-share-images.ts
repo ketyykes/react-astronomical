@@ -82,6 +82,17 @@ const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/stargazing": {
+    // 台北這時已是深夜，改用剛天黑的倫敦，三晚上下排列
+    source: "/stargazing?city=london",
+    isFullBleed: true,
+    render: () => {
+      const charts = [...document.querySelectorAll('[data-testid="stargazing-night"] svg')].map(
+        ({ parentElement }) => parentElement!.outerHTML,
+      );
+      return `<div class="flex h-full flex-col justify-between py-5 pr-5 pl-2" style="zoom: 1.35">${charts.join("")}</div>`;
+    },
+  },
   "/constellations": {
     // 列表頁沒有大圖，改用獵戶座的放大星圖
     source: "/constellations/ori",
@@ -412,8 +423,15 @@ const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/shar
 );
 const { localizePath, SUPPORTED_LOCALES } =
   await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
-const { AURORA_SOURCE_URLS, ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } =
-  await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
+const {
+  AURORA_SOURCE_URLS,
+  ISS_SOURCE_URL,
+  SOURCE_PORT,
+  LAUNCH_SOURCE_URL,
+  WEATHER_SOURCE_URL,
+  WEB_PORT,
+  WEB_URL,
+} = await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
 
 Object.assign(process.env, {
   NODE_ENV: "development",
@@ -421,6 +439,7 @@ Object.assign(process.env, {
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
   ...AURORA_SOURCE_URLS,
+  WEATHER_API_URL: WEATHER_SOURCE_URL,
   PORT: String(SOURCE_PORT),
 });
 await load("./e2e/fixtures/source-server.ts");

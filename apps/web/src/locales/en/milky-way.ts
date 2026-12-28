@@ -8,17 +8,7 @@ export default {
   },
   name: "Milky Way",
   title: "When can you see the Milky Way from {{city}}?",
-  windows: {
-    sameDay: "{{date}}, {{start}} to {{end}}",
-    overnight: "{{date}}, {{start}} to {{end}} the next day",
-    early: "{{date}}, {{start}} to {{end}} (before dawn)",
-    separator: ", and ",
-  },
-  nightWindows: {
-    sameDay: "{{start}} to {{end}}",
-    overnight: "{{start}} to {{end}} the next day",
-    early: "{{start}} to {{end}} the next morning",
-  },
+  windowSeparator: ", and ",
   duration: {
     minutes: "{{minutes}} min",
     hours: "{{hours}} h",
@@ -35,6 +25,7 @@ export default {
       "You can still see fainter parts of the Milky Way, such as the stretch through <cyg>Cygnus</cyg>, high in the sky on summer and autumn evenings.",
     next: "The next chance is {{window}}. At its highest it is {{height}} in the {{direction}}.",
     none: "There is no suitable night in the next 12 months.",
+    clouds: "See tonight’s cloud forecast",
     dark: "On any night, you need to be somewhere without light pollution. You can’t see it from a city.",
   },
   heights: { low: "only about {{altitude}}° up", high: "about {{altitude}}° up" },
