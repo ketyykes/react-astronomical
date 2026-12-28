@@ -56,6 +56,12 @@ async function openHome(page: Page, path = "/?city=tokyo") {
   await expect(page.getByRole("button", { name: START })).toBeVisible();
 }
 
+/** 開啟並等到開始監聽；取得權限前送出的事件會收不到 */
+async function start(page: Page) {
+  await page.getByRole("button", { name: START }).click();
+  await expect.poll(() => getListenerCount(page)).toBeGreaterThan(0);
+}
+
 function getChart(page: Page) {
   return page.getByRole("img", { name: /的星圖$/ });
 }
@@ -127,7 +133,7 @@ test("chart_turns_with_device", async ({ page }) => {
   const status = page.getByRole("status");
 
   for (const platform of ["android", "ios"] as const) {
-    await page.getByRole("button", { name: START }).click();
+    await start(page);
     await expect(status).toHaveText("正在讀取手機的方位…");
     await face(page, 180, platform);
     await expect(status).toHaveText("面向南方");
@@ -149,7 +155,7 @@ test("chart_turns_with_device", async ({ page }) => {
   expect(await getLayoutShift(page)).toBeLessThan(0.01);
 
   // 看不到分頁時暫停，回來時繼續；離開頁面後停止
-  await page.getByRole("button", { name: START }).click();
+  await start(page);
   await face(page, 270);
   await expect(status).toHaveText("面向西方");
   const setHidden = (hidden: boolean) =>
@@ -191,8 +197,7 @@ test("compass_permission_denied_is_explained", async ({ page }) => {
   expect(await getListenerCount(page)).toBe(0);
 
   await page.evaluate(() => localStorage.setItem("permission", "granted"));
-  await page.getByRole("button", { name: START }).click();
-  await expect.poll(() => getListenerCount(page)).toBeGreaterThan(0);
+  await start(page);
   await face(page, 90, "ios");
   await expect(status).toHaveText("面向東方");
 });
@@ -232,7 +237,7 @@ test("compass_is_hidden_without_sensor", async ({ page, browser, baseURL, reques
 test("compass_respects_reduced_motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page);
-  await page.getByRole("button", { name: START }).click();
+  await start(page);
   await face(page, 180);
   const status = page.getByRole("status");
   await expect(status).toHaveText("面向南方");
