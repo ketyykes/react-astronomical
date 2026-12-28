@@ -49,6 +49,9 @@ export default {
     night: "夜視（紅光）",
     nightNote: "紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度",
   },
+  liveView: {
+    unsupported: "你的瀏覽器無法顯示即時畫面（需要 WebGL 2），上面是同一個畫面的靜態圖。",
+  },
   userMenu: {
     signIn: "登入",
     myAccount: "我的帳號",

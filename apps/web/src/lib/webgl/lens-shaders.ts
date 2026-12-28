@@ -1,4 +1,5 @@
-// 蟲洞畫面的著色器。座標以 z 為「由這一側走向另一側」的方向，x 向右、y 向上，兩側天空共用同一組座標。
+// 光線被重力彎曲後的星空。光線表的格式見 lib/physics/wormhole.ts；穿過中央的光線抵達另一側的天空，
+// 其餘留在觀察者這一側，兩側天空共用同一組座標。
 
 // 三個角都在畫面外的三角形，涵蓋整個畫面
 export const SCREEN_VERTEX = `#version 300 es
@@ -88,7 +89,7 @@ void main() {
   color = vec4(1.0 - exp(-1.55 * light), 1.0);
 }`;
 
-// 查表的兩半各自單調遞增：前半是另一側，後半是同側（見 lib/physics/wormhole.ts）
+// 查表的兩半各自單調遞增：前半是另一側，後半是同側
 const VIEW_UNIFORMS = `
 precision highp float;
 precision highp int;
@@ -96,8 +97,10 @@ precision highp sampler2D;
 uniform sampler2D uTable;
 uniform float uCriticalAngle;
 uniform float uSoftening;
-// 指向蟲洞中心的方向：在這一側為 1，在另一側為 -1
-uniform float uCenterZ;
+// 指向中心的單位向量
+uniform vec3 uCenter;
+// 觀察者在近側（冷色天空）還是遠側
+uniform bool uIsNearSide;
 // 相機的右、上、前
 uniform mat3 uCamera;
 uniform vec2 uResolution;
@@ -137,19 +140,19 @@ vec3 sampleSky(bool isNearSky, vec3 direction, float footprint) {
   return textureLod(uFarSky, direction, log2(footprint * float(textureSize(uFarSky, 0).x) / (0.5 * PI))).rgb;
 }
 
-// 對像素涵蓋的夾角範圍取平均。越靠近洞口邊緣，一個像素涵蓋的天空越長，因此沿著徑向多取幾點
-vec3 integrateSky(bool isThrough, float from, float to, vec3 center, vec3 outward, float pixel) {
+// 對像素涵蓋的夾角範圍取平均。越靠近臨界角，一個像素涵蓋的天空越長，因此沿著徑向多取幾點
+vec3 integrateSky(bool isThrough, float from, float to, vec3 outward, float pixel) {
   float previous = getSkyAngle(from, isThrough);
   float span = abs(getSkyAngle(to, isThrough) - previous);
   float viewAngle = 0.5 * (from + to);
   float across = pixel * abs(sin(previous + 0.5 * span)) / max(sin(viewAngle), 1e-4);
   int count = int(clamp(ceil(span / max(2.0 * across, 0.02)), 1.0, 12.0));
-  bool isNearSky = isThrough == (uCenterZ < 0.0);
+  bool isNearSky = isThrough != uIsNearSide;
   vec3 sum = vec3(0.0);
   for (int i = 1; i <= count; i++) {
     float next = getSkyAngle(mix(from, to, float(i) / float(count)), isThrough);
     float angle = 0.5 * (previous + next);
-    vec3 direction = center * cos(angle) + outward * sin(angle);
+    vec3 direction = uCenter * cos(angle) + outward * sin(angle);
     sum += sampleSky(isNearSky, direction, max(across, abs(next - previous)));
     previous = next;
   }
@@ -160,23 +163,23 @@ void main() {
   vec3 ray = vec3((gl_FragCoord.xy - 0.5 * uResolution) / uFocal, 1.0);
   float pixel = 1.0 / (uFocal * length(ray));
   vec3 view = normalize(uCamera * ray);
-  vec3 center = vec3(0.0, 0.0, uCenterZ);
-  vec3 perpendicular = vec3(view.xy, 0.0);
+  float cosine = dot(view, uCenter);
+  vec3 perpendicular = view - uCenter * cosine;
   float sine = length(perpendicular);
   // 不用 acos：接近 0 度與 180 度時誤差太大
-  float viewAngle = atan(sine, view.z * uCenterZ);
+  float viewAngle = atan(sine, cosine);
   vec3 outward = perpendicular / max(sine, 1e-7);
 
   float from = max(viewAngle - 0.5 * pixel, 0.0);
   float to = min(viewAngle + 0.5 * pixel, PI);
-  // 像素落在洞口外的比例，讓洞口邊緣平滑
+  // 像素落在臨界角外的比例，讓邊緣平滑
   float outside = clamp((viewAngle - uCriticalAngle) / pixel + 0.5, 0.0, 1.0);
   vec3 light = vec3(0.0);
   if (outside < 1.0) {
-    light += (1.0 - outside) * integrateSky(true, from, min(to, uCriticalAngle), center, outward, pixel);
+    light += (1.0 - outside) * integrateSky(true, from, min(to, uCriticalAngle), outward, pixel);
   }
   if (outside > 0.0) {
-    light += outside * integrateSky(false, max(from, uCriticalAngle), to, center, outward, pixel);
+    light += outside * integrateSky(false, max(from, uCriticalAngle), to, outward, pixel);
   }
 
   // 加上不到一階的雜訊，避免暗處出現色階
@@ -188,7 +191,7 @@ void main() {
 export const STAR_VERTEX = `#version 300 es
 ${VIEW_UNIFORMS}
 uniform bool uIsNearSky;
-// 每顆星有兩個影像：0 是主要的，1 是從蟲洞另一邊繞過來的
+// 每顆星有兩個影像：0 是主要的，1 是從中心另一邊繞過來的
 uniform int uImage;
 layout(location = 0) in vec3 aDirection;
 layout(location = 1) in float aFlux;
@@ -208,11 +211,12 @@ float getAngle(int index) {
 
 void main() {
   gl_Position = vec4(HIDDEN, 1.0);
-  vec3 center = vec3(0.0, 0.0, uCenterZ);
-  float sine = length(aDirection.xy);
-  float skyAngle = atan(sine, aDirection.z * uCenterZ);
-  vec3 outward = vec3(aDirection.xy, 0.0) / max(sine, 1e-7);
-  bool isThrough = uIsNearSky == (uCenterZ < 0.0);
+  float cosine = dot(aDirection, uCenter);
+  vec3 perpendicular = aDirection - uCenter * cosine;
+  float sine = length(perpendicular);
+  float skyAngle = atan(sine, cosine);
+  vec3 outward = perpendicular / max(sine, 1e-7);
+  bool isThrough = uIsNearSky != uIsNearSide;
   if (uImage == 1) {
     outward = -outward;
     skyAngle = isThrough ? 2.0 * PI - skyAngle : -skyAngle;
@@ -246,8 +250,8 @@ void main() {
 
   float sineView = sin(viewAngle);
   float cosineView = cos(viewAngle);
-  vec3 around = cross(center, outward);
-  vec3 view = (center * cosineView + outward * sineView) * uCamera;
+  vec3 around = cross(uCenter, outward);
+  vec3 view = (uCenter * cosineView + outward * sineView) * uCamera;
   if (view.z < 0.05) return;
 
   // 太小的畫面上，同樣多的星星會擠在一起，因此依每個像素涵蓋的天空減弱
@@ -259,7 +263,7 @@ void main() {
   if (brightness <= 0.0) return;
 
   // 徑向與切向各移動 1 弧度時，在畫面上移動的像素
-  vec3 radial = (outward * cosineView - center * sineView) * uCamera;
+  vec3 radial = (outward * cosineView - uCenter * sineView) * uCamera;
   vec3 tangent = around * uCamera;
   vec2 radialPixels = uFocal * (radial.xy * view.z - view.xy * radial.z) / (view.z * view.z);
   vec2 tangentPixels = uFocal * (tangent.xy * view.z - view.xy * tangent.z) / (view.z * view.z);
@@ -289,7 +293,7 @@ void main() {
 
   // 視線在（往外、繞圈、朝向中心）三個方向的分量，片段著色器據此換回極座標
   vec3 ray = uCamera * vec3(position / uFocal, 1.0);
-  vPolar = vec3(dot(ray, outward), dot(ray, around), dot(ray, center));
+  vPolar = vec3(dot(ray, outward), dot(ray, around), dot(ray, uCenter));
   vAxes = vec4(radialPixels, tangentPixels * sineView);
   vViewAngle = viewAngle;
   vSideSign = isThrough ? -1.0 : 1.0;
@@ -315,7 +319,7 @@ void main() {
   vec2 offset = vAxes.xy * (viewAngle - vViewAngle) + vAxes.zw * atan(vPolar.y, vPolar.x);
   float exponent = vInverse.x * offset.x * offset.x + vInverse.y * offset.y * offset.y
     + 2.0 * vInverse.z * offset.x * offset.y;
-  // 星光不會越過洞口邊緣
+  // 星光不會越過臨界角
   float inside = clamp(vSideSign * (viewAngle - uCriticalAngle) * uFocal + 0.5, 0.0, 1.0);
   vec3 light = vStar.rgb * vStar.a * exp(-0.5 * exponent) * inside;
   color = vec4(pow(1.0 - exp(-1.55 * light), vec3(1.0 / 1.75)), 1.0);

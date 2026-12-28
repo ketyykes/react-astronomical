@@ -1,12 +1,14 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent } from "react";
-
-import type { WormholeView } from "../view-motion";
 import {
-  createWormholeRenderer,
-  getRadiansPerPixel,
-  type WormholeRenderer,
-} from "../wormhole-renderer";
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+
+import { getRadiansPerPixel, type LensRenderer } from "@/lib/webgl/lens-renderer";
 
 const KEY_STEP = (4 * Math.PI) / 180;
 // 方向鍵對應的水平與垂直轉動
@@ -17,27 +19,42 @@ const KEY_TURNS: Record<string, [number, number]> = {
   ArrowDown: [0, -KEY_STEP],
 };
 
-/** 疊在靜態圖上的即時畫面，只在畫面需要改變時重繪 */
-export function WormholeCanvas({
+/**
+ * 可以拖曳與用方向鍵操作的即時畫面，只在畫面需要改變時重繪；
+ * 底下的靜態圖由伺服器輸出，不執行 JavaScript 或無法即時繪製時也看得到
+ */
+export function LiveFigure<View>({
   view,
-  isLive,
+  createRenderer,
+  src,
+  alt,
   label,
-  hintId,
+  caption,
+  hint,
+  isLive,
   onLiveChange,
   onVisibleChange,
   onTurn,
 }: {
-  view: WormholeView;
-  isLive: boolean;
+  view: View;
+  // 掛載期間不可改變
+  createRenderer: (canvas: HTMLCanvasElement) => LensRenderer<View> | null;
+  // 16:9 的靜態圖
+  src: string;
+  alt: string;
   label: string;
-  hintId: string;
+  caption: string;
+  hint: string;
+  // null 表示還不知道瀏覽器能不能顯示即時畫面
+  isLive: boolean | null;
   onLiveChange: (isLive: boolean) => void;
   onVisibleChange: (isVisible: boolean) => void;
   // 弧度，往右、往上為正
   onTurn: (yaw: number, pitch: number) => void;
 }) {
+  const hintId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<WormholeRenderer | null>(null);
+  const rendererRef = useRef<LensRenderer<View> | null>(null);
   const isVisibleRef = useRef(true);
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -57,7 +74,7 @@ export function WormholeCanvas({
     canvas.className = "block size-full animate-in fade-in duration-500";
 
     const start = () => {
-      rendererRef.current = createWormholeRenderer(canvas);
+      rendererRef.current = createRenderer(canvas);
       if (rendererRef.current) {
         stage.append(canvas);
         drawLatest();
@@ -95,7 +112,7 @@ export function WormholeCanvas({
       rendererRef.current?.destroy();
       rendererRef.current = null;
     };
-  }, []);
+  }, [createRenderer]);
 
   // 每個畫面更新最多繪製一次；拖曳時一次更新之內可能會轉動好幾次
   useEffect(() => {
@@ -134,22 +151,43 @@ export function WormholeCanvas({
   }
 
   return (
-    <div
-      ref={stageRef}
-      role="application"
-      aria-label={label}
-      aria-describedby={hintId}
-      tabIndex={0}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onKeyDown={handleKeyDown}
-      // 直向滑動仍用來捲動頁面、雙指仍可縮放，橫向拖曳才環顧
-      className={cn(
-        "absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",
-        !isLive && "invisible",
-      )}
-    />
+    <figure>
+      <div className="relative aspect-square max-h-[80svh] w-full bg-black sm:aspect-video">
+        <img
+          src={src}
+          alt={alt}
+          aria-hidden={isLive === true || undefined}
+          width={1280}
+          height={720}
+          fetchPriority="high"
+          className="size-full object-cover"
+        />
+        <div
+          ref={stageRef}
+          role="application"
+          aria-label={label}
+          aria-describedby={hintId}
+          tabIndex={0}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onKeyDown={handleKeyDown}
+          // 直向滑動仍用來捲動頁面、雙指仍可縮放，橫向拖曳才轉動
+          className={cn(
+            "absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",
+            isLive !== true && "invisible",
+          )}
+        />
+      </div>
+      <figcaption className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
+        {caption}
+        {isLive !== false && (
+          <span id={hintId} data-md-skip className="block noscript:hidden">
+            {hint}
+          </span>
+        )}
+      </figcaption>
+    </figure>
   );
 }

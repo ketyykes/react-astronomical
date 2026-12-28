@@ -50,6 +50,10 @@ export default {
     night: "Night vision (red)",
     nightNote: "Red light is gentler on dark-adapted eyes; dim your screen too",
   },
+  liveView: {
+    unsupported:
+      "Your browser can't show the live view, which needs WebGL 2. The image above is a still of the same scene.",
+  },
   userMenu: {
     signIn: "Sign In",
     myAccount: "My Account",
