@@ -46,6 +46,8 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
 
   function changeDate(value: string) {
     if (!isSelectableDate(value)) {
+      // 播放中先停下來，否則日期一變，輸入到一半的內容就被蓋掉
+      moveTo(day);
       setDraft({ value, day });
       return;
     }

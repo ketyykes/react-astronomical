@@ -26,6 +26,9 @@ const RING_FONT_SIZE = 4.3;
 // 切換距離比例的時間
 const SCALE_DURATION = 700;
 
+// 播放時行星一個影格移動不到 1 個單位，超過這個距離代表換了日期
+const JUMP_DISTANCE = 5;
+
 /** 太陽系俯瞰圖：從北方往下看，太陽在中央；切換距離比例時軌道平滑移動 */
 export function SolarMap({
   positions,
@@ -215,16 +218,23 @@ function MapLabels({
   const { t } = useTranslation("solar-system");
   const names = t("names", { returnObjects: true });
   // 名稱盡量留在上一次的位置，播放時才不會來回跳
-  const previousRef = useRef<PlanetLabel[]>([]);
+  const previousRef = useRef<{ planets: MapPlanet[]; labels: PlanetLabel[] }>({
+    planets,
+    labels: [],
+  });
+  // 跳到別的日期時重新安排，否則名稱會留在不合適的舊位置
+  const hasJumped = previousRef.current.planets.some(
+    ({ x, y }, index) => Math.hypot(planets[index].x - x, planets[index].y - y) > JUMP_DISTANCE,
+  );
   const labels = placePlanetLabels(
     planets,
     names,
     getMarkerRadius("sun", trueness),
     fontSize,
-    previousRef.current,
+    hasJumped ? [] : previousRef.current.labels,
   );
   useEffect(() => {
-    previousRef.current = labels;
+    previousRef.current = { planets, labels };
   });
 
   return (

@@ -388,6 +388,37 @@ test("arrow_key_moves_one_day_while_playing", async ({ page }) => {
   await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
 });
 
+test("typing_a_date_stops_playing", async ({ page }) => {
+  await page.goto("/solar-system");
+  await play(page);
+  // 輸入年份的過程會經過無效的日期，不可被播放蓋掉
+  await page.getByLabel(/^跳到日期/).fill("");
+  await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+});
+
+test("labels_are_placed_again_after_jumping", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/en/solar-system?date=1982-03-10");
+  const trueScale = page.getByRole("button", { name: "True distance" });
+  await expect(async () => {
+    await trueScale.click();
+    await expect(trueScale).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass();
+  // 等切換比例的動畫結束
+  await expect
+    .poll(async () => (await getOrbitWidth(page, "neptune")) / (await getOrbitWidth(page, "earth")))
+    .toBeGreaterThan(29);
+
+  await page.getByLabel(/^Go to a date/).fill("2026-12-28");
+  await expect(page.locator('time[datetime="2026-12-28"]').first()).toBeVisible();
+  // 木星旁邊有空位，名稱要緊鄰，不留在舊位置再拉一條引線
+  const planet = (await page.getByTestId("planet-jupiter").boundingBox())!;
+  const label = (await page.locator("svg text:visible", { hasText: "Jupiter" }).boundingBox())!;
+  const gapX = Math.max(label.x - planet.x - planet.width, planet.x - label.x - label.width, 0);
+  const gapY = Math.max(label.y - planet.y - planet.height, planet.y - label.y - label.height, 0);
+  expect(Math.hypot(gapX, gapY)).toBeLessThan(12);
+});
+
 test("going_back_replaces_date_being_typed", async ({ page }) => {
   await page.goto("/solar-system?date=2027-02-19");
   const field = page.getByLabel(/^跳到日期/);
