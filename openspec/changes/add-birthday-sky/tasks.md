@@ -9,9 +9,9 @@
 
 ## 2. 生日星空頁
 
-- [ ] 2.1 RED: write tests `submitting_birthday_updates_url`, `birthday_page_starts_empty`, `invalid_birthday_is_explained`, `birthday_result_describes_sky`
-- [ ] 2.2 GREEN: `/birthday` 表單與結果
-- [ ] 2.3 RED: write tests `copy_link_announces_success`, `birthday_result_is_not_indexed`, `birthday_faq_has_answers_and_sources`
-- [ ] 2.4 GREEN: 複製連結、標準網址、常見問題、頁面清單、實驗室與首頁入口、分享圖
-- [ ] 2.5 RED: write tests `birthday_resource_matches_page`
-- [ ] 2.6 GREEN: 在資源登錄表登錄 `birthday`
+- [x] 2.1 RED: write tests `submitting_birthday_updates_url`, `birthday_page_starts_empty`, `invalid_birthday_is_explained`, `birthday_result_describes_sky`
+- [x] 2.2 GREEN: `/birthday` 表單與結果
+- [x] 2.3 RED: write tests `copy_link_announces_success`, `birthday_result_is_not_indexed`, `birthday_faq_has_answers_and_sources`
+- [x] 2.4 GREEN: 複製連結、標準網址、常見問題、頁面清單、實驗室與首頁入口、分享圖
+- [x] 2.5 RED: write tests `birthday_resource_matches_page`
+- [x] 2.6 GREEN: 在資源登錄表登錄 `birthday`

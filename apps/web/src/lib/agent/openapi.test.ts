@@ -17,6 +17,7 @@ const ENDPOINTS = {
   launches: "get_rocket_launches",
   probes: "get_deep_space_probes",
   mars: "get_mars",
+  birthday: "get_birthday_sky",
 };
 
 test("openapi_lists_all_resources", async () => {
@@ -48,7 +49,7 @@ test("openapi_lists_all_resources", async () => {
     expect(get.summary, slug).toBeTruthy();
     expect(get.description, slug).toBeTruthy();
 
-    // 參數都有預設值或可省略，並列出可用的值
+    // 除了生日的日期，參數都有預設值或可省略，並列出可用的值
     expect(get.parameters, slug).toContainEqual({
       name: "city",
       in: "query",
@@ -57,7 +58,8 @@ test("openapi_lists_all_resources", async () => {
       schema: { type: "string", enum: CITIES.map(({ id }) => id), default: "taipei" },
     });
     for (const parameter of get.parameters) {
-      expect(parameter, slug).toMatchObject({ in: "query", required: false });
+      const required = slug === "birthday" && parameter.name === "date";
+      expect(parameter, slug).toMatchObject({ in: "query", required });
       expect(parameter.description, `${slug} ${parameter.name}`).toBeTruthy();
       expect(parameter.schema.type, `${slug} ${parameter.name}`).toBeTruthy();
     }

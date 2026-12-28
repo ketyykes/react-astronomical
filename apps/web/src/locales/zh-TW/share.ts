@@ -14,5 +14,6 @@ export default {
   lab: { title: "宇宙實驗室", tagline: "沒辦法親身體驗的事，用物理公式算給你看。" },
   wormhole: { title: "蟲洞", tagline: "如果眼前有一個蟲洞，看起來會是這樣。" },
   "time-dilation": { title: "時間膨脹", tagline: "飛得愈快，你的時間就過得愈慢。" },
+  birthday: { title: "生日星空", tagline: "看那晚有哪些星，算你在火星上幾歲。" },
   developers: { title: "給開發者與 AI", tagline: "免金鑰的天文資料：JSON、Markdown 與 MCP。" },
 };

@@ -4,6 +4,7 @@ import { CITIES } from "../src/lib/cities";
 import { WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
+  "get_birthday_sky",
   "get_deep_space_probes",
   "get_eclipses",
   "get_iss_passes",
@@ -147,7 +148,7 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
           default: "taipei",
         },
       },
-      required: [],
+      required: name === "get_birthday_sky" ? ["date"] : [],
       additionalProperties: false,
     });
     expect(outputSchema.required, name).toEqual(["data", "meta"]);

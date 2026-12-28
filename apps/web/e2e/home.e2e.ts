@@ -115,6 +115,14 @@ test("city_form_works_without_javascript", async ({ browser, baseURL }) => {
   await context.close();
 });
 
+test("home_links_to_birthday_page", async ({ page }) => {
+  await page.goto("/?city=tokyo");
+
+  await page.getByRole("main").getByRole("link", { name: "你出生那晚的星空" }).click();
+  await expect(page).toHaveURL("/birthday?city=tokyo");
+  await expect(page.getByLabel("出生城市")).toHaveValue("tokyo");
+});
+
 test("language_switch_keeps_city", async ({ page }) => {
   await page.goto("/?city=tokyo");
 

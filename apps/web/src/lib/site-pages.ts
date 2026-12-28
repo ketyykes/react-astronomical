@@ -21,6 +21,7 @@ export const PUBLIC_PAGES = [
   { path: "/lab", namespace: "lab" },
   { path: "/wormhole", namespace: "wormhole" },
   { path: "/time-dilation", namespace: "time-dilation" },
+  { path: "/birthday", namespace: "birthday" },
   { path: "/developers", namespace: "developers" },
 ] as const satisfies readonly {
   path: string;

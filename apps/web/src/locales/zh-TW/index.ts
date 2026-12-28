@@ -1,3 +1,4 @@
+import birthday from "./birthday";
 import cities from "./cities";
 import common from "./common";
 import dashboard from "./dashboard";
@@ -22,6 +23,7 @@ import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
 
 export default {
+  birthday,
   cities,
   common,
   dashboard,

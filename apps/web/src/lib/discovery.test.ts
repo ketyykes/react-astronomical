@@ -100,5 +100,6 @@ describe("探索檔案", () => {
     expect(body).toContain(
       `where name is one of ${slugs}. Optional ?city= (default taipei) and ?lang=en; see the OpenAPI document for accepted values`,
     );
+    expect(body).toContain("birthday also requires ?date=1995-08-17");
   });
 });

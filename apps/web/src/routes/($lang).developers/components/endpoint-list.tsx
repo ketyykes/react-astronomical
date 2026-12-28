@@ -11,6 +11,7 @@ import type resources from "@/locales";
 
 type Texts = (typeof resources)["zh-TW"]["developers"];
 // 代稱與參數來自資源登錄表，型別只是字串；endpoint-texts.test.ts 確認語系檔每一種都有
+type PageKey = keyof (typeof resources)["zh-TW"]["share"];
 type EndpointKey = keyof Texts["endpoints"]["descriptions"];
 type ParameterKey = keyof Texts["parameters"]["descriptions"];
 
@@ -19,10 +20,11 @@ export interface Endpoint {
   // 對應網頁的路徑，不含語系前綴
   path: string;
   parameters: string[];
+  example?: Record<string, string>;
 }
 
 export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
-  const { t } = useTranslation(["developers", "common"]);
+  const { t } = useTranslation(["developers", "common", "share"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
 
@@ -36,13 +38,17 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
         />
       </p>
       <ul className="mt-6 divide-y border-y">
-        {endpoints.map(({ slug, path, parameters }) => {
-          const page = NAV_ITEMS.find((item) => item.path === path);
+        {endpoints.map(({ slug, path, parameters, example }) => {
+          const navItem = NAV_ITEMS.find((item) => item.path === path);
+          // 不在主導覽的頁面用分享圖上的頁名，鍵與路徑相同
+          const pageName = navItem
+            ? t(`common:nav.${navItem.key}`)
+            : t(`share:${path.slice(1) as PageKey}.title`);
           return (
             <li key={slug} className="py-4">
               <p>
                 <a
-                  href={`/api/v1/${slug}?lang=${locale}`}
+                  href={`/api/v1/${slug}?${new URLSearchParams({ ...example, lang: locale })}`}
                   className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
                   <code className="font-bold">/api/v1/{slug}</code>
@@ -56,17 +62,15 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
                   {t("endpoints.parameters")}
                   <code>{parameters.join(", ")}</code>
                 </span>{" "}
-                {page && (
-                  <span>
-                    {t("endpoints.page")}
-                    <Link
-                      to={getCityPath(path)}
-                      className="text-foreground underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-                    >
-                      {t(`common:nav.${page.key}`)}
-                    </Link>
-                  </span>
-                )}
+                <span>
+                  {t("endpoints.page")}
+                  <Link
+                    to={getCityPath(path)}
+                    className="text-foreground underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  >
+                    {pageName}
+                  </Link>
+                </span>
               </p>
             </li>
           );

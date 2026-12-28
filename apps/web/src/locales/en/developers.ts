@@ -44,18 +44,20 @@ export default {
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",
       mars: "The current distance and brightness of Mars, its next oppositions and the next launch windows.",
+      birthday:
+        "The sky on the night of a birthday: Moon phase, visible planets and the constellation the Sun was in, plus ages on seven planets and a birthday star. The date is required.",
     },
   },
   parameters: {
     title: "Parameters",
-    note: "All of them are optional. A misspelled name or code returns 400 instead of falling back to a default.",
+    note: "All of them are optional except date for birthday. A misspelled name or code returns 400 instead of falling back to a default.",
     descriptions: {
       city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars are the same for every city.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Date for the solar system positions as YYYY-MM-DD, from 1900-01-01 to 2100-12-31. Defaults to today in the city. Positions are for noon UTC.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For solar-system it is the date of the planet positions: up to 2100-12-31, defaulting to today in the city.",
     },
   },
   format: {

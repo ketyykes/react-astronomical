@@ -2,8 +2,8 @@
 
 ## 1. 位置計算
 
-- [ ] 1.1 RED: write tests `planet_positions_match_ephemeris`, `mars_opposition_is_aligned`
-- [ ] 1.2 GREEN: 近似軌道根數與距離計算
+- [x] 1.1 RED: write tests `planet_positions_match_ephemeris`, `mars_opposition_is_aligned`
+- [x] 1.2 GREEN: 近似軌道根數與距離計算
 
 ## 2. 俯瞰圖頁
 

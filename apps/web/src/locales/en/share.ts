@@ -35,6 +35,10 @@ export default {
     title: "Time dilation",
     tagline: "The faster you fly, the slower your time runs.",
   },
+  birthday: {
+    title: "The sky the night you were born",
+    tagline: "Your birthday star chart, and your age on other planets.",
+  },
   developers: {
     title: "For developers and AI",
     tagline: "Astronomy data as JSON, Markdown and MCP. No API key needed.",

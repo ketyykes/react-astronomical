@@ -19,6 +19,7 @@ export default {
     planets: "You can see {{planets}} tonight.",
     noPlanets: "No planets are easy to see tonight.",
   },
+  birthday: "You can also see <birthday>the sky the night you were born</birthday>.",
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",

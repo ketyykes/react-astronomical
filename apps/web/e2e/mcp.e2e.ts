@@ -5,6 +5,7 @@ import { CITIES } from "../src/lib/cities";
 import { NO_LAUNCHES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
+  "get_birthday_sky",
   "get_deep_space_probes",
   "get_eclipses",
   "get_iss_passes",
@@ -44,8 +45,8 @@ test("mcp_lists_read_only_tools", async () => {
       expect(title, name).toBeTruthy();
       expect(description, name).toBeTruthy();
       expect(annotations?.readOnlyHint, name).toBe(true);
-      // 參數都有預設值或可省略，並列出可用的城市
-      expect(inputSchema.required ?? [], name).toEqual([]);
+      // 除了生日的日期，參數都有預設值或可省略，並列出可用的城市
+      expect(inputSchema.required ?? [], name).toEqual(name === "get_birthday_sky" ? ["date"] : []);
       expect(inputSchema.properties?.city, name).toMatchObject({
         enum: CITIES.map(({ id }) => id),
         default: "taipei",
@@ -90,7 +91,8 @@ test("mcp_tools_match_output_schemas", async () => {
   await client.listTools();
 
   for (const name of TOOL_NAMES) {
-    const result = await client.callTool({ name });
+    const input = name === "get_birthday_sky" ? { date: "1995-08-17" } : {};
+    const result = await client.callTool({ name, arguments: input });
     expect(result.isError, name).toBeFalsy();
     expect(result.structuredContent, name).toHaveProperty("meta.url");
   }
