@@ -67,7 +67,11 @@ export default {
   error: {
     title: "發生錯誤",
     unexpected: "發生未預期的錯誤。",
-    notFound: "找不到您要的頁面。",
+    busy: "網站暫時忙不過來，請等幾秒再試一次。",
+    notFound: "找不到你要的頁面。",
+    pageTitle: "發生錯誤｜觀天",
+    notFoundPageTitle: "找不到頁面｜觀天",
+    reload: "重新整理",
     backHome: "回首頁",
   },
   loading: "載入中…",

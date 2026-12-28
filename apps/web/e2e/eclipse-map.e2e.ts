@@ -118,6 +118,10 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   await expect(result).toContainText(/北緯 31\.\d 度/);
 
   // 放大後地圖以標記為中心，仍可點選
+  const zoomBox = (await map.getByRole("button", { name: "放大" }).boundingBox())!;
+  const legendBox = (await map.getByRole("list", { name: "圖例" }).boundingBox())!;
+  expect(zoomBox.x).toBeCloseTo(legendBox.x, 0);
+  expect(zoomBox.y - legendBox.y - legendBox.height).toBeLessThan(40);
   const small = (await map.getByTestId("eclipse-band").boundingBox())!;
   await map.getByRole("button", { name: "放大" }).click();
   const large = (await map.getByTestId("eclipse-band").boundingBox())!;

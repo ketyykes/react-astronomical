@@ -96,6 +96,7 @@ export default {
     separator: "、",
     duration: "最久 {{duration}}",
     none: "沒有：{{reason}}。",
+    meteors: "看接下來的流星雨",
   },
   guide: {
     title: "怎麼看銀河",

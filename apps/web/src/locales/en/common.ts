@@ -69,7 +69,11 @@ export default {
   error: {
     title: "Oops!",
     unexpected: "An unexpected error occurred.",
+    busy: "The site is busy right now. Please wait a few seconds and try again.",
     notFound: "The requested page could not be found.",
+    pageTitle: "Something went wrong | Skywell",
+    notFoundPageTitle: "Page not found | Skywell",
+    reload: "Reload",
     backHome: "Back to home",
   },
   loading: "Loading...",

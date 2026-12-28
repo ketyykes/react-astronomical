@@ -41,6 +41,7 @@ export default {
     nextVisible:
       "The next shower you can see from {{city}} is the <shower>{{name}}</shower>, best watched from {{window}}.",
     note: "The peak time is a forecast and may be off by several hours. Counts assume a dark sky without light pollution; you will see far fewer in a city.",
+    milkyWay: "See which nights the Milky Way is visible",
   },
   list: {
     title: "Meteor showers in the coming year",

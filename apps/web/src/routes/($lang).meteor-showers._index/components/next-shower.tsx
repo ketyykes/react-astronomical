@@ -70,6 +70,14 @@ export function NextShower({ showers, city }: { showers: UpcomingShower[]; city:
       <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
         {t("answer.note")}
       </p>
+      <p>
+        <Link
+          to={getCityPath("/milky-way")}
+          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("answer.milkyWay")}
+        </Link>
+      </p>
     </div>
   );
 }

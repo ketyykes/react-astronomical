@@ -19,6 +19,10 @@ export function LanguageSwitcher() {
     <Link
       to={{ pathname: localizePath(stripLocalePrefix(pathname), next.locale), search }}
       reloadDocument
+      // 伺服器不知道網址的錨點，點選時才加上
+      onClick={(event) => {
+        event.currentTarget.hash = window.location.hash;
+      }}
       lang={next.locale}
       hrefLang={next.locale}
       className={buttonVariants({ variant: "ghost" })}

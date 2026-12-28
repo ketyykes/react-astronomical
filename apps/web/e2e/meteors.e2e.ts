@@ -23,9 +23,14 @@ test("meteor_list_answers_next_shower", async ({ request, baseURL }) => {
     /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*每小時約 \d+ 顆[^。]*月光[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
   );
   expect(html).toMatch(/<a[^>]*href="\/meteor-showers\/[a-z-]+"[^>]*>[^<]*流星雨<\/a>/);
+  expect(html).toMatch(/<a[^>]*href="\/milky-way"[^>]*>看哪一晚看得到銀河<\/a>/);
   expect(html).toContain(`<link rel="canonical" href="${baseURL}/meteor-showers"/>`);
 
-  const sydney = getText(await getHtml(request, "/en/meteor-showers?city=sydney"));
+  const sydneyHtml = await getHtml(request, "/en/meteor-showers?city=sydney");
+  expect(sydneyHtml).toMatch(
+    /<a[^>]*href="\/en\/milky-way\?city=sydney"[^>]*>See which nights the Milky Way is visible<\/a>/,
+  );
+  const sydney = getText(sydneyHtml);
   expect(sydney).toMatch(
     /The next meteor shower is the [A-Za-z ]+, peaking around \d{2}:00 on [A-Z][a-z]+ \d{1,2}, \d{4} \(Sydney time\)\./,
   );

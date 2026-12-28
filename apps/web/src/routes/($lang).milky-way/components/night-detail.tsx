@@ -20,7 +20,7 @@ const REASONS: HiddenReason[] = ["low", "twilight", "sun", "moon"];
 
 /** 選到的那一晚：時段、最高的位置與月亮。各欄預留最長內容的高度，換日期時下方的版面不移動 */
 export function NightDetail({ night, city }: { night: MilkyWayNight; city: City }) {
-  const { t } = useTranslation(["milky-way", "sky", "cities"]);
+  const { t } = useTranslation(["milky-way", "sky", "cities", "common"]);
   const { locale } = useLocale();
   const context: TextContext = { t, locale, timeZone: city.timeZone };
   const { moon, reason } = night;

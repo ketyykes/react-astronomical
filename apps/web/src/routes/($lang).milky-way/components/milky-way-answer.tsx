@@ -23,7 +23,7 @@ export function MilkyWayAnswer({
   city: City;
   now: Date;
 }) {
-  const { t } = useTranslation(["milky-way", "sky", "cities"]);
+  const { t } = useTranslation(["milky-way", "sky", "cities", "common"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const context = { t, locale, timeZone: city.timeZone };

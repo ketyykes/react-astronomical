@@ -23,6 +23,7 @@ export default {
   history: {
     today: "This day in space history: <event>{{title}}</event> ({{year}}).",
     next: "Next in space history, {{date}}: <event>{{title}}</event> ({{year}}).",
+    all: "See the whole year in space history",
   },
   experiments: { all: "About each experiment" },
   maps: {

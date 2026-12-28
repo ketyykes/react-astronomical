@@ -137,6 +137,23 @@ export function EclipseMap({
             onPlaceChange={changePlace}
           />
           <GlobeLegend bandName={kind === "partial" ? null : t(`detail.map.band.${kind}`)} />
+          <div data-md-skip className="flex flex-wrap gap-3 print:hidden noscript:hidden">
+            <Button
+              variant="outline"
+              onClick={() => setFocus(focus ? null : place)}
+              className="h-11 min-w-20 rounded-sm text-base"
+            >
+              {t(focus ? "detail.map.zoomOut" : "detail.map.zoomIn")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => changePlace(null)}
+              disabled={picked === null}
+              className="h-11 rounded-sm text-base"
+            >
+              {t("detail.map.backToCity", { city: cityName })}
+            </Button>
+          </div>
         </div>
         <div className="min-w-0 space-y-8">
           <PlaceView
@@ -187,28 +204,12 @@ export function EclipseMap({
               />
             </div>
           </div>
-          <div data-md-skip className="space-y-3 print:hidden noscript:hidden">
-            <div className="flex flex-wrap gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setFocus(focus ? null : place)}
-                className="h-11 min-w-20 rounded-sm text-base"
-              >
-                {t(focus ? "detail.map.zoomOut" : "detail.map.zoomIn")}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => changePlace(null)}
-                disabled={picked === null}
-                className="h-11 rounded-sm text-base"
-              >
-                {t("detail.map.backToCity", { city: cityName })}
-              </Button>
-            </div>
-            <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
-              {t("detail.map.hint")}
-            </p>
-          </div>
+          <p
+            data-md-skip
+            className="text-sm leading-relaxed text-pretty text-muted-foreground print:hidden noscript:hidden"
+          >
+            {t("detail.map.hint")}
+          </p>
           {!createGlobeProjection(map.center).project(city).isFront && (
             <p className="text-sm text-muted-foreground">
               {t("detail.map.farSide", { city: cityName })}

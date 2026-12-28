@@ -2,7 +2,7 @@ import type zhTW from "../zh-TW/widgets";
 
 export default {
   meta: {
-    title: "Free Moon phase widget for your website",
+    title: "Free Moon phase and sky event widgets for your website",
     description:
       "Show today's Moon phase or the next sky events on your website. It's free, with no sign-up. Pick a city and a light or dark look, then paste one iframe.",
   },

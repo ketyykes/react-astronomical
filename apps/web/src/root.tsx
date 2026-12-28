@@ -10,6 +10,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import "./index.css";
@@ -103,26 +104,44 @@ export default function App() {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const { t } = useTranslation();
   const { toLocalizedPath } = useLocale();
+  const { pathname, search } = useLocation();
+  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const isBusy = isRouteErrorResponse(error) && error.status >= 500;
   let message = t("error.title");
   let details = t("error.unexpected");
   let stack: string | undefined;
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : t("error.title");
-    details = error.status === 404 ? t("error.notFound") : error.statusText || details;
+  if (isNotFound) {
+    message = "404";
+    details = t("error.notFound");
+  } else if (isBusy) {
+    details = t("error.busy");
+  } else if (isRouteErrorResponse(error)) {
+    details = error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
   return (
     <div className="py-8 sm:py-16">
+      {/* 發生錯誤時不會套用各頁的 meta，由 React 放進 head */}
+      <title>{t(isNotFound ? "error.notFoundPageTitle" : "error.pageTitle")}</title>
       <h1 className="text-4xl font-bold sm:text-5xl">{message}</h1>
       <p className="mt-4">{details}</p>
-      <Link
-        to={toLocalizedPath("/")}
-        className="mt-8 inline-block text-primary underline underline-offset-4"
-      >
-        {t("error.backHome")}
-      </Link>
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+        {/* 不帶錨點，否則瀏覽器只會捲動而不重新載入 */}
+        {isBusy && (
+          <Link
+            to={{ pathname, search }}
+            reloadDocument
+            className="text-primary underline underline-offset-4"
+          >
+            {t("error.reload")}
+          </Link>
+        )}
+        <Link to={toLocalizedPath("/")} className="text-primary underline underline-offset-4">
+          {t("error.backHome")}
+        </Link>
+      </div>
       {stack && (
         <pre className="mt-8 w-full overflow-x-auto border p-4 text-sm">
           <code>{stack}</code>

@@ -254,7 +254,11 @@ test("home_shows_history_event", async ({ page }) => {
 
   const line = page.getByTestId("history-line");
   await expect(line).toContainText(events.length > 0 ? "太空史上的今天" : "太空史上的下一則");
-  await line.getByRole("link").click();
+  await expect(line.getByRole("link", { name: "看整年的太空史" })).toHaveAttribute(
+    "href",
+    "/history?city=tokyo",
+  );
+  await line.getByRole("link", { name: event.text["zh-TW"].title }).click();
   await expect(page).toHaveURL(`/history?city=tokyo#${event.id}`);
   await expect(page.locator(`[id="${event.id}"]`)).toBeInViewport();
 });

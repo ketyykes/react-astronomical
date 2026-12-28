@@ -39,6 +39,7 @@ export default {
     lowRate: "{{city}}預估每小時不到 1 顆，很難看到。",
     nextVisible: "{{city}}下一場看得到的是<shower>{{name}}</shower>，最佳觀賞時段是 {{window}}。",
     note: "極大時刻是預報值，可能有數小時誤差。顆數是沒有光害的理想暗空估計，市區看到的會少很多。",
+    milkyWay: "看哪一晚看得到銀河",
   },
   list: {
     title: "接下來一年的流星雨",

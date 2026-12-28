@@ -19,7 +19,7 @@ describe("dilation format", () => {
     >[0];
     // 問答與「怎麼算的」都寫 4.25 光年
     expect(formatLightYears(t, 4.2465, "zh-TW")).toBe("4.25");
-    expect(formatLightYears(t, 40.7, "zh-TW")).toBe("40.7");
+    expect(formatLightYears(t, 40.5, "zh-TW")).toBe("40.5");
     expect(formatLightYears(t, 26_700, "zh-TW")).toBe("26,700");
   });
 });

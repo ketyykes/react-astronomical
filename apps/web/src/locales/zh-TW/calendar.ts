@@ -63,7 +63,7 @@ export default {
     lunarTotalityHidden: "{{period}} 看得到月偏食；全食的時候，月亮在地平線下。",
     meteorShower: "理想暗空下每小時約 {{rate}} 顆，{{moon}}。{{period}} 最適合看。",
     mars: "火星離地球最近、也最亮的時候，約兩年一次。{{period}} 用肉眼就看得到。",
-    conjunction: "最近時相距約 {{degrees}} 度，不到兩個滿月的寬度。{{look}}。",
+    conjunction: "最近時相距約 {{degrees}} 度（滿月的寬度約 0.5 度）。{{look}}。",
     fullMoon:
       "離地球約 {{distance}} 公里，看起來比 {{year}} 年最小的滿月寬約 {{percent}}%。{{view}}。",
   },
