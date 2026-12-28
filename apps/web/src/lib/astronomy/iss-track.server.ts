@@ -2,11 +2,10 @@ import { eciToGeodetic, gstime, radiansToDegrees, twoline2satrec } from "satelli
 
 import type { IssOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { getIssState, getSunPosition, isSunlit } from "@/lib/astronomy/iss-passes.server";
-import { TRACK_STEP, type IssTrack } from "@/lib/astronomy/iss-track";
+import { ORBIT_MS, TRACK_STEP, type IssTrack } from "@/lib/astronomy/iss-track";
 
-// 太空站約 93 分鐘繞地球一圈；過去一圈、未來一圈，再預留一圈供頁面持續開啟
-const ORBIT_MINUTES = 93;
-const POINT_COUNT = 3 * ORBIT_MINUTES + 1;
+// 過去一圈、未來一圈，再預留一圈供頁面持續開啟
+const POINT_COUNT = (3 * ORBIT_MS) / TRACK_STEP + 1;
 
 function round(value: number, digits: number) {
   return Number(value.toFixed(digits));
@@ -16,7 +15,7 @@ function round(value: number, digits: number) {
 export function getIssTrack(now: Date, orbit: IssOrbit): IssTrack {
   const satellite = twoline2satrec(orbit.line1, orbit.line2);
   const track: IssTrack = {
-    startTime: now.getTime() - ORBIT_MINUTES * TRACK_STEP,
+    startTime: now.getTime() - ORBIT_MS,
     latitudes: [],
     longitudes: [],
     altitudesKm: [],

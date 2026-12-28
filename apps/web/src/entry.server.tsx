@@ -18,6 +18,10 @@ export default async function handleRequest(
 ) {
   // 同一個網址依 Accept 回傳 HTML 或 Markdown，快取要分開存
   responseHeaders.append("Vary", "Accept");
+  // 頁面含有「現在」的數值；沒有這個標頭時，按上一頁可能直接用舊的 HTML，把當時的數值當成現在
+  if (!responseHeaders.has("Cache-Control")) {
+    responseHeaders.set("Cache-Control", "no-store");
+  }
 
   // https://httpwg.org/specs/rfc9110.html#HEAD
   if (request.method.toUpperCase() === "HEAD") {

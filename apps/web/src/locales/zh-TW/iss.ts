@@ -89,13 +89,17 @@ export default {
     note: "太空站的軌道是一個傾斜的圓圈，攤在平面地圖上就成了波浪。繞完一圈時，地球也自轉了約 23 度，所以下一圈的軌跡會往西移。",
     answer:
       "{{city}}時間 {{time}}，國際太空站在{{region}}上空，高度約 {{altitude}} 公里，時速約 {{speed}} 公里。",
+    // 地圖上方看得到的句子，每秒更新
+    liveAnswer: "{{city}}時間 {{time}}，國際太空站正在{{region}}上空",
     outdated: "手上的軌跡已經過期，正在重新取得太空站的位置。連上網路後會自動更新。",
     map: {
       label: "世界地圖，標出國際太空站與{{city}}的位置、太空站前後各一圈的軌跡，以及正在夜晚的地方",
+      labelWithoutStation: "世界地圖，標出{{city}}的位置與正在夜晚的地方",
       legend: "圖例",
       station: "國際太空站",
       past: "過去一圈",
       next: "未來一圈",
+      day: "白天",
       night: "夜晚",
     },
     facts: {

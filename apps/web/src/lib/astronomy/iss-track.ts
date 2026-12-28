@@ -32,6 +32,8 @@ export interface MapPoint {
 }
 
 export const TRACK_STEP = 60_000;
+// 太空站繞地球一圈的時間（毫秒）
+export const ORBIT_MS = 93 * 60_000;
 export const MAP_WIDTH = 720;
 export const MAP_HEIGHT = 360;
 
@@ -68,6 +70,11 @@ function toUnitVector(latitude: number, longitude: number) {
   ];
 }
 
+// 各瀏覽器與伺服器的三角函數末位可能不同；先取到小數 6 位（約 10 公分），之後四捨五入的結果才會一致
+function toDegrees(radians: number) {
+  return Number((radians / RADIANS).toFixed(6));
+}
+
 // 依時間（毫秒）在相鄰兩點間沿球面內插；超出取樣範圍時停在端點
 export function getIssPosition(track: IssTrack, time: number): IssPosition {
   const { latitudes, longitudes, altitudesKm, speedsKmh, sunlit } = track;
@@ -87,8 +94,8 @@ export function getIssPosition(track: IssTrack, time: number): IssPosition {
     values[index] + (values[index + 1] - values[index]) * ratio;
 
   return {
-    latitude: Math.atan2(z, Math.hypot(x, y)) / RADIANS,
-    longitude: Math.atan2(y, x) / RADIANS,
+    latitude: toDegrees(Math.atan2(z, Math.hypot(x, y))),
+    longitude: toDegrees(Math.atan2(y, x)),
     altitudeKm: interpolate(altitudesKm),
     speedKmh: interpolate(speedsKmh),
     isSunlit: sunlit[Math.round(steps)] === 1,

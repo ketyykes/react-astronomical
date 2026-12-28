@@ -9,13 +9,14 @@ import {
   MAP_HEIGHT,
   MAP_WIDTH,
   type MapPoint,
+  ORBIT_MS,
   projectToMap,
   splitTrack,
 } from "@/lib/astronomy/iss-track";
 import type { City } from "@/lib/cities";
 import land from "@/lib/world/land-path.json";
 
-import { getRemainingMs, ORBIT_MS } from "../track-range";
+import { getRemainingMs } from "../track-range";
 
 // 標記以外的部分每秒的變化小到看不出來，隔一段時間才重畫
 const NIGHT_INTERVAL = 60_000;
@@ -29,9 +30,11 @@ const GRID_PATH = [
 ].join("");
 
 // 地圖與圖例共用同一組樣式
-const NIGHT_STYLE = "fill-constellation/30 dark:fill-background/75";
+const DAY_STYLE = "fill-background dark:fill-constellation/60";
+const NIGHT_STYLE = "fill-foreground/25 dark:fill-background";
 const TRACK_STYLE = "fill-none stroke-planet";
 const PAST_DASHES = "2 4";
+const SWATCH_PATH = "M-11.5 -6.5H11.5V6.5H-11.5Z";
 
 function getTransform(point: MapPoint) {
   // 各瀏覽器與伺服器的三角函數末位可能不同，取到小數兩位才不會造成 hydration 不一致
@@ -57,10 +60,12 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
       <svg
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         role="img"
-        aria-label={t("now.map.label", { city: t(`cities:${city.id}`) })}
-        className="block w-full border border-foreground"
+        aria-label={t(hasStation ? "now.map.label" : "now.map.labelWithoutStation", {
+          city: t(`cities:${city.id}`),
+        })}
+        className="block w-full border border-foreground bg-background"
       >
-        <path d={`M0 0H${MAP_WIDTH}V${MAP_HEIGHT}H0Z`} className="fill-secondary" />
+        <path d={`M0 0H${MAP_WIDTH}V${MAP_HEIGHT}H0Z`} className={DAY_STYLE} />
         {/* 夜晚畫在陸地底下，深色主題的夜側才看得清楚外框 */}
         <Night time={floorTime(time, NIGHT_INTERVAL)} />
         <Land />
@@ -82,26 +87,34 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
           aria-label={t("now.map.legend")}
           className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
         >
-          <LegendItem text={t("now.map.station")}>
-            <IssMarker className="scale-50" />
-          </LegendItem>
+          {hasStation && (
+            <LegendItem text={t("now.map.station")}>
+              <IssMarker className="scale-50" />
+            </LegendItem>
+          )}
           <LegendItem text={t(`cities:${city.id}`)}>
             <CityMarker className="scale-50" />
           </LegendItem>
-          <LegendItem text={t("now.map.past")}>
-            <path
-              d="M-12 0H12"
-              strokeWidth="1.5"
-              strokeDasharray={PAST_DASHES}
-              className={TRACK_STYLE}
-            />
-          </LegendItem>
-          <LegendItem text={t("now.map.next")}>
-            <path d="M-12 0H12" strokeWidth="1.5" className={TRACK_STYLE} />
+          {hasStation && (
+            <>
+              <LegendItem text={t("now.map.past")}>
+                <path
+                  d="M-12 0H12"
+                  strokeWidth="1.5"
+                  strokeDasharray={PAST_DASHES}
+                  className={TRACK_STYLE}
+                />
+              </LegendItem>
+              <LegendItem text={t("now.map.next")}>
+                <path d="M-12 0H12" strokeWidth="1.5" className={TRACK_STYLE} />
+              </LegendItem>
+            </>
+          )}
+          <LegendItem text={t("now.map.day")}>
+            <path d={SWATCH_PATH} className={cn(DAY_STYLE, "stroke-muted-foreground")} />
           </LegendItem>
           <LegendItem text={t("now.map.night")}>
-            <path d="M-11.5 -6.5H11.5V6.5H-11.5Z" className="fill-secondary" />
-            <path d="M-11.5 -6.5H11.5V6.5H-11.5Z" className={cn(NIGHT_STYLE, "stroke-border")} />
+            <path d={SWATCH_PATH} className={cn(NIGHT_STYLE, "stroke-muted-foreground")} />
           </LegendItem>
         </ul>
       </figcaption>
@@ -122,14 +135,14 @@ const Land = memo(function Land() {
         d={land.path}
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
-        className="fill-constellation/20 stroke-constellation"
+        className="fill-constellation/20 stroke-muted-foreground/70"
       />
     </>
   );
 });
 
 const Night = memo(function Night({ time }: { time: number }) {
-  return <path d={getNightArea(time)} className={NIGHT_STYLE} />;
+  return <path data-testid="night-area" d={getNightArea(time)} className={NIGHT_STYLE} />;
 });
 
 const Tracks = memo(function Tracks({ track, time }: { track: IssTrack; time: number }) {

@@ -1,34 +1,27 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
-import { type GeoPoint, getIssPosition, type IssTrack } from "@/lib/astronomy/iss-track";
+import { type GeoPoint, getIssPosition, type IssTrack, ORBIT_MS } from "@/lib/astronomy/iss-track";
 import type { City } from "@/lib/cities";
+import { formatTime } from "@/lib/format-time";
+import { getRegionCode, getRegionName } from "@/lib/world/region";
 
-import { getRemainingMs, ORBIT_MS } from "../track-range";
+import { getRemainingMs } from "../track-range";
 import { useTrackReload } from "../use-track-reload";
 import { IssFacts } from "./iss-facts";
 import { WorldMap } from "./world-map";
 
-/** 所在地區的名稱；離開載入時的地區後才在瀏覽器查表 */
+/** 所在地區的名稱；仍在載入時的地區就沿用伺服器的名稱，因為各瀏覽器內建的國名可能與伺服器不同 */
 function useRegionName(position: GeoPoint, loaded: { position: GeoPoint; regionName: string }) {
   const { t } = useTranslation("regions");
   const { locale } = useLocale();
-  // 地區網格較大，首次渲染也用不到，因此另外下載
-  const [region, setRegion] = useState<typeof import("@/lib/world/region")>();
 
-  useEffect(() => {
-    void import("@/lib/world/region").then(setRegion);
-  }, []);
-
-  if (!region) return loaded.regionName;
-
-  const code = region.getRegionCode(position.latitude, position.longitude);
-  if (code === region.getRegionCode(loaded.position.latitude, loaded.position.longitude)) {
+  const code = getRegionCode(position.latitude, position.longitude);
+  if (code === getRegionCode(loaded.position.latitude, loaded.position.longitude)) {
     return loaded.regionName;
   }
-  return region.getRegionName(t, code, locale);
+  return getRegionName(t, code, locale);
 }
 
 /** 每秒更新的位置、地圖與數值；軌跡快用完時以 onReload 重新取得 */
@@ -45,7 +38,8 @@ export function LivePosition({
   city: City;
   onReload: () => Promise<void>;
 }) {
-  const { t } = useTranslation("iss");
+  const { t } = useTranslation(["iss", "cities"]);
+  const { locale } = useLocale();
   const time = now.getTime() + useElapsedMs(now);
   const position = getIssPosition(track, time);
   const regionName = useRegionName(position, {
@@ -60,10 +54,24 @@ export function LivePosition({
 
   return (
     <div className="space-y-8">
-      <WorldMap track={track} time={time} city={city} />
-      {isOutdated ? (
-        <p className="max-w-prose leading-relaxed text-pretty">{t("now.outdated")}</p>
-      ) : (
+      <div className="space-y-2">
+        {/* 地區名稱長短不一，預留最長時的行數，地圖才不會上下跳動 */}
+        <div className="min-h-[2lh] max-[22rem]:min-h-[3lh] leading-relaxed text-pretty">
+          {isOutdated ? (
+            <p>{t("now.outdated")}</p>
+          ) : (
+            <p aria-hidden="true" data-testid="iss-live-answer">
+              {t("now.liveAnswer", {
+                city: t(`cities:${city.id}`),
+                time: formatTime(new Date(time), locale, city.timeZone),
+                region: regionName,
+              })}
+            </p>
+          )}
+        </div>
+        <WorldMap track={track} time={time} city={city} />
+      </div>
+      {!isOutdated && (
         <div aria-hidden="true" data-testid="iss-live-facts">
           <IssFacts position={position} regionName={regionName} city={city} />
         </div>

@@ -69,6 +69,25 @@ test("head_response_varies_by_accept", async ({ request }) => {
   }
 });
 
+test("pages_are_not_stored_but_resources_keep_caching", async ({ request }) => {
+  // 頁面含有「現在」的數值，瀏覽器按上一頁時不可直接使用舊的 HTML
+  for (const path of ["/", "/en/mars", "/iss?format=md", "/nope"]) {
+    const response = await request.get(path);
+    expect(response.headers()["cache-control"], path).toBe("no-store");
+  }
+  expect((await request.head("/iss")).headers()["cache-control"]).toBe("no-store");
+
+  for (const [path, cacheControl] of [
+    ["/api/v1/moon", "public, max-age=300"],
+    ["/openapi.json", "public, max-age=300"],
+    ["/calendar.ics", "public, max-age=21600"],
+  ]) {
+    const response = await request.get(path);
+    expect(response.headers()["cache-control"], path).toBe(cacheControl);
+  }
+  expect((await request.get("/sitemap.xml")).headers()["cache-control"]).not.toBe("no-store");
+});
+
 test("markdown_skips_decorative_labels", async ({ request }) => {
   // 只在圖形或跳動數字旁才有意義的文字；kept 是同一區塊仍要保留的內容
   for (const { path, skipped, kept } of [

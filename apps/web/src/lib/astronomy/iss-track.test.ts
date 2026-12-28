@@ -104,6 +104,30 @@ describe("國際太空站地面軌跡", () => {
     expect(maxAltitudeError).toBeLessThan(0.5);
   });
 
+  // 取樣點恰好是小數第二位為 5 的座標時，三角函數的末位誤差會讓伺服器與瀏覽器四捨五入到不同方向
+  test("position_text_matches_between_server_and_browser", () => {
+    const mismatches: string[] = [];
+    for (let hundredths = 5; hundredths < 5160; hundredths += 10) {
+      const latitude = hundredths / 100;
+      const longitude = Number((hundredths / 50 - 179.95).toFixed(2));
+      const position = getIssPosition(
+        {
+          startTime: NOW,
+          latitudes: [latitude, latitude + 1],
+          longitudes: [longitude, longitude + 4],
+          altitudesKm: [420, 420],
+          speedsKmh: [27_500, 27_500],
+          sunlit: [1, 1],
+        },
+        NOW,
+      );
+      if (position.latitude !== latitude || position.longitude !== longitude) {
+        mismatches.push(`${latitude}, ${longitude}: ${position.latitude}, ${position.longitude}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
   test("track_splits_at_date_line", () => {
     const from = NOW - 93 * MINUTE;
     const to = NOW + 186 * MINUTE;

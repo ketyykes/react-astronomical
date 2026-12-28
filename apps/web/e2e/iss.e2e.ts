@@ -195,6 +195,8 @@ test("iss_page_says_where_it_is", async ({ request }) => {
   expect(text).toMatch(
     /台北時間 \d{2}:\d{2}，國際太空站在[^。，a-z]+上空，高度約 4\d\d 公里，時速約 27,\d00 公里。/,
   );
+  // 沒有 JavaScript 時看得到的句子
+  expect(text).toMatch(/台北時間 \d{2}:\d{2}，國際太空站正在[^。，a-z]+上空/);
   // 兩次請求相隔數秒，太空站每秒移動不到 0.1 度
   const [, hemisphere, latitude] = text.match(/([南北])緯 ([\d.]+)°/)!;
   const signedLatitude = Number(latitude) * (hemisphere === "北" ? 1 : -1);
@@ -248,6 +250,7 @@ test("map_has_legend_and_text", async ({ page }) => {
     "東京",
     "過去一圈",
     "未來一圈",
+    "白天",
     "夜晚",
   ]);
   await expect(section.getByRole("term")).toHaveText([
@@ -307,6 +310,7 @@ test("iss_marker_moves_silently", async ({ page, request }) => {
   const section = page.getByRole("region", { name: "太空站現在在哪裡" });
   const marker = section.getByTestId("iss-marker");
   const live = section.getByTestId("iss-live-facts");
+  const answer = section.getByTestId("iss-live-answer");
   const spokenBefore = await section.getByRole("definition").allTextContents();
 
   // 第一次移動代表已完成 hydration，之後才計時
@@ -319,6 +323,7 @@ test("iss_marker_moves_silently", async ({ page, request }) => {
 
   // 變動的數字不給報讀器，載入時的文字維持不變，也沒有會主動播報的區域
   await expect(live).toHaveAttribute("aria-hidden", "true");
+  await expect(answer).toHaveAttribute("aria-hidden", "true");
   expect(spokenBefore).toHaveLength(6);
   expect(await section.getByRole("definition").allTextContents()).toEqual(spokenBefore);
   await expect(section.locator("[aria-live], [role=status], [role=timer]")).toHaveCount(0);
@@ -333,16 +338,133 @@ test("iss_marker_moves_silently", async ({ page, request }) => {
 });
 
 test("live_region_follows_station", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await openLiveMap(page, "/iss?city=taipei");
-  const live = page.getByTestId("iss-live-facts");
-  const region = live.locator("dd").first();
+  const region = page.getByTestId("iss-live-facts").locator("dd").first();
+  const answer = page.getByTestId("iss-live-answer");
+  const map = page.getByRole("img", { name: /世界地圖/ });
   const loaded = (await region.textContent())!;
+  const loadedAnswer = (await answer.textContent())!;
+  const mapTop = (await map.boundingBox())!.y;
+
+  await expect(answer).toBeVisible();
+  expect(loadedAnswer).toMatch(new RegExp(`^台北時間 \\d{2}:\\d{2}，國際太空站正在${loaded}上空$`));
 
   // 半圈後在地球另一側
   await page.clock.fastForward(46 * 60_000);
   await expect(region).not.toHaveText(loaded);
   await expect(region).toHaveText(/^[^a-z]+$/);
+  const name = (await region.textContent())!;
+  await expect(answer).toContainText(`國際太空站正在${name}上空`);
+  // 時刻與地區一起更新
+  expect((await answer.textContent())!.slice(0, 10)).not.toBe(loadedAnswer.slice(0, 10));
+
+  // 地區名稱長短不一，地圖不可上下跳動
+  for (let step = 0; step < 8; step += 1) {
+    await page.clock.fastForward(4 * 60_000);
+    expect((await map.boundingBox())!.y).toBe(mapTop);
+  }
 });
+
+test.describe(() => {
+  // 沒有 JavaScript 時，標記停在 HTML 產生的時刻，才能分辨 HTML 的新舊
+  test.use({ javaScriptEnabled: false });
+
+  test("back_navigation_shows_current_position", async ({ page, request }) => {
+    // 左右邊緣相連
+    const getDistance = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const distance = Math.abs(a.x - b.x);
+      return Math.hypot(Math.min(distance, 720 - distance), a.y - b.y);
+    };
+
+    await page.goto("/iss?city=taipei");
+    const left = await getMarkerPosition(page);
+    await page.goto("/mars");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("火星");
+    await page.waitForTimeout(8000);
+
+    await page.goBack();
+    await expect(page).toHaveURL("/iss?city=taipei");
+    const returned = await getMarkerPosition(page);
+    const { latitude, longitude } = await getCurrentPosition(request);
+    const current = { x: (longitude + 180) * 2, y: (90 - latitude) * 2 };
+    expect(getDistance(returned, current)).toBeLessThan(getDistance(left, current) / 2);
+  });
+});
+
+// 分布在各大洋的地點（緯度、經度），避開經緯線；任何時刻都有幾處在白天、幾處在夜晚
+const SEA_POINTS = [
+  [-45, -165],
+  [-45, -135],
+  [-45, -100],
+  [-45, -25],
+  [-45, 20],
+  [-45, 75],
+  [-45, 105],
+  [15, -165],
+  [15, -135],
+  [15, -45],
+  [15, 65],
+  [15, 140],
+  [15, 165],
+  [-15, -100],
+  [-15, -20],
+  [-15, 75],
+  [45, -165],
+  [45, -140],
+  [45, -40],
+  [45, 165],
+];
+
+for (const theme of ["light", "dark", "night"]) {
+  test(`night_side_is_clearly_darker (${theme})`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+    await page.goto("/iss?city=taipei");
+    await expect(page.locator("html")).toHaveClass(theme);
+
+    const map = page.getByRole("img", { name: /世界地圖/ });
+    const points = SEA_POINTS.map(([latitude, longitude]) => ({
+      x: (longitude + 180) * 2,
+      y: (90 - latitude) * 2,
+    }));
+    const isNight = await map
+      .getByTestId("night-area")
+      .evaluate(
+        (path, places) =>
+          places.map(({ x, y }) => (path as SVGPathElement).isPointInFill(new DOMPoint(x, y))),
+        points,
+      );
+    const screenshot = (await map.screenshot()).toString("base64");
+    const luminances = await page.evaluate(
+      async ({ base64, places }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${base64}`;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        return places.map(({ x, y }) => {
+          const column = Math.floor((x / 720) * image.width);
+          const row = Math.floor((y / 360) * image.height);
+          const [r, g, b] = Array.from(context.getImageData(column, row, 1, 1).data, (channel) => {
+            const value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        });
+      },
+      { base64: screenshot, places: points },
+    );
+
+    // 軌跡或標記可能剛好經過某一處，因此取中位數
+    const getMedian = (night: boolean) => {
+      const values = luminances.filter((_, index) => isNight[index] === night);
+      expect(values.length).toBeGreaterThanOrEqual(3);
+      return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    };
+    expect((getMedian(false) + 0.05) / (getMedian(true) + 0.05)).toBeGreaterThanOrEqual(1.5);
+  });
+}
 
 test("track_is_reloaded_before_it_ends", async ({ page, request }) => {
   const { city, passes } = await findCityWithPasses(request);
@@ -406,6 +528,12 @@ test("failed_reload_keeps_page_and_retries", async ({ page }) => {
   await expect(outdated).toBeVisible();
   await expect(marker).toHaveCount(0);
   await expect(section.getByTestId("iss-live-facts")).toHaveCount(0);
+  await expect(section.getByTestId("iss-live-answer")).toHaveCount(0);
+  // 地圖上沒有太空站與軌跡，名稱與圖例也不能提到
+  const map = section.getByRole("img", { name: /世界地圖/ });
+  await expect(map).not.toHaveAccessibleName(/太空站|軌跡/);
+  const legend = section.getByRole("list", { name: "圖例" }).getByRole("listitem");
+  await expect(legend).toHaveText(["台北", "白天", "夜晚"]);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("台北");
 
   // 恢復連線後自動更新
@@ -413,4 +541,6 @@ test("failed_reload_keeps_page_and_retries", async ({ page }) => {
   await page.clock.fastForward(60_000);
   await expect(marker).toBeVisible();
   await expect(outdated).toHaveCount(0);
+  await expect(map).toHaveAccessibleName(/國際太空站.*軌跡/);
+  await expect(legend).toHaveCount(6);
 });
