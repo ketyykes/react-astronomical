@@ -186,8 +186,18 @@ export default {
       penumbral: "This penumbral lunar eclipse is not visible from {{city}}.",
       penumbralNote:
         "Even where the Moon is up, it dims so slightly that the change is hard to notice.",
-      cities: "You can see it from <cities/>.",
-      someCities: "It is visible from {{count}} of the cities listed here, including <cities/>.",
+      cities: {
+        same: "You can see it from <cities/>.",
+        partial: "You can see a partial eclipse from <cities/>.",
+        mixed: "You can see at least a partial eclipse from <cities/>.",
+      },
+      someCities: {
+        same: "It is visible from {{count}} of the cities listed here, including <cities/>.",
+        partial:
+          "A partial eclipse is visible from {{count}} of the cities listed here, including <cities/>.",
+        mixed:
+          "At least a partial eclipse is visible from {{count}} of the cities listed here, including <cities/>.",
+      },
       noCity: "None of the cities listed here can see it.",
       greatest: "None of the cities listed here can see it. The eclipse is deepest near {{place}}.",
     },

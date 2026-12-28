@@ -177,8 +177,16 @@ export default {
       lunar: "{{city}}看不到這次{{kind}}，看得出變化的時候，月亮在地平線下。",
       penumbral: "{{city}}看不到這次半影月食。",
       penumbralNote: "不過半影月食只讓月面稍微變暗，在看得到月亮的地方也很難察覺。",
-      cities: "看得到的城市有<cities/>。",
-      someCities: "共有 {{count}} 個城市看得到，包括<cities/>。",
+      cities: {
+        same: "看得到的城市有<cities/>。",
+        partial: "<cities/>看得到日偏食。",
+        mixed: "<cities/>至少看得到日偏食。",
+      },
+      someCities: {
+        same: "共有 {{count}} 個城市看得到，包括<cities/>。",
+        partial: "共有 {{count}} 個城市看得到日偏食，包括<cities/>。",
+        mixed: "共有 {{count}} 個城市至少看得到日偏食，包括<cities/>。",
+      },
       noCity: "這裡列出的城市都看不到。",
       greatest: "這裡列出的城市都看不到，遮得最多的地點在{{place}}附近。",
     },
