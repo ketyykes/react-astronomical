@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import resources from "@/locales";
 
-/** 尺寸與格式由 scripts/generate-share-images.ts 決定 */
+/** 產生腳本 scripts/generate-share-images.ts 依此尺寸截圖；改格式時要同步修改腳本的截圖設定 */
 export const SHARE_IMAGE = { width: 1200, height: 630, type: "image/jpeg" };
 
 /**
@@ -14,5 +14,11 @@ export function getShareImage(path: string, locale: Locale) {
   const name = segment in texts ? (segment as keyof typeof texts) : "home";
   const { title, tagline } = texts[name];
 
-  return { path: `/og/${name}.${locale}.jpg`, title, tagline, alt: `${title} | ${tagline}` };
+  const separator = locale === "zh-TW" ? "：" : ": ";
+  return {
+    path: `/og/${name}.${locale}.jpg`,
+    title,
+    tagline,
+    alt: `${title}${separator}${tagline}`,
+  };
 }

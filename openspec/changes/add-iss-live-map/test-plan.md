@@ -4,12 +4,13 @@
 
 ### Requirement: 目前位置
 
-| Test name                          | Scenario       | Assertion                                                                   | Why first      | Tier |
-| ---------------------------------- | -------------- | --------------------------------------------------------------------------- | -------------- | ---- |
-| `iss_position_matches_reference`   | 與獨立資料相符 | 固定根數與時刻，與外部來源記錄的經緯度、高度比對在容許範圍內                | 正確性基礎     | unit |
-| `region_lookup_names_known_places` | 直接回答在哪裡 | 台灣、巴西內陸、太平洋中央、撒哈拉、南冰洋等座標 → 正確地區；每一格都有名稱 | 查表最容易錯位 | unit |
-| `iss_page_says_where_it_is`        | 直接回答在哪裡 | HTML 含地區或海洋名稱、高度、速度與時刻                                     | AEO 承諾       | e2e  |
-| `live_map_is_hidden_without_orbit` | 沒有軌道資料   | 來源失效 → 200 且沒有地圖                                                   | 降級           | e2e  |
+| Test name                                   | Scenario       | Assertion                                                                   | Why first      | Tier |
+| ------------------------------------------- | -------------- | --------------------------------------------------------------------------- | -------------- | ---- |
+| `iss_position_matches_reference`            | 與獨立資料相符 | 固定根數與時刻，與外部來源記錄的經緯度、高度比對在容許範圍內                | 正確性基礎     | unit |
+| `region_lookup_names_known_places`          | 直接回答在哪裡 | 台灣、巴西內陸、太平洋中央、撒哈拉、南冰洋等座標 → 正確地區；每一格都有名稱 | 查表最容易錯位 | unit |
+| `distance_is_a_straight_line_through_earth` | 直接回答在哪裡 | 與所選城市的距離為穿過地球的直線距離                                        | 定義容易混淆   | unit |
+| `iss_page_says_where_it_is`                 | 直接回答在哪裡 | HTML 含地區或海洋名稱、高度、速度與時刻                                     | AEO 承諾       | e2e  |
+| `live_map_is_hidden_without_orbit`          | 沒有軌道資料   | 來源失效 → 200 且沒有地圖                                                   | 降級           | e2e  |
 
 ### Requirement: 公開 API 的目前位置
 
@@ -37,6 +38,14 @@
 | `position_text_matches_between_server_and_browser` | 位置隨時間移動               | 末位為 5 的座標四捨五入結果固定                      | 避免 hydration 不一致 | unit |
 | `iss_marker_moves_silently`                        | 位置隨時間移動、不干擾報讀器 | 2 秒內位置改變；變動元素 `aria-hidden`，另有靜態文字 | 即時感與無障礙        | e2e  |
 | `track_is_reloaded_before_it_ends`                 | 長時間開啟                   | 時鐘前進兩小時 → 重新請求資料且標記仍在地圖內        | 長時間開啟的頁面      | e2e  |
+
+## site-shell
+
+### Requirement: 網頁快取
+
+| Test name                                         | Scenario                 | Assertion                                                | Why first          | Tier |
+| ------------------------------------------------- | ------------------------ | -------------------------------------------------------- | ------------------ | ---- |
+| `pages_are_not_stored_but_resources_keep_caching` | 網頁不快取、資源保留快取 | 網頁與 404 為 `no-store`，API 與行事曆維持原本的快取時間 | 防止舊頁面冒充現在 | e2e  |
 
 ---
 

@@ -19,7 +19,7 @@
 
 ### Decision: 以腳本產生靜態圖並提交
 
-**Choice**: `scripts/generate-share-images.ts` 以 Playwright 開啟本機網站，取出各頁的圖形，套進統一版型（品牌、頁名、一句話、圖形）後截圖；輸出調色盤 PNG 或 JPEG 中較小者。時間相關的圖形以固定時刻產生。
+**Choice**: `scripts/generate-share-images.ts` 以 Playwright 開啟本機網站，取出各頁的圖形，套進統一版型（品牌、頁名、一句話、圖形）後截圖；統一輸出 JPEG，由高品質逐級降低直到符合大小上限。時間相關的圖形以固定時刻產生。
 
 **Rationale**: Workers 免費方案的 CPU 時間不足以即時產生圖片；圖片內容不隨時間改變，靜態檔最省。
 
@@ -48,3 +48,5 @@
 （無）
 
 ## Deferred Findings
+
+（無）

@@ -18,7 +18,7 @@
 
 ### Modified Capabilities
 
-（無）
+- `site-shell`: 網頁回應一律不快取，按上一頁時不會看到過期的即時資料
 
 ## Impact
 

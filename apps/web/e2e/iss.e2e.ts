@@ -108,6 +108,7 @@ test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) 
     hourCycle: "h23",
   });
 
+  const marker = page.getByTestId("iss-marker");
   const chart = page.getByRole("img", { name: /星圖/ });
   const currentLink = page.locator("tbody a[aria-current=true]");
   const links = page.getByRole("table", { name: "未來 7 天的過境" }).getByRole("link");
@@ -117,6 +118,8 @@ test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) 
   // 手機上星圖在清單上方，選取後要看得到變化
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(`/iss?city=${city.id}`);
+  // 標記開始移動代表已 hydrate；太早點連結會變成整頁載入
+  await expect(marker).not.toHaveAttribute("transform", (await marker.getAttribute("transform"))!);
   const answer = await nextAnswer.textContent();
   const chartName = (await chart.getAttribute("aria-label"))!;
   await expect(currentLink).toHaveCount(1);
