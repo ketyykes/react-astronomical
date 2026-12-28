@@ -25,6 +25,7 @@ export const PUBLIC_PAGES = [
   { path: "/iss", namespace: "iss" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
+  { path: "/history", namespace: "history" },
   { path: "/mars", namespace: "mars" },
   { path: "/mars-landings", namespace: "mars-landings" },
   { path: "/lab", namespace: "lab" },

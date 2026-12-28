@@ -11,6 +11,7 @@ import eclipses from "./eclipses";
 import events from "./events";
 import exoplanets from "./exoplanets";
 import gravity from "./gravity";
+import history from "./history";
 import home from "./home";
 import iss from "./iss";
 import lab from "./lab";
@@ -47,6 +48,7 @@ export default {
   events,
   exoplanets,
   gravity,
+  history,
   home,
   iss,
   lab,

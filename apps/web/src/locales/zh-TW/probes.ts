@@ -31,7 +31,7 @@ export default {
     beyondLightDay:
       "光走一天的距離叫做一光日，約 259 億公里。<nasa>2026 年 11 月 18 日</nasa>，航海家一號成為第一個離地球這麼遠的人造物體，此刻它在一光日之外。",
     landings:
-      "降落在月球和火星上的太空船，列在<moon>月球登陸地點</moon>和<mars>火星登陸地點</mars>。",
+      "降落在月球和火星上的太空船，列在<moon>月球登陸地點</moon>和<mars>火星登陸地點</mars>；其他任務的重要時刻，可以看<history>太空史上的今天</history>。",
   },
   odometer: {
     title: "航海家一號離太陽多遠",

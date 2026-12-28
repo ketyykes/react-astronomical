@@ -1,5 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { resolveCity } from "../src/lib/cities";
+import { getTodaysHistory } from "../src/lib/history/history.server";
+
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
   const response = await request.get(path);
@@ -242,4 +245,16 @@ test("sky_chart_labels_link_to_constellations", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "今晚看得到哪些星座" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("哪些星座");
+});
+
+test("home_shows_history_event", async ({ page }) => {
+  const { events, next } = getTodaysHistory(new Date(), resolveCity("tokyo"));
+  const [event] = events.length > 0 ? events : next.events;
+  await page.goto("/?city=tokyo");
+
+  const line = page.getByTestId("history-line");
+  await expect(line).toContainText(events.length > 0 ? "太空史上的今天" : "太空史上的下一則");
+  await line.getByRole("link").click();
+  await expect(page).toHaveURL(`/history?city=tokyo#${event.id}`);
+  await expect(page.locator(`[id="${event.id}"]`)).toBeInViewport();
 });

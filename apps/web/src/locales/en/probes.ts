@@ -31,7 +31,7 @@ export default {
     beyondLightDay:
       "A light-day is how far light travels in a day, about 25.9 billion km. On <nasa>November 18, 2026</nasa>, Voyager 1 became the first human-made object to get that far from Earth, and right now it is more than one light-day away.",
     landings:
-      "Spacecraft that landed on the Moon and Mars are listed in <moon>Moon landing sites</moon> and <mars>Mars landing sites</mars>.",
+      "Spacecraft that landed on the Moon and Mars are listed in <moon>Moon landing sites</moon> and <mars>Mars landing sites</mars>. For milestones of other missions, see <history>This day in space history</history>.",
   },
   odometer: {
     title: "How far Voyager 1 is from the Sun",

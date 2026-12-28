@@ -45,6 +45,10 @@ export default {
     title: "Deep space probes",
     tagline: "Where the five most distant spacecraft are now.",
   },
+  history: {
+    title: "This day in space history",
+    tagline: "What happened in space on today's date, and how long ago.",
+  },
   mars: { title: "Mars", tagline: "How far away it is, and when to set off." },
   "mars-landings": {
     title: "Mars landing sites",
