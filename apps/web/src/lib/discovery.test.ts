@@ -55,6 +55,22 @@ describe("探索檔案", () => {
     expect(body.match(/<loc>[^<]*\/meteor-showers\/[^<]+<\/loc>/g)).toHaveLength(26);
   });
 
+  test("sitemap_lists_constellations", async () => {
+    const body = await sitemapLoader(createArgs("/sitemap.xml")).text();
+
+    for (const path of ["/constellations", "/constellations/ori"]) {
+      expect(body).toContain(`<loc>${ORIGIN}${path}</loc>`);
+      expect(body).toContain(`<loc>${ORIGIN}/en${path}</loc>`);
+    }
+    // 88 個星座，中英文各一頁
+    expect(body.match(/<loc>[^<]*\/constellations\/[^<]+<\/loc>/g)).toHaveLength(176);
+
+    // llms.txt 只列列表頁
+    const llms = await llmsLoader(createArgs("/llms.txt")).text();
+    expect(llms).toContain(`](${ORIGIN}/en/constellations): `);
+    expect(llms).not.toContain("/constellations/");
+  });
+
   test("robots_disallows_private_pages_and_links_sitemap", async () => {
     const response = robotsLoader(createArgs("/robots.txt"));
     const lines = (await response.text()).split("\n");

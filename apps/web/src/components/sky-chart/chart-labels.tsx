@@ -1,9 +1,7 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 
-import type { ChartPoint } from "@/lib/astronomy/sky-chart.server";
-
-import { type ChartLabel, placeLabels } from "./place-labels";
+import type { PlacedLabel } from "./place-labels";
 
 const CARDINALS = [
   { id: "n", x: 0, y: -109.5 },
@@ -12,17 +10,13 @@ const CARDINALS = [
   { id: "w", x: 109.5, y: 0 },
 ] as const;
 
-/** 圖外的四個方位與圖上的名稱；字級以星圖座標為單位 */
+/** 圖外的四個方位與已經排好位置的名稱；字級以星圖座標為單位 */
 export function ChartLabels({
   labels,
-  stars,
-  track,
   fontSize,
   className,
 }: {
-  labels: ChartLabel[];
-  stars: ChartPoint[];
-  track?: ChartPoint[];
+  labels: PlacedLabel[];
   fontSize: number;
   className: string;
 }) {
@@ -41,7 +35,7 @@ export function ChartLabels({
         strokeLinejoin="round"
         className="stroke-sky [paint-order:stroke]"
       >
-        {placeLabels(labels, stars, fontSize, track).map(({ id, text, x, y, anchor, kind }) => (
+        {labels.map(({ id, text, x, y, anchor, kind }) => (
           <text
             key={id}
             x={x}

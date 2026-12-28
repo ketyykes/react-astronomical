@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import { ChartLabels } from "@/components/sky-chart/chart-labels";
+import { CHART_CAPTION_ID, ChartLinks } from "@/components/sky-chart/chart-links";
 import { ChartStars, getVisibleStars } from "@/components/sky-chart/chart-stars";
-import type { ChartLabel } from "@/components/sky-chart/place-labels";
+import { type ChartLabel, placeLabels } from "@/components/sky-chart/place-labels";
 
 import type { ConstellationDetails } from "../constellation-details.server";
 
@@ -16,7 +17,7 @@ export function ConstellationChart({ details }: { details: ConstellationDetails 
   const labels: ChartLabel[] = [
     ...chart.brightStars.map((point, index) => ({
       ...point,
-      kind: "star" as const,
+      kind: "member" as const,
       text: stars[index].chartName,
     })),
     ...chart.neighborLabels.map((label) => ({
@@ -26,48 +27,60 @@ export function ConstellationChart({ details }: { details: ConstellationDetails 
     })),
   ];
   const visibleStars = getVisibleStars(chart.stars);
+  const getPlacedLabels = (fontSize: number) => ({
+    labels: placeLabels(labels, visibleStars, fontSize),
+    fontSize,
+  });
+  const narrow = getPlacedLabels(7.4);
+  const wide = getPlacedLabels(4.5);
 
   return (
     <figure className="@container mx-auto w-full max-w-160">
-      <svg
-        viewBox="-115 -115 230 230"
-        role="img"
-        aria-label={t("detail.chart.label", { name })}
-        className="block w-full"
+      <div className="relative">
+        <svg
+          viewBox="-115 -115 230 230"
+          role="img"
+          aria-label={t("detail.chart.label", { name })}
+          className="block w-full"
+        >
+          <circle r="100" className="fill-sky" />
+          <g className="fill-none stroke-constellation">
+            <path
+              d={chart.neighborLines}
+              vectorEffect="non-scaling-stroke"
+              className="opacity-45"
+            />
+            <path
+              d={chart.boundary}
+              strokeDasharray="3 4"
+              vectorEffect="non-scaling-stroke"
+              className="opacity-80"
+            />
+            <path
+              d={chart.lines}
+              strokeWidth="2"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </g>
+          <ChartStars stars={chart.stars} />
+          <circle
+            r="100"
+            vectorEffect="non-scaling-stroke"
+            className="fill-none stroke-foreground"
+          />
+          {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
+          <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
+          <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
+        </svg>
+        <ChartLinks {...narrow} className="@min-[32.5rem]:hidden" />
+        <ChartLinks {...wide} className="hidden @min-[32.5rem]:block" />
+      </div>
+      <figcaption
+        id={CHART_CAPTION_ID}
+        tabIndex={-1}
+        className="mt-3 outline-none text-center text-sm text-balance text-muted-foreground"
       >
-        <circle r="100" className="fill-sky" />
-        <g className="fill-none stroke-constellation">
-          <path d={chart.neighborLines} vectorEffect="non-scaling-stroke" className="opacity-45" />
-          <path
-            d={chart.boundary}
-            strokeDasharray="3 4"
-            vectorEffect="non-scaling-stroke"
-            className="opacity-80"
-          />
-          <path
-            d={chart.lines}
-            strokeWidth="2"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </g>
-        <ChartStars stars={chart.stars} />
-        <circle r="100" vectorEffect="non-scaling-stroke" className="fill-none stroke-foreground" />
-        {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
-        <ChartLabels
-          labels={labels}
-          stars={visibleStars}
-          fontSize={7.4}
-          className="@min-[32.5rem]:hidden"
-        />
-        <ChartLabels
-          labels={labels}
-          stars={visibleStars}
-          fontSize={4.5}
-          className="hidden @min-[32.5rem]:block"
-        />
-      </svg>
-      <figcaption className="mt-3 text-center text-sm text-balance text-muted-foreground">
         {t("detail.chart.caption", { name, degrees: Math.round(chart.radiusDegrees * 2) })}
       </figcaption>
     </figure>

@@ -1,6 +1,8 @@
 import { useId, useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { getPlanetPositions, type PlanetPosition } from "@/lib/astronomy/solar-system";
 import { formatFullDate } from "@/lib/format-time";
@@ -83,13 +85,27 @@ export function SolarMapFigure({
 /** 圖說；手機上放在日期控制之後，調整日期時才看得到圖 */
 export function SolarMapNotes({ scale }: { scale: MapScale }) {
   const { t } = useTranslation("solar-system");
+  const getCityPath = useCityPath();
 
   return (
     <div className="@container mx-auto w-full max-w-160 space-y-3 text-sm leading-relaxed text-pretty text-muted-foreground">
       <p>{t(`map.notes.${scale}`)}</p>
       <p>{t("map.caption")}</p>
       {/* 圖夠寬時才會標出星座 */}
-      <p className="hidden @min-[32.5rem]:block">{t("map.ring")}</p>
+      <p className="hidden @min-[32.5rem]:block">
+        <Trans
+          t={t}
+          i18nKey="map.ring"
+          components={{
+            constellations: (
+              <Link
+                to={getCityPath("/constellations")}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
+          }}
+        />
+      </p>
     </div>
   );
 }

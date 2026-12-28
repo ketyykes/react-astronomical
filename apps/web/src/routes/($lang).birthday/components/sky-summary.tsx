@@ -1,5 +1,7 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { BirthdaySky } from "@/lib/astronomy/birthday.server";
 import type { City } from "@/lib/cities";
@@ -9,6 +11,7 @@ import { formatFullDate, formatTime, getFormatter } from "@/lib/format-time";
 export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
   const { t } = useTranslation(["birthday", "sky"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const birthday = new Date(sky.date);
   const time = formatTime(sky.chart.time, locale, city.timeZone);
 
@@ -45,7 +48,19 @@ export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
         {sentences.join(locale === "en" ? " " : "")}
       </p>
       <p className="leading-relaxed text-pretty text-muted-foreground">
-        {t("summary.sun", { constellation: t(`sky:constellations.${sky.sunConstellation}`) })}
+        <Trans
+          t={t}
+          i18nKey="summary.sun"
+          values={{ name: t(`sky:constellations.${sky.sunConstellation}`) }}
+          components={{
+            constellation: (
+              <Link
+                to={getCityPath(`/constellations/${sky.sunConstellation}`)}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
+          }}
+        />
       </p>
     </>
   );

@@ -12,8 +12,9 @@ import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
 import { ChartLabels } from "./chart-labels";
+import { CHART_CAPTION_ID, ChartLinks } from "./chart-links";
 import { ChartStars, getVisibleStars } from "./chart-stars";
-import type { ChartLabel } from "./place-labels";
+import { type ChartLabel, placeLabels } from "./place-labels";
 
 // 仰角 30 與 60 度在立體投影上的半徑：100 × tan(天頂距 / 2)
 const ALTITUDE_RADII = [57.7, 26.8];
@@ -106,39 +107,41 @@ export function SkyChartFigure({
     ({ id, kind }) =>
       kind === "track" || kind === "body" || (PROMINENT_NAMES as Set<string>).has(id),
   );
+  const getPlacedLabels = (items: ChartLabel[], fontSize: number) => ({
+    labels: placeLabels(items, visibleStars, fontSize, track?.points),
+    fontSize,
+  });
+  const narrow = getPlacedLabels(prominentLabels, 7.4);
+  const wide = getPlacedLabels(labels, 4.5);
 
   return (
     <figure className="@container mx-auto w-full max-w-160">
-      <svg viewBox="-115 -115 230 230" role="img" aria-label={label} className="block w-full">
-        <ChartFrame />
-        <path
-          d={chart.constellationLines}
-          vectorEffect="non-scaling-stroke"
-          className="fill-none stroke-constellation"
-        />
-        <ChartStars stars={chart.stars} />
-        {track && <TrackLine {...track} />}
-        {chart.planets.map(({ id, x, y }) => (
-          <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
-        ))}
-        {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
-        {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
-        <ChartLabels
-          labels={prominentLabels}
-          stars={visibleStars}
-          track={track?.points}
-          fontSize={7.4}
-          className="@min-[32.5rem]:hidden"
-        />
-        <ChartLabels
-          labels={labels}
-          stars={visibleStars}
-          track={track?.points}
-          fontSize={4.5}
-          className="hidden @min-[32.5rem]:block"
-        />
-      </svg>
-      <figcaption className="mt-3 text-center text-sm text-balance text-muted-foreground">
+      <div className="relative">
+        <svg viewBox="-115 -115 230 230" role="img" aria-label={label} className="block w-full">
+          <ChartFrame />
+          <path
+            d={chart.constellationLines}
+            vectorEffect="non-scaling-stroke"
+            className="fill-none stroke-constellation"
+          />
+          <ChartStars stars={chart.stars} />
+          {track && <TrackLine {...track} />}
+          {chart.planets.map(({ id, x, y }) => (
+            <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
+          ))}
+          {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
+          {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
+          <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
+          <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
+        </svg>
+        <ChartLinks {...narrow} className="@min-[32.5rem]:hidden" />
+        <ChartLinks {...wide} className="hidden @min-[32.5rem]:block" />
+      </div>
+      <figcaption
+        id={CHART_CAPTION_ID}
+        tabIndex={-1}
+        className="mt-3 outline-none text-center text-sm text-balance text-muted-foreground"
+      >
         {/* 寬度不夠時在兩句之間換行 */}
         <span className="inline-block">{caption}</span>{" "}
         <span className="inline-block">{t("orientation")}</span>

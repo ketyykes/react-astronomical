@@ -46,11 +46,12 @@ test("constellation_page_answers_when_and_where", async ({ page, request, baseUR
   await expect(page.getByRole("img", { name: /^獵戶座星圖/ })).toBeVisible();
   const table = page.getByRole("table", { name: "獵戶座的亮星" });
   await expect(table.getByRole("row", { name: /參宿七.*β.*0\.\d.*約 \d+ 光年/ })).toBeVisible();
-  // 相鄰星座與前後項都連到各自的頁面
-  await expect(page.getByRole("link", { name: "金牛座" })).toHaveAttribute(
-    "href",
-    "/constellations/tau",
-  );
+  // 清單與星圖上的相鄰星座都連到各自的頁面
+  const taurus = page.getByRole("link", { name: "金牛座" });
+  await expect(taurus).toHaveCount(2);
+  for (const link of await taurus.all()) {
+    await expect(link).toHaveAttribute("href", "/constellations/tau");
+  }
   await expectNoOverflow(page);
 
   // 整個升不高與只看得到一部分的星座

@@ -2,7 +2,11 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { SUPPORTED_LOCALES } from "../src/i18n/config";
 
-const DETAIL_PAGES = ["/eclipses/total-solar-eclipse-2027-08-02", "/meteor-showers/geminids"];
+const DETAIL_PAGES = [
+  "/eclipses/total-solar-eclipse-2027-08-02",
+  "/meteor-showers/geminids",
+  "/constellations/ori",
+];
 
 /** 頁面 HTML 內 og 與 twitter 標籤的內容；沒有的標籤為 undefined */
 async function getShareTags(request: APIRequestContext, path: string) {
@@ -12,12 +16,12 @@ async function getShareTags(request: APIRequestContext, path: string) {
 }
 
 test("every_public_page_has_share_image", async ({ request, baseURL }) => {
-  // sitemap 由公開頁面清單產生，兩種專頁各取一頁
+  // sitemap 由公開頁面清單產生，三種專頁各取一頁
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => new URL(url).pathname)
     .filter((path) => {
-      const isDetail = /\/(eclipses|meteor-showers)\//.test(path);
+      const isDetail = /\/(eclipses|meteor-showers|constellations)\//.test(path);
       return !isDetail || DETAIL_PAGES.some((detail) => path.endsWith(detail));
     });
   expect(paths.length).toBeGreaterThan(DETAIL_PAGES.length * SUPPORTED_LOCALES.length);

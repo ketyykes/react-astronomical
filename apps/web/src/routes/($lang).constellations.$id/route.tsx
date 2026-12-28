@@ -21,7 +21,7 @@ import { FindingGuide } from "./components/finding-guide";
 import { RelatedLinks } from "./components/related-links";
 import { StarTable } from "./components/star-table";
 import { getCityView, getConstellationDetails } from "./constellation-details.server";
-import { type ConstellationText, getAnswerSentences } from "./constellation-text";
+import { type ConstellationText, getPageText } from "./constellation-text";
 
 export function loader({ url, params, context }: Route.LoaderArgs) {
   const constellation = getConstellation(params.id);
@@ -40,19 +40,11 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
     "common",
     "cities",
   ]);
-  const name = t(`names.${constellation.id}`);
-  const isHidden = defaultView.visibility.status !== "visible";
-  const [when, where] = getAnswerSentences(t, defaultView, t(`cities:${defaultCity.id}`), locale);
-  // 看得到時第一句就是答案；看不到時還要說明去哪裡才看得到
-  const answer = isHidden ? [when, where].join(locale === "en" ? " " : "") : when;
 
   return {
     details,
     city,
-    page: {
-      title: t(isHidden ? "detail.meta.hiddenTitle" : "detail.meta.title", { name }),
-      description: t("detail.meta.description", { answer, name, star: details.stars[0].name }),
-    },
+    page: getPageText(t, defaultView, details.stars[0].name, t(`cities:${defaultCity.id}`), locale),
   };
 }
 

@@ -89,27 +89,46 @@ export function getAnswerSentences(
     return visibility.isCircumpolar ? [best, t("detail.circumpolar", values)] : [best];
   }
 
-  const reasonKey = getReasonKey(altitude);
   // 只需要說出離這個城市較近的那一側
   const limit =
     culmination.azimuth === 180
       ? { south: -90, north: visibleLatitudes.north }
       : { south: visibleLatitudes.south, north: 90 };
-  const latitudes = getVisibleLatitudesText(t, limit);
+  const reason = t(`detail.${status}.${getReasonKey(altitude)}`, values);
+  const latitude = t(`detail.${status}.latitude`, {
+    latitudes: getVisibleLatitudesText(t, limit),
+  });
   if (status === "hidden") {
-    return [t(`detail.hidden.${reasonKey}`, values), t("detail.hidden.latitude", { latitudes })];
+    return [reason, latitude];
   }
 
   const [brightest] = visibleStars;
-  return [
-    t(`detail.partial.${reasonKey}`, values),
-    t(visibleStars.length === 1 ? "detail.partial.star" : "detail.partial.stars", {
-      star: brightest.name,
-      stars: new Intl.ListFormat(locale).format(visibleStars.map(({ name }) => name)),
-      months: getMonthsText(t, bestMonths, locale),
-      direction: t(`common:directions.${getDirectionKey(brightest.culmination.azimuth)}`),
-      altitude: Math.round(brightest.culmination.altitude),
-    }),
-    t("detail.partial.latitude", { latitudes }),
-  ];
+  const star = t(visibleStars.length === 1 ? "detail.partial.star" : "detail.partial.stars", {
+    star: brightest.name,
+    stars: new Intl.ListFormat(locale).format(visibleStars.map(({ name }) => name)),
+    months: getMonthsText(t, bestMonths, locale),
+    direction: t(`common:directions.${getDirectionKey(brightest.culmination.azimuth)}`),
+    altitude: Math.round(brightest.culmination.altitude),
+  });
+  return [reason, star, latitude];
+}
+
+/** 網頁的標題與描述；view 為預設城市的結果，star 為最亮的恆星名稱 */
+export function getPageText(
+  t: ConstellationText,
+  view: CityView,
+  star: string,
+  cityName: string,
+  locale: Locale,
+) {
+  const name = t(`names.${view.id}`);
+  const isVisible = view.visibility.status === "visible";
+  // 看得到時第一句就是答案；看不到時還要說明去哪裡才看得到
+  const answer = getAnswerSentences(t, view, cityName, locale)
+    .slice(0, isVisible ? 1 : 2)
+    .join(locale === "en" ? " " : "");
+  return {
+    title: t(isVisible ? "detail.meta.title" : "detail.meta.hiddenTitle", { name }),
+    description: t("detail.meta.description", { answer, name, star }),
+  };
 }

@@ -14,7 +14,7 @@ export default {
     planets: "今晚看得到{{planets}}。",
     noPlanets: "今晚沒有容易看到的行星。",
   },
-  birthday: "也可以看看<birthday>你出生那晚的星空</birthday>。",
+  more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<birthday>你出生那晚的星空</birthday>。",
   experiments: { all: "看每個實驗的說明" },
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖",
