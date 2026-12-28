@@ -15,7 +15,7 @@ export function getProperName(star: ConstellationStar, locale: Locale): string |
   return zhStarNames[star.id] ?? null;
 }
 
-/** 恆星在該語系的名稱；沒有專有名稱時以星座與編號表示，例如「獵戶座 π³」、`π³ Orionis` */
+/** 恆星在該語系的名稱；沒有專有名稱時以星座與編號表示，例如「獵戶座 π³ 星」、`π³ Orionis` */
 export function getStarName(
   star: ConstellationStar,
   constellationId: IauConstellationId,
@@ -28,5 +28,5 @@ export function getStarName(
   if (locale === "en") {
     return `${star.designation} ${genitives[constellationId]}`;
   }
-  return `${zhConstellations.names[constellationId]} ${star.designation}`;
+  return `${zhConstellations.names[constellationId]} ${star.designation} 星`;
 }

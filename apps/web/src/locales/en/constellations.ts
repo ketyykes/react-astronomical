@@ -159,13 +159,17 @@ export default {
       none: "You can't see {{name}} tonight ({{date}}). The next good month is {{month}}.",
     },
     hidden: {
-      low: "You can't see {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
+      low: "You can't see {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, too close to the horizon.",
+      grazing:
+        "You can't see {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
       belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
       latitude: "You need to be {{latitudes}} to see it well.",
       cities: "Cities on this site where you can see it: <cities/>.",
     },
     partial: {
-      low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
+      low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, too close to the horizon.",
+      grazing:
+        "You can't see all of {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
       belowHorizon:
         "You can't see all of {{name}} from {{city}}: its center is always below the horizon.",
       star: "You can still see {{star}}, highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
@@ -173,7 +177,13 @@ export default {
         "You can still see {{stars}}. The brightest, {{star}}, is highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
       latitude: "You need to be {{latitudes}} to see the whole constellation well.",
     },
-    note: "“Highest” refers to the center of the constellation. Months are based on 9 p.m., or on the time the sky gets dark enough if that is later. A fist at arm's length covers about 10° of sky.",
+    note: {
+      center: "“Highest” refers to the center of the constellation.",
+      star: "“Highest” refers to {{star}}.",
+      months:
+        "Months are based on 9 p.m., or on the time the sky gets dark enough if that is later.",
+      altitude: "A fist at arm's length covers about 10° of sky.",
+    },
     chart: {
       label: "Star chart of {{name}} with its lines, bright stars and nearby constellations",
       caption:
@@ -181,24 +191,26 @@ export default {
     },
     find: {
       title: "How to find {{name}}",
-      stars: "Start with its brightest stars: {{stars}}. Lower magnitudes are brighter.",
+      stars: "Its brightest stars, in order, are {{stars}}. Lower magnitudes are brighter.",
       star: "{{star}} (magnitude {{magnitude}})",
       bright: "{{star}} is bright enough to see from a city, so begin there.",
       faint:
         "{{name}} has no bright stars. It is hard to see through city lights, so find a dark place.",
+      split:
+        "Serpens is the only one of the 88 constellations split in two, with Ophiuchus in between.",
       neighbors: "Nearby constellations",
       neighborsNote: "Directions follow the chart: north is up and east is left.",
       center: "Middle",
     },
     stars: {
       title: "Bright stars in {{name}}",
-      note: "From brightest to faintest. Brightness is apparent magnitude: the lower the number, the brighter the star. A light-year is how far light travels in one year.",
+      note: "From brightest to faintest. Brightness is apparent magnitude: the lower the number, the brighter the star. A light-year (ly) is how far light travels in one year, and distances are approximate.",
       unknown: "Stars marked “—” are too far away for a reliable distance.",
       name: "Name",
       designation: "Label",
       magnitude: "Magnitude",
       distance: "Distance",
-      lightYears: "about {{distance}} light-years",
+      lightYears: "{{distance}} ly",
     },
     facts: {
       title: "Key facts",
@@ -229,6 +241,8 @@ export default {
       planets: "Which planets are visible tonight",
       planetsNote:
         "Planets pass through {{name}}, so an extra bright point there may be one of them.",
+      solarSystemNote:
+        "Seen from the Sun, {{name}} is one of the constellations around the outer ring.",
       birthday: "The sky on the night you were born",
       birthdayNote:
         "The Sun passes through {{name}} every year. Find out which constellation it was in on your birthday.",
