@@ -18,6 +18,8 @@ const MAP_URL = "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json"
 const OUTLOOK_URL = "https://services.swpc.noaa.gov/text/27-day-outlook.txt";
 
 const HOUR = 3_600_000;
+// 觀測每 3 小時更新；最後一筆觀測太舊時，預報也已過時
+const KP_MAX_AGE_MS = 12 * HOUR;
 const KP_CACHE_TTL_MS = 10 * 60_000;
 const MAP_CACHE_TTL_MS = 10 * 60_000;
 const OUTLOOK_CACHE_TTL_MS = 6 * HOUR;
@@ -75,15 +77,15 @@ function selectKp(
   data: Awaited<ReturnType<typeof fetchKpForecast>> | null,
   now: Date,
 ): KpForecast | null {
-  const end = data?.periods.at(-1)?.end;
-  // 預報全部過去時視為過舊
-  if (!data || !end || end <= now) {
+  const observedUntil = data?.periods.filter(({ status }) => status === "observed").at(-1)?.end;
+  // 取得時間不能判斷新舊：來源停更時仍會正常回應
+  if (!data || !observedUntil || now.getTime() - observedUntil.getTime() > KP_MAX_AGE_MS) {
     return null;
   }
   return {
     ...data,
     current: getCurrentKp(data.periods, now),
-    peak: getPeakKp(data.periods, now, end),
+    peak: getPeakKp(data.periods, now, data.periods.at(-1)!.end),
   };
 }
 

@@ -182,7 +182,8 @@ test("mars_calculator_shows_results", async ({ page }) => {
   const url = page.url();
   const section = page.getByRole("region", { name: "你在火星上" });
 
-  await section.getByLabel("地球上的體重（公斤）").fill("60");
+  // 中文輸入法打出的全形數字也能用
+  await section.getByLabel("地球上的體重（公斤）").fill("６０");
   await expect(section.getByText("22.7 公斤", { exact: true })).toBeVisible();
 
   await section.getByLabel("生日").fill("1990-01-01");

@@ -16,6 +16,7 @@ export const PUBLIC_PAGES = [
   { path: "/calendar", namespace: "calendar" },
   { path: "/eclipses", namespace: "eclipses" },
   { path: "/meteor-showers", namespace: "meteors" },
+  { path: "/aurora", namespace: "aurora" },
   { path: "/moon", namespace: "moon" },
   { path: "/planets", namespace: "planets" },
   { path: "/solar-system", namespace: "solar-system" },

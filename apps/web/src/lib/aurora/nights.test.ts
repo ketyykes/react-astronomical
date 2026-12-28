@@ -177,3 +177,23 @@ test("night_moon_matches_position", () => {
   expect(getIllumination("2027-01-22T03:00:00Z")).toBeGreaterThan(0.98);
   expect(getIllumination("2027-01-07T03:00:00Z")).toBeLessThan(0.03);
 });
+
+test("night_moon_near_horizon_is_judged_at_middle", () => {
+  // 天黑時月亮剛好在地平線附近，之後整晚都在天上，期間沒有月出或月落
+  for (const [placeId, date] of [
+    ["yellowknife", "2027-10-20"],
+    ["hobart", "2027-08-18"],
+    ["tromso", "2027-10-22"],
+  ] as const) {
+    const place = resolveAuroraPlace(placeId);
+    const night = getAuroraNights(new Date(`${date}T00:00:00Z`), place, null).find(
+      (item) => item.date === date,
+    );
+    if (night?.darkness !== "night") {
+      throw new Error(`${placeId} 應有天黑的時段`);
+    }
+    const middle = new Date((night.start.getTime() + night.end.getTime()) / 2);
+    expect(getAltitude(Body.Moon, middle, place), placeId).toBeGreaterThan(5);
+    expect(night.moon.visibility, placeId).toBe("all");
+  }
+});

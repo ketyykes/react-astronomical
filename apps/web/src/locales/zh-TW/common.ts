@@ -9,6 +9,7 @@ export default {
     tonight: "今晚天空",
     eclipses: "日月食",
     meteors: "流星雨",
+    aurora: "極光",
     moon: "月相",
     planets: "行星",
     iss: "太空站",

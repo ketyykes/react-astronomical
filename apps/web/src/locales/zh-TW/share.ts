@@ -6,6 +6,7 @@ export default {
   constellations: { title: "88 個星座", tagline: "今晚看得到哪些，幾點往哪個方向找。" },
   eclipses: { title: "日食與月食", tagline: "下一次日食和月食，你的城市看得到嗎？" },
   "meteor-showers": { title: "流星雨", tagline: "哪一晚看、幾點最好，月光會不會干擾。" },
+  aurora: { title: "極光預報", tagline: "未來三天地磁活不活躍，幾點天黑、月光亮不亮。" },
   moon: { title: "月相", tagline: "今晚的月亮長什麼樣，下次滿月是哪一天。" },
   planets: { title: "今晚的行星", tagline: "看得到哪幾顆、幾點看、往哪個方向找。" },
   "solar-system": { title: "太陽系俯瞰圖", tagline: "八顆行星現在在哪裡，哪一顆離地球最近。" },
