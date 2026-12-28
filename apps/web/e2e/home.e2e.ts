@@ -157,6 +157,40 @@ test("home_lists_same_experiments_as_lab", async ({ page }) => {
   await expect(page).toHaveURL("/black-hole?city=tokyo");
 });
 
+test("home_links_to_space_maps", async ({ page, request }) => {
+  await page.goto("/en?city=tokyo");
+  const section = page.getByRole("region", { name: "Maps of space" });
+  const items = section.getByRole("listitem");
+  await expect(items).toHaveCount(4);
+
+  const paths = await items
+    .getByRole("link")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(paths).toEqual(
+    ["moon-landings", "mars-landings", "solar-system", "exoplanets"].map(
+      (name) => `/en/${name}?city=tokyo`,
+    ),
+  );
+  for (const path of paths) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+  await expect(section.locator("img[loading=lazy]")).toHaveCount(2);
+
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const tops = await items.evaluateAll((elements) =>
+      elements.map((element) => Math.round(element.getBoundingClientRect().top)),
+    );
+    // 每一列的數量相同
+    const rows = [...new Set(tops)].map((top) => tops.filter((item) => item === top).length);
+    expect(new Set(rows).size, `${width}`).toBe(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `${width}`).toBe(0);
+  }
+});
+
 test("language_switch_keeps_city", async ({ page }) => {
   await page.goto("/?city=tokyo");
 

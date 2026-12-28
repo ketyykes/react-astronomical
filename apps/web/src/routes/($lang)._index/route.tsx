@@ -17,6 +17,7 @@ import resources from "@/locales";
 import type { Route } from "./+types/route";
 import { ExperimentLinks } from "./components/experiment-links";
 import { PlanetTable } from "./components/planet-table";
+import { SpaceMaps } from "./components/space-maps";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
 import { TurningChart } from "./components/turning-chart";
@@ -120,6 +121,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
         origin={getOrigin(matches)}
       />
       <ExperimentLinks />
+      <SpaceMaps />
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={tonight.planets} city={city} />
     </div>

@@ -16,7 +16,7 @@ export function ExperimentImage({
   image: Image,
   isLazy = false,
 }: {
-  image: (typeof EXPERIMENTS)[number]["image"];
+  image: string | (() => React.JSX.Element);
   isLazy?: boolean;
 }) {
   if (typeof Image !== "string") {

@@ -21,6 +21,13 @@ export default {
   },
   more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also see <birthday>the sky the night you were born</birthday>.",
   experiments: { all: "About each experiment" },
+  maps: {
+    title: "Maps of space",
+    moon: "Moon landing sites",
+    mars: "Mars landing sites",
+    solarSystem: "The solar system now",
+    exoplanets: "Exoplanets",
+  },
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",
