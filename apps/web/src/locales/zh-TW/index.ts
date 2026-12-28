@@ -9,6 +9,7 @@ import dashboard from "./dashboard";
 import developers from "./developers";
 import eclipses from "./eclipses";
 import events from "./events";
+import exoplanets from "./exoplanets";
 import gravity from "./gravity";
 import home from "./home";
 import iss from "./iss";
@@ -43,6 +44,7 @@ export default {
   developers,
   eclipses,
   events,
+  exoplanets,
   gravity,
   home,
   iss,
