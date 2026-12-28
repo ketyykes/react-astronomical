@@ -1,5 +1,5 @@
 import type zhTW from "../zh-TW/solar-system";
-import planets from "./planets";
+import planetNames from "./planet-names";
 
 export default {
   meta: {
@@ -9,7 +9,7 @@ export default {
   },
   name: "Solar system map",
   title: "The solar system from above",
-  names: { ...planets.names, earth: "Earth" },
+  names: { ...planetNames, earth: "Earth" },
   units: {
     distance: "{{millionKm}} million km",
     distanceLarge: "{{billionKm}} billion km",
