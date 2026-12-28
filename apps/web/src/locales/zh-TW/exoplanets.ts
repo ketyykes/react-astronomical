@@ -6,8 +6,8 @@ export default {
   },
   name: "系外行星",
   title: "已知的系外行星",
-  // 分享與導覽用的連結文字
-  link: "看太陽系以外的行星",
+  // 其他頁面連到這裡的文字
+  link: "看所有已知的系外行星",
   answer:
     "截至 {{date}}，已確認的系外行星有 {{total}} 顆。離地球最近的是{{nearest}}，距離 {{distance}} 光年。",
   scope:

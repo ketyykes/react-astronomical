@@ -282,10 +282,10 @@ test("selecting_planet_keeps_content_below_in_place", async ({ page }) => {
 
 test("exoplanet_page_is_linked_and_indexed", async ({ page, request, baseURL }) => {
   for (const [from, name, to] of [
-    ["/planets?city=tokyo", "看太陽系以外的行星", "/exoplanets?city=tokyo"],
-    ["/en/planets", "See the planets beyond the solar system", "/en/exoplanets"],
-    ["/solar-system", "看太陽系以外的行星", "/exoplanets"],
-    ["/en/solar-system", "See the planets beyond the solar system", "/en/exoplanets"],
+    ["/planets?city=tokyo", "看所有已知的系外行星", "/exoplanets?city=tokyo"],
+    ["/en/planets", "See every known exoplanet", "/en/exoplanets"],
+    ["/solar-system", "看所有已知的系外行星", "/exoplanets"],
+    ["/en/solar-system", "See every known exoplanet", "/en/exoplanets"],
   ]) {
     await page.goto(from);
     await expect(

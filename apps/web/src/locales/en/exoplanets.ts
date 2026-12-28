@@ -8,7 +8,7 @@ export default {
   },
   name: "Exoplanets",
   title: "Every known exoplanet",
-  link: "See the planets beyond the solar system",
+  link: "See every known exoplanet",
   answer:
     "As of {{date}}, there are {{total}} confirmed exoplanets. The closest to Earth is {{nearest}}, {{distance}} light-years away.",
   scope:
