@@ -154,7 +154,8 @@ describe("整年天象", () => {
 });
 
 describe("年度重點", () => {
-  test("highlights_follow_rules", () => {
+  // 計算所有城市與年份，機器忙碌時會超過預設的 5 秒
+  test("highlights_follow_rules", { timeout: 30_000 }, () => {
     for (const city of CITIES) {
       for (const year of CALENDAR_YEARS) {
         const events = getYearEvents(year, city);

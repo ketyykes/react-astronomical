@@ -9,13 +9,14 @@ import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { MoonDisc } from "@/components/moon-disc";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import type { UpcomingItem } from "@/lib/astronomy/upcoming-items.server";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
+import { getEventName } from "@/lib/event-name";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-import type { UpcomingItem } from "../upcoming-items.server";
 import { formatMagnitude } from "./format-magnitude";
 import { MeteorGlyph } from "./meteor-glyph";
 
@@ -136,11 +137,12 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
 function useEventText(event: UpcomingItem, city: City): { name: string; details: string } {
   const { t } = useTranslation(["events", "meteors", "eclipses", "sky", "common"]);
   const { locale } = useLocale();
+  const name = getEventName(t, event);
   const time = formatTime(event.time, locale, city.timeZone);
 
   if (event.type === "meteorShower") {
     return {
-      name: t("upcoming.meteorShower", { name: t(`meteors:names.${event.id}`) }),
+      name,
       details: t("upcoming.details.meteorShower", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -149,13 +151,9 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
     };
   }
   if (event.type === "conjunction") {
-    const [first, second] = event.planets;
     const detailsKey = event.isMorning ? "conjunctionMorning" : "conjunctionEvening";
     return {
-      name: t("conjunction", {
-        first: t(`sky:planets.${first}`),
-        second: t(`sky:planets.${second}`),
-      }),
+      name,
       details: t(`upcoming.details.${detailsKey}`, {
         time,
         direction: t(`common:directions.${getDirectionKey(event.azimuth)}`),
@@ -165,7 +163,7 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "opposition") {
     return {
-      name: t("opposition", { planet: t(`sky:planets.${event.planet}`) }),
+      name,
       details: t("upcoming.details.opposition", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -175,7 +173,7 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "marsOpposition") {
     return {
-      name: t("marsOpposition"),
+      name,
       details: t("upcoming.details.marsOpposition", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -185,12 +183,12 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "fullMoon") {
     const detailsKey = event.isDaytime ? "fullMoonDaytime" : "fullMoon";
-    return { name: t("fullMoon"), details: t(`upcoming.details.${detailsKey}`, { time }) };
+    return { name, details: t(`upcoming.details.${detailsKey}`, { time }) };
   }
   const { type, kind, obscuration } = event;
   const detailsKey = kind === "total" ? (`${type}Total` as const) : type;
   return {
-    name: type === "solar" ? t(`eclipses:solar.${kind}`) : t(`eclipses:lunar.${kind}`),
+    name,
     details: t(`upcoming.details.${detailsKey}`, { time, percent: getPercent(obscuration) }),
   };
 }

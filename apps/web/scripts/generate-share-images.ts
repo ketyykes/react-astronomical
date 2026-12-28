@@ -31,6 +31,23 @@ interface Figure {
   render: () => string;
 }
 
+/** 球體畫在畫布上，無法直接取出 HTML，先換成截圖 */
+async function replaceGlobe(page: Page) {
+  const stage = page.getByRole("application");
+  await stage.locator("canvas").waitFor();
+  await stage.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+  const image = (await stage.screenshot()).toString("base64");
+  await stage.evaluate((el, data) => {
+    el.outerHTML = `<img data-globe src="data:image/png;base64,${data}" alt="" class="size-full" />`;
+  }, image);
+}
+
+function getGlobeImage() {
+  return document.querySelector("[data-globe]")!.outerHTML;
+}
+
 const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
@@ -115,6 +132,7 @@ const FIGURES: Record<PagePath, Figure> = {
       return disc.outerHTML;
     },
   },
+  "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {
       // 七顆行星的清單在前，後面是行星天象
@@ -175,6 +193,7 @@ const FIGURES: Record<PagePath, Figure> = {
       return map.outerHTML;
     },
   },
+  "/mars-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/lab": {
     isFullBleed: true,
     render: () => {
@@ -245,6 +264,19 @@ const FIGURES: Record<PagePath, Figure> = {
         `<path d="M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z" transform="translate(1.9 -11.8) scale(0.6)" class="fill-primary" />`,
       );
       return chart.outerHTML;
+    },
+  },
+  "/widgets": {
+    // 上下排兩個小工具，下面那個超出圖的邊緣
+    isFullBleed: true,
+    render: () => {
+      const { src } = document.querySelector<HTMLIFrameElement>("main iframe")!;
+      const moon = src.replace("theme=auto", "theme=dark");
+      const frames = [
+        { url: moon, height: 260 },
+        { url: moon.replace("/embed/moon", "/embed/events"), height: 360 },
+      ].map(({ url, height }) => `<iframe src="${url}" width="320" height="${height}"></iframe>`);
+      return `<div class="flex h-full flex-col items-center gap-6 overflow-hidden bg-sky pt-8 *:shrink-0" style="zoom: 1.5">${frames.join("")}</div>`;
     },
   },
   "/developers": {

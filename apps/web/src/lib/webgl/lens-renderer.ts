@@ -7,6 +7,9 @@ import {
   STAR_VERTEX,
   VIEW_FRAGMENT,
 } from "./lens-shaders";
+import { createProgram } from "./program";
+
+export { createProgram };
 
 // 另一側的星雲沒有細小的結構，解析度可以減半
 const NEAR_SKY_SIZE = 512;
@@ -101,22 +104,6 @@ export function createStars(count: number, seed: number, isCenterFixed: boolean)
   const getProminence = ([x, y, , flux]: number[]) =>
     isCenterFixed ? flux / Math.hypot(x, y) : flux;
   return new Float32Array(stars.sort((a, b) => getProminence(b) - getProminence(a)).flat());
-}
-
-export function createProgram(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  return program;
 }
 
 /** 畫出一側的天空，之後每個畫面只要取樣 */

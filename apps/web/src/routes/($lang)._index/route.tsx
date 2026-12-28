@@ -7,6 +7,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
 import { getCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
@@ -20,7 +21,8 @@ import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
 import { TurningChart } from "./components/turning-chart";
 import { UpcomingEvents } from "./components/upcoming-events";
-import { getUpcomingItems } from "./upcoming-items.server";
+
+const EVENT_COUNT = 5;
 
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
@@ -32,7 +34,7 @@ export function loader({ url }: Route.LoaderArgs) {
     city,
     tonight,
     chart: getSkyChart(now, city),
-    events: getUpcomingItems(now, city, tonight.sunrise),
+    events: getUpcomingItems(now, city, tonight.sunrise, EVENT_COUNT),
     calendarYear: getCalendarYear(now, city),
   };
 }

@@ -9,11 +9,6 @@ export default {
   title: "For developers and AI",
   intro:
     "Your programs and AI agents can read all the astronomy data on this site directly. There is no key and no sign-up: copy an example below and it works.",
-  copy: {
-    idle: "Copy",
-    copied: "Copied",
-    failed: "Copy failed",
-  },
   api: {
     note: "For people who write code. It is read-only, and browsers can call it from any other site.",
     request: "Tonight's sky with curl",
@@ -101,6 +96,12 @@ export default {
     description:
       "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
     url: "Subscription URL",
+  },
+  widgets: {
+    title: "Website widgets",
+    note: "For showing the Moon phase or sky events on your own website.",
+    description:
+      "No programming needed: choose a city and a theme on the <widgets>widgets page</widgets>, then copy the code and paste it in.",
   },
   usage: {
     title: "Usage and citation",

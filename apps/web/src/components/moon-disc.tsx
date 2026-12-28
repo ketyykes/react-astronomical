@@ -1,6 +1,7 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 
 import { LunarMaria } from "@/components/lunar-maria";
+import { getMoonLitShape } from "@/lib/moon-shape";
 
 /**
  * 依月球與太陽的黃經差畫出的月面，北方朝上，盈月亮在右側。
@@ -21,10 +22,6 @@ export function MoonDisc({
   title?: string;
   className?: string;
 }) {
-  // 明暗界線是半個橢圓，橫半徑為 |cos(相位角)|；超過半圓時往暗側凸出
-  const cosine = Math.cos((phaseAngle * Math.PI) / 180);
-  const terminator = `A${Math.abs(cosine).toFixed(3)} 1 0 0 ${cosine > 0 ? 0 : 1} 0 -1`;
-
   return (
     <svg
       viewBox="-1.02 -1.02 2.04 2.04"
@@ -42,8 +39,7 @@ export function MoonDisc({
         {/* 亮色主題的月亮色偏深，大面積時改用淺色 */}
         <path
           data-testid="moon-lit"
-          d={`M0-1A1 1 0 0 1 0 1${terminator}`}
-          transform={phaseAngle > 180 ? "scale(-1 1)" : undefined}
+          {...getMoonLitShape(phaseAngle)}
           className="fill-[oklch(0.91_0.06_95)] dark:fill-moon"
         />
         {detailed && (

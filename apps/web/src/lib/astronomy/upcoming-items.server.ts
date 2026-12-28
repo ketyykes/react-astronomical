@@ -6,8 +6,6 @@ import type { City } from "@/lib/cities";
 import type { EclipseType } from "@/lib/eclipse-format";
 import { getDaysBetween, getLocalDate } from "@/lib/format-time";
 
-const ITEM_COUNT = 5;
-
 export type UpcomingItem = {
   id: string;
   path: string;
@@ -65,9 +63,14 @@ function getDisplayTime(event: SkyEvent): Date {
   return event.time;
 }
 
-/** 首頁列出的接下來幾項天象；sunrise 為今晚結束的日出時刻 */
-export function getUpcomingItems(now: Date, city: City, sunrise: Date | null): UpcomingItem[] {
-  return getUpcomingEvents(now, city, { count: ITEM_COUNT }).map((event): UpcomingItem => {
+/** 首頁與嵌入小工具列出的接下來幾項天象；sunrise 為今晚結束的日出時刻 */
+export function getUpcomingItems(
+  now: Date,
+  city: City,
+  sunrise: Date | null,
+  count: number,
+): UpcomingItem[] {
+  return getUpcomingEvents(now, city, { count }).map((event): UpcomingItem => {
     const time = getDisplayTime(event);
     const when = getWhen(event, time, now, city, sunrise);
     const base = { id: event.id, path: event.path, time, when };

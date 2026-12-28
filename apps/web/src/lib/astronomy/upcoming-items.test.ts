@@ -1,16 +1,15 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
 import { resolveCity } from "@/lib/cities";
 import { formatTime, getLocalDate } from "@/lib/format-time";
-
-import { getUpcomingItems } from "./upcoming-items.server";
 
 const taipei = resolveCity("taipei");
 
 function getItems(time: string) {
   const now = new Date(time);
-  return getUpcomingItems(now, taipei, getTonight(now, taipei).sunrise);
+  return getUpcomingItems(now, taipei, getTonight(now, taipei).sunrise, 5);
 }
 
 describe("首頁的天象預告", () => {

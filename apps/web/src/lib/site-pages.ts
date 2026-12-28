@@ -18,12 +18,14 @@ export const PUBLIC_PAGES = [
   { path: "/meteor-showers", namespace: "meteors" },
   { path: "/aurora", namespace: "aurora" },
   { path: "/moon", namespace: "moon" },
+  { path: "/moon-landings", namespace: "moon-landings" },
   { path: "/planets", namespace: "planets" },
   { path: "/solar-system", namespace: "solar-system" },
   { path: "/iss", namespace: "iss" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
   { path: "/mars", namespace: "mars" },
+  { path: "/mars-landings", namespace: "mars-landings" },
   { path: "/lab", namespace: "lab" },
   { path: "/black-hole", namespace: "black-hole" },
   { path: "/wormhole", namespace: "wormhole" },
@@ -31,6 +33,7 @@ export const PUBLIC_PAGES = [
   { path: "/gravity", namespace: "gravity" },
   { path: "/scale", namespace: "scale" },
   { path: "/birthday", namespace: "birthday" },
+  { path: "/widgets", namespace: "widgets" },
   { path: "/developers", namespace: "developers" },
 ] as const satisfies readonly {
   path: string;

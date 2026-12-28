@@ -22,6 +22,11 @@ export default {
     label: "觀測城市",
     submit: "更新",
   },
+  copy: {
+    idle: "複製",
+    copied: "已複製",
+    failed: "複製失敗",
+  },
   breadcrumbs: "麵包屑",
   // 句子裡的方位；星圖標示的縮寫在 sky.ts
   directions: {
@@ -36,6 +41,7 @@ export default {
   },
   footer: {
     developers: "給開發者與 AI",
+    widgets: "網站小工具",
     catalog: "星表",
     catalogSource: "d3-celestial（BSD-3-Clause）",
     computation: "天文計算",

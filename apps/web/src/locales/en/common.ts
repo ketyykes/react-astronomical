@@ -24,6 +24,11 @@ export default {
     label: "Observing city",
     submit: "Update",
   },
+  copy: {
+    idle: "Copy",
+    copied: "Copied",
+    failed: "Copy failed",
+  },
   breadcrumbs: "Breadcrumbs",
   directions: {
     n: "north",
@@ -37,6 +42,7 @@ export default {
   },
   footer: {
     developers: "For developers and AI",
+    widgets: "Website widgets",
     catalog: "Star catalog",
     catalogSource: "d3-celestial (BSD-3-Clause)",
     computation: "Astronomical calculations",

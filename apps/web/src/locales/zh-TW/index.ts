@@ -13,11 +13,14 @@ import gravity from "./gravity";
 import home from "./home";
 import iss from "./iss";
 import lab from "./lab";
+import landings from "./landings";
 import launches from "./launches";
 import login from "./login";
 import mars from "./mars";
+import marsLandings from "./mars-landings";
 import meteors from "./meteors";
 import moon from "./moon";
+import moonLandings from "./moon-landings";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
@@ -26,6 +29,7 @@ import share from "./share";
 import sky from "./sky";
 import solarSystem from "./solar-system";
 import timeDilation from "./time-dilation";
+import widgets from "./widgets";
 import wormhole from "./wormhole";
 
 export default {
@@ -44,11 +48,14 @@ export default {
   home,
   iss,
   lab,
+  landings,
   launches,
   login,
   mars,
+  "mars-landings": marsLandings,
   meteors,
   moon,
+  "moon-landings": moonLandings,
   planets,
   probes,
   regions,
@@ -57,5 +64,6 @@ export default {
   sky,
   "solar-system": solarSystem,
   "time-dilation": timeDilation,
+  widgets,
   wormhole,
 };
