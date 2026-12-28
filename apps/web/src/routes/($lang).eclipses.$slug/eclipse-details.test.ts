@@ -26,7 +26,7 @@ describe("日月食專頁資料", () => {
   test("phases_include_local_totality", () => {
     const { view, phases } = getDetails("total-solar-eclipse-2028-07-22", "sydney");
 
-    expect(view).toMatchObject({ visibility: "total", fullSeconds: 233 });
+    expect(view).toMatchObject({ visibility: "total", fullSeconds: 229 });
     expect(phases.map(({ id }) => id)).toEqual([
       "partialBegin",
       "totalBegin",

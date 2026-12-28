@@ -75,9 +75,10 @@ const CONTACT_WINDOW = 3 * 3_600_000;
 const FRAME_INTERVALS = 88;
 const MARGIN_RATIO = 0.04;
 
-// 半徑（公里）採用 astronomy-engine 計算遮蔽比例與地影時的數值，結果才會與目錄一致
+// 半徑（公里）。日食與 eclipse-catalog-builder.ts 相同，地影採用 astronomy-engine 的數值，結果才會與目錄一致
+const ECLIPSED_SUN_RADIUS = 695_990;
+const ECLIPSING_MOON_RADIUS = 1736.65;
 const SUN_RADIUS = 695_700;
-const MOON_POLAR_RADIUS = 1736;
 const MOON_MEAN_RADIUS = 1737.4;
 // 平均半徑 6371 公里，加上會加大地影的 88 公里大氣
 const EARTH_SHADOW_RADIUS = 6459;
@@ -147,8 +148,8 @@ function getSolarSample(time: AstroTime, observer: Observer): Sample {
   const moon = RotateVector(rotation, subtract(GeoMoon(time), place));
 
   // 以角半徑與角距離計算，並把月球放到與太陽相同的方向球面上
-  const sunRadius = Math.asin(SUN_RADIUS / KM_PER_AU / sun.Length());
-  const moonRadius = Math.asin(MOON_POLAR_RADIUS / KM_PER_AU / moon.Length());
+  const sunRadius = Math.asin(ECLIPSED_SUN_RADIUS / KM_PER_AU / sun.Length());
+  const moonRadius = Math.asin(ECLIPSING_MOON_RADIUS / KM_PER_AU / moon.Length());
   const offset = subtract(scale(moon, 1 / moon.Length()), scale(sun, 1 / sun.Length()));
   const { x, y } = projectOffset(sun, scale(offset, 1 / sunRadius));
   const coverRadius = moonRadius / sunRadius;
