@@ -33,12 +33,12 @@ export interface Landing<Id extends string = string> {
 // 兩頁的說明都標示這個日期
 export const DATA_DATE = "2026-12-28";
 
-// NSSDCA 依月球勘測軌道衛星（LRO）的影像整理；兩份表格的座標系統相同
+// NSSDCA 依月球勘測軌道衛星（LRO）的影像整理，只有月球 9 號與 13 號是當年公布的位置；兩份表格的座標系統相同
 const APOLLO_TABLE = "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html";
 const LUNAR_TABLE = "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_impacts.html";
 
-const NASA_ROVERS =
-  "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-mars-rovers-close-out-year-of-records-new-science/";
+// NASA《Beyond Earth》，太空探測任務的編年史
+const BEYOND_EARTH = "https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf";
 
 const moonLandings = [
   {
@@ -306,7 +306,7 @@ const moonLandings = [
   },
 ] as const satisfies Landing[];
 
-// 多數取自 HiRISE 拍攝著陸地點的影像頁，座標系統與火星貼圖相同（行星中心緯度、東經）
+// 登陸艇本身的位置，座標系統與火星貼圖相同（行星中心緯度、東經）
 const marsLandings = [
   {
     // 登陸艇沒有確認的影像，只有當年公布的大略位置
@@ -340,19 +340,19 @@ const marsLandings = [
     id: "pathfinder",
     date: "1997-07-04",
     agency: "nasa",
-    latitude: 19.09,
-    longitude: -33.24,
+    latitude: 19.13,
+    longitude: -33.22,
     outcome: "completed",
-    source: "https://www.uahirise.org/PSP_001890_1995",
+    source: `${BEYOND_EARTH}#page=216`,
   },
   {
     id: "beagle-2",
     date: "2003-12-25",
     agency: "beagle",
-    latitude: 11.47,
-    longitude: 90.41,
+    latitude: 11.53,
+    longitude: 90.43,
     outcome: "silent",
-    source: "https://www.uahirise.org/ESP_037145_1915",
+    source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666264/",
   },
   {
     id: "spirit",
@@ -385,11 +385,12 @@ const marsLandings = [
     id: "curiosity",
     date: "2012-08-06",
     agency: "nasa",
-    latitude: -4.6,
-    longitude: 137.45,
+    latitude: -4.59,
+    longitude: 137.44,
     outcome: "active",
-    source: "https://www.uahirise.org/ESP_028335_1755",
-    statusSource: NASA_ROVERS,
+    source: `${BEYOND_EARTH}#page=302`,
+    statusSource:
+      "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
   },
   {
     id: "insight",
@@ -398,7 +399,7 @@ const marsLandings = [
     latitude: 4.5,
     longitude: 135.62,
     outcome: "completed",
-    source: "https://www.uahirise.org/ESP_057939_1845",
+    source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7039939/",
   },
   {
     id: "perseverance",
@@ -407,17 +408,19 @@ const marsLandings = [
     latitude: 18.44,
     longitude: 77.45,
     outcome: "active",
-    source: "https://www.uahirise.org/ESP_068360_1985",
-    statusSource: NASA_ROVERS,
+    // 毅力號行駛路線圖的資料，第一筆就是著陸地點
+    source: "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json",
+    statusSource:
+      "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-mars-rovers-close-out-year-of-records-new-science/",
   },
   {
     id: "zhurong",
     date: "2021-05-14",
     agency: "cnsa",
-    latitude: 25.1,
-    longitude: 109.91,
+    latitude: 25.07,
+    longitude: 109.93,
     outcome: "completed",
-    source: "https://www.uahirise.org/ESP_069665_2055",
+    source: "https://www.mdpi.com/2072-4292/13/17/3439",
   },
 ] as const satisfies Landing[];
 

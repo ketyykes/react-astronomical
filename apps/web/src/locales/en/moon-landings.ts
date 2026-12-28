@@ -40,9 +40,9 @@ export default {
   sources: {
     title: "Sources",
     missions:
-      "Coordinates come from the <nssdc>NASA Space Science Data Coordinated Archive (NSSDCA)</nssdc>, which bases them on LRO images. The exception is Luna 9, whose position is the rough one published at the time. The mission list is current to {{date}}.",
+      "Coordinates come from the <nssdc>NASA Space Science Data Coordinated Archive (NSSDCA)</nssdc>. Most were measured in LRO images. Those of Luna 9 and Luna 13 are the positions published at the time, not taken from LRO images. The mission list is current to {{date}}.",
     image:
-      "The Moon image was made by <svs>NASA's Scientific Visualization Studio</svs> from LRO wide-angle camera data. It has been scaled down here.",
+      "The Moon image was made by <svs>NASA's Scientific Visualization Studio</svs> from LRO wide-angle camera data. It is in the public domain and has been scaled down here.",
     sunlight:
       "Day and night are worked out for the moment you opened the page, using data from <engine>Astronomy Engine</engine>. On the Moon, day and night each last about two weeks.",
   },

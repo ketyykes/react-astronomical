@@ -27,7 +27,7 @@ export default {
     name: "Mars Pathfinder",
     place: "Ares Vallis",
     summary:
-      "The first landing on airbags. It released Sojourner, the first rover to drive on Mars.",
+      "The first Mars landing on airbags. It released Sojourner, the first rover to drive on Mars.",
     status: "It last sent data on September 27, 1997.",
   },
   "beagle-2": {
@@ -41,7 +41,7 @@ export default {
     name: "Spirit",
     place: "Gusev crater",
     summary:
-      "Planned for three months, it worked for more than six years, drove 7.7 km and found evidence of ancient hot springs or steam vents.",
+      "Planned for three months, it worked for more than six years, drove 7.7 km and found silica that was probably left by ancient hot springs or steam vents.",
     status: "It got stuck in soft sand in 2009. Last contact was on March 22, 2010.",
   },
   opportunity: {
@@ -71,7 +71,7 @@ export default {
     name: "InSight",
     place: "Elysium Planitia",
     summary:
-      "The first mission to listen for quakes on Mars over years. It recorded more than 1,000, which revealed what the planet is like inside.",
+      "The first mission to place a seismometer directly on the Martian ground. It recorded more than 1,000 quakes, which revealed what the planet is like inside.",
     status: "Dust built up on its solar panels, and contact was lost in December 2022.",
   },
   perseverance: {

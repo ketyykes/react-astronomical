@@ -6,13 +6,12 @@ export default {
     place: "Oceanus Procellarum",
     summary: "The first soft landing on the Moon, and the first photos sent back from its surface.",
     status:
-      "Its battery ran out after about three days. The exact site is unknown: orbiter images show nothing at the published coordinates, which could be off by 10 km or more.",
+      "Last contact came three days after landing. The exact site is unknown: orbiter images show nothing at the published coordinates, which could be off by 10 km or more.",
   },
   "surveyor-1": {
     name: "Surveyor 1",
     place: "Oceanus Procellarum",
-    summary:
-      "The first US soft landing. It sent back more than 11,000 photos in five weeks and showed that the ground could support a lander.",
+    summary: "The first US soft landing. It sent back more than 11,000 photos.",
     status: "Last contact was in January 1967.",
   },
   "luna-13": {
@@ -63,7 +62,7 @@ export default {
     name: "Apollo 12",
     place: "Oceanus Procellarum",
     summary:
-      "Pete Conrad and Alan Bean landed about 160 m from Surveyor 3, walked over to collect parts of it, and brought back 34 kg of samples.",
+      "Pete Conrad and Alan Bean landed less than 200 m from Surveyor 3, walked over to collect parts of it, and brought back 34 kg of samples.",
     status: "The lower half of the lander and the science instruments are still there.",
   },
   "luna-16": {
@@ -77,9 +76,9 @@ export default {
     name: "Luna 17",
     place: "Sea of Rains",
     summary:
-      "Delivered Lunokhod 1, the first rover on the Moon. Built to last three months, it drove for more than ten and covered 10.5 km.",
+      "Delivered Lunokhod 1, the first rover on the Moon. Built to last three months, it worked for about ten and covered 10.5 km.",
     status:
-      "The mission ended in October 1971. The rover's reflector still returns laser pulses from Earth.",
+      "Last contact was on September 14, 1971. Scientists found the rover again in 2010 with the help of orbiter images and began bouncing lasers off its reflector once more.",
   },
   "apollo-14": {
     name: "Apollo 14",
@@ -98,29 +97,30 @@ export default {
   "luna-20": {
     name: "Luna 20",
     place: "Highlands north of the Sea of Fertility",
-    summary: "Collected 55 grams of highland soil and returned it to Earth.",
+    summary: "Collected a small amount of highland soil and returned it to Earth.",
     status: "The capsule came back to Earth. The lower stage is still on the Moon.",
   },
   "apollo-16": {
     name: "Apollo 16",
     place: "Descartes highlands",
     summary:
-      "The first crewed landing in the lunar highlands. John Young and Charles Duke drove 27 km and brought back 96 kg of samples.",
+      "John Young and Charles Duke landed in the Descartes highlands, drove 27 km and brought back 96 kg of samples.",
     status: "The lower half of the lander, the car and the science instruments are still there.",
   },
   "apollo-17": {
     name: "Apollo 17",
     place: "Taurus–Littrow valley",
     summary:
-      "The last time people walked on the Moon so far. Gene Cernan and geologist Harrison Schmitt stayed three days, drove 36 km and brought back 110 kg of samples.",
+      "The last time people walked on the Moon so far. Gene Cernan and geologist Harrison Schmitt stayed three days, went outside three times and brought back 110 kg of samples.",
     status: "The lower half of the lander, the car and the science instruments are still there.",
   },
   "luna-21": {
     name: "Luna 21",
     place: "Eastern edge of the Sea of Serenity",
     summary:
-      "Delivered the rover Lunokhod 2, which covered about 39 km in four months and sent back more than 80,000 pictures.",
-    status: "The rover overheated in May 1973, and the mission was declared over in June.",
+      "Delivered the rover Lunokhod 2, which covered about 37 km in four months and sent back more than 80,000 pictures.",
+    status:
+      "Dust covered the rover's solar panel in May 1973 and it overheated and shut down. The mission was declared over in June.",
   },
   "luna-23": {
     name: "Luna 23",
@@ -163,7 +163,7 @@ export default {
     name: "Chandrayaan-3",
     place: "Highlands near the south pole",
     summary:
-      "India's first Moon landing, and at the time the closest soft landing to the south pole. Its rover detected sulfur in the soil.",
+      "India's first Moon landing, at 69° south, closer to the south pole than any soft landing before it. Its rover detected sulfur in the soil.",
     status: "It worked for about 12 days, was put to sleep for the lunar night and never woke up.",
   },
   slim: {

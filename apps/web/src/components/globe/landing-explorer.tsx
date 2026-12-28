@@ -106,7 +106,7 @@ export function LandingExplorer({
           </p>
         </figcaption>
       </figure>
-      <LandingDetails ref={detailsRef} mission={selected} sun={sun} />
+      <LandingDetails ref={detailsRef} missions={missions} selected={selected} sun={sun} />
     </section>
   );
 }
@@ -122,51 +122,103 @@ function LegendItem({ isAccent, children }: { isAccent: boolean; children: React
   );
 }
 
+interface DetailTexts {
+  name: string;
+  summary: string;
+  status: string;
+  date: string;
+  agency: string;
+  place: string;
+  coordinates: string;
+  outcome: string;
+  sunlight: string;
+}
+
+/** 每一項都取所有任務中最長的，組成的說明至少和任何一個任務一樣高 */
+function getLongestTexts(details: DetailTexts[]): DetailTexts {
+  const longest = { ...details[0] };
+  for (const texts of details) {
+    for (const key of Object.keys(longest) as (keyof DetailTexts)[]) {
+      if (texts[key].length > longest[key].length) {
+        longest[key] = texts[key];
+      }
+    }
+  }
+  return longest;
+}
+
 function LandingDetails({
-  mission,
+  missions,
+  selected,
   sun,
   ref,
 }: {
-  mission: LandingMission;
+  missions: LandingMission[];
+  selected: LandingMission;
   sun: GeoPoint;
   ref: Ref<HTMLDivElement>;
 }) {
   const { t } = useTranslation("landings");
   const { locale } = useLocale();
-  const { name, place, date, agency, summary, status } = mission;
+
+  function getTexts(mission: LandingMission): DetailTexts {
+    return {
+      name: mission.name,
+      summary: mission.summary,
+      status: mission.status,
+      date: formatFullDate(new Date(mission.date), locale, "UTC"),
+      agency: t(`agencies.${mission.agency}`),
+      place: mission.place,
+      coordinates: formatCoordinates(t, mission, locale),
+      outcome: formatOutcome(t, mission),
+      sunlight: t(isDaylit(mission, sun) ? "details.day" : "details.night"),
+    };
+  }
 
   return (
-    // 最小高度約等於說明最長的任務，切換時下方的內容才不會移動
+    // 看不見的那一份與說明疊在同一格，撐出最長說明的高度，切換任務時下方的內容才不會移動
     <div
       ref={ref}
       tabIndex={-1}
-      className="min-h-120 border-t border-foreground pt-5 outline-none sm:min-h-115 lg:min-h-122"
+      className="grid content-start border-t border-foreground pt-5 outline-none *:col-start-1 *:row-start-1"
     >
+      <div>
+        <DetailContent texts={getTexts(selected)} />
+        <p className="mt-4 flex flex-wrap gap-x-5 text-sm text-muted-foreground">
+          <SourceLink href={selected.source}>{t("details.coordinatesSource")}</SourceLink>
+          {selected.statusSource && (
+            <SourceLink href={selected.statusSource}>{t("details.statusSource")}</SourceLink>
+          )}
+        </p>
+      </div>
+      {/* 底部留白是來源連結的高度 */}
+      <div aria-hidden data-md-skip className="invisible pb-9">
+        <DetailContent texts={getLongestTexts(missions.map(getTexts))} />
+      </div>
+    </div>
+  );
+}
+
+function DetailContent({ texts }: { texts: DetailTexts }) {
+  const { t } = useTranslation("landings");
+
+  return (
+    <>
       <div aria-live="polite">
-        <h2 className="text-2xl font-bold text-balance">{name}</h2>
-        <p className="mt-3 leading-relaxed text-pretty">{summary}</p>
-        <p className="mt-2 leading-relaxed text-pretty">{status}</p>
+        <h2 className="text-2xl font-bold text-balance">{texts.name}</h2>
+        <p className="mt-3 leading-relaxed text-pretty">{texts.summary}</p>
+        <p className="mt-2 leading-relaxed text-pretty">{texts.status}</p>
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
-        <Fact label={t("details.date")}>
-          <time dateTime={date}>{formatFullDate(new Date(date), locale, "UTC")}</time>
+        <Fact label={t("details.date")}>{texts.date}</Fact>
+        <Fact label={t("details.agency")}>{texts.agency}</Fact>
+        <Fact label={t("details.place")} note={texts.coordinates}>
+          {texts.place}
         </Fact>
-        <Fact label={t("details.agency")}>{t(`agencies.${agency}`)}</Fact>
-        <Fact label={t("details.place")} note={formatCoordinates(t, mission, locale)}>
-          {place}
-        </Fact>
-        <Fact label={t("details.outcome")}>{formatOutcome(t, mission)}</Fact>
-        <Fact label={t("details.sunlight")}>
-          {t(isDaylit(mission, sun) ? "details.day" : "details.night")}
-        </Fact>
+        <Fact label={t("details.outcome")}>{texts.outcome}</Fact>
+        <Fact label={t("details.sunlight")}>{texts.sunlight}</Fact>
       </dl>
-      <p className="mt-4 flex flex-wrap gap-x-5 text-sm text-muted-foreground">
-        <SourceLink href={mission.source}>{t("details.coordinatesSource")}</SourceLink>
-        {mission.statusSource && (
-          <SourceLink href={mission.statusSource}>{t("details.statusSource")}</SourceLink>
-        )}
-      </p>
-    </div>
+    </>
   );
 }
 

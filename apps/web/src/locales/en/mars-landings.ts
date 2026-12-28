@@ -29,7 +29,7 @@ export default {
     active: {
       question: "Which Mars missions are still working on the ground?",
       answer:
-        "As of December 2026, Curiosity and Perseverance are still working. <rovers>NASA's review of the year</rovers> says Perseverance has now driven farther than any other vehicle on another world, and that on December 23 Curiosity became the longest-operating spacecraft on another planet.",
+        "As of December 2026, Curiosity and Perseverance are still working. In October 2026 Perseverance <distance>broke the record for the longest drive on another world</distance>, and on December 23 Curiosity <longest>became the longest-operating mission on the surface of Mars</longest>.",
     },
     people: {
       question: "Has anyone been to Mars?",
@@ -40,9 +40,9 @@ export default {
   sources: {
     title: "Sources",
     missions:
-      "Most coordinates come from images of the landing sites taken by the <hirise>HiRISE camera in orbit around Mars</hirise>. The rest come from the <nssdc>NASA Space Science Data Coordinated Archive (NSSDCA)</nssdc> and NASA mission pages. Only a rough position is known for Mars 3. The mission list is current to {{date}}.",
+      "Coordinates give the position of the lander itself. They come from the <nssdc>NASA Space Science Data Coordinated Archive (NSSDCA)</nssdc>, other NASA publications and research papers, linked under each mission. Only a rough position is known for Mars 3. The mission list is current to {{date}}.",
     image:
-      "The Mars image is a <usgs>global mosaic from the US Geological Survey (USGS)</usgs>, assembled and colorized from Viking orbiter images. It has been scaled down here.",
+      "The Mars image is a <usgs>global mosaic from the US Geological Survey (USGS)</usgs>, assembled and colorized from Viking orbiter images. It is in the public domain and has been scaled down here.",
     sunlight:
       "Day and night are worked out for the moment you opened the page, using data from <engine>Astronomy Engine</engine>. A day on Mars lasts about 24 hours and 40 minutes.",
   },

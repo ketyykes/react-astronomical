@@ -26,7 +26,7 @@ export default {
     active: {
       question: "目前還有哪些在火星上運作？",
       answer:
-        "截至 2026 年 12 月，還在運作的是好奇號和毅力號。<rovers>NASA 在 2026 年 12 月的回顧</rovers>提到，毅力號打破了在其他天體上行駛最遠的紀錄，好奇號則在 12 月 23 日成為在其他行星上工作最久的探測器。",
+        "截至 2026 年 12 月，還在運作的是好奇號和毅力號。毅力號在 2026 年 10 月<distance>打破了在其他天體上行駛最遠的紀錄</distance>，好奇號則在 12 月 23 日<longest>成為在火星地面上工作最久的探測器</longest>。",
     },
     people: {
       question: "有人去過火星嗎？",
@@ -37,9 +37,9 @@ export default {
   sources: {
     title: "資料來源",
     missions:
-      "座標多數取自<hirise>火星軌道衛星上的 HiRISE 相機</hirise>拍攝著陸地點的影像，其餘取自 <nssdc>NASA 太空科學資料中心（NSSDCA）</nssdc>與 NASA 的任務頁。火星 3 號只有大略位置。任務資料整理到 {{date}}。",
+      "座標是登陸艇本身的位置，取自 <nssdc>NASA 太空科學資料中心（NSSDCA）</nssdc>、NASA 的其他資料與學術論文，每個任務的說明都附上來源。火星 3 號只有大略位置。任務資料整理到 {{date}}。",
     image:
-      "火星影像是<usgs>美國地質調查局（USGS）的火星全圖</usgs>，由維京號軌道衛星的影像拼成並上色，這裡縮小了尺寸。",
+      "火星影像是<usgs>美國地質調查局（USGS）的火星全圖</usgs>，由維京號軌道衛星的影像拼成並上色，屬於公眾領域，這裡縮小了尺寸。",
     sunlight:
       "白天與黑夜依開啟頁面的時刻，由 <engine>Astronomy Engine</engine> 的資料計算。火星的一天約 24 小時 40 分。",
   },

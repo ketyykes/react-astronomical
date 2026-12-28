@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { getSubsolarPoint } from "../src/lib/landings/subsolar.server";
+import { getDirection, unproject } from "../src/lib/webgl/globe-view";
+
 const APOLLO = [11, 12, 14, 15, 16, 17].map((number) => `阿波羅 ${number} 號`);
 
 function getStage(page: Page, name = "可以轉動的月球") {
@@ -215,6 +218,10 @@ test("globe_falls_back_to_flat_map", async ({ browser, baseURL }) => {
     });
     await expect(page.getByText(/瀏覽器無法顯示可以轉動的球體/)).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("canvas")).toHaveCount(0);
+    // 球體的標記不可浮在平面地圖上
+    for (const marker of await page.locator("[role=application] a").all()) {
+      await expect(marker).toBeHidden();
+    }
     const markers = page.getByRole("list", { name: "地圖上的登陸地點" });
     await expect(markers.getByRole("link")).toHaveCount(12);
     await markers.getByRole("link", { name: "維京 2 號", exact: true }).click();
@@ -251,6 +258,154 @@ test("globe_falls_back_to_flat_map", async ({ browser, baseURL }) => {
   await expect(lost.locator("canvas")).toBeVisible({ timeout: 20_000 });
   await expectCentered(lost.getByRole("application"), "維京 2 號");
   await lost.close();
+});
+
+/** 兩組數值的相關係數 */
+function getCorrelation(a: number[], b: number[]) {
+  const getMean = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length;
+  const [meanA, meanB] = [getMean(a), getMean(b)];
+  const getCovariance = (x: number[], meanX: number, y: number[], meanY: number) =>
+    x.reduce((sum, value, i) => sum + (value - meanX) * (y[i] - meanY), 0);
+  return (
+    getCovariance(a, meanA, b, meanB) /
+    Math.sqrt(getCovariance(a, meanA, a, meanA) * getCovariance(b, meanB, b, meanB))
+  );
+}
+
+/** 圖片上各點的亮度；座標為寬高的比例 */
+function readBrightness(page: Page, source: string, points: { x: number; y: number }[]) {
+  return page.evaluate(
+    async ([url, points]) => {
+      const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+      const { width, height } = bitmap;
+      const context = new OffscreenCanvas(width, height).getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
+      return points.map(({ x, y }) => {
+        // 取周圍的平均，避開單一像素的雜訊
+        let sum = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const column = Math.min(width - 1, Math.max(0, Math.round(x * width) + dx));
+            const row = Math.min(height - 1, Math.max(0, Math.round(y * height) + dy));
+            const offset = (row * width + column) * 4;
+            sum += data[offset] + data[offset + 1] + data[offset + 2];
+          }
+        }
+        return sum / 75;
+      });
+    },
+    [source, points] as const,
+  );
+}
+
+function toMapPoint({ latitude, longitude }: { latitude: number; longitude: number }) {
+  return { x: (longitude + 180) / 360, y: (90 - latitude) / 180 };
+}
+
+test("globe_surface_and_daylight_face_the_right_way", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const { body, center, darker, brighter } of [
+    {
+      body: "moon",
+      center: { latitude: 0.67416, longitude: 23.47314 },
+      // 危海比東側與北側的高地暗；如果貼圖左右相反，這裡會是風暴洋與它的周圍
+      darker: { latitude: 17, longitude: 59 },
+      brighter: [
+        { latitude: 32, longitude: 60 },
+        { latitude: 14, longitude: 76 },
+      ],
+    },
+    {
+      body: "mars",
+      center: { latitude: 18.44, longitude: 77.45 },
+      // 大瑟提斯高原比希臘盆地與阿拉伯高地暗
+      darker: { latitude: 8, longitude: 69 },
+      brighter: [
+        { latitude: -43, longitude: 70 },
+        { latitude: 20, longitude: 30 },
+      ],
+    },
+  ] as const) {
+    const stage = await openGlobe(page, `/${body}-landings`);
+    const map = `/globe/${body}.webp`;
+    const [dark, ...bright] = await readBrightness(
+      page,
+      map,
+      [darker, ...brighter].map(toMapPoint),
+    );
+    for (const value of bright) {
+      expect(value, body).toBeGreaterThan(dark * 1.4);
+    }
+
+    // 畫布上各點的亮度，應等於該地點的貼圖乘上日照
+    await page.addStyleTag({ content: "[role=application] ul { display: none }" });
+    const image = (await stage.locator("canvas").screenshot()).toString("base64");
+    const { width } = (await stage.boundingBox())!;
+    const radius = 0.5 - 6 / width;
+    const steps = Array.from({ length: 25 }, (_, i) => (i - 12) / 15);
+    const samples = steps
+      .flatMap((x) => steps.map((y) => ({ x, y, point: unproject(x, y, center) })))
+      .filter(({ x, y }) => Math.hypot(x, y) < 0.8);
+    const drawn = await readBrightness(
+      page,
+      `data:image/png;base64,${image}`,
+      samples.map(({ x, y }) => ({ x: 0.5 + x * radius, y: 0.5 - y * radius })),
+    );
+    const ground = await readBrightness(
+      page,
+      map,
+      samples.map(({ point }) => toMapPoint(point!)),
+    );
+    const sun = getDirection(getSubsolarPoint(body, new Date()));
+    // 只看離晨昏線夠遠的點：白天維持原本的亮度，黑夜約三成五
+    const lit = samples.flatMap(({ point }, i) => {
+      const height = getDirection(point!).reduce((sum, value, axis) => sum + value * sun[axis], 0);
+      if (Math.abs(height) < 0.25) return [];
+      const daylight = height > 0 ? 1 : 0.35;
+      return [{ ground: ground[i], drawn: drawn[i] / daylight }];
+    });
+    expect(lit.length, body).toBeGreaterThan(50);
+    expect(
+      getCorrelation(
+        lit.map(({ drawn }) => drawn),
+        lit.map(({ ground }) => ground),
+      ),
+      body,
+    ).toBeGreaterThan(0.9);
+    for (const { drawn, ground } of lit) {
+      expect(drawn / ground, body).toBeGreaterThan(0.6);
+      expect(drawn / ground, body).toBeLessThan(1.4);
+    }
+  }
+});
+
+test("selecting_mission_keeps_content_below_in_place", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // 兩欄與單欄各取最窄的寬度，折行最多
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/moon-landings", "/en/moon-landings", "/en/mars-landings"]) {
+      await openGlobe(page, path);
+      // 逐一選取，記錄清單在頁面上的位置
+      const tops = await page.evaluate(async () => {
+        const list = document.querySelector("main table")!;
+        const title = document.querySelector("main section h2")!;
+        const found: Record<string, number> = {};
+        for (const link of list.querySelectorAll("a")) {
+          link.click();
+          while (title.textContent !== link.textContent) {
+            await new Promise(requestAnimationFrame);
+          }
+          found[link.textContent] = Math.round(list.getBoundingClientRect().top + window.scrollY);
+        }
+        return found;
+      });
+      expect([...new Set(Object.values(tops))], `${path} ${width}`).toHaveLength(1);
+    }
+  }
 });
 
 test("globe_respects_reduced_motion", async ({ page }) => {

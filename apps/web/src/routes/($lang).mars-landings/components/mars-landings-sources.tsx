@@ -18,7 +18,6 @@ export function MarsLandingsSources({ dataDate }: { dataDate: string }) {
             i18nKey="sources.missions"
             values={{ date: formatFullDate(new Date(dataDate), locale, "UTC") }}
             components={{
-              hirise: <SourceLink href="https://www.uahirise.org/" />,
               nssdc: <SourceLink href="https://nssdc.gsfc.nasa.gov/" />,
             }}
           />

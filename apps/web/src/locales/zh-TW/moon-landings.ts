@@ -37,8 +37,9 @@ export default {
   sources: {
     title: "資料來源",
     missions:
-      "座標取自 <nssdc>NASA 太空科學資料中心（NSSDCA）</nssdc>依 LRO 影像整理的清單，只有月球 9 號是當年公布的大略位置。任務資料整理到 {{date}}。",
-    image: "月球影像由 <svs>NASA 科學視覺化工作室</svs>製作，取自 LRO 廣角相機，這裡縮小了尺寸。",
+      "座標取自 <nssdc>NASA 太空科學資料中心（NSSDCA）</nssdc>的清單，多數依 LRO 的影像測得；月球 9 號和月球 13 號是當年公布的位置，不是取自 LRO 影像。任務資料整理到 {{date}}。",
+    image:
+      "月球影像由 <svs>NASA 科學視覺化工作室</svs>製作，取自 LRO 廣角相機，屬於公眾領域，這裡縮小了尺寸。",
     sunlight:
       "白天與黑夜依開啟頁面的時刻，由 <engine>Astronomy Engine</engine> 的資料計算。月球上的白天和黑夜各持續約兩週。",
   },

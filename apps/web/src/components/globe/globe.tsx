@@ -149,8 +149,8 @@ export function Globe({
     const visible = missions.flatMap((mission) => {
       const marker = markerRefs.current.get(mission.id)!;
       const { x, y, depth } = project(mission, centerRef.current);
-      // 隱藏的連結無法聚焦
-      marker.style.visibility = depth > 0 ? "visible" : "hidden";
+      // 隱藏的連結無法聚焦；正面的沿用外層，外層隱藏時才會跟著隱藏
+      marker.style.visibility = depth > 0 ? "" : "hidden";
       if (depth <= 0) {
         return [];
       }
