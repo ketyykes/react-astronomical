@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-birthday-sky. Update Purpose after archive.
+定義 `/birthday` 如何依生日與城市重現出生那晚的星空，換算在其他行星上的年齡並找出生日星，讓結果可以分享、可供代理查詢，同時不讓個人日期被搜尋引擎收錄。
 
 ## Requirements
 
