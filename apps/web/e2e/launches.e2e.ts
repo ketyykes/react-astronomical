@@ -175,15 +175,13 @@ test("browser_loads_launches_when_server_cannot", async ({ page, request }) => {
 
 test("browser_loaded_countdown_ignores_device_clock", async ({ page, request }) => {
   const body = await (await request.get(LAUNCH_SOURCE_URL)).text();
-  let requestCount = 0;
-  await page.route(SOURCE_PATTERN, (route) => {
-    requestCount += 1;
-    return route.fulfill({
+  await page.route(SOURCE_PATTERN, (route) =>
+    route.fulfill({
       body,
       contentType: "application/json",
       headers: { "Access-Control-Allow-Origin": "*" },
-    });
-  });
+    }),
+  );
   const getSpoken = (html: string) =>
     getText(html).match(/距離發射還有 \d 天( \d{1,2} 小時)?/)?.[0];
   const expected = getSpoken(await getHtml(request, "/launches"));
@@ -194,7 +192,30 @@ test("browser_loaded_countdown_ignores_device_clock", async ({ page, request }) 
   await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
   await expect(page.getByRole("region", { name: "發射倒數" })).toContainText(expected!);
   await expect(page.getByText(/^下一次發射是 .*Vega-C/)).toBeVisible();
-  // 嚴格模式會執行兩次 effect，仍只請求一次
+});
+
+test("browser_reuses_pending_launch_request", async ({ page, request }) => {
+  const body = await (await request.get(LAUNCH_SOURCE_URL)).text();
+  let requestCount = 0;
+  await page.route(SOURCE_PATTERN, (route) => {
+    requestCount += 1;
+    return route.fulfill({
+      body,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  await page.goto(`${NO_LAUNCHES_WEB_URL}/moon`);
+  // 主題選單打得開代表已完成 hydration，之後的連結才是站內換頁
+  await expect(async () => {
+    await page.getByRole("button", { name: "切換主題" }).click();
+    await expect(page.getByRole("menu")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+
+  // 開發模式在站內換頁時會執行兩次 effect，仍只請求一次
+  await page.getByRole("link", { name: "發射", exact: true }).click();
+  await expect(page.getByRole("region", { name: "發射倒數" })).toBeVisible();
   expect(requestCount).toBe(1);
 });
 

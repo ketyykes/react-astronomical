@@ -2,10 +2,10 @@
 
 ## 1. 生日計算
 
-- [ ] 1.1 RED: write tests `birthday_is_validated_in_city_time`, `birth_night_uses_nine_pm_or_darkness`, `birth_sun_constellation_uses_real_boundaries`
-- [ ] 1.2 GREEN: 生日驗證、當晚星空時刻、月相、行星與太陽所在星座
-- [ ] 1.3 RED: write tests `planet_ages_follow_orbital_periods`, `birthday_star_is_nearest_below_age`, `birthday_star_is_visible_from_city`
-- [ ] 1.4 GREEN: 行星年齡、下一次生日與生日星
+- [x] 1.1 RED: write tests `birthday_is_validated_in_city_time`, `birth_night_uses_nine_pm_or_darkness`, `birth_sun_constellation_uses_real_boundaries`
+- [x] 1.2 GREEN: 生日驗證、當晚星空時刻、月相、行星與太陽所在星座
+- [x] 1.3 RED: write tests `planet_ages_follow_orbital_periods`, `birthday_star_is_nearest_below_age`, `birthday_star_is_visible_from_city`
+- [x] 1.4 GREEN: 行星年齡、下一次生日與生日星
 
 ## 2. 生日星空頁
 
