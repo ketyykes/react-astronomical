@@ -7,7 +7,10 @@ import {
   SOURCE_RETRY_SECONDS,
   type AgentResource,
 } from "@/lib/agent/define-resource.server";
+import { apiRateLimit } from "@/lib/agent/rate-limit.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
+
+export const middleware = [apiRateLimit];
 
 const ALLOWED_METHODS = "GET, HEAD, OPTIONS";
 const CORS_HEADERS = {

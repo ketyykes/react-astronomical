@@ -33,6 +33,7 @@ export default Alchemy.Stack(
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
+    const stage = yield* Alchemy.Stage;
     const serverWorker = yield* server;
     const webWorker = yield* Cloudflare.Website.Vite("web", {
       rootDir: "../../apps/web",
@@ -41,6 +42,13 @@ export default Alchemy.Stack(
       },
       env: {
         VITE_SERVER_URL: serverWorker.url.as<string>(),
+        // 公開 API 與 MCP 的流量限制，每個 IP 合計。次數與週期需與
+        // apps/web/src/lib/agent/rate-limit.server.ts 相同，文件的說明由那裡產生
+        AGENT_RATE_LIMITER: Cloudflare.RateLimit("AGENT_RATE_LIMITER", {
+          // 相同編號在整個 Cloudflare 帳號內共用計數，正式區與其他環境要分開
+          namespaceId: stage === "production" ? 880001 : 880002,
+          simple: { limit: 60, period: 60 },
+        }),
       },
       dev: {
         port: 5173,

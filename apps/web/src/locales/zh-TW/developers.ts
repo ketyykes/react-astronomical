@@ -96,6 +96,8 @@ export default {
     title: "使用與引用",
     cache:
       "成功的 API 回應可以快取 5 分鐘。這段時間內請重複使用同一份結果，不要每隔幾秒就重新請求。",
+    rateLimit:
+      "JSON API 與 MCP 合計，每個 IP 每分鐘大約可以請求 60 次。超過時會收到 429，請依 <code>Retry-After</code> 標頭的秒數等待後再試。同一個網路的人可能共用一個 IP，也會一起計算。IP 只用來計數，本站不會記錄或儲存。網頁不受限制。",
     cite: "引用資料時，請附上回應裡的 <code>meta.url</code>。那是顯示相同資料的網頁，讀者可以自己查證。",
   },
   sources: {

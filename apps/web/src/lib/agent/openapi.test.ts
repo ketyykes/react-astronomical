@@ -65,7 +65,7 @@ test("openapi_lists_all_resources", async () => {
       expect(parameter.schema.type, `${slug} ${parameter.name}`).toBeTruthy();
     }
 
-    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "500", "503"]);
+    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "429", "500", "503"]);
     expect(get.responses[503].description, slug).toMatch(
       /^The external data source .* Try again in/,
     );
