@@ -7,8 +7,8 @@ export type WidgetId = (typeof WIDGET_IDS)[number];
 export const WIDGET_THEMES = ["auto", "light", "dark"] as const;
 export type WidgetTheme = (typeof WIDGET_THEMES)[number];
 
-// 沒有指令碼就無法依內容調整高度，因此固定為 200 像素寬也放得下的高度
-const HEIGHTS: Record<WidgetId, number> = { moon: 240, events: 350 };
+// 沒有指令碼就無法依內容調整高度，因此固定為 200 像素寬、文字放大 1.15 倍也放得下的高度
+const HEIGHTS: Record<WidgetId, number> = { moon: 260, events: 360 };
 const MAX_WIDTH = 600;
 
 // 無法辨識時使用第一種

@@ -2,7 +2,7 @@ export default {
   meta: {
     title: "月相小工具：免費嵌入你的網站",
     description:
-      "把今天的月相或接下來的天象放到你的網站，免費，不用註冊。選城市與亮暗，複製一段 iframe 程式碼貼上就能用，WordPress 也可以。",
+      "把今天的月相或接下來的天象放到你的網站，免費，不用註冊。選城市與亮暗，複製一段 iframe 程式碼貼上就能用。",
   },
   title: "網站小工具",
   intro:
@@ -16,7 +16,8 @@ export default {
     title: "程式碼",
     note: "貼在網頁裡想顯示小工具的地方。",
     name: "HTML",
-    wordpress: "用 WordPress 的話，在文章或頁面新增「自訂 HTML」區塊，再把程式碼貼進去。",
+    wordpress:
+      "用 WordPress 的話，在文章或頁面新增「自訂 HTML」區塊，再把程式碼貼進去。WordPress.com 的部分方案不支援 iframe，發布後請確認有顯示。",
     size: "寬度會跟著版面調整，200 到 600 像素都放得下。想再寬一點，可以改 max-width。",
     blocked:
       "貼上後沒有出現的話，可能是你的網站不允許嵌入其他網站的內容，請加入這個網域：{{host}}。",

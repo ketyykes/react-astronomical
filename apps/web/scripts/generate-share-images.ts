@@ -260,8 +260,8 @@ const FIGURES: Record<PagePath, Figure> = {
       const { src } = document.querySelector<HTMLIFrameElement>("main iframe")!;
       const moon = src.replace("theme=auto", "theme=dark");
       const frames = [
-        { url: moon, height: 240 },
-        { url: moon.replace("/embed/moon", "/embed/events"), height: 350 },
+        { url: moon, height: 260 },
+        { url: moon.replace("/embed/moon", "/embed/events"), height: 360 },
       ].map(({ url, height }) => `<iframe src="${url}" width="320" height="${height}"></iframe>`);
       return `<div class="flex h-full flex-col items-center gap-6 overflow-hidden bg-sky pt-8 *:shrink-0" style="zoom: 1.5">${frames.join("")}</div>`;
     },

@@ -85,6 +85,15 @@ test("widgets_fit_narrow_and_wide_frames", async ({ page, host, baseURL }) => {
       for (const frame of frames) {
         const name = `${frame.url()} ${colorScheme} ${await frame.evaluate(() => innerWidth)}`;
         expect(new URL(frame.url()).origin, name).toBe(baseURL);
+        // 當天的內容可能剛好很短；七月底會有兩場名稱很長的流星雨，換成那時的長度再量
+        await frame.evaluate(
+          (names) => {
+            for (const element of [...document.querySelectorAll("li .name")].slice(0, 2)) {
+              element.textContent = names;
+            }
+          },
+          prefix === "/en" ? "Southern Delta Aquariids meteor shower" : "寶瓶座 δ 南支流星雨",
+        );
         const result = await inspect(frame);
         expect(result, name).toMatchObject({ fits: true, isDark });
         expect(result.contrast, name).toBeGreaterThan(4.5);

@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Free Moon phase widget for your website",
     description:
-      "Show today's Moon phase or the next sky events on your website. It's free, with no sign-up. Pick a city and a light or dark look, then paste one iframe. Works in WordPress too.",
+      "Show today's Moon phase or the next sky events on your website. It's free, with no sign-up. Pick a city and a light or dark look, then paste one iframe.",
   },
   title: "Widgets for your website",
   intro:
@@ -18,7 +18,7 @@ export default {
     note: "Paste it into your page where you want the widget to appear.",
     name: "HTML",
     wordpress:
-      "In WordPress, add a Custom HTML block to your post or page and paste the code into it.",
+      "In WordPress, add a Custom HTML block to your post or page and paste the code into it. Some WordPress.com plans don't allow iframes, so check that it shows up after you publish.",
     size: "The widget adjusts to the space it has, anywhere from 200 to 600 pixels wide. To let it grow wider, change max-width.",
     blocked:
       "If nothing shows up, your site may not allow content from other sites. Add this domain to the ones it allows: {{host}}.",
