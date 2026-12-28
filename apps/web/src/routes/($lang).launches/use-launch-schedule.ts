@@ -24,6 +24,7 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
     const start = Date.now();
     const getNow = () => new Date(serverNow.getTime() + Date.now() - start);
     setIsLoading(true);
+    setHasFailed(false);
     // 只有這時才需要驗證程式，動態載入
     import("./browser-launches")
       .then(({ loadBrowserSchedule }) => loadBrowserSchedule(getNow()))
