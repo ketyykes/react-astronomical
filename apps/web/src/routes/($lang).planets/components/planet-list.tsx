@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { PlanetGlyph } from "@/components/planet-glyph";
 import { useLocale } from "@/hooks/use-locale";
 import type {
   HiddenPlanetNight,
@@ -13,7 +14,6 @@ import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
 import { getPositionText } from "../planet-text";
-import { PlanetGlyph } from "./planet-glyph";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 

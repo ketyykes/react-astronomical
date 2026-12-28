@@ -5,6 +5,11 @@ import developers from "../src/locales/zh-TW/developers";
 
 // 外部來源（發射與太空站軌道）來自 fixtures/launch-server.ts
 
+/** 必填的參數補上範例值 */
+function getExampleUrl(path: string) {
+  return path === "/api/v1/birthday" ? `${path}?date=1995-08-17` : path;
+}
+
 test("every_documented_endpoint_responds", async ({ request, baseURL }) => {
   const response = await request.get("/openapi.json");
   expect(response.status()).toBe(200);
@@ -15,7 +20,7 @@ test("every_documented_endpoint_responds", async ({ request, baseURL }) => {
   expect(Object.keys(paths)).toHaveLength(Object.keys(developers.endpoints.descriptions).length);
 
   for (const [path, { get }] of Object.entries<any>(paths)) {
-    const result = await request.get(path);
+    const result = await request.get(getExampleUrl(path));
     expect(result.status(), path).toBe(200);
 
     // 以文件中的 JSON Schema 驗證，確認文件與實際回應一致
@@ -37,7 +42,11 @@ test("api_meta_url_opens_a_page", async ({ request, baseURL }) => {
   const { paths } = await (await request.get("/openapi.json")).json();
 
   // 引用的網址要帶著語系、城市與月份，並且打得開
-  const queries = Object.keys(paths).flatMap((path) => [`${path}?lang=zh-TW`, `${path}?lang=en`]);
+  const queries = Object.keys(paths).flatMap((path) => {
+    const url = getExampleUrl(path);
+    const separator = url.includes("?") ? "&" : "?";
+    return [`${url}${separator}lang=zh-TW`, `${url}${separator}lang=en`];
+  });
   queries.push("/api/v1/tonight?city=tokyo&lang=en", "/api/v1/moon?month=2027-08&city=london");
 
   for (const query of queries) {

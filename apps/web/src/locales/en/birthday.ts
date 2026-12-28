@@ -1,0 +1,167 @@
+import type zhTW from "../zh-TW/birthday";
+import sky from "./sky";
+
+const { sirius, procyon, altair, vega, pollux, arcturus, capella, aldebaran, regulus } = sky.stars;
+
+export default {
+  meta: {
+    title: "The sky the night you were born | Birthday star chart",
+    description:
+      "Enter your birthday and birthplace to see the stars, Moon and planets that night, your age on seven other planets, and the star whose light set out soon after you were born.",
+    resultTitle: "{{date}}: the sky over {{city}}",
+    resultDescription:
+      "The star chart, Moon phase and visible planets over {{city}} on the night of {{date}}, plus ages on other planets and a birthday star.",
+  },
+  name: "Birthday sky",
+  title: "The sky the night you were born",
+  resultTitle: "{{date}}: the sky over {{city}}",
+  intro:
+    "Pick your birthday and the city you were born in to see what was up there that night, and how old you are on other planets.",
+  preview: {
+    chart: {
+      title: "That night's star chart",
+      text: "The stars, Moon and planets overhead at 9 in the evening.",
+    },
+    ages: {
+      title: "Your age on other planets",
+      text: "You may be well past 100 on Mercury, and not even 1 on Neptune.",
+    },
+    star: {
+      title: "Your birthday star",
+      text: "There is a star whose light, reaching us now, set out soon after you were born.",
+    },
+  },
+  form: {
+    another: "Try another birthday",
+    date: "Birthday",
+    city: "City of birth",
+    submit: "See that night's sky",
+    errors: {
+      malformed: "Enter a full date from {{first}} to {{last}}.",
+      nonexistent: "That date doesn't exist. Enter one from {{first}} to {{last}}.",
+      tooEarly: "The earliest date is {{first}} and the latest is {{last}}.",
+      future: "That day hasn't come yet. Enter a date from {{first}} to {{last}}.",
+    },
+  },
+  summary: {
+    moment: "This is the sky at {{time}} on {{weekday}}, {{date}}.",
+    lateDarkness: "It was still light at 9 pm, so the chart shows the moment it got dark.",
+    twilight: "The sky never got fully dark that night and kept a faint glow.",
+    moon: "The Moon is in its {{phase}} phase, {{percent}}% lit.",
+    planets: "Visible that night: {{planets}}.",
+    noPlanets: "No planets were easy to see that night.",
+    sun: "On that day the Sun was in front of {{constellation}}. That is the astronomical constellation, and its dates differ from the signs in astrology.",
+  },
+  chart: {
+    label: "Star chart for {{city}}, {{date}}, {{time}}",
+    caption: "The sky at {{time}} on {{date}}.",
+  },
+  share: {
+    copy: "Copy link",
+    copied: "Copied",
+    failed: "Couldn't copy. Copy it from the address bar",
+    note: "The link includes this birthday, so anyone who has it can see the date.",
+  },
+  ages: {
+    title: "Your age on other planets",
+    note_one:
+      "You are {{count}} on Earth. One trip around the Sun makes a year, so the faster a planet goes around, the older you are there. The thick lines are drawn in proportion to age.",
+    note_other:
+      "You are {{count}} on Earth. One trip around the Sun makes a year, so the faster a planet goes around, the older you are there. The thick lines are drawn in proportion to age.",
+    value: "{{years}} <unit>years</unit>",
+    lessThan: "<{{years}}",
+    nextBirthday: "Next birthday",
+  },
+  star: {
+    title: "Your birthday star",
+    note: "Light covers one light-year in a year. Among the stars you can see from {{city}}, your birthday star is the one whose distance in light-years comes closest to your age without going over.",
+    arrived_one:
+      "{{star}} is about {{distance}} light-years away. The light reaching Earth now set out around {{year}}, when you were about {{count}} year old.",
+    arrived_other:
+      "{{star}} is about {{distance}} light-years away. The light reaching Earth now set out around {{year}}, when you were about {{count}} years old.",
+    arrivedAtBirth:
+      "{{star}} is about {{distance}} light-years away. The light reaching Earth now set out around {{year}}, soon after you were born.",
+    traveling:
+      "{{star}} is the nearest star that is easy to see from {{city}}, about {{distance}} light-years away. The light that left it when you were born is still on its way, with about {{years}} years to go.",
+    accuracy:
+      "Distances are measured and carry some error, so the year and the age are approximate. Whether you can see {{star}} tonight depends on the season and the weather.",
+    path: {
+      birth: "Born {{year}}",
+      today: "Today",
+      departure: "{{year}}: light sets out",
+      earth: "Earth",
+      progress: "Light from your birth is here",
+    },
+  },
+  stars: {
+    sirius,
+    procyon,
+    altair,
+    vega,
+    pollux,
+    arcturus,
+    capella,
+    aldebaran,
+    regulus,
+    "alpha-centauri": "Alpha Centauri",
+    "epsilon-eridani": "Epsilon Eridani",
+    "tau-ceti": "Tau Ceti",
+    "eta-cassiopeiae": "Eta Cassiopeiae",
+    "delta-pavonis": "Delta Pavonis",
+    "beta-hydri": "Beta Hydri",
+    "pi3-orionis": "Pi3 Orionis",
+    "mu-herculis": "Mu Herculis",
+    "delta-eridani": "Delta Eridani",
+    denebola: "Denebola",
+    porrima: "Porrima",
+    "beta-trianguli-australis": "Beta Trianguli Australis",
+    alshain: "Alshain",
+    rasalhague: "Rasalhague",
+    castor: "Castor",
+    caph: "Caph",
+    zosma: "Zosma",
+    "epsilon-scorpii": "Epsilon Scorpii",
+    "epsilon-cygni": "Epsilon Cygni",
+    alphecca: "Alphecca",
+    "kaus-borealis": "Kaus Borealis",
+    alioth: "Alioth",
+    ankaa: "Ankaa",
+    cursa: "Cursa",
+    "theta-pegasi": "Theta Pegasi",
+    alpheratz: "Alpheratz",
+    ruchbah: "Ruchbah",
+    alnair: "Alnair",
+    alkaid: "Alkaid",
+    algedi: "Algedi",
+    alhena: "Alhena",
+    "cor-caroli": "Cor Caroli",
+    "tau-sagittarii": "Tau Sagittarii",
+    dubhe: "Dubhe",
+  },
+  faq: {
+    title: "FAQ",
+    ages: {
+      question: "How is my age on another planet worked out?",
+      answer:
+        "Take the number of days since you were born and divide it by the number of days that planet needs to go around the Sun. Planets closer to the Sun are faster: Mercury takes <mercury>about 88 days</mercury>, while Neptune takes <neptune>about 60,189 days</neptune>, or roughly 165 years. Nobody has ever lived to be 1 on Neptune.",
+    },
+    sunSign: {
+      question: "Why isn't the Sun in my zodiac sign?",
+      answer:
+        "Because the two divide the sky differently. Astrology splits the Sun's yearly path into 12 equal parts. Astronomical constellations vary in size, and the Sun passes through 13 of them; <ophiuchus>the extra one is Ophiuchus</ophiuchus>. Earth's axis also <precession>wobbles slowly, once every 26,000 years or so</precession>, and over two thousand years that has shifted the Sun's place on any given date by about one constellation.",
+    },
+    starlight: {
+      question: "Why does starlight come from the past?",
+      answer:
+        "Because light needs time to reach us. Vega is about 25 light-years away, so we see it as it was about 25 years ago. <past>The same goes for the Sun</past>, which we see as it was about 8 minutes ago.",
+    },
+  },
+  sources: {
+    title: "Sources and limits",
+    sky: "The chart, Moon and planets are calculated with <engine>Astronomy Engine</engine>. Weather, light pollution and terrain are not included, so the real view that night may have been different.",
+    periods:
+      "Orbital periods are the sidereal periods in <nasa>NASA's planetary fact sheets</nasa>.",
+    stars:
+      "Star distances come from the <hyg>HYG 4.1 catalog</hyg> (<license>CC BY-SA 4.0</license>). We picked named stars visible to the naked eye and converted their distances to light-years.",
+  },
+} satisfies typeof zhTW;

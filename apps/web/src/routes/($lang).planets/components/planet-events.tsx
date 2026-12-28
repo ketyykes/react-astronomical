@@ -2,6 +2,7 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { PlanetGlyph } from "@/components/planet-glyph";
 import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
@@ -11,7 +12,6 @@ import { formatNumber } from "@/lib/format-number";
 import { formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 
 import { getPositionText, type PlanetsText } from "../planet-text";
-import { PlanetGlyph } from "./planet-glyph";
 
 // 滿月的平均視直徑（度）
 const FULL_MOON_DIAMETER = 0.5;

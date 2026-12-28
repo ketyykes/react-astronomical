@@ -6,7 +6,7 @@ import resources from "@/locales";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes and Mars";
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, and the sky, planet ages and star for a birthday";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 export const SOURCE_UNAVAILABLE_MESSAGE =
@@ -109,15 +109,17 @@ export function round(value: number, digits = 0): number {
   return Number(value.toFixed(digits));
 }
 
-/** 對應網頁的絕對網址；城市不是預設值或有指定月份時一併帶上，網頁才會顯示相同的資料 */
+/** 對應網頁的絕對網址；城市不是預設值，或有指定月份或日期時一併帶上，網頁才會顯示相同的資料 */
 function getPageUrl(path: string, input: Record<string, unknown>, origin: string): string {
   const { city, lang } = commonInput.strip().parse(input);
   const search = new URLSearchParams();
   if (city !== DEFAULT_CITY) {
     search.set("city", city);
   }
-  if (typeof input.month === "string") {
-    search.set("month", input.month);
+  for (const name of ["month", "date"]) {
+    if (typeof input[name] === "string") {
+      search.set(name, input[name]);
+    }
   }
   const query = search.size > 0 ? `?${search}` : "";
   return `${origin}${localizePath(path, lang)}${query}`;

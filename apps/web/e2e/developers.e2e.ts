@@ -40,7 +40,8 @@ test("developers_page_has_examples", async ({ page, request, baseURL }) => {
     for (const { name } of get.parameters) {
       await expect(endpoint, path).toContainText(name);
     }
-    await expect(endpoint.getByRole("link"), path).toHaveCount(2);
+    // 生日星空不在主導覽，說明頁沒有列出對應網頁的連結
+    await expect(endpoint.getByRole("link"), path).toHaveCount(path === "/api/v1/birthday" ? 1 : 2);
   }
 
   // 錯誤範例與實際回應相同
