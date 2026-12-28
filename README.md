@@ -119,12 +119,13 @@ cd packages/infra && pnpm exec alchemy deploy --stage production
 
 設定檔：`.github/workflows/ci-cd.yml`
 
-| 觸發方式                        | 檢查與測試 | 部署                          |
-| ------------------------------- | ---------- | ----------------------------- |
-| push `develop`                  | ✅         | 預覽版（stage: `develop`）    |
-| push `main`、PR                 | ✅         | 不部署                        |
-| 手動執行 workflow，選 `main`    | ✅         | 正式區（stage: `production`） |
-| 手動執行 workflow，選 `develop` | ✅         | 重新部署預覽版                |
+只負責部署，不跑檢查與測試；push 到 `develop` 前請先在本地通過 `check`、`test`、`build` 與 `test:e2e`。push `main` 與 PR 不會觸發。
+
+| 觸發方式                        | 部署                          |
+| ------------------------------- | ----------------------------- |
+| push `develop`                  | 預覽版（stage: `develop`）    |
+| 手動執行 workflow，選 `main`    | 正式區（stage: `production`） |
+| 手動執行 workflow，選 `develop` | 重新部署預覽版                |
 
 GitHub repo 需要的設定（Settings → Secrets and variables → Actions）：
 

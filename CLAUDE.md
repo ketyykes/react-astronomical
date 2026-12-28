@@ -1,6 +1,6 @@
 # react-astronomical
 
-天文主題網站，目前首頁只有 Hello World，準備逐步迭代。pnpm monorepo，部署在 Cloudflare Workers。環境變數、CI/CD 與部署的細節見 `README.md`。
+天文主題網站「觀天 Skywell」，提供今晚星空、日月食、流星雨、月相、行星、太空站、發射、探測器、火星與宇宙實驗室，並有公開 API 與 MCP。pnpm monorepo，部署在 Cloudflare Workers。環境變數、CI/CD 與部署的細節見 `README.md`。
 
 ## 溝通
 
@@ -28,6 +28,8 @@
 - `packages/ui`：共用的 shadcn/ui 元件與樣式
 - `packages/auth`、`packages/db`：Better Auth、Drizzle 與 D1
 - `packages/infra`：Alchemy 部署設定
+- `openspec/`：功能規格。新功能走 proposal → apply → verify → archive
+- `apps/web/src/lib/agent`：公開 API、OpenAPI 與 MCP 共用的資源登錄表，新增資料只需在這裡登錄
 
 ## Colocation（檔案放置）
 
@@ -60,12 +62,17 @@ pnpm run test:e2e   # 首次執行前：pnpm --filter web exec playwright instal
 pnpm exec vp check --fix   # 自動修正格式
 ```
 
-提交前至少要通過 `check`、`build` 與 `test:e2e`。CI 使用 Node.js 26。
+GitHub Actions 只負責部署，不跑檢查，所以 push 到 `develop` 前要在本地通過：
+
+1. `check`、`test`、`build` 與 `test:e2e`。單元測試在根目錄執行。
+2. 啟動網站，用瀏覽器實際操作改到的頁面與首頁，看過亮色、暗色、手機與桌機畫面，且主控台沒有錯誤。
+
+部署環境使用 Node.js 26。
 
 ## Git 與部署
 
 - commit 使用 Conventional Commits，例如 `feat(web): 加入月相元件`。
-- 從 `develop` 開分支，PR 目標也是 `develop`。
-- push 到 `develop` 會自動部署預覽版；`main` 只跑檢查，正式區由使用者手動部署。
+- 從 `develop` 開分支，完成後在本地合併回 `develop`，在合併後的版本通過上述檢查才 push；不需要開 PR，不可強制推送。
+- push 到 `develop` 會直接部署預覽版，部署後要打開預覽版確認正常；`main` 與正式區由使用者手動處理。
 - 部署一律交給 GitHub Actions，不要在本機或雲端執行 `deploy`、`destroy`。
 - 不可刪除 Cloudflare 上的 `alchemy-state-store` Worker 與 Secrets Store 裡 `AlchemyStateStore` 開頭的金鑰，原因見 `README.md`。
