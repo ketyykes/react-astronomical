@@ -64,10 +64,14 @@ export function getPageMeta(
   facts: EclipseFacts | null,
 ) {
   const name = getEclipseName(t, locale, eclipse);
+  let subject: "lunar" | "solarPartial" | "solarPath" = "lunar";
+  if (eclipse.type === "solar") {
+    subject = eclipse.kind === "partial" ? "solarPartial" : "solarPath";
+  }
   return {
     name,
-    title: t("detail.meta.title", { name }),
-    description: t("detail.meta.description", {
+    title: t(`detail.meta.title.${subject}`, { name }),
+    description: t(`detail.meta.description.${subject}`, {
       lead: getLead(t, name, eclipse, facts),
       count: CITIES.length,
     }),

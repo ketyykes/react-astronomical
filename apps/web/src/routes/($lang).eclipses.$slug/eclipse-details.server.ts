@@ -12,6 +12,7 @@ import {
   getVisibility,
   isPeakHidden,
 } from "@/lib/eclipse-format";
+import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 
 const MAX_ELSEWHERE_CITIES = 5;
 
@@ -204,7 +205,16 @@ function getElsewhere(cities: CityVisibility[]) {
 
 function getFacts(eclipse: Eclipse): EclipseFacts | null {
   if (eclipse.type === "solar") {
-    return eclipse.greatest ? { type: "solar", ...eclipse.greatest } : null;
+    if (!eclipse.greatest) {
+      return null;
+    }
+    // 有些環食在路徑兩端比食甚地點更久
+    const longest = findEclipseMap(eclipse.slug)?.path?.longest;
+    return {
+      type: "solar",
+      ...eclipse.greatest,
+      durationSeconds: longest?.durationSeconds ?? eclipse.greatest.durationSeconds,
+    };
   }
   const { contacts, obscuration } = eclipse;
   return {

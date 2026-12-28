@@ -99,9 +99,19 @@ export default {
   detail: {
     name: "{{date}}{{kind}}",
     meta: {
-      title: "{{name}}：各城市看得到嗎、幾點看",
-      description:
-        "{{lead}}查台北、香港、東京、倫敦、紐約等 {{count}} 個城市看不看得到、各階段的當地時刻，以及觀看時要注意什麼。",
+      title: {
+        solarPath: "{{name}}：哪裡看得到、路徑地圖與時刻",
+        solarPartial: "{{name}}：哪裡看得到、幾點看",
+        lunar: "{{name}}：各城市看得到嗎、幾點看",
+      },
+      description: {
+        solarPath:
+          "{{lead}}用路徑地圖查哪裡看得到，也可以查台北、香港、東京等 {{count}} 個城市的當地時刻，以及觀看時要注意什麼。",
+        solarPartial:
+          "{{lead}}用地圖查哪裡看得到，也可以查台北、香港、東京等 {{count}} 個城市的當地時刻，以及觀看時要注意什麼。",
+        lunar:
+          "{{lead}}查台北、香港、東京、倫敦、紐約等 {{count}} 個城市看不看得到、各階段的當地時刻，以及觀看時要注意什麼。",
+      },
       lead: {
         solarTotal: "{{name}}，全食最長約 {{duration}}。",
         solarAnnular: "{{name}}，環食最長約 {{duration}}。",
@@ -202,6 +212,55 @@ export default {
         total: "全食時月面會轉成暗紅色，用雙筒望遠鏡看，顏色的層次會更清楚。",
         partial: "用雙筒望遠鏡看，地球影子的邊緣會更清楚。",
         penumbral: "半影月食的變化很小，比較食甚前後拍的照片，比用眼睛看容易察覺。",
+      },
+    },
+    map: {
+      title: "哪裡看得到{{kind}}？",
+      summary: {
+        total: "全食帶經過{{regions}}。",
+        annular: "環食帶經過{{regions}}。",
+        hybrid: "全食與環食的地帶經過{{regions}}。",
+        longest: "最久的地點在{{place}}附近，約 {{duration}}。",
+        partial:
+          "這次只有偏食，地球上任何地方都看不到全食或環食。遮得最多的地點在{{place}}附近，太陽最多約 {{percent}}% 被遮住。",
+      },
+      band: { total: "全食帶", annular: "環食帶", hybrid: "全食與環食的地帶" },
+      longest: "最久 {{duration}}",
+      label: "{{kind}}的路徑地圖，以食甚地點為中心的半個地球",
+      labelPartial: "{{kind}}的範圍地圖，以食甚地點為中心的半個地球",
+      marker: "查詢位置：{{place}}。用方向鍵移動，按住 Shift 移動得更快",
+      legend: {
+        label: "圖例",
+        level: "太陽最多被遮住多少",
+        shadow: "月亮的影子",
+      },
+      farSide: "{{city}}在地球的另一面，圖上只標出方向。",
+      universalTime: "世界時",
+      slider: "月影的時刻",
+      time: "世界時 {{universalTime}}，{{city}}時間 {{cityTime}}",
+      play: "播放月影",
+      pause: "暫停月影",
+      zoomIn: "放大",
+      zoomOut: "縮小",
+      backToCity: "回到{{city}}",
+      hint: "點選地圖上的任何地方，查看那裡看得到什麼。用鍵盤時，移到圓圈標記後按方向鍵，每次移動 1 度，按住 Shift 為 5 度。",
+      note: "路徑由本站計算，並和 <nasa>NASA 的路徑表（英文）</nasa>核對過。沒有計入月球邊緣的高低起伏，帶的邊緣可能差幾公里。",
+      notePartial:
+        "範圍由本站計算，可以對照 <nasa>NASA 的示意圖（英文）</nasa>。遮住不到 0.5% 的地方很難察覺，不算在範圍內。",
+      view: {
+        caption: "標記位置看得到的時段",
+        total: "看得到日全食，全食約 {{duration}}。",
+        annular: "看得到日環食，環食約 {{duration}}。",
+        partial: "看得到日偏食，太陽最多約 {{percent}}% 被遮住。",
+        night: "看不到，日食時太陽在地平線下。",
+        outside: "看不到，月亮的影子沒有經過這裡。",
+        rises: "日出時已經開始，只看得到後面一段。",
+        sets: "日落時還沒結束，只看得到前面一段。",
+        risesAndSets: "日出時已經開始，日落時還沒結束。",
+        begin: "開始",
+        best: "最大",
+        end: "結束",
+        altitude: "最大時的太陽仰角",
       },
     },
     simulation: {
