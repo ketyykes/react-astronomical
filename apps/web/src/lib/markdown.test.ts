@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { convertToMarkdown, prefersMarkdown } from "@/lib/markdown.server";
+import { convertToMarkdown } from "@/lib/markdown.server";
+import { prefersMarkdown } from "@/lib/prefers-markdown";
 
 function createRequest(accept?: string, path = "/moon") {
   return new Request(`https://example.com${path}`, { headers: accept ? { Accept: accept } : {} });

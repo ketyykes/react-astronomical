@@ -5,7 +5,8 @@ import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 
 import { getI18nInstance } from "./i18n/middleware";
-import { convertToMarkdown, prefersMarkdown } from "./lib/markdown.server";
+import { convertToMarkdown } from "./lib/markdown.server";
+import { prefersMarkdown } from "./lib/prefers-markdown";
 
 export const streamTimeout = 5_000;
 
