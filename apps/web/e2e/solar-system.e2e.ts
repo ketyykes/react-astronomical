@@ -338,7 +338,7 @@ test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
     await page.goto(path);
     await page
       .getByRole("main")
-      .getByRole("link", { name: /太陽系/ })
+      .getByRole("link", { name: /在太陽系的/ })
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("從上方看太陽系");
     await expect(page).toHaveURL("/solar-system?city=tokyo");
