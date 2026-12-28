@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from "react-i18next";
 import { HydratedRouter } from "react-router/dom";
 
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import { retryFetch } from "@/lib/retry-fetch";
 import resources from "@/locales";
 import "@/locales/texts/common";
 
@@ -23,7 +24,7 @@ async function main() {
       document,
       <I18nextProvider i18n={i18next}>
         <StrictMode>
-          <HydratedRouter />
+          <HydratedRouter unstable_fetch={(request) => retryFetch(request)} />
         </StrictMode>
       </I18nextProvider>,
     );

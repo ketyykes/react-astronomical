@@ -159,3 +159,18 @@ test("pages_show_no_raw_translation_markup", async ({ request }) => {
     expect(text.match(/&lt;\/?[A-Za-z]+&gt;|faq\.\w+\.\w+/g), path).toBeNull();
   }
 });
+
+test("busy_server_is_retried_when_changing_pages", async ({ page }) => {
+  let count = 0;
+  await page.route("**/meteor-showers.data*", (route) => {
+    count += 1;
+    return count === 1 ? route.fulfill({ status: 503, body: "busy" }) : route.continue();
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  await page.getByRole("navigation").getByRole("link", { name: "流星雨" }).first().click();
+  await expect(page).toHaveURL("/meteor-showers");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("流星雨");
+  // 第一次失敗後自動再試，沒有經過錯誤頁
+  expect(count).toBe(2);
+});
