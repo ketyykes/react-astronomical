@@ -11,7 +11,7 @@
 
 ## 2. 頁面
 
-- [ ] 2.1 RED: write tests `kp_chart_separates_observed_and_forecast`, `aurora_map_switches_hemisphere`, `place_shows_next_nights_in_local_time`, `aurora_page_works_without_sources`, `aurora_faq_answers_first`
-- [ ] 2.2 GREEN: 頁面、Kp 圖、極區地圖、地點、27 天展望與常見問題
-- [ ] 2.3 RED: write tests `aurora_is_in_navigation_and_index`
-- [ ] 2.4 GREEN: 導覽、分享圖與搜尋引擎資料
+- [x] 2.1 RED: write tests `kp_chart_separates_observed_and_forecast`, `aurora_map_switches_hemisphere`, `place_shows_next_nights_in_local_time`, `aurora_page_works_without_sources`, `aurora_faq_answers_first`
+- [x] 2.2 GREEN: 頁面、Kp 圖、極區地圖、地點、27 天展望與常見問題
+- [x] 2.3 RED: write tests `aurora_is_in_navigation_and_index`
+- [x] 2.4 GREEN: 導覽、分享圖與搜尋引擎資料
