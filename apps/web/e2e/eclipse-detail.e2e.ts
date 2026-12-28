@@ -156,7 +156,7 @@ test("eclipse_facts_mark_durations_as_approximate", async ({ page }) => {
   ]);
 
   await page.goto(`/en${SOLAR}`);
-  await expect(page.getByRole("definition").filter({ hasText: "27 s" })).toHaveText(
+  await expect(page.getByRole("definition").filter({ hasText: "23 s" })).toHaveText(
     "about 6 min 23 s",
   );
 });
