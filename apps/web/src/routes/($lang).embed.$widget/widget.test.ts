@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { localizePath, type Locale } from "@/i18n/config";
 import { i18nextMiddleware } from "@/i18n/middleware";
 import { formatDate } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { loader as homeLoader } from "../($lang)._index/route";
 import { loader as moonLoader } from "../($lang).moon/route";

@@ -8,6 +8,8 @@ import { getCountdownTarget } from "@/lib/launch-time";
 import { getLaunchSchedule } from "@/lib/launches.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/launches";
 
 import type { Route } from "./+types/route";
 import { LaunchAnswer, MissingLaunches } from "./components/launch-answer";

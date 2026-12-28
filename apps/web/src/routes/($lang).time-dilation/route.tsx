@@ -7,6 +7,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/time-dilation";
 
 import type { Route } from "./+types/route";
 import { DilationCalculator } from "./components/dilation-calculator";

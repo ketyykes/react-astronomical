@@ -9,7 +9,7 @@ import {
   timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { getLaunchWindows, getMarsStatus, getNextOppositions } from "@/lib/astronomy/mars.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["mars"]["constellations"];
 

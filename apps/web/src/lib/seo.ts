@@ -3,6 +3,7 @@ import type { MetaDescriptor } from "react-router";
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
 import { getShareImage, SHARE_IMAGE } from "@/lib/share-image";
 import resources from "@/locales";
+import "@/locales/texts/common";
 
 const OG_LOCALES: Record<Locale, string> = { "zh-TW": "zh_TW", en: "en_US" };
 

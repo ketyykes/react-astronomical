@@ -10,6 +10,8 @@ import {
 } from "@/lib/astronomy/mars.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/mars";
+import "@/locales/texts/mars-landings";
 
 import type { Route } from "./+types/route";
 import { DistanceScale } from "./components/distance-scale";

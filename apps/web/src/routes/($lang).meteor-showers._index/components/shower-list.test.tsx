@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vite-plus/test";
 
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getUpcomingShowers } from "../upcoming-showers.server";
 import { ShowerList } from "./shower-list";

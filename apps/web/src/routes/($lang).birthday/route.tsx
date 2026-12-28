@@ -10,6 +10,10 @@ import { type City, resolveCity } from "@/lib/cities";
 import { formatFullDate, formatTime } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/birthday";
+import "@/locales/texts/cities";
+import "@/locales/texts/planets";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
 import { BirthdayFaq } from "./components/birthday-faq";

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const PLACES = [
   ["台北", 25.03, 121.56, "TW"],

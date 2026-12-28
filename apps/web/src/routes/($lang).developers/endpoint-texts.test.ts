@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 // 英文語系檔的鍵由型別保證與中文相同
 const { endpoints, parameters } = resources["zh-TW"].developers;

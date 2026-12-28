@@ -12,6 +12,11 @@ import { getConstellation } from "@/lib/astronomy/constellations.server";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/constellations";
+import "@/locales/texts/meteors";
+import "@/locales/texts/sky";
+import "@/locales/texts/solar-system";
 
 import type { Route } from "./+types/route";
 import { ConstellationAnswer } from "./components/constellation-answer";

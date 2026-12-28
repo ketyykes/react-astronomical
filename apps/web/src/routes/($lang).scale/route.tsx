@@ -8,6 +8,7 @@ import { MAX_ZOOM, MIN_ZOOM } from "@/lib/physics/cosmic-scale";
 import { formatLength } from "@/lib/physics/cosmic-scale-format";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/scale";
 
 import type { Route } from "./+types/route";
 import { ScaleExplorer } from "./components/scale-explorer";

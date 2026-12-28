@@ -12,6 +12,8 @@ import { formatDate, getLocalDate } from "@/lib/format-time";
 import { roundToHour } from "@/lib/meteor-format";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/meteors";
 
 import type { Route } from "./+types/route";
 import { PeakForecasts } from "./components/peak-forecasts";

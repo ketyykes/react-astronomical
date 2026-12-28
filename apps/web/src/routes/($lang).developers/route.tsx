@@ -6,6 +6,7 @@ import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import { tonight } from "@/lib/agent/resources/tonight.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/developers";
 
 import type { Route } from "./+types/route";
 import { CalendarGuide, MarkdownGuide, McpGuide, WidgetGuide } from "./components/agent-guide";

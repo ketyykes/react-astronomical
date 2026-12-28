@@ -14,7 +14,7 @@ import {
 import { getNightStart, getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const time = timeSchema.nullable();
 

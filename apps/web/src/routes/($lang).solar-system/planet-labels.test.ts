@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { getPlanetPositions } from "@/lib/astronomy/solar-system";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getMapPlanets, getMarkerRadius } from "./map-scale";
 import {

@@ -3,7 +3,7 @@ import { RATE_LIMIT_DESCRIPTION } from "@/lib/agent/rate-limit.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 import { AURORA_PLACES } from "@/lib/aurora/places";
 import { PUBLIC_PAGES } from "@/lib/site-pages";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 /** 不必解析網頁就能取得資料的入口；供代理程式閱讀，與 API 的說明一樣使用英文 */
 function getDataAccessSection(origin: string) {

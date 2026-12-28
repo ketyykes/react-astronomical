@@ -10,7 +10,7 @@ import {
   type RateLimiter,
   rateLimiterContext,
 } from "@/lib/agent/rate-limit.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 import * as api from "@/routes/api.v1.$";
 import { loader as llmsLoader } from "@/routes/llms[.]txt";
 import * as mcp from "@/routes/mcp";

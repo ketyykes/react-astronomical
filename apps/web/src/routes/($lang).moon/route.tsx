@@ -16,6 +16,10 @@ import { resolveCity } from "@/lib/cities";
 import { getFormatter, getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/moon";
+import "@/locales/texts/moon-landings";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
 import { MonthCalendar } from "./components/month-calendar";

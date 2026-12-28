@@ -15,7 +15,7 @@ import { getIssPosition } from "@/lib/astronomy/iss-track";
 import { getIssTrack } from "@/lib/astronomy/iss-track.server";
 import { resolveCity } from "@/lib/cities";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const i18n = i18next.createInstance();
 void i18n.init({ resources, initAsync: false });

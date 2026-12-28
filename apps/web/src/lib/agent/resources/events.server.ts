@@ -15,7 +15,7 @@ import { getEclipseName } from "@/lib/agent/resources/eclipses.server";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
 import { getUpcomingEvents, type SkyEvent } from "@/lib/astronomy/upcoming-events.server";
 import { resolveCity, type City } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 function getDetails(event: SkyEvent, city: City, lang: Locale) {
   const { events, meteors, planets, sky } = resources[lang];

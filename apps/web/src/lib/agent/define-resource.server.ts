@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/
 import { RETRY_COOLDOWN_MS } from "@/lib/cached-source";
 import { CITIES, type City, resolveCity } from "@/lib/cities";
 import { toLocalIso } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =

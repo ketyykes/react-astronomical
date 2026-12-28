@@ -12,7 +12,7 @@ import {
 } from "@/lib/agent/define-resource.server";
 import { RATE_LIMIT_DESCRIPTION } from "@/lib/agent/rate-limit.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const SERVER_VERSION = "1.0.0";
 const SITE_NAME = resources.en.common.site.name;

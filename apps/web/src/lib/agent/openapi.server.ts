@@ -10,7 +10,7 @@ import {
 } from "@/lib/agent/define-resource.server";
 import { RATE_LIMIT_DESCRIPTION } from "@/lib/agent/rate-limit.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 // OpenAPI 3.1 的 schema 即 JSON Schema 2020-12，與 z.toJSONSchema 的預設版本相同
 const OPENAPI_VERSION = "3.1.1";
