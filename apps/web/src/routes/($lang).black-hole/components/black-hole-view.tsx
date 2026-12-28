@@ -13,6 +13,7 @@ import { SpinningFigure } from "./spinning-figure";
 // 高於此角度就看得到完整的盤面，不再強調背面的光
 const HIGH_ELEVATION = 30;
 const TOP_ELEVATION = 75;
+const SCENES = ["low", "high", "top"] as const;
 
 /** 黑洞的模擬畫面：可以調整觀看角度與距離，並比較有沒有都卜勒效應 */
 export function BlackHoleView() {
@@ -107,9 +108,15 @@ export function BlackHoleView() {
             ))}
           </div>
         )}
-        <p role="status" className="max-w-prose leading-relaxed text-pretty">
-          {t(`view.scene.${getScene()}`)}
-        </p>
+        {/* 每段說明都疊在同一格，高度以最長的為準，切換時下方的控制項才不會移動 */}
+        <div className="grid max-w-prose leading-relaxed text-pretty *:col-start-1 *:row-start-1">
+          <p role="status">{t(`view.scene.${getScene()}`)}</p>
+          {SCENES.map((scene) => (
+            <p key={scene} aria-hidden data-md-skip className="invisible">
+              {t(`view.scene.${scene}`)}
+            </p>
+          ))}
+        </div>
         <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-4 border-t pt-6">
           <div className="max-w-prose space-y-2">
             {isLive !== false && (

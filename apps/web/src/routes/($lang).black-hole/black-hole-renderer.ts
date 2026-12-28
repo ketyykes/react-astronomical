@@ -38,8 +38,7 @@ function getLayers(time: number): number[] {
 }
 
 /** 畫出盤面的紋路，之後每個畫面只要取樣 */
-function bakeTexture(gl: WebGL2RenderingContext) {
-  const program = createProgram(gl, SCREEN_VERTEX, DISK_TEXTURE_FRAGMENT);
+function bakeTexture(gl: WebGL2RenderingContext, program: WebGLProgram) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   const levels = Math.log2(TEXTURE_WIDTH) + 1;
@@ -56,54 +55,49 @@ function bakeTexture(gl: WebGL2RenderingContext) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.deleteFramebuffer(framebuffer);
-  gl.deleteProgram(program);
   gl.generateMipmap(gl.TEXTURE_2D);
 }
 
 function createDisk(gl: WebGL2RenderingContext): LensOverlay<DiskView, BlackHoleTable> {
   const program = createProgram(gl, SCREEN_VERTEX, DISK_FRAGMENT);
-  const find = (name: string) => gl.getUniformLocation(program, name);
-  const uniforms = {
-    distance: find("uDistance"),
-    hasDoppler: find("uHasDoppler"),
-    isReduced: find("uIsReduced"),
-    layers: find("uLayers"),
-  };
-  gl.useProgram(program);
-  gl.uniform1i(find("uInverseRadii"), 3);
-  gl.uniform1i(find("uTexture"), 4);
+  const setUpProgram = createProgram(gl, SCREEN_VERTEX, DISK_TEXTURE_FRAGMENT);
 
-  gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, TABLE_COLUMNS, TABLE_ROWS);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.activeTexture(gl.TEXTURE4);
-  bakeTexture(gl);
+  const setUp = () => {
+    const find = (name: string) => gl.getUniformLocation(program, name);
+    const uniforms = {
+      distance: find("uDistance"),
+      hasDoppler: find("uHasDoppler"),
+      isReduced: find("uIsReduced"),
+      layers: find("uLayers"),
+    };
+    gl.useProgram(program);
+    gl.uniform1i(find("uInverseRadii"), 3);
+    gl.uniform1i(find("uTexture"), 4);
 
-  return {
-    program,
-    setTable: ({ inverseRadii }) => {
-      gl.activeTexture(gl.TEXTURE3);
-      gl.texSubImage2D(
-        gl.TEXTURE_2D,
-        0,
-        0,
-        0,
-        TABLE_COLUMNS,
-        TABLE_ROWS,
-        gl.RED,
-        gl.FLOAT,
-        inverseRadii,
-      );
-    },
-    prepare: ({ distance, hasDoppler, time }, isReduced) => {
-      gl.uniform1f(uniforms.distance, distance);
-      gl.uniform1i(uniforms.hasDoppler, Number(hasDoppler));
-      gl.uniform1i(uniforms.isReduced, Number(isReduced));
-      gl.uniform3fv(uniforms.layers, getLayers(time));
-    },
+    const size = [TABLE_COLUMNS, TABLE_ROWS] as const;
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, ...size);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.activeTexture(gl.TEXTURE4);
+    bakeTexture(gl, setUpProgram);
+
+    return {
+      setTable: ({ inverseRadii }: BlackHoleTable) => {
+        gl.activeTexture(gl.TEXTURE3);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ...size, gl.RED, gl.FLOAT, inverseRadii);
+      },
+      prepare: ({ distance, hasDoppler, time }: DiskView, isReduced: boolean) => {
+        gl.uniform1f(uniforms.distance, distance);
+        gl.uniform1i(uniforms.hasDoppler, Number(hasDoppler));
+        gl.uniform1i(uniforms.isReduced, Number(isReduced));
+        gl.uniform3fv(uniforms.layers, getLayers(time));
+      },
+    };
   };
+
+  return { program, setUpProgram, setUp };
 }
 
 export function createBlackHoleRenderer(canvas: HTMLCanvasElement) {
@@ -112,6 +106,9 @@ export function createBlackHoleRenderer(canvas: HTMLCanvasElement) {
     buildTable: (distance) => buildBlackHoleTable(distance, TABLE_ROWS, TABLE_COLUMNS),
     tableSize: TABLE_ROWS,
     hasFarSky: false,
+    isCenterFixed: false,
+    // 盤面持續旋轉，至少要每秒約 20 幀
+    slowFrame: 45,
     createOverlay: createDisk,
   });
 }

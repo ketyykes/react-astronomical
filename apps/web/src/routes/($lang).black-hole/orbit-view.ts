@@ -30,12 +30,12 @@ export const START_VIEW: OrbitView = {
 
 const DEGREE = Math.PI / 180;
 
-/** 轉動視角（弧度）；往下拖曳時像是把盤面靠近自己的一側往下拉 */
+/** 轉動視角（弧度，見 LiveFigure 的 onTurn）；拖曳時盤面靠近自己的一側跟著指標走 */
 export function turnView(view: OrbitView, yaw: number, pitch: number): OrbitView {
   const elevation = view.elevation + pitch / DEGREE;
   return {
     ...view,
-    azimuth: view.azimuth + yaw,
+    azimuth: view.azimuth - yaw,
     elevation: Math.max(ELEVATION.min, Math.min(ELEVATION.max, elevation)),
   };
 }

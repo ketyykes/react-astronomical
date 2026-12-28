@@ -9,7 +9,7 @@ export default {
   name: "Black hole",
   title: "Black holes: where not even light escapes",
   definition:
-    "A black hole is an object whose gravity is so strong that not even light can escape. One can form when a very massive star collapses at the end of its life. Most large galaxies also have a supermassive black hole at the center, with millions to billions of times the mass of the Sun.",
+    "A black hole is an object whose gravity is so strong that not even light can escape. One can form when a very massive star collapses at the end of its life. Most large galaxies also have a supermassive black hole at the center, with millions to tens of billions of times the mass of the Sun.",
   intro:
     "A black hole gives off no light of its own. The bright ring in the view is hot gas orbiting it, called an accretion disk. Gravity bends the disk's light as it passes the black hole, which creates the shape you see.",
   view: {
@@ -21,7 +21,7 @@ export default {
     elevation: {
       label: "Viewing angle",
       value: "{{degrees}}° above the disk",
-      top: "directly above the disk",
+      top: "directly above",
       min: "Close to the disk",
       max: "Directly above",
     },
@@ -34,14 +34,14 @@ export default {
     doppler: {
       label: "Doppler effect",
       reason:
-        "The inner disk orbits at half the speed of light. Because of the Doppler effect, the left side, which is moving toward you, looks brighter, and the right side, which is moving away, looks dimmer.",
+        "The inner disk orbits at half the speed of light. The Doppler effect brightens the left side, which is moving toward you, and dims the right side, which is moving away. From directly above, both sides look about the same.",
     },
     pause: "Pause rotation",
     play: "Play rotation",
     scene: {
       low: "The disk is actually flat. The arch above the shadow is light from behind the black hole, bent over the top by gravity before it reaches you. The thin arc below forms in the same way.",
       high: "From higher up, the arch at the back joins the disk in front to form a full loop. The thin bright ring hugging the shadow is light that traveled around the black hole first.",
-      top: "Seen from almost straight above, the disk is a complete ring. The shadow in the middle is larger than the black hole itself, because light that passes too close is also pulled in. The higher you go, the more evenly lit the two sides look.",
+      top: "Seen from almost straight above, the disk is a complete ring. The shadow in the middle is larger than the black hole itself, because light that passes too close is also pulled in.",
     },
   },
   fall: {

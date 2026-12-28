@@ -117,7 +117,7 @@ vec4 getDisk(vec3 view, float pixel) {
     float footprint = pixel * length(position + uDistance * uCenter) / sqrt(max(grazing, 0.02));
     float density = getDensity(radius, atan(position.z, position.x), footprint);
 
-    float edge = smoothstep(INNER, INNER + 0.35, radius) * smoothstep(OUTER, OUTER - 3.5, radius + 3.0 * (density - 0.4));
+    float edge = smoothstep(INNER, INNER + 0.35, radius) * (1.0 - smoothstep(OUTER - 3.5, OUTER, radius + 3.0 * (density - 0.4)));
     float alpha = edge * mix(0.8, 1.0, density);
     float brightness = 5.0 * pow(INNER * inverse, 2.0) * (0.05 + 3.0 * pow(density, 2.5));
     // 繞過半圈以上才抵達的光形成光子環；細到不容易看見，因此特別加亮

@@ -23,5 +23,7 @@ export function createWormholeRenderer(canvas: HTMLCanvasElement) {
     buildTable: (distance) => buildDeflectionTable(distance, TABLE_SIZE),
     tableSize: TABLE_SIZE,
     hasFarSky: true,
+    isCenterFixed: true,
+    slowFrame: 150,
   });
 }

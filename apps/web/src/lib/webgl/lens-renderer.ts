@@ -14,8 +14,7 @@ const FAR_SKY_SIZE = 256;
 // 垂直視角 62 度
 const HALF_VIEW = Math.tan((31 * Math.PI) / 180);
 const MAX_PIXEL_RATIO = 1.5;
-// 一幀超過這個毫秒數就算慢速裝置（多半沒有顯示卡），改用較低的解析度與較少的星點
-const SLOW_FRAME = 150;
+// 慢速裝置改用較低的解析度與較少的星點
 const REDUCED_PIXEL_SCALE = 0.5;
 const REDUCED_STAR_SCALE = 1 / 8;
 const NEAR_STARS = 8000;
@@ -55,9 +54,14 @@ export interface LensScene {
 export interface LensOverlay<View, Table> {
   // 輸出預乘透明度的顏色
   program: WebGLProgram;
-  setTable: (table: Table) => void;
-  // 設定自己的 uniform；共用的 uniform 已經設好
-  prepare: (view: View, isReduced: boolean) => void;
+  // 只在 setUp 使用的著色器
+  setUpProgram: WebGLProgram;
+  // 所有著色器都確認可用後執行一次
+  setUp: () => {
+    setTable: (table: Table) => void;
+    // 設定自己的 uniform；共用的 uniform 已經設好
+    prepare: (view: View, isReduced: boolean) => void;
+  };
 }
 
 export interface LensOptions<View, Table extends DeflectionTable> {
@@ -66,6 +70,10 @@ export interface LensOptions<View, Table extends DeflectionTable> {
   tableSize: number;
   // 穿過中央的光線能不能抵達另一側的天空，不能時中央是全黑
   hasFarSky: boolean;
+  // 中心是否永遠在 z 軸上，影響減量時留下哪些星點
+  isCenterFixed: boolean;
+  // 一幀超過這個毫秒數就算慢速裝置（多半沒有顯示卡）；持續播放的畫面要訂得低一些
+  slowFrame: number;
   // 貼圖使用 TEXTURE3 起的單元
   createOverlay?: (gl: WebGL2RenderingContext) => LensOverlay<View, Table>;
 }
@@ -76,7 +84,7 @@ export function getRadiansPerPixel(height: number): number {
 }
 
 /** 均勻分布在天球上的星點，由顯眼到不顯眼排列；同一個種子的星空永遠相同 */
-function createStars(count: number, seed: number): Float32Array {
+export function createStars(count: number, seed: number, isCenterFixed: boolean): Float32Array {
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
@@ -89,8 +97,9 @@ function createStars(count: number, seed: number): Float32Array {
     const flux = Math.min(1.6, 0.012 * (random() + 1e-4) ** -0.95);
     return [radius * Math.cos(longitude), radius * Math.sin(longitude), z, flux, random()];
   });
-  // 越接近正對蟲洞的方向，星光放大越多，會拉成愛因斯坦環
-  const getProminence = ([x, y, , flux]: number[]) => flux / Math.hypot(x, y);
+  // 越接近正對中心的方向，星光放大越多，會拉成愛因斯坦環；中心會移動時則只看亮度
+  const getProminence = ([x, y, , flux]: number[]) =>
+    isCenterFixed ? flux / Math.hypot(x, y) : flux;
   return new Float32Array(stars.sort((a, b) => getProminence(b) - getProminence(a)).flat());
 }
 
@@ -151,11 +160,11 @@ function createDarkSky(gl: WebGL2RenderingContext) {
   return texture;
 }
 
-function createStarArray(gl: WebGL2RenderingContext, count: number, seed: number) {
+function createStarArray(gl: WebGL2RenderingContext, stars: Float32Array) {
   const vertexArray = gl.createVertexArray();
   gl.bindVertexArray(vertexArray);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, createStars(count, seed), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, stars, gl.STATIC_DRAW);
   // 對應 STAR_VERTEX 的 location
   for (const [location, { size, offset }] of [
     { size: 3, offset: 0 },
@@ -183,7 +192,15 @@ export function getCamera(yaw: number, pitch: number): number[] {
 /** 建立繪製器；瀏覽器不支援 WebGL 2 或著色器無法編譯時回傳 null */
 export function createLensRenderer<View, Table extends DeflectionTable>(
   canvas: HTMLCanvasElement,
-  { getScene, buildTable, tableSize, hasFarSky, createOverlay }: LensOptions<View, Table>,
+  {
+    getScene,
+    buildTable,
+    tableSize,
+    hasFarSky,
+    isCenterFixed,
+    slowFrame,
+    createOverlay,
+  }: LensOptions<View, Table>,
 ): LensRenderer<View> | null {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
   if (!gl) {
@@ -197,11 +214,13 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
   const viewProgram = createProgram(gl, SCREEN_VERTEX, VIEW_FRAGMENT);
   const starProgram = createProgram(gl, STAR_VERTEX, STAR_FRAGMENT);
   const overlay = createOverlay?.(gl);
-  const programs = [skyProgram, viewProgram, starProgram];
+  const drawPrograms = [viewProgram, starProgram];
+  const setUpPrograms = [skyProgram];
   if (overlay) {
-    programs.push(overlay.program);
+    drawPrograms.push(overlay.program);
+    setUpPrograms.push(overlay.setUpProgram);
   }
-  for (const program of programs) {
+  for (const program of [...setUpPrograms, ...drawPrograms]) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       console.error(gl.getProgramInfoLog(program));
       destroy();
@@ -209,13 +228,18 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
     }
   }
 
+  const layer = overlay?.setUp();
   const nearSky = bakeSky(gl, skyProgram, true);
   const farSky = hasFarSky ? bakeSky(gl, skyProgram, false) : createDarkSky(gl);
   const starGroups = [
-    { isNearSky: true, count: NEAR_STARS, vertexArray: createStarArray(gl, NEAR_STARS, 1) },
+    {
+      isNearSky: true,
+      count: NEAR_STARS,
+      vertexArray: createStarArray(gl, createStars(NEAR_STARS, 1, isCenterFixed)),
+    },
   ];
   if (hasFarSky) {
-    const vertexArray = createStarArray(gl, FAR_STARS, 2);
+    const vertexArray = createStarArray(gl, createStars(FAR_STARS, 2, isCenterFixed));
     starGroups.push({ isNearSky: false, count: FAR_STARS, vertexArray });
   }
   const emptyArray = gl.createVertexArray();
@@ -243,7 +267,7 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
       focal: find("uFocal"),
     };
   };
-  const passes = programs.slice(1).map((program) => ({
+  const passes = drawPrograms.map((program) => ({
     program,
     uniforms: getUniforms(program),
   }));
@@ -272,7 +296,7 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
     const startedAt = performance.now();
     paint(view);
     finish();
-    isReduced = performance.now() - startedAt > SLOW_FRAME;
+    isReduced = performance.now() - startedAt > slowFrame;
   }
 
   function draw(view: View) {
@@ -312,7 +336,7 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
       table = buildTable(distance);
       gl.activeTexture(gl.TEXTURE0);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, tableSize, 1, gl.RED, gl.FLOAT, table.data);
-      overlay?.setTable(table);
+      layer?.setTable(table);
     }
 
     for (const { program, uniforms } of passes) {
@@ -350,10 +374,10 @@ export function createLensRenderer<View, Table extends DeflectionTable>(
       }
     }
 
-    if (overlay) {
+    if (overlay && layer) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(overlay.program);
-      overlay.prepare(view, isReduced);
+      layer.prepare(view, isReduced);
       gl.bindVertexArray(emptyArray);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

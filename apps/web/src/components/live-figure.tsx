@@ -19,6 +19,16 @@ const KEY_TURNS: Record<string, [number, number]> = {
   ArrowDown: [0, -KEY_STEP],
 };
 
+// 觸控移動超過這個距離（像素）才判斷是橫向拖曳還是直向捲動
+const TOUCH_THRESHOLD = 8;
+
+interface Drag {
+  x: number;
+  y: number;
+  // 滑鼠一按下就能轉動；觸控要先確認是橫向拖曳
+  isTurning: boolean;
+}
+
 /**
  * 可以拖曳與用方向鍵操作的即時畫面，只在畫面需要改變時重繪；
  * 底下的靜態圖由伺服器輸出，不執行 JavaScript 或無法即時繪製時也看得到
@@ -49,14 +59,14 @@ export function LiveFigure<View>({
   isLive: boolean | null;
   onLiveChange: (isLive: boolean) => void;
   onVisibleChange: (isVisible: boolean) => void;
-  // 弧度，往右、往上為正
+  // 弧度；按右、上方向鍵或往左、往下拖曳時為正，由頁面決定怎麼轉動
   onTurn: (yaw: number, pitch: number) => void;
 }) {
   const hintId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<LensRenderer<View> | null>(null);
   const isVisibleRef = useRef(true);
-  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<Drag | null>(null);
 
   // 離開視窗時不繪製，回來時再補畫
   const drawLatest = useEffectEvent(() => {
@@ -123,23 +133,39 @@ export function LiveFigure<View>({
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.isPrimary && event.button === 0) {
       event.currentTarget.setPointerCapture(event.pointerId);
-      pointerRef.current = { x: event.clientX, y: event.clientY };
+      dragRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+        isTurning: event.pointerType === "mouse",
+      };
     }
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const previous = pointerRef.current;
+    const previous = dragRef.current;
     if (!previous || !event.isPrimary) {
       return;
     }
-    pointerRef.current = { x: event.clientX, y: event.clientY };
-    // 畫面跟著指標走，像是抓住星空
-    const scale = getRadiansPerPixel(event.currentTarget.clientHeight);
-    onTurn((previous.x - event.clientX) * scale, (event.clientY - previous.y) * scale);
+    const x = event.clientX - previous.x;
+    const y = event.clientY - previous.y;
+    if (!previous.isTurning && Math.hypot(x, y) < TOUCH_THRESHOLD) {
+      return;
+    }
+    // 直向手勢是在捲動頁面，瀏覽器接手之前也不能轉動
+    if (!previous.isTurning && Math.abs(x) <= Math.abs(y)) {
+      endDrag();
+      return;
+    }
+    dragRef.current = { x: event.clientX, y: event.clientY, isTurning: true };
+    // 確認是橫向拖曳之前的移動不算，畫面才不會跳一下
+    if (previous.isTurning) {
+      const scale = getRadiansPerPixel(event.currentTarget.clientHeight);
+      onTurn(-x * scale, y * scale);
+    }
   }
 
   function endDrag() {
-    pointerRef.current = null;
+    dragRef.current = null;
   }
 
   function handleKeyDown(event: KeyboardEvent) {

@@ -75,7 +75,8 @@ test("doppler_toggle_brightens_one_side", async ({ page }) => {
   const canvas = await openLiveView(page);
   const doppler = page.getByRole("checkbox", { name: "都卜勒效應" });
   await expect(doppler).toBeChecked();
-  await expect(page.getByText(/朝你轉來的左側比較亮/)).toBeVisible();
+  const reason = page.getByText(/都卜勒效應會讓朝你轉來的左側變亮/);
+  await expect(reason).toBeVisible();
   const withDoppler = await getSideRatio(canvas);
 
   await doppler.press("Space");
@@ -137,7 +138,7 @@ test("black_hole_page_works_without_webgl", async ({ page, browser, request, bas
         .first()
         .getByText(/顏色與亮度經過調整/),
     ).toBeVisible();
-    await expect(target.getByText(/朝你轉來的左側比較亮/)).toBeVisible();
+    await expect(target.getByText(/都卜勒效應會讓朝你轉來的左側變亮/)).toBeVisible();
   };
   await checkContent(page);
   expect(errors).toEqual([]);
@@ -304,4 +305,113 @@ test("time_dilation_and_black_hole_link_to_each_other", async ({ page }) => {
   await page.getByRole("main").getByRole("link", { name: "時間過得愈慢" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("時間會變慢");
   await expect(page).toHaveURL("/time-dilation?mode=gravity");
+});
+
+test("vertical_swipe_scrolls_without_turning", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const canvas = await openLiveView(page);
+  const session = await context.newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", ratio: number) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          type === "touchEnd"
+            ? []
+            : [
+                {
+                  x: box.x + box.width / 2 + dx * ratio,
+                  y: box.y + box.height / 2 + dy * ratio,
+                },
+              ],
+      });
+    await touch("touchStart", 0);
+    for (let step = 1; step <= 40; step++) {
+      await touch("touchMove", step / 40);
+    }
+    await touch("touchEnd", 1);
+  };
+  const angle = page.getByRole("slider", { name: "觀看角度" });
+  const start = await angle.inputValue();
+  const front = await canvas.screenshot();
+  const scrolled = await page.evaluate(() => window.scrollY);
+
+  await swipe(4, -160);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled);
+  await expect(angle).toHaveValue(start);
+  expect(front.equals(await canvas.screenshot())).toBe(true);
+
+  await swipe(160, 4);
+  await expect.poll(async () => front.equals(await canvas.screenshot())).toBe(false);
+  await context.close();
+});
+
+test("black_hole_reduces_drawing_on_slower_device", async ({ page }) => {
+  const canvas = page.locator("canvas");
+  const getScale = () => canvas.evaluate((el: HTMLCanvasElement) => el.width / el.clientWidth);
+  // 不實際繪製，只模擬每一幀的耗時；盤面會持續旋轉，因此比蟲洞頁更早減量
+  await page.addInitScript(() => {
+    const prototype = WebGL2RenderingContext.prototype;
+    prototype.drawArrays = () => {};
+    prototype.drawArraysInstanced = () => {};
+    prototype.readPixels = () => {
+      const end = performance.now() + Number(sessionStorage.getItem("frame") ?? 0);
+      while (performance.now() < end);
+    };
+  });
+  for (const [path, frame, scale] of [
+    ["/black-hole", 0, 1],
+    ["/black-hole", 80, 0.5],
+    ["/wormhole", 80, 1],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate((value) => sessionStorage.setItem("frame", String(value)), frame);
+    await page.reload();
+    await expect(canvas).toBeVisible();
+    expect(await getScale(), `${path} ${frame}`).toBeCloseTo(scale, 2);
+  }
+});
+
+test("black_hole_falls_back_when_disk_texture_fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    const prototype = WebGL2RenderingContext.prototype;
+    const { shaderSource } = prototype;
+    prototype.shaderSource = function (shader, source) {
+      // 只有產生盤面紋路的著色器有這個 uniform
+      shaderSource.call(this, shader, source.includes("uniform vec2 uSize;") ? "" : source);
+    };
+  });
+  await page.goto("/black-hole");
+  await expect(page.getByText(/瀏覽器無法顯示即時畫面/)).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("scene_text_keeps_controls_in_place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    for (const path of ["/black-hole", "/en/black-hole"]) {
+      await page.goto(path);
+      await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 });
+      const status = page.getByRole("status");
+      const slider = page.getByRole("slider").first();
+      const texts = new Set<string>();
+      const tops = new Set<number>();
+      for (const elevation of ["10", "50", "90"]) {
+        await slider.fill(elevation);
+        await expect(slider).toHaveValue(elevation);
+        await expect.poll(async () => texts.has(await status.innerText())).toBe(false);
+        texts.add(await status.innerText());
+        tops.add(
+          await page
+            .getByRole("checkbox")
+            .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY)),
+        );
+      }
+      expect([...tops], `${path} ${width}`).toHaveLength(1);
+    }
+  }
 });
