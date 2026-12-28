@@ -13,6 +13,8 @@ const NAMESPACES = new Set<string>(Object.keys(resources[DEFAULT_LOCALE]));
 // 打包時會從路由檔移除的匯出，連同只有它們用到的匯入
 const SERVER_EXPORTS = new Set(["loader", "action", "middleware", "headers"]);
 
+const FAQ_SECTION = join(SRC, "components/faq-section.tsx");
+
 interface Module {
   imports: string[];
   /** 用到的分類與所在位置 */
@@ -70,8 +72,7 @@ function findVariable(source: ts.SourceFile, name: string): ts.Expression | unde
   return undefined;
 }
 
-function readModule(path: string): Module {
-  const source = parse(path);
+function readModule(path: string, source = parse(path)): Module {
   const isRoute = path.startsWith(join(SRC, "routes")) || path === join(SRC, "root.tsx");
   const statements = source.statements.filter((item) => !(isRoute && isServerExport(item)));
   const imports = new Set<string>();
@@ -122,8 +123,8 @@ function readModule(path: string): Module {
           position,
           imported,
         );
-      } else if (expression.text !== "namespace") {
-        // 由 props 的 namespace 傳入時，在傳入的地方收集
+      } else if (path !== FAQ_SECTION || expression.text !== "namespace") {
+        // FaqSection 的分類由 props 傳入，在使用它的地方收集
         fail(position);
       }
     } else {
@@ -161,6 +162,18 @@ function readModule(path: string): Module {
     fail(node);
   }
 
+  /** t() 或 i18nKey 的鍵；冒號前面必須是寫明的分類，不可為 `${ns}:${key}`、ns + ":title" */
+  function checkKey(node: ts.Node) {
+    if (ts.isTemplateExpression(node)) {
+      const hasColon = node.templateSpans.some(({ literal }) => literal.text.includes(":"));
+      if (hasColon && !node.head.text.includes(":")) fail(node);
+    } else if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+      const hasColon = (item: ts.Node) => ts.isStringLiteralLike(item) && item.text.includes(":");
+      if (hasColon(node.right) && !node.left.getText().includes(":")) fail(node);
+    }
+    ts.forEachChild(node, checkKey);
+  }
+
   function visit(node: ts.Node) {
     if (ts.isTypeNode(node)) return;
 
@@ -177,7 +190,13 @@ function readModule(path: string): Module {
       } else if (name === "getFixedT") {
         if (second) addNamespaces(second, node);
         else addUse("common", node);
+      } else if (name === "t" && first) {
+        checkKey(first);
       }
+    } else if (ts.isJsxAttribute(node) && node.name.getText() === "i18nKey") {
+      if (node.initializer) checkKey(node.initializer);
+    } else if (ts.isJsxSpreadAttribute(node)) {
+      if (node.parent.parent.tagName.getText() === "FaqSection") fail(node);
     } else if (ts.isJsxAttribute(node) && /^(ns|namespace)$/.test(node.name.getText())) {
       const value = node.initializer;
       if (!value) fail(node);
@@ -186,6 +205,8 @@ function readModule(path: string): Module {
       else fail(node);
     } else if (ts.isPropertyAssignment(node) && node.name.getText() === "ns") {
       addNamespaces(node.initializer, node);
+    } else if (ts.isShorthandPropertyAssignment(node) && node.name.text === "ns") {
+      addNamespaces(node.name, node);
     } else if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) {
       // 「分類:鍵」，後半可以是動態的，例如 `sky:planets.${id}`
       const [, prefix] = /^([a-z-]+):(?!\s)/.exec(node.text) ?? [];
@@ -290,4 +311,51 @@ test("routes_register_every_text_they_use", () => {
   for (const route of ROUTES) check(route, collect([route]));
 
   expect(problems).toEqual([]);
+});
+
+test("unclear_namespaces_are_rejected", () => {
+  function read(code: string, file = "routes/example.tsx") {
+    const path = join(SRC, file);
+    return () =>
+      readModule(
+        path,
+        ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX),
+      ).uses.map(({ namespace }) => namespace);
+  }
+
+  for (const code of [
+    "useTranslation(namespace);",
+    "resources[locale][namespace];",
+    "<FaqSection namespace={namespace} />;",
+    "<FaqSection {...props} />;",
+    "t(`${ns}:${key}`);",
+    "t(isShort ? `${ns}:${key}` : key);",
+    'i18n.t(ns + ":title");',
+    't(ns + ":" + key);',
+    "t(key, { ns });",
+    "<Trans t={t} i18nKey={`${ns}:${key}`} />;",
+  ]) {
+    expect.soft(read(`import resources from "@/locales";\n${code}`), code).toThrow("無法判斷");
+  }
+
+  expect(read("useTranslation(namespace);", "components/faq-section.tsx")()).toEqual([]);
+  expect(read('const ns = "sky"; t(key, { ns });')()).toEqual(["sky"]);
+  expect(
+    read('t("sky:planets." + id); t(`list.${id}`, { time: `${hours}:${minutes}` });')(),
+  ).toEqual(["sky"]);
+});
+
+test("each_text_file_registers_its_own_namespace", () => {
+  const files = globSync("*.ts", { cwd: TEXTS }).map((file) => file.replace(/\.ts$/, ""));
+  expect(files.sort()).toEqual([...NAMESPACES].sort());
+
+  for (const name of files) {
+    expect.soft(readFileSync(join(TEXTS, `${name}.ts`), "utf8"), `locales/texts/${name}.ts`)
+      .toBe(`import { registerTexts } from "..";
+import en from "../en/${name}";
+import zhTW from "../zh-TW/${name}";
+
+registerTexts("${name}", { "zh-TW": zhTW, en });
+`);
+  }
 });
