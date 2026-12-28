@@ -26,7 +26,7 @@ export function NightDetail({ night, city }: { night: MilkyWayNight; city: City 
   const { moon, reason } = night;
 
   return (
-    <section data-testid="night-detail" className="tabular-nums">
+    <section data-testid="night-detail" className="tabular-nums print:break-inside-avoid">
       <h3 className="text-2xl font-bold">
         <time dateTime={night.date}>
           {t("detail.title", { date: formatNightDate(night.date, locale) })}

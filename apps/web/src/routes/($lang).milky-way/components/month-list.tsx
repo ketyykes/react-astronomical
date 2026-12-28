@@ -29,7 +29,7 @@ export function MonthList({ nights, city }: { nights: MilkyWayNight[]; city: Cit
           <li
             key={month}
             data-testid="month-best"
-            className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr]"
+            className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr] print:break-inside-avoid"
           >
             <span className="text-muted-foreground">
               {formatMonth(new Date(`${month}-01`), locale, "UTC", "short")}

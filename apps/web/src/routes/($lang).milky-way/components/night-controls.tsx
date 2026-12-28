@@ -39,7 +39,7 @@ export function NightControls({ selection }: { selection: SelectedNight }) {
   }, []);
 
   return (
-    <Form method="get" preventScrollReset aria-label={t("controls.label")}>
+    <Form method="get" preventScrollReset aria-label={t("controls.label")} className="print:hidden">
       {otherParams.map(([name, value]) => (
         <input key={`${name}=${value}`} type="hidden" name={name} value={value} />
       ))}

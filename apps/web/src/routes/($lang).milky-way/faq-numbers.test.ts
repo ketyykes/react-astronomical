@@ -29,9 +29,11 @@ test("faq_numbers_match_calculation", () => {
       );
       const last = season.at(-1)!.date.slice(5);
       expect(last >= "11-01" && last <= "11-05", label).toBe(true);
-      // 2 月清晨 4 點左右、4 月半夜以後才升起，9 月半夜前落下
+      // 2 月清晨 4 點左右、4 月大約半夜（前後一小時多）升到 10 度，9 月半夜前落下
       expect(getStart("02-15"), label).toMatch(/^0[34]:/);
       expect(getStart("04-15"), label).toMatch(/^(23:[45]|00:)/);
+      expect(getStart("04-01"), label).toMatch(/^0(0:|1:[01])/);
+      expect(getStart("04-30"), label).toMatch(/^(22:[45]|23:)/);
       expect(getEnd("09-01"), label).toMatch(/^23:/);
       // 6 月中最久，7 個多小時
       const longest = season.reduce((best, night) =>

@@ -30,7 +30,7 @@ export default {
     over: "Tonight’s chance to see the brightest part of the Milky Way, its center, is over: {{window}}.",
     hidden:
       "Not tonight. From {{city}} you can’t see the brightest part of the Milky Way, its center: {{reason}}.",
-    low: "{{city}} is too far north to see the brightest part of the Milky Way, its center, at any time of year: it only climbs to {{altitude}}°, right above the horizon. You need to be south of about 51° N for it to rise above 10°.",
+    low: "From {{city}}, the brightest part of the Milky Way, its center, stays very low all year. It only climbs to {{altitude}}°, short of the 10° we count as visible, so it is very hard to see. You need to be south of about 51° N for it to rise above 10°.",
     lowOther:
       "You can still see fainter parts of the Milky Way, such as the stretch through <cyg>Cygnus</cyg>, high in the sky on summer and autumn evenings.",
     next: "The next chance is {{window}}. At its highest it is {{height}} in the {{direction}}.",
@@ -54,9 +54,11 @@ export default {
     dark: "Dark, but the center is too low",
     day: "Day",
     caption:
-      "The darker the background, the darker the sky. Between the two thin lines, the center is above 10°. Select any night on the chart, or use the arrow keys.",
+      "Each strip is one night, from evening to morning. The color marked “Visible” shows when you can see the Milky Way; the gaps are nights with too much moonlight. Between the two thin lines, the center is above 10°.",
     captionLow:
-      "The darker the background, the darker the sky. Select any night on the chart, or use the arrow keys, to see the Moon that night.",
+      "Each strip is one night, from evening to morning. The center stays below 10° all year, so no hours are marked as visible.",
+    shades: "The background goes from light to dark: daytime, twilight, and a fully dark sky.",
+    hint: "Select any night on the chart for its exact times, or use the arrow keys.",
     rules:
       "It counts as visible when the sky is fully dark (the Sun is at least 18° below the horizon), the center is above 10°, and the Moon has set or is less than 15% lit, for at least 30 minutes in a row. Weather, light pollution and terrain are not included.",
   },
@@ -65,7 +67,7 @@ export default {
     previous: "Previous day",
     next: "Next day",
     tonight: "Tonight",
-    date: "Go to date",
+    date: "Go to night (date it begins)",
     submit: "Go",
   },
   detail: {
@@ -105,13 +107,13 @@ export default {
     },
     eyes: {
       title: "Give your eyes 20 minutes",
-      text: "Your eyes <eyes>take 20 to 30 minutes to adapt fully to the dark</eyes>, and one look at a bright phone sets them back. If you need light, use red light. The night vision theme on this site is red only.",
+      text: "Your eyes <eyes>take 20 to 30 minutes to adapt fully to the dark</eyes>, and bright light, such as a phone screen, slows this down. If you need light, use red light. The night vision theme on this site is red only.",
     },
     where: {
       title: "Look for Scorpius and Sagittarius",
-      text: "The brightest part of the Milky Way <where>is next to Scorpius and Sagittarius</where>. Find the curved tail of <sco>Scorpius</sco>. The center is to its left, near the teapot shape of <sgr>Sagittarius</sgr>.",
+      text: "The brightest part of the Milky Way <where>is toward Scorpius and Sagittarius</where>. Find the curved tail of <sco>Scorpius</sco>. The center is to its left, near the teapot shape of <sgr>Sagittarius</sgr>.",
       southText:
-        "The brightest part of the Milky Way <where>is next to Scorpius and Sagittarius</where>. Find the curved tail of <sco>Scorpius</sco>. The center is between it and the teapot shape of <sgr>Sagittarius</sgr>.",
+        "The brightest part of the Milky Way <where>is toward Scorpius and Sagittarius</where>. Find the curved tail of <sco>Scorpius</sco>. The center is between it and the teapot shape of <sgr>Sagittarius</sgr>.",
     },
     look: {
       title: "Expect gray, not color",
@@ -127,7 +129,7 @@ export default {
     taiwan: {
       question: "Which months can you see the Milky Way in Taiwan?",
       answer:
-        "The brightest part is visible from about early February to early November. In February you have to wait until around 4 am, and in April until after midnight. Mid-June is the longest, at more than 7 hours. From September, look as soon as it gets dark, because it sets before midnight. Avoid the days around full moon and pick a cloudless night. This is based on our calculations for Taipei and Kaohsiung.",
+        "The brightest part is visible from about early February to early November. In February you have to wait until around 4 am, and in April until around midnight. Mid-June is the longest, at more than 7 hours. From September, look as soon as it gets dark, because it sets before midnight. Avoid the days around full moon and pick a cloudless night. This is based on our calculations for Taipei and Kaohsiung.",
     },
     eye: {
       question: "Can you see the Milky Way with the naked eye?",
@@ -140,7 +142,7 @@ export default {
         "No. City light brightens the sky and drowns it out. <atlas>A third of humanity can’t see the Milky Way from where they live</atlas>. A bright Moon has the same effect, so we only count the hours without moonlight.",
     },
     winter: {
-      question: "Why can’t I see it in winter?",
+      question: "Why can’t I see it in the northern winter?",
       answer:
         "What you can’t see in the northern winter is the brightest part. Around December 18 each year, the Sun and the center of the Milky Way are in almost the same direction. They rise and set together, so the center is below the horizon when it is dark. On winter evenings you see <winter>the outer, fainter part of the Milky Way</winter>, such as the stretch next to <ori>Orion</ori>.",
     },

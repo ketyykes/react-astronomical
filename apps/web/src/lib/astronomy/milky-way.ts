@@ -150,8 +150,9 @@ const INTERMEDIATE_PHASES: MoonPhaseName[] = [
   "waningCrescent",
 ];
 
-/** 朔望前後 6 度內算朔望，與站上其他頁面相同 */
-function getPhaseName(angle: number): MoonPhaseName {
+/** 朔望與上下弦前後 6 度內算朔望弦，與站上其他頁面相同。朔後十多小時已超過 6 度，但亮面不到 1%、還看不到月亮，也算新月 */
+function getPhaseName(angle: number, illumination: number): MoonPhaseName {
+  if (illumination < 0.01) return "new";
   const nearest = Math.round(angle / 90);
   if (Math.abs(angle - nearest * 90) <= 6) {
     return PRINCIPAL_PHASES[nearest % 4];
@@ -169,7 +170,7 @@ function getMoonPhase(time: number): MilkyWayNight["moon"] {
       (MOON_DISTANCE_AU - elongation) /
         Math.sqrt(1 + MOON_DISTANCE_AU ** 2 - 2 * MOON_DISTANCE_AU * elongation)) /
     2;
-  return { phaseAngle, phase: getPhaseName(phaseAngle), illumination };
+  return { phaseAngle, phase: getPhaseName(phaseAngle, illumination), illumination };
 }
 
 // 相鄰兩次檢查時差的間隔。清單中的時區在這段時間內最多調整一次

@@ -3,7 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
-import { DEFAULT_LOCALE, type Locale, parseLocalePrefix } from "@/i18n/config";
+import { useLocale } from "@/hooks/use-locale";
+import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getMilkyWayNights, getTonightDate, YEAR_NIGHTS } from "@/lib/astronomy/milky-way";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
@@ -41,20 +42,6 @@ export function shouldRevalidate({
   return !isSamePage && defaultShouldRevalidate;
 }
 
-function buildFaq(locale: Locale) {
-  const { title: _, ...questions } = resources[locale]["milky-way"].faq;
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: Object.values(questions).map(({ question, answer }) => ({
-      "@type": "Question",
-      name: question,
-      // 去掉連結的標籤
-      acceptedAnswer: { "@type": "Answer", text: answer.replaceAll(/<\/?\w+>/g, "") },
-    })),
-  };
-}
-
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const { common, "milky-way": page } = resources[locale];
@@ -67,18 +54,16 @@ export function meta({ params, matches }: Route.MetaArgs) {
     locale,
     title: page.meta.title,
     description: page.meta.description,
-    jsonLd: [
-      buildBreadcrumbs(origin, locale, [
-        { name: common.site.name, path: "/" },
-        { name: page.name, path },
-      ]),
-      buildFaq(locale),
-    ],
+    jsonLd: buildBreadcrumbs(origin, locale, [
+      { name: common.site.name, path: "/" },
+      { name: page.name, path },
+    ]),
   });
 }
 
 export default function MilkyWay({ loaderData: { city, now, first } }: Route.ComponentProps) {
   const { t } = useTranslation(["milky-way", "cities"]);
+  const { locale } = useLocale();
   // 伺服器與瀏覽器各算一次約 2 毫秒，比傳送整年的結果省
   const nights = useMemo(() => getMilkyWayNights(first, YEAR_NIGHTS, city), [first, city]);
   const selection = useSelectedNight(nights);
@@ -103,9 +88,18 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
         <h2 id="chart-title" className="text-2xl font-bold">
           {t("chart.title")}
         </h2>
-        <p className="mt-3 mb-6 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-          {t(nights[0].reason === "low" ? "chart.captionLow" : "chart.caption")}
-        </p>
+        <div className="mt-3 mb-6 max-w-prose space-y-1 text-sm leading-relaxed text-pretty text-muted-foreground">
+          <p>
+            {[
+              t(nights[0].reason === "low" ? "chart.captionLow" : "chart.caption"),
+              t("chart.shades"),
+            ].join(locale === "en" ? " " : "")}
+          </p>
+          {/* 只有能操作時才說明怎麼操作 */}
+          <p data-md-skip className="noscript:hidden print:hidden">
+            {t("chart.hint")}
+          </p>
+        </div>
         <YearChart selection={selection} />
         <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
           <NightControls selection={selection} />

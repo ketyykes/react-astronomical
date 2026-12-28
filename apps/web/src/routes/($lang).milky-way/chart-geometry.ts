@@ -15,8 +15,9 @@ export const HOURS = [18, 21, 0, 3, 6].map((hour) => ({
 const CLOCK_CHANGE_MINUTE = 14 * 60;
 // 線條相鄰兩晚相差超過這麼多時斷開，例如調整時鐘或超出圖的範圍
 const MAX_STEP = 30;
-// 兩個標示至少相隔這麼多晚
-const MIN_LABEL_DISTANCE = 35;
+// 標示之間、標示與圖的頭尾至少相隔這麼多晚，最窄的圖上文字才不會重疊或超出
+const MIN_LABEL_DISTANCE = 55;
+const LABEL_MARGIN = 35;
 
 /** 時刻在圖上的位置（分鐘），依當地時鐘；可能超出範圍 */
 export function getMinute(time: number, night: MilkyWayNight): number {
@@ -79,63 +80,85 @@ const getMiddle = ({ start, end }: Interval) => (start + end) / 2;
 const getLongest = (intervals: Interval[]) =>
   intervals.reduce((longest, item) => (getLength(item) > getLength(longest) ? item : longest));
 
+/** 連續符合條件的每一段，start 與 end 是頭尾兩晚 */
+function getRuns(
+  nights: MilkyWayNight[],
+  isIncluded: (night: MilkyWayNight) => boolean,
+): Interval[] {
+  const runs: Interval[] = [];
+  for (const [index, night] of nights.entries()) {
+    if (!isIncluded(night)) continue;
+    const last = runs.at(-1);
+    if (last?.end === index - 1) {
+      last.end = index;
+    } else {
+      runs.push({ start: index, end: index });
+    }
+  }
+  return runs;
+}
+
 /** 直接標在圖上的文字，各選一處看得最清楚的地方 */
 export function getChartLabels(nights: MilkyWayNight[]): ChartLabel[] {
   const labels: ChartLabel[] = [];
-  const add = (key: ChartLabel["key"], index: number, interval: Interval) =>
-    labels.push({ key, index, minute: getMinute(getMiddle(interval), nights[index]) });
-  /** 分數最高的一晚；分數為 0 的不算 */
-  const findBest = (getScore: (night: MilkyWayNight, index: number) => number) => {
-    const scores = nights.map(getScore);
-    const highest = Math.max(...scores);
-    return highest > 0 ? scores.indexOf(highest) : null;
-  };
+  const lastIndex = nights.length - 1 - LABEL_MARGIN;
+  const isFree = (index: number) =>
+    index >= LABEL_MARGIN &&
+    index <= lastIndex &&
+    labels.every((label) => Math.abs(label.index - index) >= MIN_LABEL_DISTANCE);
 
-  const visible = findBest(({ minutes }) => minutes);
-  if (visible !== null) {
-    add("visible", visible, getLongest(nights[visible].windows));
-    // 標在另一次滿月，太近會疊在一起
-    const moonlit = findBest(({ reason, darkCore }, index) => {
-      const distance = Math.abs(index - visible);
-      return reason === "moon" && distance >= MIN_LABEL_DISTANCE
-        ? getLength(getLongest(darkCore)) / distance
-        : 0;
-    });
-    if (moonlit !== null) add("moonlit", moonlit, getLongest(nights[moonlit].darkCore));
-  }
-
-  const dark = getMiddleOfLongestRun(
-    nights,
-    (night) => night.dark !== null && (night.reason === "sun" || night.reason === "low"),
-  );
-  if (dark !== null) add("dark", dark, nights[dark].dark!);
-
-  // 日落最晚的時候，白天的部分最寬
-  const edge = 20;
-  const day = nights.reduce((latest, night, index) => {
-    if (index < edge || index >= nights.length - edge || !night.sunDown) return latest;
-    const sunset = getMinute(night.sunDown.start, night);
-    const current = nights[latest].sunDown;
-    return !current || sunset > getMinute(current.start, nights[latest]) ? index : latest;
-  }, edge);
-  labels.push({ key: "day", index: day, minute: 50 });
-  return labels;
-}
-
-/** 連續符合條件最久的一段的中間；太短放不下文字時為 null */
-function getMiddleOfLongestRun(
-  nights: MilkyWayNight[],
-  isIncluded: (night: MilkyWayNight) => boolean,
-): number | null {
-  const minimum = 30;
-  let best = { start: 0, length: 0 };
-  let start = 0;
-  for (const [index, night] of nights.entries()) {
-    if (!isIncluded(night)) {
-      start = index + 1;
-    } else if (index + 1 - start > best.length) {
-      best = { start, length: index + 1 - start };
+  /** 標在某一條的正中間；放得下的幾條裡選那一晚的時段最長的 */
+  function addToStripe(key: "visible" | "moonlit", isIncluded: (night: MilkyWayNight) => boolean) {
+    const [best] = getRuns(nights, isIncluded)
+      .map((run) => Math.round(getMiddle(run)))
+      .filter(isFree)
+      .map((index) => ({ index, interval: getLongest(nights[index].darkCore) }))
+      .sort((a, b) => getLength(b.interval) - getLength(a.interval));
+    if (best) {
+      const minute = getMinute(getMiddle(best.interval), nights[best.index]);
+      labels.push({ key, index: best.index, minute });
     }
   }
-  return best.length < minimum ? null : best.start + Math.floor(best.length / 2);
+
+  // 整晚都沒有月光的那幾晚
+  addToStripe(
+    "visible",
+    ({ windows, darkCore }) =>
+      windows.length > 0 &&
+      windows[0].start === darkCore[0].start &&
+      windows.at(-1)!.end === darkCore.at(-1)!.end,
+  );
+  addToStripe("moonlit", ({ reason }) => reason === "moon");
+
+  // 全黑但銀河中心太低的部分，取最長一段裡最靠近中間的位置
+  const isLow = ({ dark, reason }: MilkyWayNight) =>
+    dark !== null && (reason === "sun" || reason === "low");
+  const lowRuns = getRuns(nights, isLow);
+  if (lowRuns.length > 0) {
+    const middle = getMiddle(getLongest(lowRuns));
+    const [index] = nights
+      .map((_, item) => item)
+      .filter((item) => isFree(item) && isLow(nights[item]))
+      .sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+    if (index !== undefined) {
+      const minute = getMinute(getMiddle(nights[index].dark!), nights[index]);
+      labels.push({ key: "dark", index, minute });
+    }
+  }
+
+  // 日落最晚的時候，白天的部分最寬
+  let day = LABEL_MARGIN;
+  for (let index = LABEL_MARGIN; index <= lastIndex; index++) {
+    const { sunDown } = nights[index];
+    const latest = nights[day].sunDown;
+    if (
+      sunDown &&
+      latest &&
+      getMinute(sunDown.start, nights[index]) > getMinute(latest.start, nights[day])
+    ) {
+      day = index;
+    }
+  }
+  labels.push({ key: "day", index: day, minute: 50 });
+  return labels;
 }

@@ -150,6 +150,8 @@ test("core_windows_match_ephemeris", () => {
     }
   }
   expect(compared).toBeGreaterThan(100);
+  // 頁面上寫「相差不到 1 分鐘」
+  expect(largest).toBeLessThan(MINUTE);
   console.log(`與天文函式庫的最大差距 ${(largest / MINUTE).toFixed(2)} 分鐘，共 ${compared} 段`);
 
   // 最高的時刻與高度：無月的七月，台北在中天時最高
@@ -157,6 +159,9 @@ test("core_windows_match_ephemeris", () => {
   const observer = new Observer(25.03, 121.56, 0);
   const transit = SearchHourAngle(Body.Star1, observer, 0, new Date(summer.noon));
   expect(summer.reason).toBeNull();
+  // 朔後半天，亮面不到 1%：顯示的是 0%，仍稱為新月
+  expect(summer.moon.illumination).toBeLessThan(0.01);
+  expect(summer.moon.phase).toBe("new");
   expect(summer.best!.altitude).toBeCloseTo(transit.hor.altitude, 0);
   expect(Math.abs(summer.best!.time - transit.time.date.getTime())).toBeLessThan(TOLERANCE);
   expect(summer.best!.azimuth).toBeCloseTo(180, 0);

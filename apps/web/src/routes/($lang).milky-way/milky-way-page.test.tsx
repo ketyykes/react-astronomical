@@ -60,7 +60,9 @@ test("answer_covers_every_situation", () => {
   expect(getAnswer("2026-12-28T18:00:00+08:00", "taipei")).toMatch(
     /太陽的方向太接近.*下一次是 2月3日凌晨 04:4\d 到 05:1\d，最高時在東南方低空，約 16 度。/,
   );
-  expect(getAnswer("2027-07-04T18:00:00+01:00", "london")).toMatch(/最高只到 9\.5 度.*天鵝座/);
+  expect(getAnswer("2027-07-04T18:00:00+01:00", "london")).toMatch(
+    /^倫敦緯度太高.*最高只到 9\.5 度，不到本站 10 度的標準，很難看到。.*天鵝座/,
+  );
   expect(getAnswer("2027-07-04T18:00:00+10:00", "sydney", "en")).toMatch(
     /^Yes, tonight\..* July 4, 18:2\d to .* the next day\. It is highest at .*, about 85° up in the N\./,
   );

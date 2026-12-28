@@ -11,11 +11,12 @@ import { resolveCity } from "../src/lib/cities";
 import { formatTime } from "../src/lib/format-time";
 
 const TAIPEI = resolveCity("taipei");
-const LONDON_REASON = "倫敦的緯度太高";
+const LONDON_REASON = "倫敦緯度太高，銀河最亮的部分（銀河中心）整年都很低";
 
 const getSlider = (page: Page) => page.getByRole("slider", { name: "選擇日期" });
+const getPlot = (page: Page) => page.getByRole("img", { name: /12 months|12 個月/ });
 const getDetail = (page: Page) => page.getByTestId("night-detail");
-const getField = (page: Page) => page.getByLabel("跳到日期");
+const getField = (page: Page) => page.getByLabel("跳到哪一晚（以開始的日期為準）");
 
 /** hydrate 之前按鍵不會有反應，因此重試到日期改變 */
 async function waitForHydration(page: Page) {
@@ -49,6 +50,7 @@ test("milky_way_page_answers_tonight", async ({ browser, baseURL }) => {
   // 沒有 JavaScript 時以表單送出日期，不顯示按了沒有反應的控制項
   await expect(getSlider(page)).toBeHidden();
   await expect(page.getByRole("button", { name: "後一天" })).toBeHidden();
+  await expect(page.getByText(/方向鍵/)).toBeHidden();
   const date = addDays(tonight.date, 100);
   await getField(page).fill(date);
   await page.getByRole("button", { name: "前往" }).click();
@@ -124,12 +126,60 @@ for (const [name, viewport] of Object.entries({
     await page.reload();
     await expect(time).toHaveAttribute("datetime", selected);
 
+    // 選取線旁標出日期，在頭尾也不超出圖
+    const tag = page.getByTestId("selected-date");
+    await waitForHydration(page);
+    for (const [key, date] of [
+      ["End", nights[365].date],
+      ["Home", first],
+    ]) {
+      await slider.press(key);
+      const [, month, day] = date.split("-").map(Number);
+      await expect(tag).toHaveText(`${month}月${day}日`);
+      const plot = (await slider.boundingBox())!;
+      const box = (await tag.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(plot.x - 1);
+      expect(box.y).toBeGreaterThanOrEqual(plot.y - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(plot.x + plot.width + 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(plot.y + plot.height + 1);
+    }
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBe(0);
   });
 }
+
+test("chart_labels_do_not_overlap", async ({ page }) => {
+  for (const width of [320, 640, 820]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/en/milky-way");
+    const plot = (await getPlot(page).boundingBox())!;
+    const labels = page.getByTestId("chart-label");
+    await expect(labels.filter({ hasText: "Visible" })).toBeVisible();
+    const boxes = await labels.evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().toJSON() as DOMRect),
+    );
+    for (const [index, a] of boxes.entries()) {
+      expect(a.left, `${width}`).toBeGreaterThanOrEqual(plot.x);
+      expect(a.right, `${width}`).toBeLessThanOrEqual(plot.x + plot.width);
+      for (const b of boxes.slice(index + 1)) {
+        const isApart =
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        expect(isApart, `${width}`).toBe(true);
+      }
+    }
+  }
+});
+
+test("chart_instructions_are_not_printed", async ({ page }) => {
+  await page.goto("/milky-way");
+  await expect(page.getByText(/方向鍵/)).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByText(/方向鍵/)).toBeHidden();
+  await expect(page.getByText(/每一條是一晚/)).toBeVisible();
+});
 
 test("milky_way_page_is_indexed", async ({ request, baseURL }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
@@ -139,14 +189,17 @@ test("milky_way_page_is_indexed", async ({ request, baseURL }) => {
 
   for (const [path, title, question] of [
     ["/milky-way", /銀河幾月看得到.*今晚看得到銀河嗎/, "台灣幾月看得到銀河？"],
-    ["/en/milky-way", /When can you see the Milky Way/, "Why can’t I see it in winter?"],
+    [
+      "/en/milky-way",
+      /When can you see the Milky Way/,
+      "Why can’t I see it in the northern winter?",
+    ],
   ] as const) {
     const html = await (await request.get(path)).text();
     expect(/<title>([^<]+)<\/title>/.exec(html)![1]).toMatch(title);
     expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
     expect(html).toContain(`<link rel="canonical" href="${baseURL}${path}"/>`);
     expect(html).toContain('"@type":"BreadcrumbList"');
-    expect(html).toContain('"@type":"FAQPage"');
     expect(html).toContain(question);
     const [, image] = /property="og:image" content="([^"]+)"/.exec(html)!;
     expect(image).toContain("/og/milky-way.");
@@ -155,6 +208,8 @@ test("milky_way_page_is_indexed", async ({ request, baseURL }) => {
 
   const markdown = await (await request.get("/milky-way?format=md")).text();
   expect(markdown).toContain("每個月最好的幾晚");
+  expect(markdown).toContain("每一條是一晚");
+  expect(markdown).not.toContain("方向鍵");
   for (let month = 1; month <= 12; month++) {
     expect(markdown).toMatch(new RegExp(`\\d{4}年${month}月`));
   }

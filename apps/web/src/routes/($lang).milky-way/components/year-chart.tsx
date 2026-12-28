@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { type CSSProperties, type KeyboardEvent, memo, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +8,7 @@ import type { MilkyWayNight } from "@/lib/astronomy/milky-way";
 import { formatFullDate, getFormatter } from "@/lib/format-time";
 
 import { CHART_MINUTES, getChartLabels, getColumns, getCoreLine, HOURS } from "../chart-geometry";
+import { formatNightDate } from "../milky-way-format";
 import type { SelectedNight } from "../use-selected-night";
 
 // 圖上只有半個月左右可標示的頭尾月份，文字會和隔壁相黏
@@ -54,11 +56,7 @@ export function YearChart({ selection }: { selection: SelectedNight }) {
     <div data-md-skip className="pt-6 pl-10 sm:pt-0 sm:pb-7 sm:pl-13">
       <div className="relative h-144 text-xs tabular-nums sm:h-96">
         <Plot nights={nights} locale={locale} />
-        <div
-          aria-hidden
-          style={getPosition((index + 0.5) / nights.length, 0)}
-          className="pointer-events-none absolute top-(--day) left-0 h-0.5 w-full -translate-y-1/2 bg-foreground outline outline-background sm:top-0 sm:left-(--day) sm:h-full sm:w-0.5 sm:-translate-x-1/2 sm:translate-y-0 noscript:hidden"
-        />
+        <Marker index={index} night={night} count={nights.length} />
         <div
           role="slider"
           tabIndex={0}
@@ -76,6 +74,30 @@ export function YearChart({ selection }: { selection: SelectedNight }) {
           className="absolute inset-0 cursor-pointer touch-manipulation outline-offset-2 outline-ring select-none focus-visible:outline-2 noscript:hidden"
         />
       </div>
+    </div>
+  );
+}
+
+/** 選取的那一晚；日期標在線的一側，前半年朝後、後半年朝前，才不會超出圖 */
+function Marker({ index, night, count }: { index: number; night: MilkyWayNight; count: number }) {
+  const { locale } = useLocale();
+  const isFirstHalf = index < count / 2;
+
+  return (
+    <div
+      aria-hidden
+      style={getPosition((index + 0.5) / count, 0)}
+      className="pointer-events-none absolute top-(--day) left-0 h-0.5 w-full -translate-y-1/2 bg-foreground outline outline-background sm:top-0 sm:left-(--day) sm:h-full sm:w-0.5 sm:-translate-x-1/2 sm:translate-y-0"
+    >
+      <span
+        data-testid="selected-date"
+        className={cn(
+          "absolute right-0 bg-foreground px-1.5 py-0.5 leading-snug whitespace-nowrap text-background sm:top-auto sm:bottom-0",
+          isFirstHalf ? "top-0 sm:right-auto sm:left-0" : "bottom-0",
+        )}
+      >
+        {formatNightDate(night.date, locale, "short")}
+      </span>
     </div>
   );
 }
@@ -174,6 +196,7 @@ const Plot = memo(function Plot({ nights, locale }: { nights: MilkyWayNight[]; l
         {getChartLabels(nights).map(({ key, index, minute }) => (
           <span
             key={key}
+            data-testid="chart-label"
             style={getPosition((index + 0.5) / nights.length, minute / CHART_MINUTES)}
             className={
               key === "day"
