@@ -124,3 +124,7 @@
 ## Deferred Findings
 
 （無）
+
+## Deferred Findings
+
+- [low] §2 / quality / round 1: 沒有 JavaScript 且寬度 320px 時，中文版頁首的「所有頁面」等連結會換到第二列，頁首高 97px；不影響操作 (task 1.4)
