@@ -1,4 +1,5 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
+import * as serverBuild from "virtual:react-router/server-build";
 
 import { type RateLimiter, rateLimiterContext } from "@/lib/agent/rate-limit.server";
 import { SERVER_NOW_METRIC } from "@/lib/server-clock";
@@ -13,10 +14,9 @@ interface Env {
 // 由 vite.config.ts 在每次建置時填入
 declare const BUILD_ID: string;
 
-const requestHandler = createRequestHandler(
-  () => import("virtual:react-router/server-build"),
-  import.meta.env.MODE,
-);
+// 靜態匯入：載入整個網站的程式要數百毫秒，放在啟動階段才不會算進第一個請求的 CPU 時間；
+// 若在請求裡才載入，超過額度被中止後，下一個請求又要從頭載入
+const requestHandler = createRequestHandler(serverBuild, import.meta.env.MODE);
 
 export default {
   async fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }) {
