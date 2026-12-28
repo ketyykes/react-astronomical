@@ -109,7 +109,8 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
         </div>
         {/* 有結果時，窄螢幕先看到星圖，表單排到後面 */}
         <div className={sky ? "space-y-8 max-lg:order-last" : undefined}>
-          {sky && <CopyLink />}
+          {/* 換了結果就重新開始，不沿用上一次複製的訊息 */}
+          {sky && <CopyLink key={`${date}-${city.id}`} />}
           <BirthdayForm
             date={date ?? ""}
             city={city}

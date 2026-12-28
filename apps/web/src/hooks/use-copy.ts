@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 
-const MESSAGE_DURATION = 2000;
+// 失敗的說明要讓人照做，留久一點
+const MESSAGE_DURATION = { copied: 2000, failed: 10_000 };
 
-/** 複製文字到剪貼簿；status 為最近一次的結果，成功時兩秒後恢復為 idle，失敗的說明要留著讓人照做 */
+/** 複製文字到剪貼簿；status 為最近一次的結果，一段時間後恢復為 idle */
 export function useCopy() {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
-    if (status !== "copied") {
+    if (status === "idle") {
       return;
     }
-    const timer = setTimeout(() => setStatus("idle"), MESSAGE_DURATION);
+    const timer = setTimeout(() => setStatus("idle"), MESSAGE_DURATION[status]);
     return () => clearTimeout(timer);
   }, [status]);
 
