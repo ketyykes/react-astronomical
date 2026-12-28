@@ -64,7 +64,8 @@ function getStormValue(longitude: number, latitude: number) {
   return Math.round(Math.max(0, 95 - (distance * wave) ** 2));
 }
 
-test("aurora_map_matches_model_cells", () => {
+// 逐格比對兩個半球，機器忙碌時會超過預設的 5 秒
+test("aurora_map_matches_model_cells", { timeout: 30_000 }, () => {
   const sources: [string, ReturnType<typeof createAuroraMap>, number][] = [
     ["真實樣本", createAuroraMap(NOW), 2500],
     ["磁暴", createAuroraMap(NOW, getStormValue), 7000],

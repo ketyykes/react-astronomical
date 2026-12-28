@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import z from "zod";
 
+import { aurora } from "@/lib/agent/resources/aurora.server";
 import { loader } from "@/routes/api.v1.$";
 import { action as mcpAction } from "@/routes/mcp";
 
@@ -52,6 +54,12 @@ async function callTool(input: Record<string, unknown>) {
 }
 
 // 來源資料會快取在模組內，因此依「全部失敗 → 部分失敗」的順序寫在同一個測試，各階段隔開冷卻時間
+test("aurora_night_date_is_explained", () => {
+  // 夏末可能午夜後才天黑，日期不是天黑的那一天
+  const properties = JSON.stringify(z.toJSONSchema(aurora.output));
+  expect(properties).toContain("darkStart may fall after midnight, on the following date");
+});
+
 test("aurora_resource_reports_forecast", async () => {
   fetchMock.mockImplementation(async () => new Response("Unavailable", { status: 503 }));
   const unavailable = await load();

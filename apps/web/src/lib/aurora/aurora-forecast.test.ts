@@ -136,9 +136,11 @@ test("outdated_aurora_data_is_hidden", async () => {
   expect(later.map).toBeNull();
   expect(later.kp).not.toBeNull();
 
-  // 預報的最後一個時段在 12 月 31 日 03 時結束
-  expect((await load(new Date("2026-12-31T02:59:00Z"), TROMSO)).kp).not.toBeNull();
-  expect((await load(new Date("2026-12-31T03:00:00Z"), TROMSO)).kp).toBeNull();
+  // 最後一筆已觀測的時段在 28 日 03 時結束，超過 12 小時就不能當成目前的情形
+  expect((await load(new Date("2026-12-28T15:00:00Z"), TROMSO)).kp).not.toBeNull();
+  const stale = await load(new Date("2026-12-28T15:01:00Z"), TROMSO);
+  expect(stale.kp).toBeNull();
+  expect(stale.nights[0]).toMatchObject({ kp: null });
 
   // 展望在 12 月 21 日發布，每週更新；超過兩週視為過舊
   expect((await load(new Date("2027-01-04T01:03:00Z"), TROMSO)).outlook).not.toBeNull();
@@ -147,4 +149,14 @@ test("outdated_aurora_data_is_hidden", async () => {
   // 剛取得但內容本身就過舊時相同
   mockSources({ map: () => Response.json(createAuroraMap(minutesLater(-4 * hour))) });
   expect((await createAuroraForecastLoader()(START, TROMSO)).map).toBeNull();
+
+  // 來源停更但仍正常回應：預報還涵蓋現在，觀測卻停在兩天前
+  mockSources({ kp: () => Response.json(createKpForecast(minutesLater(-48 * hour))) });
+  const frozen = await createAuroraForecastLoader()(START, TROMSO);
+  expect(frozen.kp).toBeNull();
+  expect(frozen.map).not.toBeNull();
+  // 沒有任何觀測時無從判斷新舊
+  const predictedOnly = createKpForecast(START).filter(({ observed }) => observed === "predicted");
+  mockSources({ kp: () => Response.json(predictedOnly) });
+  expect((await createAuroraForecastLoader()(START, TROMSO)).kp).toBeNull();
 });

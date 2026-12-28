@@ -43,6 +43,10 @@ export default {
       behind: "時刻是{{place}}當地時間，比台灣慢 {{hours}} 小時。",
       ahead: "時刻是{{place}}當地時間，比台灣快 {{hours}} 小時。",
     },
+    noteWithChange: {
+      behind: "時刻是{{place}}當地時間，比台灣慢 {{hours}} 小時，{{date}}起慢 {{nextHours}} 小時。",
+      ahead: "時刻是{{place}}當地時間，比台灣快 {{hours}} 小時，{{date}}起快 {{nextHours}} 小時。",
+    },
     picker: "極光地點",
     chance: {
       north:
@@ -61,7 +65,8 @@ export default {
     now: "進行中",
     dark: "天黑",
     range: "{{start}} 到 {{end}}",
-    rangeNextDay: "{{start}} 到 {{end}}（隔天）",
+    rangeNextDay: "{{start}} 到隔天 {{end}}",
+    rangeAfterMidnight: "隔天 {{start}} 到 {{end}}",
     until: "到 {{end}}",
     allDay: "整天都夠暗",
     none: "整晚天色都不夠暗，看不到極光",
@@ -89,17 +94,19 @@ export default {
     forecast: "預報，含今天的推估",
     stormLine: "Kp 5，磁暴",
     daily: "每天最高的 Kp",
-    dailyUntil: "只到 {{time}}",
+    dailyPeriod: "{{start}} 到 {{end}}",
+    dailyStatus: { observed: "已觀測", forecast: "預報" },
+    dailyUntil: "預報只到 {{time}}",
   },
   outlook: {
     title: "接下來幾週的展望",
     note: "每格是那一天預估最高的 Kp，日期以世界時為準。愈遠愈不準，太陽突然爆發也沒辦法提早這麼久知道。",
-    answer: "到 {{end}}為止，預估最高是 Kp {{kp}}，在 {{days}}。",
-    answerMany: "到 {{end}}為止，預估最高是 Kp {{kp}}，共有 {{count}} 天。",
+    answer: "NOAA 在 {{issued}}預估，到 {{end}}為止最高是 Kp {{kp}}，在 {{days}}。",
+    answerMany: "NOAA 在 {{issued}}預估，到 {{end}}為止最高是 Kp {{kp}}，共有 {{count}} 天。",
     range: "{{start}}到 {{end}}",
     highest: "預估最高的日子",
-    issued:
-      "NOAA 在 {{date}}發布，每週更新。太陽大約 27 天自轉一圈，造成擾動的區域<rotation>有時能維持好幾圈</rotation>，轉回來時地磁可能再次活躍。",
+    rotation:
+      "展望每週更新。太陽大約 27 天自轉一圈，造成擾動的區域<rotation>有時能維持好幾圈</rotation>，轉回來時地磁可能再次活躍。",
     missing: "展望暫時取不到，可以先看 <outlook>NOAA 的 27 天展望</outlook>。",
   },
   faq: {
@@ -128,7 +135,7 @@ export default {
   sources: {
     title: "資料來源與限制",
     noaa: "本站整理自 NOAA 太空天氣預報中心的公開資料，不是官方預報。官方頁面有 <forecast>Kp 三天預報</forecast>、<map>極光機率</map>與 <outlook>27 天展望</outlook>。",
-    updatedKp: "Kp 預報在 {{date}} {{time}}（台灣時間）取得，頁面上四捨五入成整數。",
+    updatedKp: "Kp 預報在 {{date}} {{time}}（台灣時間）取得，頁面上依 NOAA 的分級寫成整數。",
     updatedMap: "機率模型採用 {{date}} {{time}}（台灣時間）的太陽風觀測。",
     computed:
       "天黑的時段與月亮由 <engine>Astronomy Engine</engine> 計算，海岸線取自公共領域的 <naturalEarth>Natural Earth</naturalEarth>。",

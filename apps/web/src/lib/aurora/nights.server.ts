@@ -38,7 +38,7 @@ interface NightConditions {
   moon: NightMoon;
 }
 
-// date 為夜晚開始時的當地日期（YYYY-MM-DD）
+// date 為這一晚所屬的當地日期（YYYY-MM-DD），由正午算起；夏末可能過了午夜才天黑，start 就落在隔天
 export type AuroraNight =
   | ({ date: string; darkness: "night"; start: Date; end: Date } & NightConditions)
   // 正午的天色也夠暗，沒有起訖
@@ -84,12 +84,13 @@ function getNightMoon(start: Date, end: Date, observer: Observer): NightMoon {
   const hasCrossing = [1, -1].some((direction) =>
     SearchRiseSet(Body.Moon, observer, direction, start, limitDays),
   );
+  const middle = new Date((start.getTime() + end.getTime()) / 2);
   let visibility: NightMoon["visibility"] = "part";
   if (!hasCrossing) {
-    const { altitude } = getHorizontalPosition(Body.Moon, start, observer);
+    // 月出月落以月面上緣計算，起訖時月亮可能剛好在地平線附近，因此看中間時刻
+    const { altitude } = getHorizontalPosition(Body.Moon, middle, observer);
     visibility = altitude > 0 ? "all" : "none";
   }
-  const middle = new Date((start.getTime() + end.getTime()) / 2);
   return { illumination: Illumination(Body.Moon, middle).phase_fraction, visibility };
 }
 

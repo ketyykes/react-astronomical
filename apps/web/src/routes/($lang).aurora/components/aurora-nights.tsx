@@ -10,8 +10,8 @@ import { AURORA_PLACES, type AuroraPlace } from "@/lib/aurora/places";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, getFormatter } from "@/lib/format-time";
 
-import { roundKp } from "../aurora-format";
-import type { LocalNight, LocalNights } from "../local-nights.server";
+import { formatDay, getDisplayKp } from "../aurora-format";
+import type { LocalNight, LocalNights, LocalOffset } from "../local-nights.server";
 
 type AuroraText = TFunction<["aurora"]>;
 
@@ -27,18 +27,30 @@ export function AuroraNights({
 }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
-  const { hoursFromTaipei, hoursFromUtc, nights } = local;
+  const { offset, offsetChange, nights } = local;
   const placeName = t(`places.${place.id}`);
-  const sign = hoursFromUtc > 0 ? "+" : "";
+  const direction = offset.fromTaipei < 0 ? "behind" : "ahead";
+  const formatUtcOffset = ({ fromUtc }: LocalOffset) =>
+    fromUtc === 0 ? "UTC" : `UTC${fromUtc > 0 ? "+" : ""}${formatNumber(fromUtc, locale)}`;
+  const offsetValues = {
+    place: placeName,
+    hours: Math.abs(offset.fromTaipei),
+    utcOffset: formatUtcOffset(offset),
+  };
 
   return (
     <ContentSection
       title={t("nights.title", { place: placeName })}
-      note={t(hoursFromTaipei < 0 ? "nights.note.behind" : "nights.note.ahead", {
-        place: placeName,
-        hours: Math.abs(hoursFromTaipei),
-        utcOffset: hoursFromUtc === 0 ? "UTC" : `UTC${sign}${formatNumber(hoursFromUtc, locale)}`,
-      })}
+      note={
+        offsetChange
+          ? t(`nights.noteWithChange.${direction}`, {
+              ...offsetValues,
+              date: formatDay(offsetChange.date, locale),
+              nextHours: Math.abs(offsetChange.fromTaipei),
+              nextUtcOffset: formatUtcOffset(offsetChange),
+            })
+          : t(`nights.note.${direction}`, offsetValues)
+      }
     >
       <PlaceNavigation placeId={place.id} />
       <Chance local={local} place={place} />
@@ -195,6 +207,10 @@ function getDarkText(t: AuroraText, night: Exclude<LocalNight, { darkness: "none
     return t("nights.until", { end: night.end });
   }
   const { start, end } = night;
+  // 夏末可能過了午夜才天黑，起訖都在隔天
+  if (night.startsNextDay) {
+    return t("nights.rangeAfterMidnight", { start, end });
+  }
   return t(night.endsNextDay ? "nights.rangeNextDay" : "nights.range", { start, end });
 }
 
@@ -202,7 +218,7 @@ function getKpText(t: AuroraText, kp: NightKp | null, hasKpForecast: boolean): s
   if (!kp) {
     return t(hasKpForecast ? "nights.kpNone" : "nights.kpMissing");
   }
-  const value = roundKp(kp.max);
+  const value = getDisplayKp(kp.max, kp.stormScale);
   return kp.stormScale ? t("nights.kpStorm", { kp: value, scale: kp.stormScale }) : String(value);
 }
 

@@ -30,6 +30,14 @@ function getDayShift(now: Date) {
   return Math.floor(now.getTime() / DAY) * DAY - Date.parse(samples.capturedOn);
 }
 
+/** 與來源相同：已結束的時段為觀測，今天（UTC）其餘的為推估，明天以後為預報 */
+function getKpStatus(start: Date, now: Date) {
+  if (start.getTime() + 3 * 3_600_000 <= now.getTime()) return "observed";
+  return Math.floor(start.getTime() / DAY) <= Math.floor(now.getTime() / DAY)
+    ? "estimated"
+    : "predicted";
+}
+
 /** 3 小時 Kp；樣本 23、24 日有真實的磁暴，另把隔天 12 時與 15 時的預報改為磁暴 */
 export function createKpForecast(now: Date): KpRecord[] {
   const shift = getDayShift(now);
@@ -37,11 +45,15 @@ export function createKpForecast(now: Date): KpRecord[] {
     "2026-12-29T12:00:00": { kp: 5.33, noaa_scale: "G1" },
     "2026-12-29T15:00:00": { kp: 6.67, noaa_scale: "G3" },
   };
-  return samples.kpForecast.map((record) => ({
-    ...record,
-    ...storms[record.time_tag],
-    time_tag: new Date(Date.parse(`${record.time_tag}Z`) + shift).toISOString().slice(0, 19),
-  }));
+  return samples.kpForecast.map((record) => {
+    const start = new Date(Date.parse(`${record.time_tag}Z`) + shift);
+    return {
+      ...record,
+      ...storms[record.time_tag],
+      time_tag: start.toISOString().slice(0, 19),
+      observed: getKpStatus(start, now),
+    };
+  });
 }
 
 /** 機率模型；getValue 可換掉樣本的機率 */

@@ -57,6 +57,7 @@ export function OutlookTable({ outlook }: { outlook: Outlook | null }) {
     <ContentSection title={t("outlook.title")} note={t("outlook.note")}>
       <p className="leading-relaxed text-pretty">
         {t(ranges.length > MAX_RANGES ? "outlook.answerMany" : "outlook.answer", {
+          issued: formatDay(issuedAt.toISOString().slice(0, 10), locale),
           end: formatDay(days.at(-1)!.date, locale),
           kp: highest,
           days: new Intl.ListFormat(locale).format(ranges),
@@ -102,8 +103,7 @@ export function OutlookTable({ outlook }: { outlook: Outlook | null }) {
       <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
         <Trans
           t={t}
-          i18nKey="outlook.issued"
-          values={{ date: formatDay(issuedAt.toISOString().slice(0, 10), locale) }}
+          i18nKey="outlook.rotation"
           components={{
             rotation: <SourceLink href="https://www.spaceweather.gov/phenomena/coronal-holes" />,
           }}

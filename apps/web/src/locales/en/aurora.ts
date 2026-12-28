@@ -50,6 +50,12 @@ export default {
       behind: "Times are local to {{place}} ({{utcOffset}}).",
       ahead: "Times are local to {{place}} ({{utcOffset}}).",
     },
+    noteWithChange: {
+      behind:
+        "Times are local to {{place}} ({{utcOffset}}, changing to {{nextUtcOffset}} on {{date}}).",
+      ahead:
+        "Times are local to {{place}} ({{utcOffset}}, changing to {{nextUtcOffset}} on {{date}}).",
+    },
     picker: "Aurora destinations",
     chance: {
       north:
@@ -69,6 +75,7 @@ export default {
     dark: "Dark",
     range: "{{start}} to {{end}}",
     rangeNextDay: "{{start}} to {{end}} (next day)",
+    rangeAfterMidnight: "Next day, {{start}} to {{end}}",
     until: "Until {{end}}",
     allDay: "Dark all day",
     none: "Never dark enough to see an aurora",
@@ -96,17 +103,21 @@ export default {
     forecast: "Forecast, including estimates for today",
     stormLine: "Kp 5, storm level",
     daily: "Highest Kp each day",
-    dailyUntil: "until {{time}} only",
+    dailyPeriod: "{{start}} to {{end}}",
+    dailyStatus: { observed: "Observed", forecast: "Forecast" },
+    dailyUntil: "Forecast ends at {{time}}",
   },
   outlook: {
     title: "Outlook for the coming weeks",
     note: "Each cell shows the highest Kp expected that day, using UTC dates. The outlook gets less reliable further ahead, and sudden eruptions on the Sun cannot be predicted this early.",
-    answer: "Through {{end}}, the highest expected Kp is {{kp}}, on {{days}}.",
-    answerMany: "Through {{end}}, the highest expected Kp is {{kp}}, reached on {{count}} days.",
+    answer:
+      "As of {{issued}}, NOAA expected the highest Kp through {{end}} to be {{kp}}, on {{days}}.",
+    answerMany:
+      "As of {{issued}}, NOAA expected the highest Kp through {{end}} to be {{kp}}, reached on {{count}} days.",
     range: "{{start}} to {{end}}",
     highest: "Highest days",
-    issued:
-      "Issued by NOAA on {{date}} and updated weekly. The Sun rotates about once every 27 days, and the areas behind geomagnetic disturbances <rotation>sometimes last for several rotations</rotation>, so activity can pick up again when they come back around.",
+    rotation:
+      "The outlook is updated weekly. The Sun rotates about once every 27 days, and the areas behind geomagnetic disturbances <rotation>sometimes last for several rotations</rotation>, so activity can pick up again when they come back around.",
     missing:
       "The outlook is unavailable right now. Try <outlook>NOAA's 27-day outlook</outlook> in the meantime.",
   },
@@ -137,7 +148,7 @@ export default {
     title: "Sources and limits",
     noaa: "Compiled by this site from public data of the NOAA Space Weather Prediction Center. This is not an official forecast. For the official pages, see the <forecast>3-day Kp forecast</forecast>, the <map>aurora probability map</map> and the <outlook>27-day outlook</outlook>.",
     updatedKp:
-      "The Kp forecast was retrieved on {{date}} at {{time}} UTC and is rounded to whole numbers here.",
+      "The Kp forecast was retrieved on {{date}} at {{time}} UTC and is shown here as whole numbers, following NOAA's scale.",
     updatedMap: "The probability model uses solar wind measured on {{date}} at {{time}} UTC.",
     computed:
       "Hours of darkness and the Moon are computed with <engine>Astronomy Engine</engine>. Coastlines are from the public domain <naturalEarth>Natural Earth</naturalEarth>.",

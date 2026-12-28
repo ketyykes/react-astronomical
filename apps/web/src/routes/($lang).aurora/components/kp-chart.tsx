@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { KpForecast } from "@/lib/aurora/aurora-forecast.server";
-import type { KpPeriod } from "@/lib/aurora/kp-forecast.server";
+import type { KpPeriod, KpStatus } from "@/lib/aurora/kp-forecast.server";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
-import { formatShortDay, PAGE_TIME_ZONES, roundKp } from "../aurora-format";
+import { formatShortDay, getDisplayKp, PAGE_TIME_ZONES } from "../aurora-format";
 
 const DAY = 86_400_000;
 const MAX_KP = 9;
@@ -56,7 +56,7 @@ export function KpChart({ kp, now }: { kp: KpForecast; now: Date }) {
         </ul>
       </div>
       <h3 className="mt-6 font-bold">{t("kp.daily")}</h3>
-      <dl className="mt-2 grid grid-cols-3 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-5">
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-5">
         {days.map((dayPeriods) => (
           <DayPeak
             key={dayPeriods[0].start.toISOString()}
@@ -86,6 +86,11 @@ function groupByDay(periods: KpPeriod[], timeZone: string): KpPeriod[][] {
   return days;
 }
 
+// 今天的推估也算預報
+function getKind(status: KpStatus) {
+  return status === "observed" ? "observed" : "forecast";
+}
+
 function getHighest(periods: KpPeriod[]): KpPeriod {
   return periods.reduce((highest, period) => (period.kp > highest.kp ? period : highest));
 }
@@ -93,23 +98,32 @@ function getHighest(periods: KpPeriod[]): KpPeriod {
 function DayPeak({ periods, timeZone }: { periods: KpPeriod[]; timeZone: string }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
-  const { start, end } = periods.at(-1)!;
-  const { kp, stormScale } = getHighest(periods);
+  const last = periods.at(-1)!;
+  const { start, end, kp, stormScale, status } = getHighest(periods);
+  const value = getDisplayKp(kp, stormScale);
   // 預報在一天的中途結束時，標出只到幾點
-  const isPartial = getLocalDate(end, timeZone) === getLocalDate(start, timeZone);
+  const isPartial = getLocalDate(last.end, timeZone) === getLocalDate(last.start, timeZone);
 
   return (
     <div>
       <dt className="text-sm text-muted-foreground">
-        {formatDate(start, locale, timeZone, "short")}
+        {formatDate(last.start, locale, timeZone, "short")}
       </dt>
-      <dd className="mt-1 text-lg tabular-nums">
-        {stormScale ? t("nights.kpStorm", { kp: roundKp(kp), scale: stormScale }) : roundKp(kp)}
-        {isPartial && (
-          <span className="block text-sm text-muted-foreground">
-            {t("kp.dailyUntil", { time: formatTime(end, locale, timeZone) })}
-          </span>
-        )}
+      <dd className="mt-1 tabular-nums">
+        <span className="text-lg">
+          Kp {stormScale ? t("nights.kpStorm", { kp: value, scale: stormScale }) : value}
+        </span>{" "}
+        <span className="block text-sm text-muted-foreground">
+          {t("kp.dailyPeriod", {
+            start: formatTime(start, locale, timeZone),
+            end: formatTime(end, locale, timeZone),
+          })}
+        </span>{" "}
+        <span className="block text-sm text-muted-foreground">
+          {isPartial
+            ? t("kp.dailyUntil", { time: formatTime(last.end, locale, timeZone) })
+            : t(`kp.dailyStatus.${getKind(status)}`)}
+        </span>
       </dd>
     </div>
   );
@@ -214,7 +228,7 @@ function Chart({ periods, days, now }: { periods: KpPeriod[]; days: KpPeriod[][]
             key={period.start.toISOString()}
             data-testid="kp-storm-label"
             x={`${(toPercent(period.start) + toPercent(period.end)) / 2}%`}
-            y={toY(roundKp(period.kp)) - 5}
+            y={toY(getDisplayKp(period.kp, period.stormScale)) - 5}
             textAnchor="middle"
             strokeWidth="3"
             className="fill-foreground stroke-background font-bold [paint-order:stroke]"
@@ -228,7 +242,7 @@ function Chart({ periods, days, now }: { periods: KpPeriod[]; days: KpPeriod[][]
 }
 
 function Bar({
-  period: { start, end, kp, status },
+  period: { start, end, kp, stormScale, status },
   toPercent,
   toY,
 }: {
@@ -239,9 +253,9 @@ function Bar({
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
   const timeZone = PAGE_TIME_ZONES[locale];
-  const kind = status === "observed" ? "observed" : "forecast";
+  const kind = getKind(status);
   const left = toPercent(start);
-  const value = roundKp(kp);
+  const value = getDisplayKp(kp, stormScale);
   // Kp 0 也留下一條細線，才不會被當成沒有資料
   const height = Math.max(PLOT_BOTTOM - toY(value), 1);
 

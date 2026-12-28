@@ -66,7 +66,7 @@ test("kp_chart_separates_observed_and_forecast", async ({ page, request, baseURL
         .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().x)),
     ),
   );
-  // 前一天整天已觀測，之後三天為預報
+  // 前一天已觀測，之後兩天多為預報；條數隨現在時刻改變
   expect(observed.length).toBeGreaterThanOrEqual(6);
   expect(forecast.length).toBeGreaterThanOrEqual(17);
   expect(now).toHaveLength(1);
@@ -122,7 +122,7 @@ test("place_shows_next_nights_in_local_time", async ({ page, request }) => {
   // 換地點後，地圖改為該地點所在的半球；其他參數保留
   await expect(page).toHaveURL("/aurora?city=tokyo&place=tromso");
   await expect(page.getByRole("img", { name: /以北極為中心的地圖/ })).toBeVisible();
-  await expect(section).toContainText(/時刻是特羅姆瑟當地時間，比台灣慢 [67] 小時。/);
+  await expect(section).toContainText(/時刻是特羅姆瑟當地時間，比台灣慢 [67] 小時/);
   await expect(section).toContainText(/模型算出特羅姆瑟上空 \d{2}:\d{2} 的極光機率是 \d+%/);
 
   const now = Date.now();

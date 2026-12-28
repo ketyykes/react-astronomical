@@ -97,7 +97,11 @@ export const aurora = defineResource({
     nights: z
       .array(
         z.object({
-          date: z.iso.date().describe("Local date on which the night begins"),
+          date: z.iso
+            .date()
+            .describe(
+              "Local date the night belongs to, counted from noon; darkStart may fall after midnight, on the following date. Use darkStart and darkEnd for the actual times",
+            ),
           darkness: z
             .enum(["night", "allDay", "none"])
             .describe(

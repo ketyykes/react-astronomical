@@ -21,15 +21,24 @@ import Aurora from "./route";
 const HOUR = 3_600_000;
 const NOW = new Date("2026-12-28T07:00:00Z");
 
+/** NOAA 的分級：Kp 以三分之一為單位，9-（8.67）仍屬於 G4，9 才是 G5 */
+function getScale(kp: number) {
+  if (kp >= 9) return "G5";
+  if (kp >= 7.67) return "G4";
+  if (kp >= 6.67) return "G3";
+  if (kp >= 5.67) return "G2";
+  if (kp >= 4.67) return "G1";
+  return null;
+}
+
 /** 從 now 所在的時段開始，每 3 小時一筆 */
 function createPeriods(values: number[], start = "2026-12-28T06:00:00Z"): KpPeriod[] {
-  const scales = [null, null, null, null, null, "G1", "G2", "G3", "G4", "G5"] as const;
   return values.map((kp, index) => ({
     start: new Date(Date.parse(start) + index * 3 * HOUR),
     end: new Date(Date.parse(start) + (index + 1) * 3 * HOUR),
     kp,
     status: "predicted",
-    stormScale: scales[Math.round(kp)],
+    stormScale: getScale(kp),
   }));
 }
 
@@ -84,6 +93,10 @@ describe("極光頁", () => {
     expect(render({ periods: createPeriods([2, 1.33, 3.33]) })).toContain(
       "目前地磁活動平靜，Kp 2。接下來三天最高是 Kp 3，在 12月28日 20:00 到 23:00（台灣時間）。",
     );
+    // 9-（8.67）屬於 G4，不能寫成 Kp 9，也不能和之後的 G5 當成一樣
+    expect(render({ periods: createPeriods([8.67, 9]) })).toContain(
+      "目前正在發生嚴重磁暴（G4），Kp 8。接下來三天最高是 Kp 9，達到極端磁暴（G5）",
+    );
     // 三天都平靜時，哪一段最高並不重要
     expect(render({ periods: createPeriods([1, 1.67, 2.33]) })).toContain(
       "目前地磁活動平靜，Kp 1。接下來三天預報都平靜，最高 Kp 2。",
@@ -120,7 +133,18 @@ describe("極光頁", () => {
     expect(winter).not.toMatch(/12月27日\|[^天]*天黑\|\|\d{2}:\d{2} 到/);
     expect(winter).toContain("預報還沒涵蓋整晚");
     expect(winter).toContain("還沒有預報");
-    expect(winter).toMatch(/\d{2}:\d{2} 到 \d{2}:\d{2}（隔天）/);
+    expect(winter).toMatch(/\d{2}:\d{2} 到隔天 \d{2}:\d{2}\|/);
+
+    // 費爾班克斯夏末過了午夜才天黑，實際是 8 月 25 日
+    const late = {
+      now: new Date("2027-08-24T22:00:00Z"),
+      placeId: "fairbanks",
+      periods: null,
+    } as const;
+    expect(render(late)).toMatch(/8月24日\|.*?隔天 00:\d{2} 到 0[34]:\d{2}\|/);
+    expect(render({ ...late, locale: "en" })).toMatch(
+      /Aug 24\|.*?Next day, 00:\d{2} to 0[34]:\d{2}\|/,
+    );
   });
 
   test("local_nights_report_polar_night_and_daylight", () => {
@@ -131,13 +155,47 @@ describe("極光頁", () => {
       place,
       NOW,
     );
-    expect(local).toMatchObject({ hoursFromTaipei: -7, hoursFromUtc: 1, isDarkNow: true });
+    expect(local).toMatchObject({
+      offset: { fromTaipei: -7, fromUtc: 1 },
+      offsetChange: null,
+      isDarkNow: true,
+    });
     expect(local.nights).toEqual([{ date: "2026-12-28", darkness: "allDay", kp: null, moon }]);
 
     // 荷巴特的傍晚，天還沒黑
     const text = render({ placeId: "hobart", map: parseAuroraMap(createAuroraMap(NOW)) });
     expect(text).toContain("那裡現在天色不夠暗，有極光也看不到。");
     expect(text).toContain("比台灣快 3 小時");
+  });
+
+  test("nights_explain_clock_change", () => {
+    // 歐洲在 2027 年 3 月 28 日改為夏令時間，紐西蘭在 4 月 4 日結束夏令時間
+    const spring = {
+      now: new Date("2027-03-26T12:00:00Z"),
+      placeId: "tromso",
+      periods: null,
+    } as const;
+    expect(render(spring)).toContain(
+      "時刻是特羅姆瑟當地時間，比台灣慢 7 小時，3月28日起慢 6 小時。",
+    );
+    expect(render({ ...spring, locale: "en" })).toContain(
+      "Times are local to Tromsø (UTC+1, changing to UTC+2 on March 28).",
+    );
+    expect(
+      render({ now: new Date("2027-04-02T12:00:00Z"), placeId: "queenstown", periods: null }),
+    ).toContain("比台灣快 5 小時，4月4日起快 4 小時。");
+    // 改變發生在三晚之後時不提
+    expect(
+      render({ now: new Date("2027-03-22T12:00:00Z"), placeId: "tromso", periods: null }),
+    ).toContain("比台灣慢 7 小時。");
+  });
+
+  test("daily_peaks_state_period_and_status", () => {
+    // 台灣時間 28 日 14 時起，跨到 29 日 11 時
+    const [first, ...rest] = createPeriods([3, 1, 2, 2, 5, 2, 2]);
+    const text = render({ periods: [{ ...first, status: "observed" }, ...rest] });
+    expect(text).toMatch(/12月28日\|+Kp 3\| \|14:00 到 17:00\| \|已觀測\|/);
+    expect(text).toMatch(/12月29日\|+Kp 5（G1）\| \|02:00 到 05:00\| \|預報只到 11:00\|/);
   });
 
   test("missing_sources_are_explained_separately", () => {
@@ -149,7 +207,7 @@ describe("極光頁", () => {
     expect(withoutMap).toContain("極光機率地圖暫時取不到");
     expect(withoutMap).toContain("每 3 小時的 Kp 指數");
     expect(withoutMap).toContain(
-      "到 1月16日為止，預估最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
+      "NOAA 在 12月21日預估，到 1月16日為止最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
     );
     expect(withoutMap).not.toContain("模型算出");
 
