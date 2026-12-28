@@ -10,11 +10,11 @@
 
 ### Requirement: 可見時間
 
-| Test name                                | Scenario     | Assertion                                                      | Why first  | Tier |
-| ---------------------------------------- | ------------ | -------------------------------------------------------------- | ---------- | ---- |
-| `best_months_match_known_constellations` | 獵戶座在台北 | 獵戶座 1–2 月、天蠍座 7–8 月、仰角與方向正確；雪梨的方向在北方 | 核心答案   | unit |
-| `hidden_constellations_are_reported`     | 看不到的星座 | 倫敦的南十字座看不到並有臨界緯度；台北看得到                   | 避免誤導   | unit |
-| `tonight_position_is_during_darkness`    | 今晚的位置   | 時刻都在天黑期間、高於 10 度；今晚看不到時為 null              | 與首頁一致 | unit |
+| Test name                                | Scenario                     | Assertion                                                                                           | Why first  | Tier |
+| ---------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- | ---------- | ---- |
+| `best_months_match_known_constellations` | 獵戶座在台北                 | 獵戶座 1–2 月、天蠍座 7–8 月、仰角與方向正確；雪梨的方向在北方                                      | 核心答案   | unit |
+| `hidden_constellations_are_reported`     | 看不到的星座、只看得到一部分 | 倫敦的南十字座看不到並有臨界緯度；台北最高只有約 5 度，同樣標示看不到；台北的船底座為只看得到一部分 | 避免誤導   | unit |
+| `tonight_position_is_during_darkness`    | 今晚的位置                   | 時刻都在天黑期間、高於 10 度；今晚看不到時為 null                                                   | 與首頁一致 | unit |
 
 ### Requirement: 星座列表頁
 

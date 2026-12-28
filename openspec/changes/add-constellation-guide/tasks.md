@@ -2,12 +2,12 @@
 
 ## 1. 資料與計算
 
-- [ ] 1.1 RED: write tests `constellation_data_is_complete`
-- [ ] 1.2 GREEN: 產生腳本與資料檔
-- [ ] 1.3 RED: write tests `best_months_match_known_constellations`, `hidden_constellations_are_reported`, `tonight_position_is_during_darkness`
-- [ ] 1.4 GREEN: 可見時間計算
-- [ ] 1.5 RED: write tests `constellation_chart_fits_whole_shape`
-- [ ] 1.6 GREEN: 星座中心投影的星圖資料
+- [x] 1.1 RED: write tests `constellation_data_is_complete`
+- [x] 1.2 GREEN: 產生腳本與資料檔
+- [x] 1.3 RED: write tests `best_months_match_known_constellations`, `hidden_constellations_are_reported`, `tonight_position_is_during_darkness`
+- [x] 1.4 GREEN: 可見時間計算
+- [x] 1.5 RED: write tests `constellation_chart_fits_whole_shape`
+- [x] 1.6 GREEN: 星座中心投影的星圖資料
 
 ## 2. 頁面
 
