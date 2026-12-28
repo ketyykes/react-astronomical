@@ -19,7 +19,7 @@ export default {
     planets: "You can see {{planets}} tonight.",
     noPlanets: "No planets are easy to see tonight.",
   },
-  more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also see <birthday>the sky the night you were born</birthday>.",
+  more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also check <milkyWay>whether the Milky Way is visible</milkyWay> or see <birthday>the sky the night you were born</birthday>.",
   history: {
     today: "This day in space history: <event>{{title}}</event> ({{year}}).",
     next: "Next in space history, {{date}}: <event>{{title}}</event> ({{year}}).",

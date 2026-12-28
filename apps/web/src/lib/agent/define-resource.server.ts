@@ -8,7 +8,7 @@ import resources from "@/locales/all.server";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, and the 88 constellations, plus an aurora forecast for popular aurora destinations";
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, the 88 constellations, and when the Milky Way is visible, plus an aurora forecast for popular aurora destinations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 /** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */

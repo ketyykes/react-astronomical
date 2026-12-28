@@ -87,6 +87,16 @@ const FIGURES: Record<PagePath, Figure> = {
     source: "/constellations/ori",
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/milky-way": {
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector('[data-testid="visible"]')!.closest("svg")!;
+      // 圖的欄位是直的，改用手機的方向：日期往下、時刻往右
+      const group = chart.querySelector("g")!;
+      group.classList.remove(...[...group.classList].filter((name) => name.startsWith("sm:")));
+      return chart.outerHTML;
+    },
+  },
   "/calendar": {
     // 清單頁沒有大圖，改畫一整年每一天的月相，一列是一個月
     source: "/calendar/2027",

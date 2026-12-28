@@ -12,6 +12,7 @@ import type resources from "@/locales";
 export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
   { path: "/constellations", namespace: "constellations" },
+  { path: "/milky-way", namespace: "milky-way" },
   // 會轉到現在的年份；sitemap 改列每一年的頁面
   { path: "/calendar", namespace: "calendar" },
   { path: "/eclipses", namespace: "eclipses" },

@@ -47,6 +47,20 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
         />
       </p>
       <p>{t("list.scope")}</p>
+      <p>
+        <Trans
+          t={t}
+          i18nKey="list.milkyWay"
+          components={{
+            milkyWay: (
+              <Link
+                to={getCityPath("/milky-way")}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
+          }}
+        />
+      </p>
     </div>
   );
 }

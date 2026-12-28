@@ -10,6 +10,10 @@ export default {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",
   },
+  "milky-way": {
+    title: "When to see the Milky Way",
+    tagline: "Which nights, what time and where to look, for 12 months.",
+  },
   eclipses: { title: "Eclipses", tagline: "Can you see the next one from your city?" },
   "meteor-showers": {
     title: "Meteor showers",

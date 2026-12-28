@@ -9,6 +9,7 @@ import { iss } from "@/lib/agent/resources/iss.server";
 import { launches } from "@/lib/agent/resources/launches.server";
 import { mars } from "@/lib/agent/resources/mars.server";
 import { meteorShowers } from "@/lib/agent/resources/meteor-showers.server";
+import { milkyWay } from "@/lib/agent/resources/milky-way.server";
 import { moon } from "@/lib/agent/resources/moon.server";
 import { planets } from "@/lib/agent/resources/planets.server";
 import { probes } from "@/lib/agent/resources/probes.server";
@@ -32,4 +33,5 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   history,
   birthday,
   constellations,
+  milkyWay,
 ];

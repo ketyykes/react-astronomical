@@ -106,6 +106,7 @@ export default {
     answer:
       "{{date}}這一晚，在{{city}}看得到 {{count}} 個星座。最容易認的是<first>{{firstName}}</first>（{{firstTime}} 位置最高）、<second>{{secondName}}</second>（{{secondTime}}）和<third>{{thirdName}}</third>（{{thirdTime}}）。",
     scope: "下面先列今晚看得到的，再依季節列出其他的，全部共 88 個。",
+    milkyWay: "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>。",
     filter: {
       label: "找星座",
       placeholder: "獵戶、Orion、射手",

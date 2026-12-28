@@ -4,6 +4,7 @@ export default {
   home: { title: "今晚的星空", tagline: "選一個城市，看現在頭頂上有哪些星星。" },
   calendar: { title: "整年天象", tagline: "整年的日食、月食、流星雨和滿月，各在哪一天。" },
   constellations: { title: "88 個星座", tagline: "今晚看得到哪些，幾點往哪個方向找。" },
+  "milky-way": { title: "什麼時候看銀河", tagline: "哪幾晚看得到，幾點往哪個方向找。" },
   eclipses: { title: "日食與月食", tagline: "下一次日食和月食，你的城市看得到嗎？" },
   "meteor-showers": { title: "流星雨", tagline: "哪一晚看、幾點最好，月光會不會干擾。" },
   aurora: { title: "極光預報", tagline: "未來三天地磁活不活躍，幾點天黑、月光亮不亮。" },

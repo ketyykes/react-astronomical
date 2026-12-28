@@ -111,6 +111,12 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
                     className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   />
                 ),
+                milkyWay: (
+                  <Link
+                    to={getCityPath("/milky-way")}
+                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  />
+                ),
                 birthday: (
                   <Link
                     to={getCityPath("/birthday")}

@@ -21,6 +21,7 @@ import login from "./login";
 import mars from "./mars";
 import marsLandings from "./mars-landings";
 import meteors from "./meteors";
+import milkyWay from "./milky-way";
 import moon from "./moon";
 import moonLandings from "./moon-landings";
 import planets from "./planets";
@@ -58,6 +59,7 @@ export default {
   mars,
   "mars-landings": marsLandings,
   meteors,
+  "milky-way": milkyWay,
   moon,
   "moon-landings": moonLandings,
   planets,

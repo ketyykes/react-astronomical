@@ -106,6 +106,7 @@ export default {
       "On the night of {{date}}, you can see {{count}} constellations from {{city}}. The easiest to spot are <first>{{firstName}}</first> (highest at {{firstTime}}), <second>{{secondName}}</second> ({{secondTime}}) and <third>{{thirdName}}</third> ({{thirdTime}}).",
     scope:
       "The list starts with the ones you can see tonight, then goes through the other seasons. All 88 are here.",
+    milkyWay: "Looking for the Milky Way? See <milkyWay>which nights and what time</milkyWay>.",
     filter: {
       label: "Find a constellation",
       placeholder: "Orion, Ori, Big Dipper",

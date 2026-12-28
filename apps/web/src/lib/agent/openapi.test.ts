@@ -22,6 +22,7 @@ const ENDPOINTS = {
   history: "get_space_history",
   birthday: "get_birthday_sky",
   constellations: "get_constellations",
+  "milky-way": "get_milky_way",
 };
 
 test("openapi_lists_all_resources", async () => {

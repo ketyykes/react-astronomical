@@ -14,7 +14,7 @@ export default {
     planets: "今晚看得到{{planets}}。",
     noPlanets: "今晚沒有容易看到的行星。",
   },
-  more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<birthday>你出生那晚的星空</birthday>。",
+  more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<milkyWay>今晚看不看得到銀河</milkyWay>和<birthday>你出生那晚的星空</birthday>。",
   history: {
     today: "太空史上的今天：{{year}} 年，<event>{{title}}</event>。",
     next: "太空史上的下一則：{{date}}，<event>{{title}}</event>（{{year}} 年）。",
