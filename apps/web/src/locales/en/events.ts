@@ -30,6 +30,7 @@ export default {
       conjunctionEvening:
         "Look {{direction}} at {{time}}, after sunset; about {{separation}}° apart at their closest",
     },
+    wholeYear: "See the whole {{year}} astronomy calendar",
     subscribe: "Subscribe to calendar",
     download: "Download .ics",
     subscribeNote:

@@ -7,6 +7,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { buildMeta, getOrigin } from "@/lib/seo";
@@ -32,6 +33,7 @@ export function loader({ url }: Route.LoaderArgs) {
     tonight,
     chart: getSkyChart(now, city),
     events: getUpcomingItems(now, city, tonight.sunrise),
+    calendarYear: getCalendarYear(now, city),
   };
 }
 
@@ -62,7 +64,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, chart, events } = loaderData;
+  const { city, tonight, chart, events, calendarYear } = loaderData;
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const chartMoment = {
@@ -109,7 +111,12 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           caption={t("chart.moment", chartMoment)}
         />
       </div>
-      <UpcomingEvents events={events} city={city} origin={getOrigin(matches)} />
+      <UpcomingEvents
+        events={events}
+        calendarYear={calendarYear}
+        city={city}
+        origin={getOrigin(matches)}
+      />
       <ExperimentLinks />
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={tonight.planets} city={city} />

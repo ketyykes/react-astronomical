@@ -13,7 +13,7 @@ export function SiteHeader() {
   const { locale, toLocalizedPath } = useLocale();
 
   return (
-    <header className="border-b">
+    <header className="border-b print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6 xl:flex-nowrap">
         <Link
           to={toLocalizedPath("/")}

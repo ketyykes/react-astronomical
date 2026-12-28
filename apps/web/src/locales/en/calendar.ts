@@ -1,0 +1,147 @@
+import type zhTW from "../zh-TW/calendar";
+
+export default {
+  meta: {
+    title: "Astronomy calendar: eclipses, meteor showers and full moons by year",
+    description:
+      "A month-by-month list of the year's eclipses, meteor showers, full moons, oppositions, conjunctions, equinoxes and solstices. There is a page for every year from 2026 to 2035; this address leads to the current one.",
+  },
+  year: {
+    title: "{{year}} astronomy calendar",
+    meta: {
+      title: "{{year}} astronomy calendar: eclipses, meteor showers and full moons",
+      description:
+        "{{summary}} See the dates of every meteor shower, full moon, opposition, conjunction, equinox and solstice in {{year}}, with local viewing times for Taipei, Tokyo, London, New York and more.",
+    },
+  },
+  navigation: {
+    label: "Other years",
+    previous: "Previous year",
+    next: "Next year",
+  },
+  summary: {
+    solarCount_one: "{{count}} solar eclipse",
+    solarCount_other: "{{count}} solar eclipses",
+    lunarCount_one: "{{count}} lunar eclipse",
+    lunarCount_other: "{{count}} lunar eclipses",
+    umbralCount_one: "{{count}} total or partial lunar eclipse",
+    umbralCount_other: "{{count}} total or partial lunar eclipses",
+    world: {
+      noPenumbral: "{{year}} has {{solar}} and {{lunar}}.",
+      somePenumbral_one:
+        "{{year}} has {{solar}} and {{lunar}}, {{count}} of which is penumbral and nearly impossible to notice.",
+      somePenumbral_other:
+        "{{year}} has {{solar}} and {{lunar}}, {{count}} of which are penumbral and nearly impossible to notice.",
+      allPenumbral:
+        "{{year}} has {{solar}} and {{lunar}}, but the lunar ones are all penumbral and nearly impossible to notice.",
+    },
+    city: {
+      both: "From {{city}} you can see {{solar}} and {{lunar}}.",
+      solarOnly: "From {{city}} you can see {{solar}}, but no total or partial lunar eclipse.",
+      lunarOnly: "From {{city}} you can see {{lunar}}, but no solar eclipse.",
+      none: "No solar eclipse is visible from {{city}}, and no total or partial lunar eclipse either.",
+    },
+  },
+  highlights: {
+    title: "Highlights of {{year}}",
+    note: "Up to six events, in date order. Eclipses you can see take priority, followed by total solar eclipses elsewhere, Mars at opposition, strong meteor showers without much moonlight, the largest full moon, and planets very close together. “Supermoon” has no agreed definition, so only the full moon closest to Earth is listed.",
+    fullMoonName: "Largest full moon of {{year}}",
+    solarTotal: "Total from {{city}}: the Sun is completely covered at {{time}}.",
+    solarAnnular: "Annular from {{city}}: only a ring of sunlight is left at {{time}}.",
+    solarPartial:
+      "Partial from {{city}}: deepest at {{time}}, with {{percent}}% of the Sun covered.",
+    solarHidden: "Not visible from {{city}}.",
+    solarElsewhere: "Not visible from {{city}}, but visible from {{cities}}.",
+    totalAt:
+      "The Sun is completely covered for about {{duration}} at the deepest point ({{region}}).",
+    annularAt: "A ring of sunlight lasts about {{duration}} at the deepest point ({{region}}).",
+    lunarTotal:
+      "The whole Moon turns dark red, and you need no equipment to see it. Visible from {{period}}, deepest at {{time}}.",
+    lunarPartial:
+      "Earth's shadow covers {{percent}}% of the Moon, and you need no equipment to see it. Visible from {{period}}, deepest at {{time}}.",
+    lunarTotalityHidden:
+      "The partial phase is visible from {{period}}; the Moon is below the horizon during totality.",
+    meteorShower:
+      "About {{rate}} meteors per hour under an ideal dark sky, with {{moon}}. Best from {{period}}.",
+    mars: "Mars is at its closest and brightest, which happens about once every two years. Visible to the naked eye from {{period}}.",
+    conjunction:
+      "About {{degrees}}° apart at their closest, less than the width of two full moons. {{look}}.",
+    fullMoon:
+      "About {{distance}} km from Earth, so it looks about {{percent}}% wider than the smallest full moon of {{year}}. {{view}}.",
+  },
+  months: {
+    title: "Month by month",
+    note: "Dates and times are local to {{city}}. Events that run past midnight are listed on the day they start. Meteor counts assume a dark sky without light pollution; expect far fewer in a city.",
+    terms:
+      "At opposition a planet is directly opposite the Sun and up all night. At greatest elongation Mercury or Venus appears farthest from the Sun, which makes it easier to find.",
+    safety:
+      "Watch a solar eclipse only through eclipse glasses that meet ISO 12312-2; ordinary sunglasses are not safe.",
+  },
+  period: {
+    evening: "{{begin}} to {{end}}",
+    overnight: "{{begin}} to {{end}} the next day",
+    early: "{{begin}} to {{end}}, before dawn",
+  },
+  nextDay: "{{time}} the next day",
+  seasons: {
+    marchEquinox: "March equinox",
+    juneSolstice: "June solstice",
+    septemberEquinox: "September equinox",
+    decemberSolstice: "December solstice",
+  },
+  details: {
+    solarTotal: "Total from {{city}}, with the Sun completely covered at {{time}}",
+    solarAnnular: "Annular from {{city}}, with a ring of sunlight at {{time}}",
+    solarPartial: "Partial from {{city}}, deepest at {{time}} with {{percent}}% of the Sun covered",
+    lunarTotal: "Visible from {{period}}, with the Moon fully inside Earth's umbra at {{time}}",
+    lunarPartial:
+      "Visible from {{period}}, deepest at {{time}} with {{percent}}% of the Moon in Earth's umbra",
+    lunarTotalityHidden:
+      "Partial phase visible from {{period}}; the Moon is below the horizon during totality",
+    lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
+    eclipseHidden: "Not visible from {{city}}",
+    eclipseElsewhere: "Not visible from {{city}}, but visible from {{cities}}",
+    eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
+    greatest: "{{text}}; deepest point: {{region}}",
+    meteorShower: "Best from {{period}}, about {{rate}} per hour, {{moon}}",
+    fullMoon: "Fullest at {{time}}, visible all that night",
+    fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",
+    largestFullMoon: "{{text}}; the largest of {{year}}, about {{distance}} km from Earth",
+    opposition: "Visible from {{period}}, as bright as it gets about once a year",
+    marsOpposition: "Visible from {{period}}, as bright as it gets about once every two years",
+    binocularsOpposition: "Visible from {{period}} with binoculars or a telescope",
+    lookMorning: "Look {{direction}} at {{time}}, before sunrise",
+    lookEvening: "Look {{direction}} at {{time}}, after sunset",
+    conjunction: "{{look}}; about {{degrees}}° apart at their closest",
+    elongation: "{{look}}; about {{degrees}}° from the Sun",
+    planetHidden: {
+      nearSun: "Not visible from {{city}}, too close to the Sun",
+      noDarkness: "Not visible from {{city}}, as the sky never gets fully dark",
+      belowHorizon: "Not visible from {{city}}, below the horizon once the sky is dark",
+      tooLow: "Not visible from {{city}}, less than 10° up once the sky is dark",
+    },
+    season: {
+      north: {
+        marchEquinox: "Sun over the equator at {{time}}; day and night are about equal",
+        juneSolstice: "Sun at its northernmost at {{time}}; longest day in the Northern Hemisphere",
+        septemberEquinox: "Sun over the equator at {{time}}; day and night are about equal",
+        decemberSolstice:
+          "Sun at its southernmost at {{time}}; shortest day in the Northern Hemisphere",
+      },
+      south: {
+        marchEquinox:
+          "Sun over the equator at {{time}}; seasons are reversed in the Southern Hemisphere, so autumn begins in {{city}}",
+        juneSolstice:
+          "Sun at its northernmost at {{time}}; seasons are reversed in the Southern Hemisphere, so this is the shortest day in {{city}}",
+        septemberEquinox:
+          "Sun over the equator at {{time}}; seasons are reversed in the Southern Hemisphere, so spring begins in {{city}}",
+        decemberSolstice:
+          "Sun at its southernmost at {{time}}; seasons are reversed in the Southern Hemisphere, so this is the longest day in {{city}}",
+      },
+    },
+  },
+  subscribe: {
+    title: "Subscribe to events in {{city}}",
+    note: "Covers what you can see in the next 12 months, not just {{year}}.",
+  },
+} satisfies typeof zhTW;
