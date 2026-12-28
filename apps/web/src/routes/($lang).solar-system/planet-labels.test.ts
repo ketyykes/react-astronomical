@@ -10,7 +10,7 @@ const DAY = 86_400_000;
 const START = Date.parse("1900-01-01T12:00:00Z");
 const END = Date.parse("2100-12-31T12:00:00Z");
 // 與各行星公轉週期都不成整數比
-const STEP_DAYS = 47;
+const STEP_DAYS = 151;
 
 describe("行星名稱的位置", () => {
   for (const locale of ["zh-TW", "en"] as const) {

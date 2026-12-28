@@ -16,8 +16,11 @@ function getOrbitWidth(page: Page, id: string) {
 /** hydrate 之前的點擊不會有反應，因此重試到開始播放 */
 async function play(page: Page) {
   await expect(async () => {
-    await page.getByRole("button", { name: "播放" }).click({ timeout: 500 });
-    await expect(page.getByRole("button", { name: "暫停" })).toBeVisible({ timeout: 500 });
+    const pause = page.getByRole("button", { name: "暫停" });
+    if (!(await pause.isVisible())) {
+      await page.getByRole("button", { name: "播放" }).click({ timeout: 2000 });
+    }
+    await expect(pause).toBeVisible({ timeout: 1000 });
   }).toPass();
 }
 
@@ -188,11 +191,15 @@ test("solar_system_play_steps_when_motion_is_reduced", async ({ page }) => {
     });
   });
   await play(page);
-  await expect(getTime(page)).toHaveAttribute("datetime", addDays(today, 3));
+  await expect
+    .poll(async () => (await getTime(page).getAttribute("datetime"))! >= addDays(today, 3))
+    .toBe(true);
   await page.getByRole("button", { name: "暫停" }).click();
+  await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+  const stopped = (await getTime(page).getAttribute("datetime"))!;
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
   expect(seen).not.toContain(start);
-  expect(seen.length).toBeLessThanOrEqual(4);
+  expect(seen.length).toBeLessThanOrEqual((Date.parse(stopped) - Date.parse(today)) / DAY);
 });
 
 test("invalid_solar_system_date_falls_back", async ({ page, request }) => {

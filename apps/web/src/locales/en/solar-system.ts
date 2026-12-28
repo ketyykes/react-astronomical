@@ -28,7 +28,7 @@ export default {
     scales: { compressed: "Compressed", true: "True distance" },
     notes: {
       compressed:
-        "Distances are not to scale: the outer planets are pulled inward. Their order and directions are unchanged.",
+        "Distances are not to scale: the outer planets are pulled inward. Their order and their directions from the Sun are unchanged.",
       true: "Orbits are drawn at their true distances, so the four inner planets crowd the center. The solar system is mostly empty: at this scale, even the Sun would be less than one pixel wide.",
     },
   },
@@ -68,7 +68,7 @@ export default {
     hidden: {
       question: "Why can't I see some planets at the moment?",
       answer:
-        "Usually because the planet is too close to the Sun in our sky and is lost in its glare. Draw a line on the map from Earth to the planet: if it passes near the Sun, you can't see the planet for now. Mars goes behind the Sun <mars>about every two years</mars>. Mercury, the closest to the Sun, is visible for only <mercury>a few days to a couple of weeks at a time</mercury>. Neptune is simply too faint and <neptune>always needs a telescope</neptune>. To find out which ones are up tonight, see <planets>tonight's planets</planets>.",
+        "Usually because the planet is too close to the Sun in our sky and is lost in its glare. Draw a line on the map from Earth to the planet: if it points almost straight at the Sun, you can't see the planet for now. Mars goes behind the Sun <mars>about every two years</mars>. Mercury, the closest to the Sun, is visible for only <mercury>a few days to a couple of weeks at a time</mercury>. Neptune is simply too faint and <neptune>always needs a telescope</neptune>. To find out which ones are up tonight, see <planets>tonight's planets</planets>.",
     },
   },
   sources: {
