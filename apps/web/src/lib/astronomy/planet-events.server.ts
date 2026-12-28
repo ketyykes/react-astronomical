@@ -150,7 +150,8 @@ export function* getPlanetEvents(from: Date, to: Date, city: City): Generator<Pl
 // date 是在當地觀賞的時刻，看不到時為事件本身的時刻
 export type UpcomingPlanetEvent = PlanetEvent & { date: Date };
 
-function getViewingDate(event: PlanetEvent): Date {
+/** 在當地觀賞的時刻，看不到時為事件本身的時刻 */
+export function getViewingDate(event: PlanetEvent): Date {
   if (!event.view.isVisible) {
     return event.time;
   }

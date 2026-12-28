@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { CalendarLinks } from "@/components/calendar-links";
 import { ContentSection } from "@/components/content-section";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { MoonDisc } from "@/components/moon-disc";
@@ -20,14 +21,18 @@ import { MeteorGlyph } from "./meteor-glyph";
 
 export function UpcomingEvents({
   events,
+  calendarYear,
   city,
   origin,
 }: {
   events: UpcomingItem[];
+  // 整年天象連到哪一年
+  calendarYear: number;
   city: City;
   origin: string;
 }) {
   const { t } = useTranslation(["events", "cities"]);
+  const getCityPath = useCityPath();
 
   return (
     <ContentSection
@@ -41,7 +46,17 @@ export function UpcomingEvents({
           </li>
         ))}
       </ol>
-      <CalendarLinks city={city} origin={origin} />
+      <p className="mt-4">
+        <Link
+          to={getCityPath(`/calendar/${calendarYear}`)}
+          className="inline-block py-1 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("upcoming.wholeYear", { year: calendarYear })}
+        </Link>
+      </p>
+      <div className="mt-6">
+        <CalendarLinks city={city} origin={origin} />
+      </div>
     </ContentSection>
   );
 }
@@ -178,33 +193,4 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
     name: type === "solar" ? t(`eclipses:solar.${kind}`) : t(`eclipses:lunar.${kind}`),
     details: t(`upcoming.details.${detailsKey}`, { time, percent: getPercent(obscuration) }),
   };
-}
-
-function CalendarLinks({ city, origin }: { city: City; origin: string }) {
-  const { t } = useTranslation("events");
-  const { locale } = useLocale();
-  const path = `/calendar.ics?${new URLSearchParams({ city: city.id, lang: locale })}`;
-
-  return (
-    <div className="mt-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a
-          href={`${origin.replace(/^https?:/, "webcal:")}${path}`}
-          className="flex h-11 items-center border border-foreground px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          {t("upcoming.subscribe")}
-        </a>
-        <a
-          href={path}
-          download
-          className="py-2 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-        >
-          {t("upcoming.download")}
-        </a>
-      </div>
-      <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-        {t("upcoming.subscribeNote")}
-      </p>
-    </div>
-  );
 }

@@ -4,7 +4,29 @@
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (&:is(.dark *, .night *));
+/* 整頁的深色與夜視主題只用在螢幕，列印一律是亮色；固定使用深色的區塊（元素本身有 .dark）印出來仍是深色 */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *, .night *) {
+      @slot;
+    }
+  }
+  @media print {
+    &:is(.dark:not(:root) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant dark-theme {
+  &:is(.dark:not(:root)) {
+    @slot;
+  }
+  @media screen {
+    &:is(:root.dark, :root.night) {
+      @slot;
+    }
+  }
+}
 
 :root {
   --background: oklch(0.985 0.006 230);
@@ -47,47 +69,50 @@
   --sidebar-ring: var(--ring);
 }
 
-.dark,
-.night {
-  --background: oklch(0.17 0.035 262);
-  --foreground: oklch(0.95 0.012 235);
-  --card: oklch(0.215 0.042 262);
-  --primary: oklch(0.84 0.13 82);
-  --primary-foreground: oklch(0.2 0.04 262);
-  --secondary: oklch(0.275 0.045 262);
-  --muted-foreground: oklch(0.75 0.03 240);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.36 0.045 260);
-  --ring: oklch(0.84 0.13 82);
-  --sky: oklch(0.13 0.04 265);
-  --star: oklch(0.97 0.01 230);
-  --constellation: oklch(0.5 0.07 250);
-  --planet: oklch(0.78 0.15 50);
-  --moon: oklch(0.93 0.06 95);
-  /* 食相模擬專用，畫面固定使用深色主題：白天的天空與地球本影內的紅銅色 */
-  --daylight: oklch(0.53 0.115 248);
-  --umbra: oklch(0.52 0.135 38);
+* {
+  @variant dark-theme {
+    --background: oklch(0.17 0.035 262);
+    --foreground: oklch(0.95 0.012 235);
+    --card: oklch(0.215 0.042 262);
+    --primary: oklch(0.84 0.13 82);
+    --primary-foreground: oklch(0.2 0.04 262);
+    --secondary: oklch(0.275 0.045 262);
+    --muted-foreground: oklch(0.75 0.03 240);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.36 0.045 260);
+    --ring: oklch(0.84 0.13 82);
+    --sky: oklch(0.13 0.04 265);
+    --star: oklch(0.97 0.01 230);
+    --constellation: oklch(0.5 0.07 250);
+    --planet: oklch(0.78 0.15 50);
+    --moon: oklch(0.93 0.06 95);
+    /* 食相模擬專用，畫面固定使用深色主題：白天的天空與地球本影內的紅銅色 */
+    --daylight: oklch(0.53 0.115 248);
+    --umbra: oklch(0.52 0.135 38);
+  }
 }
 
 /* 夜視模式：以暗色主題為底，只留紅色。純紅對黑的對比上限只有 5.25:1，因此文字調到最亮、底色壓到最暗；
    固定使用深色主題的區塊（食相模擬）也要套用 */
-.night,
-.night .dark {
-  --background: rgb(14 0 0);
-  --foreground: rgb(255 0 0);
-  --card: rgb(26 0 0);
-  --primary: rgb(255 0 0);
-  --primary-foreground: rgb(14 0 0);
-  --secondary: rgb(46 0 0);
-  --muted-foreground: rgb(215 0 0);
-  --destructive: rgb(255 0 0);
-  --border: rgb(120 0 0);
-  --ring: rgb(255 0 0);
-  --sky: rgb(4 0 0);
-  --star: rgb(255 0 0);
-  --constellation: rgb(165 0 0);
-  --planet: rgb(255 0 0);
-  --moon: rgb(255 0 0);
+@media screen {
+  :root.night,
+  .night .dark {
+    --background: rgb(14 0 0);
+    --foreground: rgb(255 0 0);
+    --card: rgb(26 0 0);
+    --primary: rgb(255 0 0);
+    --primary-foreground: rgb(14 0 0);
+    --secondary: rgb(46 0 0);
+    --muted-foreground: rgb(215 0 0);
+    --destructive: rgb(255 0 0);
+    --border: rgb(120 0 0);
+    --ring: rgb(255 0 0);
+    --sky: rgb(4 0 0);
+    --star: rgb(255 0 0);
+    --constellation: rgb(165 0 0);
+    --planet: rgb(255 0 0);
+    --moon: rgb(255 0 0);
+  }
 }
 
 .night {
