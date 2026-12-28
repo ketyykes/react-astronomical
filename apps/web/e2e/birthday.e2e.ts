@@ -125,10 +125,10 @@ test("invalid_birthday_is_explained", async ({ page, browser, baseURL }) => {
   await expect(date).toHaveAttribute("aria-invalid", "true");
 
   // 改好後點一次就送出：錯誤訊息不可在按下的瞬間消失，讓按鈕從游標下移開。
-  // click() 發現目標移開會自動重試，測不出來，因此直接操作滑鼠
+  // click() 發現目標移開會自動重試，測不出來，因此直接操作滑鼠，並按在偏下的位置
   await date.fill("1995-08-17");
   const box = (await submit.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.8);
   await page.mouse.down();
   await page.waitForTimeout(100);
   await page.mouse.up();
