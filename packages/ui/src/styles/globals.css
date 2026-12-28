@@ -119,7 +119,9 @@
 }
 
 @theme inline {
-  --font-sans: "B612", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  --font-sans:
+    "B612", "B612 Fallback", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui,
+    sans-serif;
   --color-sky: var(--sky);
   --color-star: var(--star);
   --color-constellation: var(--constellation);

@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { getLayoutShift, TRACK_LAYOUT_SHIFT } from "./fixtures/layout-shift";
 import { LAUNCH_SOURCE_URL, NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 // 發射資料來自 fixtures/source-server.ts：日期相對於今天，時刻固定
@@ -219,6 +220,33 @@ test("browser_reuses_pending_launch_request", async ({ page, request }) => {
   expect(requestCount).toBe(1);
 });
 
+test("browser_loaded_launches_do_not_shift_layout", async ({ page, request, browser }) => {
+  const body = await (await request.get(LAUNCH_SOURCE_URL)).text();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(TRACK_LAYOUT_SHIFT);
+  await page.route(SOURCE_PATTERN, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.fulfill({
+      body,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  await page.goto(`${NO_SOURCES_WEB_URL}/launches`);
+  await expect(page.getByRole("region", { name: "發射倒數" })).toBeVisible();
+  expect(await getLayoutShift(page)).toBeLessThan(0.1);
+
+  // 沒有 JavaScript 時不會補上資料，不可留下空白
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const staticPage = await context.newPage();
+  await staticPage.goto(`${NO_SOURCES_WEB_URL}/launches`);
+  await expect(staticPage.getByRole("heading", { name: "常見問題" })).toBeInViewport();
+  await context.close();
+});
+
 test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
   await page.route(SOURCE_PATTERN, (route) => route.fulfill({ status: 429 }));
   const sourceResponse = page.waitForResponse(SOURCE_PATTERN);
@@ -228,6 +256,8 @@ test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("status")).toBeEmpty();
   const explanation = page.getByText("現在暫時無法取得發射資料");
   await expect(explanation.getByRole("link", { name: "Space Launch Now" })).toBeVisible();
+  // 確定拿不到後不再預留空間
+  await expect(page.getByRole("heading", { name: "常見問題" })).toBeInViewport();
 });
 
 test("browser_does_not_request_source_when_server_has_data", async ({ page }) => {

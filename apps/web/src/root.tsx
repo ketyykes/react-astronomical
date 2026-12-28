@@ -1,3 +1,5 @@
+import regularFont from "@fontsource/b612/files/b612-latin-400-normal.woff2?url";
+import boldFont from "@fontsource/b612/files/b612-latin-700-normal.woff2?url";
 import { Toaster } from "@react-astronomical/ui/components/sonner";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,6 +24,14 @@ import { i18nextMiddleware } from "./i18n/middleware";
 export const middleware: Route.MiddlewareFunction[] = [i18nextMiddleware];
 
 export const links: Route.LinksFunction = () => [
+  // 等樣式表解析完才開始下載會太晚，提前載入可減少換字
+  ...[regularFont, boldFont].map((href) => ({
+    rel: "preload",
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous" as const,
+    href,
+  })),
   { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];

@@ -1,3 +1,40 @@
 @import "@fontsource/b612/latin-400.css";
 @import "@fontsource/b612/latin-700.css";
 @import "@react-astronomical/ui/globals.css";
+
+/*
+ * B612 載入前的替代字型：把系統字型的字寬調成和 B612 相同，換字時才不會重新折行。
+ * 數字標點與字母和 Arial 的寬度比例不同，因此分開設定；Roboto 等字型的字寬與 Arial 相近
+ */
+@font-face {
+  font-family: "B612 Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
+  size-adjust: 116.5%;
+  unicode-range: U+0020-0040;
+}
+@font-face {
+  font-family: "B612 Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
+  size-adjust: 110.5%;
+  unicode-range: U+0041-005A, U+0061-007A;
+}
+@font-face {
+  font-family: "B612 Fallback";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("HelveticaNeue-Bold"), local("Roboto Bold"),
+    local("Liberation Sans Bold");
+  size-adjust: 116%;
+  unicode-range: U+0020-0040;
+}
+@font-face {
+  font-family: "B612 Fallback";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("HelveticaNeue-Bold"), local("Roboto Bold"),
+    local("Liberation Sans Bold");
+  size-adjust: 102%;
+  unicode-range: U+0041-005A, U+0061-007A;
+}

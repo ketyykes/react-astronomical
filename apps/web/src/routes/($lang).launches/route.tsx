@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
@@ -45,13 +46,22 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Launches({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("launches");
   const { city } = loaderData;
-  const { schedule, now, isLoading } = useLaunchSchedule(loaderData.schedule, loaderData.now);
+  const { schedule, now, isLoading, isPending } = useLaunchSchedule(
+    loaderData.schedule,
+    loaderData.now,
+  );
   const later = schedule?.upcoming.filter((launch) => launch !== schedule.next) ?? [];
   const countdownTarget = getCountdownTarget(schedule?.next ?? null);
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
+      <div
+        className={cn(
+          "grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8",
+          // 先讓下方的區塊留在畫面之外，補上資料時才不會跳動
+          isPending && "min-h-svh content-start noscript:min-h-0",
+        )}
+      >
         <div className="space-y-6">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}

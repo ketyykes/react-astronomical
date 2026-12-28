@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { getLayoutShift, TRACK_LAYOUT_SHIFT } from "./fixtures/layout-shift";
+
 test.beforeEach(async ({ page }) => {
   // 模擬未登入狀態，不需要啟動後端
   await page.route("**/api/auth/get-session", (route) =>
@@ -73,5 +75,22 @@ test("page_fits_small_screen", async ({ page }) => {
       innerWidth: window.innerWidth,
     }));
     expect(scrollWidth, path).toBeLessThanOrEqual(innerWidth);
+  }
+});
+
+test("late_font_does_not_shift_layout", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(TRACK_LAYOUT_SHIFT);
+  // 首次畫面之後才載入字型
+  await page.route(/\.woff2/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+
+  for (const path of ["/", "/en", "/eclipses", "/en/eclipses", "/planets", "/meteor-showers"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check("16px B612")), path).toBe(true);
+    expect(await getLayoutShift(page), path).toBeLessThan(0.1);
   }
 });

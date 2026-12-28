@@ -12,6 +12,7 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
     null,
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
   const isMissing = serverSchedule === null;
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
         if (isCurrent) {
           // 倒數從取得資料的時刻起算
           setBrowserData(schedule && { schedule, now: getNow() });
+          setHasFailed(schedule === null);
           setIsLoading(false);
         }
       });
@@ -40,7 +42,9 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
   }, [isMissing, serverNow]);
 
   if (isMissing && browserData) {
-    return { ...browserData, isLoading: false };
+    return { ...browserData, isLoading: false, isPending: false };
   }
-  return { schedule: serverSchedule, now: serverNow, isLoading };
+  // 伺服器輸出時還不知道瀏覽器拿不拿得到，也算等待中
+  const isPending = isMissing && !hasFailed;
+  return { schedule: serverSchedule, now: serverNow, isLoading, isPending };
 }

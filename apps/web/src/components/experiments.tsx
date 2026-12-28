@@ -27,6 +27,7 @@ export function ExperimentImage({
       width={1280}
       height={720}
       loading={isLazy ? "lazy" : undefined}
+      fetchPriority={isLazy ? undefined : "high"}
       className="block h-auto w-full"
     />
   );
