@@ -66,9 +66,9 @@ export default {
         "Because the station and everyone in it are falling together. <nasa>Gravity up there is still about 90% as strong</nasa> as on the ground. The station is also moving so fast that its fall curves along with the Earth, so it keeps going around and never lands.",
     },
     apollo: {
-      question: "How high did Apollo astronauts jump on the Moon?",
+      question: "Could Apollo astronauts really jump 1.81 m on the Moon?",
       answer:
-        "Much lower than the 1.81 m shown here, because they were wearing spacesuits. In 1972, John Young of Apollo 16 <nasa>jumped while saluting the flag</nasa>. The suits and backpacks he and Charles Duke wore weighed about as much as they did. The jump here assumes no spacesuit.",
+        "Hardly, because their spacesuits were so heavy. In 1972, John Young of Apollo 16 <nasa>jumped while saluting the flag</nasa> in a suit and backpack that <suit>weighed about 185 lb (84 kg) on Earth</suit>. The jump here assumes no spacesuit.",
     },
   },
   method: {

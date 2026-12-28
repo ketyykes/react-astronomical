@@ -13,7 +13,10 @@ const QUESTIONS = {
   station: {
     nasa: "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/",
   },
-  apollo: { nasa: "https://www.nasa.gov/image-article/john-w-youngs-lunar-salute" },
+  apollo: {
+    nasa: "https://www.nasa.gov/image-article/john-w-youngs-lunar-salute",
+    suit: "https://airandspace.si.edu/collection-objects/pressure-suit-a7-lb-young-apollo-16-flown/nasm_A19740149000",
+  },
 };
 
 export function GravityFaq() {
