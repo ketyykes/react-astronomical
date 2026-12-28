@@ -1,5 +1,5 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
@@ -15,7 +15,7 @@ import {
   RING_RADIUS,
   round,
 } from "../map-scale";
-import { LABEL_FONT_SIZES, placePlanetLabels } from "../planet-labels";
+import { LABEL_FONT_SIZES, type PlanetLabel, placePlanetLabels } from "../planet-labels";
 
 const VIEW_RADIUS = 104;
 // 外圈的寬度：窄螢幕只有刻度，寬螢幕才放得下刻度外側的星座名稱
@@ -33,12 +33,15 @@ export function SolarMap({
   nearest,
   isTrueScale,
   label,
+  descriptionId,
 }: {
   positions: PlanetPosition[];
   orbits: PlanetOrbit[];
   nearest: SolarSystemPlanetId;
   isTrueScale: boolean;
   label: string;
+  // 以文字說明各行星方向的元素
+  descriptionId: string;
 }) {
   const trueness = useTrueness(isTrueScale);
   const planets = getMapPlanets(positions, trueness);
@@ -50,6 +53,7 @@ export function SolarMap({
       viewBox={`${-VIEW_RADIUS} ${-VIEW_RADIUS} ${2 * VIEW_RADIUS} ${2 * VIEW_RADIUS}`}
       role="img"
       aria-label={label}
+      aria-describedby={descriptionId}
       className="block w-full overflow-visible @min-[32.5rem]:p-[2.4%]"
     >
       <MapFrame />
@@ -210,7 +214,18 @@ function MapLabels({
 }) {
   const { t } = useTranslation("solar-system");
   const names = t("names", { returnObjects: true });
-  const labels = placePlanetLabels(planets, names, getMarkerRadius("sun", trueness), fontSize);
+  // 名稱盡量留在上一次的位置，播放時才不會來回跳
+  const previousRef = useRef<PlanetLabel[]>([]);
+  const labels = placePlanetLabels(
+    planets,
+    names,
+    getMarkerRadius("sun", trueness),
+    fontSize,
+    previousRef.current,
+  );
+  useEffect(() => {
+    previousRef.current = labels;
+  });
 
   return (
     <g fontSize={fontSize} className={className}>

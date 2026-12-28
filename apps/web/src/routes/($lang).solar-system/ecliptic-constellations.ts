@@ -14,3 +14,10 @@ export const ECLIPTIC_CONSTELLATIONS = [
   { id: "aqr", start: 327.5 },
   { id: "psc", start: 351.7 },
 ] as const;
+
+/** 從太陽看出去，這個黃經（度，0 至 360）的方向在哪個星座 */
+export function getEclipticConstellation(longitude: number) {
+  // 雙魚座跨過 0 度，清單裡第一個起點之前也是它
+  const passed = ECLIPTIC_CONSTELLATIONS.filter(({ start }) => start <= longitude);
+  return (passed.at(-1) ?? ECLIPTIC_CONSTELLATIONS.at(-1)!).id;
+}

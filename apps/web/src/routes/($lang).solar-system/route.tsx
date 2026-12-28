@@ -78,9 +78,12 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>
-          <p className="min-h-[3lh] max-w-prose [&:lang(en)]:min-h-[5lh] sm:[&:lang(en)]:min-h-[4lh] pt-3 text-lg leading-relaxed text-pretty tabular-nums">
-            {getDayAnswer(day)}
-          </p>
+          {/* 內距放在外層，預留的高度才剛好是整數行 */}
+          <div className="pt-3">
+            <p className="min-h-[3lh] max-w-prose [&:lang(en)]:min-h-[5lh] sm:[&:lang(en)]:min-h-[4lh] text-lg leading-relaxed text-pretty tabular-nums">
+              {getDayAnswer(day)}
+            </p>
+          </div>
           <p role="status" className="sr-only">
             {hasChanged && getDayAnswer(urlDay)}
           </p>

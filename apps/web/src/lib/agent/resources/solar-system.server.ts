@@ -2,14 +2,15 @@ import z from "zod";
 
 import { commonInput, defineResource, round } from "@/lib/agent/define-resource.server";
 import { KM_PER_AU } from "@/lib/astronomy/constants";
-import { getPlanetPositions } from "@/lib/astronomy/solar-system";
+import {
+  FIRST_DATE,
+  getPlanetPositions,
+  isSelectableDate,
+  LAST_DATE,
+} from "@/lib/astronomy/solar-system";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 import resources from "@/locales";
-
-// 範圍與網頁相同，超出時要回報錯誤，不可默默改用今天
-const FIRST_DATE = "1900-01-01";
-const LAST_DATE = "2100-12-31";
 
 const planetSchema = z.object({
   id: z.string(),
@@ -34,17 +35,14 @@ export const solarSystem = defineResource({
   description:
     "Where the eight planets are around the Sun on a date from 1900 to 2100, and how far each one is from the Sun and from Earth. Use it for planet distances, which planet is closest to Earth, or whether planets are on the same side of the Sun. For what can be seen in the sky, use get_planets instead. Positions are approximate: directions are within 0.5 degrees and distances within 1%.",
   input: commonInput.extend({
-    // 不直接用 z.iso.date()：它會在工具描述裡附上很長的正規表示式
+    // 日期無效時要回報錯誤，不可默默改用今天。不直接用 z.iso.date()：它會在工具描述裡附上很長的正規表示式
     date: z
       .string()
-      .refine(
-        (date) => z.iso.date().safeParse(date).success && date >= FIRST_DATE && date <= LAST_DATE,
-        `Expected YYYY-MM-DD from ${FIRST_DATE} to ${LAST_DATE}`,
-      )
+      .refine(isSelectableDate, `Expected YYYY-MM-DD from ${FIRST_DATE} to ${LAST_DATE}`)
       .meta({ format: "date" })
       .optional()
       .describe(
-        "Date as YYYY-MM-DD, from 1900-01-01 to 2100-12-31. Positions are for 12:00 UTC. Defaults to today in the city; otherwise the data is the same for every city.",
+        `Date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}. Positions are for 12:00 UTC. Defaults to today in the city; otherwise the data is the same for every city.`,
       ),
   }),
   output: z.object({

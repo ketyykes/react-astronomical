@@ -8,7 +8,7 @@ import {
 } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
-import { ECLIPTIC_CONSTELLATIONS } from "./ecliptic-constellations";
+import { ECLIPTIC_CONSTELLATIONS, getEclipticConstellation } from "./ecliptic-constellations";
 
 test("ecliptic_constellations_match_iau_boundaries", () => {
   const time = MakeTime(new Date("2000-01-01T12:00:00Z"));
@@ -18,6 +18,11 @@ test("ecliptic_constellations_match_iau_boundaries", () => {
     const { ra, dec } = EquatorFromVector(RotateVector(Rotation_ECL_EQJ(), vector));
     return Constellation(ra, dec).symbol.toLowerCase();
   };
+
+  // 0 度在雙魚座中間，不是任何星座的起點
+  for (const longitude of [0, 20, 180, 359.9]) {
+    expect(getEclipticConstellation(longitude)).toBe(getSymbol(longitude));
+  }
 
   ECLIPTIC_CONSTELLATIONS.forEach(({ id, start }, index) => {
     const previous = ECLIPTIC_CONSTELLATIONS.at(index - 1)!;

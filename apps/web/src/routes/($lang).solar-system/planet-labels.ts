@@ -12,6 +12,8 @@ export interface PlanetLabel extends MapPoint {
   text: string;
   // 名稱離圓點較遠時，從圓點連到名稱的引線
   leader: Leader | null;
+  // 離最理想的位置多遠，以轉動的度數計
+  cost: number;
 }
 
 export interface Box {
@@ -33,8 +35,17 @@ const LEADER_GAP = 0.8;
 const LEADER_CLEARANCE = 0.8;
 const MIN_LEADER_LENGTH = 4;
 // 找位置時每次轉動的角度（度）
-const INNER_STEP = 6;
+const INNER_STEP = 3;
 const OUTER_STEP = 22.5;
+// 名稱從上一個影格的位置每移動一個單位，相當於多轉這麼多度；播放時才會優先留在原處，不在兩邊來回跳
+const MOVE_COST = 2;
+// 移動不超過這個距離算是留在原處
+const STAY_DISTANCE = 3.5;
+// 換到新位置時要多留的空間，才不會馬上又被擠走；留在原處時只要沒有真的碰到就好
+const MOVE_MARGIN = 1.5;
+// 轉超過這個角度後引線會繞到太陽另一側，代價加重
+const FAR_TURN = 60;
+const FAR_TURN_WEIGHT = 5;
 
 /** 伺服器無法量測文字，以字寬估計：中文為全形，拉丁字母取 B612 的偏寬值 */
 function estimateWidth(text: string, fontSize: number): number {
@@ -94,6 +105,10 @@ function getTurns(step: number): number[] {
   return [0, ...Array.from({ length: count }, (_, i) => [(i + 1) * step, -(i + 1) * step]).flat()];
 }
 
+function getTurnCost(turn: number): number {
+  return Math.abs(turn) + Math.max(Math.abs(turn) - FAR_TURN, 0) * (FAR_TURN_WEIGHT - 1);
+}
+
 /** 名稱放在 origin 的 angle 方向，邊緣與 origin 相隔 distance；角度連續變化時位置也連續 */
 function placeAt(origin: MapPoint, angle: number, distance: number, text: string, size: number) {
   const direction = { x: Math.cos(angle), y: Math.sin(angle) };
@@ -115,6 +130,7 @@ function getCandidates(planet: MapPlanet, text: string, fontSize: number): Plane
       id,
       text,
       leader: null,
+      cost: Math.abs(turn),
       ...placeAt(planet, toAngle(turn), radius + LABEL_GAP, text, fontSize),
     }));
   }
@@ -125,10 +141,10 @@ function getCandidates(planet: MapPlanet, text: string, fontSize: number): Plane
     { labelRadius: INNER_LABEL_RADIUS + fontSize * 1.3, cost: OUTER_ROW_COST },
   ];
   const options = rows.flatMap(({ labelRadius, cost }) =>
-    getTurns(INNER_STEP).map((turn) => ({ labelRadius, turn, cost: Math.abs(turn) + cost })),
+    getTurns(INNER_STEP).map((turn) => ({ labelRadius, turn, cost: getTurnCost(turn) + cost })),
   );
   options.sort((a, b) => a.cost - b.cost);
-  return options.map(({ labelRadius, turn }) => {
+  return options.map(({ labelRadius, turn, cost }) => {
     const angle = toAngle(turn);
     const end = {
       x: Math.cos(angle) * (labelRadius - LEADER_GAP),
@@ -143,6 +159,7 @@ function getCandidates(planet: MapPlanet, text: string, fontSize: number): Plane
       id,
       text,
       leader: length - radius > MIN_LEADER_LENGTH ? [start, end] : null,
+      cost,
       ...placeAt(center, angle, labelRadius, text, fontSize),
     };
   });
@@ -150,13 +167,14 @@ function getCandidates(planet: MapPlanet, text: string, fontSize: number): Plane
 
 /**
  * 替每顆行星的名稱找位置，避開圓點、引線與其他名稱；八個名稱一定都會顯示。
- * 由外往內放：外側的位置固定，內側的才有空間讓開。
+ * 由外往內放：外側的位置固定，內側的才有空間讓開。previous 是上一個影格的結果，盡量留在原處。
  */
 export function placePlanetLabels(
   planets: MapPlanet[],
   texts: Record<SolarSystemPlanetId, string>,
   sunRadius: number,
   fontSize: number,
+  previous: PlanetLabel[] = [],
 ): PlanetLabel[] {
   const dots = [...planets, { id: "sun", x: 0, y: 0, radius: sunRadius }].map((dot) => ({
     ...dot,
@@ -166,8 +184,14 @@ export function placePlanetLabels(
   const boxes: Box[] = [];
   const leaders: Leader[] = [];
 
-  function hasRoom(label: PlanetLabel): boolean {
-    const box = getLabelBox(label, fontSize);
+  function hasRoom(label: PlanetLabel, margin: number): boolean {
+    const { left, right, top, bottom } = getLabelBox(label, fontSize);
+    const box = {
+      left: left - margin,
+      right: right + margin,
+      top: top - margin,
+      bottom: bottom + margin,
+    };
     return (
       getReach(box) <= RING_RADIUS - RING_MARGIN &&
       !dots.some((dot) => overlaps(box, dot.box)) &&
@@ -176,11 +200,11 @@ export function placePlanetLabels(
     );
   }
 
-  function hasClearLeader({ id, leader }: PlanetLabel): boolean {
+  function hasClearLeader({ id, leader }: PlanetLabel, clearance: number): boolean {
     return (
       !leader ||
       (!dots.some(
-        (dot) => dot.id !== id && getDistanceToSegment(dot, leader) < dot.radius + LEADER_CLEARANCE,
+        (dot) => dot.id !== id && getDistanceToSegment(dot, leader) < dot.radius + clearance,
       ) &&
         !boxes.some((box) => crossesBox(leader, box)) &&
         !leaders.some((other) => crosses(leader, other)))
@@ -189,11 +213,23 @@ export function placePlanetLabels(
 
   for (const planet of [...planets].reverse()) {
     const candidates = getCandidates(planet, texts[planet.id], fontSize);
+    const last = previous.find(({ id }) => id === planet.id);
+    const options = candidates.map((label) => {
+      const move = last ? Math.hypot(label.x - last.x, label.y - last.y) : 0;
+      return { label, move, cost: label.cost + move * MOVE_COST };
+    });
+    if (last) {
+      options.sort((a, b) => a.cost - b.cost);
+    }
+    const free = options.find(({ label, move }) => {
+      const isStaying = move <= STAY_DISTANCE;
+      return (
+        hasClearLeader(label, last && isStaying ? 0 : LEADER_CLEARANCE) &&
+        hasRoom(label, isStaying ? 0 : MOVE_MARGIN)
+      );
+    });
     // 真實距離時內側行星可能疊在一起，引線無法完全避開，至少名稱不重疊
-    const label =
-      candidates.find((candidate) => hasClearLeader(candidate) && hasRoom(candidate)) ??
-      candidates.find(hasRoom) ??
-      candidates[0];
+    const { label } = free ?? options.find((option) => hasRoom(option.label, 0)) ?? options[0];
     placed.push(label);
     boxes.push(getLabelBox(label, fontSize));
     if (label.leader) {

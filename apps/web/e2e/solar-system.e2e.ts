@@ -229,7 +229,13 @@ test("solar_system_date_works_without_javascript", async ({ browser, baseURL }) 
 for (const { path, width } of [
   { path: "/solar-system", width: 360 },
   { path: "/en/solar-system", width: 360 },
+  { path: "/solar-system", width: 320 },
+  { path: "/en/solar-system", width: 320 },
+  { path: "/solar-system", width: 340 },
+  { path: "/en/solar-system", width: 340 },
   { path: "/en/solar-system", width: 390 },
+  { path: "/solar-system", width: 1100 },
+  { path: "/en/solar-system", width: 1100 },
   { path: "/en/solar-system", width: 1280 },
 ]) {
   test(`solar_system_layout_stays_still ${path} ${width}`, async ({ page }) => {
@@ -253,6 +259,9 @@ for (const { path, width } of [
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBe(0);
+    // 日期欄位要容得下完整的日期與月曆圖示
+    const field = page.locator("input[type=date]");
+    expect((await field.boundingBox())!.width).toBeGreaterThanOrEqual(150);
   });
 }
 
@@ -337,4 +346,76 @@ test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
       page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "行星" }),
     ).toHaveAttribute("aria-current", "page");
   }
+});
+
+test("date_entered_before_hydration_is_kept", async ({ page }) => {
+  for (const [label, value, date] of [
+    ["日期", String(Date.parse("2026-08-01") / DAY), "2026-08-01"],
+    [/^跳到日期/, "2027-02-19", "2027-02-19"],
+  ] as const) {
+    // 延遲前端的進入點，讓輸入發生在 hydrate 之前
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/entry\.client/, async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto("/solar-system?date=2026-12-01", { waitUntil: "commit" });
+    await page.getByLabel(label, { exact: true }).fill(value);
+    release();
+    await expect(getTime(page)).toHaveAttribute("datetime", date);
+    await expect(page.getByLabel(/^跳到日期/)).toHaveValue(date);
+    await expect(page).toHaveURL(`/solar-system?date=${date}`);
+    await page.unroute(/entry\.client/);
+  }
+});
+
+test("arrow_key_moves_one_day_while_playing", async ({ page }) => {
+  await page.goto("/solar-system");
+  await play(page);
+  const slider = getSlider(page);
+  // 播放中滑桿也只能停在整天，按鍵才會一次一天
+  await expect(slider).toHaveAttribute("step", "1");
+  await slider.focus();
+  // 在頁面內讀取與按鍵之間不讓畫面更新，才能比較前後
+  const [before, after] = await slider.evaluate((input: HTMLInputElement) => {
+    const start = input.valueAsNumber;
+    input.stepUp();
+    return [start, input.valueAsNumber];
+  });
+  expect(after - before).toBe(1);
+  await slider.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+});
+
+test("going_back_replaces_date_being_typed", async ({ page }) => {
+  await page.goto("/solar-system?date=2027-02-19");
+  const field = page.getByLabel(/^跳到日期/);
+  await page.getByRole("link", { name: "1982 年 3 月 10 日" }).click();
+  await expect(getTime(page)).toHaveAttribute("datetime", "1982-03-10");
+  // 焦點留在欄位時按上一頁
+  await field.fill("1982-03-15");
+  await expect(getTime(page)).toHaveAttribute("datetime", "1982-03-15");
+  await expect(field).toBeFocused();
+  await page.goBack();
+  await expect(getTime(page)).toHaveAttribute("datetime", "2027-02-19");
+  await expect(field).toHaveValue("2027-02-19");
+});
+
+test("map_directions_are_described_in_text", async ({ page, request }) => {
+  await page.goto("/solar-system?date=2027-02-19");
+  // 火星衝：從太陽看出去，地球與火星同方向
+  const description =
+    /^從太陽看出去的方向：水星在獅子座、金星在天秤座、地球在獅子座、火星在獅子座、.+[、和]海王星在雙魚座。$/;
+  await expect(getMap(page)).toHaveAccessibleDescription(description);
+  // 播放時文字會一直改變，不可放在會自動報讀的區域
+  const live = page
+    .getByText(description)
+    .locator("xpath=ancestor-or-self::*[@aria-live or @role='status']");
+  await expect(live).toHaveCount(0);
+
+  const markdown = await (await request.get("/solar-system?date=2027-02-19&format=md")).text();
+  expect(markdown).toContain("從太陽看出去的方向：水星在獅子座");
+  // 切換按鈕已移除，不可留下它的標籤
+  expect(markdown).not.toMatch(/^距離比例$/m);
 });

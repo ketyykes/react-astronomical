@@ -21,6 +21,8 @@ export default {
   map: {
     label:
       "Solar system map showing where the eight planets are around the Sun on {{date}}. The table below lists their distances from Earth.",
+    directions: "Directions as seen from the Sun: {{planets}}.",
+    direction: "{{planet}} in {{constellation}}",
     caption:
       "The Sun is at the center. Seen from above its north pole, the planets move counterclockwise. The Sun and planets are not drawn to scale. The line from Earth leads to the planet closest to it.",
     ring: "The outer ring shows the constellations along the ecliptic. Look from the Sun past Earth to find the ones that are up at midnight.",

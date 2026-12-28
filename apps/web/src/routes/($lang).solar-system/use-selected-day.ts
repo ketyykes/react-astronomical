@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
-import { useNavigation, useSearchParams } from "react-router";
+import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { useSearchWriter } from "@/hooks/use-search-writer";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/astronomy/solar-system";
 
-import { FIRST_DATE, isSelectable, LAST_DATE, toDate, toDay } from "./solar-system-date";
+import { toDate, toDay } from "./solar-system-date";
 
 // 滑桿從中心往前後各延伸的天數
 const RANGE_DAYS = 365;
 const DAYS_PER_MS = 10 / 1000;
 // 偏好減少動態時，每隔這麼久才前進一天
 const REDUCED_INTERVAL = 500;
-// 停手這麼久之後才更新網址
-const WRITE_DELAY = 300;
 
 const FIRST_DAY = toDay(FIRST_DATE);
 const LAST_DAY = toDay(LAST_DATE);
@@ -27,12 +27,10 @@ function getCenter(day: number, today: number): number {
 
 /** 選擇的日期以網址的 date 為準，沒有或無效時是今天；滑桿與播放先反映在畫面，停手後才寫回網址 */
 export function useSelectedDay(todayDate: string) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const isNavigating = useNavigation().state !== "idle";
-  const search = searchParams.toString();
+  const [searchParams] = useSearchParams();
   const today = toDay(todayDate);
   const urlDate = searchParams.get("date");
-  const urlDay = urlDate && isSelectable(urlDate) ? toDay(urlDate) : today;
+  const urlDay = urlDate && isSelectableDate(urlDate) ? toDay(urlDate) : today;
 
   // 播放時可以有小數
   const [position, setPosition] = useState(urlDay);
@@ -40,8 +38,6 @@ export function useSelectedDay(todayDate: string) {
   const [isStarted, setIsStarted] = useState(false);
   const [isReduced, setIsReduced] = useState(false);
   const [waited, setWaited] = useState(0);
-  const [lastSearch, setLastSearch] = useState(search);
-  const [writtenSearch, setWrittenSearch] = useState<string | null>(null);
 
   const day = Math.floor(position);
   const first = clampDay(center - RANGE_DAYS);
@@ -57,14 +53,17 @@ export function useSelectedDay(todayDate: string) {
     }
   }
 
-  // 點連結或上一頁使網址改變時以網址為準；自己寫入的不算，否則會蓋掉還在拖曳的值
-  if (search !== lastSearch) {
-    setLastSearch(search);
-    setWrittenSearch(null);
-    if (search !== writtenSearch) {
-      moveTo(urlDay);
+  function getSearch(): string {
+    const next = new URLSearchParams(searchParams);
+    if (day === today) {
+      next.delete("date");
+    } else {
+      next.set("date", toDate(day));
     }
+    return next.toString();
   }
+
+  useSearchWriter(isPlaying || day === urlDay ? null : getSearch(), () => moveTo(urlDay));
 
   useAnimationFrame(isPlaying, (elapsed) => {
     if (!isReduced) {
@@ -91,28 +90,6 @@ export function useSelectedDay(todayDate: string) {
     setWaited(0);
     setIsStarted(true);
   }
-
-  useEffect(() => {
-    // 換頁途中寫入網址會取消換頁；如果換頁後仍在這一頁，會重新計時
-    if (isPlaying || day === urlDay || isNavigating) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      // 剛點了連結、畫面還沒跟上時，不可用舊的日期蓋掉新網址
-      if (new URLSearchParams(window.location.search).toString() !== search) {
-        return;
-      }
-      const next = new URLSearchParams(search);
-      if (day === today) {
-        next.delete("date");
-      } else {
-        next.set("date", toDate(day));
-      }
-      setWrittenSearch(next.toString());
-      setSearchParams(next, { replace: true, preventScrollReset: true });
-    }, WRITE_DELAY);
-    return () => clearTimeout(timer);
-  }, [day, today, urlDay, isPlaying, search, isNavigating, setSearchParams]);
 
   return { today, urlDay, day, position, first, last, isPlaying, moveTo, togglePlay };
 }

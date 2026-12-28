@@ -6,9 +6,10 @@ import { Form, useSearchParams } from "react-router";
 
 import { RangeSlider } from "@/components/range-slider";
 import { useLocale } from "@/hooks/use-locale";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/astronomy/solar-system";
 import { formatFullDate, getFormatter } from "@/lib/format-time";
 
-import { FIRST_DATE, getNoon, isSelectable, LAST_DATE, toDate, toDay } from "../solar-system-date";
+import { getNoon, toDate, toDay } from "../solar-system-date";
 import type { SelectedDay } from "../use-selected-day";
 
 // 太靠近右端的年份會超出滑桿
@@ -22,28 +23,34 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
   const titleId = useId();
   const dateId = useId();
   const sliderRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
-  // 輸入到一半的日期；直接寫回欄位會打斷輸入
-  const [draft, setDraft] = useState<string | null>(null);
-  const { today, day, position, first, last, isPlaying, moveTo, togglePlay } = selection;
+  // 輸入到一半的日期，直接寫回欄位會打斷輸入；day 是輸入時圖上的日期，之後由別處改變時就不再使用
+  const [draft, setDraft] = useState<{ value: string; day: number } | null>(null);
+  const { today, day, first, last, isPlaying, moveTo, togglePlay } = selection;
   const date = toDate(day);
   const otherParams = [...searchParams].filter(([name]) => name !== "date");
 
-  // hydrate 之前滑桿可能已經被移動，讓畫面跟上
+  // hydrate 之前滑桿或日期欄位可能已經改變，讓畫面跟上
   useEffect(() => {
-    const value = sliderRef.current?.valueAsNumber;
-    if (value !== undefined && value !== day) {
-      moveTo(value);
+    const sliderDay = sliderRef.current!.valueAsNumber;
+    const fieldDate = fieldRef.current!.value;
+    if (sliderDay !== day) {
+      moveTo(sliderDay);
+    } else if (fieldDate !== date && isSelectableDate(fieldDate)) {
+      moveTo(toDay(fieldDate));
     }
     // 只在載入時檢查一次
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function changeDate(value: string) {
-    setDraft(value);
-    if (isSelectable(value)) {
-      moveTo(toDay(value));
+    if (!isSelectableDate(value)) {
+      setDraft({ value, day });
+      return;
     }
+    setDraft(null);
+    moveTo(toDay(value));
   }
 
   const years = [];
@@ -59,8 +66,11 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
       <h2 id={titleId} className="sr-only">
         {t("controls.label")}
       </h2>
-      <div className="flex items-center justify-between gap-4">
-        <time dateTime={date} className="text-2xl font-bold sm:text-3xl">
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
+        <time
+          dateTime={date}
+          className="text-2xl font-bold whitespace-nowrap max-[22.4rem]:text-xl sm:text-3xl"
+        >
           {getFormatter(locale, {
             timeZone: "UTC",
             year: "numeric",
@@ -82,8 +92,8 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
           ref={sliderRef}
           min={first}
           max={last}
-          step={isPlaying ? "any" : 1}
-          value={position}
+          step={1}
+          value={day}
           onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
           autoComplete="off"
           aria-label={t("controls.slider")}
@@ -108,8 +118,9 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
         <label htmlFor={dateId} className="text-sm text-muted-foreground">
           {t("controls.date")}
         </label>
-        <div className="mt-2 flex gap-2">
-          <div className="flex min-w-0 flex-1">
+        {/* 最窄的手機放不下時，「今天」換到下一行，日期才不會被月曆圖示蓋住 */}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <div className="flex min-w-0 grow basis-60">
             <Button
               variant="outline"
               aria-label={t("controls.previous")}
@@ -120,13 +131,14 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
               <ChevronLeft aria-hidden />
             </Button>
             <input
+              ref={fieldRef}
               id={dateId}
               name="date"
               type="date"
               min={FIRST_DATE}
               max={LAST_DATE}
               required
-              value={draft ?? date}
+              value={draft?.day === day ? draft.value : date}
               onChange={(event) => changeDate(event.currentTarget.value)}
               onBlur={() => setDraft(null)}
               className="h-11 min-w-0 flex-1 rounded-none border border-input bg-background px-3 text-base outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 -mx-px"
@@ -145,7 +157,7 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
             variant="outline"
             onClick={() => moveTo(today)}
             aria-current={day === today ? "date" : undefined}
-            className={`${BUTTON_CLASS} px-4 aria-[current=date]:border-foreground aria-[current=date]:font-bold noscript:hidden`}
+            className={`${BUTTON_CLASS} px-4 max-[22.4rem]:w-full aria-[current=date]:border-foreground aria-[current=date]:font-bold noscript:hidden`}
           >
             {t("controls.today")}
           </Button>
