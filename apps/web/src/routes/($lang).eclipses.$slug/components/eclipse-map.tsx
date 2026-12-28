@@ -101,6 +101,7 @@ export function EclipseMap({
     if (path.longest) {
       sentences.push(
         t("detail.map.summary.longest", {
+          name: map.longestPlace,
           place: getPlaceName(t, path.longest),
           duration: formatDuration(t, "solar", path.longest.durationSeconds),
         }),
@@ -123,7 +124,7 @@ export function EclipseMap({
         </h2>
         <p className="max-w-prose leading-relaxed text-pretty">{getSummary()}</p>
       </div>
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[7fr_5fr]">
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[7fr_5fr]">
         <div className="min-w-0 space-y-4">
           <EclipseGlobe
             map={map}
@@ -136,14 +137,16 @@ export function EclipseMap({
             onPlaceChange={changePlace}
           />
           <GlobeLegend bandName={kind === "partial" ? null : t(`detail.map.band.${kind}`)} />
-          {!createGlobeProjection(map.center).project(city).isFront && (
-            <p className="text-sm text-muted-foreground">
-              {t("detail.map.farSide", { city: cityName })}
-            </p>
-          )}
         </div>
         <div className="min-w-0 space-y-8">
-          <div data-md-skip>
+          <PlaceView
+            elements={map.elements}
+            place={place}
+            isCity={picked === null}
+            city={city}
+            cityView={cityView}
+          />
+          <div data-md-skip className="border-t pt-6">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
               <dl className="flex gap-x-8 tabular-nums">
                 <div>
@@ -184,13 +187,6 @@ export function EclipseMap({
               />
             </div>
           </div>
-          <PlaceView
-            elements={map.elements}
-            place={place}
-            isCity={picked === null}
-            city={city}
-            cityView={cityView}
-          />
           <div data-md-skip className="space-y-3 print:hidden noscript:hidden">
             <div className="flex flex-wrap gap-3">
               <Button
@@ -213,6 +209,11 @@ export function EclipseMap({
               {t("detail.map.hint")}
             </p>
           </div>
+          {!createGlobeProjection(map.center).project(city).isFront && (
+            <p className="text-sm text-muted-foreground">
+              {t("detail.map.farSide", { city: cityName })}
+            </p>
+          )}
           <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
             <Trans
               t={t}

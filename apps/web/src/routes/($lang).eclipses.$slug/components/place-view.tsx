@@ -71,11 +71,11 @@ export function PlaceView({
   }
 
   return (
-    <div className="space-y-4 border-t pt-6">
+    <div className="space-y-4 max-lg:border-t max-lg:pt-4">
       <div
         role="status"
         aria-live="polite"
-        className="min-h-28 space-y-1 max-sm:[:lang(en)_&]:min-h-40"
+        className="min-h-28 space-y-1 max-sm:[:lang(en)_&]:min-h-40 lg:max-xl:[:lang(en)_&]:min-h-40"
       >
         <p className="text-sm text-muted-foreground tabular-nums">
           {isCity && `${cityName} · `}

@@ -30,7 +30,9 @@ test.describe("沒有 JavaScript", () => {
     await expect(map.getByTestId("eclipse-band")).toBeVisible();
     await expect(map.getByTestId("umbra")).toBeVisible();
     await expect(map).toContainText(/全食帶經過[^。]*埃及[^。]*沙烏地阿拉伯[^。]*。/);
-    await expect(map).toContainText(/最久的地點在北緯 25.5 度、東經 33.2 度附近，約 6 分 23 秒。/);
+    await expect(map).toContainText(
+      /最久的地點在埃及路克索附近（北緯 25.5 度、東經 33.2 度），約 6 分 23 秒。/,
+    );
     // 台北看不到，也要有起始位置的結果
     await expect(map.getByRole("status")).toContainText("太陽在地平線下");
     // 需要 JavaScript 的控制項不顯示
@@ -62,7 +64,12 @@ test("shadow_moves_along_path", async ({ page }) => {
   const atPeak = await getCenter(umbra);
   expect(Math.hypot(atPeak.x - longest.x, atPeak.y - longest.y)).toBeLessThan(6);
 
-  // 沒有按播放就不會動；半影剛碰到地球時還沒有本影
+  // 沒有按播放就不會動
+  const initial = await slider.inputValue();
+  await page.waitForTimeout(1000);
+  await expect(slider).toHaveValue(initial);
+
+  // 半影剛碰到地球時還沒有本影
   await pressSlider(slider, "Home", /^世界時 07:30/);
   await expect(umbra).toHaveCount(0);
   await expect(slider).toHaveValue(String(await slider.getAttribute("min")));
@@ -100,7 +107,7 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   }).toPass();
   await expect(result).toHaveAttribute("aria-live", "polite");
   await expect(result).toContainText(/北緯 25\.\d 度、東經 33\.\d 度/);
-  await expect(map.getByRole("row", { name: /^最大/ })).toContainText("10:06");
+  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText("10:06");
 
   // 方向鍵每次 1 度，按住 Shift 為 5 度
   await marker.focus();
@@ -115,6 +122,9 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   await map.getByRole("button", { name: "放大" }).click();
   const large = (await map.getByTestId("eclipse-band").boundingBox())!;
   expect(large.width).toBeGreaterThan(small.width * 3);
+  await map.getByTestId("longest").click({ force: true });
+  await expect(result).toContainText(/北緯 25\.[45] 度、東經 33\.[12] 度/);
+  await expect(result).toContainText(/看得到日全食，全食約 6 分 2\d 秒/);
   await map.getByRole("button", { name: "縮小" }).click();
 
   // 南方太陽在天上，但月影沒有經過
@@ -128,5 +138,22 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   // 換城市時標記回到新的城市，時刻與頁面上方的回答一致
   await page.getByRole("link", { name: "倫敦" }).first().click();
   await expect(result).toContainText(/倫敦.*看得到日偏食，太陽最多約 42% 被遮住/);
-  await expect(map.getByRole("row", { name: /^最大/ })).toContainText("10:00");
+  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText("10:00");
+});
+
+test("map_result_is_visible_after_tapping_on_phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(TOTAL);
+  const map = getMap(page);
+  const result = map.getByText(/看得到日全食，全食約 6 分 2\d 秒/);
+  await map
+    .getByTestId("globe")
+    .evaluate((globe) => globe.scrollIntoView({ block: "center", behavior: "instant" }));
+
+  const { x, y } = await getCenter(map.getByTestId("longest"));
+  await expect(async () => {
+    await page.mouse.click(x, y);
+    await expect(result).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(result).toBeInViewport({ ratio: 1 });
 });

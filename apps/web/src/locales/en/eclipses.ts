@@ -107,11 +107,10 @@ export default {
       },
       description: {
         solarPath:
-          "{{lead}} Use the path map to find where it is visible, and check local times for {{count}} cities including Taipei, Tokyo, London and New York, with viewing advice.",
+          "{{lead}} See the path map, local times for {{count}} cities and viewing advice.",
         solarPartial:
-          "{{lead}} Use the map to find where it is visible, and check local times for {{count}} cities including Taipei, Tokyo, London and New York, with viewing advice.",
-        lunar:
-          "{{lead}} Check whether you can see it from {{count}} cities including Taipei, Hong Kong, Tokyo, London and New York, with local times for each phase and viewing advice.",
+          "{{lead}} Find where to see it on a map, with local times for {{count}} cities and viewing advice.",
+        lunar: "{{lead}} Check if you can see it from {{count}} cities, with local times.",
       },
       lead: {
         solarTotal: "{{name}}, with up to {{duration}} of totality.",
@@ -233,7 +232,7 @@ export default {
         total: "The path of totality crosses {{regions}}.",
         annular: "The path of annularity crosses {{regions}}.",
         hybrid: "The path of the total and annular eclipse crosses {{regions}}.",
-        longest: "It lasts longest near {{place}}, at about {{duration}}.",
+        longest: "It lasts longest {{name}} ({{place}}), at about {{duration}}.",
         partial:
           "This eclipse is only partial: nowhere on Earth sees a total or annular eclipse. It is deepest near {{place}}, with at most about {{percent}}% of the Sun covered.",
       },
@@ -263,7 +262,7 @@ export default {
       zoomOut: "Zoom out",
       backToCity: "Back to {{city}}",
       hint: "Select any place on the map to see what the eclipse looks like there. With a keyboard, move to the ring marker and press the arrow keys to go 1° at a time, or 5° while holding Shift.",
-      note: "We calculate the path ourselves and have checked it against <nasa>NASA's path table</nasa>. Mountains and valleys along the edge of the Moon are not included, so the edges of the path can be off by a few kilometers.",
+      note: "We calculate the path ourselves and have checked it against <nasa>NASA's path table</nasa>. Mountains and valleys along the edge of the Moon are not included. The path is usually within 5 km, but can be off by up to 10 km at high latitudes.",
       notePartial:
         "We calculate the area ourselves; compare it with <nasa>NASA's map</nasa>. Places where less than 0.5% of the Sun is covered are left out, because the change is hard to notice.",
       view: {

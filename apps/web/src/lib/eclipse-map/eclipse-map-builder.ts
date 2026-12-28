@@ -75,7 +75,7 @@ const LIMIT_SAMPLES = 36;
 const SAME_DURATION_SECONDS = 5;
 // 間隔夠放一行字以後，能多標一條線比離得更開重要
 const ENOUGH_LABEL_GAP = 130;
-// 比這窄的帶以南北界線相連；較寬的帶在日出日落的兩端呈弧形，改以網格描出外框
+// 比這窄的帶以南北界線相連，兩端經過中心線的端點；較寬的帶在日出日落的兩端呈弧形，改以網格描出外框
 const MIN_TRACED_WIDTH_KM = 150;
 
 function round(value: number, digits: number): number {
@@ -502,11 +502,15 @@ export function buildEclipseMap(eclipse: SolarEclipse): EclipseMapData {
     const south = traceLine((hours) => getLimitPoint(elements, hours, -1));
 
     const isNarrow =
+      centerLine !== null &&
       north !== null &&
       south !== null &&
       getDistanceKm(north[LINE_POINTS / 2], south[LINE_POINTS / 2]) < MIN_TRACED_WIDTH_KM;
     const band = isNarrow
-      ? toPath([...north, ...[...south].reverse()].map(project), true)
+      ? toPath(
+          [...north, ...centerLine.slice(-1), ...[...south].reverse(), centerLine[0]].map(project),
+          true,
+        )
       : toRegionPath(
           traceRegion((point) => !["none", "partial"].includes(getView(point).kind), 250),
           1,

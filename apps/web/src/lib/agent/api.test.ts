@@ -175,6 +175,26 @@ describe("公開 API", () => {
     expect((await getMeta("?city=tokyo&lang=en")).url).toBe(`${ORIGIN}/en/eclipses?city=tokyo`);
   });
 
+  test("eclipses_endpoint_lists_path_regions", async () => {
+    const getRegions = async (lang: string) => {
+      const { data } = await (await loader(createArgs("eclipses", `?lang=${lang}`))).json();
+      const items: { id: string; type: string; kind: string; pathRegions: string | null }[] =
+        data.upcoming;
+      return items;
+    };
+    const find = (items: Awaited<ReturnType<typeof getRegions>>) =>
+      items.find(({ id }) => id === "total-solar-eclipse-2027-08-02")?.pathRegions;
+
+    const items = await getRegions("zh-TW");
+    expect(find(items)).toContain("埃及");
+    expect(find(await getRegions("en"))).toContain("Egypt");
+    // 日偏食與月食沒有全食帶或環食帶
+    for (const { id, type, kind, pathRegions } of items) {
+      const hasPath = type === "solar" && kind !== "partial";
+      expect(pathRegions !== null, id).toBe(hasPath);
+    }
+  });
+
   test("invalid_city_returns_400_with_options", async () => {
     const response = await loader(createArgs("tonight", "?city=atlantis"));
     const { error } = await response.json();

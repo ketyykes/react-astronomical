@@ -91,6 +91,17 @@ describe("整年天象", () => {
     ]);
   });
 
+  test("solar_eclipse_duration_covers_whole_path", () => {
+    const getEclipse = (date: string) =>
+      getEvents(Number(date.slice(0, 4)), "london").find(({ id }) => id.endsWith(date));
+
+    // 這兩次日環食在路徑一端最久，比食甚地點（22 秒與 47 秒）長
+    expect(getEclipse("2032-05-09")).toMatchObject({ durationSeconds: 42, region: "indian-ocean" });
+    expect(getEclipse("2035-03-09")).toMatchObject({ durationSeconds: 86, region: "indian-ocean" });
+    expect(getEclipse("2027-08-02")).toMatchObject({ durationSeconds: 383, region: "EG" });
+    expect(getEclipse("2029-06-12")).toMatchObject({ durationSeconds: null, region: null });
+  });
+
   test("night_events_are_listed_on_the_evening_they_start", () => {
     const eclipse = { path: "/eclipses/total-lunar-eclipse-2028-12-31" };
 

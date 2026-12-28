@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/config";
 import { getLocalCircumstances } from "@/lib/eclipse-map/besselian";
 import type { EclipseMapData } from "@/lib/eclipse-map/eclipse-map-builder";
 import mapData from "@/lib/eclipse-map/eclipse-map-data.json";
-import { getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
+import { getLongestPlace, getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
 import { createLandPath } from "@/lib/eclipse-map/globe-land";
 
 const maps = new Map((mapData as EclipseMapData[]).map((map) => [map.slug, map]));
@@ -42,6 +42,7 @@ export function getEclipseMapView(slug: string, locale: Locale) {
     path: path && { band: path.band, centerPath: path.centerPath, longest: path.longest },
     areas,
     regions: getPathRegions(slug, locale),
+    longestPlace: getLongestPlace(slug, locale),
     // 日偏食遮得最多的比例
     maxObscuration: deepest.kind === "none" ? 0 : deepest.obscuration,
     land: createLandPath(center),

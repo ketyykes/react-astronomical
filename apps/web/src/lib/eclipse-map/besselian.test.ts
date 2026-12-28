@@ -5,7 +5,8 @@ import { getEclipses } from "@/lib/astronomy/eclipses.server";
 import { CITIES } from "@/lib/cities";
 import { getAxisPoint, getLocalCircumstances } from "@/lib/eclipse-map/besselian";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
-import { getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
+import { getLongestPlace, getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
+import { createGlobeProjection } from "@/lib/eclipse-map/globe-projection";
 
 const SECOND = 1000;
 const EARTH_RADIUS_KM = 6371;
@@ -40,10 +41,39 @@ function readLine(text: string): Position[] {
   ]);
 }
 
-/** 地點到折線的最短距離（公里）；線段很短，以直線近似 */
-function getDistanceToLine(place: Position, line: Position[]) {
-  const target = toVector(place);
-  const vectors = line.map(toVector);
+/** 還原只有 M、l、z 的路徑 */
+function readRings(path: string): Position[][] {
+  return path
+    .split("z")
+    .filter(Boolean)
+    .map((ring) => {
+      const values = ring.match(/-?\d+/g)!.map(Number);
+      let [x, y] = values;
+      const points: Position[] = [[x, y]];
+      for (let index = 2; index < values.length; index += 2) {
+        x += values[index];
+        y += values[index + 1];
+        points.push([x, y]);
+      }
+      return points;
+    });
+}
+
+function isInside(rings: Position[][], [x, y]: Position): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    for (const [index, [toX, toY]] of ring.entries()) {
+      const [fromX, fromY] = ring.at(index - 1)!;
+      if (fromY > y !== toY > y && x < fromX + ((y - fromY) / (toY - fromY)) * (toX - fromX)) {
+        inside = !inside;
+      }
+    }
+  }
+  return inside;
+}
+
+/** 點到折線的最短距離，座標可為任意維度 */
+function getDistanceToVectors(target: number[], vectors: number[][]) {
   const distances = vectors.slice(1).map((end, index) => {
     const start = vectors[index];
     const step = end.map((value, axis) => value - start[axis]);
@@ -52,7 +82,12 @@ function getDistanceToLine(place: Position, line: Position[]) {
     const ratio = Math.min(1, Math.max(0, along / length));
     return Math.hypot(...target.map((value, axis) => value - start[axis] - ratio * step[axis]));
   });
-  return Math.min(...distances) * EARTH_RADIUS_KM;
+  return Math.min(...distances);
+}
+
+/** 地點到折線的最短距離（公里）；線段很短，以直線近似 */
+function getDistanceToLine(place: Position, line: Position[]) {
+  return getDistanceToVectors(toVector(place), line.map(toVector)) * EARTH_RADIUS_KM;
 }
 
 describe("任意地點看到的日食", () => {
@@ -107,12 +142,39 @@ describe("任意地點看到的日食", () => {
     const { elements } = getMap("2027-08-02");
     expect(getLocalCircumstances(elements, -12, -77)).toEqual({ kind: "none", isNight: true });
     expect(getLocalCircumstances(elements, -45, 20)).toEqual({ kind: "none", isNight: false });
-    // 大西洋中央在日食途中日出，只看得到後半
-    const sunrise = getLocalCircumstances(elements, 28, -44.5);
-    expect(sunrise.kind).not.toBe("none");
-    if (sunrise.kind !== "none") {
-      expect(sunrise.visibleBegin).toBeGreaterThan(sunrise.begin);
-      expect(sunrise.visibleEnd).toBe(sunrise.end);
+  });
+
+  test("local_circumstances_stop_at_horizon", () => {
+    const { elements } = getMap("2027-08-02");
+    const getView = (latitude: number, longitude: number) => {
+      const view = getLocalCircumstances(elements, latitude, longitude);
+      if (view.kind === "none") throw new Error("這裡應該看得到日食");
+      return view;
+    };
+
+    // 大西洋的路徑起點：全食途中日出，太陽還有一部分時間在地平線下
+    const sunrise = getView(27.8, -45);
+    expect(sunrise.kind).toBe("total");
+    expect(sunrise.visibleBegin).toBeGreaterThan(sunrise.totalBegin!);
+    expect(sunrise.visibleBegin).toBeLessThan(sunrise.totalEnd!);
+    expect(sunrise.visibleEnd).toBe(sunrise.end);
+    // 印度洋的路徑終點：全食途中日落
+    const sunset = getView(-12.6, 90.8);
+    expect(sunset.kind).toBe("total");
+    expect(sunset.visibleBegin).toBe(sunset.begin);
+    expect(sunset.visibleEnd).toBeGreaterThan(sunset.totalBegin!);
+    expect(sunset.visibleEnd).toBeLessThan(sunset.totalEnd!);
+
+    // 再往外的地點，全食完全在地平線下，只看得到日出後或日落前的偏食
+    for (const [latitude, longitude] of [
+      [27.6, -45.6],
+      [-12.9, 91.5],
+    ]) {
+      const view = getView(latitude, longitude);
+      expect(view.kind).toBe("partial");
+      expect(view.obscuration).toBeCloseTo(0.99, 2);
+      expect(view.totalBegin).toBeUndefined();
+      expect([view.visibleBegin, view.visibleEnd]).toContain(view.peak);
     }
   });
 });
@@ -169,6 +231,43 @@ describe("路徑資料", () => {
         expect(getDistanceToLine([axis.latitude, axis.longitude], centerLine), label).toBeLessThan(
           5,
         );
+      }
+    }
+  });
+
+  test("center_line_stays_inside_its_own_band", () => {
+    for (const eclipse of solarEclipses) {
+      const { center, path } = findEclipseMap(eclipse.slug)!;
+      if (!path?.center) continue;
+
+      const { project } = createGlobeProjection(center);
+      const rings = readRings(path.band);
+      // 帶的外框以整數座標記錄，全環食在全食與環食交界處的寬度是 0，容許 2 個單位（約 13 公里）
+      const isInBand = (x: number, y: number) =>
+        isInside(rings, [x, y]) ||
+        rings.some((ring) => getDistanceToVectors([x, y], [...ring, ring[0]]) < 2);
+      for (const [latitude, longitude] of readLine(path.center)) {
+        const { x, y } = project({ latitude, longitude });
+        expect(isInBand(x, y), `${eclipse.slug} ${latitude} ${longitude}`).toBe(true);
+      }
+    }
+  });
+
+  test("path_regions_name_key_places", () => {
+    for (const [date, names, englishNames] of [
+      ["2027-08-02", ["西班牙", "埃及", "沙烏地阿拉伯"], ["Spain", "Egypt", "Saudi Arabia"]],
+      ["2030-06-01", ["希臘", "保加利亞", "日本北海道"], ["Greece", "Bulgaria", "Hokkaido"]],
+      ["2046-02-05", ["巴布亞紐幾內亞", "夏威夷"], ["Papua New Guinea", "Hawaii"]],
+    ] as const) {
+      for (const name of names) expect(getPathRegions(date, "zh-TW"), date).toContain(name);
+      for (const name of englishNames) expect(getPathRegions(date, "en"), date).toContain(name);
+    }
+    expect(getLongestPlace("2027-08-02", "zh-TW")).toBe("埃及路克索附近");
+    // 有最久的地點就有地名；日偏食與沒有中心線的日食都沒有
+    for (const { slug } of solarEclipses) {
+      const hasLongest = Boolean(findEclipseMap(slug)!.path?.longest);
+      for (const locale of ["zh-TW", "en"] as const) {
+        expect(getLongestPlace(slug, locale) !== null, `${slug} ${locale}`).toBe(hasLongest);
       }
     }
   });

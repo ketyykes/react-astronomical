@@ -220,7 +220,7 @@ export default {
         total: "全食帶經過{{regions}}。",
         annular: "環食帶經過{{regions}}。",
         hybrid: "全食與環食的地帶經過{{regions}}。",
-        longest: "最久的地點在{{place}}附近，約 {{duration}}。",
+        longest: "最久的地點在{{name}}（{{place}}），約 {{duration}}。",
         partial:
           "這次只有偏食，地球上任何地方都看不到全食或環食。遮得最多的地點在{{place}}附近，太陽最多約 {{percent}}% 被遮住。",
       },
@@ -244,7 +244,7 @@ export default {
       zoomOut: "縮小",
       backToCity: "回到{{city}}",
       hint: "點選地圖上的任何地方，查看那裡看得到什麼。用鍵盤時，移到圓圈標記後按方向鍵，每次移動 1 度，按住 Shift 為 5 度。",
-      note: "路徑由本站計算，並和 <nasa>NASA 的路徑表（英文）</nasa>核對過。沒有計入月球邊緣的高低起伏，帶的邊緣可能差幾公里。",
+      note: "路徑由本站計算，並和 <nasa>NASA 的路徑表（英文）</nasa>核對過。沒有計入月球邊緣的高低起伏。帶的位置通常差不到 5 公里，高緯度可能差到 10 公里。",
       notePartial:
         "範圍由本站計算，可以對照 <nasa>NASA 的示意圖（英文）</nasa>。遮住不到 0.5% 的地方很難察覺，不算在範圍內。",
       view: {
@@ -258,9 +258,9 @@ export default {
         sets: "日落時還沒結束，只看得到前面一段。",
         risesAndSets: "日出時已經開始，日落時還沒結束。",
         begin: "開始",
-        best: "最大",
+        best: "遮最多",
         end: "結束",
-        altitude: "最大時的太陽仰角",
+        altitude: "遮最多時的太陽仰角",
       },
     },
     simulation: {
