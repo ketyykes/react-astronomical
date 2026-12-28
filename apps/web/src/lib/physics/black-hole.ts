@@ -1,4 +1,4 @@
-import type { DeflectionTable } from "./wormhole";
+import { type DeflectionTable, getTableOffset } from "./wormhole";
 
 // 史瓦西黑洞（不自轉），長度以史瓦西半徑 rs 為單位，視界在 r = 1，光子球在 r = 1.5。
 //
@@ -101,12 +101,7 @@ export function buildBlackHoleTable(
   const data = new Float32Array(size);
   const inverseRadii = new Float32Array(size * columns);
 
-  // getTableIndex 的反函式；最靠近臨界角的一列略微移開，避免落在發散點
-  const getOffset = (step: number, range: number) => {
-    const offset = softening * ((1 + range / softening) ** (step / (half - 1)) - 1);
-    return Math.max(offset, softening / 100);
-  };
-
+  const scale = { size, softening };
   const fillRow = (row: number, viewAngle: number) => {
     const { isCaptured, endAngle } = traceRay(distance, viewAngle);
     data[row] = isCaptured ? endAngle : Math.PI - endAngle;
@@ -119,8 +114,8 @@ export function buildBlackHoleTable(
   };
 
   for (let step = 0; step < half; step++) {
-    fillRow(half - 1 - step, criticalAngle - getOffset(step, criticalAngle));
-    fillRow(half + step, criticalAngle + getOffset(step, Math.PI - criticalAngle));
+    fillRow(half - 1 - step, criticalAngle - getTableOffset(scale, step, criticalAngle));
+    fillRow(half + step, criticalAngle + getTableOffset(scale, step, Math.PI - criticalAngle));
   }
 
   return { data, size, criticalAngle, softening, inverseRadii, columns };

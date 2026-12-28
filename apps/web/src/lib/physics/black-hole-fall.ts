@@ -58,19 +58,14 @@ export const BLACK_HOLES = [
     lightYearsRange: [5.22e7, 5.74e7],
     sources: ["https://iopscience.iop.org/article/10.3847/2041-8213/ab0ec7"],
   },
-  // 由類星體的發射線寬度間接推估，誤差很大：NASA 採 660 億倍太陽質量，近年文獻約為 400 億到 700 億。
-  // 距離是光行進的時間，NASA 只說超過 100 億年，因此沒有誤差範圍
+  // Mehrgan 等人 2019：由星系中心恆星的運動測得 (4.0 ± 0.8) × 10¹⁰ 倍太陽質量；距離為新聞稿的約略值
   {
-    id: "ton-618",
-    solarMasses: 6.6e10,
-    massRange: [4e10, 7e10],
-    lightYears: 1e10,
+    id: "holmberg-15a",
+    solarMasses: 4e10,
+    massRange: [3.2e10, 4.8e10],
+    lightYears: 7e8,
     lightYearsRange: null,
-    sources: [
-      "https://science.nasa.gov/universe/black-holes/",
-      "https://www.nasa.gov/universe/nasa-animation-sizes-up-the-universes-biggest-black-holes/",
-      "https://arxiv.org/abs/2604.08953",
-    ],
+    sources: ["https://arxiv.org/abs/1907.10608"],
   },
 ] as const satisfies readonly BlackHole[];
 

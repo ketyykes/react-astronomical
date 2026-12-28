@@ -94,6 +94,16 @@ export function getTableIndex(table: DeflectionTable, viewAngle: number): number
   return half + (half - 1) * u;
 }
 
+/** getTableIndex 的反函式：由臨界角起第 step 格與臨界角的距離；第 0 格略微移開，避免落在發散點 */
+export function getTableOffset(
+  { size, softening }: Pick<DeflectionTable, "size" | "softening">,
+  step: number,
+  range: number,
+): number {
+  const offset = softening * ((1 + range / softening) ** (step / (size / 2 - 1)) - 1);
+  return Math.max(offset, softening / 100);
+}
+
 // size 必須是偶數；position 只看絕對值
 export function buildDeflectionTable(position: number, size: number): DeflectionTable {
   const criticalAngle = getCriticalAngle(position);
@@ -101,15 +111,11 @@ export function buildDeflectionTable(position: number, size: number): Deflection
   const half = size / 2;
   const data = new Float32Array(size);
 
-  // getTableIndex 的反函式；最靠近臨界角的一格略微移開，避免落在發散點
-  const getDistance = (step: number, range: number) => {
-    const distance = softening * ((1 + range / softening) ** (step / (half - 1)) - 1);
-    return Math.max(distance, softening / 100);
-  };
+  const scale = { size, softening };
 
   for (let step = 0; step < half; step++) {
-    const inside = criticalAngle - getDistance(step, criticalAngle);
-    const outside = criticalAngle + getDistance(step, Math.PI - criticalAngle);
+    const inside = criticalAngle - getTableOffset(scale, step, criticalAngle);
+    const outside = criticalAngle + getTableOffset(scale, step, Math.PI - criticalAngle);
     data[half - 1 - step] = traceRay(position, inside).angle;
     data[half + step] = traceRay(position, outside).angle;
   }
