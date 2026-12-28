@@ -26,8 +26,13 @@ const MAX_RATIO = Math.max(...OTHER_WORLDS.map(({ ratio }) => ratio));
 // 停止輸入這麼久之後才播報結果，避免每按一個鍵就報一次
 const ANNOUNCE_DELAY = 1000;
 
+/** 中文輸入法可能打出全形數字 */
+function parseWeight(value: string, unit: WeightUnit): number {
+  return toKilograms(Number(value.normalize("NFKC")), unit);
+}
+
 function isValidWeight(value: string, unit: WeightUnit): boolean {
-  const kilograms = toKilograms(Number(value), unit);
+  const kilograms = parseWeight(value, unit);
   return kilograms > 0 && kilograms <= MAX_KG;
 }
 
@@ -73,7 +78,7 @@ export function WeightCalculator() {
   function changeWeight(value: string) {
     setHasChanged(true);
     if (isValidWeight(value, unit)) {
-      setKilograms(toKilograms(Number(value), unit));
+      setKilograms(parseWeight(value, unit));
     }
   }
 
@@ -160,7 +165,8 @@ export function WeightCalculator() {
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <dl className="mt-6 border-t border-foreground">
+      <p className="mt-6">{t("weights.basis", { weight: getWeightText(1) })}</p>
+      <dl className="mt-3 border-t border-foreground">
         {OTHER_WORLDS.map(({ id: world, ratio }) => (
           <div
             key={world}

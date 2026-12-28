@@ -81,6 +81,27 @@ test("weight_input_updates_every_world", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url() + (request.postData() ?? "")));
 
+  // 中文輸入法打出的全形數字也能用
+  await input.fill("７０");
+  await expect(getRow("月球")).toContainText("11.6 公斤");
+  await expect(section.getByText("地球上 70.0 公斤的人")).toBeVisible();
+
+  const status = section.getByRole("status");
+  await expect(status).toContainText("月球 11.6 公斤");
+  await status.evaluate((element) => {
+    Object.assign(window, { announcements: 0 });
+    new MutationObserver(() => {
+      (window as unknown as { announcements: number }).announcements += 1;
+    }).observe(element, { childList: true, characterData: true, subtree: true });
+  });
+  // 連續輸入時，停下來才播報一次
+  await input.fill("");
+  await input.pressSequentially("123.4", { delay: 100 });
+  await expect(status).toContainText("月球 20.5 公斤");
+  expect(
+    await page.evaluate(() => (window as unknown as { announcements: number }).announcements),
+  ).toBe(1);
+
   await input.fill("70");
   for (const [name, weight] of [
     ["水星", "26.5"],
@@ -116,6 +137,8 @@ test("weight_input_updates_every_world", async ({ page }) => {
   await input.press("Enter");
   await expect(page).toHaveURL("/gravity");
   expect(requests).toEqual([]);
+  // 也沒有存在瀏覽器裡
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
 
 test("jumpers_land_in_gravity_order", async ({ page }) => {
@@ -159,8 +182,10 @@ test("jumpers_land_in_gravity_order", async ({ page }) => {
   expect(landings).toEqual([...landings].sort((a, b) => a - b));
   // 木星落地時，月球上的人還在往上
   expect(jump[landings[0]].heights.moon).toBeGreaterThan(5);
-  // 真實時間：冥王星約 7 秒才落地
-  expect(jump[landings.at(-1)!].time - jump[0].time).toBeGreaterThan(6500);
+  // 真實時間：冥王星約 7 秒才落地，另含起跳前的準備
+  const duration = jump[landings.at(-1)!].time - jump[0].time;
+  expect(duration).toBeGreaterThan(6500);
+  expect(duration).toBeLessThan(9000);
 
   // 結束後回到最高點的靜態圖，可以再跳一次
   expect(await readHeights(page)).toEqual(peaks);

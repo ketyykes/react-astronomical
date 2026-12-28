@@ -14,7 +14,7 @@ const QUESTIONS = {
     nasa: "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/",
   },
   apollo: {
-    nasa: "https://www.nasa.gov/image-article/john-w-youngs-lunar-salute",
+    journal: "https://apollojournals.org/alsj/a16/a16.alsepoff.html",
     suit: "https://airandspace.si.edu/collection-objects/pressure-suit-a7-lb-young-apollo-16-flown/nasm_A19740149000",
   },
 };
