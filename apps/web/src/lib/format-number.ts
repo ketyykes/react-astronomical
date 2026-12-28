@@ -13,3 +13,17 @@ export function formatNumber(value: number, locale: Locale, fractionDigits = 0):
     })
     .replace("-", "\u2212");
 }
+
+/** 取有效數字並加上文字單位，例如 `278 萬`、`2.78 million` */
+export function formatLargeNumber(value: number, locale: Locale, digits: number): string {
+  return (
+    value
+      .toLocaleString(locale, {
+        notation: "compact",
+        compactDisplay: "long",
+        maximumSignificantDigits: digits,
+      })
+      // 中文的單位緊接著數字，補上空格
+      .replace(/(\d)(?=[^\d.,\s])/, "$1 ")
+  );
+}
