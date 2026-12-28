@@ -1,6 +1,10 @@
-# Specification: page-cache
+# page-cache Specification
 
-## ADDED Requirements
+## Purpose
+
+在伺服器端短時間快取公開頁面，避免每次請求都重新渲染而超過 Cloudflare 的 CPU 上限，同時確保個人資料不被存入、即時數值依目前時刻計算。
+
+## Requirements
 
 ### Requirement: 快取公開頁面
 
@@ -20,6 +24,20 @@
 
 - **WHEN** 同一網址以 HTML 與 Markdown 請求，或網站部署了新版本
 - **THEN** 各自得到正確的版本，不會拿到舊版本的檔案連結
+
+### Requirement: 即時數值不受快取影響
+
+系統 SHALL 讓倒數、太空站位置、火星時鐘等即時數值，不論頁面是否來自快取都以目前時刻計算，且 MUST NOT 受裝置時鐘影響。過境與發射頁 MUST NOT 使用超過 1 分鐘的內容。
+
+#### Scenario: 來自快取的頁面
+
+- **WHEN** 訪客收到 9 分鐘前產生的頁面
+- **THEN** 載入後的即時數值與剛產生的頁面相同
+
+#### Scenario: 裝置時鐘不準
+
+- **WHEN** 裝置時鐘快或慢 3 小時
+- **THEN** 即時數值仍然正確
 
 ### Requirement: 不快取的內容
 

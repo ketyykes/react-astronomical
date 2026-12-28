@@ -10,6 +10,15 @@
 | `stale_page_is_served_and_refreshed`     | 稍舊的內容       | 5 分鐘時立即回應舊內容並在背景更新；更新失敗不影響；超過 10 分鐘重新產生 | 使用者感受     | unit |
 | `versions_are_cached_separately`         | 不同的版本       | HTML 與 Markdown、不同查詢字串、不同建置編號互不相干                     | 內容錯誤最嚴重 | unit |
 
+### Requirement: 即時數值不受快取影響
+
+| Test name                                         | Scenario                     | Assertion                                                   | Why first          | Tier |
+| ------------------------------------------------- | ---------------------------- | ----------------------------------------------------------- | ------------------ | ---- |
+| `elapsed_time_includes_age_of_cached_page`        | 來自快取的頁面、裝置時鐘不準 | 9 分鐘前的頁面、時鐘快慢 3 小時，經過時間都正確；換頁後也是 | 位置會差數千公里   | unit |
+| `elapsed_time_starts_at_zero_without_server_time` | 來自快取的頁面               | 沒有伺服器時刻時從載入起算                                  | 開發環境與舊瀏覽器 | unit |
+| `elapsed_time_is_never_negative`                  | 來自快取的頁面               | 剛產生的頁面為 0                                            | 倒數不可倒退       | unit |
+| `time_sensitive_pages_are_not_served_stale`       | 來自快取的頁面               | 太空站與發射頁超過 1 分鐘就重新產生                         | 「進行中」會過期   | unit |
+
 ### Requirement: 不快取的內容
 
 | Test name                                     | Scenario                 | Assertion                                                                                    | Why first      | Tier |
