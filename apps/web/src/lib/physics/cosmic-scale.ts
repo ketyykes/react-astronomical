@@ -36,11 +36,11 @@ export const SCALE_OBJECTS = [
   {
     id: "human",
     meters: 1.7,
-    width: 0.24,
+    width: 0.27,
     isGrounded: true,
     source: "https://ourworldindata.org/human-height",
   },
-  // 科學家量過最長的是 29.9 公尺
+  // 科學家量過最長的個體是 29.9 公尺
   {
     id: "blue-whale",
     meters: 30,
@@ -51,7 +51,7 @@ export const SCALE_OBJECTS = [
   {
     id: "taipei-101",
     meters: 508,
-    width: 0.16,
+    width: 0.13,
     isGrounded: true,
     source: "https://www.skyscrapercenter.com/building/taipei-101/117",
   },
@@ -106,6 +106,7 @@ export const SCALE_OBJECTS = [
   {
     id: "dark-cloud",
     meters: 12_500 * AU,
+    height: 0.83,
     source: "https://www.eso.org/public/news/eso0102/",
   },
   // 外緣的估計從 1 萬到 10 萬天文單位，取最大值
@@ -132,6 +133,7 @@ export const SCALE_OBJECTS = [
   {
     id: "large-magellanic-cloud",
     meters: 32_200 * LIGHT_YEAR,
+    height: 0.95,
     source: "https://en.wikipedia.org/wiki/Large_Magellanic_Cloud",
   },
   {
@@ -142,7 +144,7 @@ export const SCALE_OBJECTS = [
   {
     id: "hercules-a",
     meters: 1.5e6 * LIGHT_YEAR,
-    height: 0.4,
+    height: 0.31,
     source: "https://esahubble.org/images/opo1247a/",
   },
   {
@@ -153,13 +155,13 @@ export const SCALE_OBJECTS = [
   {
     id: "local-supercluster",
     meters: 1e8 * LIGHT_YEAR,
-    height: 0.52,
+    height: 0.55,
     source: "https://imagine.gsfc.nasa.gov/features/cosmic/local_supercluster_info.html",
   },
   {
     id: "sloan-great-wall",
     meters: 1.37e9 * LIGHT_YEAR,
-    height: 0.28,
+    height: 0.23,
     source: "https://arxiv.org/abs/astro-ph/0310571",
   },
   {
@@ -181,13 +183,13 @@ export const DEFAULT_INDEX = getIndex("earth");
 export const FRAME_WIDTH = 1000;
 /** 縮放的中心，愈小的東西愈靠近這裡 */
 export const ORIGIN_X = 36;
-// 停在某一站時，物體最多占畫面寬度的一半，右緣不超過八成；右側留給下一個物體的邊緣
+// 停在某一站時，物體最多占畫面寬度的一半，而且右側一定看得到下一個物體的邊緣
 const STATION_SHARE = 0.5;
-const STATION_RIGHT = 0.8;
+const NEXT_LEFT = 0.9;
 // 最後一站右邊沒有東西了，畫大一點
 const LAST_STATION_SHARE = 0.64;
 // 與右邊物體的間隔，是自己大小的幾倍
-const GAP = 0.55;
+const GAP = 0.45;
 // 太小的不畫
 const MIN_SIZE = 2;
 
@@ -204,11 +206,12 @@ const LAYOUT = (() => {
 
 /** 停在某一站時的縮放值：畫面寬度代表幾公尺，取以 10 為底的對數 */
 export function getStation(index: number): number {
-  const { meters, width, left } = LAYOUT[index];
-  const share = index === LAYOUT.length - 1 ? LAST_STATION_SHARE : STATION_SHARE;
-  return Math.log10(
-    Math.max((meters * Math.max(width, 1)) / share, (left + meters * width) / STATION_RIGHT),
-  );
+  const { meters, width } = LAYOUT[index];
+  const longest = meters * Math.max(width, 1);
+  if (index === LAYOUT.length - 1) {
+    return Math.log10(longest / LAST_STATION_SHARE);
+  }
+  return Math.log10(Math.max(longest / STATION_SHARE, LAYOUT[index + 1].left / NEXT_LEFT));
 }
 
 const STATIONS = LAYOUT.map((_, index) => getStation(index));

@@ -80,6 +80,7 @@ export function ScaleExplorer({
   return (
     <section
       id="chart"
+      data-md-skip
       aria-labelledby={titleId}
       className="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_18rem]"
     >
@@ -90,7 +91,6 @@ export function ScaleExplorer({
       <div ref={ref} className="min-w-0 touch-pan-y">
         <ScaleScene zoom={initialZoom} label={t("explorer.chart", { name })} onPick={goTo} />
         <div
-          data-md-skip
           aria-hidden
           className="my-1 flex h-3 items-center gap-3 border-x border-foreground text-sm tabular-nums before:h-px before:flex-1 before:bg-foreground after:h-px after:flex-1 after:bg-foreground"
         >
@@ -98,13 +98,14 @@ export function ScaleExplorer({
             {t("explorer.frame", { length: formatLength(t, 10 ** initialZoom, locale, 2) })}
           </span>
         </div>
-        {/* 手機上滑桿自成一列，才有足夠的長度 */}
+        {/* 手機上滑桿自成一列，才有足夠的長度。
+            縮放途中按鈕是否停用由上層更新，因此不用 disabled；在兩端按下去也只會停在原處 */}
         <div className="mt-4 flex items-center justify-between gap-x-6 max-sm:flex-wrap noscript:hidden">
           <Button
             variant="outline"
             onClick={() => step(-1)}
-            disabled={index === 0}
-            focusableWhenDisabled
+            data-smaller
+            aria-disabled={index === 0}
             className="h-11 rounded-sm px-4 text-base aria-disabled:opacity-50"
           >
             {t("explorer.smaller")}
@@ -126,8 +127,8 @@ export function ScaleExplorer({
           <Button
             variant="outline"
             onClick={() => step(1)}
-            disabled={index === SCALE_OBJECTS.length - 1}
-            focusableWhenDisabled
+            data-larger
+            aria-disabled={index === SCALE_OBJECTS.length - 1}
             className="h-11 rounded-sm px-4 text-base aria-disabled:opacity-50"
           >
             {t("explorer.larger")}
@@ -135,8 +136,8 @@ export function ScaleExplorer({
         </div>
       </div>
       {/* 依各語系與寬度最長的內容預留行數，縮放時下方才不會跳動 */}
-      <div data-md-skip className="lg:pt-8">
-        <h3 className="text-2xl font-bold max-sm:[&:lang(en)]:text-xl lg:[&:lang(en)]:text-xl">
+      <div className="lg:pt-8">
+        <h3 className="flex items-end text-2xl font-bold max-sm:[&:lang(en)]:text-xl max-[22.4rem]:[&:lang(en)]:min-h-[2lh] lg:[&:lang(en)]:min-h-[2lh] lg:[&:lang(en)]:text-xl">
           {name}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">{t(`objects.${id}.measure`)}</p>
@@ -152,7 +153,7 @@ export function ScaleExplorer({
             </div>
           ))}
         </dl>
-        <p className="mt-4 min-h-[2lh] leading-relaxed text-pretty sm:max-lg:min-h-[1lh] [&:lang(en)]:min-h-[4lh] sm:max-lg:[&:lang(en)]:min-h-[2lh]">
+        <p className="mt-4 min-h-[2lh] leading-relaxed text-pretty [&:lang(en)]:min-h-[4lh] sm:max-lg:[&:lang(en)]:min-h-[2lh]">
           {t(`objects.${id}.comparison`)}
         </p>
         <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground noscript:hidden">

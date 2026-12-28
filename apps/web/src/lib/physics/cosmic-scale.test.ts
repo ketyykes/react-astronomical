@@ -57,7 +57,7 @@ test("scale_data_is_ordered_and_sourced", () => {
   expect(formatLength(zh, getMeters("jupiter"), "zh-TW")).toBe("142,984 公里");
   expect(formatLength(zh, getMeters("sun"), "zh-TW")).toBe("139 萬公里");
   expect(formatLength(en, getMeters("sun"), "en")).toBe("1.39 million km");
-  expect(formatLength(zh, getMeters("oort-cloud"), "zh-TW")).toBe("3.16 光年");
+  expect(formatLength(zh, getMeters("oort-cloud"), "zh-TW")).toBe("3.2 光年");
   expect(formatLength(zh, getMeters("observable-universe"), "zh-TW")).toBe("930 億光年");
   expect(formatLightTime(zh, getMeters("sun"), "zh-TW")).toBe("4.6 秒");
   expect(formatLightTime(zh, getMeters("neptune-orbit"), "zh-TW")).toBe("8.3 小時");
@@ -91,6 +91,11 @@ test("visible_objects_keep_true_ratio", () => {
     expect(placement.x, id).toBeGreaterThanOrEqual(0);
     expect(placement.x + placement.width, id).toBeLessThanOrEqual(FRAME_WIDTH);
     expect(getNearestIndex(station), id).toBe(index);
+    // 右側看得到下一個物體的邊緣
+    if (index < SCALE_OBJECTS.length - 1) {
+      const next = getPlacements(station).find((item) => item.index === index + 1);
+      expect(next?.x, id).toBeLessThan(FRAME_WIDTH * 0.95);
+    }
   }
   expect(getStation(0)).toBe(MIN_ZOOM);
   expect(getStation(SCALE_OBJECTS.length - 1)).toBe(MAX_ZOOM);

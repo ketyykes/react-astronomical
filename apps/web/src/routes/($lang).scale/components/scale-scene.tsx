@@ -163,7 +163,7 @@ export function ScaleScene({
   );
 
   return (
-    <div className="@container" data-md-skip>
+    <div className="@container">
       {renderLabels(true)}
       <svg
         role="img"

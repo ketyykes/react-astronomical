@@ -29,7 +29,10 @@ function formatValue(value: number, locale: Locale, digits: number, largeFrom?: 
 /** 長度，自動選擇單位；沒有指定有效位數時，100 萬公里以下寫出完整的數字 */
 export function formatLength(t: T, meters: number, locale: Locale, digits?: number): string {
   if (meters >= LIGHT_YEAR) {
-    return t("units.lightYears", { value: formatValue(meters / LIGHT_YEAR, locale, digits ?? 3) });
+    const lightYears = meters / LIGHT_YEAR;
+    // 只有歐特雲不到 10 光年，它的邊界是推測的，不需要三位數
+    const value = formatValue(lightYears, locale, digits ?? (lightYears < 10 ? 2 : 3));
+    return t("units.lightYears", { value });
   }
   // 山的高度習慣以公尺表示
   if (meters >= (digits === undefined ? 10 : 1) * KM) {

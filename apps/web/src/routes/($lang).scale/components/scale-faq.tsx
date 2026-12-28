@@ -12,6 +12,7 @@ const QUESTIONS = {
   },
   star: {
     stephenson: "https://en.wikipedia.org/wiki/Stephenson_2_DFK_1",
+    wohLow: "https://en.wikipedia.org/wiki/WOH_G64",
     woh: "https://www.eso.org/public/news/eso2417/",
   },
   unit: { nasa: "https://science.nasa.gov/exoplanets/what-is-a-light-year/" },

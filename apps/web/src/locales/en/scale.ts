@@ -36,11 +36,11 @@ export default {
     smaller: "Smaller",
     larger: "Larger",
     size: "Size",
-    ratio: "Compared with: {{name}}",
+    ratio: "vs. {{name}}",
     ratioValue: "{{ratio}} times",
-    noPrevious: "Compared with the last one",
+    noPrevious: "vs. the previous one",
     first: "Start here",
-    light: "Light crosses it in",
+    light: "Time at light speed",
     hint: "Drag the slider or click anything in the picture. You can also hold Ctrl (⌘ on a Mac) and scroll, or pinch with two fingers.",
     noscript:
       "This is a still picture of: {{name}}. Turn on JavaScript to zoom, or pick a name from the list below.",
@@ -49,19 +49,20 @@ export default {
     title: "From small to large",
     note: "Pick a name to move the picture there. Nebulas and galaxies have no sharp edge, so their sizes are approximate. Light times ignore the expansion of the universe.",
     ratio: "{{ratio}} × {{name}}",
-    light: "Light crosses it in {{time}}",
+    light: "Time at light speed: {{time}}",
     reference: "Source",
   },
   objects: {
     human: {
       name: "Person",
       measure: "Height of an adult, 5 ft 7 in",
-      comparison: "You are here. Each stop from now on is very roughly ten times bigger.",
+      comparison:
+        "You are here. Each stop from now on is anywhere from two to several dozen times bigger.",
     },
     "blue-whale": {
       name: "Blue whale",
-      measure: "Length from nose to tail, 98 ft",
-      comparison: "The largest animal known to have ever lived.",
+      measure: "Longest reliably measured, 98 ft",
+      comparison: "The heaviest animal known to have ever lived.",
     },
     "taipei-101": {
       name: "Taipei 101",
@@ -71,8 +72,7 @@ export default {
     everest: {
       name: "Mount Everest",
       measure: "Height above sea level, 29,032 ft",
-      comparison:
-        "If Earth were a marble, Everest would be 0.01 mm high. You couldn't feel it with your finger.",
+      comparison: "If Earth were a marble, Everest would be 0.01 mm high.",
     },
     "neutron-star": {
       name: "Neutron star",
@@ -98,7 +98,7 @@ export default {
     jupiter: {
       name: "Jupiter",
       measure: "Diameter at the equator, 88,846 miles",
-      comparison: "All seven other planets would fit inside it, with room to spare.",
+      comparison: "The other seven planets together have only about two-thirds of its volume.",
     },
     sun: {
       name: "Sun",
@@ -132,13 +132,14 @@ export default {
     "dark-cloud": {
       name: "Barnard 68",
       measure: "Diameter of this dark cloud",
-      comparison: "It looks like a hole in the stars, but it is a cloud of dust blocking the view.",
+      comparison:
+        "It looks like a hole in the stars, but it is a cloud of gas and dust blocking the view.",
     },
     "oort-cloud": {
       name: "Oort Cloud",
-      measure: "Diameter, using the largest estimate",
+      measure: "Outer diameter, NASA's upper estimate",
       comparison:
-        "The shell of icy bodies around the solar system. Voyager 1 needs about 30,000 years to get out of it.",
+        "A shell of icy bodies thought to surround the solar system, about 3.2 light-years wide. Voyager 1 needs about 30,000 years to get out of it.",
     },
     "orion-nebula": {
       name: "Orion Nebula",
@@ -147,7 +148,7 @@ export default {
         "New stars are forming here. You can see it without a telescope, just below Orion's belt.",
     },
     "hercules-cluster": {
-      name: "Hercules Cluster (M13)",
+      name: "Hercules Globular Cluster (M13)",
       measure: "Diameter",
       comparison: "Hundreds of thousands of stars in one ball. Binoculars are enough to spot it.",
     },
@@ -193,7 +194,8 @@ export default {
     "observable-universe": {
       name: "Observable universe",
       measure: "Diameter",
-      comparison: "This is as far as we can see. Nobody knows how much more there is.",
+      comparison:
+        "This is as far as we can see. The 93 billion years leaves out the expansion of the universe: in reality, light could never cross it.",
     },
   },
   shrunk: {
@@ -229,7 +231,7 @@ export default {
     star: {
       question: "What is the largest star?",
       answer:
-        "There is no agreed answer. A frequent candidate is Stephenson 2 DFK 1, with <stephenson>estimates from 1,840 to 2,150 times the width of the Sun</stephenson>. WOH G64 in the Large Magellanic Cloud is <woh>roughly 2,000 times the size of the Sun</woh>. Stars like these are so far away, and their outer layers so thin, that they are hard to measure.",
+        "There is no agreed answer. A frequent candidate is Stephenson 2 DFK 1, with <stephenson>estimates from 1,840 to 2,150 times the width of the Sun</stephenson>. WOH G64 in the Large Magellanic Cloud is another, with estimates from <wohLow>about 1,500</wohLow> to <woh>about 2,000 times</woh>. Stars like these are so far away, and their outer layers so thin, that they are hard to measure.",
     },
     unit: {
       question: "What is a light-year?",

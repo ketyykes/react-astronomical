@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { MAX_ZOOM, MIN_ZOOM } from "@/lib/physics/cosmic-scale";
 import { formatLength } from "@/lib/physics/cosmic-scale-format";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -42,13 +43,20 @@ export default function Scale() {
   const figureRef = useRef<HTMLDivElement>(null);
 
   // 縮放時直接更新畫面，不重新渲染
-  const zoom = useZoom((position, thumb) => {
+  const zoom = useZoom((position, thumb, target) => {
     const figure = figureRef.current!;
     drawScene(figure, position);
     figure.querySelector("[data-frame]")!.textContent = t("explorer.frame", {
       length: formatLength(t, 10 ** position, locale, 2),
     });
     figure.querySelector<HTMLInputElement>("input[type=range]")!.valueAsNumber = thumb;
+    // 途中可能往反方向按，因此依即將到達的位置判斷是不是在兩端
+    figure
+      .querySelector("[data-smaller]")!
+      .setAttribute("aria-disabled", String(target === MIN_ZOOM));
+    figure
+      .querySelector("[data-larger]")!
+      .setAttribute("aria-disabled", String(target === MAX_ZOOM));
   });
 
   // 切換語系時，直接寫入的文字要重寫

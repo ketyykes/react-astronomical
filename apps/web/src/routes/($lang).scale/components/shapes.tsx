@@ -6,7 +6,8 @@ import type { ScaleObjectId } from "@/lib/physics/cosmic-scale";
 import { EARTH_LAND_PATH, TAIWAN_PATH } from "./outlines";
 
 // 所有圖形的直徑（或最長的一邊）都是 1，由外層的 transform 放大。
-// 站在地面上的以底部中央為原點，其他的以中心為原點
+// 站在地面上的以底部中央為原點，其他的以中心為原點，左緣最突出的地方要靠近水平中軸：
+// 停在前一站時，只看得到這個圖形中軸附近的左緣
 
 // 線寬與星點不隨縮放改變
 const HAIRLINE = "fill-none [vector-effect:non-scaling-stroke]";
@@ -20,8 +21,11 @@ type Point = [x: number, y: number];
 function createRandom(seed: number) {
   let state = seed;
   return () => {
-    state = (state * 16_807) % 2_147_483_647;
-    return state / 2_147_483_647;
+    // mulberry32；較簡單的乘法亂數，相鄰的兩個數會有關聯，星點會排成線
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 
@@ -46,6 +50,15 @@ function scatterRing(count: number, seed: number, inner: number, outer: number, 
     const radius = inner + (outer - inner) * random() ** power;
     return [radius * Math.cos(angle), radius * Math.sin(angle)];
   });
+}
+
+function getMiddle([x1, y1]: Point, [x2, y2]: Point): Point {
+  return [(x1 + x2) / 2, (y1 + y2) / 2];
+}
+
+/** 以 control 為控制點、停在 end 的曲線；依序接到相鄰兩點的中點，整條線就會平滑 */
+function toCurve(control: Point, end: Point): string {
+  return `Q${[...control, ...end].map(format).join(" ")}`;
 }
 
 /** 不規則的雲塊：半徑隨角度起伏，最長的一邊正好是 size；roughness 愈大起伏愈明顯 */
@@ -73,33 +86,34 @@ function toCloud(seed: number, size = 1, roughness = 0.12, scaleY = 1): string {
   const xRange = getRange(points.map(([x]) => x));
   const yRange = getRange(points.map(([, y]) => y));
   const scale = size / Math.max(xRange.length, yRange.length);
-  const place = ([x, y]: Point): Point => [
+  const outline = points.map(([x, y]): Point => [
     (x - xRange.middle) * scale,
     (y - yRange.middle) * scale,
-  ];
-  // 以相鄰兩點的中點相接，曲線才會平滑
-  const getMiddle = (index: number): Point => {
-    const [x1, y1] = place(points[index % steps]);
-    const [x2, y2] = place(points[(index + 1) % steps]);
-    return [(x1 + x2) / 2, (y1 + y2) / 2];
-  };
-  const curves = points.map(
-    (point, index) => `Q${place(point).concat(getMiddle(index)).map(format).join(" ")}`,
+  ]);
+  const curves = outline.map((point, index) =>
+    toCurve(point, getMiddle(point, outline[(index + 1) % steps])),
   );
-  return `M${getMiddle(steps - 1)
+  return `M${getMiddle(outline[steps - 1], outline[0])
     .map(format)
     .join(" ")}${curves.join("")}Z`;
 }
 
 /** 對數螺線的旋臂 */
 function toSpiral(start: number, inner: number, outer: number, turns: number): string {
-  const steps = 30;
-  return Array.from({ length: steps + 1 }, (_, index) => {
+  const steps = 16;
+  const points = Array.from({ length: steps + 1 }, (_, index): Point => {
     const share = index / steps;
     const radius = inner * (outer / inner) ** share;
     const angle = start + share * turns * 2 * Math.PI;
-    return `${index === 0 ? "M" : "L"}${format(radius * Math.cos(angle))} ${format(radius * Math.sin(angle))}`;
-  }).join("");
+    return [radius * Math.cos(angle), radius * Math.sin(angle)];
+  });
+  const [first, ...rest] = points;
+  const curves = rest.slice(0, -1).map((point, index) => {
+    const next = rest[index + 1];
+    // 最後一段停在末端
+    return toCurve(point, index === steps - 2 ? next : getMiddle(point, next));
+  });
+  return `M${first.map(format).join(" ")}${curves.join("")}`;
 }
 
 // 台北 101：底座、八節往上變寬的樓層、頂部與塔尖
@@ -120,7 +134,7 @@ const PLANETS = toDots(
   }),
 );
 
-const ARMS = [0, 1, 2, 3].map((arm) => toSpiral((arm / 4) * 2 * Math.PI, 0.1, 0.47, 0.62)).join("");
+const ARMS = [0, 1, 2, 3].map((arm) => toSpiral((arm / 4) * 2 * Math.PI, 0.1, 0.44, 0.62)).join("");
 
 // 本超星系團：中央是室女座星系團，周圍是壓扁的星系群
 const SUPERCLUSTER = scatter(150, 11, (random) => {
@@ -129,13 +143,28 @@ const SUPERCLUSTER = scatter(150, 11, (random) => {
   return [radius * Math.cos(angle), 0.5 * radius * Math.sin(angle)];
 });
 
-// 沿著長牆分布的星系，有疏有密
-const WALL = scatter(340, 23, (random) => {
-  const clump = Math.floor(random() * 13) / 12 - 0.5;
-  const x = clump * 0.9 + (random() + random() - 1) * 0.05;
-  const center = 0.045 * Math.sin(x * 6 + 1) + 0.03 * Math.sin(x * 17) + 0.012 * Math.sin(x * 41);
-  return [x, center + (random() + random() + random() - 1.5) * 0.07];
-});
+/** 接近常態分布，大多落在 -1 到 1 的中央 */
+function getSpread(random: () => number): number {
+  return ((random() + random() + random()) / 3) * 2 - 1;
+}
+
+function getWallCenter(x: number): number {
+  return 0.04 * Math.sin((x + 0.5) * 7) + 0.02 * Math.sin((x + 0.5) * 17);
+}
+
+// 沿著長牆分布的星系：一部分均勻散布，其餘聚集成大小不一的星系團
+const WALL = [
+  ...scatter(130, 23, (random) => {
+    const x = random() - 0.5;
+    return [x, getWallCenter(x) + getSpread(random) * 0.1];
+  }),
+  ...scatter(16, 71, (random) => [random() * 0.92 - 0.46, random()]).flatMap(([x, share], index) =>
+    scatter(6 + Math.round(share * 16), 100 + index, (random) => [
+      x + getSpread(random) * 0.035,
+      getWallCenter(x) + (share - 0.5) * 0.07 + getSpread(random) * 0.035,
+    ]),
+  ),
+];
 
 // 宇宙網：每個節點連到最近的三個節點
 const WEB = (() => {
@@ -225,10 +254,11 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
     </g>
   ),
   taiwan: (
-    <g transform="scale(.001)">
+    // 最西端在中央偏南，稍微左移，放大到只看得到邊緣時海岸才不會離前一個物體太遠
+    <g transform="translate(-.018 0) scale(.001)">
       <path d={TAIWAN_PATH} className="fill-[oklch(0.62_0.09_150)]" />
       <path
-        d="M170 -330L120 -190L60 -60L10 80L-30 230L-60 320M205 -150L150 10L95 140"
+        d="M170 -330L120 -190L60 -60L10 80L-30 230L-60 320"
         className={`${HAIRLINE} stroke-black/35`}
       />
     </g>
@@ -278,7 +308,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   betelgeuse: (
     <>
-      <path d={toCloud(4, 1, 0.012)} className="fill-[oklch(0.6_0.18_33)]" />
+      <path d={toCloud(6, 1, 0.012)} className="fill-[oklch(0.6_0.18_33)]" />
       <g className="fill-[oklch(0.68_0.18_44)]">
         <path d={toCloud(21, 0.42)} transform="translate(-.17 -.17)" />
         <path d={toCloud(8, 0.27)} transform="translate(.22 -.2)" />
@@ -309,9 +339,9 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   "dark-cloud": (
     <>
-      <path d={toCloud(33, 1, 0.1, 0.86)} className="fill-[oklch(0.6_0.09_48)]" />
-      <path d={toCloud(33, 0.9, 0.1, 0.86)} className="fill-[oklch(0.4_0.06_45)]" />
-      <path d={toCloud(33, 0.78, 0.1, 0.86)} className="fill-[oklch(0.22_0.03_45)]" />
+      <path d={toCloud(52, 1, 0.1, 0.8)} className="fill-[oklch(0.6_0.09_48)]" />
+      <path d={toCloud(52, 0.9, 0.1, 0.8)} className="fill-[oklch(0.4_0.06_45)]" />
+      <path d={toCloud(52, 0.78, 0.1, 0.8)} className="fill-[oklch(0.22_0.03_45)]" />
     </>
   ),
   "oort-cloud": (
@@ -332,7 +362,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   "orion-nebula": (
     <>
-      <path d={toCloud(6, 1, 0.13)} className="fill-[oklch(0.6_0.13_345)]/35" />
+      <path d={toCloud(3, 1, 0.13)} className="fill-[oklch(0.6_0.13_345)]/35" />
       <path
         d={toCloud(9, 0.74, 0.13)}
         transform="translate(.04 .02)"
@@ -372,7 +402,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   "tarantula-nebula": (
     <>
-      <path d={toCloud(18, 1, 0.12)} className="fill-[oklch(0.6_0.13_25)]/30" />
+      <path d={toCloud(244, 1, 0.12)} className="fill-[oklch(0.6_0.13_25)]/30" />
       <path d={toCloud(39, 0.6, 0.14)} className="fill-[oklch(0.62_0.14_28)]/45" />
       {/* 像蜘蛛腳的絲狀氣體 */}
       <path
@@ -389,19 +419,21 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
     </>
   ),
   "large-magellanic-cloud": (
-    <g transform="rotate(-24)">
-      <path d={toCloud(41, 1.02, 0.05, 0.8)} className="fill-foreground/8" />
-      <path d={toCloud(44, 0.7, 0.1, 0.62)} className="fill-foreground/10" />
-      <path d={toCloud(47, 0.56, 0.08, 0.26)} className="fill-[oklch(0.8_0.09_85)]/45" />
-      <path d={toCloud(50, 0.4, 0.08, 0.2)} className={GALAXY_CORE} />
-      <path
-        d={toDots(scatterRing(230, 31, 0, 0.46, 0.8).map(([x, y]) => [x, y * 0.8]))}
-        strokeWidth="2"
-        className={`${DOTS} stroke-foreground/60`}
-      />
-      {/* 蜘蛛星雲 */}
-      <circle cx=".2" cy="-.17" r=".016" className="fill-planet" />
-    </g>
+    <>
+      <path d={toCloud(8, 1, 0.05, 0.88)} className="fill-foreground/8" />
+      <g transform="rotate(-24)">
+        <path d={toCloud(44, 0.7, 0.1, 0.62)} className="fill-foreground/10" />
+        <path d={toCloud(47, 0.56, 0.08, 0.26)} className="fill-[oklch(0.8_0.09_85)]/45" />
+        <path d={toCloud(50, 0.4, 0.08, 0.2)} className={GALAXY_CORE} />
+        <path
+          d={toDots(scatterRing(230, 31, 0, 0.46, 0.8).map(([x, y]) => [x, y * 0.8]))}
+          strokeWidth="2"
+          className={`${DOTS} stroke-foreground/60`}
+        />
+        {/* 蜘蛛星雲 */}
+        <circle cx=".2" cy="-.17" r=".016" className="fill-planet" />
+      </g>
+    </>
   ),
   "milky-way": (
     <>
@@ -427,7 +459,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
     </>
   ),
   "hercules-a": (
-    <g transform="rotate(-12)">
+    <>
       <path
         d="M-.3 0H.3"
         strokeWidth=".02"
@@ -436,19 +468,19 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
       {[-1, 1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
           <path
-            d={toCloud(52, 0.34, 0.07, 0.95)}
-            transform="translate(.34 0)"
+            d={toCloud(7, 0.33, 0.07, 0.95)}
+            transform="translate(-.335 0)"
             className="fill-[oklch(0.64_0.15_350)]/40"
           />
           <path
-            d="M.24 -.07Q.3 0 .24 .07M.31 -.09Q.38 0 .31 .09M.38 -.08Q.44 0 .38 .08"
+            d="M-.24 -.07Q-.3 0 -.24 .07M-.31 -.09Q-.38 0 -.31 .09M-.38 -.08Q-.44 0 -.38 .08"
             className={`${HAIRLINE} stroke-[oklch(0.62_0.17_350)]`}
             strokeWidth="1.5"
           />
         </g>
       ))}
       <ellipse rx=".035" ry=".028" className="fill-moon" />
-    </g>
+    </>
   ),
   "local-group": (
     <>
@@ -477,7 +509,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   "local-supercluster": (
     <>
-      <path d={toCloud(61, 1, 0.05, 0.5)} className="fill-foreground/5" />
+      <path d={toCloud(10, 1, 0.05, 0.5)} className="fill-foreground/5" />
       <path d={toDots(SUPERCLUSTER)} strokeWidth="2.5" className={`${DOTS} stroke-foreground/60`} />
       <path
         d={toDots(scatterRing(60, 53, 0, 0.07, 1))}
@@ -490,6 +522,7 @@ export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   ),
   "sloan-great-wall": (
     <>
+      <path d={toCloud(3, 1, 0.08, 0.24)} className="fill-foreground/5" />
       <path d={toDots(WALL)} strokeWidth="2.5" className={`${DOTS} stroke-foreground/60`} />
       <path
         d={toDots(WALL.filter((_, index) => index % 5 === 0))}

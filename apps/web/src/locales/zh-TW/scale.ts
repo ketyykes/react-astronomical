@@ -38,27 +38,27 @@ export default {
     ratioValue: "{{ratio}} 倍",
     noPrevious: "和前一個比",
     first: "從這裡開始",
-    light: "光走過要",
+    light: "光走同樣的距離要",
     hint: "拖曳滑桿，或點圖上的東西。電腦按住 Ctrl（Mac 是 ⌘）再滾動滾輪，手機用兩指，也能縮放。",
     noscript: "這是停在{{name}}的靜態圖。要連續縮放，請啟用 JavaScript；也可以點下面清單裡的名稱。",
   },
   list: {
     title: "由小到大",
-    note: "點名稱，圖就會移到那裡。星雲和星系沒有明確的邊界，數字都是約略值；光走過的時間不考慮宇宙膨脹。",
+    note: "點名稱，圖就會移到那裡。星雲和星系沒有明確的邊界，數字都是約略值；光走的時間沒有把宇宙膨脹算進去。",
     ratio: "{{name}}的 {{ratio}} 倍",
-    light: "光走過要 {{time}}",
+    light: "光走同樣的距離要 {{time}}",
     reference: "來源",
   },
   objects: {
     human: {
       name: "人",
       measure: "成年人的身高",
-      comparison: "你在這裡。接下來每一站，大約都是前一個的十倍左右。",
+      comparison: "你在這裡。接下來每一站，少則兩倍，多則幾十倍。",
     },
     "blue-whale": {
       name: "藍鯨",
-      measure: "從頭到尾的長度",
-      comparison: "已知有史以來最大的動物。",
+      measure: "長度，目前量過最長的紀錄",
+      comparison: "已知有史以來最重的動物。",
     },
     "taipei-101": {
       name: "台北 101",
@@ -68,7 +68,7 @@ export default {
     everest: {
       name: "聖母峰",
       measure: "海拔高度",
-      comparison: "如果地球是一顆彈珠，聖母峰只有 0.01 公釐高，摸不出來。",
+      comparison: "如果地球是一顆彈珠，聖母峰只有 0.01 公釐高。",
     },
     "neutron-star": {
       name: "中子星",
@@ -93,7 +93,7 @@ export default {
     jupiter: {
       name: "木星",
       measure: "赤道的直徑",
-      comparison: "把太陽系其他七顆行星全部放進去，還有空間。",
+      comparison: "其他七顆行星的體積加起來，也只有木星的三分之二左右。",
     },
     sun: {
       name: "太陽",
@@ -111,7 +111,7 @@ export default {
       comparison: "獵戶座左上角的紅色星星。放在太陽的位置，地球和火星都會被吞進去。",
     },
     "neptune-orbit": {
-      name: "海王星的軌道",
+      name: "海王星軌道",
       measure: "軌道的直徑",
       comparison: "八顆行星都在這個圈裡。從太陽出發的光，要 4 小時才到得了海王星。",
     },
@@ -123,12 +123,12 @@ export default {
     "dark-cloud": {
       name: "暗星雲 Barnard 68",
       measure: "直徑",
-      comparison: "看起來像星空破了一個洞，其實是一團塵埃擋住後面的星星。",
+      comparison: "看起來像星空破了一個洞，其實是一團氣體和塵埃，擋住了後面的星星。",
     },
     "oort-cloud": {
       name: "歐特雲",
-      measure: "外緣的直徑，取最大的估計",
-      comparison: "包在太陽系最外面的冰塊群。航海家一號大約要 3 萬年才飛得出去。",
+      measure: "外緣的直徑，取 NASA 估計的上限",
+      comparison: "推測圍繞太陽系的冰塊群，寬約 3.2 光年。航海家一號約 3 萬年後飛出去。",
     },
     "orion-nebula": {
       name: "獵戶座大星雲",
@@ -156,9 +156,9 @@ export default {
       comparison: "如果銀河系縮成台灣這麼長，海王星的軌道只有 4 公釐寬。",
     },
     "hercules-a": {
-      name: "武仙座 A 星系的噴流",
+      name: "武仙座 A 噴流",
       measure: "兩端的距離",
-      comparison: "星系中心的黑洞噴出來的，肉眼看不見，要用電波望遠鏡才拍得到。",
+      comparison: "武仙座 A 星系中心的黑洞噴出來的，肉眼看不見，要用電波望遠鏡才拍得到。",
     },
     "local-group": {
       name: "本星系群",
@@ -178,7 +178,7 @@ export default {
     "observable-universe": {
       name: "可觀測宇宙",
       measure: "直徑",
-      comparison: "看得到的範圍到這裡為止。外面還有多大，沒有人知道。",
+      comparison: "看得到的範圍到這裡為止。930 億年沒有把宇宙膨脹算進去，實際上光走不完。",
     },
   },
   shrunk: {
@@ -213,7 +213,7 @@ export default {
     star: {
       question: "最大的恆星是哪一顆？",
       answer:
-        "還沒有定論。常被提到的是史蒂文森 2 DFK 1，<stephenson>估計的直徑是太陽的 1,840 到 2,150 倍</stephenson>；大麥哲倫星系裡的 WOH G64 也<woh>大約是太陽的 2,000 倍</woh>。這種恆星離我們很遠，外層又稀薄，大小很難量準。",
+        "還沒有定論。常被提到的是史蒂文森 2 DFK 1，<stephenson>估計的直徑是太陽的 1,840 到 2,150 倍</stephenson>；大麥哲倫星系裡的 WOH G64，估計值也從<wohLow>大約 1,500 倍</wohLow>到<woh>大約 2,000 倍</woh>都有。這種恆星離我們很遠，外層又稀薄，大小很難量準。",
     },
     unit: {
       question: "光年是什麼？",

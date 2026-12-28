@@ -35,9 +35,9 @@ export function parseObjectIndex(value: string | null): number {
 
 /**
  * 縮放的狀態。過程中只以 onDraw 直接更新畫面，不重新渲染；停下來後 index 才改變，並寫回網址的 at。
- * 縮放值是畫面寬度代表幾公尺，取以 10 為底的對數；thumb 是滑桿的位置，用手操作時領先畫面
+ * 縮放值是畫面寬度代表幾公尺，取以 10 為底的對數；thumb 是滑桿的位置，用手操作時領先畫面；target 是即將停下來的縮放值
  */
-export function useZoom(onDraw: (zoom: number, thumb: number) => void) {
+export function useZoom(onDraw: (zoom: number, thumb: number, target: number) => void) {
   const [searchParams] = useSearchParams();
   const urlIndex = parseObjectIndex(searchParams.get("at"));
   // 停留的物體；null 表示以網址為準
@@ -62,10 +62,9 @@ export function useZoom(onDraw: (zoom: number, thumb: number) => void) {
 
   function draw() {
     const { position } = motionRef.current;
-    onDrawRef.current(
-      position,
-      stiffnessRef.current === HAND_STIFFNESS ? targetRef.current : position,
-    );
+    const target = targetRef.current;
+    const thumb = stiffnessRef.current === HAND_STIFFNESS ? target : position;
+    onDrawRef.current(position, thumb, target);
   }
 
   /** 移到指定的縮放值；偏好減少動態時直接到位 */
@@ -197,7 +196,10 @@ export function useZoomGestures(ref: RefObject<HTMLElement | null>, zoom: Zoom) 
     };
     const handleTouchMove = (event: TouchEvent) => {
       if (pinch && event.touches.length === 2) {
-        event.preventDefault();
+        // 頁面已經在捲動時無法取消
+        if (event.cancelable) {
+          event.preventDefault();
+        }
         const ratio = getTouchDistance(event.touches) / pinch.distance;
         latest().follow(pinch.zoom - Math.log10(ratio));
       }

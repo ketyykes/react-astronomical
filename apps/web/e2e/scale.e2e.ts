@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const OBJECT_COUNT = 26;
+import { getStation, SCALE_OBJECTS } from "../src/lib/physics/cosmic-scale";
+
+const OBJECT_COUNT = SCALE_OBJECTS.length;
 
 function getExplorer(page: Page) {
   const section = page.getByRole("region", { name: /大小比較圖|Size comparison/ });
@@ -151,6 +153,156 @@ test("zoom_controls_change_scale", async ({ page, browser, baseURL }) => {
   await context.close();
 });
 
+test("zoom_reverses_midway", async ({ page }) => {
+  // 還沒停下來就往反方向按，依即將到達的那一站計算
+  await openScale(page, "/scale?at=human");
+  const { smaller, larger, name } = getExplorer(page);
+  for (let count = 0; count < 4; count++) {
+    await larger.click();
+  }
+  await expect(smaller).not.toHaveAttribute("aria-disabled", "true", { timeout: 200 });
+  await smaller.click();
+  await expect(name).toHaveText("聖母峰");
+
+  await openScale(page, "/scale?at=observable-universe");
+  for (let count = 0; count < 4; count++) {
+    await smaller.click();
+  }
+  await larger.click();
+  await expect(name).toHaveText("本星系群");
+  // 到了兩端才停用
+  await expect(larger).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("zoom_follows_url", async ({ page }) => {
+  await openScale(page, "/scale?at=sun");
+  const { slider, name } = getExplorer(page);
+  // 同一頁的兩筆瀏覽紀錄，回到前一筆時網址改變、頁面沒有重新載入
+  await page.evaluate(() => {
+    history.pushState(null, "", "/scale?at=moon");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(name).toHaveText("月球");
+  const getZoomOf = (target: string) =>
+    getStation(SCALE_OBJECTS.findIndex(({ id }) => id === target));
+  await expect.poll(() => readZoom(page)).toBeCloseTo(getZoomOf("moon"), 2);
+
+  await slider.press("ArrowRight");
+  await expect(page).toHaveURL("/scale?at=earth");
+  await page.goBack();
+  await expect(name).toHaveText("太陽");
+  await expect.poll(() => readZoom(page)).toBeCloseTo(getZoomOf("sun"), 2);
+  await expect(page).toHaveURL("/scale?at=sun");
+});
+
+test("zoom_stops_when_leaving", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    Object.assign(window, { frameRequests: 0 });
+    window.requestAnimationFrame = (callback) => {
+      (window as unknown as { frameRequests: number }).frameRequests += 1;
+      return request(callback);
+    };
+  });
+  const countFrames = () =>
+    page.evaluate(async () => {
+      const counter = window as unknown as { frameRequests: number };
+      const before = counter.frameRequests;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return counter.frameRequests - before;
+    });
+
+  await openScale(page);
+  await getExplorer(page).slider.press("End");
+  expect(await countFrames()).toBeGreaterThan(3);
+  await page.getByRole("navigation", { name: "麵包屑" }).getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("宇宙實驗室");
+  // 換頁本身可能還有一兩個畫面要更新
+  await expect.poll(countFrames).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("shapes_match_declared_size", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openScale(page, "/scale?at=human");
+  const { chart, slider, name } = getExplorer(page);
+
+  for (const [index, object] of SCALE_OBJECTS.entries()) {
+    const width = "width" in object ? object.width : 1;
+    const height = "height" in object ? object.height : 1;
+    // 圖形的座標以物體大小為 1；沿著每條輪廓取點，旋轉過的圖形也量得準
+    const box = await chart
+      .locator(`g[data-index="${index}"]`)
+      .evaluate((group: SVGGraphicsElement) => {
+        const toGroup = group.getScreenCTM()!.inverse();
+        const xs: number[] = [];
+        const ys: number[] = [];
+        for (const shape of group.querySelectorAll<SVGGeometryElement>("path, circle, ellipse")) {
+          const matrix = toGroup.multiply(shape.getScreenCTM()!);
+          const { stroke, strokeWidth, vectorEffect } = getComputedStyle(shape);
+          const isScaled = stroke !== "none" && vectorEffect === "none";
+          const margin = isScaled ? (Number.parseFloat(strokeWidth) / 2) * matrix.a : 0;
+          const length = shape.getTotalLength();
+          // 星點是長度為零的線段，直接讀座標
+          const points =
+            length > 0
+              ? Array.from({ length: 161 }, (_, step) =>
+                  shape.getPointAtLength((length * step) / 160),
+                )
+              : [...shape.getAttribute("d")!.matchAll(/M(\S+) (\S+)h0/g)].map(
+                  ([, x, y]) => new DOMPoint(Number(x), Number(y)),
+                );
+          for (const point of points) {
+            const { x, y } = new DOMPoint(point.x, point.y).matrixTransform(matrix);
+            xs.push(x - margin, x + margin);
+            ys.push(y - margin, y + margin);
+          }
+        }
+        // 中軸附近的左緣；放大幾十倍、只露出邊緣時，看到的就是這裡
+        const axisXs = xs.filter((_, index) => Math.abs(ys[index]) < 0.05);
+        return {
+          axisLeft: Math.min(...axisXs),
+          width: Math.max(...xs) - Math.min(...xs),
+          height: Math.max(...ys) - Math.min(...ys),
+        };
+      });
+    expect
+      .soft(Math.abs(Math.max(box.width, box.height) - Math.max(1, width)), object.id)
+      .toBeLessThan(0.03);
+    // 標示線與排列依宣告的寬高計算
+    expect(Math.abs(box.width - width), `${object.id} 寬`).toBeLessThan(0.03);
+    expect(Math.abs(box.height - height), `${object.id} 高`).toBeLessThan(0.03);
+
+    if (!("isGrounded" in object)) {
+      expect(Math.abs(box.axisLeft + width / 2), `${object.id} 左緣`).toBeLessThan(0.012);
+    }
+
+    if (index < SCALE_OBJECTS.length - 1) {
+      // 右側真的畫出了下一個物體，不是只有名稱
+      const hasNext = await chart.evaluate((svg, nextIndex) => {
+        const { left, top, width: chartWidth, height: chartHeight } = svg.getBoundingClientRect();
+        for (let x = 0.7; x < 1; x += 0.005) {
+          for (let y = 0.02; y < 1; y += 0.02) {
+            const hit = document.elementFromPoint(left + x * chartWidth, top + y * chartHeight);
+            if (hit?.closest(`g[data-index="${nextIndex}"]`)) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }, index + 1);
+      expect(hasNext, `${object.id} 之後`).toBe(true);
+      const current = (await name.textContent())!;
+      await slider.press("ArrowRight");
+      await expect(name).not.toHaveText(current);
+    }
+  }
+});
+
 test("page_scrolls_over_chart", async ({ page, browser, baseURL }) => {
   await openScale(page);
   const { chart } = getExplorer(page);
@@ -207,11 +359,11 @@ test("scale_list_is_complete_without_javascript", async ({ browser, baseURL, req
   const items = list.getByRole("listitem");
   await expect(items).toHaveCount(OBJECT_COUNT);
   for (const [title, ...facts] of [
-    ["台北 101", "508 公尺", "藍鯨的 17 倍", "光走過要 1.7 微秒"],
-    ["台灣", "394 公里", "中子星的 20 倍", "光走過要 1.3 毫秒"],
-    ["太陽", "139 萬公里", "木星的 9.7 倍", "光走過要 4.6 秒"],
-    ["銀河系", "10 萬光年", "大麥哲倫星系的 3.1 倍", "光走過要 10 萬年"],
-    ["可觀測宇宙", "930 億光年", "史隆長城的 68 倍", "光走過要 930 億年"],
+    ["台北 101", "508 公尺", "藍鯨的 17 倍", "光走同樣的距離要 1.7 微秒"],
+    ["台灣", "394 公里", "中子星的 20 倍", "光走同樣的距離要 1.3 毫秒"],
+    ["太陽", "139 萬公里", "木星的 9.7 倍", "光走同樣的距離要 4.6 秒"],
+    ["銀河系", "10 萬光年", "大麥哲倫星系的 3.1 倍", "光走同樣的距離要 10 萬年"],
+    ["可觀測宇宙", "930 億光年", "史隆長城的 68 倍", "光走同樣的距離要 930 億年"],
   ]) {
     const item = items.filter({ has: page.getByRole("link", { name: title, exact: true }) });
     for (const fact of facts) {
@@ -233,10 +385,18 @@ test("scale_list_is_complete_without_javascript", async ({ browser, baseURL, req
   await context.close();
 
   const markdown = await (await request.get("/scale?format=md")).text();
-  for (const text of ["太陽", "139 萬公里", "木星的 9.7 倍", "光走過要 4.6 秒", "可觀測宇宙"]) {
+  for (const text of [
+    "太陽",
+    "139 萬公里",
+    "木星的 9.7 倍",
+    "光走同樣的距離要 4.6 秒",
+    "可觀測宇宙",
+  ]) {
     expect(markdown).toContain(text);
   }
-  expect(markdown.match(/光走過要/g)).toHaveLength(OBJECT_COUNT);
+  expect(markdown.match(/光走同樣的距離要/g)).toHaveLength(OBJECT_COUNT);
+  // 圖與滑桿整段略過，不留下空的標題
+  expect(markdown).not.toContain("大小比較圖");
 });
 
 test("scale_respects_reduced_motion", async ({ page }) => {
