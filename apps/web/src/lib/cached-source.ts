@@ -1,4 +1,6 @@
 const FETCH_TIMEOUT_MS = 5000;
+// MET Norway 與 NASA JPL 的使用條款要求標示產品名稱、版本與聯絡方式
+export const CONTACT_USER_AGENT = "Skywell/1.0 (+https://github.com/ketyykes/react-astronomical)";
 export const RETRY_COOLDOWN_MS = 5 * 60_000;
 
 // Workers 的 fetch 另外接受 cf 選項；Node.js 會忽略
@@ -6,10 +8,14 @@ interface WorkersRequestInit extends RequestInit {
   cf: { cacheEverything: boolean; cacheTtlByStatus: Record<string, number> };
 }
 
-/** 向外部來源請求 JSON，逾時或狀態不是 2xx 時拋出錯誤。 */
-export async function fetchSource(url: string, cacheTtlMs: number): Promise<Response> {
+/** 向外部來源請求 JSON，逾時或狀態不是 2xx 時拋出錯誤。來源要求聯絡方式時，userAgent 傳入 CONTACT_USER_AGENT */
+export async function fetchSource(
+  url: string,
+  cacheTtlMs: number,
+  userAgent = "skywell",
+): Promise<Response> {
   const init: WorkersRequestInit = {
-    headers: { Accept: "application/json", "User-Agent": "skywell" },
+    headers: { Accept: "application/json", "User-Agent": userAgent },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     // JSON 預設不進邊緣快取，cacheTtlByStatus 也不會自動開啟，需要 cacheEverything
     cf: {
