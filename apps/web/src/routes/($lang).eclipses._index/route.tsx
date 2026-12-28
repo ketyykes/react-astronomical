@@ -5,6 +5,8 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
 
 import type { Route } from "./+types/route";
 import { getNextEclipses, getUpcomingYears } from "./city-eclipses.server";

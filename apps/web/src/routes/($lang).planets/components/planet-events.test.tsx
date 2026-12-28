@@ -10,7 +10,7 @@ import {
 } from "@/lib/astronomy/planet-events.server";
 import { type CityId, resolveCity } from "@/lib/cities";
 import { formatTime, getLocalDate } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { PlanetEvents } from "./planet-events";
 

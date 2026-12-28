@@ -12,7 +12,7 @@ import { getCurrentKp, getPeakKp, type KpPeriod } from "@/lib/aurora/kp-forecast
 import { getAuroraNights } from "@/lib/aurora/nights.server";
 import { parseOutlook } from "@/lib/aurora/outlook.server";
 import { type AuroraPlaceId, resolveAuroraPlace } from "@/lib/aurora/places";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { createAuroraMap, createOutlook } from "../../../e2e/fixtures/aurora-sources";
 import { getLocalNights } from "./local-nights.server";

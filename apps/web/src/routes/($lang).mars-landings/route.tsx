@@ -8,6 +8,9 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getLandingPage } from "@/lib/landings/landing-page.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/landings";
+import "@/locales/texts/mars";
+import "@/locales/texts/mars-landings";
 
 import type { Route } from "./+types/route";
 import { MarsLandingsAnswer } from "./components/mars-landings-answer";

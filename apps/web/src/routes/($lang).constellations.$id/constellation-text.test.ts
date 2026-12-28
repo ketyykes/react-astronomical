@@ -4,7 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
 import { CONSTELLATIONS, getConstellation } from "@/lib/astronomy/constellations.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getCityView } from "./constellation-details.server";
 import {

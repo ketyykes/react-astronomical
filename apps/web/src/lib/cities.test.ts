@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { CITIES, resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 describe("觀測城市", () => {
   test("every_city_has_valid_coordinates_time_zone_and_names", () => {

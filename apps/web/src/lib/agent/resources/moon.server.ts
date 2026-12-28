@@ -19,7 +19,7 @@ import {
 } from "@/lib/astronomy/moon.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const UPCOMING_QUARTERS = 8;
 

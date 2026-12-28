@@ -15,6 +15,12 @@ import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
+import "@/locales/texts/calendar";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
+import "@/locales/texts/events";
+import "@/locales/texts/meteors";
+import "@/locales/texts/planets";
 
 import type { Route } from "./+types/route";
 import { Highlights } from "./components/highlights";

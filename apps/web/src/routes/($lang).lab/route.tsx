@@ -6,6 +6,7 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/lab";
 
 import type { Route } from "./+types/route";
 

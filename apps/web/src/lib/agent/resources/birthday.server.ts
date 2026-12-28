@@ -15,7 +15,7 @@ import {
 import { type BirthdayError, getBirthdayError, getBirthdayRange } from "@/lib/astronomy/birthday";
 import { type BirthdayStarResult, getBirthdaySky } from "@/lib/astronomy/birthday.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const ERROR_MESSAGES: Record<BirthdayError, string> = {
   malformed: "Expected YYYY-MM-DD",

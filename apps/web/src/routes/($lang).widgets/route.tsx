@@ -14,6 +14,8 @@ import {
 } from "@/lib/embed/widgets";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/widgets";
 
 import type { Route } from "./+types/route";
 import { WidgetSettings } from "./components/widget-settings";

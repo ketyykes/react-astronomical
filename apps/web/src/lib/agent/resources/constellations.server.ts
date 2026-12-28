@@ -24,7 +24,7 @@ import {
   getConstellationVisibilities,
 } from "@/lib/astronomy/constellations.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 import { getStarName } from "@/locales/star-names.server";
 
 const starSchema = z.object({

@@ -4,7 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 import type { Locale } from "@/i18n/config";
 import { getYearEvents } from "@/lib/astronomy/year-events.server";
 import { type CityId, resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getEventDetails, getHighlightText, TEXT_NAMESPACES } from "./event-text";
 

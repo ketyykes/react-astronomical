@@ -11,7 +11,7 @@ import {
 } from "@/lib/astronomy/solar-system";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const planetSchema = z.object({
   id: z.string(),

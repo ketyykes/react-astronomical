@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/gravity";
 
 import type { Route } from "./+types/route";
 import { GravityFaq } from "./components/gravity-faq";

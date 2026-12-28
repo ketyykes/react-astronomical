@@ -6,6 +6,7 @@ import { HydratedRouter } from "react-router/dom";
 
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import resources from "@/locales";
+import "@/locales/texts/common";
 
 async function main() {
   await i18next.use(initReactI18next).init({

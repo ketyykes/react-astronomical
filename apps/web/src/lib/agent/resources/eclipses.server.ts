@@ -19,7 +19,7 @@ import {
 } from "@/lib/astronomy/eclipses.server";
 import { resolveCity, type CityId } from "@/lib/cities";
 import { getBestTime, getFullSeconds, type EclipseType } from "@/lib/eclipse-format";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const kindSchema = z.enum(["total", "annular", "hybrid", "partial", "penumbral"]);
 

@@ -12,7 +12,7 @@ import { KP_STATUSES, type KpPeriod, STORM_SCALES } from "@/lib/aurora/kp-foreca
 import type { AuroraNight } from "@/lib/aurora/nights.server";
 import { AURORA_PLACES, resolveAuroraPlace } from "@/lib/aurora/places";
 import { toLocalIso } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const DEFAULT_PLACE = AURORA_PLACES[0].id;
 

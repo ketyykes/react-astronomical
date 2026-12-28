@@ -1,7 +1,7 @@
 import { createInstance } from "i18next";
 import { expect, test } from "vite-plus/test";
 
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import {
   EARTH_MODELS,

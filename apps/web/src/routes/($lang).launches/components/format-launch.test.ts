@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { expect, test } from "vite-plus/test";
 
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getOrbitName, getSiteName, getStatusName } from "./format-launch";
 

@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getProbeStatuses } from "@/lib/astronomy/probes.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/probes";
 
 import type { Route } from "./+types/route";
 import { MessageTimeline } from "./components/message-timeline";

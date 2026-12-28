@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vite-plus/test";
 
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 import { loader as llmsLoader } from "@/routes/llms[.]txt";
 import { loader as robotsLoader } from "@/routes/robots[.]txt";
 import { loader as sitemapLoader } from "@/routes/sitemap[.]xml";

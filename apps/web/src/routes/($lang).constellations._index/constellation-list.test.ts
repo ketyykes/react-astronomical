@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { CITIES, resolveCity } from "@/lib/cities";
+import "@/locales/texts/constellations";
 
 import { getConstellationList } from "./constellation-list.server";
 import { findMatches } from "./find-matches";

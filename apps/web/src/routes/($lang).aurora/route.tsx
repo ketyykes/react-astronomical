@@ -7,6 +7,7 @@ import { type AuroraPlace, resolveAuroraPlace } from "@/lib/aurora/places";
 import type { Hemisphere } from "@/lib/aurora/polar-map";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/aurora";
 
 import type { Route } from "./+types/route";
 import { AuroraAnswer } from "./components/aurora-answer";

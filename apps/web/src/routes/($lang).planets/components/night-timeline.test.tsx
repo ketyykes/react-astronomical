@@ -6,7 +6,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { type CityId, resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { NightTimeline } from "./night-timeline";
 

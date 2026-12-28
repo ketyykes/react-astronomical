@@ -18,7 +18,7 @@ import {
 } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 

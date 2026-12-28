@@ -12,7 +12,7 @@ import {
 } from "@/lib/agent/define-resource.server";
 import { getUpcomingNights } from "@/lib/astronomy/meteor-showers.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 export const meteorShowers = defineResource({
   slug: "meteor-showers",

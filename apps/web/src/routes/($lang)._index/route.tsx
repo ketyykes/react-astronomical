@@ -13,6 +13,13 @@ import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
+import "@/locales/texts/events";
+import "@/locales/texts/home";
+import "@/locales/texts/lab";
+import "@/locales/texts/meteors";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
 import { ExperimentLinks } from "./components/experiment-links";
