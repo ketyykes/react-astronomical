@@ -9,7 +9,7 @@ import { ApophisFigure } from "./apophis-figure";
 // 每一項說明裡各標籤的連結
 const FACTS = {
   safe: { nasa: SOURCES.apophisSafe, esa: SOURCES.apophisEsa },
-  when: { cad: SOURCES.cad },
+  when: { table: SOURCES.apophisApproaches },
   distance: { nasa: SOURCES.apophisFacts },
   size: {
     nasa: SOURCES.apophisSafe,

@@ -42,7 +42,8 @@ const recordSchema = z.object({
   des: z.string().min(1),
   jd: positiveSchema,
   dist: positiveSchema,
-  dist_min: positiveSchema,
+  // 可能撞上地球時是 0
+  dist_min: numberSchema.pipe(z.number().nonnegative()),
   dist_max: positiveSchema,
   v_rel: positiveSchema,
   // 「天_時:分」，不到一天時省略天數；「< 00:01」是不到 1 分鐘

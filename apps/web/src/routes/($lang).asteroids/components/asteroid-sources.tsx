@@ -31,7 +31,13 @@ export function AsteroidSources({ updatedAt }: { updatedAt: Date | null }) {
               time: formatTime(updatedAt, locale, timeZone),
             })}
         </p>
-        <p>{t("sources.limits")}</p>
+        <p>
+          <Trans
+            t={t}
+            i18nKey="sources.limits"
+            components={{ sentry: <SourceLink href={SOURCES.sentry} /> }}
+          />
+        </p>
         <p>{t("sources.time")}</p>
         <p>
           <Trans

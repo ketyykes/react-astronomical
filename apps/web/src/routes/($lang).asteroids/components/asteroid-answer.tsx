@@ -43,6 +43,12 @@ export function AsteroidAnswer({ approaches }: { approaches: AsteroidApproach[] 
           components={{ sentry: <SourceLink href={SOURCES.sentry} /> }}
         />
       )}
+      {unclear.length > 0 && unclear.length < approaches.length && (
+        <>
+          {space}
+          {t("answer.othersClear")}
+        </>
+      )}
       {space}
       {getNextAnswer(t, approaches[0], locale).join(space)}
     </p>

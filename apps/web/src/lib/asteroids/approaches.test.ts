@@ -77,9 +77,13 @@ test("approaches_are_parsed_with_uncertainty", async () => {
   row[10] = null as never;
   expect(parseApproaches({ ...body, data: [row] })[0].diameterMeters).toBeNull();
 
-  // 最近的可能距離都在地球半徑之外才說不會撞上
+  // 5 個標準差都在地球半徑之外才說不會撞上，來源的下限只有 3 個
   expect(approaches.every(isClearOfEarth)).toBe(true);
   expect(isClearOfEarth({ distanceKm: { nominal: 90_000, min: 5000, max: 200_000 } })).toBe(false);
+  expect(isClearOfEarth({ distanceKm: { nominal: 59_800, min: 6388, max: 120_000 } })).toBe(false);
+  // 5 個標準差的距離剛好是 7000 與 6000 公里
+  expect(isClearOfEarth({ distanceKm: { nominal: 57_000, min: 27_000, max: 87_000 } })).toBe(true);
+  expect(isClearOfEarth({ distanceKm: { nominal: 56_000, min: 26_000, max: 86_000 } })).toBe(false);
 
   // 欄位以名稱對應，順序改變也讀得到；沒有符合的資料時來源省略 fields 與 data
   const reversed = {
@@ -89,6 +93,11 @@ test("approaches_are_parsed_with_uncertainty", async () => {
   };
   expect(parseApproaches(reversed)).toEqual(approaches);
   expect(parseApproaches({ signature: body.signature, count: 0 })).toEqual([]);
+
+  // 可能撞上的，最近距離會是 0
+  const grazing = [...body.data[0]];
+  grazing[5] = "0";
+  expect(parseApproaches({ ...body, data: [grazing] })[0].distanceKm.min).toBe(0);
 
   // 格式不符時視為失敗，不能當成沒有小行星
   expect(() => parseApproaches({ ...body, fields: body.fields.slice(1) })).toThrow();

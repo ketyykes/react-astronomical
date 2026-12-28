@@ -14,6 +14,8 @@ export const SOURCES = {
   naming: "https://www.minorplanetcenter.net/iau/info/HowNamed.html",
   apophisSafe:
     "https://www.nasa.gov/solar-system/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years/",
+  // 網址的 view=OPC 會展開掠過資料表
+  apophisApproaches: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942&view=OPC",
   apophisFacts: "https://science.nasa.gov/solar-system/asteroids/apophis-facts/",
   apophisEsa: "https://www.esa.int/Space_Safety/Planetary_Defence/Apophis",
   ramses:

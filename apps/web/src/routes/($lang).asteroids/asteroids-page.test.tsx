@@ -48,11 +48,17 @@ test("answer_follows_uncertainty", () => {
   };
   const page = render([uncertain, { ...APPROACH, designation: "99942", name: "Apophis" }]);
   expect(page).toContain("2014 BP 的軌道還不夠確定，最新的評估請看 JPL 的撞擊風險表");
+  expect(page).toContain("其他的都不會撞上地球");
   expect(page).not.toContain("這份名單上的小行星都不會撞上地球");
   expect(page).toContain(
     "下一顆是 2014 BP，約 1月13日最接近，距離在月球距離的 0.01 到 7.8 倍之間，軌道還不夠確定。",
   );
   expect(page).toContain("前後 5 小時");
+  // 沒有其他顆時，不提其他的
+  const single = render([uncertain]);
+  expect(single).toContain("最新的評估請看 JPL 的撞擊風險表。下一顆是");
+  expect(single).not.toContain("其他的都不會撞上");
+  expect(render([uncertain], "en")).not.toContain("None of the others");
   expect(render([uncertain], "en")).toContain(
     "The next one, 2014 BP, comes closest around January 13, somewhere between 0.01 and 7.8 times the distance to the Moon.",
   );

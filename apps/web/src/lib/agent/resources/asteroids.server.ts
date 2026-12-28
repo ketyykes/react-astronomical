@@ -20,7 +20,7 @@ export const asteroids = defineResource({
     noneCanHitEarth: z
       .boolean()
       .describe(
-        "True if even the smallest possible distance of every asteroid on the list is outside Earth. If false, check https://cneos.jpl.nasa.gov/sentry/ for the impact risk",
+        "True if every asteroid on the list misses Earth by more than 5 standard deviations. This covers only the listed approaches. If false, check https://cneos.jpl.nasa.gov/sentry/ for the impact risk",
       ),
     approaches: z
       .array(

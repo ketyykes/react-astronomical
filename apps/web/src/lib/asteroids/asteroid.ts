@@ -72,7 +72,8 @@ export function hasWideRange({ nominal, min, max }: AsteroidApproach["distanceKm
   return (max - min) / 2 > nominal * 0.05;
 }
 
-/** 最近的可能距離仍在地球之外 */
+/** 誤差放寬到 5 個標準差仍在地球之外；來源的 min 只有 3 個，不足以說不會撞上 */
 export function isClearOfEarth({ distanceKm }: Pick<AsteroidApproach, "distanceKm">): boolean {
-  return distanceKm.min > EARTH_RADIUS_KM;
+  const { nominal, min } = distanceKm;
+  return nominal - ((nominal - min) * 5) / 3 > EARTH_RADIUS_KM;
 }

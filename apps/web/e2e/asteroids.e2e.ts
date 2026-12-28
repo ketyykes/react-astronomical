@@ -68,6 +68,18 @@ test("asteroid_page_answers_directly", async ({ browser, page, request, baseURL 
   const moon = (await chart.locator("[data-moon]").boundingBox())!;
   expect(xs[0]).toBeGreaterThan(moon.x);
 
+  // 橫軸是平方根刻度，10 倍月球距離在最右邊；範圍線從最近的可能距離開始
+  const getPlotX = async (name: string, selector: string, lunarDistance: number) => {
+    const row = chart.getByRole("link", { name });
+    const plot = (await row.locator("svg").first().boundingBox())!;
+    const box = (await row.locator(selector).first().boundingBox())!;
+    return { box, expected: plot.x + plot.width * Math.sqrt(lunarDistance / 10) };
+  };
+  const vo1 = await getPlotX("2016 VO1", "[data-mark]", 3.687);
+  expect(Math.abs(vo1.box.x + vo1.box.width / 2 - vo1.expected)).toBeLessThan(1);
+  const range = await getPlotX("2020 BY", "line", 2.668);
+  expect(Math.abs(range.box.x - range.expected)).toBeLessThan(1.5);
+
   const rows = getList(plain).getByRole("listitem");
   await expect(rows).toHaveCount(11);
   for (const link of await marks.all()) {
@@ -133,10 +145,17 @@ test("apophis_section_cites_sources", async ({ page }) => {
   await expect(section).toContainText("毀神星");
   // 時刻、距離、能不能看到
   await expect(section).toContainText("2029 年 4 月 14 日早上 5:45");
+  await expect(section).toContainText("台灣時間 2029 年 4 月 14 日清晨（世界時 4 月 13 日）");
   await expect(section).toContainText("3.2 萬公里");
   await expect(section).toContainText("至少 100 年");
   await expect(section).toContainText(/台灣.*看得到/);
   await expect(section.locator(`a[href="${APOPHIS_PASS_NASA}"]`).first()).toBeVisible();
+
+  // 時刻的來源看得到同一個數字，不是 API 說明
+  await expect(section.getByRole("link", { name: "JPL 的掠過資料表" })).toHaveAttribute(
+    "href",
+    "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942&view=OPC",
+  );
 
   // 比例圖：阿波菲斯在同步衛星軌道之內，離月球很遠
   const figure = section.getByRole("img", { name: /比例圖/ });

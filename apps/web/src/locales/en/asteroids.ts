@@ -11,7 +11,8 @@ export default {
   answer: {
     clear: "None of the asteroids on this list will hit Earth.",
     unclear:
-      "The orbit of {{names}} on this list is still too uncertain to say; see <sentry>JPL's impact risk table</sentry> for the latest assessment. None of the others will hit Earth.",
+      "The orbit of {{names}} on this list is still too uncertain to say; see <sentry>JPL's impact risk table</sentry> for the latest assessment.",
+    othersClear: "None of the others will hit Earth.",
     next: "The next one, {{name}}, comes closest {{when}}, about {{km}} km away. That is {{lunar}} times the distance to the Moon.",
     nextWide:
       "The next one, {{name}}, comes closest {{when}}, somewhere between {{min}} and {{max}} times the distance to the Moon. Its orbit is still uncertain.",
@@ -99,7 +100,7 @@ export default {
       },
       when: {
         title: "When is it closest?",
-        text: "At 21:45 UTC on Friday, April 13, 2029. <cad>JPL's calculation</cad> is accurate to within a minute.",
+        text: "At 21:45 UTC on Friday, April 13, 2029. <table>JPL's close-approach table</table> says 21:46 because it uses TDB, which runs 69 seconds ahead of UTC. The time is accurate to within a minute. Search the table for 2029 to find it.",
       },
       distance: {
         title: "How close does it come?",
@@ -146,9 +147,9 @@ export default {
     title: "Sources and limits",
     list: "The list comes from <cad>close-approach data by NASA's Jet Propulsion Laboratory (JPL)</cad>.",
     updated:
-      "This copy was retrieved on {{date}} at {{time}} UTC. It is updated about every 12 hours.",
+      "This copy was retrieved on {{date}} at {{time}} UTC. It is updated at most about every 12 hours.",
     limits:
-      "Newly discovered asteroids have few observations, so their times and distances may change, and new ones are added all the time. The ranges shown are 3 standard deviations.",
+      "Newly discovered asteroids have few observations, so their times and distances may change, and new ones are added all the time. The ranges shown are 3 standard deviations. Asteroids with very uncertain orbits may be missing from this list. For any that could hit Earth, see <sentry>JPL's impact risk table</sentry>.",
     time: "JPL gives times in TDB, which runs about 69 seconds ahead of UTC. We convert them, so ours can differ from JPL's pages by about a minute.",
     size: "Sizes are estimated from brightness, <size>assuming the surface reflects 5% to 25% of sunlight</size>. They are not measurements.",
   },
