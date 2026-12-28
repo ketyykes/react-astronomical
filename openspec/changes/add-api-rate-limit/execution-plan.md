@@ -67,7 +67,7 @@ One row per dispatch unit (a RED/GREEN pair, or a REFACTOR task):
 
 | Task      | Model          | Reason                             |
 | --------- | -------------- | ---------------------------------- |
-| 1.1 – 1.6 | 主代理直接實作 | 使用者指定的優先需求，涉及部署設定 |
+| 1.1 – 1.7 | 主代理直接實作 | 使用者指定的優先需求，涉及部署設定 |
 
 Upgrade rules:
 

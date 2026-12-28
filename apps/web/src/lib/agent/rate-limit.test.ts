@@ -24,10 +24,10 @@ function createLimiter(limit = RATE_LIMIT_REQUESTS) {
   const counts = new Map<string, number>();
   return {
     counts,
-    limit: vi.fn(async ({ key }: { key: string }) => {
-      const count = (counts.get(key) ?? 0) + 1;
-      counts.set(key, count);
-      return { success: count <= limit };
+    limit: vi.fn(async ({ key, delta = 1 }: { key: string; delta?: number }) => {
+      const count = counts.get(key) ?? 0;
+      counts.set(key, count + delta);
+      return { success: count < limit };
     }),
   };
 }
@@ -135,6 +135,38 @@ describe("流量限制", () => {
     expect(JSON.stringify(logError.mock.calls)).not.toContain(IP);
   });
 
+  test("mcp_batch_counts_every_message", async () => {
+    const limiter = createLimiter();
+    const send = (body: string) => {
+      const headers = {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      };
+      return handle(createRequest("/mcp", IP, { method: "POST", headers, body }), limiter);
+    };
+    const call = {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "get_moon", arguments: {} },
+    };
+
+    // 一個請求放多個呼叫時，每個都計入
+    const batch = Array.from({ length: 5 }, (_, id) => ({ ...call, id }));
+    const response = await send(JSON.stringify(batch));
+    expect(response.status).toBe(200);
+    // 計數時讀過內容，MCP 仍要讀得到
+    expect(await response.text()).toContain("illuminationFraction");
+    expect(limiter.counts.get(IP)).toBe(5);
+
+    await send(JSON.stringify(call));
+    expect(limiter.counts.get(IP)).toBe(6);
+    // 空的批次與不是 JSON 的內容仍算一次
+    await send("[]");
+    await send("{");
+    expect(limiter.counts.get(IP)).toBe(8);
+  });
+
   test("preflight_is_not_counted", async () => {
     const limiter = createLimiter(0);
     for (const path of ["/api/v1/moon", "/mcp"]) {
@@ -202,10 +234,13 @@ describe("流量限制的說明", () => {
   });
 
   test("rate_limit_binding_matches_documentation", () => {
-    const config = readFileSync(
-      new URL("../../../../../packages/infra/alchemy.run.ts", import.meta.url),
-      "utf8",
-    );
+    const readSource = (path: string) => {
+      return readFileSync(new URL(`../../../../../${path}`, import.meta.url), "utf8");
+    };
+    const config = readSource("packages/infra/alchemy.run.ts");
+    // 名稱不一致時會直接放行，看不出限流沒有作用
+    expect(config).toContain('AGENT_RATE_LIMITER: Cloudflare.RateLimit("AGENT_RATE_LIMITER"');
+    expect(readSource("apps/web/workers/app.ts")).toContain("env.AGENT_RATE_LIMITER");
     expect(config).toMatch(
       new RegExp(
         `simple: \\{ limit: ${RATE_LIMIT_REQUESTS}, period: ${RATE_LIMIT_PERIOD_SECONDS} \\}`,

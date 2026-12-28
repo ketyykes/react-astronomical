@@ -7,4 +7,5 @@
 - [x] 1.3 RED: write tests `documents_state_rate_limit`, `rate_limit_binding_matches_documentation`
 - [x] 1.4 GREEN: 部署設定的 binding 與說明文件
 - [x] 1.5 以正式建置在本機 Workers 執行環境驗證 `only_agent_routes_are_limited`
-- [ ] 1.6 部署後在預覽版確認 429
+- [x] 1.6 審查修正：批次依訊息數量計數（`mcp_batch_counts_every_message`）、測試 binding 名稱、如實說明 IP 的保留
+- [ ] 1.7 部署後在預覽版確認 429

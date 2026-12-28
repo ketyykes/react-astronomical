@@ -4,7 +4,7 @@
 
 ### Requirement: 流量限制
 
-系統 SHALL 依訪客 IP 限制 `/api/v1/*` 與 `/mcp` 合計每分鐘 60 次。超過時 MUST 回傳 429 與既有格式的 JSON 錯誤，附 `Retry-After`，允許跨網域讀取，且訊息說明多久後再試。CORS 預檢請求 MUST NOT 計入。IP MUST NOT 被記錄或儲存。
+系統 SHALL 依訪客 IP 限制 `/api/v1/*` 與 `/mcp` 合計每分鐘 60 次。超過時 MUST 回傳 429 與既有格式的 JSON 錯誤，附 `Retry-After`，允許跨網域讀取，且訊息說明多久後再試。CORS 預檢請求 MUST NOT 計入。限流功能 MUST NOT 記錄或儲存 IP。
 
 #### Scenario: 未超過
 

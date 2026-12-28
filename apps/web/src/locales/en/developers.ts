@@ -103,7 +103,7 @@ export default {
     cache:
       "Successful API responses can be cached for 5 minutes. Please reuse the same result during that time instead of requesting it again every few seconds.",
     rateLimit:
-      "The JSON API and MCP together allow about 60 requests per minute per IP address. Beyond that you get 429; wait for the number of seconds in the <code>Retry-After</code> header before trying again. People on the same network may share one IP address and are counted together. The address is only used for counting; this site does not log or store it. Web pages are not limited.",
+      "The JSON API and MCP together allow about 60 requests per minute per IP address. Beyond that you get 429; wait for the number of seconds in the <code>Retry-After</code> header before trying again. People on the same network may share one IP address and are counted together. Each message in an MCP batch counts as one request. Web pages are not limited. Our code only uses the address for counting and does not log or store it; Cloudflare, which hosts this site, may keep IP addresses in its system logs for a short time.",
     cite: "When you use the data, please link to the <code>meta.url</code> in the response. It is the web page that shows the same data, so readers can check it themselves.",
   },
   sources: {

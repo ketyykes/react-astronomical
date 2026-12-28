@@ -27,5 +27,5 @@
 - 程式碼：`apps/web/workers/app.ts`、`routes/api.v1.$.ts`、`routes/mcp.ts`、`apps/web/src/lib/agent/**`、開發者頁文字
 - 部署設定：`packages/infra/alchemy.run.ts` 為網站 Worker 加入 Rate Limiting binding（使用者已授權）
 - 相依套件：無新增
-- 隱私：IP 只作為計數的鍵交給 Cloudflare，本站不記錄也不儲存
+- 隱私：IP 只作為計數的鍵交給 Cloudflare，本站的程式不記錄也不儲存
 - 不影響：網頁、`llms.txt`、`openapi.json`、行事曆、登入、dashboard 與後端 API

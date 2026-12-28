@@ -9,20 +9,41 @@ const RATE_LIMITED_MESSAGE = `${RATE_LIMIT_DESCRIPTION} You have exceeded this l
 
 /** Cloudflare Rate Limiting binding 用到的部分 */
 export interface RateLimiter {
-  limit(options: { key: string }): Promise<{ success: boolean }>;
+  limit(options: { key: string; delta?: number }): Promise<{ success: boolean }>;
 }
+
+type CountRequests = (request: Request) => number | Promise<number>;
 
 /** 由 Worker 入口放入；本機與 e2e 沒有這個 binding，維持 null */
 export const rateLimiterContext = createContext<RateLimiter | null>(null);
 
-async function isRateLimited(request: Request, limiter: RateLimiter | null): Promise<boolean> {
+/** MCP 的一個請求可以放一批訊息，每則都計入，否則一次能呼叫上百個工具 */
+async function countMessages(request: Request): Promise<number> {
+  if (request.method !== "POST") {
+    return 1;
+  }
+  try {
+    // 複製一份來讀，原本的內容留給 MCP
+    const body: unknown = await request.clone().json();
+    return Array.isArray(body) ? Math.max(1, body.length) : 1;
+  } catch {
+    // 不是 JSON 時由 MCP 回應錯誤
+    return 1;
+  }
+}
+
+async function isRateLimited(
+  request: Request,
+  limiter: RateLimiter | null,
+  countRequests: CountRequests,
+): Promise<boolean> {
   const ip = request.headers.get("CF-Connecting-IP");
   // CORS 預檢由瀏覽器自動送出，不佔額度
   if (!limiter || !ip || request.method === "OPTIONS") {
     return false;
   }
   try {
-    const { success } = await limiter.limit({ key: ip });
+    const { success } = await limiter.limit({ key: ip, delta: await countRequests(request) });
     return !success;
   } catch (error) {
     // 限流是保護措施，服務出錯時放行。不記錄 IP
@@ -31,9 +52,12 @@ async function isRateLimited(request: Request, limiter: RateLimiter | null): Pro
   }
 }
 
-function createRateLimit(createBody: () => unknown): MiddlewareFunction<Response> {
+function createRateLimit(
+  createBody: () => unknown,
+  countRequests: CountRequests = () => 1,
+): MiddlewareFunction<Response> {
   return async ({ request, context }, next) => {
-    if (!(await isRateLimited(request, context.get(rateLimiterContext)))) {
+    if (!(await isRateLimited(request, context.get(rateLimiterContext), countRequests))) {
       return next();
     }
     return Response.json(createBody(), {
@@ -55,8 +79,11 @@ export const apiRateLimit = createRateLimit(() => ({
 }));
 
 /** MCP 用戶端以 JSON-RPC 解析錯誤；-32000 起為伺服器自訂的代碼 */
-export const mcpRateLimit = createRateLimit(() => ({
-  jsonrpc: "2.0",
-  id: null,
-  error: { code: -32_000, message: RATE_LIMITED_MESSAGE, data: { code: "rate_limited" } },
-}));
+export const mcpRateLimit = createRateLimit(
+  () => ({
+    jsonrpc: "2.0",
+    id: null,
+    error: { code: -32_000, message: RATE_LIMITED_MESSAGE, data: { code: "rate_limited" } },
+  }),
+  countMessages,
+);
