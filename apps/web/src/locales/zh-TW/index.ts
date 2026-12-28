@@ -25,6 +25,7 @@ import share from "./share";
 import sky from "./sky";
 import solarSystem from "./solar-system";
 import timeDilation from "./time-dilation";
+import widgets from "./widgets";
 import wormhole from "./wormhole";
 
 export default {
@@ -55,5 +56,6 @@ export default {
   sky,
   "solar-system": solarSystem,
   "time-dilation": timeDilation,
+  widgets,
   wormhole,
 };
