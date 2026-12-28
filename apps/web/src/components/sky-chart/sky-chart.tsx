@@ -1,9 +1,7 @@
-import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type {
-  ChartPoint,
   ChartTrack,
   ConstellationId,
   NamedStarId,
@@ -13,20 +11,12 @@ import type { Tonight } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
-import { type ChartLabel, placeLabels } from "./place-labels";
+import { ChartLabels } from "./chart-labels";
+import { ChartStars, getVisibleStars } from "./chart-stars";
+import type { ChartLabel } from "./place-labels";
 
 // 仰角 30 與 60 度在立體投影上的半徑：100 × tan(天頂距 / 2)
 const ALTITUDE_RADII = [57.7, 26.8];
-
-const CARDINALS = [
-  { id: "n", x: 0, y: -109.5 },
-  { id: "e", x: -109.5, y: 0 },
-  { id: "s", x: 0, y: 109.5 },
-  { id: "w", x: 109.5, y: 0 },
-] as const;
-
-// 各級恆星的直徑，順序與 chart.stars 相同（由亮到暗）
-const STAR_DIAMETERS = [3.4, 2.5, 1.7, 1.15, 0.75];
 
 const MOON_RADIUS = 2.6;
 
@@ -111,11 +101,7 @@ export function SkyChartFigure({
       }),
     );
   }
-  // 亮於 4 等的恆星（最暗的一級除外）；路徑格式為 `M x y h0`
-  const visibleStars = chart.stars
-    .slice(0, -1)
-    .flatMap(({ path }) => [...path.matchAll(/M(\S+) (\S+)h0/g)])
-    .map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
+  const visibleStars = getVisibleStars(chart.stars);
   const prominentLabels = labels.filter(
     ({ id, kind }) =>
       kind === "track" || kind === "body" || (PROMINENT_NAMES as Set<string>).has(id),
@@ -130,11 +116,7 @@ export function SkyChartFigure({
           vectorEffect="non-scaling-stroke"
           className="fill-none stroke-constellation"
         />
-        <g className="fill-none stroke-star" strokeLinecap="round">
-          {chart.stars.map(({ magnitude, path }, index) => (
-            <path key={magnitude} d={path} strokeWidth={STAR_DIAMETERS[index]} />
-          ))}
-        </g>
+        <ChartStars stars={chart.stars} />
         {track && <TrackLine {...track} />}
         {chart.planets.map(({ id, x, y }) => (
           <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
@@ -252,55 +234,6 @@ function MoonMarker({ x, y, phase, illumination }: { x: number; y: number } & To
         d={`M0 ${-MOON_RADIUS}A${MOON_RADIUS} ${MOON_RADIUS} 0 0 1 0 ${MOON_RADIUS}A${terminator} ${MOON_RADIUS} 0 0 ${sweep} 0 ${-MOON_RADIUS}`}
         className="fill-moon"
       />
-    </g>
-  );
-}
-
-function ChartLabels({
-  labels,
-  stars,
-  track,
-  fontSize,
-  className,
-}: {
-  labels: ChartLabel[];
-  stars: ChartPoint[];
-  track?: ChartPoint[];
-  fontSize: number;
-  className: string;
-}) {
-  const { t } = useTranslation("sky");
-
-  return (
-    <g fontSize={fontSize} className={className}>
-      {CARDINALS.map(({ id, x, y }) => (
-        <text key={id} x={x} y={y} dy="0.36em" textAnchor="middle" className="fill-foreground">
-          {t(`directions.${id}`)}
-        </text>
-      ))}
-      {/* 文字外圍描一圈底色，壓在連線上仍看得清楚 */}
-      <g
-        strokeWidth={fontSize / 4}
-        strokeLinejoin="round"
-        className="stroke-sky [paint-order:stroke]"
-      >
-        {placeLabels(labels, stars, fontSize, track).map(({ id, text, x, y, anchor, kind }) => (
-          <text
-            key={id}
-            x={x}
-            y={y}
-            dy="0.36em"
-            textAnchor={anchor}
-            className={cn(
-              "fill-foreground",
-              (kind === "track" || kind === "body") && "font-bold",
-              kind === "constellation" && "fill-muted-foreground",
-            )}
-          >
-            {text}
-          </text>
-        ))}
-      </g>
     </g>
   );
 }
