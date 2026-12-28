@@ -5,6 +5,7 @@ import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { IauConstellationId } from "@/lib/astronomy/constellation-ids";
+import { ECLIPTIC_CONSTELLATIONS } from "@/lib/astronomy/ecliptic-constellations";
 import { METEOR_SHOWERS, type MeteorShowerId } from "@/lib/astronomy/meteor-showers";
 import type { City } from "@/lib/cities";
 import { formatDate } from "@/lib/format-time";
@@ -25,23 +26,6 @@ const SHOWER_CONSTELLATIONS: Record<MeteorShowerId, IauConstellationId[]> = {
   geminids: ["gem"],
   ursids: ["umi"],
 };
-
-// 黃道經過的 13 個星座，太陽與行星都會經過
-const ECLIPTIC_IDS = new Set<IauConstellationId>([
-  "ari",
-  "tau",
-  "gem",
-  "cnc",
-  "leo",
-  "vir",
-  "lib",
-  "sco",
-  "oph",
-  "sgr",
-  "cap",
-  "aqr",
-  "psc",
-]);
 
 /** 與這個星座有關的其他頁面 */
 export function RelatedLinks({ id, city }: { id: IauConstellationId; city: City }) {
@@ -65,7 +49,8 @@ export function RelatedLinks({ id, city }: { id: IauConstellationId; city: City 
       to: formatMonthDay(shower.activeTo),
     }),
   }));
-  if (ECLIPTIC_IDS.has(id)) {
+  // 太陽與行星都會經過黃道上的星座
+  if (ECLIPTIC_CONSTELLATIONS.some((item) => item.id === id)) {
     items.push(
       {
         path: "/planets",

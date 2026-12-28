@@ -9,6 +9,7 @@ import {
 } from "@/lib/astronomy/constellations.server";
 import { getNightStart } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { isCrossingMeridian } from "@/lib/constellation-format";
 import { getLocalDate } from "@/lib/format-time";
 import { getStarName } from "@/locales/star-names.server";
 
@@ -71,8 +72,7 @@ const EQUATORIAL_LATITUDE = 10;
 
 // 整夜都在下降的在天黑時最高，整夜都在上升的在天亮前最高，其餘在經過正北或正南時最高
 function getPeriod({ bestTime, azimuth }: TonightItem, nightStart: Date, city: City): NightPeriod {
-  // 容許計算誤差
-  if (Math.abs(Math.sin((azimuth * Math.PI) / 180)) >= 0.01) {
+  if (!isCrossingMeridian(azimuth)) {
     return azimuth > 180 ? "dusk" : "dawn";
   }
   const isBeforeMidnight =

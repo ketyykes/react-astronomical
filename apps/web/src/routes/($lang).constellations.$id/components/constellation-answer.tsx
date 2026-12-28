@@ -3,11 +3,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { CityLinks } from "@/components/city-links";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
+import { isCrossingMeridian, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
 import type { ConstellationDetails } from "../constellation-details.server";
-import { getAnswerSentences, getNextMonthText, OVERHEAD_ALTITUDE } from "../constellation-text";
+import { getAnswerSentences, getNextMonthText } from "../constellation-text";
 
 /** 開頭的答案：所選城市何時、往哪裡看，以及今晚看不看得到；每句都可單獨引用 */
 export function ConstellationAnswer({
@@ -89,9 +90,4 @@ export function ConstellationAnswer({
     }
     return t(`detail.tonight.${azimuth > 180 ? "dusk" : "dawn"}${suffix}`, values);
   }
-}
-
-// 方位角正好是 0 或 180 度，容許計算誤差
-function isCrossingMeridian(azimuth: number): boolean {
-  return Math.abs(Math.sin((azimuth * Math.PI) / 180)) < 0.01;
 }

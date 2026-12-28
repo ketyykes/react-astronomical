@@ -5,8 +5,9 @@ import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { IauConstellationId } from "@/lib/astronomy/constellation-ids";
 import type { City } from "@/lib/cities";
+import { formatMonthName, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
-import { formatTime, getFormatter } from "@/lib/format-time";
+import { formatTime } from "@/lib/format-time";
 
 import type {
   ConstellationList,
@@ -16,9 +17,6 @@ import type {
 } from "../constellation-list.server";
 import { findMatches } from "../find-matches";
 import { ConstellationRow, StarMarker } from "./constellation-row";
-
-// 仰角高於此值（度）時方位已難以分辨，改說接近頭頂
-const OVERHEAD_ALTITUDE = 80;
 
 /** 篩選框與分組的星座；沒有 JavaScript 時不顯示篩選框，星座全部列出 */
 export function ConstellationBrowser({ list, city }: { list: ConstellationList; city: City }) {
@@ -37,11 +35,6 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
   const matches = findMatches(query);
   const filter = <Item extends { id: IauConstellationId }>(items: Item[]) =>
     items.filter(({ id }) => matches.has(id));
-
-  const formatMonth = (month: number) =>
-    getFormatter(locale, { month: "long", timeZone: "UTC" }).format(
-      new Date(Date.UTC(2001, month - 1, 15)),
-    );
 
   function getStatusText(): string {
     const text = query.trim();
@@ -63,9 +56,9 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
 
   function getSeasonTitle({ season, firstMonth }: ConstellationList["later"][number]): string {
     const months = {
-      from: formatMonth(firstMonth),
+      from: formatMonthName(firstMonth, locale),
       // 冬季由 12 月跨到隔年 2 月
-      to: formatMonth(((firstMonth + 1) % 12) + 1),
+      to: formatMonthName(((firstMonth + 1) % 12) + 1, locale),
     };
     if (!season) {
       return t("list.later.months", months);
@@ -99,7 +92,7 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
     title: getSeasonTitle(group),
     rows: filter<LaterItem>(group.items).map((item) => (
       <ConstellationRow key={item.id} id={item.id} glyph={item.glyph}>
-        <span className="mr-3">{formatMonth(item.month)}</span>{" "}
+        <span className="mr-3">{formatMonthName(item.month, locale)}</span>{" "}
         <span className="inline-block first-letter:uppercase">{getPositionText(item)}</span>
       </ConstellationRow>
     )),

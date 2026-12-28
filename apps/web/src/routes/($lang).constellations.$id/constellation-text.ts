@@ -1,31 +1,22 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
+import { formatMonthName, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
-import { getFormatter } from "@/lib/format-time";
 
 import type { CityView } from "./constellation-details.server";
 
 export type ConstellationText = TFunction<["constellations", "common", "cities"]>;
 
-// 仰角高於此值（度）時方位已難以分辨，改說在頭頂
-export const OVERHEAD_ALTITUDE = 80;
-
 // 最高仰角低於此值（度）時，幾乎貼著地平線
 const GRAZING_ALTITUDE = 6;
 
-function formatMonth(month: number, locale: Locale): string {
-  return getFormatter(locale, { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2001, month - 1, 15)),
-  );
-}
-
 function getMonthsText(t: ConstellationText, months: number[], locale: Locale): string {
-  const from = formatMonth(months[0], locale);
+  const from = formatMonthName(months[0], locale);
   if (months.length === 1) {
     return t("months.single", { month: from });
   }
-  return t("months.range", { from, to: formatMonth(months.at(-1)!, locale) });
+  return t("months.range", { from, to: formatMonthName(months.at(-1)!, locale) });
 }
 
 export function getLatitudeText(t: ConstellationText, latitude: number): string {
@@ -55,7 +46,7 @@ export function getVisibleLatitudesText(
 
 /** 下一個適合的月份，例如「7月」 */
 export function getNextMonthText({ visibility }: CityView, locale: Locale): string {
-  return formatMonth(visibility.nextMonth!, locale);
+  return formatMonthName(visibility.nextMonth!, locale);
 }
 
 function getReasonKey(altitude: number) {
