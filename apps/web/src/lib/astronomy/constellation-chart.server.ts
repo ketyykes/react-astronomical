@@ -26,6 +26,9 @@ const CHART_RADIUS = 100;
 const MARGIN = 1.35;
 // 太小的星座放得太大時，周圍沒有可以對照的星
 const MIN_RADIUS_DEGREES = 10;
+// 標得出名稱的相鄰星座少於此數時，依序把範圍放大到這些倍數，讀者才知道往哪裡找
+const MIN_NEIGHBORS = 2;
+const ZOOM_OUTS = [1, 1.1, 1.2, 1.3, 1.45, 1.6];
 // 相鄰星座的名稱離圓心的上限，太靠近邊緣時文字會超出圖外；第一個距離內放不下時才用第二個
 const LABEL_RADII = [80, 90];
 // 相鄰星座露出的連線短於此值時不標示名稱
@@ -234,18 +237,52 @@ function getLabelPoint(
   return undefined;
 }
 
+type Shape = ReturnType<typeof getCatalog>["shapes"][number];
+
+function getNeighbors(shapes: Shape[], id: IauConstellationId, project: Project) {
+  const neighbors = shapes
+    .filter((shape) => shape.id !== id)
+    .map((shape) => ({ shape, ...clipLines(shape.lines, project) }))
+    .sort((a, b) => b.length - a.length);
+
+  return {
+    lines: neighbors.map(({ path }) => path).join(""),
+    labels: neighbors
+      .filter(({ length }) => length >= MIN_LABELED_LENGTH)
+      .flatMap(({ shape, segments }) => {
+        const rings = shape.boundaries.map((ring) =>
+          ring.map(project).filter((point) => point !== null),
+        );
+        const point = getLabelPoint(segments, rings);
+        return point ? [{ id: shape.id, ...point }] : [];
+      }),
+  };
+}
+
 /** 以星座為中心的放大星圖；與時間、城市無關 */
 export function getConstellationChart(id: IauConstellationId): ConstellationChart {
   const { starGroups, shapes } = getCatalog();
   const index = shapes.findIndex((shape) => shape.id === id);
   const { center, radius, stars } = constellationData.constellations[index];
-  const radiusDegrees = Math.max(MIN_RADIUS_DEGREES, radius * MARGIN);
-  const project = createProjection(center[0], center[1], radiusDegrees);
+  const baseRadius = Math.max(MIN_RADIUS_DEGREES, radius * MARGIN);
+  const getView = (zoomOut: number) => {
+    const radiusDegrees = baseRadius * zoomOut;
+    const project = createProjection(center[0], center[1], radiusDegrees);
+    return { radiusDegrees, project, neighbors: getNeighbors(shapes, id, project) };
+  };
 
-  const neighbors = shapes
-    .filter((shape) => shape.id !== id)
-    .map((shape) => ({ shape, ...clipLines(shape.lines, project) }))
-    .sort((a, b) => b.length - a.length);
+  // 放大也湊不滿時，取標得出最多的最小範圍
+  let view = getView(ZOOM_OUTS[0]);
+  for (const zoomOut of ZOOM_OUTS.slice(1)) {
+    if (view.neighbors.labels.length >= MIN_NEIGHBORS) {
+      break;
+    }
+    const wider = getView(zoomOut);
+    if (wider.neighbors.labels.length > view.neighbors.labels.length) {
+      view = wider;
+    }
+  }
+  const { radiusDegrees, project, neighbors } = view;
 
   return {
     radiusDegrees,
@@ -254,7 +291,7 @@ export function getConstellationChart(id: IauConstellationId): ConstellationChar
       path: buildStarPath(points, project),
     })),
     lines: clipLines(shapes[index].lines, project).path,
-    neighborLines: neighbors.map(({ path }) => path).join(""),
+    neighborLines: neighbors.lines,
     // 資料的末點不重複起點，補上才會封閉
     boundary: clipLines(
       shapes[index].boundaries.map((ring) => [...ring, ring[0]]),
@@ -265,14 +302,6 @@ export function getConstellationChart(id: IauConstellationId): ConstellationChar
       // 圖的範圍包含清單上的每一顆星，不會是 null
       ...truncate(project(toPoint3(star[5] as number, star[6] as number))!),
     })),
-    neighborLabels: neighbors
-      .filter(({ length }) => length >= MIN_LABELED_LENGTH)
-      .flatMap(({ shape, segments }) => {
-        const rings = shape.boundaries.map((ring) =>
-          ring.map(project).filter((point) => point !== null),
-        );
-        const point = getLabelPoint(segments, rings);
-        return point ? [{ id: shape.id, ...point }] : [];
-      }),
+    neighborLabels: neighbors.labels,
   };
 }

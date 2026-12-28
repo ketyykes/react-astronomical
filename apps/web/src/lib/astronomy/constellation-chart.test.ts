@@ -59,6 +59,19 @@ function getConstellationAt(
 }
 
 describe("星座的星圖", () => {
+  test("every_constellation_chart_names_a_neighbor", () => {
+    const missing = CONSTELLATION_IDS.filter(
+      (id) => getConstellationChart(id).neighborLabels.length === 0,
+    );
+    expect(missing).toEqual([]);
+
+    // 只在需要時放大範圍，星座仍佔圖的四成以上
+    for (const { id, radius } of constellationData.constellations) {
+      const { radiusDegrees } = getConstellationChart(id as IauConstellationId);
+      expect(radiusDegrees, id).toBeLessThanOrEqual(Math.max(16, radius * 2.2));
+    }
+  });
+
   test("constellation_chart_fits_whole_shape", () => {
     for (const id of CONSTELLATION_IDS) {
       const chart = getConstellationChart(id);
