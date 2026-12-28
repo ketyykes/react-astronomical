@@ -174,6 +174,14 @@ const FIGURES: Record<PagePath, Figure> = {
       return `<div class="flex size-full items-center gap-8">${items.join("")}</div>`;
     },
   },
+  "/gravity": {
+    render: () => {
+      const chart = document.querySelector('[data-testid="ground"]')!.parentElement!.parentElement!;
+      // 每公尺的長度，讓最高的人剛好在圖內
+      chart.style.setProperty("--meter", "82px");
+      return `<div class="flex size-full flex-col justify-center text-xl">${chart.outerHTML}</div>`;
+    },
+  },
   "/birthday": {
     // 把某一晚的星圖放大到天頂附近，標出其中一顆星當作生日星
     source: "/birthday?date=1995-08-17&city=taipei",

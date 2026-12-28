@@ -7,6 +7,7 @@ import dashboard from "./dashboard";
 import developers from "./developers";
 import eclipses from "./eclipses";
 import events from "./events";
+import gravity from "./gravity";
 import home from "./home";
 import iss from "./iss";
 import lab from "./lab";
@@ -34,6 +35,7 @@ export default {
   developers,
   eclipses,
   events,
+  gravity,
   home,
   iss,
   lab,

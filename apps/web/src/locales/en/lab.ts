@@ -2,9 +2,9 @@ import type zhTW from "../zh-TW/lab";
 
 export default {
   meta: {
-    title: "Lab: black holes, wormholes, time dilation and your birthday sky",
+    title: "Lab: black holes, wormholes, time dilation, gravity and your birthday sky",
     description:
-      "Use real physics to explore what you can't experience yourself: what happens if you fall into a black hole, what the sky looks like in front of a wormhole, how much time slows down near light speed or close to a black hole, and what was in the sky the night you were born.",
+      "Use real physics to explore what you can't experience yourself: what happens if you fall into a black hole, what the sky looks like in front of a wormhole, how much time slows down near light speed or close to a black hole, what you would weigh on the Moon or Jupiter, and what was in the sky the night you were born.",
   },
   title: "Lab",
   intro:
@@ -24,6 +24,11 @@ export default {
       name: "Time dilation",
       description:
         "The faster you fly, or the closer you get to a black hole, the slower your time runs. Change the conditions and see how much.",
+    },
+    gravity: {
+      name: "Planet gravity",
+      description:
+        "What would a scale read on the Moon or Jupiter? Then have everyone jump at once and see who goes highest and who lands last.",
     },
     birthday: {
       name: "Birthday sky",

@@ -43,6 +43,10 @@ export default {
     title: "Time dilation",
     tagline: "The faster you fly, the slower your time runs.",
   },
+  gravity: {
+    title: "Your weight on other planets",
+    tagline: "Step on a scale on the Moon or Jupiter, then jump.",
+  },
   birthday: {
     title: "The sky the night you were born",
     tagline: "Your birthday star chart, and your age on other planets.",

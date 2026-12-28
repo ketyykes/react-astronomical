@@ -24,10 +24,14 @@ export function ExperimentLinks() {
           {t("experiments.all")}
         </Link>
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 lg:grid-cols-4">
+      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 lg:grid-cols-5">
         {EXPERIMENTS.map(({ id, path, image }) => (
           // 連結的點擊範圍涵蓋整個項目
-          <li key={id} className="group relative">
+          // 兩欄時若項目數為單數，最後一項橫跨兩欄，名稱改放在圖的右側
+          <li
+            key={id}
+            className="group relative max-lg:last:odd:col-span-2 max-lg:last:odd:grid max-lg:last:odd:grid-cols-2 max-lg:last:odd:gap-x-4 sm:max-lg:last:odd:gap-x-6"
+          >
             <ExperimentImage image={image} isLazy />
             <h3 className="mt-3 font-bold sm:text-lg">
               <Link

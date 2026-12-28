@@ -24,6 +24,7 @@ export const PUBLIC_PAGES = [
   { path: "/black-hole", namespace: "black-hole" },
   { path: "/wormhole", namespace: "wormhole" },
   { path: "/time-dilation", namespace: "time-dilation" },
+  { path: "/gravity", namespace: "gravity" },
   { path: "/birthday", namespace: "birthday" },
   { path: "/developers", namespace: "developers" },
 ] as const satisfies readonly {
