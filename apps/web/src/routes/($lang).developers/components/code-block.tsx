@@ -2,39 +2,26 @@ import { Button } from "@react-astronomical/ui/components/button";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const MESSAGE_DURATION = 2000;
+import { useCopy } from "@/hooks/use-copy";
 
 function CopyButton({ name, code }: { name: string; code: string }) {
   const { t } = useTranslation("developers");
   // 沒有 JavaScript，或瀏覽器在非 HTTPS 網頁停用剪貼簿時不顯示按鈕
   const [isAvailable, setIsAvailable] = useState(false);
-  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const { status, copy } = useCopy();
 
   useEffect(() => setIsAvailable(Boolean(navigator.clipboard)), []);
-
-  useEffect(() => {
-    if (status === "idle") {
-      return;
-    }
-    const timer = setTimeout(() => setStatus("idle"), MESSAGE_DURATION);
-    return () => clearTimeout(timer);
-  }, [status]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setStatus("copied");
-    } catch {
-      setStatus("failed");
-    }
-  }
 
   if (!isAvailable) {
     return null;
   }
   return (
     <>
-      <Button variant="ghost" onClick={copy} className="absolute top-0 right-0 h-10 px-3 text-sm">
+      <Button
+        variant="ghost"
+        onClick={() => copy(code)}
+        className="absolute top-0 right-0 h-10 px-3 text-sm"
+      >
         <span>
           {t(`copy.${status}`)} <span className="sr-only">{name}</span>
         </span>

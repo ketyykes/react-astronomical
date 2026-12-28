@@ -1,7 +1,9 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
@@ -61,6 +63,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
   const { city, tonight, chart, events } = loaderData;
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const chartMoment = {
     date: formatDate(chart.time, locale, city.timeZone),
     time: formatTime(chart.time, locale, city.timeZone),
@@ -76,6 +79,20 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           </h1>
           <CityPicker cityId={city.id} />
           <TonightSummary tonight={tonight} city={city} />
+          <p>
+            <Trans
+              t={t}
+              i18nKey="birthday"
+              components={{
+                birthday: (
+                  <Link
+                    to={getCityPath("/birthday")}
+                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  />
+                ),
+              }}
+            />
+          </p>
         </div>
         <SkyChartFigure
           chart={chart}

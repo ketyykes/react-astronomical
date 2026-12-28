@@ -7,6 +7,7 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { BirthdayGlyph } from "./components/birthday-glyph";
 import { DilationGlyph } from "./components/dilation-glyph";
 
 // id 對應語系檔的 experiments
@@ -19,6 +20,7 @@ const EXPERIMENTS = [
     ),
   },
   { id: "time-dilation", path: "/time-dilation", image: <DilationGlyph /> },
+  { id: "birthday", path: "/birthday", image: <BirthdayGlyph /> },
 ] as const;
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -55,19 +57,25 @@ export default function Lab() {
       <ul className="grid gap-x-12 gap-y-12 border-t pt-8 sm:grid-cols-2">
         {EXPERIMENTS.map(({ id, path, image }) => (
           // 連結的點擊範圍涵蓋整個項目，名稱仍只讀出標題
-          <li key={id} className="group relative">
+          // 項目數為單數時，最後一項橫跨兩欄，文字改放在圖的右側
+          <li
+            key={id}
+            className="group relative sm:last:odd:col-span-2 sm:last:odd:grid sm:last:odd:grid-cols-2 sm:last:odd:gap-x-12"
+          >
             {image}
-            <h2 className="mt-5 text-2xl font-bold">
-              <Link
-                to={getCityPath(path)}
-                className="underline decoration-border underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
-              >
-                {t(`experiments.${id}.name`)}
-              </Link>
-            </h2>
-            <p className="mt-2 max-w-prose leading-relaxed text-pretty">
-              {t(`experiments.${id}.description`)}
-            </p>
+            <div className="mt-5 sm:group-last:group-odd:mt-0">
+              <h2 className="text-2xl font-bold">
+                <Link
+                  to={getCityPath(path)}
+                  className="underline decoration-border underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
+                >
+                  {t(`experiments.${id}.name`)}
+                </Link>
+              </h2>
+              <p className="mt-2 max-w-prose leading-relaxed text-pretty">
+                {t(`experiments.${id}.description`)}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

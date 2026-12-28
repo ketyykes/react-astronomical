@@ -27,9 +27,10 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   return {
     origin: url.origin,
     response: await getResponseExample(locale, url.origin),
-    endpoints: AGENT_RESOURCES.map(({ slug, path, input }) => ({
+    endpoints: AGENT_RESOURCES.map(({ slug, path, input, example }) => ({
       slug,
       path,
+      example,
       parameters: Object.keys(input.shape),
     })),
     sources: [...new Map(sources.map((source) => [source.url, source])).values()],

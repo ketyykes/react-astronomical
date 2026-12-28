@@ -1,0 +1,52 @@
+import { useTranslation } from "react-i18next";
+
+import { useLocale } from "@/hooks/use-locale";
+import type { BirthdaySky } from "@/lib/astronomy/birthday.server";
+import type { City } from "@/lib/cities";
+import { formatFullDate, formatTime, getFormatter } from "@/lib/format-time";
+
+/** 星圖的文字版：時刻、月相、看得到的行星，以及太陽所在的星座 */
+export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
+  const { t } = useTranslation(["birthday", "sky"]);
+  const { locale } = useLocale();
+  const birthday = new Date(sky.date);
+  const time = formatTime(sky.chart.time, locale, city.timeZone);
+
+  const sentences = [
+    t("summary.moment", {
+      date: formatFullDate(birthday, locale, "UTC"),
+      weekday: getFormatter(locale, { timeZone: "UTC", weekday: "long" }).format(birthday),
+      time,
+    }),
+  ];
+  if (time !== "21:00") {
+    sentences.push(t("summary.lateDarkness"));
+  }
+  if (sky.isTwilightAllNight) {
+    sentences.push(t("summary.twilight"));
+  }
+  sentences.push(
+    t("summary.moon", {
+      phase: t(`sky:moonPhases.${sky.moon.phase}`),
+      percent: Math.round(sky.moon.illumination * 100),
+    }),
+  );
+  if (sky.planets.length > 0) {
+    const names = sky.planets.map(({ id }) => t(`sky:planets.${id}`));
+    sentences.push(t("summary.planets", { planets: new Intl.ListFormat(locale).format(names) }));
+  } else {
+    sentences.push(t("summary.noPlanets"));
+  }
+
+  return (
+    <>
+      {/* 英文句子之間需要空格，中文不用 */}
+      <p className="text-lg leading-relaxed text-pretty">
+        {sentences.join(locale === "en" ? " " : "")}
+      </p>
+      <p className="leading-relaxed text-pretty text-muted-foreground">
+        {t("summary.sun", { constellation: t(`sky:constellations.${sky.sunConstellation}`) })}
+      </p>
+    </>
+  );
+}

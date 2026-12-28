@@ -2,10 +2,10 @@
 
 ## 1. 光線與墜落計算
 
-- [ ] 1.1 RED: write tests `shadow_matches_analytic_angle`, `weak_deflection_approaches_einstein`, `rays_hit_disk_behind_black_hole`
-- [ ] 1.2 GREEN: 史瓦西光線表
-- [ ] 1.3 RED: write tests `fall_facts_match_known_values`
-- [ ] 1.4 GREEN: 墜落計算與黑洞清單
+- [x] 1.1 RED: write tests `shadow_matches_analytic_angle`, `weak_deflection_approaches_einstein`, `rays_hit_disk_behind_black_hole`
+- [x] 1.2 GREEN: 史瓦西光線表
+- [x] 1.3 RED: write tests `fall_facts_match_known_values`
+- [x] 1.4 GREEN: 墜落計算與黑洞清單
 
 ## 2. 黑洞畫面
 

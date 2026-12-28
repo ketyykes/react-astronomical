@@ -75,7 +75,7 @@ export interface BirthdaySky {
   star: BirthdayStarResult;
 }
 
-// 恆星週期（地球日），取自 NASA 行星資料表：https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+// 恆星週期（地球日），取自 NASA 各行星的資料頁，例如 https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html
 const ORBITAL_PERIODS: { id: PlanetId; days: number }[] = [
   { id: "mercury", days: 87.969 },
   { id: "venus", days: 224.701 },

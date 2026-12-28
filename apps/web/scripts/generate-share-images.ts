@@ -1,5 +1,6 @@
 // 重新產生各公開頁面的社群分享圖 public/og/<頁面>.<語系>.jpg
 // 修改版型、頁面圖形或 locales/<語系>/share.ts 後執行：node apps/web/scripts/generate-share-images.ts
+// 只重新產生部分頁面時列出路徑，其他圖不變：node apps/web/scripts/generate-share-images.ts /birthday
 // 需要 Playwright 的 Chromium 與系統內建的中文黑體（目前的圖使用文泉驛正黑，macOS 會改用蘋方）。
 // 會占用 E2E_PORT（預設 5174）起的兩個 port，不可與端對端測試同時執行
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -157,6 +158,28 @@ const FIGURES: Record<PagePath, Figure> = {
       return `<div class="flex size-full items-center gap-8">${items.join("")}</div>`;
     },
   },
+  "/birthday": {
+    // 把某一晚的星圖放大到天頂附近，標出其中一顆星當作生日星
+    source: "/birthday?date=1995-08-17&city=taipei",
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("main figure svg")!;
+      chart.querySelectorAll("text").forEach((text) => text.remove());
+      // 星點原本是給小圖看的，放大後要畫細一點
+      chart.querySelectorAll("[stroke-linecap] path").forEach((stars) => {
+        stars.setAttribute("stroke-width", String(Number(stars.getAttribute("stroke-width")) / 2));
+      });
+      chart.setAttribute("viewBox", "-45 -45 90 90");
+      chart.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      // 織女星的位置
+      chart.insertAdjacentHTML(
+        "beforeend",
+        `<path d="M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z" transform="translate(1.9 -11.8) scale(0.6)" class="fill-primary" />`,
+      );
+      return chart.outerHTML;
+    },
+  },
   "/developers": {
     render: () => {
       const paths = [...document.querySelectorAll('main li a[href^="/api/v1/"]')].slice(0, 7);
@@ -247,10 +270,15 @@ const context = await browser.newContext({
 });
 await context.clock.setFixedTime(FIXED_TIME);
 
-rmSync(outputDir, { recursive: true, force: true });
+const requestedPaths = process.argv.slice(2);
+if (requestedPaths.length === 0) {
+  rmSync(outputDir, { recursive: true, force: true });
+}
 mkdirSync(outputDir, { recursive: true });
 
 for (const { path } of PUBLIC_PAGES) {
+  if (requestedPaths.length > 0 && !requestedPaths.includes(path)) continue;
+
   const { source = path, prepare, isFullBleed = false, render } = FIGURES[path];
 
   for (const locale of SUPPORTED_LOCALES) {
