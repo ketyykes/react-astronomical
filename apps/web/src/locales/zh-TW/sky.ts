@@ -1,5 +1,6 @@
 import type { ConstellationId, NamedStarId } from "@/lib/astronomy/sky-chart.server";
 import type { MoonPhaseName, NakedEyePlanet } from "@/lib/astronomy/tonight.server";
+import type { NightWindowKind } from "@/lib/night-window";
 
 export default {
   orientation: "北在上、東在左，像抬頭看天空。",
@@ -33,6 +34,18 @@ export default {
     mars: "火星",
     jupiter: "木星",
     saturn: "土星",
+  },
+  // 一晚裡的時段：同一天、跨過午夜，或整段都在午夜之後
+  windows: {
+    sameDay: "{{date}} {{start}} 到 {{end}}",
+    overnight: "{{date}} {{start}} 到隔天 {{end}}",
+    early: "{{date}}凌晨 {{start}} 到 {{end}}",
+  },
+  // 接在這一晚的日期後面，不含日期
+  nightWindows: {
+    sameDay: "{{start}} 到 {{end}}",
+    overnight: "{{start}} 到隔天 {{end}}",
+    early: "隔天凌晨 {{start}} 到 {{end}}",
   },
   constellations: {
     and: "仙女座",
@@ -93,6 +106,8 @@ export default {
   directions: Record<string, string>;
   moonPhases: Record<MoonPhaseName, string>;
   planets: Record<NakedEyePlanet, string>;
+  windows: Record<NightWindowKind, string>;
+  nightWindows: Record<NightWindowKind, string>;
   constellations: Record<ConstellationId, string>;
   stars: Record<NamedStarId, string>;
 };

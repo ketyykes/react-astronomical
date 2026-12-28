@@ -1,7 +1,8 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
@@ -14,10 +15,13 @@ import { CHART_ID, getPassParam } from "../selected-pass";
 
 export function PassTable({
   passes,
+  clouds,
   selectedIndex,
   city,
 }: {
   passes: IssPass[];
+  // 各次過境最高點時的雲量（%），沒有預報時為 null
+  clouds: (number | null)[];
   selectedIndex: number;
   city: City;
 }) {
@@ -50,6 +54,7 @@ export function PassTable({
             <PassRow
               key={pass.start.time.toISOString()}
               pass={pass}
+              cloud={clouds[index]}
               // 下一次是預設值，網址不必指定
               path={getCityPath(index === 0 ? "/iss" : `/iss?pass=${getPassParam(pass)}`)}
               isSelected={index === selectedIndex}
@@ -63,18 +68,38 @@ export function PassTable({
       <p className="mt-6 text-sm leading-relaxed text-pretty text-muted-foreground">
         {t("passes.legend")}
       </p>
+      <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
+        <Trans
+          t={t}
+          i18nKey="passes.cloudNote"
+          components={{
+            met: (
+              <SourceLink href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" />
+            ),
+            license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
+            stargazing: (
+              <Link
+                to={getCityPath("/stargazing")}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
+          }}
+        />
+      </p>
     </ContentSection>
   );
 }
 
 function PassRow({
   pass,
+  cloud,
   path,
   isSelected,
   isBest,
   city,
 }: {
   pass: IssPass;
+  cloud: number | null;
   path: string;
   isSelected: boolean;
   isBest: boolean;
@@ -119,7 +144,15 @@ function PassRow({
         note={startReason === "horizon" ? undefined : t(`passes.startReasons.${startReason}`)}
         city={city}
       />
-      <PointCell point={peak} city={city} />
+      <PointCell
+        point={peak}
+        note={
+          cloud === null
+            ? t("passes.cloudMissing")
+            : t("passes.cloud", { percent: Math.round(cloud) })
+        }
+        city={city}
+      />
       <PointCell
         point={end}
         note={endReason === "horizon" ? undefined : t(`passes.endReasons.${endReason}`)}
@@ -132,7 +165,7 @@ function PassRow({
   );
 }
 
-/** 時刻、方向與仰角；note 是在半空中出現或消失的原因 */
+/** 時刻、方向與仰角；note 是在半空中出現或消失的原因，或最高點時的雲量 */
 function PointCell({
   point: { time, altitude, azimuth },
   note,

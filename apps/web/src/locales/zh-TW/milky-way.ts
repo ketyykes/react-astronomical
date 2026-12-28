@@ -8,18 +8,8 @@ export default {
   },
   name: "銀河",
   title: "{{city}}什麼時候<wbr/>看得到銀河？",
-  // {{window}} 用的時段，各自含日期或接在日期後面
-  windows: {
-    sameDay: "{{date}} {{start}} 到 {{end}}",
-    overnight: "{{date}} {{start}} 到隔天 {{end}}",
-    early: "{{date}}凌晨 {{start}} 到 {{end}}",
-    separator: "，以及 ",
-  },
-  nightWindows: {
-    sameDay: "{{start}} 到 {{end}}",
-    overnight: "{{start}} 到隔天 {{end}}",
-    early: "隔天凌晨 {{start}} 到 {{end}}",
-  },
+  // 銀河在月落前後各有一段時，兩段時段之間的文字
+  windowSeparator: "，以及 ",
   duration: {
     minutes: "{{minutes}} 分鐘",
     hours: "{{hours}} 小時",
@@ -34,6 +24,7 @@ export default {
     lowOther: "銀河較暗的其他部分還是看得到，例如夏秋晚上高掛天空的<cyg>天鵝座</cyg>一帶。",
     next: "下一次是 {{window}}，最高時在{{direction}}方{{height}}。",
     none: "接下來 12 個月都沒有適合的夜晚。",
+    clouds: "看今晚的雲量預報",
     dark: "不論哪一晚，都要到沒有光害的地方，市區看不到。",
   },
   heights: { low: "低空，約 {{altitude}} 度", high: "約 {{altitude}} 度高" },

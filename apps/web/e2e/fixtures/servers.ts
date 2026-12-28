@@ -12,6 +12,7 @@ export const AURORA_SOURCE_URLS = {
   AURORA_OUTLOOK_URL: `${LAUNCH_SOURCE_URL}/aurora-outlook`,
 };
 export const ASTEROID_SOURCE_URL = `${LAUNCH_SOURCE_URL}/asteroids`;
+export const WEATHER_SOURCE_URL = `${LAUNCH_SOURCE_URL}/weather`;
 export const UNAVAILABLE_SOURCE_URL = `${LAUNCH_SOURCE_URL}/unavailable`;
-/** 發射資料、太空站軌道、極光與小行星來源都失效的前端；資料快取在伺服器的記憶體，無法在同一個伺服器切換 */
+/** 發射資料、太空站軌道、極光、小行星與天氣來源都失效的前端；資料快取在伺服器的記憶體，無法在同一個伺服器切換 */
 export const NO_SOURCES_WEB_URL = `http://localhost:${NO_SOURCES_WEB_PORT}`;

@@ -1,7 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 
-// 發射資料、太空站軌道、極光與小行星的假來源，前兩者只保留會用到的欄位，
-// 極光見 aurora-sources.ts，小行星見 asteroid-source.ts。
+// 發射資料、太空站軌道、極光、小行星與天氣的假來源，前兩者只保留會用到的欄位，
+// 極光見 aurora-sources.ts，小行星見 asteroid-source.ts，天氣見 weather-source.ts。
 // 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles。
 // 由 Node.js 直接執行，不經過打包
 
@@ -177,6 +177,8 @@ const asteroidSourceUrl = new URL("./asteroid-source.ts", import.meta.url).href;
 const { createApproachResponse }: typeof import("./asteroid-source") = await import(
   asteroidSourceUrl
 );
+const weatherSourceUrl = new URL("./weather-source.ts", import.meta.url).href;
+const { createWeather }: typeof import("./weather-source") = await import(weatherSourceUrl);
 
 /** 極光資料每次請求都以現在的時間產生，測試執行再久也不會過舊 */
 function respondAurora(url: string | undefined, response: ServerResponse) {
@@ -195,7 +197,7 @@ function respondAurora(url: string | undefined, response: ServerResponse) {
 
 createServer((request, response) => {
   // 模擬來源超過使用上限
-  if (request.url === "/unavailable") {
+  if (request.url?.startsWith("/unavailable")) {
     response.writeHead(429).end();
     return;
   }
@@ -209,6 +211,15 @@ createServer((request, response) => {
   }
   if (request.url === "/asteroids") {
     response.end(JSON.stringify(createApproachResponse(new Date())));
+    return;
+  }
+  if (request.url?.startsWith("/weather")) {
+    const { url } = request;
+    // 紐約與洛杉磯的回應很慢，超過網站願意等待的時間
+    const delay = /lat=(40\.71|34\.05)&/.test(url) ? 8000 : 0;
+    setTimeout(() => {
+      response.end(JSON.stringify(createWeather(new Date(), url.includes("lat=35.68"))));
+    }, delay);
     return;
   }
   response.end(JSON.stringify({ count: launches.length, results: launches }));

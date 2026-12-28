@@ -19,6 +19,15 @@ export default {
     planets: "You can see {{planets}} tonight.",
     noPlanets: "No planets are easy to see tonight.",
   },
+  cloud: {
+    good: "Tonight is good for stargazing: the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
+    mixed:
+      "Tonight is hit or miss for stargazing: the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
+    poor: "Tonight is not good for stargazing: cloud cover is forecast to stay at or above {{cloud}}% after dark.",
+    overcast:
+      "Tonight is not good for stargazing: the sky is forecast to stay fully overcast after dark.",
+    details: "See clouds hour by hour",
+  },
   more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also check <milkyWay>whether the Milky Way is visible</milkyWay> or see <birthday>the sky the night you were born</birthday>.",
   history: {
     today: "This day in space history: <event>{{title}}</event> ({{year}}).",

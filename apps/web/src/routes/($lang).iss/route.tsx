@@ -12,6 +12,7 @@ import { getChartTrack, getSkyChartAt } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { type City, resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { getCloudCover, getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
 import "@/locales/texts/cities";
@@ -42,7 +43,10 @@ function getPassChart(pass: IssPass, city: City, orbit: IssOrbit) {
 export async function loader({ url, params, context }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
-  const orbit = await getIssOrbit(now);
+  const [orbit, weather] = await Promise.all([
+    getIssOrbit(now),
+    getForecast(city, now, QUICK_WAIT_MS),
+  ]);
   if (!orbit) {
     return { city, now, forecast: null };
   }
@@ -62,6 +66,8 @@ export async function loader({ url, params, context }: Route.LoaderArgs) {
     forecast: {
       orbitEpoch: orbit.epoch,
       passes,
+      // 各次過境最高點時的雲量，與 passes 的順序相同；沒有預報時為 null
+      clouds: passes.map(({ peak }) => getCloudCover(weather, peak.time)),
       selectedIndex,
       chart: selected ? getPassChart(selected, city, orbit) : null,
       track,
@@ -147,7 +153,12 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
         )}
       </div>
       {forecast && forecast.passes.length > 0 && (
-        <PassTable passes={forecast.passes} selectedIndex={forecast.selectedIndex} city={city} />
+        <PassTable
+          passes={forecast.passes}
+          clouds={forecast.clouds}
+          selectedIndex={forecast.selectedIndex}
+          city={city}
+        />
       )}
       {forecast && (
         <IssNow

@@ -24,6 +24,7 @@ const ENDPOINTS = {
   birthday: "get_birthday_sky",
   constellations: "get_constellations",
   "milky-way": "get_milky_way",
+  stargazing: "get_stargazing_forecast",
 };
 
 test("openapi_lists_all_resources", async () => {

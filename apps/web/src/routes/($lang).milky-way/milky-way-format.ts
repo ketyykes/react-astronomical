@@ -1,14 +1,10 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
-import {
-  type HiddenReason,
-  type Interval,
-  type MilkyWayNight,
-  MOON_LIMIT,
-} from "@/lib/astronomy/milky-way";
+import { type HiddenReason, type MilkyWayNight, MOON_LIMIT } from "@/lib/astronomy/milky-way";
 import { getDirectionKey } from "@/lib/direction";
-import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
+import { formatDate, formatTime } from "@/lib/format-time";
+import { getNightWindow } from "@/lib/night-window";
 
 export type MilkyWayText = TFunction<["milky-way", "sky", "cities", "common"]>;
 
@@ -31,38 +27,28 @@ export function formatNightDate(
   return formatDate(new Date(date), locale, "UTC", month);
 }
 
-/** 時段的寫法：同一天、跨過午夜，或整段都在午夜之後 */
-function getWindowKind({ start, end }: Interval, date: string, timeZone: string) {
-  if (getLocalDate(new Date(start), timeZone) !== date) return "early";
-  return getLocalDate(new Date(end), timeZone) === date ? "sameDay" : "overnight";
-}
-
 /** 含日期的時段，午夜之後寫隔天的日期，例如「2月3日凌晨 04:33 到 05:13」 */
-export function formatWindows(night: MilkyWayNight, { t, locale, timeZone }: TextContext): string {
-  return night.windows
-    .map((window) =>
-      t(`windows.${getWindowKind(window, night.date, timeZone)}`, {
-        date: formatDate(new Date(window.start), locale, timeZone),
-        start: formatTime(new Date(window.start), locale, timeZone),
-        end: formatTime(new Date(window.end), locale, timeZone),
-      }),
-    )
-    .join(t("windows.separator"));
+export function formatWindows(night: MilkyWayNight, context: TextContext): string {
+  return joinWindows(night, context, "windows");
 }
 
 /** 不含日期的時段，接在這一晚的日期後面，例如「隔天凌晨 04:33 到 05:13」 */
-export function formatNightWindows(
-  night: MilkyWayNight,
+export function formatNightWindows(night: MilkyWayNight, context: TextContext): string {
+  return joinWindows(night, context, "nightWindows");
+}
+
+function joinWindows(
+  { windows, date }: MilkyWayNight,
   { t, locale, timeZone }: TextContext,
+  style: "windows" | "nightWindows",
 ): string {
-  return night.windows
-    .map((window) =>
-      t(`nightWindows.${getWindowKind(window, night.date, timeZone)}`, {
-        start: formatTime(new Date(window.start), locale, timeZone),
-        end: formatTime(new Date(window.end), locale, timeZone),
-      }),
-    )
-    .join(t("windows.separator"));
+  return windows
+    .map(({ start, end }) => {
+      const window = { start: new Date(start), end: new Date(end) };
+      const { kind, values } = getNightWindow(window, date, locale, timeZone);
+      return t(`sky:${style}.${kind}`, values);
+    })
+    .join(t("windowSeparator"));
 }
 
 /** 時、方向與高度，供句子代入；當晚有可看的時段時才有 */

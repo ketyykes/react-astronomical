@@ -32,6 +32,7 @@ import scale from "./scale";
 import share from "./share";
 import sky from "./sky";
 import solarSystem from "./solar-system";
+import stargazing from "./stargazing";
 import timeDilation from "./time-dilation";
 import widgets from "./widgets";
 import wormhole from "./wormhole";
@@ -71,6 +72,7 @@ export default {
   share,
   sky,
   "solar-system": solarSystem,
+  stargazing,
   "time-dilation": timeDilation,
   widgets,
   wormhole,

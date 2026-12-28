@@ -3,6 +3,7 @@ import * as serverBuild from "virtual:react-router/server-build";
 
 import { type RateLimiter, rateLimiterContext } from "@/lib/agent/rate-limit.server";
 import { SERVER_NOW_METRIC } from "@/lib/server-clock";
+import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
 
 import { serveWithPageCache } from "./page-cache";
 import { warmUp } from "./warm-up";
@@ -21,7 +22,7 @@ const requestHandler = createRequestHandler(serverBuild, import.meta.env.MODE);
 
 // 首頁用到最多的共用元件與天文計算
 const restoreTimers = warmUp(["/", "/lab"], (path) =>
-  requestHandler(new Request(`https://warm-up.invalid${path}`), new RouterContextProvider()),
+  requestHandler(new Request(`${WARM_UP_ORIGIN}${path}`), new RouterContextProvider()),
 );
 
 export default {

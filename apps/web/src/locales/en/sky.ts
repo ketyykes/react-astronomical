@@ -35,6 +35,16 @@ export default {
     jupiter: "Jupiter",
     saturn: "Saturn",
   },
+  windows: {
+    sameDay: "{{date}}, {{start}} to {{end}}",
+    overnight: "{{date}}, {{start}} to {{end}} the next day",
+    early: "{{date}}, {{start}} to {{end}} (before dawn)",
+  },
+  nightWindows: {
+    sameDay: "{{start}} to {{end}}",
+    overnight: "{{start}} to {{end}} the next day",
+    early: "{{start}} to {{end}} the next morning",
+  },
   constellations: {
     and: "Andromeda",
     aqr: "Aquarius",

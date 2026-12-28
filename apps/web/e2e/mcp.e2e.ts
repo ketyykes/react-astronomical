@@ -22,6 +22,7 @@ const TOOL_NAMES = [
   "get_sky_events",
   "get_solar_system",
   "get_space_history",
+  "get_stargazing_forecast",
   "get_tonight_sky",
 ];
 

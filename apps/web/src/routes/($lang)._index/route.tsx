@@ -6,6 +6,7 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
+import { getStargazingTonight } from "@/lib/astronomy/stargazing.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
 import { getCalendarYear } from "@/lib/astronomy/year-events";
@@ -13,6 +14,8 @@ import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { getTodaysHistory } from "@/lib/history/history.server";
 import { buildMeta, getOrigin } from "@/lib/seo";
+import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
+import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/eclipses";
@@ -23,6 +26,7 @@ import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
+import { CloudLine } from "./components/cloud-line";
 import { ExperimentLinks } from "./components/experiment-links";
 import { HistoryLine } from "./components/history-line";
 import { PlanetTable } from "./components/planet-table";
@@ -34,22 +38,37 @@ import { UpcomingEvents } from "./components/upcoming-events";
 
 const EVENT_COUNT = 5;
 
-export function loader({ url, params }: Route.LoaderArgs) {
+export async function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const now = new Date();
+  // 先送出請求，等待期間完成天文計算；啟動時的預先渲染不能連外
+  const pendingForecast =
+    url.origin === WARM_UP_ORIGIN ? null : getForecast(city, now, QUICK_WAIT_MS);
 
   const tonight = getTonight(now, city);
   const history = getTodaysHistory(now, city);
   const isToday = history.events.length > 0;
   // 同一天有多則時，首頁只放最早的一則
   const [event] = isToday ? history.events : history.next.events;
+  const chart = getSkyChart(now, city);
+  const events = getUpcomingItems(now, city, tonight.sunrise, EVENT_COUNT);
+
+  const forecast = await pendingForecast;
+  const night = forecast && getStargazingTonight(now, city, forecast);
 
   return {
     city,
     tonight,
-    chart: getSkyChart(now, city),
-    events: getUpcomingItems(now, city, tonight.sunrise, EVENT_COUNT),
+    // 逐時資料只有觀星預報頁使用
+    clouds: night && {
+      date: night.date,
+      rating: night.rating,
+      window: night.window,
+      minCloud: night.minCloud,
+    },
+    chart,
+    events,
     calendarYear: getCalendarYear(now, city),
     history: { isToday, id: event.id, date: event.date, title: event.text[locale].title },
   };
@@ -82,7 +101,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, chart, events, calendarYear, history } = loaderData;
+  const { city, tonight, clouds, chart, events, calendarYear, history } = loaderData;
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const chartMoment = {
@@ -100,6 +119,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           </h1>
           <CityPicker cityId={city.id} />
           <TonightSummary tonight={tonight} city={city} />
+          {clouds && <CloudLine clouds={clouds} city={city} />}
           <p>
             <Trans
               t={t}

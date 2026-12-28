@@ -97,6 +97,29 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test("pass_list_shows_cloud_forecast", async ({ page, request }) => {
+  // 假來源的逐時預報涵蓋 60 小時
+  const forecastEnd = Date.now() + 59 * 3_600_000;
+  const rows = page.getByRole("table", { name: "未來 7 天的過境" }).locator("tbody tr");
+  let checked = 0;
+  for (const city of CITIES) {
+    const passes = await getPasses(request, city.id);
+    if (passes.length === 0 || checked >= 4) continue;
+    checked += 1;
+    await page.goto(`/iss?city=${city.id}`);
+    await expect(rows).toHaveCount(passes.length);
+    for (const [index, { peak }] of passes.entries()) {
+      const isForecast = Date.parse(peak.time) < forecastEnd;
+      // 第二格是最高點
+      await expect(rows.nth(index).getByRole("cell").nth(1)).toContainText(
+        isForecast ? /雲量 \d+%/ : "尚無預報",
+      );
+    }
+    await expect(page.getByRole("link", { name: "MET Norway" })).toBeVisible();
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) => {
   const { city, passes } = await findCityWithPasses(request);
   const second = passes[1];
