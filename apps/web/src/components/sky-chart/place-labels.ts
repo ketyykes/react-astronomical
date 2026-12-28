@@ -3,14 +3,15 @@ import type { ChartPoint } from "@/lib/astronomy/sky-chart.server";
 export interface ChartLabel extends ChartPoint {
   id: string;
   text: string;
-  kind: "track" | "body" | "star" | "constellation";
+  // member 是星座頁上主角星座的星，比全天星圖的 star 多幾個候選位置
+  kind: "track" | "body" | "star" | "member" | "constellation";
 }
 
 export interface PlacedLabel extends ChartLabel {
   anchor: "start" | "middle" | "end";
 }
 
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -83,10 +84,18 @@ function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
   if (label.kind === "track") {
     return [...sides, ...getDiagonalCandidates(label, fontSize, LABEL_GAP)];
   }
+  // 排成一列的星（例如獵戶座腰帶）兩側都被鄰星佔去，近的位置放不下時才往外找
+  if (label.kind === "member") {
+    return [LABEL_GAP, LABEL_GAP * 1.6].flatMap((gap) => [
+      ...getSideCandidates(label, fontSize, gap),
+      ...getDiagonalCandidates(label, fontSize, gap),
+    ]);
+  }
   return sides;
 }
 
-function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
+/** 文字占用的範圍 */
+export function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
   const width = estimateWidth(text, fontSize);
   let left = x;
   if (anchor === "middle") left = x - width / 2;
@@ -132,8 +141,13 @@ function isMisleading(
   fontSize: number,
 ) {
   const { left, right, top, bottom } = getBox(label, fontSize);
-  const getDistance = ({ x, y }: ChartPoint) =>
-    Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
+  const getDistance = ({ x, y }: ChartPoint) => {
+    // 星排得很密，中心的距離都差不多，讀者看的是哪顆星最靠近文字的邊緣
+    if (label.kind === "member") {
+      return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+    }
+    return Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
+  };
   return others.some((other) => getDistance(other) < getDistance(marker));
 }
 
@@ -221,10 +235,11 @@ export function placeLabels(
 
   for (const label of labels) {
     const isRequired = label.kind === "body" || label.kind === "track";
-    // 時刻只與時刻、天體只與天體容易讀錯
-    const rivals = isRequired
-      ? labels.filter((other) => other.kind === label.kind && other !== label)
-      : [];
+    // 時刻只與時刻、天體只與天體、星只與星容易讀錯
+    const rivals =
+      isRequired || label.kind === "member"
+        ? labels.filter((other) => other.kind === label.kind && other !== label)
+        : [];
     const available = getCandidates(label, fontSize).filter((candidate) => {
       const box = getBox(candidate, fontSize);
       return (

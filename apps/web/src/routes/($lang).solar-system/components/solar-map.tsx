@@ -3,9 +3,9 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { ECLIPTIC_CONSTELLATIONS } from "@/lib/astronomy/ecliptic-constellations";
 import type { PlanetPosition, SolarSystemPlanetId } from "@/lib/astronomy/solar-system";
 
-import { ECLIPTIC_CONSTELLATIONS } from "../ecliptic-constellations";
 import {
   getMapPlanets,
   getMarkerRadius,

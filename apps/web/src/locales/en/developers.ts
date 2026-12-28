@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, rocket launches, deep space probes and Mars. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, rocket launches, deep space probes, Mars and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -46,6 +46,8 @@ export default {
       mars: "The current distance and brightness of Mars, its next oppositions and the next launch windows.",
       birthday:
         "The sky on the night of a birthday: Moon phase, visible planets and the constellation the Sun was in, plus ages on seven planets and a birthday star. The date is required.",
+      constellations:
+        "Whether you can see each of the 88 constellations from the city, the best months, and when and where each is highest tonight. Pass id for a single one to also get its bright stars, nearby constellations, area and the latitudes that can see it.",
     },
   },
   parameters: {
@@ -54,6 +56,7 @@ export default {
     descriptions: {
       city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars are the same for every city.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
+      id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",

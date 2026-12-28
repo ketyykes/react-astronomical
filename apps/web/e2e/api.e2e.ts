@@ -58,3 +58,73 @@ test("api_meta_url_opens_a_page", async ({ request, baseURL }) => {
     expect(page.headers()["content-type"], meta.url).toContain("text/html");
   }
 });
+
+test("constellation_resource_matches_page", async ({ request, baseURL }) => {
+  const response = await request.get("/api/v1/constellations?id=ori&city=taipei");
+  expect(response.status()).toBe(200);
+  const { data, meta } = await response.json();
+  expect(data.constellations).toHaveLength(1);
+  const [orion] = data.constellations;
+  expect(orion).toMatchObject({
+    id: "ori",
+    name: "獵戶座",
+    latinName: "Orion",
+    visibility: "visible",
+    bestMonths: [1, 2],
+    direction: "south",
+  });
+  expect(meta.url).toBe(`${baseURL}/constellations/ori`);
+
+  // 數值與頁面一致
+  const page = (await (await request.get("/constellations/ori")).text()).replace(
+    /<script.*?<\/script>|<!--.*?-->|<[^>]+>/gs,
+    "",
+  );
+  expect(page).toContain(`往南方看，仰角約 ${Math.round(orion.maxAltitudeDegrees)} 度。`);
+  for (const star of orion.stars) {
+    expect(page).toContain(star.name);
+  }
+  for (const neighbor of orion.neighbors) {
+    expect(page).toContain(neighbor.name);
+  }
+  // 附近的星座與頁面上的清單相同；長蛇座的圖上標了二十幾個，頁面只列最主要的
+  const hydra = await (await request.get("/api/v1/constellations?id=hya")).json();
+  const hydraPage = await (await request.get("/constellations/hya")).text();
+  const [, neighborList] = /附近的星座<\/h3>.*?<dl[^>]*>(.*?)<\/dl>/s.exec(hydraPage)!;
+  const listed = [...neighborList.matchAll(/href="\/constellations\/([a-z]{3})"/g)].map(
+    ([, id]) => id,
+  );
+  expect(listed.length).toBeGreaterThan(0);
+  expect(hydra.data.constellations[0].neighbors.map(({ id }: { id: string }) => id).sort()).toEqual(
+    listed.sort(),
+  );
+  if (orion.tonight) {
+    const time = new Date(orion.tonight.bestTime).toLocaleTimeString("zh-TW", {
+      timeZone: data.city.timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    expect(page).toMatch(new RegExp(`今晚（[^）]+）[^。]*${time}`));
+  } else {
+    expect(page).toMatch(/看不到獵戶座/);
+  }
+
+  // 只看得到一部分時，時刻屬於看得到的那顆星
+  const carina = await (await request.get("/api/v1/constellations?id=car&lang=en")).json();
+  expect(carina.data.constellations[0]).toMatchObject({
+    visibility: "partial",
+    visibleStars: ["Canopus"],
+  });
+
+  // 清單只有摘要
+  const list = await (await request.get("/api/v1/constellations?lang=en")).json();
+  expect(list.data.constellations).toHaveLength(88);
+  expect(list.data.constellations[0]).not.toHaveProperty("stars");
+  expect(JSON.stringify(list).length).toBeLessThan(30_000);
+  expect(list.meta.url).toBe(`${baseURL}/en/constellations`);
+
+  const unknown = await request.get("/api/v1/constellations?id=xyz");
+  expect(unknown.status()).toBe(400);
+  expect((await unknown.json()).error.details[0].parameter).toBe("id");
+});

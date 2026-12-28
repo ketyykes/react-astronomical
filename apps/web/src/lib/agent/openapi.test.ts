@@ -18,6 +18,7 @@ const ENDPOINTS = {
   probes: "get_deep_space_probes",
   mars: "get_mars",
   birthday: "get_birthday_sky",
+  constellations: "get_constellations",
 };
 
 test("openapi_lists_all_resources", async () => {
@@ -92,5 +93,6 @@ test("openapi_lists_all_resources", async () => {
     document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);
   expect(getParameterNames("moon")).toEqual(["city", "lang", "month"]);
   expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
+  expect(getParameterNames("constellations")).toEqual(["city", "lang", "id"]);
   expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
 });

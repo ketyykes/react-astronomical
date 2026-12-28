@@ -1,7 +1,11 @@
-import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import type { MeteorShower } from "@/lib/astronomy/meteor-showers";
 import { formatDate } from "@/lib/format-time";
 
@@ -19,13 +23,14 @@ function getSpeedKey(speed: number) {
 export function ShowerFactList({ shower }: { shower: MeteorShower }) {
   const { t } = useTranslation("meteors");
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const { id, activeFrom, activeTo, zhr, zhrRange, speed, parentBody } = shower;
 
   // 活動期間每年相同，年份只用來組成日期
   const formatMonthDay = (monthDay: string) =>
     formatDate(new Date(`2001-${monthDay}T00:00:00Z`), locale, "UTC");
 
-  const items: { label: string; value: string; note?: string }[] = [
+  const items: { label: string; value: ReactNode; note?: string }[] = [
     {
       label: t("detail.facts.active"),
       value: t("detail.facts.activeRange", {
@@ -52,7 +57,25 @@ export function ShowerFactList({ shower }: { shower: MeteorShower }) {
       value: parentBody,
       note: t(`detail.parents.${id}`),
     },
-    { label: t("detail.facts.radiant"), value: t(`detail.radiants.${id}`) },
+    {
+      label: t("detail.facts.radiant"),
+      value: (
+        <Trans
+          t={t}
+          i18nKey={`detail.radiants.${id}`}
+          components={Object.fromEntries(
+            CONSTELLATION_IDS.map((constellationId) => [
+              constellationId,
+              <Link
+                key={constellationId}
+                to={getCityPath(`/constellations/${constellationId}`)}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />,
+            ]),
+          )}
+        />
+      ),
+    },
   ];
 
   return (

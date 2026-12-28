@@ -35,6 +35,11 @@ const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/constellations": {
+    // 列表頁沒有大圖，改用獵戶座的放大星圖
+    source: "/constellations/ori",
+    render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
   "/eclipses": {
     source: "/eclipses/total-solar-eclipse-2027-08-02",
     isFullBleed: true,

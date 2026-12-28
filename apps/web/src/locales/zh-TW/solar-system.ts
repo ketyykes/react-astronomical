@@ -24,7 +24,7 @@ export default {
     direction: "{{planet}}在{{constellation}}",
     caption:
       "從太陽系北方往下看，中央是太陽，行星逆時針繞行。太陽與行星的大小不按比例。從地球畫出的線，連到離它最近的行星。",
-    ring: "外圈是黃道上的星座：從太陽往地球的方向看出去，就是這時候半夜的星空。",
+    ring: "外圈是黃道上的<constellations>星座</constellations>：從太陽往地球的方向看出去，就是這時候半夜的星空。",
     scale: "距離比例",
     scales: { compressed: "壓縮距離", true: "真實距離" },
     notes: {

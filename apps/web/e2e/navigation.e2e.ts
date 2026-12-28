@@ -15,6 +15,11 @@ test("navigation_marks_current_section", async ({ page }) => {
     await expect(tonight, path).not.toHaveAttribute("aria-current");
   }
 
+  for (const path of ["/constellations", "/constellations/ori"]) {
+    await page.goto(path);
+    await expect(tonight, path).toHaveAttribute("aria-current", "page");
+  }
+
   await page.goto("/en/eclipses");
   await expect(
     page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Eclipses" }),

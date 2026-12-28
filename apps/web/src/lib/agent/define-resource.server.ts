@@ -6,7 +6,7 @@ import resources from "@/locales";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, the sky, planet ages and star for a birthday, and planet positions around the Sun on any date";
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, and the 88 constellations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 export const SOURCE_UNAVAILABLE_MESSAGE =
@@ -36,6 +36,8 @@ export interface AgentResource<
   output: Output;
   // 對應網頁的路徑，不含語系前綴
   path: string;
+  // 輸入只選取一項、而且該項有自己的網頁時，回傳那一頁的路徑
+  getDetailPath?(input: z.output<Input>): string | undefined;
   sources: Source[];
   // 外部來源沒有任何資料時回傳 null。以方法宣告，不同輸入的資源才能放進同一個陣列
   load(input: z.output<Input>): z.input<Output> | null | Promise<z.input<Output> | null>;
@@ -91,6 +93,11 @@ export const moonPhaseSchema = z.enum([
 export const ASTRONOMY_ENGINE: Source = {
   name: "Astronomy Engine",
   url: "https://github.com/cosinekitty/astronomy",
+};
+
+export const HYG_CATALOG: Source = {
+  name: "HYG 4.1 star catalog (CC BY-SA 4.0)",
+  url: "https://github.com/astronexus/HYG-Database",
 };
 
 export const IMO_CALENDAR: Source = {
@@ -157,7 +164,7 @@ export async function loadResource(
     data,
     meta: {
       generatedAt: new Date().toISOString(),
-      url: getPageUrl(resource.path, input, origin),
+      url: getPageUrl(resource.getDetailPath?.(input) ?? resource.path, input, origin),
       sources: resource.sources,
     },
   };

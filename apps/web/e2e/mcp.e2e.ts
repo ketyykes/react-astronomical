@@ -6,6 +6,7 @@ import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
   "get_birthday_sky",
+  "get_constellations",
   "get_deep_space_probes",
   "get_eclipses",
   "get_iss_passes",

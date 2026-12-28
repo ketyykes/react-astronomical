@@ -1,0 +1,278 @@
+import type zhTW from "../zh-TW/constellations";
+import sky from "./sky";
+
+export default {
+  meta: {
+    title: "Which constellations are visible tonight? Times and charts for all 88",
+    description:
+      "See which constellations are up in your city tonight, when and where to look, plus the best months, bright stars and a star chart for each of the 88. Covers Taipei, Hong Kong, Tokyo, Singapore, Sydney, London, New York and more.",
+  },
+  name: "Constellations",
+  title: "Which constellations can you see from {{city}} tonight?",
+  // 英文名稱就是拉丁名
+  names: {
+    ...sky.constellations,
+    ant: "Antlia",
+    aps: "Apus",
+    ara: "Ara",
+    cae: "Caelum",
+    cam: "Camelopardalis",
+    cvn: "Canes Venatici",
+    cmi: "Canis Minor",
+    car: "Carina",
+    cep: "Cepheus",
+    cet: "Cetus",
+    cha: "Chamaeleon",
+    cir: "Circinus",
+    col: "Columba",
+    com: "Coma Berenices",
+    cra: "Corona Australis",
+    crb: "Corona Borealis",
+    crv: "Corvus",
+    crt: "Crater",
+    del: "Delphinus",
+    dor: "Dorado",
+    dra: "Draco",
+    equ: "Equuleus",
+    eri: "Eridanus",
+    for: "Fornax",
+    gru: "Grus",
+    hor: "Horologium",
+    hya: "Hydra",
+    hyi: "Hydrus",
+    ind: "Indus",
+    lac: "Lacerta",
+    lmi: "Leo Minor",
+    lep: "Lepus",
+    lup: "Lupus",
+    lyn: "Lynx",
+    men: "Mensa",
+    mic: "Microscopium",
+    mon: "Monoceros",
+    mus: "Musca",
+    nor: "Norma",
+    oct: "Octans",
+    pav: "Pavo",
+    phe: "Phoenix",
+    pic: "Pictor",
+    psa: "Piscis Austrinus",
+    pup: "Puppis",
+    pyx: "Pyxis",
+    ret: "Reticulum",
+    sge: "Sagitta",
+    scl: "Sculptor",
+    sct: "Scutum",
+    ser: "Serpens",
+    sex: "Sextans",
+    tel: "Telescopium",
+    tri: "Triangulum",
+    tra: "Triangulum Australe",
+    tuc: "Tucana",
+    vel: "Vela",
+    vol: "Volans",
+    vul: "Vulpecula",
+  },
+  aliases: {
+    aqr: "Water Bearer",
+    ari: "Ram",
+    cap: "Capricorn",
+    cru: "Southern Cross",
+    cyg: "Swan Northern Cross",
+    lac: "Lizard",
+    sco: "Scorpio",
+    sgr: "Archer Teapot",
+    uma: "Big Dipper Plough Great Bear",
+    umi: "Little Dipper Little Bear",
+    vir: "Virgin",
+  },
+  months: {
+    single: "in {{month}}",
+    range: "from {{from}} to {{to}}",
+    nextYear: "{{month}} next year",
+  },
+  heights: { about: "about {{degrees}}°", under: "less than {{degrees}}°" },
+  latitudes: {
+    north: "about {{degrees}}° N",
+    south: "about {{degrees}}° S",
+    equator: "the equator",
+    northOf: "north of {{latitude}}",
+    southOf: "south of {{latitude}}",
+    between: "between {{south}} and {{north}}",
+    beyond: "{{latitudes}}",
+    slightlyBeyond: "a little farther {{direction}} than {{city}}",
+  },
+  list: {
+    answer:
+      "On the night of {{date}}, you can see {{count}} constellations from {{city}}. The easiest to spot are <first>{{firstName}}</first> (highest at {{firstTime}}), <second>{{secondName}}</second> ({{secondTime}}) and <third>{{thirdName}}</third> ({{thirdTime}}).",
+    scope:
+      "The list starts with the ones you can see tonight, then goes through the other seasons. All 88 are here.",
+    filter: {
+      label: "Find a constellation",
+      placeholder: "Orion, Ori, Big Dipper",
+      found_one: "{{count}} constellation found",
+      found_other: "{{count}} constellations found",
+      empty:
+        "No constellation matches “{{query}}”. Try an English, Latin or Chinese name, or an abbreviation such as Ori.",
+    },
+    tonight: {
+      title: "Visible tonight",
+      note: "In order of when each one is highest tonight, in {{city}} time, with its direction and height at that moment. “Visible” means the center of the constellation climbs at least 10° above the horizon while the sky is dark. A fist at arm's length covers about 10°.",
+      dusk: "Highest at nightfall",
+      evening: "Highest before midnight",
+      late: "Highest after midnight",
+      dawn: "Highest before dawn",
+      position: "{{direction}}, {{altitude}}° up",
+      overhead: "near overhead, {{altitude}}° up",
+    },
+    later: {
+      title: "Visible in other seasons",
+      note: "Not visible from {{city}} tonight, listed by the season that comes next. The month is when each one is highest around 9 p.m., with its direction and height at that time.",
+      season: "{{season}} ({{from}} to {{to}})",
+      months: "{{from}} to {{to}}",
+      seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
+    },
+    hidden: {
+      title: "Hidden or incomplete from {{city}}",
+      note: "Seen from {{city}}, the center of these constellations never climbs to 10° above the horizon. Open one to find out where you can see it.",
+      partial: "Only partly visible",
+      none: "Not visible",
+      star: "{{star}} is visible",
+      stars: "{{count}} stars visible, including {{star}}",
+      low: "center reaches {{height}}",
+      belowHorizon: "center never rises",
+    },
+  },
+  detail: {
+    meta: {
+      title: "When can you see {{name}}? Direction, bright stars and chart",
+      hiddenTitle: "Where can you see {{name}}? Latitudes, bright stars and chart",
+      description:
+        "{{answer}} With a star chart, nearby constellations, and the brightness and distance of {{star}} and other bright stars.",
+    },
+    best: "{{name}} is highest around 9 p.m. {{months}}. From {{city}}, look {{direction}}, about {{altitude}}° up.",
+    bestOverhead:
+      "{{name}} is highest around 9 p.m. {{months}}. From {{city}}, it is almost overhead then, about {{altitude}}° up.",
+    circumpolar:
+      "It never drops below 10° above the horizon in {{city}}, so you can see it all year round.",
+    tonight: {
+      highest: "Tonight ({{date}}), {{name}} is highest at {{time}}.",
+      afterMidnight: "Tonight ({{date}}), {{name}} is highest after midnight, at {{time}}.",
+      dusk: "Tonight ({{date}}), {{name}} is highest as soon as the sky is dark: at {{time}} it is in the {{direction}}, about {{altitude}}° up.",
+      duskOverhead:
+        "Tonight ({{date}}), {{name}} is highest as soon as the sky is dark: at {{time}} it is almost overhead, about {{altitude}}° up.",
+      dawn: "Tonight ({{date}}), {{name}} is highest just before dawn: at {{time}} it is in the {{direction}}, about {{altitude}}° up.",
+      dawnOverhead:
+        "Tonight ({{date}}), {{name}} is highest just before dawn: at {{time}} it is almost overhead, about {{altitude}}° up.",
+      none: "You can't see {{name}} tonight ({{date}}). The next good month is {{month}}.",
+    },
+    hidden: {
+      low: "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
+      grazing:
+        "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
+      belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
+      latitude: "You need to be {{place}} to see it well.",
+      cities: "Cities on this site where you can see it: <cities/>.",
+    },
+    partial: {
+      low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
+      grazing:
+        "You can't see all of {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
+      belowHorizon:
+        "You can't see all of {{name}} from {{city}}: its center is always below the horizon.",
+      star: "You can still see {{star}}, highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
+      stars:
+        "You can still see {{stars}}. The brightest, {{star}}, is highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
+      latitude: "You need to be {{place}} to see the whole constellation well.",
+    },
+    note: {
+      center: "“Highest” refers to the center of the constellation.",
+      star: "“Highest” refers to {{star}}.",
+      months:
+        "Months are based on 9 p.m., or on the time the sky gets dark enough if that is later.",
+      altitude: "A fist at arm's length covers about 10° of sky.",
+    },
+    chart: {
+      label: "Star chart of {{name}} with its lines, bright stars and nearby constellations",
+      caption:
+        "North is up and east is left. The chart is about {{degrees}}° wide. The dashed line marks the boundary of {{name}}.",
+    },
+    find: {
+      title: "How to find {{name}}",
+      stars: "Its brightest stars, in order, are {{stars}}. Lower magnitudes are brighter.",
+      star: "{{star}} (magnitude {{magnitude}})",
+      bright: "{{star}} is bright enough to see from a city, so begin there.",
+      faint:
+        "{{name}} has no bright stars. It is hard to see through city lights, so find a dark place.",
+      split:
+        "Serpens is the only one of the 88 constellations split in two, with Ophiuchus in between.",
+      neighbors: "Nearby constellations",
+      neighborsNote: "Directions follow the chart: north is up and east is left.",
+      center: "Middle",
+    },
+    stars: {
+      title: "Bright stars in {{name}}",
+      note: "From brightest to faintest. Brightness is apparent magnitude: the lower the number, the brighter the star. A light-year (ly) is how far light travels in one year, and distances are approximate.",
+      unknown: "Stars marked “—” are too far away for a reliable distance.",
+      name: "Name",
+      designation: "Label",
+      magnitude: "Magnitude",
+      distance: "Distance",
+      lightYears: "{{distance}} ly",
+    },
+    facts: {
+      title: "Key facts",
+      area: "Area",
+      areaValue: "{{area}} square degrees, number {{rank}} of 88 by size",
+      latinName: "Abbreviation",
+      latinValue: "{{abbreviation}}",
+      latitudes: "Visible from",
+      latitudesNote: "Latitudes where the center climbs at least 10° above the horizon",
+      origin: "Origin",
+      ptolemaic:
+        "One of the 48 constellations listed by the Greek astronomer Ptolemy in the 2nd century",
+      argo: "Once part of Ptolemy's great ship, Argo Navis. The French astronomer Nicolas-Louis de Lacaille divided it into Carina, Puppis and Vela around {{year}}",
+      modern: {
+        vopel:
+          "Made a separate constellation by the German cartographer Caspar Vopel around {{year}}",
+        plancius: "Added by the Dutch cartographer Petrus Plancius around {{year}}",
+        "keyser-de-houtman":
+          "Added around {{year}}, based on observations from the Southern Hemisphere by the Dutch navigators Pieter Keyser and Frederick de Houtman",
+        hevelius: "Added by the Polish astronomer Johannes Hevelius around {{year}}",
+        lacaille: "Added by the French astronomer Nicolas-Louis de Lacaille around {{year}}",
+      },
+    },
+    related: {
+      title: "Related pages",
+      shower:
+        "Active every year from {{from}} to {{to}}. The meteors seem to come from near {{name}}.",
+      planets: "Which planets are visible tonight",
+      planetsNote:
+        "Planets pass through {{name}}, so an extra bright point there may be one of them.",
+      solarSystemNote:
+        "Seen from the Sun, {{name}} is one of the constellations around the outer ring.",
+      birthday: "The sky on the night you were born",
+      birthdayNote:
+        "The Sun passes through {{name}} every year. Find out which constellation it was in on your birthday.",
+      sky: "The sky over {{city}} tonight",
+      skyNote: "Find its place on a chart of the whole sky.",
+    },
+    adjacent: {
+      label: "Previous and next constellations",
+      previous: "Previous",
+      next: "Next",
+    },
+    notFound: "There is no constellation at this address. Check the link for typos.",
+    backToList: "See all 88 constellations",
+  },
+  sources: {
+    title: "Sources and limits",
+    lines:
+      "Constellation lines and boundaries come from <celestial>d3-celestial</celestial> (BSD-3-Clause). Areas are calculated from the boundaries.",
+    stars:
+      "Star positions, magnitudes and distances come from the <hyg>HYG 4.1 catalog</hyg> (<license>CC BY-SA 4.0</license>). We selected the stars and converted distances to light-years.",
+    engine:
+      "Times, directions and heights are calculated for your city with <engine>Astronomy Engine</engine> when you open the page. Moonlight, weather, light pollution and terrain are not included.",
+    origins:
+      "Sources differ slightly on who introduced the modern constellations and when, so the years are approximate.",
+  },
+} satisfies typeof zhTW;

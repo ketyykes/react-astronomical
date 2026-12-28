@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
 import type resources from "@/locales";
@@ -9,6 +10,7 @@ import type resources from "@/locales";
  */
 export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
+  { path: "/constellations", namespace: "constellations" },
   { path: "/eclipses", namespace: "eclipses" },
   { path: "/meteor-showers", namespace: "meteors" },
   { path: "/moon", namespace: "moon" },
@@ -29,10 +31,11 @@ export const PUBLIC_PAGES = [
   namespace: keyof (typeof resources)[Locale];
 }[];
 
-/** 所有可被收錄的路徑（不含語系前綴），包含每一次日月食與每一場流星雨的專頁，sitemap 由此產生 */
+/** 所有可被收錄的路徑（不含語系前綴），包含每個星座、每一次日月食與每一場流星雨的專頁，sitemap 由此產生 */
 export function getSitePaths(): string[] {
   return [
     ...PUBLIC_PAGES.map(({ path }) => path),
+    ...CONSTELLATION_IDS.map((id) => `/constellations/${id}`),
     ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
     ...METEOR_SHOWERS.map(({ id }) => `/meteor-showers/${id}`),
   ];

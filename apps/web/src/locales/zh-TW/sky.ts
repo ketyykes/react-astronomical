@@ -3,6 +3,8 @@ import type { MoonPhaseName, NakedEyePlanet } from "@/lib/astronomy/tonight.serv
 
 export default {
   orientation: "北在上、東在左，像抬頭看天空。",
+  // 疊在星圖上的星座連結
+  chartLinks: { label: "星圖上的星座", skip: "跳過星圖上的星座" },
   moon: "月亮",
   directions: {
     n: "北",
@@ -84,6 +86,7 @@ export default {
   },
 } satisfies {
   orientation: string;
+  chartLinks: Record<"label" | "skip", string>;
   moon: string;
   directions: Record<string, string>;
   moonPhases: Record<MoonPhaseName, string>;

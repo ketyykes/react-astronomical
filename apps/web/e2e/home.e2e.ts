@@ -166,3 +166,46 @@ test("language_switch_keeps_city", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tokyo");
   await expect(page.getByRole("combobox", { name: "Observing city" })).toHaveValue("tokyo");
 });
+
+test("sky_chart_labels_link_to_constellations", async ({ page }) => {
+  await page.goto("/?city=tokyo");
+  const region = page.getByRole("navigation", { name: "星圖上的星座" });
+  const links = region.getByRole("link").filter({ hasNotText: "跳過" });
+  const chart = page.getByRole("img", { name: /的星圖$/ });
+
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(links.first()).toBeVisible();
+    // 每個連結都疊在圖上，中心沒有被其他連結蓋住；大小由 link-boxes.test.ts 檢查
+    const chartBox = (await chart.boundingBox())!;
+    for (const link of await links.all()) {
+      const name = (await link.textContent())!;
+      await expect(link, name).toHaveAttribute("href", /^\/constellations\/[a-z]{3}\?city=tokyo$/);
+      await link.scrollIntoViewIfNeeded();
+      const box = (await link.boundingBox())!;
+      expect(box.x, name).toBeGreaterThanOrEqual(chartBox.x);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(chartBox.x + chartBox.width);
+      const isOnTop = await link.evaluate((element) => {
+        const { left, top, width: w, height: h } = element.getBoundingClientRect();
+        return document.elementFromPoint(left + w / 2, top + h / 2)?.closest("a") === element;
+      });
+      expect(isOnTop, name).toBe(true);
+    }
+  }
+
+  // 鍵盤使用者可以一次略過整組連結
+  await region.getByRole("link", { name: "跳過星圖上的星座" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  expect(await region.evaluate((element) => element.contains(document.activeElement))).toBe(false);
+
+  const name = (await links.first().textContent())!;
+  await links.first().click();
+  await expect(page).toHaveURL(/\/constellations\/[a-z]{3}\?city=tokyo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+
+  // 沒有 JavaScript 也有通往全部星座的入口
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "今晚看得到哪些星座" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("哪些星座");
+});

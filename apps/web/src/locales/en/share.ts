@@ -2,6 +2,10 @@ import type zhTW from "../zh-TW/share";
 
 export default {
   home: { title: "Tonight's sky", tagline: "Pick a city and see which stars are overhead." },
+  constellations: {
+    title: "The 88 constellations",
+    tagline: "Which ones are up tonight, and when and where to look.",
+  },
   eclipses: { title: "Eclipses", tagline: "Can you see the next one from your city?" },
   "meteor-showers": {
     title: "Meteor showers",

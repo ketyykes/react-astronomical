@@ -2,6 +2,7 @@ import birthday from "./birthday";
 import blackHole from "./black-hole";
 import cities from "./cities";
 import common from "./common";
+import constellations from "./constellations";
 import dashboard from "./dashboard";
 import developers from "./developers";
 import eclipses from "./eclipses";
@@ -28,6 +29,7 @@ export default {
   "black-hole": blackHole,
   cities,
   common,
+  constellations,
   dashboard,
   developers,
   eclipses,
