@@ -7,6 +7,7 @@ import {
   constellationSchema,
   defineResource,
   getCityInfo,
+  HYG_CATALOG,
   moonPhaseSchema,
   round,
 } from "@/lib/agent/define-resource.server";
@@ -134,10 +135,7 @@ export const birthday = defineResource({
       name: "NASA Planetary Fact Sheets",
       url: "https://nssdc.gsfc.nasa.gov/planetary/planetfact.html",
     },
-    {
-      name: "HYG 4.1 star catalog (CC BY-SA 4.0)",
-      url: "https://github.com/astronexus/HYG-Database",
-    },
+    HYG_CATALOG,
   ],
   load({ city: cityId, lang, date }) {
     const city = resolveCity(cityId);
