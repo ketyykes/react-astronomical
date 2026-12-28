@@ -140,7 +140,12 @@ test("home_lists_same_experiments_as_lab", async ({ page }) => {
       items.map((link) => [link.textContent, link.getAttribute("href")]),
     ),
   ).toEqual(expected);
+  // 每一項都有圖
+  await expect(section.getByRole("listitem").filter({ has: page.locator("img, svg") })).toHaveCount(
+    expected.length,
+  );
   // 首次畫面用不到，延後載入並預留空間
+  await expect(section.locator("img")).toHaveCount(2);
   for (const image of await section.locator("img").all()) {
     await expect(image).toHaveAttribute("loading", "lazy");
     await expect(image).toHaveAttribute("width", /\d+/);

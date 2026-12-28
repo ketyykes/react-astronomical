@@ -65,3 +65,26 @@ test("不支援的語系與不存在的頁面回傳 404", async ({ request }) =>
   expect(en.status()).toBe(404);
   expect(await en.text()).toContain("The requested page could not be found.");
 });
+
+test("pages_show_no_raw_translation_markup", async ({ request }) => {
+  test.setTimeout(60_000);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    ([, url]) => new URL(url).pathname,
+  );
+  // 專頁數量多且版型相同，每種只取前幾頁
+  const counts = new Map<string, number>();
+  const samples = paths.filter((path) => {
+    const parent = path.slice(0, path.lastIndexOf("/"));
+    counts.set(parent, (counts.get(parent) ?? 0) + 1);
+    return ["", "/en"].includes(parent) || counts.get(parent)! <= 3;
+  });
+  expect(samples.length).toBeGreaterThan(30);
+
+  for (const path of samples) {
+    const html = await (await request.get(path)).text();
+    const text = html.replace(/<script.*?<\/script>/gs, "");
+    // 語系檔的標籤沒有對應的元件時，會原樣顯示成 <標籤>；漏掉的鍵則顯示鍵名
+    expect(text.match(/&lt;\/?[A-Za-z]+&gt;|faq\.\w+\.\w+/g), path).toBeNull();
+  }
+});
