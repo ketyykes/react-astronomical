@@ -299,6 +299,10 @@ test("black_hole_faq_answers_directly", async ({ page }) => {
 });
 
 test("time_dilation_and_black_hole_link_to_each_other", async ({ page }) => {
+  // 只驗證連結；測試環境沒有顯示卡，繪製黑洞會占滿主執行緒，拖慢換頁
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
   await page.goto("/time-dilation");
   await page.getByRole("main").getByRole("link", { name: "黑洞", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^黑洞/);
