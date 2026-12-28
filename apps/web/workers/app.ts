@@ -5,6 +5,7 @@ import { type RateLimiter, rateLimiterContext } from "@/lib/agent/rate-limit.ser
 import { SERVER_NOW_METRIC } from "@/lib/server-clock";
 
 import { serveWithPageCache } from "./page-cache";
+import { warmUp } from "./warm-up";
 
 // 名稱與 packages/infra/alchemy.run.ts 相同
 interface Env {
@@ -18,8 +19,14 @@ declare const BUILD_ID: string;
 // 若在請求裡才載入，超過額度被中止後，下一個請求又要從頭載入
 const requestHandler = createRequestHandler(serverBuild, import.meta.env.MODE);
 
+// 首頁用到最多的共用元件與天文計算
+const restoreTimers = warmUp(["/", "/lab"], (path) =>
+  requestHandler(new Request(`https://warm-up.invalid${path}`), new RouterContextProvider()),
+);
+
 export default {
   async fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }) {
+    restoreTimers();
     const now = Date.now();
     const response = await serveWithPageCache(request, {
       // Workers 的全域快取，瀏覽器的型別沒有 default
