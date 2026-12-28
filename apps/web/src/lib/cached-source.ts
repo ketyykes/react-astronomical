@@ -26,16 +26,20 @@ export async function fetchSource(url: string, cacheTtlMs: number): Promise<Resp
 
 /**
  * 在記憶體保留最近一次成功的資料：存活時間內直接使用，過期後更新，失敗則沿用舊資料並進入冷卻。
+ * 存活時間由來源的回應決定時，ttlMs 傳入從資料取得存活時間的函式。
  *
  * Workers 不允許跨請求使用 I/O 物件，因此只共用解析後的資料，不共用進行中的 promise。
  */
-export function createCachedLoader<T>(load: (now: Date) => Promise<T>, ttlMs: number) {
-  let cached: { value: T; loadedAt: number } | null = null;
+export function createCachedLoader<T>(
+  load: (now: Date) => Promise<T>,
+  ttlMs: number | ((value: T) => number),
+) {
+  let cached: { value: T; expiresAt: number } | null = null;
   let retryAt = 0;
 
   return async (now: Date): Promise<T | null> => {
     const time = now.getTime();
-    const isFresh = cached !== null && time - cached.loadedAt < ttlMs;
+    const isFresh = cached !== null && time < cached.expiresAt;
     if (isFresh || time < retryAt) {
       return cached?.value ?? null;
     }
@@ -46,7 +50,8 @@ export function createCachedLoader<T>(load: (now: Date) => Promise<T>, ttlMs: nu
       retryAt = time + RETRY_COOLDOWN_MS;
     }
     try {
-      cached = { value: await load(now), loadedAt: time };
+      const value = await load(now);
+      cached = { value, expiresAt: time + (typeof ttlMs === "function" ? ttlMs(value) : ttlMs) };
     } catch (error) {
       console.error("Failed to refresh cached data", error);
       retryAt = time + RETRY_COOLDOWN_MS;
