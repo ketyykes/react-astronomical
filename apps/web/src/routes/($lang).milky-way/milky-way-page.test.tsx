@@ -64,6 +64,6 @@ test("answer_covers_every_situation", () => {
     /^倫敦緯度太高.*最高只到 9\.5 度，不到本站 10 度的標準，很難看到。.*天鵝座/,
   );
   expect(getAnswer("2027-07-04T18:00:00+10:00", "sydney", "en")).toMatch(
-    /^Yes, tonight\..* July 4, 18:2\d to .* the next day\. It is highest at .*, about 85° up in the N\./,
+    /^Yes, tonight\..* July 4, 18:2\d to .* the next day\. It is highest at .*, about 85° up in the north\./,
   );
 });

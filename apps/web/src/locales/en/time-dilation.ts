@@ -120,6 +120,6 @@ export default {
     gravity:
       "Being near a black hole uses the Schwarzschild solution of general relativity: the factor is 1 ÷ √(1 − 1/r), where r is the distance from the center in Schwarzschild radii.",
     distances:
-      "Distances used: Proxima Centauri, <proxima>4.25 light-years</proxima>; TRAPPIST-1, <trappist>about 40 light-years</trappist> (40.7 in the calculation); the center of the Milky Way, <center>about 26,700 light-years</center>; the Andromeda Galaxy, <andromeda>about 2.5 million light-years</andromeda>.",
+      "Distances used: Proxima Centauri, <proxima>4.25 light-years</proxima>; TRAPPIST-1, <trappist>about 40 light-years</trappist> (40.5 in the calculation); the center of the Milky Way, <center>about 26,700 light-years</center>; the Andromeda Galaxy, <andromeda>about 2.5 million light-years</andromeda>.",
   },
 } satisfies typeof zhTW;

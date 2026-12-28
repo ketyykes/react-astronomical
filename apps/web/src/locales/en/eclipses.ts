@@ -57,6 +57,8 @@ export default {
       partialCut:
         "the Moon is below the horizon at maximum, but you can watch from {{begin}} to {{end}}, when at most about {{percent}}% of it is inside Earth's umbra",
     },
+    nextTotal:
+      "The next total solar eclipse anywhere on Earth is on <event>{{date}}</event>. It lasts longest {{place}}, for about {{duration}}. Its page has a map to check where you can see it.",
     penumbralNote:
       "Penumbral lunar eclipses are not counted as visible: they only dim the Moon slightly, which is nearly impossible to notice with the naked eye.",
     minutes: "{{minutes}} min",

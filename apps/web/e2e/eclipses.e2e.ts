@@ -22,6 +22,12 @@ test("eclipse_list_answers_next_visible_eclipse", async ({ request, baseURL }) =
   expect(text).toMatch(
     /台北下一次看得到的月食是 \d{4}年\d{1,2}月\d{1,2}日的月[偏全]食，[^。]*\d{2}:\d{2}[^。]*。/,
   );
+  expect(text).toMatch(
+    /全球下一次日全食是 \d{4}年\d{1,2}月\d{1,2}日，在[^，。]+最久，約 \d+ 分 \d+ 秒。[^。]*地圖[^。]*。半影月食/,
+  );
+  expect(html).toMatch(
+    /<a[^>]*href="\/eclipses\/total-solar-eclipse-[\d-]{10}"[^>]*>\d{4}年\d{1,2}月\d{1,2}日<\/a>/,
+  );
   expect(text).toMatch(/半影月食[^。]*肉眼幾乎看不出來/);
   expect(html).toMatch(
     /<a[^>]*href="\/eclipses\/[a-z]+-solar-eclipse-[\d-]{10}"[^>]*>\d{4}年[^<]*日[偏環全]食<\/a>/,
@@ -31,6 +37,9 @@ test("eclipse_list_answers_next_visible_eclipse", async ({ request, baseURL }) =
   const london = getText(await getHtml(request, "/en/eclipses?city=london"));
   expect(london).toMatch(
     /The next solar eclipse visible from London is the [a-z]+ solar eclipse on [A-Z][a-z]+ \d{1,2}, \d{4}: [^.]*(\d+%|completely covered)[^.]*\./,
+  );
+  expect(london).toMatch(
+    /The next total solar eclipse anywhere on Earth is on [A-Z][a-z]+ \d{1,2}, \d{4}\. It lasts longest [^.]+, for about \d+ min \d+ s\./,
   );
 });
 

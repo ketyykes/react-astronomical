@@ -356,7 +356,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     path: "/mars-landings?site=perseverance",
     text: {
       "zh-TW": {
-        title: "毅力號降落在火星的傑澤羅隕石坑",
+        title: "毅力號降落在火星的傑哲羅坑",
         description: "NASA 的毅力號在這裡尋找古代生命的跡象，並採集岩石樣本。",
       },
       en: {
@@ -440,7 +440,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     path: "/moon-landings?site=blue-ghost-1",
     text: {
       "zh-TW": {
-        title: "藍幽靈號降落月球，民間首次全程順利",
+        title: "藍鬼 1 號降落月球，民間首次全程順利",
         description:
           "美國螢火蟲航太的登陸艇降落在危海，帶著 NASA 的儀器。這是民間公司第一次完全成功的月球軟著陸。",
       },
@@ -678,9 +678,9 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     path: "/mars-landings?site=perseverance",
     text: {
       "zh-TW": {
-        title: "創新號直升機在火星首次飛行",
+        title: "機智號直升機在火星首次飛行",
         description:
-          "這是飛行器第一次在另一顆行星上受控動力飛行。創新號原定只飛五次，最後飛了 72 次。",
+          "這是飛行器第一次在另一顆行星上受控動力飛行。機智號原定只飛五次，最後飛了 72 次。",
       },
       en: {
         title: "The Ingenuity helicopter flies on Mars",

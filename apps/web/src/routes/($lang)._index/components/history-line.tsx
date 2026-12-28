@@ -6,6 +6,9 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { formatDate } from "@/lib/format-time";
 
+const LINK_STYLE =
+  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
 /** 太空史上的今天，只佔一行；今天沒有大事時是下一則 */
 export function HistoryLine({
   event,
@@ -14,6 +17,7 @@ export function HistoryLine({
 }) {
   const { t } = useTranslation("home");
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
 
   return (
     <p data-testid="history-line" className="border-t pt-6 leading-relaxed text-pretty">
@@ -27,6 +31,11 @@ export function HistoryLine({
         }}
         components={{ event: <EventLink id={event.id} /> }}
       />
+      {/* 英文句子之間需要空格，中文不用 */}
+      {locale === "en" && " "}
+      <Link to={getCityPath("/history")} className={LINK_STYLE}>
+        {t("history.all")}
+      </Link>
     </p>
   );
 }
@@ -36,10 +45,7 @@ function EventLink({ id, children }: { id: string; children?: ReactNode }) {
   const getCityPath = useCityPath();
 
   return (
-    <Link
-      to={`${getCityPath("/history")}#${id}`}
-      className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-    >
+    <Link to={`${getCityPath("/history")}#${id}`} className={LINK_STYLE}>
       {children}
     </Link>
   );

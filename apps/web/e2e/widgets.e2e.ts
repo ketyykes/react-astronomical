@@ -168,13 +168,13 @@ test("widget_page_is_linked_and_indexed", async ({ page, request, baseURL }) => 
   await page.getByRole("contentinfo").getByRole("link", { name: "網站小工具" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("網站小工具");
   await expect(page).toHaveURL("/widgets?city=tokyo");
-  await expect(page).toHaveTitle("月相小工具：免費嵌入你的網站");
+  await expect(page).toHaveTitle("天文小工具：把月相與天象免費嵌入你的網站");
   await expect(getCode(page)).toContainText("city=tokyo");
 
   await page.goto("/en/developers");
   await page.getByRole("main").getByRole("link", { name: "widgets page" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Widgets for your website");
-  await expect(page).toHaveTitle("Free Moon phase widget for your website");
+  await expect(page).toHaveTitle("Free Moon phase and sky event widgets for your website");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /no sign-up/);
   await expect(getCode(page)).toContainText(`${baseURL}/en/embed/moon?`);
 

@@ -18,6 +18,7 @@ export default {
   history: {
     today: "太空史上的今天：{{year}} 年，<event>{{title}}</event>。",
     next: "太空史上的下一則：{{date}}，<event>{{title}}</event>（{{year}} 年）。",
+    all: "看整年的太空史",
   },
   experiments: { all: "看每個實驗的說明" },
   maps: {

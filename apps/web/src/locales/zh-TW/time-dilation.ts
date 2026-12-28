@@ -109,6 +109,6 @@ export default {
     gravity:
       "靠近黑洞用廣義相對論的史瓦西解：時間相差的倍數 = 1 ÷ √(1 − 1/r)，r 是與黑洞中心的距離，以史瓦西半徑為單位。",
     distances:
-      "距離分別取：比鄰星 <proxima>4.25 光年</proxima>、TRAPPIST-1 <trappist>約 40 光年</trappist>（以 40.7 計算）、銀河系中心<center>約 2 萬 6700 光年</center>、仙女座星系<andromeda>約 250 萬光年</andromeda>。",
+      "距離分別取：比鄰星 <proxima>4.25 光年</proxima>、TRAPPIST-1 <trappist>約 40 光年</trappist>（以 40.5 計算）、銀河系中心<center>約 2 萬 6700 光年</center>、仙女座星系<andromeda>約 250 萬光年</andromeda>。",
   },
 };

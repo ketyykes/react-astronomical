@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { addDays, getBestNights, type MilkyWayNight } from "@/lib/astronomy/milky-way";
 import type { City } from "@/lib/cities";
@@ -15,8 +17,9 @@ import {
 
 /** 每個月可以看最久的幾晚，沒有時說明原因 */
 export function MonthList({ nights, city }: { nights: MilkyWayNight[]; city: City }) {
-  const { t } = useTranslation(["milky-way", "sky", "cities"]);
+  const { t } = useTranslation(["milky-way", "sky", "cities", "common"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const context = { t, locale, timeZone: city.timeZone };
 
   return (
@@ -47,6 +50,14 @@ export function MonthList({ nights, city }: { nights: MilkyWayNight[]; city: Cit
           </li>
         ))}
       </ol>
+      <p className="mt-6">
+        <Link
+          to={getCityPath("/meteor-showers")}
+          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("months.meteors")}
+        </Link>
+      </p>
     </ContentSection>
   );
 }

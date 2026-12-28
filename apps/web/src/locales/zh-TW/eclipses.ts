@@ -57,6 +57,8 @@ export default {
       partialCut:
         "但食甚時月亮在地平線下，看得到的時段是 {{begin}} 到 {{end}}，月面最多約 {{percent}}% 進入地球本影",
     },
+    nextTotal:
+      "全球下一次日全食是 <event>{{date}}</event>，在{{place}}最久，約 {{duration}}。點進去可以用地圖查哪裡看得到。",
     penumbralNote: "半影月食只讓月面稍微變暗，肉眼幾乎看不出來，因此不算在看得到的月食裡。",
     minutes: "{{minutes}} 分鐘",
     minutesSeconds: "{{minutes}} 分 {{seconds}} 秒",

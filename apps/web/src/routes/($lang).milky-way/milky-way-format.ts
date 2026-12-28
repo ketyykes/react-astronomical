@@ -10,7 +10,7 @@ import {
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
-export type MilkyWayText = TFunction<["milky-way", "sky", "cities"]>;
+export type MilkyWayText = TFunction<["milky-way", "sky", "cities", "common"]>;
 
 // 低於這個高度時說明是低空
 const LOW_ALTITUDE = 20;
@@ -71,7 +71,7 @@ export function getBestValues(night: MilkyWayNight, { t, locale, timeZone }: Tex
   const degrees = Math.round(altitude);
   return {
     time: formatTime(new Date(time), locale, timeZone),
-    direction: t(`sky:directions.${getDirectionKey(azimuth)}`),
+    direction: t(`common:directions.${getDirectionKey(azimuth)}`),
     altitude: degrees,
     height: t(altitude < LOW_ALTITUDE ? "heights.low" : "heights.high", { altitude: degrees }),
   };

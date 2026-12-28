@@ -1,6 +1,8 @@
+import type { Locale } from "@/i18n/config";
 import type { LunarEclipseKind, SolarEclipseKind } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
 import {
+  getAllEclipses,
   getNextVisibleLunarEclipse,
   getNextVisibleSolarEclipse,
   getUpcomingEclipses,
@@ -13,6 +15,8 @@ import {
   getFullSeconds,
   getVisibility,
 } from "@/lib/eclipse-format";
+import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
+import { getLongestPlace } from "@/lib/eclipse-map/eclipse-regions";
 import { getFormatter } from "@/lib/format-time";
 
 interface NextEclipse {
@@ -125,6 +129,29 @@ function getNextLunar(now: Date, cityId: CityId): NextLunarEclipse | null {
 /** 所選城市下一次看得到的日食與月食（不含半影月食），資料範圍內沒有時為 null */
 export function getNextEclipses(now: Date, city: City) {
   return { solar: getNextSolar(now, city.id), lunar: getNextLunar(now, city.id) };
+}
+
+export interface NextTotalEclipse {
+  slug: string;
+  peak: Date;
+  // 全食最久的地點與長度；英文的地點含介系詞
+  place: string;
+  durationSeconds: number;
+}
+
+/** 全球下一次日全食，不論所選城市看不看得到；資料範圍內沒有時為 null */
+export function getNextTotalEclipse(now: Date, locale: Locale): NextTotalEclipse | null {
+  for (const { type, kind, slug, peak } of getAllEclipses()) {
+    if (type !== "solar" || kind !== "total" || Date.parse(peak) <= now.getTime()) {
+      continue;
+    }
+    const longest = findEclipseMap(slug)?.path?.longest;
+    const place = getLongestPlace(slug, locale);
+    if (longest && place) {
+      return { slug, peak: new Date(peak), place, durationSeconds: longest.durationSeconds };
+    }
+  }
+  return null;
 }
 
 /** 未來 10 年的日食與月食（含進行中），依所選城市的當地年份分組 */

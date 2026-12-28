@@ -47,6 +47,10 @@ test("milky_way_page_answers_tonight", async ({ browser, baseURL }) => {
   // 整年的圖與逐月清單都在伺服器輸出
   await expect(page.getByRole("img", { name: /^未來 12 個月/ })).toBeVisible();
   await expect(page.getByTestId("month-best")).toHaveCount(13);
+  await expect(page.getByRole("link", { name: "看接下來的流星雨" })).toHaveAttribute(
+    "href",
+    "/meteor-showers",
+  );
   // 沒有 JavaScript 時以表單送出日期，不顯示按了沒有反應的控制項
   await expect(getSlider(page)).toBeHidden();
   await expect(page.getByRole("button", { name: "後一天" })).toBeHidden();

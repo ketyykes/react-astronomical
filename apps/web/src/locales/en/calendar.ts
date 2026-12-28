@@ -71,7 +71,7 @@ export default {
       "About {{rate}} meteors per hour under an ideal dark sky, with {{moon}}. Best from {{period}}.",
     mars: "Mars is at its closest and brightest, which happens about once every two years. Visible to the naked eye from {{period}}.",
     conjunction:
-      "About {{degrees}}° apart at their closest, less than the width of two full moons. {{look}}.",
+      "About {{degrees}}° apart at their closest (a full moon is about 0.5° wide). {{look}}.",
     fullMoon:
       "About {{distance}} km from Earth, so it looks about {{percent}}% wider than the smallest full moon of {{year}}. {{view}}.",
   },

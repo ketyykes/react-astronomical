@@ -96,6 +96,7 @@ export default {
     separator: ", ",
     duration: "up to {{duration}}",
     none: "None: {{reason}}.",
+    meteors: "See the coming meteor showers",
   },
   guide: {
     title: "How to see the Milky Way",
