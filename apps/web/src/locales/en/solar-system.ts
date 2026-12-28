@@ -21,10 +21,8 @@ export default {
   map: {
     label:
       "Solar system map showing where the eight planets are around the Sun on {{date}}. The table below lists their distances from Earth.",
-    sun: "Sun",
     caption:
-      "The Sun is at the center. Seen from above its north pole, the planets move counterclockwise. The Sun and planets are not drawn to scale.",
-    line: "The line from Earth leads to the planet closest to it.",
+      "The Sun is at the center. Seen from above its north pole, the planets move counterclockwise. The Sun and planets are not drawn to scale. The line from Earth leads to the planet closest to it.",
     ring: "The outer ring shows the constellations along the ecliptic. Look from the Sun past Earth to find the ones that are up at midnight.",
     scale: "Distance scale",
     scales: { compressed: "Compressed", true: "True distance" },
@@ -49,9 +47,10 @@ export default {
     title: "How far are the planets from Earth?",
     note: "Calculated for noon UTC on the day shown on the map. Light time is how long light takes to travel from the planet to Earth, so you see the planet as it was that long ago.",
     planet: "Planet",
-    earthDistance: "From Earth (million km)",
+    earthDistance: "From Earth",
     lightTime: "Light time",
-    sunDistance: "From the Sun (million km)",
+    sunDistance: "From the Sun",
+    unit: "(million km)",
     distanceValue: "{{millionKm}}",
   },
   faq: {

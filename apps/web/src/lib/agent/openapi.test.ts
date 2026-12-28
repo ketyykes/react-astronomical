@@ -12,6 +12,7 @@ const ENDPOINTS = {
   "meteor-showers": "get_meteor_showers",
   moon: "get_moon",
   planets: "get_planets",
+  "solar-system": "get_solar_system",
   iss: "get_iss_passes",
   launches: "get_rocket_launches",
   probes: "get_deep_space_probes",
@@ -88,5 +89,6 @@ test("openapi_lists_all_resources", async () => {
   const getParameterNames = (slug: string) =>
     document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);
   expect(getParameterNames("moon")).toEqual(["city", "lang", "month"]);
+  expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
   expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
 });

@@ -44,5 +44,6 @@ export default {
     magnitude: "Magnitude",
     empty: "No planet climbs above 10° while the sky is dark tonight.",
     guide: "See when each planet is up",
+    map: "See where the planets are in the solar system now",
   },
 } satisfies typeof zhTW;

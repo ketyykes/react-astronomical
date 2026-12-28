@@ -109,7 +109,7 @@ export function round(value: number, digits = 0): number {
   return Number(value.toFixed(digits));
 }
 
-/** 對應網頁的絕對網址；城市不是預設值或有指定月份時一併帶上，網頁才會顯示相同的資料 */
+/** 對應網頁的絕對網址；城市不是預設值或有指定月份、日期時一併帶上，網頁才會顯示相同的資料 */
 function getPageUrl(path: string, input: Record<string, unknown>, origin: string): string {
   const { city, lang } = commonInput.strip().parse(input);
   const search = new URLSearchParams();
@@ -118,6 +118,9 @@ function getPageUrl(path: string, input: Record<string, unknown>, origin: string
   }
   if (typeof input.month === "string") {
     search.set("month", input.month);
+  }
+  if (typeof input.date === "string") {
+    search.set("date", input.date);
   }
   const query = search.size > 0 ? `?${search}` : "";
   return `${origin}${localizePath(path, lang)}${query}`;

@@ -13,6 +13,7 @@ const TOOL_NAMES = [
   "get_planets",
   "get_rocket_launches",
   "get_sky_events",
+  "get_solar_system",
   "get_tonight_sky",
 ];
 

@@ -23,11 +23,15 @@ export const DistanceTable = memo(function DistanceTable({ day }: { day: number 
             <th scope="col" className="w-[20%]">
               {t("table.planet")}
             </th>
-            <th scope="col">{t("table.earthDistance")}</th>
+            <th scope="col">
+              {t("table.earthDistance")} <span className="inline-block">{t("table.unit")}</span>
+            </th>
             <th scope="col" className="w-[30%]">
               {t("table.lightTime")}
             </th>
-            <th scope="col">{t("table.sunDistance")}</th>
+            <th scope="col">
+              {t("table.sunDistance")} <span className="inline-block">{t("table.unit")}</span>
+            </th>
           </tr>
         </thead>
         <tbody>

@@ -13,6 +13,14 @@ function getOrbitWidth(page: Page, id: string) {
     .evaluate((path: SVGPathElement) => (path.getBBox().width + path.getBBox().height) / 2);
 }
 
+/** hydrate 之前的點擊不會有反應，因此重試到開始播放 */
+async function play(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "播放" }).click({ timeout: 500 });
+    await expect(page.getByRole("button", { name: "暫停" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+}
+
 test("solar_system_html_has_map_and_answer", async ({ request, browser, baseURL }) => {
   const response = await request.get("/solar-system");
   expect(response.status()).toBe(200);
@@ -140,7 +148,7 @@ test("solar_system_play_advances_and_stops", async ({ page }) => {
   const mercury = page.getByTestId("planet-mercury");
   const start = (await mercury.getAttribute("cx"))!;
 
-  await page.getByRole("button", { name: "播放" }).click();
+  await play(page);
   await expect
     .poll(async () => (await getTime(page).getAttribute("datetime"))! >= addDays(today, 5))
     .toBe(true);
@@ -179,7 +187,7 @@ test("solar_system_play_steps_when_motion_is_reduced", async ({ page }) => {
       attributeFilter: ["cx"],
     });
   });
-  await page.getByRole("button", { name: "播放" }).click();
+  await play(page);
   await expect(getTime(page)).toHaveAttribute("datetime", addDays(today, 3));
   await page.getByRole("button", { name: "暫停" }).click();
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
@@ -209,4 +217,117 @@ test("solar_system_date_works_without_javascript", async ({ browser, baseURL }) 
   await page.getByRole("button", { name: "前往" }).click();
   await expect(page.getByText(ANSWER).first()).toHaveText(/^2027年2月19日/);
   await context.close();
+});
+
+for (const { path, width } of [
+  { path: "/solar-system", width: 360 },
+  { path: "/en/solar-system", width: 360 },
+  { path: "/en/solar-system", width: 390 },
+  { path: "/en/solar-system", width: 1280 },
+]) {
+  test(`solar_system_layout_stays_still ${path} ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const slider = page.getByRole("slider");
+    const table = page.getByRole("table");
+    const min = Number(await slider.getAttribute("min"));
+    const tops = new Set<string>();
+    for (let day = min; day <= min + 730; day += 25) {
+      await slider.fill(String(day));
+      await expect(slider).toHaveValue(String(day));
+      const elements = [slider, table];
+      const positions = elements.map((item) =>
+        item.evaluate((element) => element.getBoundingClientRect().top + scrollY),
+      );
+      tops.add((await Promise.all(positions)).join());
+    }
+    expect([...tops]).toHaveLength(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+}
+
+test("solar_system_resource_matches_page", async ({ page, request, baseURL }) => {
+  for (const [path, search] of [
+    ["/solar-system?date=2027-02-19", "?date=2027-02-19"],
+    ["/solar-system", ""],
+  ]) {
+    const response = await request.get(`/api/v1/solar-system${search}`);
+    expect(response.status()).toBe(200);
+    const { data, meta } = await response.json();
+    expect(meta.url).toBe(`${baseURL}${path}`);
+    expect(data.planets.map(({ name }: { name: string }) => name)).toEqual(PLANETS);
+
+    await page.goto(path);
+    await expect(getTime(page)).toHaveAttribute("datetime", data.date);
+    const table = page.getByRole("table");
+    for (const planet of data.planets) {
+      if (planet.id === "earth") {
+        // 地球到自己沒有距離，不可讓代理誤以為是 0
+        expect(planet).not.toHaveProperty("distanceFromEarthKm");
+        continue;
+      }
+      const cells = table
+        .getByRole("row", { name: new RegExp(`^${planet.name}`) })
+        .getByRole("cell");
+      const [earthDistance, , sunDistance] = await cells.allTextContents();
+      expect((planet.distanceFromEarthKm / 1e8).toFixed(2), planet.id).toBe(earthDistance);
+      expect((planet.distanceFromSunKm / 1e8).toFixed(2), planet.id).toBe(sunDistance);
+      expect(planet.lightTimeSeconds).toBeCloseTo(planet.distanceFromEarthKm / 299_792.458, 0);
+    }
+  }
+
+  // 日期寫錯時回報錯誤，不可默默回傳今天的資料
+  for (const date of ["2027-02-30", "1899-12-31", "2101-01-01"]) {
+    const response = await request.get(`/api/v1/solar-system?date=${date}`);
+    expect(response.status(), date).toBe(400);
+  }
+});
+
+test("solar_system_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  for (const [path, title] of [
+    ["/solar-system", "常見問題"],
+    ["/en/solar-system", "Common questions"],
+  ]) {
+    await page.goto(path);
+    const questions = page.getByRole("region", { name: title }).getByRole("heading", { level: 3 });
+    await expect(questions).toHaveCount(3);
+    for (const question of await questions.all()) {
+      await expect(question).toHaveText(/[？?]$/);
+      const answer = question.locator("xpath=following-sibling::p");
+      await expect(answer).toHaveText(/.{40,}/);
+      await expect(answer.locator('a[href^="https://"]').first()).toBeVisible();
+    }
+  }
+  await context.close();
+});
+
+test("solar_system_faq_date_link_updates_map", async ({ page }) => {
+  await page.goto("/solar-system?city=tokyo");
+  await page.getByRole("link", { name: "1982 年 3 月 10 日" }).click();
+  await expect(getTime(page)).toHaveAttribute("datetime", "1982-03-10");
+  await expect(page).toHaveURL("/solar-system?date=1982-03-10&city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  await page.goBack();
+  await expect(getTime(page)).not.toHaveAttribute("datetime", "1982-03-10");
+});
+
+test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
+  for (const path of ["/planets?city=tokyo", "/?city=tokyo"]) {
+    await page.goto(path);
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /太陽系/ })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("從上方看太陽系");
+    await expect(page).toHaveURL("/solar-system?city=tokyo");
+    await expect(
+      page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "行星" }),
+    ).toHaveAttribute("aria-current", "page");
+  }
 });

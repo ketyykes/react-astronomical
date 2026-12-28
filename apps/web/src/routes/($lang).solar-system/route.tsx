@@ -14,7 +14,9 @@ import resources from "@/locales";
 import type { Route } from "./+types/route";
 import { DateControls } from "./components/date-controls";
 import { DistanceTable } from "./components/distance-table";
-import { SolarMapFigure } from "./components/solar-map-figure";
+import { type MapScale, SolarMapFigure, SolarMapNotes } from "./components/solar-map-figure";
+import { SolarSystemFaq } from "./components/solar-system-faq";
+import { SolarSystemSources } from "./components/solar-system-sources";
 import { getAnswer } from "./format-solar-system";
 import { getNoon } from "./solar-system-date";
 import { useSelectedDay } from "./use-selected-day";
@@ -57,6 +59,7 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
   const { t } = useTranslation(["solar-system", "planets"]);
   const { locale } = useLocale();
   const selection = useSelectedDay(today);
+  const [scale, setScale] = useState<MapScale>("compressed");
   const { day, position, urlDay } = selection;
   const getDayAnswer = (value: number) =>
     getAnswer(t, value, getPlanetPositions(getNoon(value)), locale);
@@ -69,7 +72,7 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto]">
         <div className="space-y-3 lg:pt-8">
           <Breadcrumbs parent={{ path: "/planets", name: t("planets:name") }} current={t("name")} />
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
@@ -83,11 +86,21 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
           </p>
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <SolarMapFigure day={day} positions={getPlanetPositions(getNoon(position))} />
+          <SolarMapFigure
+            day={day}
+            positions={getPlanetPositions(getNoon(position))}
+            scale={scale}
+            onScaleChange={setScale}
+          />
         </div>
         <DateControls selection={selection} />
+        <div className="lg:col-start-2 lg:-mt-5">
+          <SolarMapNotes scale={scale} />
+        </div>
       </div>
       <DistanceTable day={day} />
+      <SolarSystemFaq />
+      <SolarSystemSources />
     </div>
   );
 }

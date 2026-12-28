@@ -20,9 +20,8 @@ export default {
     "{{date}}，離地球最近的行星是{{nearest}}，約 {{nearestDistance}}；最遠的是{{farthest}}，約 {{farthestDistance}}。",
   map: {
     label: "太陽系俯瞰圖，{{date}}八大行星繞太陽的位置。與地球的距離列在下方的表格。",
-    sun: "太陽",
-    caption: "從太陽系北方往下看，中央是太陽，行星逆時針繞行。太陽與行星的大小不按比例。",
-    line: "從地球畫出的線，連到離它最近的行星。",
+    caption:
+      "從太陽系北方往下看，中央是太陽，行星逆時針繞行。太陽與行星的大小不按比例。從地球畫出的線，連到離它最近的行星。",
     ring: "外圈是黃道上的星座：從太陽往地球的方向看出去，就是這時候半夜的星空。",
     scale: "距離比例",
     scales: { compressed: "壓縮距離", true: "真實距離" },
@@ -46,9 +45,10 @@ export default {
     title: "行星離地球多遠？",
     note: "以圖上那一天的世界時正午計算。光行時間是光從行星走到地球要花的時間，你看到的是它那麼久以前的樣子。",
     planet: "行星",
-    earthDistance: "離地球（億公里）",
+    earthDistance: "離地球",
     lightTime: "光行時間",
-    sunDistance: "離太陽（億公里）",
+    sunDistance: "離太陽",
+    unit: "（億公里）",
     distanceValue: "{{hundredMillionKm}}",
   },
   faq: {
