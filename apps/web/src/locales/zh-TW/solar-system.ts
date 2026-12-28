@@ -1,4 +1,4 @@
-import planets from "./planets";
+import planetNames from "./planet-names";
 
 export default {
   meta: {
@@ -8,7 +8,7 @@ export default {
   },
   name: "太陽系俯瞰圖",
   title: "從上方看太陽系",
-  names: { ...planets.names, earth: "地球" },
+  names: { ...planetNames, earth: "地球" },
   units: {
     distance: "{{hundredMillionKm}} 億公里",
     // 中文一律用億公里，兩者相同

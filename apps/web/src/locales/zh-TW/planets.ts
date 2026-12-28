@@ -1,3 +1,4 @@
+import planetNames from "./planet-names";
 import sky from "./sky";
 
 const { aqr, ari, cap, cnc, gem, leo, lib, oph, ori, peg, psc, sco, sgr, tau, vir } =
@@ -11,11 +12,7 @@ export default {
   },
   name: "行星",
   title: "{{city}}今晚看得到<wbr/>哪些行星？",
-  names: {
-    ...sky.planets,
-    uranus: "天王星",
-    neptune: "海王星",
-  },
+  names: planetNames,
   // 只列行星會經過的星座
   constellations: {
     aqr,
