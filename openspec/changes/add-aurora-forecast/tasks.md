@@ -2,12 +2,12 @@
 
 ## 1. 資料
 
-- [ ] 1.1 RED: write tests `kp_forecast_is_parsed_with_time_and_scale`, `outlook_is_parsed_from_text`, `aurora_map_matches_model_cells`, `aurora_sources_fail_independently`
-- [ ] 1.2 GREEN: 讀取、驗證、整理與快取三種來源
-- [ ] 1.3 RED: write tests `nights_handle_polar_day_and_night`
-- [ ] 1.4 GREEN: 地點與接下來三晚的條件
-- [ ] 1.5 RED: write tests `aurora_resource_reports_forecast`
-- [ ] 1.6 GREEN: API 與 MCP 資源
+- [x] 1.1 RED: write tests `kp_forecast_is_parsed_with_time_and_scale`, `outlook_is_parsed_from_text`, `aurora_map_matches_model_cells`, `aurora_sources_fail_independently`
+- [x] 1.2 GREEN: 讀取、驗證、整理與快取三種來源
+- [x] 1.3 RED: write tests `nights_handle_polar_day_and_night`
+- [x] 1.4 GREEN: 地點與接下來三晚的條件
+- [x] 1.5 RED: write tests `aurora_resource_reports_forecast`
+- [x] 1.6 GREEN: API 與 MCP 資源
 
 ## 2. 頁面
 
