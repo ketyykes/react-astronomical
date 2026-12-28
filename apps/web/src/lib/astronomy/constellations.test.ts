@@ -57,7 +57,11 @@ function getVisibility(id: string, cityId: CityId, now = winterEvening) {
 }
 
 // 不經過實作的時角公式，直接把 J2000 方向旋轉到地平座標
-function getAltitude({ rightAscension, declination }: Constellation, date: Date, city: City) {
+function getAltitude(
+  { rightAscension, declination }: Pick<Constellation, "rightAscension" | "declination">,
+  date: Date,
+  city: City,
+) {
   const time = MakeTime(date);
   const observer = new Observer(city.latitude, city.longitude, 0);
   const vector = VectorFromSphere(new Spherical(declination, rightAscension, 1), time);
@@ -119,6 +123,26 @@ describe("星座資料", () => {
       creator: "lacaille",
       year: 1756,
     });
+  });
+
+  test("constellation_names_follow_iau", () => {
+    const getStar = (id: string, designation: string) =>
+      getConstellation(id)!.stars.find((star) => star.designation === designation);
+
+    // 來源檔寫成 Corona Austrina
+    expect(getConstellation("cra")!.latinName).toBe("Corona Australis");
+    // 2025 至 2026 年核准的星名；代稱只用英文字母與連字號
+    expect(getStar("lup", "α")).toMatchObject({ id: "uridim", name: "Uridim" });
+    expect(getStar("cas", "γ")).toMatchObject({ id: "tiansi", name: "Tiansi" });
+    expect(getStar("her", "π")).toMatchObject({ id: "nuchuang", name: "Nüchuang" });
+    for (const { stars } of CONSTELLATIONS) {
+      for (const { id } of stars) {
+        expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+      }
+    }
+    // 盾牌座採命名的年份，與同一位創立者的其他星座不同
+    expect(getConstellation("sct")!.origin).toMatchObject({ creator: "hevelius", year: 1684 });
+    expect(getConstellation("lyn")!.origin).toMatchObject({ creator: "hevelius", year: 1690 });
   });
 
   test("constellation_data_stays_small", () => {
@@ -227,6 +251,39 @@ describe("可見時間", () => {
     expect(getVisibility("car", "taipei").status).toBe("partial");
   });
 
+  test("partial_constellations_use_brightest_visible_star", () => {
+    const taipei = resolveCity("taipei");
+    const carina = getVisibility("car", "taipei");
+    const canopus = getConstellation("car")!.stars[0];
+
+    // 只有老人星升得到 10 度
+    expect(carina).toMatchObject({ status: "partial", visibleStarIds: ["canopus"], bestMonth: 2 });
+    expect(carina.bestMonths.length).toBeGreaterThan(0);
+    for (const month of carina.bestMonths) {
+      const ninePm = new Date(Date.UTC(2026, month - 1, 15, 13));
+      expect(getAltitude(canopus, ninePm, taipei)).toBeGreaterThan(10);
+    }
+    expect(carina.tonight!.altitude).toBeCloseTo(
+      getAltitude(canopus, carina.tonight!.bestTime, taipei),
+      1,
+    );
+    // 最高位置仍是星座中心的
+    expect(carina.culmination.altitude).toBeLessThan(10);
+
+    expect(getVisibility("cru", "taipei").visibleStarIds).toEqual([]);
+    expect(getVisibility("ori", "taipei").visibleStarIds).toHaveLength(8);
+    for (const cityId of ["taipei", "kaohsiung", "singapore", "sydney", "london"] as const) {
+      for (const visibility of getConstellationVisibilities(winterEvening, resolveCity(cityId))) {
+        const { id, status, visibleStarIds, bestMonths, bestMonth, nextMonth } = visibility;
+        if (status !== "partial") continue;
+
+        expect(visibleStarIds.length, id).toBeGreaterThan(0);
+        expect(bestMonths, id).toContain(bestMonth);
+        expect(bestMonths, id).toContain(nextMonth);
+      }
+    }
+  });
+
   test("circumpolar_constellations_never_get_low", () => {
     const getCircumpolar = (cityId: CityId) =>
       getConstellationVisibilities(winterEvening, resolveCity(cityId))
@@ -252,11 +309,16 @@ describe("可見時間", () => {
         const visibilities = getConstellationVisibilities(now, city);
         let visibleCount = 0;
 
-        for (const [index, { id, tonight }] of visibilities.entries()) {
+        for (const [index, { id, status, visibleStarIds, tonight }] of visibilities.entries()) {
           const constellation = CONSTELLATIONS[index];
+          // 中心升不到 10 度時，以看得到的最亮恆星計算
+          const target =
+            status === "partial"
+              ? constellation.stars.find((star) => star.id === visibleStarIds[0])!
+              : constellation;
           const altitudes: number[] = [];
           for (let time = start; time <= end; time += 10 * MINUTE) {
-            altitudes.push(getAltitude(constellation, new Date(time), city));
+            altitudes.push(getAltitude(target, new Date(time), city));
           }
           const highest = Math.max(...altitudes);
 
@@ -271,10 +333,7 @@ describe("可見時間", () => {
           expect(sun.altitude).toBeLessThan(-11.99);
           expect(tonight.altitude).toBeGreaterThanOrEqual(10);
           expect(tonight.altitude, `${cityId} ${id}`).toBeGreaterThan(highest - 0.05);
-          expect(tonight.altitude).toBeCloseTo(
-            getAltitude(constellation, tonight.bestTime, city),
-            1,
-          );
+          expect(tonight.altitude).toBeCloseTo(getAltitude(target, tonight.bestTime, city), 1);
         }
         expect(visibleCount).toBeGreaterThan(20);
       }

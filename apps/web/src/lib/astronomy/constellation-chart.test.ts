@@ -1,6 +1,10 @@
+import { Constellation } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
-import { getConstellationChart } from "@/lib/astronomy/constellation-chart.server";
+import {
+  type ConstellationChart,
+  getConstellationChart,
+} from "@/lib/astronomy/constellation-chart.server";
 import constellationData from "@/lib/astronomy/constellation-data.json";
 import { CONSTELLATION_IDS, type IauConstellationId } from "@/lib/astronomy/constellation-ids";
 import { CONSTELLATIONS, getConstellation } from "@/lib/astronomy/constellations.server";
@@ -28,6 +32,30 @@ function getSeparations(line: string): number[] {
       Math.sin(dec1) * Math.sin(dec2) + Math.cos(dec1) * Math.cos(dec2) * Math.cos(ra1 - ra2);
     return Math.acos(Math.min(1, cos)) / (Math.PI / 180);
   });
+}
+
+// 由圖上的位置反推天球座標，再查該處屬於哪個星座
+function getConstellationAt(
+  id: string,
+  { radiusDegrees }: ConstellationChart,
+  { x, y }: ChartPoint,
+) {
+  const degree = Math.PI / 180;
+  const { rightAscension, declination } = getConstellation(id)!;
+  const dec0 = declination * degree;
+  const scale = Math.tan((radiusDegrees / 2) * degree) / 100;
+  const distance = 2 * Math.atan(Math.hypot(x, y) * scale);
+  // 由北往東（左）量
+  const bearing = Math.atan2(-x, -y);
+  const dec = Math.asin(
+    Math.sin(dec0) * Math.cos(distance) + Math.cos(dec0) * Math.sin(distance) * Math.cos(bearing),
+  );
+  const ra = Math.atan2(
+    Math.sin(bearing) * Math.sin(distance) * Math.cos(dec0),
+    Math.cos(distance) - Math.sin(dec0) * Math.sin(dec),
+  );
+  const hours = (rightAscension / 15 + ra / degree / 15 + 24) % 24;
+  return Constellation(hours, dec / degree).symbol.toLowerCase();
 }
 
 describe("星座的星圖", () => {
@@ -98,6 +126,22 @@ describe("星座的星圖", () => {
     expect(orion.neighborLabels.map(({ id }) => id)).toEqual(
       expect.arrayContaining(["tau", "gem", "mon"]),
     );
+  });
+
+  test("neighbor_labels_stay_in_their_own_constellation", () => {
+    for (const id of CONSTELLATION_IDS) {
+      const chart = getConstellationChart(id);
+      for (const label of chart.neighborLabels) {
+        expect(getConstellationAt(id, chart, label), `${id} 圖上的 ${label.id}`).toBe(label.id);
+      }
+    }
+
+    const getLabelIds = (id: IauConstellationId) =>
+      getConstellationChart(id).neighborLabels.map((label) => label.id);
+    expect(getLabelIds("oph")).toContain("ser");
+    expect(getLabelIds("for")).toContain("eri");
+    expect(getLabelIds("sex")).toContain("hya");
+    expect(getLabelIds("psc")).toContain("tri");
   });
 
   test("constellation_charts_have_enough_background_stars", () => {

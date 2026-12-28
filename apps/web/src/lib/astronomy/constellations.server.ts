@@ -66,18 +66,21 @@ export interface ConstellationPosition {
   azimuth: number;
 }
 
-// 仰角與方向都以星座中心計算，不含大氣折射
+// 仰角與方向不含大氣折射。除了 bestMonths、bestMonth、nextMonth 與 tonight 在 partial 時
+// 改以升得到 10 度的最亮恆星（visibleStarIds 的第一顆）計算，其餘都以星座中心計算
 export interface ConstellationVisibility {
   id: IauConstellationId;
   // visible：中心升得到 10 度；partial：中心升不到，但有亮星升得到；hidden：都升不到
   status: "visible" | "partial" | "hidden";
-  // 一年中能到達的最高位置；仰角為負表示永遠在地平線下，方位角只會是 0（北）或 180（南）
+  // 清單的亮星中升得到 10 度的，由亮到暗；hidden 時為空陣列
+  visibleStarIds: string[];
+  // 星座中心一年中能到達的最高位置；仰角為負表示永遠在地平線下，方位角只會是 0（北）或 180（南）
   culmination: ConstellationPosition;
   // 中心升得到 10 度的緯度範圍，南緯為負
   visibleLatitudes: { south: number; north: number };
   // 最低時仍高於 10 度，全年整夜都看得到
   isCircumpolar: boolean;
-  // 晚上 9 點（天還沒暗時為剛天黑時）位在最高點前後兩小時內的月份（1–12），由早到晚，可能跨年；
+  // 晚上 9 點（天還沒暗時為剛天黑時）位在最高點前後兩小時內、且高於 10 度的月份（1–12），由早到晚，可能跨年；
   // hidden 時為空陣列
   bestMonths: number[];
   // 其中最接近最高點的月份
@@ -143,6 +146,12 @@ export function getConstellation(id: string): Constellation | null {
   return CONSTELLATIONS.find((constellation) => constellation.id === id) ?? null;
 }
 
+// 當天的赤經（小時）與赤緯（度）
+interface EquatorOfDate {
+  ra: number;
+  dec: number;
+}
+
 // 同一城市、同一時刻的共用資料；88 個星座只需計算一次
 interface SkyContext {
   city: City;
@@ -154,11 +163,8 @@ interface SkyContext {
   darkEnd: Date;
   // 天黑時的地方恆星時（小時）
   darkSiderealTime: number;
-  // J2000 座標換算為當天的赤經（小時）與赤緯（度）
-  toEquatorOfDate: (star: { rightAscension: number; declination: number }) => {
-    ra: number;
-    dec: number;
-  };
+  // 由 J2000 座標換算
+  toEquatorOfDate: (star: { rightAscension: number; declination: number }) => EquatorOfDate;
 }
 
 function getLocalSiderealTime(date: Date, city: City): number {
@@ -228,19 +234,25 @@ function getMaxAltitude(dec: number, latitude: number): number {
 }
 
 // 由早到晚排列；跨年時（例如 12 月到 2 月）從年底的月份開始
-function getBestMonths(ra: number, siderealTimes: number[]) {
-  const months = siderealTimes
-    .map((siderealTime, index) => ({
-      month: index + 1,
-      hourAngle: getHourAngle(siderealTime, ra),
-    }))
-    .filter(({ hourAngle }) => Math.abs(hourAngle) <= BEST_HOUR_ANGLE)
-    // 同一時刻的星空逐月西移，時角會愈來愈大
-    .sort((a, b) => a.hourAngle - b.hourAngle);
+function getBestMonths({ ra, dec }: EquatorOfDate, { city, monthlySiderealTimes }: SkyContext) {
+  const months = monthlySiderealTimes.map((siderealTime, index) => ({
+    month: index + 1,
+    hourAngle: getHourAngle(siderealTime, ra),
+  }));
   const best = months.reduce((nearest, month) =>
     Math.abs(month.hourAngle) < Math.abs(nearest.hourAngle) ? month : nearest,
   );
-  return { bestMonths: months.map(({ month }) => month), bestMonth: best.month };
+  const suitable = months
+    .filter(
+      ({ month, hourAngle }) =>
+        // 勉強升到 10 度的星，15 日晚上 9 點可能略低於 10 度，但同一個月總有幾天會到最高點
+        month === best.month ||
+        (Math.abs(hourAngle) <= BEST_HOUR_ANGLE &&
+          getPosition(hourAngle, dec, city.latitude).altitude >= MIN_ALTITUDE),
+    )
+    // 同一時刻的星空逐月西移，時角會愈來愈大
+    .sort((a, b) => a.hourAngle - b.hourAngle);
+  return { bestMonths: suitable.map(({ month }) => month), bestMonth: best.month };
 }
 
 function getNextMonth(bestMonths: number[], currentMonth: number): number {
@@ -250,8 +262,7 @@ function getNextMonth(bestMonths: number[], currentMonth: number): number {
 }
 
 function getTonightPosition(
-  ra: number,
-  dec: number,
+  { ra, dec }: EquatorOfDate,
   { city, darkStart, darkEnd, darkSiderealTime }: SkyContext,
 ): ConstellationVisibility["tonight"] {
   const getPositionAt = (hoursAfterDark: number) => ({
@@ -271,46 +282,50 @@ function getTonightPosition(
   return best.altitude >= MIN_ALTITUDE ? best : null;
 }
 
-function getStatus({ stars }: Constellation, dec: number, latitude: number) {
-  if (getMaxAltitude(dec, latitude) >= MIN_ALTITUDE) {
-    return "visible";
-  }
-  const hasVisibleStar = stars.some(
-    ({ declination }) => getMaxAltitude(declination, latitude) >= MIN_ALTITUDE,
-  );
-  return hasVisibleStar ? "partial" : "hidden";
-}
-
 function buildVisibility(
   constellation: Constellation,
   context: SkyContext,
 ): ConstellationVisibility {
   const { latitude } = context.city;
-  const { ra, dec } = context.toEquatorOfDate(constellation);
-  const status = getStatus(constellation, dec, latitude);
+  const canRise = ({ dec }: EquatorOfDate) => getMaxAltitude(dec, latitude) >= MIN_ALTITUDE;
+  const center = context.toEquatorOfDate(constellation);
+  const { dec } = center;
+  const visibleStars = constellation.stars
+    .map((star) => ({ id: star.id, ...context.toEquatorOfDate(star) }))
+    .filter(canRise);
+  // 計算時間的對象：星座中心，升不到時改用看得到的最亮恆星；都升不到時沒有
+  const target = canRise(center) ? center : visibleStars.at(0);
   // 從最高點往另一側轉半圈就是最低點
   const minAltitude = Math.abs(latitude + dec) - 90;
   const common = {
     id: constellation.id,
-    status,
+    visibleStarIds: visibleStars.map(({ id }) => id),
     culmination: { altitude: getMaxAltitude(dec, latitude), azimuth: dec > latitude ? 0 : 180 },
     visibleLatitudes: {
       south: Math.max(-90, dec - (90 - MIN_ALTITUDE)),
       north: Math.min(90, dec + (90 - MIN_ALTITUDE)),
     },
     isCircumpolar: minAltitude >= MIN_ALTITUDE,
-  } as const;
+  };
 
-  if (status === "hidden") {
-    return { ...common, bestMonths: [], bestMonth: null, nextMonth: null, tonight: null };
+  if (!target) {
+    return {
+      ...common,
+      status: "hidden",
+      bestMonths: [],
+      bestMonth: null,
+      nextMonth: null,
+      tonight: null,
+    };
   }
-  const { bestMonths, bestMonth } = getBestMonths(ra, context.monthlySiderealTimes);
+  const { bestMonths, bestMonth } = getBestMonths(target, context);
   return {
     ...common,
+    status: target === center ? "visible" : "partial",
     bestMonths,
     bestMonth,
     nextMonth: getNextMonth(bestMonths, context.currentMonth),
-    tonight: getTonightPosition(ra, dec, context),
+    tonight: getTonightPosition(target, context),
   };
 }
 

@@ -16,7 +16,8 @@ export interface ConstellationChart {
   boundary: string;
   // 與 Constellation 的 stars 相同順序
   brightStars: ({ id: string } & ChartPoint)[];
-  // 依圖上露出的連線長度排列，最長的在前
+  // 依圖上露出的連線長度排列，最長的在前；位置一定在該星座的範圍內，因此不會落在主角星座上，
+  // 只在邊緣露出一點、範圍內放不下名稱的不列
   neighborLabels: ({ id: IauConstellationId } & ChartPoint)[];
 }
 
@@ -25,15 +26,19 @@ const CHART_RADIUS = 100;
 const MARGIN = 1.35;
 // 太小的星座放得太大時，周圍沒有可以對照的星
 const MIN_RADIUS_DEGREES = 10;
-// 相鄰星座的名稱離圓心的上限，太靠近邊緣時文字會超出圖外
-const LABEL_RADIUS = 80;
+// 相鄰星座的名稱離圓心的上限，太靠近邊緣時文字會超出圖外；第一個距離內放不下時才用第二個
+const LABEL_RADII = [80, 90];
 // 相鄰星座露出的連線短於此值時不標示名稱
 const MIN_LABELED_LENGTH = 10;
+// 沿著露出的連線每隔這個距離取一個可以放名稱的位置
+const LABEL_STEP = 4;
+// 名稱的中心與該星座邊界的最小距離
+const LABEL_CLEARANCE = 1.5;
 
 const DEGREE = Math.PI / 180;
 
 type Point3 = [x: number, y: number, z: number];
-// 立體投影在背面會放得很大，超出半個天球時為 null
+// 立體投影在背面會放得很大，離圖中央超過 120 度時為 null
 type Project = (point: Point3) => ChartPoint | null;
 
 function toPoint3(rightAscension: number, declination: number): Point3 {
@@ -86,7 +91,7 @@ function createProjection(
 
   return ([x, y, z]) => {
     const depth = x * centerX + y * centerY + z * centerZ;
-    if (depth <= 0) {
+    if (depth <= -0.5) {
       return null;
     }
     const scale = radius / (1 + depth);
@@ -129,7 +134,7 @@ function clipSegment(from: ChartPoint, to: ChartPoint): [ChartPoint, ChartPoint]
 
 function clipLines(lines: Point3[][], project: Project) {
   let path = "";
-  const visiblePoints: ChartPoint[] = [];
+  const segments: [ChartPoint, ChartPoint][] = [];
   let length = 0;
 
   for (const line of lines) {
@@ -145,17 +150,16 @@ function clipLines(lines: Point3[][], project: Project) {
       if (start !== lastEnd) {
         const { x, y } = truncate(start);
         path += `M${x} ${y}`;
-        visiblePoints.push(start);
       }
       // M 之後接續的座標視為 L，可省略指令
       const { x, y } = truncate(end);
       path += ` ${x} ${y}`;
-      visiblePoints.push(end);
+      segments.push(segment);
       length += Math.hypot(end.x - start.x, end.y - start.y);
       lastEnd = end;
     }
   }
-  return { path, visiblePoints, length };
+  return { path, segments, length };
 }
 
 function buildStarPath(points: Point3[], project: Project): string {
@@ -170,12 +174,64 @@ function buildStarPath(points: Point3[], project: Project): string {
   return path;
 }
 
-// 露出部分的中間；靠近邊緣時往圓心移
-function getLabelPoint(points: ChartPoint[]): ChartPoint {
-  const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
-  const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
-  const scale = Math.min(1, LABEL_RADIUS / Math.hypot(x, y));
-  return truncate({ x: x * scale, y: y * scale });
+// 射線法：向右的水平線與邊界相交奇數次即在內部
+function isInRing({ x, y }: ChartPoint, ring: ChartPoint[]): boolean {
+  let inside = false;
+  for (const [index, to] of ring.entries()) {
+    const from = ring.at(index - 1)!;
+    if (
+      from.y > y !== to.y > y &&
+      x < from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x)
+    ) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+// 四周也要在內部，名稱才不會壓在邊界上
+function isWellInRing({ x, y }: ChartPoint, ring: ChartPoint[]): boolean {
+  return [
+    { x: x - LABEL_CLEARANCE, y },
+    { x: x + LABEL_CLEARANCE, y },
+    { x, y: y - LABEL_CLEARANCE },
+    { x, y: y + LABEL_CLEARANCE },
+  ].every((point) => isInRing(point, ring));
+}
+
+function samplePoints([from, to]: [ChartPoint, ChartPoint]): ChartPoint[] {
+  const count = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / LABEL_STEP);
+  return Array.from({ length: count }, (_, step) => {
+    const ratio = (step + 0.5) / count;
+    return { x: from.x + ratio * (to.x - from.x), y: from.y + ratio * (to.y - from.y) };
+  });
+}
+
+// 相鄰星座的名稱放在露出的連線上，取最靠近露出部分中間的一點；太靠近邊緣的點先往圓心移。
+// 露出的部分可能分成幾段（例如蛇夫座兩側的巨蛇座），直接取平均會落到別的星座裡
+function getLabelPoint(
+  segments: [ChartPoint, ChartPoint][],
+  rings: ChartPoint[][],
+): ChartPoint | undefined {
+  const samples = segments.flatMap(samplePoints);
+  const middle = {
+    x: samples.reduce((sum, { x }) => sum + x, 0) / samples.length,
+    y: samples.reduce((sum, { y }) => sum + y, 0) / samples.length,
+  };
+  const getDistance = ({ x, y }: ChartPoint) => Math.hypot(x - middle.x, y - middle.y);
+  for (const radius of LABEL_RADII) {
+    const [nearest] = samples
+      .map(({ x, y }) => {
+        const scale = Math.min(1, radius / Math.hypot(x, y));
+        return truncate({ x: x * scale, y: y * scale });
+      })
+      .filter((point) => rings.some((ring) => isWellInRing(point, ring)))
+      .sort((a, b) => getDistance(a) - getDistance(b));
+    if (nearest) {
+      return nearest;
+    }
+  }
+  return undefined;
 }
 
 /** 以星座為中心的放大星圖；與時間、城市無關 */
@@ -188,7 +244,7 @@ export function getConstellationChart(id: IauConstellationId): ConstellationChar
 
   const neighbors = shapes
     .filter((shape) => shape.id !== id)
-    .map((shape) => ({ id: shape.id, ...clipLines(shape.lines, project) }))
+    .map((shape) => ({ shape, ...clipLines(shape.lines, project) }))
     .sort((a, b) => b.length - a.length);
 
   return {
@@ -211,6 +267,12 @@ export function getConstellationChart(id: IauConstellationId): ConstellationChar
     })),
     neighborLabels: neighbors
       .filter(({ length }) => length >= MIN_LABELED_LENGTH)
-      .map((neighbor) => ({ id: neighbor.id, ...getLabelPoint(neighbor.visiblePoints) })),
+      .flatMap(({ shape, segments }) => {
+        const rings = shape.boundaries.map((ring) =>
+          ring.map(project).filter((point) => point !== null),
+        );
+        const point = getLabelPoint(segments, rings);
+        return point ? [{ id: shape.id, ...point }] : [];
+      }),
   };
 }
