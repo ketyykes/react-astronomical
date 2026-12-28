@@ -153,7 +153,7 @@ export function getBestPosition(body: Body, darkStart: Date, darkEnd: Date, obse
   return best;
 }
 
-function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[] {
+export function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[] {
   const searchDarkSky = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SKY_SUN_ALTITUDE)?.date;
   const darkStart = searchDarkSky(-1);

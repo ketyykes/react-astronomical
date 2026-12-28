@@ -2,7 +2,7 @@ export const MARS_GRAVITY_RATIO = 0.379;
 export const MARS_YEAR_DAYS = 686.98;
 
 const DAY_MS = 86_400_000;
-const EARLIEST_BIRTHDAY = "1900-01-01";
+export const EARLIEST_BIRTHDAY = "1900-01-01";
 
 export function getMarsWeight(earthKg: number): number {
   return earthKg * MARS_GRAVITY_RATIO;
