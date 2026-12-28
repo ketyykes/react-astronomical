@@ -10,6 +10,9 @@ import { formatNumber } from "@/lib/format-number";
 import { formatFullDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/exoplanets";
+import "@/locales/texts/planets";
+import "@/locales/texts/solar-system";
 
 import type { Route } from "./+types/route";
 import { ExoplanetFaq } from "./components/exoplanet-faq";

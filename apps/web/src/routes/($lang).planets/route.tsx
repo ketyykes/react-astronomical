@@ -55,7 +55,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 }
 
 export default function Planets({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["planets", "cities", "exoplanets"]);
+  const { t } = useTranslation(["planets", "cities"]);
   const { city, now, night, events } = loaderData;
   const getCityPath = useCityPath();
 
@@ -80,7 +80,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
               {t("map")}
             </Link>
             <Link to={getCityPath("/exoplanets")} className={LINK_CLASS}>
-              {t("exoplanets:link")}
+              {t("exoplanets")}
             </Link>
           </div>
         </div>

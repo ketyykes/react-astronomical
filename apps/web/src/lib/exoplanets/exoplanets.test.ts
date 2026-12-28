@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "vite-plus/test";
 
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { type Exoplanet, isSimilarToEarth, parseExoplanets } from "./exoplanets";
 import { EXOPLANET_HIGHLIGHTS } from "./highlights.server";

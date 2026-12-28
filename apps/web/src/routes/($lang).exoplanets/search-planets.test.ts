@@ -3,6 +3,7 @@ import { expect, test } from "vite-plus/test";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
 
 import { createSearchEntries, searchPlanets } from "./search-planets";
+import "@/locales/texts/exoplanets";
 
 const NAMES = [
   "Barnard b",

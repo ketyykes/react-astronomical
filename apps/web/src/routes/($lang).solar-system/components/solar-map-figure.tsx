@@ -83,7 +83,7 @@ export function SolarMapFigure({
 
 /** 圖說；手機上放在日期控制之後，調整日期時才看得到圖 */
 export function SolarMapNotes({ scale }: { scale: MapScale }) {
-  const { t } = useTranslation(["solar-system", "exoplanets"]);
+  const { t } = useTranslation(["solar-system", "planets"]);
   const getCityPath = useCityPath();
 
   return (
@@ -110,7 +110,7 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
           to={getCityPath("/exoplanets")}
           className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
-          {t("exoplanets:link")}
+          {t("planets:exoplanets")}
         </Link>
       </p>
     </div>

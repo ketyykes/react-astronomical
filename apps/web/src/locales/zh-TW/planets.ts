@@ -59,6 +59,7 @@ export default {
     faint: "{{planets}}也在天上，但要在沒有光害的地方用雙筒望遠鏡找。",
   },
   map: "看行星現在在太陽系的哪裡",
+  exoplanets: "看所有已知的系外行星",
   timeline: {
     title: "今晚從日落到日出",
     note: "時刻是{{city}}當地時間。",

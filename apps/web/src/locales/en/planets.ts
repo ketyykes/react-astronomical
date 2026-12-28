@@ -60,6 +60,7 @@ export default {
     faint: "Away from light pollution, you can also find {{planets}} with binoculars.",
   },
   map: "See where the planets are in the solar system now",
+  exoplanets: "See every known exoplanet",
   timeline: {
     title: "Tonight from sunset to sunrise",
     note: "Times are local to {{city}}.",
