@@ -55,7 +55,14 @@ export function SizeComparison({
         aria-labelledby={captionId}
         className="dark mx-auto block w-full max-w-72 fill-none stroke-foreground"
       >
-        <circle r={VIEW_RADIUS} className="fill-sky stroke-none" />
+        {/* 背景用方形，才不會被當成視界 */}
+        <rect
+          x={-VIEW_RADIUS}
+          y={-VIEW_RADIUS}
+          width={2 * VIEW_RADIUS}
+          height={2 * VIEW_RADIUS}
+          className="fill-sky stroke-none"
+        />
         {!isTaiwanOnTop && taiwan}
         <circle r={horizonKm * scale} vectorEffect="non-scaling-stroke" className="fill-black" />
         {isTaiwanOnTop && taiwan}

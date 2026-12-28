@@ -72,7 +72,7 @@ export default {
       },
       m87: {
         name: "M87*",
-        note: "The first black hole image",
+        note: "Subject of the first black hole image",
         action: "Fall into M87*",
         description:
           "The black hole at the center of the galaxy M87, about {{lightYears}} light-years away. Its mass and distance come from <paper>Event Horizon Telescope observations</paper>.",
@@ -115,10 +115,10 @@ export default {
       note: "By your own clock. Nothing you do can make it last longer.",
     },
     figure: {
-      taiwan: "Drawn to scale. The black disk is the horizon and the outline is Taiwan.",
-      sun: "Drawn to scale. The black disk is the horizon, the small dot in the middle is the Sun, and the dashed line is Mercury's orbit.",
+      taiwan: "Drawn to scale. The solid circle is the horizon and the outline is Taiwan.",
+      sun: "Drawn to scale. The solid circle is the horizon, the small dot in the middle is the Sun, and the dashed line is Mercury's orbit.",
       neptune:
-        "Drawn to scale. The black disk is the horizon and the dashed line is Neptune's orbit.",
+        "Drawn to scale. The solid circle is the horizon and the dashed line is Neptune's orbit.",
     },
     note: "The horizon is the point of no return. These figures assume a black hole that does not spin, and leave out the heat and radiation of any gas around it. How much difference in gravity it takes to tear a body apart can only be <limit>roughly estimated</limit>; we use 100 times Earth's gravity.",
   },

@@ -1,7 +1,7 @@
 import { KM_PER_AU } from "@/lib/astronomy/constants";
 
-// 台灣本島南北縱長，https://www.ey.gov.tw/state/4447F4A951A1EC45/094b1d53-de8d-4393-bde6-ab092969cce4
-const TAIWAN_LENGTH_KM = 394;
+// 台灣本島最長的距離，由對照圖的外框量得，文字與圖才會一致；官方公布的南北縱長為 394 公里
+const TAIWAN_LENGTH_KM = 383;
 // IAU 2015 標稱值
 export const SUN_RADIUS_KM = 695_700;
 // 軌道半長軸取自 JPL，https://ssd.jpl.nasa.gov/planets/approx_pos.html
