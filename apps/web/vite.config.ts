@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // 同時啟動多個開發伺服器時（例如 e2e）各用一份，否則會互相覆蓋；未設定時使用預設位置
+  cacheDir: process.env.VITE_CACHE_DIR,
   resolve: {
     tsconfigPaths: true,
   },

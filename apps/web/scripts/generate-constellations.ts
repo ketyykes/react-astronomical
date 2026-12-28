@@ -53,10 +53,87 @@ const MAX_STARS = 8;
 const EXTRA_MAGNITUDE = 4.5;
 // 天權是北斗七星中最暗的一顆，亮度排不進大熊座前八名
 const EXTRA_STARS = new Set(["Megrez"]);
-// 來源檔的名稱與 IAU 清單（https://exopla.net/star-names/modern-iau-star-names/）不同的更正；空字串表示沒有核准的名稱
-const NAME_CORRECTIONS: Record<string, string> = {
-  Cih: "Tiansi",
-  "Ras Elased Australis": "",
+// HYG 4.1 發行後才核准的星名與更正，以依巴谷編號對照；空字串表示來源檔的名稱沒有核准。
+// 取自 IAU 清單（https://exopla.net/star-names/modern-iau-star-names/，2026-12-28 查閱），只列本檔收錄的星
+const IAU_NAMES: Record<string, string> = {
+  3092: "Kuda",
+  4427: "Tiansi",
+  4436: "Alhut",
+  5364: "Gajahmina",
+  6537: "Tiancang",
+  9598: "Gang",
+  10064: "Alaybasan",
+  10280: "Triminus",
+  10644: "Deltoton",
+  10670: "Apdu",
+  14328: "Shugi-Enmesharra",
+  15900: "Tianlin",
+  17358: "Sarvvis",
+  17959: "Shaowei",
+  18246: "Juanshe",
+  18532: "Áldu",
+  18724: "Bibing",
+  19780: "Rhombus",
+  23685: "Ping",
+  24305: "Bade",
+  27072: "Arshaljawza",
+  27288: "Darlugal",
+  28358: "Bagu",
+  29271: "Hoerikwaggo",
+  31685: "Pipit",
+  43103: "Yuyu",
+  47908: "",
+  64962: "Naga",
+  68002: "Leepwal",
+  71053: "Kalasungsang",
+  71860: "Uridim",
+  71908: "Xami",
+  72220: "Maenalus",
+  72370: "Paradys",
+  74666: "Qigong",
+  76127: "Guansuo",
+  76952: "Baltesha",
+  77055: "Freyjuvagn",
+  77233: "Zhou",
+  78072: "Muning",
+  80582: "Yaqana",
+  81693: "Tianji",
+  81833: "Khiba",
+  84380: "Nüchuang",
+  89642: "Heryibwia",
+  90982: "Bie",
+  91117: "Tianbian",
+  91971: "Kautoki",
+  92791: "Jiantai",
+  92862: "Niandao",
+  94005: "Qedty",
+  94160: "Alqubba",
+  94713: "Ninnisig",
+  95501: "Guqi",
+  96837: "Shakh",
+  97365: "Zuoqi",
+  97804: "Pagru",
+  98337: "Telum",
+  99473: "Antinous",
+  104139: "Udang",
+  104732: "Tianjinnan",
+  104858: "Tepennekhet",
+  104887: "Enduri Senggu",
+  105140: "Aerostaticus",
+  107380: "Baijiu",
+  110130: "Lang-Exster",
+  110538: "Alsamaka",
+  111169: "Stellio",
+  111188: "Tiangang",
+  112961: "Shatabhisha",
+  113246: "Alqata",
+  113726: "Alfarasalkamil",
+  114341: "Safina",
+  114971: "Yunyu",
+  115830: "Alribq",
+  116584: "Udkadua",
+  116771: "Puwuh Atarung",
+  118268: "Pili",
 };
 // 距離更近的視為同一個多星系統，只留最亮的一顆（度）
 const COMPANION_SEPARATION = 0.02;
@@ -98,7 +175,8 @@ const GREEK: Record<string, string> = {
 };
 const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-// 近代新增的星座：創立者與首次出現的年份，取自 https://en.wikipedia.org/wiki/IAU_designated_constellations
+// 近代新增的星座：創立者與年份，取自 https://en.wikipedia.org/wiki/IAU_designated_constellations；
+// 盾牌座該表列 1690 年（星圖出版），這裡採命名的 1684 年，見 https://en.wikipedia.org/wiki/Scutum_(constellation)
 const MODERN_ORIGINS = [
   { creator: "vopel", year: 1536, ids: ["com"] },
   { creator: "plancius", year: 1589, ids: ["cru"] },
@@ -110,7 +188,8 @@ const MODERN_ORIGINS = [
     year: 1598,
     ids: ["aps", "cha", "dor", "gru", "hyi", "ind", "mus", "pav", "phe", "tra", "tuc", "vol"],
   },
-  { creator: "hevelius", year: 1690, ids: ["cvn", "lac", "lmi", "lyn", "sct", "sex", "vul"] },
+  { creator: "hevelius", year: 1684, ids: ["sct"] },
+  { creator: "hevelius", year: 1690, ids: ["cvn", "lac", "lmi", "lyn", "sex", "vul"] },
   {
     creator: "lacaille",
     year: 1756,
@@ -132,6 +211,8 @@ const MODERN_ORIGINS = [
     ],
   },
 ];
+// 來源檔的拉丁名與 IAU 不同，或因分成兩筆而多了後綴
+const LATIN_NAMES: Record<string, string> = { cra: "Corona Australis", ser: "Serpens" };
 // 由托勒密的南船座拆成
 const ARGO_IDS = ["car", "pup", "vel"];
 
@@ -261,7 +342,7 @@ function readStars(): CatalogStar[] {
       constellation: read(row, "con").toLowerCase(),
       bayer: read(row, "bayer"),
       flamsteed: read(row, "flam"),
-      name: NAME_CORRECTIONS[read(row, "proper")] ?? read(row, "proper"),
+      name: IAU_NAMES[read(row, "hip")] ?? read(row, "proper"),
       // 來源檔的赤經以小時為單位
       position: [Number(read(row, "ra")) * 15, Number(read(row, "dec"))] satisfies Position,
       magnitude: Number(read(row, "mag")),
@@ -282,7 +363,8 @@ function getDesignation({ bayer, flamsteed, hip }: CatalogStar): string | undefi
 
 function getStarId({ name, bayer, flamsteed, constellation }: CatalogStar, designation: string) {
   if (name) {
-    return name.toLowerCase().replaceAll(" ", "-");
+    // 去掉變音符號，例如 Nüchuang 成為 nuchuang
+    return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll(" ", "-");
   }
   const code = bayer.replace("-", "") || flamsteed || designation;
   return `${constellation}-${code.toLowerCase()}`;
@@ -380,7 +462,7 @@ function buildConstellation(id: string) {
 
   return {
     id,
-    latinName: select(names)[0].properties.name.replace(" Caput", ""),
+    latinName: LATIN_NAMES[id] ?? select(names)[0].properties.name,
     origin: getOrigin(id),
     area: round(boundaries.reduce((sum, corners) => sum + getArea(corners), 0)),
     center: center.map(round),

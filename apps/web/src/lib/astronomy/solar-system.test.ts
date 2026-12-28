@@ -11,6 +11,7 @@ import { KM_PER_AU } from "@/lib/astronomy/constants";
 import {
   getPlanetOrbit,
   getPlanetPositions,
+  isSelectableDate,
   SOLAR_SYSTEM_PLANETS,
 } from "@/lib/astronomy/solar-system";
 
@@ -89,6 +90,15 @@ describe("太陽系位置計算", () => {
         // 120 點的間距約為半長軸的 0.05 倍，行星到最近一點不超過間距的一半
         expect(Math.min(...gaps), id).toBeLessThan(sunDistanceAu * 0.035);
       }
+    }
+  });
+
+  test("selectable_dates_exist_and_are_in_range", () => {
+    for (const date of ["1900-01-01", "2028-02-29", "2100-12-31"]) {
+      expect(isSelectableDate(date), date).toBe(true);
+    }
+    for (const date of ["1899-12-31", "2101-01-01", "2027-02-29", "2027-13-01", "2027-2-1", ""]) {
+      expect(isSelectableDate(date), date).toBe(false);
     }
   });
 });

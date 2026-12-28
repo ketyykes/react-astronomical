@@ -37,6 +37,8 @@ export default {
       moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
       planets:
         "When and where to see each of the seven planets tonight, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them.",
+      "solar-system":
+        "Where the eight planets are around the Sun on any day from 1900 to 2100, with their distances from the Sun and Earth and the light time.",
       iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
       launches:
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
@@ -55,7 +57,7 @@ export default {
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Birthday as YYYY-MM-DD, from 1900-01-01 to today in the city. Required for birthday; there is no default.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For solar-system it is the date of the planet positions: up to 2100-12-31, defaulting to today in the city.",
     },
   },
   format: {

@@ -61,12 +61,17 @@ export function PlanetTable({ planets, city }: { planets: VisiblePlanet[]; city:
           </tbody>
         </table>
       )}
-      <Link
-        to={getCityPath("/planets")}
-        className="mt-3 inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-      >
-        {t("planets.guide")}
-      </Link>
+      <div className="mt-3 flex flex-wrap gap-x-6">
+        {(["/planets", "/solar-system"] as const).map((path) => (
+          <Link
+            key={path}
+            to={getCityPath(path)}
+            className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          >
+            {t(path === "/planets" ? "planets.guide" : "planets.map")}
+          </Link>
+        ))}
+      </div>
     </ContentSection>
   );
 }
