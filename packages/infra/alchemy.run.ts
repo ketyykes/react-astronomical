@@ -40,6 +40,9 @@ export default Alchemy.Stack(
       compatibility: {
         flags: ["nodejs_compat"],
       },
+      // 命中時由 Cloudflare 直接回應，不執行 Worker；存多久由 apps/web/workers/page-cache.ts 的標頭決定。
+      // 靜態檔的請求也會因此計入 Workers 的請求數。舊版頁面指向的檔案部署後就不存在，不可跨版本沿用
+      cache: { enabled: true, crossVersionCache: false },
       env: {
         VITE_SERVER_URL: serverWorker.url.as<string>(),
         // 公開 API 與 MCP 的流量限制，每個 IP 合計。次數與週期需與

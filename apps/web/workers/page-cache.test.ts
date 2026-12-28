@@ -75,11 +75,14 @@ describe("頁面快取", () => {
     expect(render).toHaveBeenCalledOnce();
     expect(second.body).toBe(first.body);
     expect(second.response.status).toBe(200);
-    // 除了存放的秒數，標頭與第一次完全相同；瀏覽器仍然不儲存頁面
-    const { age, ...headers } = Object.fromEntries(second.response.headers);
-    expect(age).toBe("40");
-    expect(headers).toEqual(Object.fromEntries(first.response.headers));
-    expect(headers["cache-control"]).toBe("no-store");
+    // 除了給 Cloudflare 的時間，標頭與第一次完全相同；瀏覽器仍然不儲存頁面
+    const getHeaders = ({ headers }: Response) => {
+      const copy = new Headers(headers);
+      copy.delete("Cloudflare-CDN-Cache-Control");
+      return Object.fromEntries(copy);
+    };
+    expect(getHeaders(second.response)).toEqual(getHeaders(first.response));
+    expect(second.response.headers.get("Cache-Control")).toBe("no-store");
   });
 
   test("stale_page_is_served_and_refreshed", async () => {
@@ -174,6 +177,68 @@ describe("頁面快取", () => {
     // 沒有填生日的頁面可以快取
     await get("/birthday");
     expect(cache.put).toHaveBeenCalledOnce();
+  });
+
+  test("edge_cache_uses_remaining_time", async () => {
+    const EDGE = "Cloudflare-CDN-Cache-Control";
+    const first = await get("/moon");
+    // 剛產生：1 分鐘內最新，之後 9 分鐘先用舊的
+    expect(first.response.headers.get(EDGE)).toBe(
+      "public, max-age=60, stale-while-revalidate=540, stale-if-error=1740",
+    );
+    // 瀏覽器仍然不儲存
+    expect(first.response.headers.get("Cache-Control")).toBe("no-store");
+
+    // 已經存放 40 秒與 5 分鐘，兩層合計不超過 10 分鐘
+    vi.advanceTimersByTime(40_000 - 100);
+    expect((await get("/moon")).response.headers.get(EDGE)).toBe(
+      "public, max-age=20, stale-while-revalidate=540, stale-if-error=1740",
+    );
+    vi.advanceTimersByTime(260_000 - 100);
+    expect((await get("/moon")).response.headers.get(EDGE)).toBe(
+      "public, max-age=0, stale-while-revalidate=300, stale-if-error=1500",
+    );
+    // 過境與發射不使用舊的
+    expect((await get("/iss")).response.headers.get(EDGE)).toBe("public, max-age=60");
+  });
+
+  test("timeless_pages_are_kept_for_a_day", async () => {
+    for (const path of ["/black-hole", "/en/exoplanets?planet=ross-128-b", "/scale.data"]) {
+      const { body, response } = await get(path);
+      expect(response.headers.get("Cloudflare-CDN-Cache-Control"), path).toBe(
+        "public, max-age=86400",
+      );
+      vi.advanceTimersByTime(5 * 60 * 60_000);
+      expect((await get(path)).body, path).toBe(body);
+      // 新的部署會重新產生
+      expect((await get(path, undefined, "b")).body, path).not.toBe(body);
+    }
+  });
+
+  test("uncacheable_responses_are_marked_no_store", async () => {
+    const getEdge = async (path: string, response?: Response, init?: RequestInit) => {
+      if (response) render.mockResolvedValueOnce(response);
+      return (await get(path, init)).response.headers.get("Cloudflare-CDN-Cache-Control");
+    };
+    const json = { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" };
+    for (const [path, response, init] of [
+      ["/login"],
+      ["/dashboard.data"],
+      ["/birthday?date=1995-08-17"],
+      // API 要計入流量限制，即使本身可以快取
+      ["/api/v1/moon", new Response("{}", { headers: json })],
+      ["/moon", createPage("找不到", { status: 404 })],
+      ["/calendar", new Response(null, { status: 302, headers: { Location: "/calendar/2027" } })],
+      ["/moon", createPage("登入", { headers: { "Set-Cookie": "session=1" } })],
+      // 沒有標示時間的回應，Cloudflare 預設會存 2 小時
+      ["/robots.txt", new Response("User-agent: *", { headers: { "Content-Type": "text/plain" } })],
+      ["/moon", undefined, { method: "POST" }],
+    ] as [string, Response?, RequestInit?][]) {
+      expect(await getEdge(path, response, init), path).toBe("no-store");
+    }
+    // 自己標示了公開時間的資源照原本的規則
+    const calendar = { "Content-Type": "text/calendar", "Cache-Control": "public, max-age=21600" };
+    expect(await getEdge("/calendar.ics", new Response("", { headers: calendar }))).toBeNull();
   });
 
   test("page_renders_when_cache_fails", async () => {
