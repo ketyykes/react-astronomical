@@ -18,6 +18,7 @@ export default {
   iss: { title: "國際太空站", tagline: "什麼時候抬頭，看得到它飛過你的城市。" },
   launches: { title: "火箭發射", tagline: "下一枚火箭什麼時候、從哪裡升空。" },
   probes: { title: "深空探測器", tagline: "飛得最遠的五艘太空船，現在到哪裡了。" },
+  history: { title: "太空史上的今天", tagline: "今天是哪一次登月、發射或發現的週年？" },
   mars: { title: "火星", tagline: "現在離我們多遠，什麼時候適合出發。" },
   "mars-landings": { title: "火星登陸地點", tagline: "每一次軟著陸在哪裡，哪些還在運作。" },
   lab: { title: "宇宙實驗室", tagline: "沒辦法親身體驗的事，用物理公式算給你看。" },

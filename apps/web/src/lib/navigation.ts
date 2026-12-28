@@ -8,7 +8,7 @@ export const NAV_ITEMS = [
   { path: "/planets", key: "planets", related: ["/solar-system", "/exoplanets"] },
   { path: "/iss", key: "iss" },
   { path: "/launches", key: "launches" },
-  { path: "/probes", key: "probes" },
+  { path: "/probes", key: "probes", related: ["/history"] },
   { path: "/mars", key: "mars", related: ["/mars-landings"] },
   {
     path: "/lab",

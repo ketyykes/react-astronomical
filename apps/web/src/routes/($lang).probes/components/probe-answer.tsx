@@ -53,6 +53,12 @@ export function ProbeAnswer({ probe }: { probe: ProbeStatus }) {
                 className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
+            history: (
+              <Link
+                to={getCityPath("/history")}
+                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
           }}
         />
       </p>

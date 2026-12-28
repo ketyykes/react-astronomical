@@ -2,7 +2,7 @@ export default {
   meta: {
     title: "給開發者與 AI｜天文資料 API、Markdown 與 MCP",
     description:
-      "免金鑰取得今晚天空、日月食、流星雨、月相、行星、太空站過境、極光、火箭發射、深空探測器、火星與星座的資料。附 JSON API、Markdown、MCP 與行事曆訂閱的範例，可以直接複製使用。",
+      "免金鑰取得今晚天空、日月食、流星雨、月相、行星、太空站過境、極光、火箭發射、深空探測器、火星、太空史與星座的資料。附 JSON API、Markdown、MCP 與行事曆訂閱的範例，可以直接複製使用。",
   },
   title: "給開發者與 AI",
   intro:
@@ -36,6 +36,8 @@ export default {
       launches: "全球接下來的火箭發射，包含時間、火箭、任務與發射場。",
       probes: "航海家、先鋒與新視野號現在的距離、訊號時間與速度。",
       mars: "火星現在的距離與亮度，以及接下來的火星衝與出發窗口。",
+      history:
+        "太空史上某個月日發生過的大事，包含年份、說明與來源。清單經過挑選，當天沒有收錄時 events 是空的，next 是下一個有大事的日子。",
       birthday:
         "某個生日那晚的星空：月相、看得到的行星與太陽所在的星座，還有在七顆行星上的年齡和生日星。一定要給 date。",
       constellations:
@@ -47,14 +49,14 @@ export default {
     note: "除了 birthday 的 date，都可以省略。寫錯名稱或代碼時會回傳 400，不會改用預設值。",
     // 鍵值是 API 參數的名稱，每一種都要有
     descriptions: {
-      city: "觀測城市，預設 taipei。可用的代碼有 {{cities}}。發射、探測器與火星的內容不分城市，但時刻仍以這個城市的當地時間表示。",
+      city: "觀測城市，預設 taipei。可用的代碼有 {{cities}}。發射、探測器、火星與太空史的內容不分城市，但時刻仍以這個城市的當地時間表示。",
       place:
         "極光地點，預設 yellowknife（黃刀鎮）。其他可用的代碼有 fairbanks、reykjavik、tromso、abisko、rovaniemi、queenstown 與 hobart。時刻以這個地點的當地時間表示。",
       lang: "名稱與引用網頁的語言，可用 zh-TW（預設）或 en。",
       id: "星座的代稱，是 IAU 縮寫的小寫，例如獵戶座是 ori。省略時列出全部 88 個的摘要。",
       limit: "要列出幾項天象，1 到 20，預設 5。",
       month: "月曆的月份，格式是 YYYY-MM，從 1900-01 到 2100-12，預設為該城市的本月。",
-      date: "格式是 YYYY-MM-DD，從 1900-01-01 開始。birthday 是生日，必填，最晚到該城市的今天；solar-system 是行星位置的日期，最晚到 2100-12-31，預設為該城市的今天。",
+      date: "格式是 YYYY-MM-DD，從 1900-01-01 開始。birthday 是生日，必填，最晚到該城市的今天；solar-system 是行星位置的日期，最晚到 2100-12-31，預設為該城市的今天。history 只要月日，格式是 MM-DD，預設也是該城市的今天。",
     },
   },
   format: {

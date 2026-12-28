@@ -215,6 +215,28 @@ const FIGURES: Record<PagePath, Figure> = {
   "/probes": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/history": {
+    // 清單頁沒有圖形，列出幾件大事的日期，標出首次登月
+    render: () => {
+      const ids = [
+        "gagarin",
+        "hubble-launch",
+        "apollo-11-landing",
+        "voyager-1-launch",
+        "sputnik-1",
+        "apollo-8-earthrise",
+      ];
+      const rows = ids.map((id) => {
+        const date = document.querySelector(`#${id} time`)!.getAttribute("datetime")!;
+        const [year, month, day] = date.split("-").map(Number);
+        const color = id === "apollo-11-landing" ? "text-primary" : "";
+        return `<li class="flex flex-1 items-center justify-between tabular-nums ${color}">
+          <span class="text-5xl">${month}/${day}</span><span class="text-3xl">${year}</span>
+        </li>`;
+      });
+      return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
+    },
+  },
   "/mars": {
     // 切到下一個出發窗口，畫面會多出飛往火星的軌道
     prepare: async (page) => {

@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, the aurora, rocket launches, deep space probes, Mars and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, the aurora, rocket launches, deep space probes, Mars, space history and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -41,6 +41,8 @@ export default {
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",
       mars: "The current distance and brightness of Mars, its next oppositions and the next launch windows.",
+      history:
+        "What happened in space on a given month and day, with the year, a description and the source. The list is a selection: when nothing is listed for the day, events is empty, and next gives the following day that has events.",
       birthday:
         "The sky on the night of a birthday: Moon phase, visible planets and the constellation the Sun was in, plus ages on seven planets and a birthday star. The date is required.",
       constellations:
@@ -51,7 +53,7 @@ export default {
     title: "Parameters",
     note: "All of them are optional except date for birthday. A misspelled name or code returns 400 instead of falling back to a default.",
     descriptions: {
-      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars list the same things for every city, but times are still given in local time for it.",
+      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes, Mars and space history list the same things for every city, but times are still given in local time for it.",
       place:
         "Aurora destination, yellowknife by default. The other codes are fairbanks, reykjavik, tromso, abisko, rovaniemi, queenstown and hobart. Times are given in local time for it.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
@@ -59,7 +61,7 @@ export default {
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For solar-system it is the date of the planet positions: up to 2100-12-31, defaulting to today in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For solar-system it is the date of the planet positions: up to 2100-12-31, defaulting to today in the city. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {

@@ -19,6 +19,7 @@ const ENDPOINTS = {
   launches: "get_rocket_launches",
   probes: "get_deep_space_probes",
   mars: "get_mars",
+  history: "get_space_history",
   birthday: "get_birthday_sky",
   constellations: "get_constellations",
 };
