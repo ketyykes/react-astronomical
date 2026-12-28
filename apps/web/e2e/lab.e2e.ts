@@ -9,6 +9,7 @@ test("lab_lists_experiments", async ({ page }) => {
         ["蟲洞", "/wormhole", "站在蟲洞前"],
         ["時間膨脹", "/time-dilation", "時間就過得愈慢"],
         ["星球重力", "/gravity", "誰最晚落地"],
+        ["宇宙的大小", "/scale", "往外縮放"],
         ["生日星空", "/birthday", "你出生那晚"],
       ],
     ],
@@ -19,6 +20,7 @@ test("lab_lists_experiments", async ({ page }) => {
         ["Wormhole", "/en/wormhole", "in front of a wormhole"],
         ["Time dilation", "/en/time-dilation", "the slower your time runs"],
         ["Planet gravity", "/en/gravity", "who lands last"],
+        ["Size of the universe", "/en/scale", "zoom out"],
         ["Birthday sky", "/en/birthday", "the night you were born"],
       ],
     ],
@@ -44,6 +46,7 @@ test("lab_navigation_covers_experiments", async ({ page }) => {
     "/wormhole",
     "/time-dilation",
     "/gravity",
+    "/scale",
     "/birthday",
   ]) {
     await page.goto(path);

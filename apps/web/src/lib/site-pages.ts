@@ -31,6 +31,7 @@ export const PUBLIC_PAGES = [
   { path: "/wormhole", namespace: "wormhole" },
   { path: "/time-dilation", namespace: "time-dilation" },
   { path: "/gravity", namespace: "gravity" },
+  { path: "/scale", namespace: "scale" },
   { path: "/birthday", namespace: "birthday" },
   { path: "/widgets", namespace: "widgets" },
   { path: "/developers", namespace: "developers" },
