@@ -151,3 +151,34 @@ test("constellation_filter_matches_names", async ({ page, browser, baseURL }) =>
   await expect(plainPage.getByRole("searchbox")).toBeHidden();
   await context.close();
 });
+
+test("constellation_filter_waits_for_ime_composition", async ({ page }) => {
+  await page.goto("/constellations");
+  const search = page.getByRole("searchbox", { name: "找星座" });
+  const items = page.getByRole("main").getByRole("listitem");
+  const status = page.getByRole("status");
+  // 篩選有反應代表已 hydrate
+  await search.fill("獵戶");
+  await expect(items).toHaveCount(1);
+  await search.fill("");
+  await expect(items).toHaveCount(88);
+
+  // 注音輸入法還在組字時，欄位裡是注音，清單維持不變
+  const client = await page.context().newCDPSession(page);
+  for (const text of ["ㄊ", "ㄊㄧ", "ㄊㄧㄢ", "天"]) {
+    await client.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+    await expect(search).toHaveValue(text);
+    await expect(items).toHaveCount(88);
+    await expect(status).toBeEmpty();
+  }
+
+  // 選好字之後才篩選
+  await client.send("Input.insertText", { text: "天鵝" });
+  await expect(search).toHaveValue("天鵝");
+  await expect(items).toHaveCount(1);
+  await expect(items).toContainText("天鵝座");
+});

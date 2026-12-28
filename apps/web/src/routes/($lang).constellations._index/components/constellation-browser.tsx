@@ -128,7 +128,13 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
           autoComplete="off"
           enterKeyHint="search"
           placeholder={t("list.filter.placeholder")}
-          onChange={(event) => setQuery(event.currentTarget.value)}
+          // 注音等輸入法組字時，欄位裡還不是要找的字，選好字才篩選
+          onChange={(event) => {
+            if (!(event.nativeEvent as InputEvent).isComposing) {
+              setQuery(event.currentTarget.value);
+            }
+          }}
+          onCompositionEnd={(event) => setQuery(event.currentTarget.value)}
           className="mt-3 h-11 w-full max-w-sm rounded-sm border border-input bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
         />
         <p role="status" className="mt-2 min-h-6 max-w-prose text-pretty">
