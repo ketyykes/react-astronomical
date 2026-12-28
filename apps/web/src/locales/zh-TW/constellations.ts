@@ -88,6 +88,8 @@ export default {
     single: "{{month}}",
     range: "{{from}}到 {{to}}",
   },
+  // 中心最高的仰角；接近 0 度與 10 度時不取整數，才不會和看不到的原因矛盾
+  heights: { about: "約 {{degrees}} 度", under: "不到 {{degrees}} 度" },
   latitudes: {
     north: "北緯約 {{degrees}} 度",
     south: "南緯約 {{degrees}} 度",
@@ -95,6 +97,9 @@ export default {
     northOf: "{{latitude}}以北",
     southOf: "{{latitude}}以南",
     between: "{{south}}到{{north}}",
+    // 接在「要」後面；緯度取整數後和所在城市相同時，寫出來會像自相矛盾
+    beyond: "到{{latitudes}}",
+    slightlyBeyond: "比{{city}}再往{{direction}}一點",
   },
   list: {
     answer:
@@ -132,7 +137,7 @@ export default {
       none: "整個看不到",
       star: "看得到{{star}}",
       stars: "看得到{{star}}等 {{count}} 顆星",
-      low: "中心最高約 {{altitude}} 度",
+      low: "中心最高{{height}}",
       belowHorizon: "中心永遠在地平線下",
     },
   },
@@ -159,21 +164,20 @@ export default {
       none: "今晚（{{date}}）看不到{{name}}，下一個適合的月份是 {{month}}。",
     },
     hidden: {
-      low: "在{{city}}看不到{{name}}：它的中心最高只有約 {{altitude}} 度，離地平線太近。",
-      grazing: "在{{city}}看不到{{name}}：它的中心最高只有約 {{altitude}} 度，幾乎貼著地平線。",
+      low: "在{{city}}看不到{{name}}：它的中心最高{{height}}，離地平線太近。",
+      grazing: "在{{city}}看不到{{name}}：它的中心最高{{height}}，幾乎貼著地平線。",
       belowHorizon: "在{{city}}看不到{{name}}：它的中心永遠在地平線下。",
-      latitude: "要到{{latitudes}}才看得清楚。",
+      latitude: "要{{place}}才看得清楚。",
       cities: "選單裡看得到的城市有<cities/>。",
     },
     partial: {
-      low: "在{{city}}看不到完整的{{name}}：它的中心最高只有約 {{altitude}} 度，離地平線太近。",
-      grazing:
-        "在{{city}}看不到完整的{{name}}：它的中心最高只有約 {{altitude}} 度，幾乎貼著地平線。",
+      low: "在{{city}}看不到完整的{{name}}：它的中心最高{{height}}，離地平線太近。",
+      grazing: "在{{city}}看不到完整的{{name}}：它的中心最高{{height}}，幾乎貼著地平線。",
       belowHorizon: "在{{city}}看不到完整的{{name}}：它的中心永遠在地平線下。",
       star: "不過看得到其中的{{star}}，它在 {{months}}晚上 9 點左右位置最高，往{{direction}}方看，仰角約 {{altitude}} 度。",
       stars:
         "不過看得到其中的{{stars}}。最亮的{{star}}在 {{months}}晚上 9 點左右位置最高，往{{direction}}方看，仰角約 {{altitude}} 度。",
-      latitude: "要到{{latitudes}}才看得清楚整個星座。",
+      latitude: "要{{place}}才看得清楚整個星座。",
     },
     note: {
       center: "「位置最高」以星座的中心計算。",

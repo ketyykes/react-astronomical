@@ -86,6 +86,7 @@ export default {
     single: "in {{month}}",
     range: "from {{from}} to {{to}}",
   },
+  heights: { about: "about {{degrees}}°", under: "less than {{degrees}}°" },
   latitudes: {
     north: "about {{degrees}}° N",
     south: "about {{degrees}}° S",
@@ -93,6 +94,8 @@ export default {
     northOf: "north of {{latitude}}",
     southOf: "south of {{latitude}}",
     between: "between {{south}} and {{north}}",
+    beyond: "{{latitudes}}",
+    slightlyBeyond: "a little farther {{direction}} than {{city}}",
   },
   list: {
     answer:
@@ -131,7 +134,7 @@ export default {
       none: "Not visible",
       star: "{{star}} is visible",
       stars: "{{count}} stars visible, including {{star}}",
-      low: "center reaches about {{altitude}}°",
+      low: "center reaches {{height}}",
       belowHorizon: "center never rises",
     },
   },
@@ -159,23 +162,23 @@ export default {
       none: "You can't see {{name}} tonight ({{date}}). The next good month is {{month}}.",
     },
     hidden: {
-      low: "You can't see {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, too close to the horizon.",
+      low: "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:
-        "You can't see {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
+        "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
       belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
-      latitude: "You need to be {{latitudes}} to see it well.",
+      latitude: "You need to be {{place}} to see it well.",
       cities: "Cities on this site where you can see it: <cities/>.",
     },
     partial: {
-      low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, too close to the horizon.",
+      low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:
-        "You can't see all of {{name}} from {{city}}: at its highest, its center is only about {{altitude}}° up, almost on the horizon.",
+        "You can't see all of {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
       belowHorizon:
         "You can't see all of {{name}} from {{city}}: its center is always below the horizon.",
       star: "You can still see {{star}}, highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
       stars:
         "You can still see {{stars}}. The brightest, {{star}}, is highest around 9 p.m. {{months}}. Look {{direction}}, about {{altitude}}° up.",
-      latitude: "You need to be {{latitudes}} to see the whole constellation well.",
+      latitude: "You need to be {{place}} to see the whole constellation well.",
     },
     note: {
       center: "“Highest” refers to the center of the constellation.",

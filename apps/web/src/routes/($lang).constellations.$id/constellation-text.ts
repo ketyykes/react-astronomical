@@ -1,7 +1,8 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
-import { formatMonthName, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
+import type { City } from "@/lib/cities";
+import { formatMonthName, getPeakHeight, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
 
 import type { CityView } from "./constellation-details.server";
@@ -49,11 +50,21 @@ export function getNextMonthText({ visibility }: CityView, locale: Locale): stri
   return formatMonthName(visibility.nextMonth!, locale);
 }
 
-function getReasonKey(altitude: number) {
-  if (altitude <= 0) {
-    return "belowHorizon";
+/** 看不到或看不完整的原因 */
+function getReasonText(
+  t: ConstellationText,
+  status: "partial" | "hidden",
+  altitude: number,
+  values: { name: string; city: string },
+): string {
+  const height = getPeakHeight(altitude);
+  if (!height) {
+    return t(`detail.${status}.belowHorizon`, values);
   }
-  return altitude <= GRAZING_ALTITUDE ? "grazing" : "low";
+  return t(`detail.${status}.${altitude <= GRAZING_ALTITUDE ? "grazing" : "low"}`, {
+    ...values,
+    height: t(`heights.${height.key}`, { degrees: height.degrees }),
+  });
 }
 
 /**
@@ -63,32 +74,28 @@ function getReasonKey(altitude: number) {
 export function getAnswerSentences(
   t: ConstellationText,
   { id, visibility, visibleStars }: CityView,
-  cityName: string,
+  city: City,
   locale: Locale,
 ): string[] {
   const { status, culmination, visibleLatitudes, bestMonths } = visibility;
-  const altitude = Math.round(culmination.altitude);
-  const values = { name: t(`names.${id}`), city: cityName, altitude };
+  const values = {
+    name: t(`names.${id}`),
+    city: t(`cities:${city.id}`),
+    direction: t(`common:directions.${getDirectionKey(culmination.azimuth)}`),
+  };
 
   if (status === "visible") {
     const isOverhead = culmination.altitude >= OVERHEAD_ALTITUDE;
     const best = t(isOverhead ? "detail.bestOverhead" : "detail.best", {
       ...values,
       months: getMonthsText(t, bestMonths, locale),
-      direction: t(`common:directions.${getDirectionKey(culmination.azimuth)}`),
+      altitude: Math.round(culmination.altitude),
     });
     return visibility.isCircumpolar ? [best, t("detail.circumpolar", values)] : [best];
   }
 
-  // 只需要說出離這個城市較近的那一側
-  const limit =
-    culmination.azimuth === 180
-      ? { south: -90, north: visibleLatitudes.north }
-      : { south: visibleLatitudes.south, north: 90 };
-  const reason = t(`detail.${status}.${getReasonKey(altitude)}`, values);
-  const latitude = t(`detail.${status}.latitude`, {
-    latitudes: getVisibleLatitudesText(t, limit),
-  });
+  const reason = getReasonText(t, status, culmination.altitude, values);
+  const latitude = t(`detail.${status}.latitude`, { place: getPlaceText() });
   if (status === "hidden") {
     return [reason, latitude];
   }
@@ -102,6 +109,19 @@ export function getAnswerSentences(
     altitude: Math.round(brightest.culmination.altitude),
   });
   return [reason, star, latitude];
+
+  // 只說出離這個城市較近的那一側
+  function getPlaceText(): string {
+    const isSouth = culmination.azimuth === 180;
+    const limit = isSouth ? visibleLatitudes.north : visibleLatitudes.south;
+    if (Math.round(limit) === Math.round(city.latitude)) {
+      return t("latitudes.slightlyBeyond", values);
+    }
+    const latitude = getLatitudeText(t, limit);
+    return t("latitudes.beyond", {
+      latitudes: t(isSouth ? "latitudes.southOf" : "latitudes.northOf", { latitude }),
+    });
+  }
 }
 
 /** 網頁的標題與描述；view 為預設城市的結果，star 為最亮的恆星名稱 */
@@ -109,13 +129,13 @@ export function getPageText(
   t: ConstellationText,
   view: CityView,
   star: string,
-  cityName: string,
+  city: City,
   locale: Locale,
 ) {
   const name = t(`names.${view.id}`);
   const isVisible = view.visibility.status === "visible";
   // 看得到時第一句就是答案；看不到時還要說明去哪裡才看得到
-  const answer = getAnswerSentences(t, view, cityName, locale)
+  const answer = getAnswerSentences(t, view, city, locale)
     .slice(0, isVisible ? 1 : 2)
     .join(locale === "en" ? " " : "");
   return {

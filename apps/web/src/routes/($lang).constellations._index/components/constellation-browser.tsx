@@ -5,7 +5,7 @@ import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { IauConstellationId } from "@/lib/astronomy/constellation-ids";
 import type { City } from "@/lib/cities";
-import { formatMonthName, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
+import { formatMonthName, getPeakHeight, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
 import { formatTime } from "@/lib/format-time";
 
@@ -73,8 +73,13 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
         count: star.count,
       });
     }
-    const degrees = Math.round(altitude);
-    return t(degrees > 0 ? "list.hidden.low" : "list.hidden.belowHorizon", { altitude: degrees });
+    const height = getPeakHeight(altitude);
+    if (!height) {
+      return t("list.hidden.belowHorizon");
+    }
+    return t("list.hidden.low", {
+      height: t(`heights.${height.key}`, { degrees: height.degrees }),
+    });
   }
 
   const tonightGroups = list.tonight.map(({ period, items }) => ({

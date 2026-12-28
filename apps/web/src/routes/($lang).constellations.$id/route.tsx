@@ -44,7 +44,7 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   return {
     details,
     city,
-    page: getPageText(t, defaultView, details.stars[0].name, t(`cities:${defaultCity.id}`), locale),
+    page: getPageText(t, defaultView, details.stars[0].name, defaultCity, locale),
   };
 }
 

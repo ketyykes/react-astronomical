@@ -30,7 +30,7 @@ export function ConstellationAnswer({
     <div className="space-y-4">
       <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
         <p>
-          {joinSentences(getAnswerSentences(t, details, t(`cities:${city.id}`), locale))}
+          {joinSentences(getAnswerSentences(t, details, city, locale))}
           {elsewhere.length > 0 && (
             <>
               {separator}

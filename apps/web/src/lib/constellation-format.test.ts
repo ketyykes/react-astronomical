@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { formatMonthName, isCrossingMeridian } from "./constellation-format";
+import { formatMonthName, getPeakHeight, isCrossingMeridian } from "./constellation-format";
 
 describe("星座頁共用的格式", () => {
   test("meridian_allows_rounding_error", () => {
@@ -10,6 +10,13 @@ describe("星座頁共用的格式", () => {
     for (const azimuth of [2, 90, 178, 182, 270]) {
       expect(isCrossingMeridian(azimuth), String(azimuth)).toBe(false);
     }
+  });
+
+  test("peak_height_does_not_round_across_limits", () => {
+    expect(getPeakHeight(9.71)).toEqual({ key: "under", degrees: 10 });
+    expect(getPeakHeight(9.4)).toEqual({ key: "about", degrees: 9 });
+    expect(getPeakHeight(0.46)).toEqual({ key: "under", degrees: 1 });
+    expect(getPeakHeight(-0.2)).toBeNull();
   });
 
   test("month_name_follows_locale", () => {
