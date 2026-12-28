@@ -110,7 +110,7 @@ describe("當地看不到的日食與月食", () => {
 });
 
 test("local_totality_uses_local_duration", () => {
-  // 最長的地點是 5 分 15 秒，雪梨只有不到 4 分鐘
+  // 最長的地點是 5 分 10 秒，雪梨只有不到 4 分鐘
   const { highlight } = getTexts("sydney", "2028-07-22", "total-solar-eclipse-2028-07-22");
   expect(highlight).toBe("雪梨看得到日全食，14:01 太陽會完全被遮住，前後約 3 分 49 秒。");
 });
