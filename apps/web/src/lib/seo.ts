@@ -1,6 +1,7 @@
 import type { MetaDescriptor } from "react-router";
 
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { getShareImage, SHARE_IMAGE } from "@/lib/share-image";
 import resources from "@/locales";
 
 const OG_LOCALES: Record<Locale, string> = { "zh-TW": "zh_TW", en: "en_US" };
@@ -60,6 +61,7 @@ export function buildMeta({
   jsonLd?: object;
 }): MetaDescriptor[] {
   const url = `${origin}${localizePath(path, locale)}`;
+  const image = getShareImage(path, locale);
 
   const meta: MetaDescriptor[] = [
     { title },
@@ -76,7 +78,12 @@ export function buildMeta({
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: resources[locale].common.site.name },
     { property: "og:locale", content: OG_LOCALES[locale] },
-    { name: "twitter:card", content: "summary" },
+    { property: "og:image", content: `${origin}${image.path}` },
+    { property: "og:image:type", content: SHARE_IMAGE.type },
+    { property: "og:image:width", content: String(SHARE_IMAGE.width) },
+    { property: "og:image:height", content: String(SHARE_IMAGE.height) },
+    { property: "og:image:alt", content: image.alt },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
   if (jsonLd) meta.push({ "script:ld+json": jsonLd });
 
