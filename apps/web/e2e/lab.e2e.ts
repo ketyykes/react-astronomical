@@ -45,7 +45,7 @@ test("lab_navigation_covers_experiments", async ({ page }) => {
     ["/wormhole", "蟲洞"],
     ["/time-dilation", "時間膨脹"],
     ["/gravity", "星球重力"],
-    ["/scale", "宇宙有多大"],
+    ["/scale", "宇宙的大小"],
     ["/birthday", "生日星空"],
   ]) {
     await page.goto(path);

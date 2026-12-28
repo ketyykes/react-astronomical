@@ -492,7 +492,7 @@ test("scale_page_is_linked_and_indexed", async ({ page, request, baseURL }) => {
   await page.goto("/lab");
   await page.getByRole("main").getByRole("link", { name: "宇宙的大小" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("宇宙有多大？");
-  await expectSection(page, "宇宙實驗室", "宇宙有多大");
+  await expectSection(page, "宇宙實驗室", "宇宙的大小");
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const llms = await (await request.get("/llms.txt")).text();

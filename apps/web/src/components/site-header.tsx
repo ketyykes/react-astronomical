@@ -16,7 +16,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b print:hidden">
-      <div className="mx-auto flex max-w-6xl items-center px-4 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6">
         <Link
           to={toLocalizedPath("/")}
           className="my-4 flex items-center gap-3 outline-offset-4 outline-ring focus-visible:outline-2"
@@ -37,7 +37,7 @@ export function SiteHeader() {
           {/* 沒有 JavaScript 時選單打不開，改連到頁尾的索引 */}
           <a
             href={`#${ALL_PAGES_ID}`}
-            className="hidden px-2 text-sm underline decoration-border underline-offset-4 noscript:block"
+            className="hidden px-2 text-sm whitespace-nowrap underline decoration-border underline-offset-4 noscript:block"
           >
             {t("nav.allPages")}
           </a>

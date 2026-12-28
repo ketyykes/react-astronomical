@@ -6,27 +6,36 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@react-astronomical/ui/components/navigation-menu";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 
 import { useCityPath } from "@/hooks/use-city-path";
 import { stripLocalePrefix } from "@/i18n/config";
-import { getCurrentPage, NAV_CATEGORIES } from "@/lib/navigation";
+import { getCurrentPage, NAV_CATEGORIES, type NavCategory } from "@/lib/navigation";
 
 /** 寬螢幕的主導覽：依主題分類，展開後列出每一頁與說明；較窄時改用 MobileNav */
 export function MainNav() {
   const { t } = useTranslation();
   const getCityPath = useCityPath();
-  const currentPage = getCurrentPage(stripLocalePrefix(useLocation().pathname));
+  const { pathname } = useLocation();
+  const currentPage = getCurrentPage(stripLocalePrefix(pathname));
+  const [openCategory, setOpenCategory] = useState<NavCategory["key"] | null>(null);
+
+  // 按上一頁或下一頁換頁時也要關閉
+  useEffect(() => setOpenCategory(null), [pathname]);
 
   return (
     <NavigationMenu
       aria-label={t("nav.label")}
+      popupLabel={openCategory ? t(`nav.categories.${openCategory}`) : undefined}
+      value={openCategory}
+      onValueChange={setOpenCategory}
       className="ml-6 hidden justify-start lg:flex noscript:hidden"
     >
       <NavigationMenuList>
         {NAV_CATEGORIES.map(({ key, pages }) => (
-          <NavigationMenuItem key={key}>
+          <NavigationMenuItem key={key} value={key}>
             <NavigationMenuTrigger
               aria-current={pages.some(({ path }) => path === currentPage) ? "true" : undefined}
               className="text-muted-foreground decoration-primary decoration-2 underline-offset-8 hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline data-popup-open:text-foreground"

@@ -103,6 +103,12 @@ test("navigation_marks_current_section", async ({ page }) => {
     await page.goto(path);
     await expectSection(page, category, current);
   }
+  // 展開後標示目前頁面
+  await page.goto("/eclipses", { waitUntil: "networkidle" });
+  await getMenu(page).getByRole("button", { name: "天象" }).click();
+  const popup = page.getByRole("navigation", { name: "天象" });
+  await expect(popup.locator("[aria-current=page]")).toHaveText(/^日月食 /);
+
   // 不屬於任何分類
   await page.goto("/developers");
   await expectSection(page, null, null);
@@ -208,9 +214,73 @@ test("mobile_menu_scrolls_on_short_screens", async ({ page }) => {
       // 文字沒有被切斷
       expect(await link.evaluate((item) => item.scrollWidth <= item.clientWidth)).toBe(true);
     }
-    await menu.getByRole("link", { name: last }).scrollIntoViewIfNeeded();
+    // 用滾輪捲動，scrollIntoView 連不能捲動的容器也會捲
+    await menu.hover();
+    await page.mouse.wheel(0, 5000);
     await expect(menu.getByRole("link", { name: last })).toBeInViewport({ ratio: 1 });
     await expectNoOverflow(page, path);
+  }
+});
+
+test("history_navigation_closes_menus", async ({ page }) => {
+  await page.goto("/mars", { waitUntil: "networkidle" });
+  await page
+    .getByRole("navigation", { name: "所有頁面" })
+    .getByRole("link", { name: "日月食" })
+    .click();
+  await expect(page).toHaveURL("/eclipses");
+  await getMenu(page).getByRole("button", { name: "天象" }).click();
+  const meteors = page.getByRole("link", { name: /^流星雨 / });
+  await expect(meteors).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL("/mars");
+  await expect(meteors).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goForward();
+  await expect(page).toHaveURL("/eclipses");
+  const menu = await openMobileMenu(page);
+  await page.goBack();
+  await expect(page).toHaveURL("/mars");
+  await expect(menu).toHaveCount(0);
+});
+
+test("navigation_shows_keyboard_focus", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const expectOutline = () =>
+    expect
+      .poll(() =>
+        page.evaluate(() => {
+          const { outlineStyle, outlineWidth } = getComputedStyle(document.activeElement!);
+          return `${outlineStyle} ${outlineWidth}`;
+        }),
+      )
+      .toBe("solid 2px");
+  const events = getMenu(page).getByRole("button", { name: "天象" });
+  await events.focus();
+  await page.keyboard.press("Enter");
+  await expect(events).toHaveAttribute("aria-expanded", "true");
+  await expectOutline();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: /^日月食 / })).toBeFocused();
+  await expectOutline();
+});
+
+test("navigation_fits_enlarged_text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [path, name] of [
+    ["/", "選單"],
+    ["/en/lab", "Menu"],
+  ] as const) {
+    await page.goto(path);
+    // 等同把瀏覽器的預設字級從 16px 調成 24px
+    await page.addStyleTag({ content: "html { font-size: 24px }" });
+    await expectNoOverflow(page, path);
+    const menu = await openMobileMenu(page, name);
+    for (const link of await menu.getByRole("link").all()) {
+      const overflow = await link.evaluate((item) => item.scrollWidth - item.clientWidth);
+      expect(overflow, await link.innerText()).toBeLessThanOrEqual(0);
+    }
   }
 });
 

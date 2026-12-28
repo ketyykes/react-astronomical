@@ -22,12 +22,15 @@ export function SiteFooter() {
     <footer className="border-t print:hidden">
       <nav
         id={ALL_PAGES_ID}
-        aria-label={t("nav.allPages")}
+        aria-labelledby={`${ALL_PAGES_ID}-title`}
         className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 pt-8 text-sm sm:grid-cols-3 sm:px-6 lg:grid-cols-5"
       >
+        <h2 id={`${ALL_PAGES_ID}-title`} className="sr-only">
+          {t("nav.allPages")}
+        </h2>
         {NAV_CATEGORIES.map((category) => (
           <section key={category.key}>
-            <h2 className="text-muted-foreground">{t(`nav.categories.${category.key}`)}</h2>
+            <h3 className="text-muted-foreground">{t(`nav.categories.${category.key}`)}</h3>
             <NavLinks
               category={category}
               className="mt-2"

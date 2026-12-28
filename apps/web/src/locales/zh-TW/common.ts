@@ -19,7 +19,7 @@ export default {
     // 選單裡的簡短名稱與說明
     pages: {
       home: { name: "今晚的星空", note: "此刻的星圖、日落與天黑時刻" },
-      stargazing: { name: "適合觀星嗎", note: "今晚與接下來兩晚的雲量" },
+      stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
       moon: { name: "月相", note: "今天的月亮與每月月曆" },
       constellations: { name: "星座", note: "今晚看得到的，以及全部 88 個" },
@@ -43,7 +43,7 @@ export default {
       wormhole: { name: "蟲洞", note: "穿過去會看到什麼樣的天空" },
       timeDilation: { name: "時間膨脹", note: "飛得愈快，時間過得愈慢" },
       gravity: { name: "星球重力", note: "你在其他星球有多重" },
-      scale: { name: "宇宙有多大", note: "從人一路放大到可觀測宇宙" },
+      scale: { name: "宇宙的大小", note: "從人一路放大到可觀測宇宙" },
       birthday: { name: "生日星空", note: "你出生那晚的天空" },
     },
   },

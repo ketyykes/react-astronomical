@@ -9,6 +9,7 @@ import {
 import { MenuIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import { NAV_CATEGORIES } from "@/lib/navigation";
 
@@ -20,7 +21,11 @@ const WIDE_SCREEN = "(width >= 64rem)";
 /** 較窄螢幕的主導覽：漢堡按鈕與從右側滑出的選單，一次列出所有分類與頁面 */
 export function MobileNav() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+
+  // 按上一頁或下一頁換頁時也要關閉
+  useEffect(() => setIsOpen(false), [pathname]);
 
   // 開啟時轉成寬螢幕，按鈕會消失，選單也要關閉，否則背景仍然不能捲動
   useEffect(() => {
@@ -43,10 +48,7 @@ export function MobileNav() {
       >
         <MenuIcon className="size-5" />
       </SheetTrigger>
-      <SheetContent
-        showCloseButton={false}
-        className="overflow-y-auto overscroll-contain data-[side=right]:w-[calc(100%-3rem)]"
-      >
+      <SheetContent className="overflow-y-auto overscroll-contain data-[side=right]:w-[calc(100%-3rem)]">
         <div className="flex items-center justify-between py-2 pr-2 pl-5">
           <SheetTitle className="text-lg font-bold">{t("nav.menu")}</SheetTitle>
           <SheetClose
@@ -64,7 +66,7 @@ export function MobileNav() {
               <NavLinks
                 category={category}
                 onNavigate={() => setIsOpen(false)}
-                className="grid grid-cols-2 gap-x-3"
+                className="grid grid-cols-[repeat(auto-fill,minmax(max(6.5rem,40%),1fr))] gap-x-3"
                 linkClassName="flex min-h-11 items-center py-1 font-bold decoration-primary decoration-2 underline-offset-4 -outline-offset-2 outline-ring focus-visible:outline-2 aria-[current=page]:underline"
               />
             </section>
