@@ -60,12 +60,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     source: `${WIKIPEDIA}/Luna_1`,
     text: {
       "zh-TW": {
-        title: "蘇聯發射月球 1 號，首次飛向月球",
+        title: "月球 1 號升空，首次有太空船飛掠月球",
         description:
           "月球 1 號原本要撞擊月球，結果從旁邊約 6,000 公里處飛過，成為第一個脫離地球軌道、繞著太陽轉的人造物體。",
       },
       en: {
-        title: "Luna 1 sets off for the Moon",
+        title: "Luna 1 launches and becomes the first spacecraft to fly past the Moon",
         description:
           "The Soviet probe was meant to hit the Moon but missed by about 6,000 km (3,700 miles). It became the first human-made object to leave Earth orbit and circle the Sun.",
       },
@@ -127,7 +127,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
   {
     id: "slim",
     date: "2024-01-19",
-    source: "https://global.jaxa.jp/press/2024/01/20240120-1_e.html",
+    source: `${WIKIPEDIA}/Smart_Lander_for_Investigating_Moon`,
     path: "/moon-landings?site=slim",
     text: {
       "zh-TW": {
@@ -173,24 +173,24 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       en: {
         title: "Three astronauts die in the Apollo 1 fire",
         description:
-          "Gus Grissom, Ed White and Roger Chaffee were killed when fire broke out in their command module during a rehearsal on the launch pad.",
+          "Gus Grissom, Ed White and Roger Chaffee were killed when fire broke out in their command module during a rehearsal on the launch pad. The first crewed Apollo flight was delayed as a result.",
       },
     },
   },
   {
     id: "formosat-1",
     date: "1999-01-27",
-    source: `${WIKIPEDIA}/1999_in_spaceflight`,
+    source: `${WIKIPEDIA}/FORMOSAT-1`,
     text: {
       "zh-TW": {
         title: "台灣第一顆衛星福衛一號升空",
         description:
-          "福衛一號從美國佛羅里達州發射，當時叫做中華衛星一號，用來觀測海洋與電離層，服役約五年半。",
+          "福衛一號從美國佛羅里達州發射，當時叫做中華衛星一號，用來觀測海洋與電離層，服役約五年半。發射時佛羅里達州還是 1 月 26 日晚上。",
       },
       en: {
         title: "Taiwan's first satellite, FORMOSAT-1, launches",
         description:
-          "Then known as ROCSAT-1, it lifted off from Florida and spent about five and a half years studying the oceans and the ionosphere.",
+          "Then known as ROCSAT-1, it lifted off from Florida and spent about five and a half years studying the oceans and the ionosphere. It was still the evening of January 26 in Florida.",
       },
     },
   },
@@ -386,7 +386,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
   {
     id: "glenn-orbit",
     date: "1962-02-20",
-    source: `${NASA}/mission/mercury-atlas-6-friendship-7/`,
+    source: `${WIKIPEDIA}/Mercury-Atlas_6`,
     text: {
       "zh-TW": {
         title: "葛倫成為第一個繞行地球的美國人",
@@ -526,12 +526,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       "zh-TW": {
         title: "信使號成為第一艘繞行水星的太空船",
         description:
-          "NASA 的信使號發射後飛了將近七年才進入水星軌道，一直觀測到 2015 年，最後撞上水星表面。",
+          "NASA 的信使號發射後飛了將近七年才進入水星軌道，一直觀測到 2015 年，最後撞上水星表面。當時美國還是 3 月 17 日晚上。",
       },
       en: {
         title: "MESSENGER becomes the first spacecraft to orbit Mercury",
         description:
-          "NASA's probe took nearly seven years to get there and kept working until 2015, when it hit the planet's surface.",
+          "NASA's probe took nearly seven years to get there and kept working until 2015, when it hit the planet's surface. It was still the evening of March 17 in the United States.",
       },
     },
   },
@@ -718,7 +718,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       en: {
         title: "China launches Dong Fang Hong 1, its first satellite",
         description:
-          "At 173 kg (381 lb) it was heavier than any other country's first satellite, and it broadcast the song it was named after.",
+          "At 173 kg (381 lb) it was heavier than the first satellites of the four countries before it, and it broadcast the song it was named after.",
       },
     },
   },
@@ -830,7 +830,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     path: "/moon-landings",
     text: {
       "zh-TW": {
-        title: "甘迺迪提出十年內把人送上月球",
+        title: "甘迺迪提出在 1960 年代結束前登月",
         description:
           "美國總統甘迺迪向國會提議，在 1960 年代結束前讓人登上月球並安全返回。當時美國的載人太空飛行只有 15 分鐘。",
       },
@@ -1078,7 +1078,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       en: {
         title: "Mariner 4 takes the first close-up pictures of Mars",
         description:
-          "It was the first successful flight past Mars, and the first close look at another planet. It was still July 14 in the United States.",
+          "It was the first successful flight past Mars, and the first time another planet was photographed up close. It was still July 14 in the United States.",
       },
     },
   },
@@ -1400,7 +1400,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
   {
     id: "roman-launch",
     date: "2026-08-30",
-    source: `${NASA_SCIENCE}/mission/roman-space-telescope/`,
+    source: `${WIKIPEDIA}/Nancy_Grace_Roman_Space_Telescope`,
     text: {
       "zh-TW": {
         title: "羅曼太空望遠鏡升空",
@@ -1461,7 +1461,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
         description: "蘇聯的月球 2 號是第一個碰到其他天體的人造物體。撞擊時莫斯科已是 9 月 14 日。",
       },
       en: {
-        title: "Luna 2 becomes the first object sent to another world",
+        title: "Luna 2 becomes the first object to reach another world",
         description:
           "The Soviet probe hit the Moon at 21:02 UTC, making it the first human-made object to touch another celestial body. It was already September 14 in Moscow.",
       },
@@ -1470,7 +1470,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
   {
     id: "first-gravitational-waves",
     date: "2015-09-14",
-    source: "https://www.ligo.caltech.edu/detection",
+    source: `${WIKIPEDIA}/First_observation_of_gravitational_waves`,
     path: "/black-hole",
     text: {
       "zh-TW": {
@@ -1803,12 +1803,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       "zh-TW": {
         title: "水手 9 號進入火星軌道",
         description:
-          "它是第一艘繞行其他行星的太空船。等全球沙塵暴平息後，它繪製火星地圖，拍到巨大的火山與乾涸的河谷。",
+          "它是第一艘繞行其他行星的太空船。等全球沙塵暴平息後，它繪製火星地圖，拍到巨大的火山與乾涸的河谷。當時美國東部還是 11 月 13 日晚上。",
       },
       en: {
         title: "Mariner 9 goes into orbit around Mars",
         description:
-          "It was the first spacecraft to orbit another planet. Once a global dust storm had cleared, it mapped giant volcanoes and dried-up river valleys.",
+          "It was the first spacecraft to orbit another planet. Once a global dust storm had cleared, it mapped giant volcanoes and dried-up river valleys. It was still the evening of November 13 on the US East Coast.",
       },
     },
   },
@@ -2049,7 +2049,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
           "SpaceX 的第一節火箭直立降落在佛羅里達州，離發射不到十分鐘。當地還是 12 月 21 日晚上。",
       },
       en: {
-        title: "A Falcon 9 booster flies back and lands",
+        title: "A Falcon 9 booster flies back and lands for the first time",
         description:
           "After sending satellites toward orbit, SpaceX's first stage returned to stand upright in Florida less than ten minutes after liftoff. It was still the evening of December 21 there.",
       },

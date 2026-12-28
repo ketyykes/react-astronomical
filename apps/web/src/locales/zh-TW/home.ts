@@ -17,7 +17,7 @@ export default {
   more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<birthday>你出生那晚的星空</birthday>。",
   history: {
     today: "太空史上的今天：{{year}} 年，<event>{{title}}</event>。",
-    next: "太空史上的下一則大事，{{date}}：{{year}} 年，<event>{{title}}</event>。",
+    next: "太空史上的下一則：{{date}}，<event>{{title}}</event>（{{year}} 年）。",
   },
   experiments: { all: "看每個實驗的說明" },
   maps: {

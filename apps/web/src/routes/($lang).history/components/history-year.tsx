@@ -14,11 +14,9 @@ import type { HistoryListItem } from "../history-page.server";
 const SOURCE_NAMES: Record<string, string> = {
   "www.nasa.gov": "NASA",
   "science.nasa.gov": "NASA",
-  "global.jaxa.jp": "JAXA",
   "www.eso.org": "ESO",
   "www.eoportal.org": "eoPortal",
   "www.isro.gov.in": "ISRO",
-  "www.ligo.caltech.edu": "LIGO",
   "www.asc-csa.gc.ca": "CSA",
 };
 
@@ -117,7 +115,7 @@ function EventRow({ event, label }: { event: HistoryListItem; label: string | nu
     <li
       id={id}
       className={cn(
-        "relative grid scroll-mt-12 grid-cols-[4.5rem_1fr] gap-x-3 border-b py-4 sm:grid-cols-[6rem_1fr] lg:scroll-mt-4 print:grid-cols-[4rem_1fr] print:break-inside-avoid print:py-2",
+        "relative grid scroll-mt-12 grid-cols-[4.5rem_1fr] gap-x-3 border-b py-4 sm:grid-cols-[6rem_1fr] lg:scroll-mt-4 print:break-inside-avoid print:py-2",
         // 今天或下一則在左側多一條細線
         label && "before:absolute before:inset-y-4 before:-left-3 before:w-px before:bg-primary",
       )}

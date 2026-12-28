@@ -18,7 +18,6 @@ export function HistoryAnswer({
 }) {
   const { t } = useTranslation("history");
   const { locale } = useLocale();
-  const [nextEvent] = next.events;
   const format = (value: string) => formatDate(new Date(value), locale, "UTC");
 
   return (
@@ -35,20 +34,23 @@ export function HistoryAnswer({
       ))}
       {events.length === 0 && (
         <>
-          <p className="text-lg leading-relaxed">{t("answer.none", { date: format(date) })}</p>
-          <AnswerItem event={nextEvent}>
-            <Trans
-              t={t}
-              i18nKey="answer.next"
-              values={{
-                date: format(next.date),
-                year: nextEvent.year,
-                title: nextEvent.title,
-                count: next.days,
-              }}
-              components={{ event: <EventLink id={nextEvent.id} /> }}
-            />
-          </AnswerItem>
+          <p className="text-lg leading-relaxed text-pretty">
+            {t(next.days === 1 ? "answer.noneUntilTomorrow" : "answer.none", {
+              date: format(date),
+              days: next.days,
+              next: format(next.date),
+            })}
+          </p>
+          {next.events.map((event) => (
+            <AnswerItem key={event.id} event={event}>
+              <Trans
+                t={t}
+                i18nKey="answer.next"
+                values={{ year: event.year, title: event.title }}
+                components={{ event: <EventLink id={event.id} /> }}
+              />
+            </AnswerItem>
+          ))}
         </>
       )}
     </div>

@@ -12,14 +12,13 @@ export default {
   answer: {
     event_one: "On this day in {{year}}, {{count}} year ago: <event>{{title}}</event>.",
     event_other: "On this day in {{year}}, {{count}} years ago: <event>{{title}}</event>.",
-    none: "Nothing is listed for {{date}}.",
-    next_one: "The next entry is tomorrow, {{date}}: <event>{{title}}</event> ({{year}}).",
-    next_other:
-      "The next entry is on {{date}}, in {{count}} days: <event>{{title}}</event> ({{year}}).",
+    none: "Nothing is listed for {{date}}. The next entry is in {{days}} days, on {{next}}:",
+    noneUntilTomorrow: "Nothing is listed for {{date}}. The next entry is tomorrow, {{next}}:",
+    next: "<event>{{title}}</event> ({{year}}).",
   },
   list: {
     title: "The whole year",
-    note: "All dates are in Universal Time (UTC), so some differ by a day from the date you may know; the description says so when they do. The list covers milestones in space exploration and major discoveries, not every launch.",
+    note: "All dates are in Universal Time (UTC), and when a date differs from the one usually given, the description says so. The list covers milestones in space exploration and major discoveries, not every launch.",
     months: "Months",
     today: "Today",
     next: "Next",

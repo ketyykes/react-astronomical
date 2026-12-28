@@ -11,13 +11,13 @@ export default {
     // 同一天有多則時各自成句
     event_one: "{{year}} 年的今天，<event>{{title}}</event>，距今 {{count}} 年。",
     event_other: "{{year}} 年的今天，<event>{{title}}</event>，距今 {{count}} 年。",
-    none: "{{date}}沒有收錄的大事。",
-    next_one: "下一則是明天，{{date}}：{{year}} 年，<event>{{title}}</event>。",
-    next_other: "下一則是 {{count}} 天後的{{date}}：{{year}} 年，<event>{{title}}</event>。",
+    none: "{{date}}沒有收錄的大事，下一則在 {{days}} 天後，{{next}}：",
+    noneUntilTomorrow: "{{date}}沒有收錄的大事，下一則就在明天，{{next}}：",
+    next: "{{year}} 年，<event>{{title}}</event>。",
   },
   list: {
     title: "整年的大事",
-    note: "日期一律是世界時（UTC），可能和你習慣的日期差一天，這種情形會在說明裡寫出來。收錄的是探索太空的里程碑與重要的天文發現，不是每一次發射。",
+    note: "日期一律是世界時（UTC），和常見的日期不同時，會在說明裡寫出來。收錄的是探索太空的里程碑與重要的天文發現，不是每一次發射。",
     months: "月份",
     today: "今天",
     next: "下一則",
