@@ -40,9 +40,16 @@ test("developers_page_has_examples", async ({ page, request, baseURL }) => {
     for (const { name } of get.parameters) {
       await expect(endpoint, path).toContainText(name);
     }
-    // 生日星空不在主導覽，說明頁沒有列出對應網頁的連結
-    await expect(endpoint.getByRole("link"), path).toHaveCount(path === "/api/v1/birthday" ? 1 : 2);
+    const links = endpoint.getByRole("link");
+    await expect(links, path).toHaveCount(2);
+    // 有必填參數的端點附上範例值，連結才打得開
+    const href = (await links.first().getAttribute("href"))!;
+    for (const { name } of get.parameters.filter((parameter: any) => parameter.required)) {
+      expect(href, path).toContain(`${name}=`);
+    }
   }
+  const birthdayLink = endpoints.getByRole("link", { name: "/api/v1/birthday", exact: true });
+  expect((await request.get((await birthdayLink.getAttribute("href"))!)).status()).toBe(200);
 
   // 錯誤範例與實際回應相同
   const error = await request.get("/api/v1/tonight?location=tokyo");

@@ -58,6 +58,7 @@ function getStarTiming(star: BirthdayStarResult) {
 export const birthday = defineResource({
   slug: "birthday",
   toolName: "get_birthday_sky",
+  example: { date: "1995-08-17" },
   title: "Birthday sky",
   description:
     "The evening sky over a city on a birthday (Moon phase, naked-eye planets, the constellation the Sun was really in), the age on seven other planets, and a star whose distance in light-years is close to the age. Requires date. Weather is not included.",

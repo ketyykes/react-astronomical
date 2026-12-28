@@ -31,6 +31,8 @@ export interface AgentResource<
   title: string;
   description: string;
   input: Input;
+  // 有必填參數時的範例值，文件用來組成可直接開啟的網址
+  example?: Record<string, string>;
   output: Output;
   // 對應網頁的路徑，不含語系前綴
   path: string;
