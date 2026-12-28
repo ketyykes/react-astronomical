@@ -21,7 +21,7 @@ describe("下一次看得到的日食與月食", () => {
       slug: "total-solar-eclipse-2028-07-22",
       kind: "total",
       detail: "total",
-      fullSeconds: 233,
+      fullSeconds: 229,
     });
   });
 

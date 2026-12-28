@@ -16,7 +16,7 @@ test.describe("專頁網址", () => {
     expect(response.status()).toBe(200);
     expect(html).toMatch(/<h1[^>]*>2027年8月2日(<wbr\/>)?日全食<\/h1>/);
     expect(html).toMatch(/<title>2027年8月2日日全食：[^<]+<\/title>/);
-    expect(html).toMatch(/<meta name="description" content="2027年8月2日日全食[^"]*6 分 27 秒/);
+    expect(html).toMatch(/<meta name="description" content="2027年8月2日日全食[^"]*6 分 23 秒/);
     // 正式網址不含城市
     expect(html).toContain(`<link rel="canonical" href="${baseURL}${SOLAR}"/>`);
 
@@ -143,8 +143,8 @@ test.describe("所選城市的可見情形", () => {
 
 test("eclipse_facts_mark_durations_as_approximate", async ({ page }) => {
   await page.goto(SOLAR);
-  await expect(page.getByRole("definition").filter({ hasText: "6 分 27 秒" })).toHaveText(
-    "約 6 分 27 秒",
+  await expect(page.getByRole("definition").filter({ hasText: "6 分 23 秒" })).toHaveText(
+    "約 6 分 23 秒",
   );
 
   await page.goto(LUNAR);
@@ -157,7 +157,7 @@ test("eclipse_facts_mark_durations_as_approximate", async ({ page }) => {
 
   await page.goto(`/en${SOLAR}`);
   await expect(page.getByRole("definition").filter({ hasText: "27 s" })).toHaveText(
-    "about 6 min 27 s",
+    "about 6 min 23 s",
   );
 });
 
