@@ -48,6 +48,36 @@ function getGlobeImage() {
   return document.querySelector("[data-globe]")!.outerHTML;
 }
 
+/** 圖上的行星畫在畫布上，調整成分享圖的比例、放大文字後換成截圖 */
+async function replaceExoplanetChart(page: Page) {
+  const zoom = 1.6;
+  const stage = page.getByRole("application");
+  await stage.locator("canvas").waitFor();
+  await stage.evaluate((el, ratio) => {
+    // 畫布依 devicePixelRatio 決定解析度，放大後才不會模糊
+    Object.defineProperty(window, "devicePixelRatio", { value: ratio });
+    // 最後一個記號是選取的行星
+    el.lastElementChild!.remove();
+    // 截圖固定在左上角，內容不受頁面版面影響
+    Object.assign(el.style, {
+      position: "fixed",
+      inset: "0 auto auto 0",
+      zIndex: "50",
+      width: `${580 / ratio}px`,
+      height: `${630 / ratio}px`,
+      aspectRatio: "auto",
+      border: "none",
+      zoom: String(ratio),
+    });
+  }, zoom);
+  // 等畫布依新的大小重畫
+  await page.waitForTimeout(500);
+  const image = (await stage.screenshot()).toString("base64");
+  await stage.evaluate((el, data) => {
+    el.outerHTML = `<img data-chart src="data:image/png;base64,${data}" alt="" class="size-full" />`;
+  }, image);
+}
+
 const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
@@ -151,6 +181,11 @@ const FIGURES: Record<PagePath, Figure> = {
       const map = document.querySelector('[data-testid="orbit-neptune"]')!.closest("svg")!;
       return map.outerHTML;
     },
+  },
+  "/exoplanets": {
+    prepare: replaceExoplanetChart,
+    isFullBleed: true,
+    render: () => document.querySelector("[data-chart]")!.outerHTML,
   },
   "/iss": {
     isFullBleed: true,

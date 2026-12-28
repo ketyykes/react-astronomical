@@ -21,6 +21,7 @@ export const PUBLIC_PAGES = [
   { path: "/moon-landings", namespace: "moon-landings" },
   { path: "/planets", namespace: "planets" },
   { path: "/solar-system", namespace: "solar-system" },
+  { path: "/exoplanets", namespace: "exoplanets" },
   { path: "/iss", namespace: "iss" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },

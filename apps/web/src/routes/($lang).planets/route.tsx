@@ -18,6 +18,9 @@ import { PlanetList } from "./components/planet-list";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
 
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
@@ -50,7 +53,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 }
 
 export default function Planets({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["planets", "cities"]);
+  const { t } = useTranslation(["planets", "cities", "exoplanets"]);
   const { city, now, night, events } = loaderData;
   const getCityPath = useCityPath();
 
@@ -70,12 +73,14 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         </div>
         <div>
           <PlanetsAnswer night={night} now={now} city={city} />
-          <Link
-            to={getCityPath("/solar-system")}
-            className="mt-3 inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-          >
-            {t("map")}
-          </Link>
+          <div className="mt-3 flex flex-col items-start">
+            <Link to={getCityPath("/solar-system")} className={LINK_CLASS}>
+              {t("map")}
+            </Link>
+            <Link to={getCityPath("/exoplanets")} className={LINK_CLASS}>
+              {t("exoplanets:link")}
+            </Link>
+          </div>
         </div>
       </div>
       <NightTimeline night={night} now={now} city={city} />

@@ -11,6 +11,10 @@ export default {
   "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，現在怎麼樣了。" },
   planets: { title: "今晚的行星", tagline: "看得到哪幾顆、幾點看、往哪個方向找。" },
   "solar-system": { title: "太陽系俯瞰圖", tagline: "八顆行星現在在哪裡，哪一顆離地球最近。" },
+  exoplanets: {
+    title: "系外行星",
+    tagline: "六千多顆行星，和地球、木星比大小。",
+  },
   iss: { title: "國際太空站", tagline: "什麼時候抬頭，看得到它飛過你的城市。" },
   launches: { title: "火箭發射", tagline: "下一枚火箭什麼時候、從哪裡升空。" },
   probes: { title: "深空探測器", tagline: "飛得最遠的五艘太空船，現在到哪裡了。" },

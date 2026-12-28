@@ -35,6 +35,10 @@ export default {
     title: "Solar system map",
     tagline: "Where the eight planets are now, and which one is closest to Earth.",
   },
+  exoplanets: {
+    title: "Exoplanets",
+    tagline: "Over 6,000 planets beyond the solar system, next to Earth and Jupiter.",
+  },
   iss: { title: "Space station", tagline: "When to look up and see it cross your sky." },
   launches: { title: "Rocket launches", tagline: "When and where the next rocket lifts off." },
   probes: {
