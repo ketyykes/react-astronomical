@@ -58,12 +58,13 @@ export const BLACK_HOLES = [
     lightYearsRange: [5.22e7, 5.74e7],
     sources: ["https://iopscience.iop.org/article/10.3847/2041-8213/ab0ec7"],
   },
-  // Mehrgan 等人 2019：由星系中心恆星的運動測得 (4.0 ± 0.8) × 10¹⁰ 倍太陽質量；距離為新聞稿的約略值
+  // Mehrgan 等人 2019：由星系中心恆星的運動測得 (4.0 ± 0.8) × 10¹⁰ 倍太陽質量，
+  // 光度距離 252.8 百萬秒差距
   {
     id: "holmberg-15a",
     solarMasses: 4e10,
     massRange: [3.2e10, 4.8e10],
-    lightYears: 7e8,
+    lightYears: 8.2e8,
     lightYearsRange: null,
     sources: ["https://arxiv.org/abs/1907.10608"],
   },
