@@ -14,12 +14,7 @@ import {
 } from "@/lib/astronomy/tonight.server";
 import type { City, CityId } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
-import {
-  getCloudCover,
-  getForecast,
-  type CloudCover,
-  type WeatherForecast,
-} from "@/lib/weather.server";
+import { getCloudCover, getForecast, type WeatherForecast } from "@/lib/weather.server";
 
 // 適合、看運氣、不適合；沒有足夠的雲量預報時為 unknown
 export type StargazingRating = "good" | "mixed" | "poor" | "unknown";
@@ -27,7 +22,8 @@ export type StargazingRating = "good" | "mixed" | "poor" | "unknown";
 export interface StargazingHour {
   // 整點
   time: Date;
-  cloud: CloudCover | null;
+  // 總雲量（%）
+  cloud: number | null;
   // 該整點天色是否全暗
   isDark: boolean;
   isMoonUp: boolean;
@@ -55,6 +51,8 @@ export interface StargazingNight {
   rating: StargazingRating;
   // 雲量最少的時段；不適合或無法判斷時為 null
   window: StargazingWindow | null;
+  // 還沒過去的天黑時段裡最低的雲量（%）；沒有預報時為 null
+  minCloud: number | null;
   // 建議時段內月亮在天上，且被照亮超過一半
   isMoonlit: boolean;
   // 逐時預報只涵蓋部分天黑時段時，預報結束的時刻；完整涵蓋或沒有預報時為 null
@@ -139,23 +137,20 @@ function computeNightSky(nightStart: Date, city: City): NightSky {
 
 const cache = new Map<CityId, { key: number; skies: NightSky[] }>();
 
-// 今晚與接下來兩晚；同一城市在同一晚的結果不變，保留最近一次以節省 CPU 時間
-function getNightSkies(now: Date, city: City): NightSky[] {
+// 今晚起的 count 晚；同一城市在同一晚的結果不變，保留算過的以節省 CPU 時間
+function getNightSkies(now: Date, city: City, count: number): NightSky[] {
   let nightStart = getNightStart(now, city);
   const key = nightStart.getTime();
   const cached = cache.get(city.id);
-  if (cached?.key === key) {
-    return cached.skies;
-  }
+  const skies = cached?.key === key ? cached.skies : [];
 
-  const skies: NightSky[] = [];
-  while (skies.length < NIGHT_COUNT) {
-    skies.push(computeNightSky(nightStart, city));
+  for (let index = 0; index < count; index++) {
+    skies[index] ??= computeNightSky(nightStart, city);
     // 相鄰正午相隔 23 至 25 小時
     nightStart = getLatestNoon(new Date(nightStart.getTime() + 25 * HOUR), city);
   }
   cache.set(city.id, { key, skies });
-  return skies;
+  return skies.slice(0, count);
 }
 
 // 依條件切成連續的區段；缺資料的整點也會切斷
@@ -242,7 +237,7 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     ({ time }) => time >= dark.start && time < dark.end && getEnd(time) > now.getTime(),
   );
   const slots = remaining.flatMap(({ time, cloud }): Slot[] =>
-    cloud ? [{ start: time.getTime(), end: getEnd(time), cloud: cloud.total }] : [],
+    cloud === null ? [] : [{ start: time.getTime(), end: getEnd(time), cloud }],
   );
   const isPartial = slots.length > 0 && slots.length < remaining.length;
 
@@ -256,6 +251,7 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     hours,
     rating,
     window,
+    minCloud: slots.length > 0 ? Math.min(...slots.map(({ cloud }) => cloud)) : null,
     isMoonlit:
       window !== null &&
       moonIllumination > 0.5 &&
@@ -264,15 +260,24 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
   };
 }
 
+/** 只判斷今晚，首頁使用 */
+export function getStargazingTonight(
+  now: Date,
+  city: City,
+  forecast: WeatherForecast | null,
+): StargazingNight {
+  return rateNight(getNightSkies(now, city, 1)[0], now, forecast);
+}
+
 /** 今晚與接下來兩晚的天色、月光、雲量與判斷；沒有預報時仍有天色與月亮 */
 export function getStargazing(now: Date, city: City, forecast: WeatherForecast | null): Stargazing {
-  const nights = getNightSkies(now, city).map((sky) => rateNight(sky, now, forecast));
+  const nights = getNightSkies(now, city, NIGHT_COUNT).map((sky) => rateNight(sky, now, forecast));
   // 舊資料已無法判斷任何一晚時，視同沒有天氣資料
   const hasForecast = nights.some(({ rating }) => rating !== "unknown");
   return { updatedAt: hasForecast && forecast ? forecast.updatedAt : null, nights };
 }
 
-/** 取得預報並判斷；頁面、API 與首頁共用 */
+/** 取得預報並判斷；頁面與 API 共用 */
 export async function loadStargazing(now: Date, city: City): Promise<Stargazing> {
   return getStargazing(now, city, await getForecast(city, now));
 }

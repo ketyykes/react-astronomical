@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { getStargazing } from "@/lib/astronomy/stargazing.server";
+import { getStargazing, getStargazingTonight } from "@/lib/astronomy/stargazing.server";
 import { resolveCity } from "@/lib/cities";
 import type { WeatherForecast } from "@/lib/weather.server";
 
@@ -15,9 +15,7 @@ function createForecast(start: string, clouds: number[]): WeatherForecast {
   const from = Date.parse(start);
   return {
     updatedAt: new Date(from),
-    clouds: new Map(
-      clouds.map((total, index) => [from + index * HOUR, { total, low: 0, medium: 0, high: 0 }]),
-    ),
+    clouds: new Map(clouds.map((total, index) => [from + index * HOUR, total])),
   };
 }
 
@@ -120,7 +118,8 @@ describe("每晚的判斷", () => {
     expect(updatedAt).toBeNull();
     expect(nights.map(({ date }) => date)).toEqual(["2027-01-07", "2027-01-08", "2027-01-09"]);
     for (const night of nights) {
-      expect(night).toMatchObject({ rating: "unknown", window: null, hasDarkness: true });
+      expect(night).toMatchObject({ rating: "unknown", window: null, minCloud: null });
+      expect(night.hasDarkness).toBe(true);
       expect(night.moonIllumination).toBeLessThan(0.1);
       // 日落到日出之間的整點
       expect(night.hours).toHaveLength(13);
@@ -145,10 +144,21 @@ describe("每晚的判斷", () => {
     expect(ending).toMatchObject({ date: "2027-01-07", rating: "unknown", isOver: true });
   });
 
+  test("tonight_alone_matches_first_night", () => {
+    const forecast = createForecast("2027-01-07T19:00:00+08:00", Array(48).fill(20));
+    // 先只算今晚，再算三晚
+    const tonight = getStargazingTonight(noMoonAfternoon, taipei, forecast);
+    const { nights } = getStargazing(noMoonAfternoon, taipei, forecast);
+
+    expect(nights).toHaveLength(3);
+    expect(nights[0]).toEqual(tonight);
+  });
+
   test("partly_forecast_night_is_marked", () => {
     // 11 個天黑的整點中只有 6 個有預報
     expect(getTaipeiNight(Array(6).fill(90))).toMatchObject({
       rating: "poor",
+      minCloud: 90,
       forecastEnd: taipeiTime("08T01:00"),
     });
     // 不到一半時不下結論，但已有兩小時少雲就足以判斷為適合

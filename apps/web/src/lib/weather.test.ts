@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { getStargazing } from "@/lib/astronomy/stargazing.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import { createForecastLoader, getCloudCover } from "@/lib/weather.server";
+import {
+  createForecastLoader,
+  getCloudCover,
+  QUICK_WAIT_MS,
+  waitBriefly,
+} from "@/lib/weather.server";
 
 const HOUR = 3_600_000;
 // 台北 12/28 傍晚 5 點
@@ -20,12 +25,7 @@ function createEntry(time: Date, total: number, isHourly = true) {
     time: time.toISOString().replace(".000Z", "Z"),
     data: {
       instant: {
-        details: {
-          cloud_area_fraction: total,
-          cloud_area_fraction_low: 1,
-          cloud_area_fraction_medium: 2,
-          cloud_area_fraction_high: 3,
-        },
+        details: { cloud_area_fraction: total },
       },
       ...(isHourly && { next_1_hours: { summary: { symbol_code: "fair_night" } } }),
       next_6_hours: { summary: { symbol_code: "fair_night" } },
@@ -147,18 +147,53 @@ describe("天氣預報", () => {
     fetchMock.mockResolvedValueOnce(createResponse(body));
     const forecast = await createForecastLoader()(taipei, START);
 
-    expect(getCloudCover(forecast, hoursLater(1.9))).toEqual({
-      total: 40,
-      low: 1,
-      medium: 2,
-      high: 3,
-    });
+    expect(getCloudCover(forecast, hoursLater(1.9))).toBe(40);
     expect(getCloudCover(forecast, hoursLater(2.5))).toBeNull();
-    expect(getCloudCover(forecast, hoursLater(59.9))?.total).toBe(40);
+    expect(getCloudCover(forecast, hoursLater(59.9))).toBe(40);
     // 每 6 小時一筆的資料不算
     expect(getCloudCover(forecast, hoursLater(60))).toBeNull();
     expect(getCloudCover(forecast, hoursLater(-0.1))).toBeNull();
     expect(getCloudCover(null, START)).toBeNull();
+  });
+
+  test("requests_identify_the_site", async () => {
+    // 條款要求標示應用程式與聯絡方式
+    fetchMock.mockImplementation(async () => createResponse(createForecast(START, 10)));
+    await createForecastLoader()(taipei, START);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=25.03&lon=121.56",
+    );
+    expect(new Headers(init?.headers).get("User-Agent")).toBe(
+      "Skywell/1.0 (+https://github.com/ketyykes/react-astronomical)",
+    );
+  });
+
+  test("deprecated_version_is_logged", async () => {
+    // 來源以 203 表示這個版本即將停用，資料仍可使用
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockImplementation(async () =>
+      Response.json(createForecast(START, 10), { status: 203 }),
+    );
+    expect(await createForecastLoader()(taipei, START)).not.toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("deprecated"));
+  });
+
+  test("secondary_pages_wait_briefly", async () => {
+    vi.useFakeTimers();
+    try {
+      // Workers 啟動時會先渲染首頁，那時呼叫 clearTimeout 會拋出錯誤，整頁都無法預先編譯
+      const clear = vi.spyOn(globalThis, "clearTimeout");
+      expect(await waitBriefly(Promise.resolve("forecast"))).toBe("forecast");
+      expect(clear).not.toHaveBeenCalled();
+
+      const slow = waitBriefly(new Promise(() => {}));
+      await vi.advanceTimersByTimeAsync(QUICK_WAIT_MS);
+      expect(await slow).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("coordinates_have_at_most_four_decimals", () => {
