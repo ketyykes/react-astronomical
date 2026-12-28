@@ -437,6 +437,51 @@ test("globe_respects_reduced_motion", async ({ page }) => {
   expect(await countSteps()).toBeLessThanOrEqual(2);
 });
 
+test("leaving_page_stops_globe", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    const pending = new Map<number, FrameRequestCallback>();
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      const id = request(() => {
+        pending.delete(id);
+        // 時間不前進，球體會一直停在轉動途中，離開時必定有還沒執行的影格
+        callback(0);
+      });
+      pending.set(id, callback);
+      return id;
+    };
+    const cancel = window.cancelAnimationFrame.bind(window);
+    window.cancelAnimationFrame = (id) => {
+      pending.delete(id);
+      cancel(id);
+    };
+    // 球體一從畫面移除就輪到下一個影格，偶爾才會遇到的時間差變成每次都會發生
+    new MutationObserver((records) => {
+      const isGlobeRemoved = records.some(({ removedNodes }) =>
+        [...removedNodes].some(
+          (node) => node instanceof Element && node.querySelector("[role=application]"),
+        ),
+      );
+      if (isGlobeRemoved) {
+        document.documentElement.dataset.pendingFrames = String(pending.size);
+        for (const callback of pending.values()) callback(0);
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+
+  const stage = await openGlobe(page);
+  // 剛選取時還在轉動
+  await stage.getByRole("link", { name: "測量員 7 號", exact: true }).click();
+  await page.getByRole("link", { name: "宇宙實驗室", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("宇宙實驗室");
+  await expect(stage).toHaveCount(0);
+
+  await expect(page.locator("html")).toHaveAttribute("data-pending-frames", /^\d+$/);
+  expect(errors).toEqual([]);
+});
+
 test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();

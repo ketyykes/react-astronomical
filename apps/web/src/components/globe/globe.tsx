@@ -2,6 +2,7 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import {
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
   type MouseEvent,
@@ -221,7 +222,9 @@ export function Globe({
     requestDraw();
   });
 
-  useEffect(() => {
+  // 用 useLayoutEffect：離開頁面時 ref 會立刻清空，useEffect 卻可能等到下一個影格之後才清理，
+  // 其間執行的影格與監聽會取不到元素
+  useLayoutEffect(() => {
     const stage = stageRef.current!;
     // 釋放過的環境無法在同一個 canvas 重建，因此每次掛載都建立新的
     const canvas = document.createElement("canvas");
