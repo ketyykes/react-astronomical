@@ -15,6 +15,10 @@ export default {
     title: "Planets tonight",
     tagline: "Which ones you can see, when, and where to look.",
   },
+  "solar-system": {
+    title: "Solar system map",
+    tagline: "Where the eight planets are now, and which one is closest to Earth.",
+  },
   iss: { title: "Space station", tagline: "When to look up and see it cross your sky." },
   launches: { title: "Rocket launches", tagline: "When and where the next rocket lifts off." },
   probes: {

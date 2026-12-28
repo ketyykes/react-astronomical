@@ -93,6 +93,12 @@ const FIGURES: Record<PagePath, Figure> = {
       return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
     },
   },
+  "/solar-system": {
+    render: () => {
+      const map = document.querySelector('[data-testid="orbit-neptune"]')!.closest("svg")!;
+      return map.outerHTML;
+    },
+  },
   "/iss": {
     isFullBleed: true,
     render: () => {

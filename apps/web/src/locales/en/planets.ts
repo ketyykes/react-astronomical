@@ -59,6 +59,7 @@ export default {
     only: "It is highest at {{time}} on {{date}}, {{position}}.",
     faint: "Away from light pollution, you can also find {{planets}} with binoculars.",
   },
+  map: "See where the planets are in the solar system now",
   timeline: {
     title: "Tonight from sunset to sunrise",
     note: "Times are local to {{city}}.",

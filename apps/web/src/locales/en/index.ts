@@ -19,6 +19,7 @@ import probes from "./probes";
 import regions from "./regions";
 import share from "./share";
 import sky from "./sky";
+import solarSystem from "./solar-system";
 import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
 
@@ -44,6 +45,7 @@ export default {
   regions,
   share,
   sky,
+  "solar-system": solarSystem,
   "time-dilation": timeDilation,
   wormhole,
 };
