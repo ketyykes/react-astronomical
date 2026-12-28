@@ -290,9 +290,9 @@ test("chart_points_follow_theme_print_and_zoom", async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 900 });
   await openChart(page);
   // 推估的是空心圓，測量過的是實心圓點
-  const estimated = await readPoint(page, ESTIMATED);
-  expect(estimated.alpha).toBe(0);
-  expect(estimated.edge).toBeGreaterThan(20);
+  // 畫布要等瀏覽器通知大小後才會畫，因此先等到畫出來
+  await expect.poll(async () => (await readPoint(page, ESTIMATED)).edge).toBeGreaterThan(20);
+  expect((await readPoint(page, ESTIMATED)).alpha).toBe(0);
   const measured = await readPoint(page, MEASURED);
   expect(measured.alpha).toBeGreaterThan(100);
   expect(measured.red).toBeLessThan(80);
