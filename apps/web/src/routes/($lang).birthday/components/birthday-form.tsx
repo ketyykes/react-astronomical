@@ -53,8 +53,9 @@ export function BirthdayForm({
     values: { date: initialDate, city: city.id as string },
     // 保留 hydrate 之前已經填好的內容
     resetOptions: { keepDirtyValues: true },
-    // 逐位輸入年份時不要一直改變錯誤訊息
-    reValidateMode: "onBlur",
+    // 逐位輸入年份時不要一直改變錯誤訊息；也不可在失焦時驗證，
+    // 否則按下送出的瞬間訊息消失、按鈕上移，這次點擊就沒有作用
+    reValidateMode: "onSubmit",
   });
   const range = getBirthdayRange(resolveCity(useWatch({ control, name: "city" })), now);
   const [submittedQuery, setSubmittedQuery] = useState<string>();
@@ -72,8 +73,9 @@ export function BirthdayForm({
       onSubmit={handleSubmit((values) => {
         // 送出後不再算是改過，之後按上一頁才會換成網址裡的值
         reset(values, { keepDirtyValues: false });
-        setSubmittedQuery(getQuery(values));
-        return navigate(getQuery(values));
+        const query = getQuery(values);
+        setSubmittedQuery(query);
+        return navigate(query, { replace: query === getQuery({ date, city: city.id }) });
       })}
       className={cn(resultTitle && "border-t pt-6")}
     >

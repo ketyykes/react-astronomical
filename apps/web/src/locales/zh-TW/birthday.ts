@@ -68,6 +68,8 @@ export default {
   star: {
     title: "你的生日星",
     note: "光走 1 年的距離是 1 光年。在{{city}}看得到的星裡，距離的光年數不超過年齡、又最接近的那顆，就是生日星。",
+    noteTraveling:
+      "光走 1 年的距離是 1 光年。要等到年齡超過恆星距離的光年數，才會有生日星；在那之前，先看離你最近的這顆。",
     arrived_one:
       "{{star}}離我們約 {{distance}} 光年。現在傳到地球的星光，大約在 {{year}} 年出發，那時你大約 {{count}} 歲。",
     arrived_other:

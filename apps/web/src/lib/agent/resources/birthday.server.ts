@@ -124,7 +124,7 @@ export const birthday = defineResource({
       )
       .describe("Mercury to Neptune without Earth"),
     birthdayStar: starSchema.describe(
-      "Named star that can be seen from the city at some time of the year, whose distance in light-years is closest to the age without exceeding it",
+      "Named star that can be seen from the city at some time of the year, whose distance in light-years is closest to the age without exceeding it; if the age is below every distance (status traveling), the nearest such star",
     ),
   }),
   path: "/birthday",

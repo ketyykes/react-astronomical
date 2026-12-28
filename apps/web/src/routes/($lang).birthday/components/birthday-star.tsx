@@ -28,11 +28,13 @@ export function BirthdayStar({
   };
 
   let answer: string;
+  let note = t("star.note", values);
   if (star.status === "arrived") {
     const count = Math.round(star.ageAtDeparture);
     const answerKey = count === 0 ? "star.arrivedAtBirth" : "star.arrived";
     answer = t(answerKey, { ...values, count, year: star.departureYear });
   } else {
+    note = t("star.noteTraveling", values);
     answer = t("star.traveling", {
       ...values,
       years: formatNumber(star.yearsRemaining, locale, 1),
@@ -40,7 +42,7 @@ export function BirthdayStar({
   }
 
   return (
-    <ContentSection title={t("star.title")} note={t("star.note", values)}>
+    <ContentSection title={t("star.title")} note={note}>
       <h3 className="text-3xl font-bold sm:text-4xl">{values.star}</h3>
       <p className="mt-3 max-w-prose text-lg leading-relaxed text-pretty">{answer}</p>
       <LightPath star={star} name={values.star} birthYear={date.slice(0, 4)} />

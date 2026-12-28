@@ -123,6 +123,17 @@ test("invalid_birthday_is_explained", async ({ page, browser, baseURL }) => {
   }).toPass();
   await expect(date).toHaveAccessibleDescription(/還沒到/);
   await expect(date).toHaveAttribute("aria-invalid", "true");
+
+  // 改好後點一次就送出：錯誤訊息不可在按下的瞬間消失，讓按鈕從游標下移開
+  await date.fill("1995-08-17");
+  await submit.click({ delay: 100 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/1995年8月17日/);
+
+  // 沒改內容再送出，不多一筆瀏覽紀錄
+  const historyLength = await page.evaluate(() => history.length);
+  await submit.click();
+  await expect(page.getByRole("status").filter({ hasText: "1995年8月17日" })).toBeAttached();
+  expect(await page.evaluate(() => history.length)).toBe(historyLength);
 });
 
 test("birthday_result_describes_sky", async ({ request }) => {

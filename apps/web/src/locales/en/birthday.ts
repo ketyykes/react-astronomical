@@ -75,6 +75,8 @@ export default {
   star: {
     title: "Your birthday star",
     note: "Light covers one light-year in a year. Among the stars you can see from {{city}}, your birthday star is the one whose distance in light-years comes closest to your age without going over.",
+    noteTraveling:
+      "Light covers one light-year in a year. You get a birthday star once your age passes a star's distance in light-years. Until then, here is the nearest one.",
     arrived_one:
       "{{star}} is about {{distance}} light-years away. The light reaching Earth now set out around {{year}}, when you were about {{count}} year old.",
     arrived_other:

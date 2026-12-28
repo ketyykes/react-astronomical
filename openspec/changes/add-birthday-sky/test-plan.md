@@ -4,12 +4,12 @@
 
 ### Requirement: 生日輸入
 
-| Test name                            | Scenario | Assertion                                                             | Why first            | Tier |
-| ------------------------------------ | -------- | --------------------------------------------------------------------- | -------------------- | ---- |
-| `birthday_is_validated_in_city_time` | 日期無效 | `1995-02-30`、`1899-12-31`、明天、`abc` 皆無效；以城市時區判斷今天    | 時區邊界最容易錯     | unit |
-| `submitting_birthday_updates_url`    | 送出生日 | 填表送出 → 網址帶參數、結果出現、重新載入相同；停用 JavaScript 也可用 | 主要流程             | e2e  |
-| `birthday_page_starts_empty`         | 尚未輸入 | HTML 有說明與表單，沒有結果區塊                                       | 首次造訪的畫面       | e2e  |
-| `invalid_birthday_is_explained`      | 日期無效 | 直接開啟無效網址 → 200、說明範圍、表單仍在                            | 分享的網址可能被改壞 | e2e  |
+| Test name                            | Scenario                 | Assertion                                                              | Why first            | Tier |
+| ------------------------------------ | ------------------------ | ---------------------------------------------------------------------- | -------------------- | ---- |
+| `birthday_is_validated_in_city_time` | 日期無效                 | `1995-02-30`、`1899-12-31`、明天、`abc` 皆無效；以城市時區判斷今天     | 時區邊界最容易錯     | unit |
+| `submitting_birthday_updates_url`    | 送出生日                 | 填表送出 → 網址帶參數、結果出現、重新載入相同；停用 JavaScript 也可用  | 主要流程             | e2e  |
+| `birthday_page_starts_empty`         | 尚未輸入                 | HTML 有說明與表單，沒有結果區塊                                        | 首次造訪的畫面       | e2e  |
+| `invalid_birthday_is_explained`      | 日期無效、修正錯誤後送出 | 直接開啟無效網址 → 200、說明範圍、表單仍在；改成有效日期後點一次就送出 | 分享的網址可能被改壞 | e2e  |
 
 ### Requirement: 出生那晚的星空
 
