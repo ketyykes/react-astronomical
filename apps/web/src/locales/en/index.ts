@@ -21,6 +21,7 @@ import moon from "./moon";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
+import scale from "./scale";
 import share from "./share";
 import sky from "./sky";
 import solarSystem from "./solar-system";
@@ -51,6 +52,7 @@ export default {
   planets,
   probes,
   regions,
+  scale,
   share,
   sky,
   "solar-system": solarSystem,
