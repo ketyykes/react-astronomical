@@ -13,7 +13,7 @@ export function SiteFooter() {
   const getCityPath = useCityPath();
 
   return (
-    <footer className="border-t">
+    <footer className="border-t print:hidden">
       <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-4 py-8 text-sm sm:px-6 md:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <p>{t("site.tagline")}</p>

@@ -57,6 +57,33 @@ const FIGURES: Record<PagePath, Figure> = {
     source: "/constellations/ori",
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/calendar": {
+    // 清單頁沒有大圖，改畫一整年每一天的月相，一列是一個月
+    source: "/calendar/2027",
+    isFullBleed: true,
+    render: () => {
+      const day = 86_400_000;
+      const lunation = 29.530588 * day;
+      // 2027 年第一次新月
+      const newMoon = Date.parse("2027-01-07T20:24:00Z");
+      const start = Date.UTC(2027, 0, 1);
+      const discs = Array.from({ length: 365 }, (_, index) => {
+        const date = new Date(start + index * day);
+        const age = ((((date.getTime() - newMoon) / lunation) % 1) + 1) % 1;
+        // 畫法與 MoonDisc 相同：盈月亮在右側，明暗界線是半個橢圓
+        const cosine = Math.cos(age * 2 * Math.PI);
+        const terminator = `A${Math.abs(cosine).toFixed(3)} 1 0 0 ${cosine > 0 ? 0 : 1} 0 -1`;
+        const mirror = age > 0.5 ? " scale(-1 1)" : "";
+        const x = date.getUTCDate() * 18 - 9;
+        const y = date.getUTCMonth() * 48 + 24;
+        return `<g transform="translate(${x} ${y}) scale(7.5)">
+          <circle r="1" class="fill-constellation/30" />
+          <path d="M0-1A1 1 0 0 1 0 1${terminator}" transform="rotate(0)${mirror}" class="fill-moon" />
+        </g>`;
+      });
+      return `<svg viewBox="-11 -27 580 630" class="size-full bg-sky">${discs.join("")}</svg>`;
+    },
+  },
   "/eclipses": {
     source: "/eclipses/total-solar-eclipse-2027-08-02",
     isFullBleed: true,

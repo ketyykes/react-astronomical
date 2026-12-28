@@ -26,6 +26,8 @@ export default defineConfig({
       },
     },
     ssr: {
+      // 區分不同部署的頁面快取，見 workers/page-cache.ts
+      define: { BUILD_ID: JSON.stringify(Date.now().toString(36)) },
       build: {
         rollupOptions: {
           // Worker entry wrapping the React Router request handler; must be absolute

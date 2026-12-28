@@ -38,3 +38,30 @@
   size-adjust: 102%;
   unicode-range: U+0041-005A, U+0061-007A;
 }
+
+/* 列印時主題色一律是亮色（見 globals.css），底色再改為白底黑字 */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  :root {
+    color-scheme: light !important;
+    --background: #fff;
+    --foreground: #000;
+    /* 瀏覽器預設不印底色，反白的按鈕與以底色畫的圖會看不見 */
+    print-color-adjust: exact;
+  }
+  /* 至少一個視窗高的版面會多出一頁空白 */
+  body {
+    display: block;
+    min-height: 0;
+  }
+  /* 固定使用深色的模擬畫面不要切成兩頁 */
+  .dark:not(:root) {
+    break-inside: avoid;
+  }
+  /* 紙張邊界已經留白 */
+  main {
+    padding: 0 !important;
+  }
+}

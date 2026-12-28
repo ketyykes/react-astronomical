@@ -1,6 +1,7 @@
 import aurora from "./aurora";
 import birthday from "./birthday";
 import blackHole from "./black-hole";
+import calendar from "./calendar";
 import cities from "./cities";
 import common from "./common";
 import constellations from "./constellations";
@@ -33,6 +34,7 @@ export default {
   aurora,
   birthday,
   "black-hole": blackHole,
+  calendar,
   cities,
   common,
   constellations,
