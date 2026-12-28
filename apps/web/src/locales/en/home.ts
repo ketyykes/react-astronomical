@@ -25,6 +25,16 @@ export default {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",
   },
+  compass: {
+    start: "Turn with my phone",
+    stop: "Stop turning",
+    waiting: "Reading your phone's direction…",
+    facing: "Facing {{direction}}",
+    help: "Hold your phone flat or raise it to the sky. The direction is approximate. If it seems off, wave your phone in a figure eight.",
+    denied:
+      "The chart can't turn without access to your phone's orientation, so north stays up. To try again on iPhone, quit your browser, come back to this page, tap the button and choose Allow. On Android, allow motion sensors in your browser's site settings.",
+    unavailable: "This device doesn't report a direction, so the chart can't turn. North stays up.",
+  },
   times: {
     title: "Tonight's times",
     note: "Shown in {{city}} local time. The sky is fully dark once the Sun is 18° below the horizon; first light is when it climbs back to 18°.",

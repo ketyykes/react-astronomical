@@ -2,7 +2,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
-import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
@@ -18,6 +17,7 @@ import { ExperimentLinks } from "./components/experiment-links";
 import { PlanetTable } from "./components/planet-table";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
+import { TurningChart } from "./components/turning-chart";
 import { UpcomingEvents } from "./components/upcoming-events";
 import { getUpcomingItems } from "./upcoming-items.server";
 
@@ -101,7 +101,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
             />
           </p>
         </div>
-        <SkyChartFigure
+        <TurningChart
           chart={chart}
           moon={tonight.moon}
           city={city}

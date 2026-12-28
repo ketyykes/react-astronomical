@@ -1,3 +1,5 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
@@ -14,7 +16,9 @@ import { formatTime } from "@/lib/format-time";
 import { ChartLabels } from "./chart-labels";
 import { CHART_CAPTION_ID, ChartLinks } from "./chart-links";
 import { ChartStars, getVisibleStars } from "./chart-stars";
-import { type ChartLabel, placeLabels } from "./place-labels";
+import { TURN_STYLE } from "./chart-turn";
+import { type ChartLabel, type PlacedLabel, placeLabels } from "./place-labels";
+import { getTurningLabels } from "./turning-labels";
 
 // 仰角 30 與 60 度在立體投影上的半徑：100 × tan(天頂距 / 2)
 const ALTITUDE_RADII = [57.7, 26.8];
@@ -44,6 +48,7 @@ const PROMINENT_NAMES = new Set<ConstellationId | NamedStarId>([
 /**
  * 仰望的全天星圖。label 為圖的無障礙名稱，caption 為圖說的第一句（後面會接方位說明）；
  * track 為過境路徑，時刻以 city 的當地時間標示，文字等價內容由頁面提供。
+ * isTurning 時星圖依 chartRef 上的 CSS 變數 CHART_TURN_VARIABLE 轉動，名稱保持正立。
  */
 export function SkyChartFigure({
   chart,
@@ -52,6 +57,8 @@ export function SkyChartFigure({
   label,
   caption,
   track,
+  chartRef,
+  isTurning = false,
 }: {
   chart: SkyChart;
   moon: Tonight["moon"];
@@ -59,6 +66,8 @@ export function SkyChartFigure({
   label: string;
   caption: string;
   track?: ChartTrack;
+  chartRef?: Ref<HTMLDivElement>;
+  isTurning?: boolean;
 }) {
   const { t } = useTranslation("sky");
   const { locale } = useLocale();
@@ -103,36 +112,45 @@ export function SkyChartFigure({
     );
   }
   const visibleStars = getVisibleStars(chart.stars);
-  const prominentLabels = labels.filter(
-    ({ id, kind }) =>
-      kind === "track" || kind === "body" || (PROMINENT_NAMES as Set<string>).has(id),
-  );
-  const getPlacedLabels = (items: ChartLabel[], fontSize: number) => ({
-    labels: placeLabels(items, visibleStars, fontSize, track?.points),
-    fontSize,
-  });
+  const isProminent = ({ id, kind }: ChartLabel) =>
+    kind === "track" || kind === "body" || (PROMINENT_NAMES as Set<string>).has(id);
+  const prominentLabels = labels.filter(isProminent);
+  const getPlacedLabels = (items: ChartLabel[], fontSize: number) => {
+    let placed = placeLabels(items, visibleStars, fontSize, track?.points);
+    if (isTurning) {
+      // 轉動時放得下的名稱較少，優先保留容易辨認的；星座名稱能放的位置較少，排在可以換邊的恆星前面
+      const getRank = (item: PlacedLabel) =>
+        (isProminent(item) ? 0 : 2) + (item.kind === "star" ? 1 : 0);
+      placed.sort((a, b) => getRank(a) - getRank(b));
+      placed = getTurningLabels(items, placed, fontSize);
+    }
+    return { labels: placed, fontSize, isTurning };
+  };
   const narrow = getPlacedLabels(prominentLabels, 7.4);
   const wide = getPlacedLabels(labels, 4.5);
 
   return (
     <figure className="@container mx-auto w-full max-w-160">
-      <div className="relative">
+      {/* 轉動時連結的外框會超出四角，裁掉才不會讓頁面可以橫向捲動 */}
+      <div ref={chartRef} className={cn("relative", isTurning && "overflow-clip")}>
         <svg viewBox="-115 -115 230 230" role="img" aria-label={label} className="block w-full">
-          <ChartFrame />
-          <path
-            d={chart.constellationLines}
-            vectorEffect="non-scaling-stroke"
-            className="fill-none stroke-constellation"
-          />
-          <ChartStars stars={chart.stars} />
-          {track && <TrackLine {...track} />}
-          {chart.planets.map(({ id, x, y }) => (
-            <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
-          ))}
-          {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
-          {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
-          <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
-          <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
+          <TurningGroup isTurning={isTurning}>
+            <ChartFrame />
+            <path
+              d={chart.constellationLines}
+              vectorEffect="non-scaling-stroke"
+              className="fill-none stroke-constellation"
+            />
+            <ChartStars stars={chart.stars} />
+            {track && <TrackLine {...track} />}
+            {chart.planets.map(({ id, x, y }) => (
+              <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
+            ))}
+            {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
+            {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
+            <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
+            <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
+          </TurningGroup>
         </svg>
         <ChartLinks {...narrow} className="@min-[32.5rem]:hidden" />
         <ChartLinks {...wide} className="hidden @min-[32.5rem]:block" />
@@ -144,10 +162,14 @@ export function SkyChartFigure({
       >
         {/* 寬度不夠時在兩句之間換行 */}
         <span className="inline-block">{caption}</span>{" "}
-        <span className="inline-block">{t("orientation")}</span>
+        <span className="inline-block">{t(isTurning ? "turningOrientation" : "orientation")}</span>
       </figcaption>
     </figure>
   );
+}
+
+function TurningGroup({ isTurning, children }: { isTurning: boolean; children: ReactNode }) {
+  return isTurning ? <g style={TURN_STYLE}>{children}</g> : children;
 }
 
 /** 星圖底色、仰角同心圓、外圈雙線與每 10 度的方位刻度 */

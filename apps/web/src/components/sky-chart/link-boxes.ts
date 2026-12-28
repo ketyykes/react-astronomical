@@ -1,7 +1,7 @@
 import { type Box, getBox, type PlacedLabel } from "./place-labels";
 
 // 文字很小，連結四周加寬到容易點的大小；以字級的倍數表示
-const PADDING = 0.72;
+export const PADDING = 0.72;
 
 export interface LinkBox {
   label: PlacedLabel;

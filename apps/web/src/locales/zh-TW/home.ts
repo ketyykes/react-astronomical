@@ -20,6 +20,16 @@ export default {
     label: "{{city}} {{date}} {{time}} 的星圖",
     moment: "{{date}} {{time}} 的星空。",
   },
+  compass: {
+    start: "跟著手機方向轉動",
+    stop: "停止轉動",
+    waiting: "正在讀取手機的方位…",
+    facing: "面向{{direction}}方",
+    help: "手機平拿，或舉起來對著天空都可以。方位是大約值，不準時拿著手機在空中畫 8 字。",
+    denied:
+      "沒有取得方向權限，星圖維持北方在上。要重新開啟，iPhone 請完全關閉瀏覽器再回到這一頁，按下按鈕後選「允許」；Android 請在瀏覽器的網站設定允許動作感應器。",
+    unavailable: "這個裝置讀不到方位，沒辦法跟著轉動。星圖維持北方在上。",
+  },
   times: {
     title: "今晚時刻",
     note: "以{{city}}當地時間表示。太陽低於地平線 18 度時天色全黑，升回 18 度時曙光開始。",

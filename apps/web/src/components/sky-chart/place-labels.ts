@@ -9,6 +9,8 @@ export interface ChartLabel extends ChartPoint {
 
 export interface PlacedLabel extends ChartLabel {
   anchor: "start" | "middle" | "end";
+  // 星圖轉動時文字繞著這一點保持正立，與它的相對位置在畫面上不變；沒有時繞著 x、y
+  pivot?: ChartPoint;
 }
 
 export interface Box {
@@ -21,8 +23,8 @@ export interface Box {
 // 標籤需留在地平線圓內，與圓周保留一點距離
 const LABEL_RADIUS = 98;
 // 標籤與天體中心的距離，以及天體本身占用的半徑
-const LABEL_GAP = 3.5;
-const MARKER_RADIUS = 2.5;
+export const LABEL_GAP = 3.5;
+export const MARKER_RADIUS = 2.5;
 const STAR_RADIUS = 1;
 // 路徑沿線保留的寬度（一半）與取點間隔
 const TRACK_RADIUS = 1.5;
@@ -37,7 +39,7 @@ function estimateWidth(text: string, fontSize: number): number {
   return width * fontSize;
 }
 
-function getSideCandidates(label: ChartLabel, fontSize: number, gap: number): PlacedLabel[] {
+export function getSideCandidates(label: ChartLabel, fontSize: number, gap: number): PlacedLabel[] {
   const { x, y } = label;
   const lineGap = gap + fontSize / 2;
   return [
@@ -61,7 +63,7 @@ function getDiagonalCandidates(label: ChartLabel, fontSize: number, gap: number)
   ];
 }
 
-function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
+export function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
   const { x, y } = label;
 
   // 星座名稱沒有對應的點，優先放在正中央，其次上下左右微調
@@ -125,11 +127,11 @@ function getReach({ left, right, top, bottom }: Box): number {
   return Math.hypot(x, y);
 }
 
-function isInsideChart(box: Box): boolean {
+export function isInsideChart(box: Box): boolean {
   return getReach(box) <= LABEL_RADIUS;
 }
 
-function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
+export function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
   return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
 }
 
