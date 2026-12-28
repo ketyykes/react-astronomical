@@ -11,7 +11,7 @@ import { getStandingThere, getStarSize } from "./standing-there";
 
 const all = parseExoplanets(
   JSON.parse(
-    readFileSync(new URL("../../../public/exoplanets/planets.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../../../public/data/exoplanets.json", import.meta.url), "utf8"),
   ),
 );
 const { planets: highlights, ...summary } = EXOPLANET_HIGHLIGHTS;

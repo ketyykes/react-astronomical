@@ -172,7 +172,7 @@ test("planet_can_be_found_and_shared", async ({ page, browser, baseURL }) => {
 });
 
 test("chart_failure_keeps_page_usable", async ({ page }) => {
-  await page.route("**/exoplanets/planets.json", (route) => route.fulfill({ status: 500 }));
+  await page.route("**/data/exoplanets.json", (route) => route.fulfill({ status: 500 }));
   // 網址指定的行星不在清單裡，載入失敗時顯示預設的行星
   await page.goto("/exoplanets?planet=kepler-1000-b");
   await expect(page.getByRole("status").filter({ hasText: FAILED })).toBeVisible();

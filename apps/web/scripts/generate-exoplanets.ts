@@ -1,4 +1,4 @@
-// 重新產生系外行星的資料：public/exoplanets/planets.json（全部，由瀏覽器載入）
+// 重新產生系外行星的資料：public/data/exoplanets.json（全部，由瀏覽器載入）
 // 與 src/lib/exoplanets/highlights.json（頁面上的清單，由伺服器輸出）
 // 來源是 NASA Exoplanet Archive 的 Planetary Systems Composite Parameters，欄位說明：
 // https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html
@@ -182,8 +182,8 @@ const content = JSON.stringify(file);
 const gzipBytes = gzipSync(content).length;
 if (gzipBytes > MAX_GZIP_BYTES) throw new Error(`壓縮後 ${gzipBytes} 位元組，超過大小上限`);
 
-mkdirSync(new URL("../public/exoplanets/", import.meta.url), { recursive: true });
-writeFileSync(new URL("../public/exoplanets/planets.json", import.meta.url), content);
+mkdirSync(new URL("../public/data/", import.meta.url), { recursive: true });
+writeFileSync(new URL("../public/data/exoplanets.json", import.meta.url), content);
 writeFileSync(
   new URL("../src/lib/exoplanets/highlights.json", import.meta.url),
   JSON.stringify({

@@ -44,7 +44,7 @@ export interface Exoplanet {
 }
 
 /**
- * public/exoplanets/planets.json：每個欄位是以逗號分隔的字串，由近到遠排列，沒有資料的留空。
+ * public/data/exoplanets.json：每個欄位是以逗號分隔的字串，由近到遠排列，沒有資料的留空。
  * 名稱以空格開頭時，恆星與前一顆相同；flags 是 ESTIMATED_FLAG 與 CONTROVERSIAL_FLAG 的和
  */
 export interface ExoplanetFile {

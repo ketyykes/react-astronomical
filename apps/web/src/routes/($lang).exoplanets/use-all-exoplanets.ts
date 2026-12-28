@@ -14,7 +14,7 @@ export function useAllExoplanets(isNeeded: boolean) {
     const controller = new AbortController();
 
     async function load() {
-      const response = await fetch("/exoplanets/planets.json", { signal: controller.signal });
+      const response = await fetch("/data/exoplanets.json", { signal: controller.signal });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
