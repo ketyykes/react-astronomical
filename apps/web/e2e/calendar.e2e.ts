@@ -104,7 +104,7 @@ test("year_navigation_keeps_city_and_locale", async ({ page }) => {
   await page.goto("/en/calendar/2034?city=tokyo");
   await expect(page.getByLabel("Observing city")).toHaveValue("tokyo");
 
-  const years = page.getByRole("navigation", { name: "Other years" }).first();
+  const years = page.getByRole("navigation", { name: "Change year" });
   await years.getByRole("link", { name: "2035" }).click();
   await expect(heading).toHaveText("2035 astronomy calendar");
   await expect(page).toHaveURL("/en/calendar/2035?city=tokyo");
@@ -129,9 +129,9 @@ test("year_navigation_keeps_city_and_locale", async ({ page }) => {
   );
 
   await page.goto("/calendar/2026");
-  await expect(
-    page.getByRole("navigation", { name: "其他年份" }).first().getByRole("link"),
-  ).toHaveText(["2027"]);
+  await expect(page.getByRole("navigation", { name: "切換年份" }).getByRole("link")).toHaveText([
+    "2027",
+  ]);
 });
 
 test("year_page_prints_cleanly", async ({ page }) => {

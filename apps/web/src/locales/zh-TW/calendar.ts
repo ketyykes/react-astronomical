@@ -14,6 +14,8 @@ export default {
     },
   },
   navigation: {
+    // 頁首的切換與頁尾的前後年連結要分得出來
+    switch: "切換年份",
     label: "其他年份",
     previous: "上一年",
     next: "下一年",

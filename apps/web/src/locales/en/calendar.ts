@@ -15,6 +15,7 @@ export default {
     },
   },
   navigation: {
+    switch: "Change year",
     label: "Other years",
     previous: "Previous year",
     next: "Next year",

@@ -145,7 +145,7 @@ function YearNavigation({
     "flex h-11 items-center gap-1 border border-input px-3 tabular-nums outline-none not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
 
   return (
-    <nav aria-label={t("navigation.label")} className="flex">
+    <nav aria-label={t("navigation.switch")} className="flex">
       {previousYear && (
         <Link
           to={getCityPath(`/calendar/${previousYear}`)}
