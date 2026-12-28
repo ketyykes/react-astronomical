@@ -16,6 +16,7 @@ export default defineConfig({
       ".alchemy/**",
       ".wrangler/**",
       "**/.wrangler/**",
+      ".claude/skills/impeccable/**",
     ],
     options: {
       typeAware: false,
@@ -36,6 +37,9 @@ export default defineConfig({
       // OpenSpec 產生的 skill 與 schema，更新時會被覆寫
       ".agents/skills/openspec*/**",
       "openspec/schemas/**",
+      // Impeccable 安裝的 skill 與代理，更新時會被覆寫
+      ".claude/skills/impeccable/**",
+      ".claude/agents/impeccable-*.md",
     ],
     singleQuote: false,
     semi: true,
