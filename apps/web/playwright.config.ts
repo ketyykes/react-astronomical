@@ -13,7 +13,13 @@ import {
 
 const reuseExistingServer = !process.env.CI;
 
-function createWebServer(port: number, url: string, launchApiUrl: string, issTleUrl: string) {
+function createWebServer(
+  port: number,
+  url: string,
+  launchApiUrl: string,
+  issTleUrl: string,
+  cacheName: string,
+) {
   return {
     command: `react-router dev --port ${port} --strictPort`,
     url,
@@ -21,6 +27,7 @@ function createWebServer(port: number, url: string, launchApiUrl: string, issTle
       VITE_SERVER_URL: "http://localhost:3000",
       LAUNCH_API_URL: launchApiUrl,
       ISS_TLE_URL: issTleUrl,
+      VITE_CACHE_DIR: `node_modules/.vite/${cacheName}`,
     },
     reuseExistingServer,
   };
@@ -47,12 +54,13 @@ export default defineConfig({
       env: { PORT: String(LAUNCH_SOURCE_PORT) },
       reuseExistingServer,
     },
-    createWebServer(WEB_PORT, WEB_URL, LAUNCH_SOURCE_URL, ISS_SOURCE_URL),
+    createWebServer(WEB_PORT, WEB_URL, LAUNCH_SOURCE_URL, ISS_SOURCE_URL, "e2e"),
     createWebServer(
       NO_LAUNCHES_WEB_PORT,
       NO_LAUNCHES_WEB_URL,
       UNAVAILABLE_SOURCE_URL,
       UNAVAILABLE_SOURCE_URL,
+      "e2e-no-sources",
     ),
   ],
 });
