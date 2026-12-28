@@ -1,3 +1,4 @@
+import blackHole from "./black-hole";
 import cities from "./cities";
 import common from "./common";
 import dashboard from "./dashboard";
@@ -21,6 +22,7 @@ import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
 
 export default {
+  "black-hole": blackHole,
   cities,
   common,
   dashboard,

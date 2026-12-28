@@ -7,15 +7,8 @@ void main() {
   gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
 }`;
 
-/** 把一側的天空（不含星點）畫進立方體貼圖的一面；整個過程只在一開始執行一次 */
-export const SKY_FRAGMENT = `#version 300 es
-precision highp float;
-precision highp int;
-uniform mat3 uFace;
-uniform float uFaceSize;
-uniform bool uIsNearSky;
-out vec4 color;
-
+// 數值固定的立體雜訊，用來產生銀河、星雲等紋理
+export const NOISE = `
 float hash(ivec3 p) {
   uvec3 q = uvec3(p) * uvec3(374761393u, 668265263u, 2146249080u);
   uint h = q.x ^ q.y ^ q.z;
@@ -48,7 +41,18 @@ float fbm(vec3 direction, float frequency, int octaves, float seed) {
     frequency *= 2.07;
   }
   return sum / total;
-}
+}`;
+
+/** 把一側的天空（不含星點）畫進立方體貼圖的一面；整個過程只在一開始執行一次 */
+export const SKY_FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform mat3 uFace;
+uniform float uFaceSize;
+uniform bool uIsNearSky;
+out vec4 color;
+
+${NOISE}
 
 // 這一側：冷色，有一條帶著塵埃的銀河
 vec3 getNearSky(vec3 d) {
@@ -90,7 +94,7 @@ void main() {
 }`;
 
 // 查表的兩半各自單調遞增：前半是另一側，後半是同側
-const VIEW_UNIFORMS = `
+export const VIEW_UNIFORMS = `
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -109,6 +113,24 @@ uniform float uFocal;
 const float PI = 3.141592653589793;
 `;
 
+// 與 getTableIndex 相同；回傳相鄰兩列與內插比例，內插只在所屬的一半之內
+export const TABLE_LOOKUP = `
+ivec2 getRows(float viewAngle, bool isThrough, out float ratio) {
+  int half_ = textureSize(uTable, 0).x / 2;
+  float range = isThrough ? uCriticalAngle : PI - uCriticalAngle;
+  float distance_ = max(isThrough ? uCriticalAngle - viewAngle : viewAngle - uCriticalAngle, 0.0);
+  float u = log(1.0 + distance_ / uSoftening) / log(1.0 + range / uSoftening);
+  float index = clamp(u, 0.0, 1.0) * float(half_ - 1);
+  int step_ = min(int(index), half_ - 2);
+  int first = isThrough ? half_ - 1 - step_ : half_ + step_;
+  ratio = index - float(step_);
+  return ivec2(first, isThrough ? first - 1 : first + 1);
+}
+
+float getEndValue(ivec2 rows, float ratio) {
+  return mix(texelFetch(uTable, ivec2(rows.x, 0), 0).r, texelFetch(uTable, ivec2(rows.y, 0), 0).r, ratio);
+}`;
+
 /** 每個像素依夾角查表，找出光線來自哪一側的哪個方向 */
 export const VIEW_FRAGMENT = `#version 300 es
 ${VIEW_UNIFORMS}
@@ -117,19 +139,12 @@ uniform samplerCube uNearSky;
 uniform samplerCube uFarSky;
 out vec4 color;
 
-// 與 getTableIndex 相同；內插只在所屬的一半之內
+${TABLE_LOOKUP}
+
 float getSkyAngle(float viewAngle, bool isThrough) {
-  int half_ = textureSize(uTable, 0).x / 2;
-  float range = isThrough ? uCriticalAngle : PI - uCriticalAngle;
-  float distance_ = max(isThrough ? uCriticalAngle - viewAngle : viewAngle - uCriticalAngle, 0.0);
-  float u = log(1.0 + distance_ / uSoftening) / log(1.0 + range / uSoftening);
-  float index = clamp(u, 0.0, 1.0) * float(half_ - 1);
-  int step_ = min(int(index), half_ - 2);
-  int first = isThrough ? half_ - 1 - step_ : half_ + step_;
-  int second = isThrough ? first - 1 : first + 1;
-  float a = texelFetch(uTable, ivec2(first, 0), 0).r;
-  float b = texelFetch(uTable, ivec2(second, 0), 0).r;
-  return mix(a, b, index - float(step_));
+  float ratio;
+  ivec2 rows = getRows(viewAngle, isThrough, ratio);
+  return getEndValue(rows, ratio);
 }
 
 // footprint 是取樣點涵蓋的天空角度，涵蓋越多就取越模糊的層級

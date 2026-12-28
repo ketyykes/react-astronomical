@@ -51,10 +51,23 @@ export interface LensScene {
   distance: number;
 }
 
-export interface LensOptions<View> {
+/** 疊在星空與星點之上的圖層 */
+export interface LensOverlay<View, Table> {
+  // 輸出預乘透明度的顏色
+  program: WebGLProgram;
+  setTable: (table: Table) => void;
+  // 設定自己的 uniform；共用的 uniform 已經設好
+  prepare: (view: View, isReduced: boolean) => void;
+}
+
+export interface LensOptions<View, Table extends DeflectionTable> {
   getScene: (view: View) => LensScene;
-  buildTable: (distance: number) => DeflectionTable;
+  buildTable: (distance: number) => Table;
   tableSize: number;
+  // 穿過中央的光線能不能抵達另一側的天空，不能時中央是全黑
+  hasFarSky: boolean;
+  // 貼圖使用 TEXTURE3 起的單元
+  createOverlay?: (gl: WebGL2RenderingContext) => LensOverlay<View, Table>;
 }
 
 /** 畫面中央每個像素涵蓋的角度（弧度） */
@@ -81,7 +94,7 @@ function createStars(count: number, seed: number): Float32Array {
   return new Float32Array(stars.sort((a, b) => getProminence(b) - getProminence(a)).flat());
 }
 
-function createProgram(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+export function createProgram(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -129,6 +142,15 @@ function bakeSky(gl: WebGL2RenderingContext, program: WebGLProgram, isNearSky: b
   return texture;
 }
 
+/** 沒有光的天空 */
+function createDarkSky(gl: WebGL2RenderingContext) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_CUBE_MAP, texture);
+  // 配置後的內容都是 0
+  gl.texStorage2D(gl.TEXTURE_CUBE_MAP, 1, gl.SRGB8_ALPHA8, 1, 1);
+  return texture;
+}
+
 function createStarArray(gl: WebGL2RenderingContext, count: number, seed: number) {
   const vertexArray = gl.createVertexArray();
   gl.bindVertexArray(vertexArray);
@@ -159,9 +181,9 @@ export function getCamera(yaw: number, pitch: number): number[] {
 }
 
 /** 建立繪製器；瀏覽器不支援 WebGL 2 或著色器無法編譯時回傳 null */
-export function createLensRenderer<View>(
+export function createLensRenderer<View, Table extends DeflectionTable>(
   canvas: HTMLCanvasElement,
-  { getScene, buildTable, tableSize }: LensOptions<View>,
+  { getScene, buildTable, tableSize, hasFarSky, createOverlay }: LensOptions<View, Table>,
 ): LensRenderer<View> | null {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
   if (!gl) {
@@ -174,7 +196,12 @@ export function createLensRenderer<View>(
   const skyProgram = createProgram(gl, SCREEN_VERTEX, SKY_FRAGMENT);
   const viewProgram = createProgram(gl, SCREEN_VERTEX, VIEW_FRAGMENT);
   const starProgram = createProgram(gl, STAR_VERTEX, STAR_FRAGMENT);
-  for (const program of [skyProgram, viewProgram, starProgram]) {
+  const overlay = createOverlay?.(gl);
+  const programs = [skyProgram, viewProgram, starProgram];
+  if (overlay) {
+    programs.push(overlay.program);
+  }
+  for (const program of programs) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       console.error(gl.getProgramInfoLog(program));
       destroy();
@@ -183,11 +210,14 @@ export function createLensRenderer<View>(
   }
 
   const nearSky = bakeSky(gl, skyProgram, true);
-  const farSky = bakeSky(gl, skyProgram, false);
+  const farSky = hasFarSky ? bakeSky(gl, skyProgram, false) : createDarkSky(gl);
   const starGroups = [
     { isNearSky: true, count: NEAR_STARS, vertexArray: createStarArray(gl, NEAR_STARS, 1) },
-    { isNearSky: false, count: FAR_STARS, vertexArray: createStarArray(gl, FAR_STARS, 2) },
   ];
+  if (hasFarSky) {
+    const vertexArray = createStarArray(gl, FAR_STARS, 2);
+    starGroups.push({ isNearSky: false, count: FAR_STARS, vertexArray });
+  }
   const emptyArray = gl.createVertexArray();
 
   gl.activeTexture(gl.TEXTURE1);
@@ -213,7 +243,7 @@ export function createLensRenderer<View>(
       focal: find("uFocal"),
     };
   };
-  const passes = [viewProgram, starProgram].map((program) => ({
+  const passes = programs.slice(1).map((program) => ({
     program,
     uniforms: getUniforms(program),
   }));
@@ -223,13 +253,10 @@ export function createLensRenderer<View>(
   gl.uniform1i(gl.getUniformLocation(viewProgram, "uNearSky"), 1);
   gl.uniform1i(gl.getUniformLocation(viewProgram, "uFarSky"), 2);
 
-  // 星點以濾色疊加，不會超過最亮
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
-
   let drawnView: View | null = null;
   let drawnDistance: number | null = null;
   gl.viewport(0, 0, canvas.width, canvas.height);
-  let table = { criticalAngle: 0, softening: 0 };
+  let table: Table;
   let isReduced = true;
   let isMeasured = false;
 
@@ -282,9 +309,10 @@ export function createLensRenderer<View>(
     const { camera, center, isNearSide, distance } = getScene(view);
     if (distance !== drawnDistance) {
       drawnDistance = distance;
-      const { data, ...rest } = buildTable(distance);
-      table = rest;
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, tableSize, 1, gl.RED, gl.FLOAT, data);
+      table = buildTable(distance);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, tableSize, 1, gl.RED, gl.FLOAT, table.data);
+      overlay?.setTable(table);
     }
 
     for (const { program, uniforms } of passes) {
@@ -303,7 +331,9 @@ export function createLensRenderer<View>(
     gl.bindVertexArray(emptyArray);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+    // 星點以濾色疊加，不會超過最亮
     gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
     gl.useProgram(starProgram);
     for (const { isNearSky, count, vertexArray } of starGroups) {
       gl.bindVertexArray(vertexArray);
@@ -318,6 +348,14 @@ export function createLensRenderer<View>(
           isReduced ? count * REDUCED_STAR_SCALE : count,
         );
       }
+    }
+
+    if (overlay) {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(overlay.program);
+      overlay.prepare(view, isReduced);
+      gl.bindVertexArray(emptyArray);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
 
