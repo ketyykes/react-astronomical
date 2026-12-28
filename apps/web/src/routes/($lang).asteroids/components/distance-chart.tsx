@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { useLocale } from "@/hooks/use-locale";
 import {
   type AsteroidApproach,
   getSizeClass,
@@ -148,14 +147,13 @@ function ChartRow({
   onActivate: (designation: string | null) => void;
 }) {
   const { t } = useTranslation("asteroids");
-  const { locale } = useLocale();
   const isWide = hasWideRange(distanceKm);
   const value = isWide
     ? t("chart.range", {
-        min: formatLunar(distanceKm.min, locale),
-        max: formatLunar(distanceKm.max, locale),
+        min: formatLunar(distanceKm.min),
+        max: formatLunar(distanceKm.max),
       })
-    : formatLunar(distanceKm.nominal, locale);
+    : formatLunar(distanceKm.nominal);
 
   return (
     <a

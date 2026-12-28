@@ -9,7 +9,6 @@ import {
   getTimePrecision,
   hasWideRange,
 } from "@/lib/asteroids/asteroid";
-import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import {
@@ -116,7 +115,7 @@ function ApproachRow({
             <dd>
               {diameterMeters && sizeClass ? (
                 <>
-                  {formatDiameter(t, diameterMeters, locale)}{" "}
+                  {formatDiameter(t, diameterMeters)}{" "}
                   <span className="block text-muted-foreground">{t(`objects.${sizeClass}`)}</span>
                 </>
               ) : (
@@ -126,7 +125,7 @@ function ApproachRow({
           </div>
           <div>
             <dt className="text-muted-foreground">{t("list.speed")}</dt>
-            <dd>{t("list.speedValue", { value: formatNumber(speedKmPerSecond, locale, 1) })}</dd>
+            <dd>{t("list.speedValue", { value: speedKmPerSecond.toFixed(1) })}</dd>
           </div>
         </dl>
       </div>
