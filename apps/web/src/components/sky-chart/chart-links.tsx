@@ -3,16 +3,26 @@ import { Link } from "react-router";
 
 import { useCityPath } from "@/hooks/use-city-path";
 
-import { estimateWidth, type PlacedLabel } from "./place-labels";
+import { getLinkBoxes } from "./link-boxes";
+import type { Box, PlacedLabel } from "./place-labels";
 
 /** 圖說的 id，略過星圖上的連結時移到這裡；每頁只有一張星圖 */
 export const CHART_CAPTION_ID = "sky-chart-caption";
 
-// 星圖 viewBox 的邊長，原點在中央
-const VIEW_SIZE = 230;
+// 星圖 viewBox 的範圍
+const VIEW: Box = { left: -115, right: 115, top: -115, bottom: 115 };
 
-function toPercent(units: number): string {
-  return `${(units / VIEW_SIZE) * 100}%`;
+// 範圍換算成相對於外框的百分比，寬度改變時跟著縮放
+function getInsetStyle(inner: Box, outer: Box) {
+  const width = outer.right - outer.left;
+  const height = outer.bottom - outer.top;
+  const toPercent = (ratio: number) => `${ratio * 100}%`;
+  return {
+    left: toPercent((inner.left - outer.left) / width),
+    right: toPercent((outer.right - inner.right) / width),
+    top: toPercent((inner.top - outer.top) / height),
+    bottom: toPercent((outer.bottom - inner.bottom) / height),
+  };
 }
 
 /**
@@ -44,23 +54,18 @@ export function ChartLinks({
       >
         {t("chartLinks.skip")}
       </a>
-      {constellations.map(({ id, text, x, y }) => (
+      {getLinkBoxes(constellations, fontSize).map(({ label: { id, text: name }, text, box }) => (
         <Link
           key={id}
           to={getCityPath(`/constellations/${id}`)}
-          style={{
-            left: toPercent(x + VIEW_SIZE / 2),
-            top: toPercent(y + VIEW_SIZE / 2),
-            width: toPercent(estimateWidth(text, fontSize)),
-            height: toPercent(fontSize * 1.2),
-          }}
-          // 文字很小，四周加寬到容易點的大小
-          className="group absolute box-content min-h-3 -translate-1/2 px-1.5 py-1.5 outline-ring focus-visible:outline-2"
+          style={getInsetStyle(box, VIEW)}
+          className="group absolute outline-ring focus-visible:z-10 focus-visible:outline-2"
         >
-          <span className="sr-only">{text}</span>
+          <span className="sr-only">{name}</span>
           <span
             aria-hidden
-            className="block size-full border-b border-transparent group-hover:border-foreground group-focus-visible:border-foreground"
+            style={getInsetStyle(text, box)}
+            className="absolute border-b border-transparent group-hover:border-foreground group-focus-visible:border-foreground"
           />
         </Link>
       ))}

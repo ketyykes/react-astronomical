@@ -176,15 +176,13 @@ test("sky_chart_labels_link_to_constellations", async ({ page }) => {
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(links.first()).toBeVisible();
-    // 每個連結都疊在圖上，中心沒有被其他連結蓋住，大小也點得到
+    // 每個連結都疊在圖上，中心沒有被其他連結蓋住；大小由 link-boxes.test.ts 檢查
     const chartBox = (await chart.boundingBox())!;
     for (const link of await links.all()) {
       const name = (await link.textContent())!;
       await expect(link, name).toHaveAttribute("href", /^\/constellations\/[a-z]{3}\?city=tokyo$/);
       await link.scrollIntoViewIfNeeded();
       const box = (await link.boundingBox())!;
-      expect(box.width, name).toBeGreaterThanOrEqual(24);
-      expect(box.height, name).toBeGreaterThanOrEqual(24);
       expect(box.x, name).toBeGreaterThanOrEqual(chartBox.x);
       expect(box.x + box.width, name).toBeLessThanOrEqual(chartBox.x + chartBox.width);
       const isOnTop = await link.evaluate((element) => {

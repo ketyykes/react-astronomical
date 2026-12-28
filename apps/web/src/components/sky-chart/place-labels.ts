@@ -11,7 +11,7 @@ export interface PlacedLabel extends ChartLabel {
   anchor: "start" | "middle" | "end";
 }
 
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -28,8 +28,8 @@ const STAR_RADIUS = 1;
 const TRACK_RADIUS = 1.5;
 const TRACK_STEP = 2;
 
-/** 伺服器無法量測文字，以字寬估計：中文為全形，拉丁字母取 B612 的偏寬值 */
-export function estimateWidth(text: string, fontSize: number): number {
+// 伺服器無法量測文字，以字寬估計：中文為全形，拉丁字母取 B612 的偏寬值
+function estimateWidth(text: string, fontSize: number): number {
   let width = 0;
   for (const char of text) {
     width += char > "\u2e7f" ? 1 : 0.62;
@@ -94,7 +94,8 @@ function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
   return sides;
 }
 
-function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
+/** 文字占用的範圍 */
+export function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
   const width = estimateWidth(text, fontSize);
   let left = x;
   if (anchor === "middle") left = x - width / 2;
