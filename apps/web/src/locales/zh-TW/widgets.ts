@@ -7,10 +7,10 @@ export default {
   title: "網站小工具",
   intro:
     "把今天的月相或接下來的天象放到你的網站，免費，不用註冊。選好內容與樣式，複製程式碼貼上就完成。",
-  widget: "內容",
+  // 小工具的名稱，用在小工具的標題與 iframe 的 title
   names: { moon: "今天的月相", events: "接下來的天象" },
-  theme: "亮暗",
-  themes: { auto: "跟隨訪客裝置", light: "亮色", dark: "暗色" },
+  content: { label: "內容", moon: "月相", events: "天象" },
+  theme: { label: "亮暗", auto: "跟隨裝置", light: "亮色", dark: "暗色" },
   preview: "預覽",
   code: {
     title: "程式碼",

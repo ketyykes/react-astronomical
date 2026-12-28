@@ -59,6 +59,10 @@ export default {
     title: "The sky the night you were born",
     tagline: "Your birthday star chart, and your age on other planets.",
   },
+  widgets: {
+    title: "Website widgets",
+    tagline: "Show today's Moon phase or the next sky events on your own site.",
+  },
   developers: {
     title: "For developers and AI",
     tagline: "Astronomy data as JSON, Markdown and MCP. No API key needed.",

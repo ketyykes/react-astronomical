@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCopy } from "@/hooks/use-copy";
 
 function CopyButton({ name, code }: { name: string; code: string }) {
-  const { t } = useTranslation("developers");
+  const { t } = useTranslation();
   // 沒有 JavaScript，或瀏覽器在非 HTTPS 網頁停用剪貼簿時不顯示按鈕
   const [isAvailable, setIsAvailable] = useState(false);
   const { status, copy } = useCopy();

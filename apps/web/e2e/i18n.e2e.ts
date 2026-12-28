@@ -83,7 +83,8 @@ test("pages_show_no_raw_translation_markup", async ({ request }) => {
 
   for (const path of samples) {
     const html = await (await request.get(path)).text();
-    const text = html.replace(/<script.*?<\/script>/gs, "");
+    // <pre> 是給人複製的程式碼範例，本來就有標籤
+    const text = html.replace(/<(script|pre)\b.*?<\/\1>/gs, "");
     // 語系檔的標籤沒有對應的元件時，會原樣顯示成 <標籤>；漏掉的鍵則顯示鍵名
     expect(text.match(/&lt;\/?[A-Za-z]+&gt;|faq\.\w+\.\w+/g), path).toBeNull();
   }

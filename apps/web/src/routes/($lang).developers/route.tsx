@@ -8,7 +8,7 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
-import { CalendarGuide, MarkdownGuide, McpGuide } from "./components/agent-guide";
+import { CalendarGuide, MarkdownGuide, McpGuide, WidgetGuide } from "./components/agent-guide";
 import { ApiExample, ResponseFormat } from "./components/api-guide";
 import { EndpointList, ParameterList } from "./components/endpoint-list";
 import { DataSources, UsageNotes } from "./components/usage-notes";
@@ -75,6 +75,7 @@ export default function Developers({ loaderData }: Route.ComponentProps) {
       <MarkdownGuide origin={origin} />
       <McpGuide origin={origin} />
       <CalendarGuide origin={origin} />
+      <WidgetGuide />
       <UsageNotes />
       <DataSources sources={sources} />
     </div>

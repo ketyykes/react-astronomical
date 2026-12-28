@@ -30,6 +30,7 @@ export const PUBLIC_PAGES = [
   { path: "/time-dilation", namespace: "time-dilation" },
   { path: "/gravity", namespace: "gravity" },
   { path: "/birthday", namespace: "birthday" },
+  { path: "/widgets", namespace: "widgets" },
   { path: "/developers", namespace: "developers" },
 ] as const satisfies readonly {
   path: string;

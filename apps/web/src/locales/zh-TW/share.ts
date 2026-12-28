@@ -20,5 +20,6 @@ export default {
   "time-dilation": { title: "時間膨脹", tagline: "飛得愈快，你的時間就過得愈慢。" },
   gravity: { title: "其他星球上的體重", tagline: "看你在月球上有多重，再跳一次看看。" },
   birthday: { title: "生日星空", tagline: "看那晚有哪些星，算你在火星上幾歲。" },
+  widgets: { title: "網站小工具", tagline: "把今天的月相或接下來的天象，放到你的網站。" },
   developers: { title: "給開發者與 AI", tagline: "免金鑰的天文資料：JSON、Markdown 與 MCP。" },
 };

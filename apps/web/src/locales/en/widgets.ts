@@ -9,10 +9,9 @@ export default {
   title: "Widgets for your website",
   intro:
     "Show today's Moon phase or the next sky events on your website. It's free, with no sign-up. Pick what to show and how it looks, then copy the code and paste it in.",
-  widget: "Show",
   names: { moon: "Moon phase today", events: "Coming up in the sky" },
-  theme: "Theme",
-  themes: { auto: "Match visitor's device", light: "Light", dark: "Dark" },
+  content: { label: "Content", moon: "Moon phase", events: "Sky events" },
+  theme: { label: "Theme", auto: "Match device", light: "Light", dark: "Dark" },
   preview: "Preview",
   code: {
     title: "Code",
