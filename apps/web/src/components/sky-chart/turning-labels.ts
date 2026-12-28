@@ -14,6 +14,8 @@ import {
   type PlacedLabel,
 } from "./place-labels";
 
+// 星座名稱是連結，之間多留一點距離才容易點到
+const LINK_SPACING = 5;
 // 每隔 15 度檢查一次名稱是否重疊
 const TURNS = Array.from({ length: 24 }, (_, index) => (index * Math.PI) / 12);
 
@@ -67,20 +69,23 @@ function getTurningCandidates(
     return [label, ...getCandidates(marker, fontSize)];
   }
   // 先試天體的四周，行星與月亮靠在一起時可以離遠一點；恆星太多，離遠會認錯。靠近地平線時會超出圓外，
-  // 改為固定在天體往天頂的方向，距離足夠讓文字轉到任何角度都不碰到天體
+  // 改為固定在天體往天頂的方向，距離足夠讓文字轉到任何角度都不碰到天體；旁邊還有別的天體時再往內、上下錯開
   const { left, right } = getBox(label, fontSize);
-  const distance = Math.hypot(marker.x, marker.y);
-  const scale = 1 - (LABEL_GAP + (right - left) / 2) / Math.max(distance, 1);
-  const inner = { x: marker.x * scale, y: marker.y * scale };
+  const distance = Math.max(Math.hypot(marker.x, marker.y), 1);
   const pivot = { x: marker.x, y: marker.y };
+  const inner = [0, 1, 2, 3, 4, 5].flatMap((step) => {
+    const scale = 1 - (LABEL_GAP * (step + 1) + (right - left) / 2) / distance;
+    const point = { x: marker.x * scale, y: marker.y * scale };
+    return [0, 1.6, -1.6, 2.4, -2.4].map((lines): PlacedLabel => {
+      const y = point.y + lines * fontSize;
+      return { ...label, x: point.x, y, anchor: "middle", pivot: point };
+    });
+  });
   const ratios = label.kind === "star" ? [1] : [1, 2, 3, 4];
   const sides = ratios.flatMap((ratio) => {
     return getSideCandidates({ ...label, ...pivot }, fontSize, LABEL_GAP * ratio);
   });
-  return [
-    ...[label, ...sides].map((candidate) => ({ ...candidate, pivot })),
-    { ...label, ...inner, anchor: "middle", pivot: inner },
-  ];
+  return [...[label, ...sides].map((candidate) => ({ ...candidate, pivot })), ...inner];
 }
 
 /**
@@ -99,10 +104,13 @@ export function getTurningLabels(
 
   for (const label of placed) {
     const occupied = [
-      ...kept.map((other) => getTurningBox(other, fontSize)),
-      ...bodies
-        .filter(({ id }) => id !== label.id)
-        .map((body) => ({ pivot: body, box: getMarkerBox(body, MARKER_RADIUS) })),
+      ...kept.map((other) => ({
+        ...getTurningBox(other, fontSize),
+        spacing: label.kind === "constellation" && other.kind === label.kind ? LINK_SPACING : 0,
+      })),
+      ...bodies.map((body) => {
+        return { pivot: body, box: getMarkerBox(body, MARKER_RADIUS), spacing: 0 };
+      }),
     ];
     const isRequired = label.kind === "body" || label.kind === "track";
     // 重疊一樣多時，排序會維持候選位置原本的先後
@@ -110,7 +118,9 @@ export function getTurningLabels(
       .map((candidate) => ({ candidate, box: getTurningBox(candidate, fontSize) }))
       .filter(({ box }) => staysInsideChart(box))
       .map(({ candidate, box }) => {
-        const overlaps = occupied.map((other) => Math.max(0, -getClosestGap(box, other)));
+        const overlaps = occupied.map((other) =>
+          Math.max(0, other.spacing - getClosestGap(box, other)),
+        );
         return { candidate, overlap: Math.max(0, ...overlaps) };
       })
       .sort((a, b) => a.overlap - b.overlap);

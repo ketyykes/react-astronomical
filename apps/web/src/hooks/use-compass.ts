@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react
 
 import { createHeadingReader, smoothHeading, snapHeading } from "@/lib/heading";
 
-type CompassStatus = "off" | "requesting" | "waiting" | "on" | "denied" | "unavailable";
+type CompassStatus = "off" | "requesting" | "waiting" | "raised" | "on" | "denied" | "unavailable";
 
 // Android 的絕對方位在 deviceorientationabsolute，iOS 的羅盤附在 deviceorientation
 const EVENTS = ["deviceorientationabsolute", "deviceorientation"] as const;
@@ -42,7 +42,7 @@ export function useCompass(onHeading: (heading: number) => void) {
   const isSupported = useSyncExternalStore(subscribeNothing, hasCompassSupport, () => false);
   const [status, setStatus] = useState<CompassStatus>("off");
   const [direction, setDirection] = useState<number | null>(null);
-  const isListening = status === "waiting" || status === "on";
+  const isListening = status === "waiting" || status === "raised" || status === "on";
   const handleHeading = useEffectEvent(onHeading);
 
   useEffect(() => {
@@ -58,6 +58,7 @@ export function useCompass(onHeading: (heading: number) => void) {
       // 重新監聽後 iOS 的角度起點可能改變，因此從頭讀取
       const readHeading = createHeadingReader();
       let smoothed: number | null = null;
+      let smoothedAt = 0;
       const timer = setTimeout(() => setStatus("unavailable"), TIMEOUT);
 
       const handleOrientation = (event: DeviceOrientationEvent) => {
@@ -66,8 +67,13 @@ export function useCompass(onHeading: (heading: number) => void) {
           return;
         }
         clearTimeout(timer);
-        const heading = smoothHeading(smoothed, reading);
+        if (reading === "raised") {
+          setStatus("raised");
+          return;
+        }
+        const heading = smoothHeading(smoothed, reading, event.timeStamp - smoothedAt);
         smoothed = heading;
+        smoothedAt = event.timeStamp;
         const next = snapHeading(shown, heading, step);
         if (next !== shown) {
           shown = next;

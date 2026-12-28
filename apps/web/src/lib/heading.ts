@@ -1,14 +1,17 @@
 /** DeviceOrientationEvent 用得到的欄位；iOS 沒有 absolute，另外提供羅盤的方位與誤差 */
-export interface HeadingEvent extends Pick<DeviceOrientationEvent, "alpha" | "beta" | "gamma"> {
+export interface HeadingEvent extends Pick<
+  DeviceOrientationEvent,
+  "alpha" | "beta" | "gamma" | "timeStamp"
+> {
   absolute?: boolean;
   webkitCompassHeading?: number | null;
   webkitCompassAccuracy?: number | null;
 }
 
-// 低通濾波每次採用新值的比例；感測器每秒約 60 次，相當於 0.1 秒左右跟上
-const SMOOTHING = 0.15;
-// iOS 羅盤的更新較慢也較不穩定，校正時採用較小的比例
-const CORRECTION_SMOOTHING = 0.1;
+// 低通濾波跟上新值約三分之二所需的時間（毫秒）
+const SMOOTHING_TIME = 100;
+// iOS 羅盤的更新較慢也較不穩定，轉身時以陀螺儀為準，再慢慢校正
+const CORRECTION_TIME = 1500;
 // 螢幕朝上的程度（1 為平放、0 為直立），高於此值才採用 iOS 的羅盤
 const MIN_FACE_UP = 0.5;
 
@@ -21,11 +24,17 @@ export function getAngleDelta(from: number, to: number): number {
   return normalizeAngle(to - from + 180) - 180;
 }
 
-/** 依最短方向做低通濾波，跨越正北時不會倒轉一圈 */
-export function smoothHeading(previous: number | null, next: number, ratio = SMOOTHING): number {
+/** 依最短方向做低通濾波，跨越正北時不會倒轉一圈；elapsed 為距離上一筆的毫秒數，結果不受感測器的頻率影響 */
+export function smoothHeading(
+  previous: number | null,
+  next: number,
+  elapsed: number,
+  time = SMOOTHING_TIME,
+): number {
   if (previous === null) {
     return next;
   }
+  const ratio = 1 - Math.exp(-elapsed / time);
   return normalizeAngle(previous + getAngleDelta(previous, next) * ratio);
 }
 
@@ -71,17 +80,20 @@ function getCosine(degrees: number): number {
 }
 
 /**
- * 建立讀取方位的函式，傳入事件與螢幕旋轉的角度，沒有絕對方位時回傳 null。
+ * 建立讀取方位的函式，傳入事件與螢幕旋轉的角度，沒有絕對方位時回傳 null，
+ * 需要先把手機放低才能確定方位時回傳 "raised"。
  *
  * - Android：absolute 為 true 時，alpha 以北方為 0。
  * - iOS：alpha 的起點任意，webkitCompassHeading 是手機頂端相對磁北的方位（順時針、不受螢幕旋轉影響）。
  *   手機直立後頂端朝上，羅盤可能突然反向，因此只在螢幕朝上時用來校正 alpha 的起點，舉起後由陀螺儀接續。
+ *   一開始就舉過頭頂時沒有可以相信的起點。
  */
 export function createHeadingReader() {
   // iOS 的 alpha 與北方的差距
   let correction: number | null = null;
+  let correctedAt = 0;
 
-  return (event: HeadingEvent, screenAngle: number): number | null => {
+  return (event: HeadingEvent, screenAngle: number): number | "raised" | null => {
     const { alpha, beta, gamma, absolute, webkitCompassHeading, webkitCompassAccuracy } = event;
     if (alpha === null || beta === null || gamma === null) {
       return null;
@@ -93,9 +105,15 @@ export function createHeadingReader() {
     // 誤差為負數代表羅盤還沒有可用的方位
     const hasCompass =
       typeof webkitCompassHeading === "number" && (webkitCompassAccuracy ?? 0) >= 0;
-    const isFaceUp = getCosine(beta) * getCosine(gamma) > MIN_FACE_UP;
-    if (hasCompass && (isFaceUp || correction === null)) {
-      correction = smoothHeading(correction, -webkitCompassHeading - alpha, CORRECTION_SMOOTHING);
+    const faceUp = getCosine(beta) * getCosine(gamma);
+    if (hasCompass && correction === null && faceUp < 0) {
+      return "raised";
+    }
+    if (hasCompass && (faceUp > MIN_FACE_UP || correction === null)) {
+      const elapsed = event.timeStamp - correctedAt;
+      const next = -webkitCompassHeading - alpha;
+      correction = smoothHeading(correction, next, elapsed, CORRECTION_TIME);
+      correctedAt = event.timeStamp;
     }
     return correction === null ? null : getFacing(alpha + correction, beta, gamma, screenAngle);
   };

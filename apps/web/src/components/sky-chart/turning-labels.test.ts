@@ -59,19 +59,46 @@ test("turning_labels_never_overlap", () => {
   });
   expect(new Set(offsets).size).toBe(3);
 
+  // 靠近地平線、又靠在一起的行星，名稱也要散開，而且不蓋住任何一個天體
+  const low: ChartLabel[] = [
+    { id: "venus", kind: "body", text: "金星", x: 0, y: 95 },
+    { id: "mars", kind: "body", text: "火星", x: 7, y: 93 },
+  ];
+  const [first, second] = place(low);
+  for (let degrees = 0; degrees < 360; degrees += 15) {
+    const [one, other] = [first, second].map((label) => getScreenBox(label, degrees));
+    const gap = Math.max(
+      other.left - one.right,
+      one.left - other.right,
+      other.top - one.bottom,
+      one.top - other.bottom,
+    );
+    // 範圍含上下的留白，重疊不到 2 單位（約四分之一個字）時文字沒有碰到
+    expect(gap, `${degrees}`).toBeGreaterThan(-2);
+    for (const { x, y } of low) {
+      const turn = (degrees * Math.PI) / 180;
+      const pointX = x * Math.cos(turn) - y * Math.sin(turn);
+      const pointY = x * Math.sin(turn) + y * Math.cos(turn);
+      for (const { left, right, top, bottom } of [one, other]) {
+        const isCovered = pointX > left && pointX < right && pointY > top && pointY < bottom;
+        expect(isCovered, `${degrees}`).toBe(false);
+      }
+    }
+  }
+
   // 其他天體的名稱維持在天體的同一側，轉軸是天體本身
   const [vega] = place([{ id: "vega", kind: "star", text: "織女星", x: 10, y: 20 }]);
   expect(vega).toMatchObject({ x: 13.5, y: 20, anchor: "start", pivot: { x: 10, y: 20 } });
 });
 
 test("turning_link_boxes_do_not_overlap", () => {
-  const labels: PlacedLabel[] = [0, 26].map((y) => {
+  const labels: PlacedLabel[] = [0, 29].map((y) => {
     return { id: `c${y}`, kind: "constellation", text: "獵戶座", x: 0, y, anchor: "middle" };
   });
   const turning = getTurningLabels(labels, labels, FONT_SIZE);
   expect(turning).toHaveLength(2);
-  // 轉 90 度後左右相鄰，中心相距 26、各寬三個字，各自最多加寬到正中間
-  const gap = 26 - 3 * FONT_SIZE;
+  // 轉 90 度後左右相鄰，中心相距 29、各寬三個字，各自最多加寬到正中間
+  const gap = 29 - 3 * FONT_SIZE;
 
   const [{ text, box }] = getTurningLinkBoxes(turning, FONT_SIZE);
   expect(text.left - box.left).toBeGreaterThan(0);

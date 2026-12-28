@@ -20,13 +20,14 @@ export function TurningChart(
   const { isSupported, status, direction, start, stop } = useCompass((heading) => {
     chartRef.current?.style.setProperty(CHART_TURN_VARIABLE, `${heading - 180}deg`);
   });
-  const isStarted = status === "requesting" || status === "waiting" || status === "on";
+  const isStarted = ["requesting", "waiting", "raised", "on"].includes(status);
 
   function getMessage(): string {
     if (status === "on" && direction !== null) {
       const key = getDirectionKey(direction);
       return t("compass.facing", { direction: t(`common:directions.${key}`) });
     }
+    if (status === "raised") return t("compass.raised");
     if (isStarted) return t("compass.waiting");
     if (status === "denied") return t("compass.denied");
     if (status === "unavailable") return t("compass.unavailable");

@@ -24,6 +24,7 @@ export default {
     start: "跟著手機方向轉動",
     stop: "停止轉動",
     waiting: "正在讀取手機的方位…",
+    raised: "請先把手機放低、螢幕朝上，對準方位後再舉起來",
     facing: "面向{{direction}}方",
     help: "手機平拿，或舉起來對著天空都可以。方位是大約值，不準時拿著手機在空中畫 8 字。",
     denied:

@@ -33,20 +33,32 @@ function getListenerCount(page: Page) {
   );
 }
 
-/** 模擬手機平放並轉向 heading；連續送出多次，等平滑處理跟上 */
-async function face(page: Page, heading: number, platform: "android" | "ios" = "android") {
+/** 模擬手機轉向 heading，beta 為 0 時平放；以每秒 60 次連續送出，等平滑處理跟上 */
+async function face(
+  page: Page,
+  heading: number,
+  platform: "android" | "ios" = "android",
+  beta = 0,
+) {
   await page.evaluate(
-    ({ heading, platform }) => {
+    ({ heading, platform, beta }) => {
+      const clock = window as unknown as { sensorTime?: number };
       for (let index = 0; index < 90; index += 1) {
         const isIos = platform === "ios";
         const event = new Event(isIos ? "deviceorientation" : "deviceorientationabsolute");
-        const compass = { webkitCompassHeading: heading, webkitCompassAccuracy: 10 };
-        Object.assign(event, { alpha: isIos ? 33 : 360 - heading, beta: 0, gamma: 0 });
+        clock.sensorTime = (clock.sensorTime ?? 0) + 16;
+        Object.defineProperty(event, "timeStamp", { value: clock.sensorTime });
+        // iOS 的 alpha 起點任意；手機頂端越過正上方後，羅盤可能反向
+        const compass = {
+          webkitCompassHeading: (heading + (beta > 90 ? 180 : 0)) % 360,
+          webkitCompassAccuracy: 10,
+        };
+        Object.assign(event, { alpha: (360 - heading + (isIos ? 77 : 0)) % 360, beta, gamma: 0 });
         Object.assign(event, isIos ? compass : { absolute: true });
         window.dispatchEvent(event);
       }
     },
-    { heading, platform },
+    { heading, platform, beta },
   );
 }
 
@@ -120,10 +132,13 @@ async function expectAtBottom(page: Page, direction: string) {
     expect(Math.abs(linkY - (top + bottom) / 2), name).toBeLessThan(3);
   }
 
-  const overflow = await page.evaluate(
+  expect(await getOverflow(page)).toBe(0);
+}
+
+function getOverflow(page: Page) {
+  return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  expect(overflow).toBe(0);
 }
 
 test("chart_turns_with_device", async ({ page }) => {
@@ -143,6 +158,10 @@ test("chart_turns_with_device", async ({ page }) => {
     await face(page, 90, platform);
     await expect(status).toHaveText("面向東方");
     await expectAtBottom(page, "東");
+    // 斜著的時候，方形的圖比原本寬
+    await face(page, 45, platform);
+    await expect(status).toHaveText("面向東北方");
+    expect(await getOverflow(page)).toBe(0);
     await face(page, 0, platform);
     await expect(status).toHaveText("面向北方");
     await expectAtBottom(page, "北");
@@ -200,6 +219,41 @@ test("compass_permission_denied_is_explained", async ({ page }) => {
   await start(page);
   await face(page, 90, "ios");
   await expect(status).toHaveText("面向東方");
+});
+
+test("compass_can_be_stopped_while_asking", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(DeviceOrientationEvent, {
+      requestPermission: () =>
+        new Promise((resolve) => Object.assign(window, { answer: () => resolve("granted") })),
+    });
+  });
+  await openHome(page);
+  await page.getByRole("button", { name: START }).click();
+  await page.getByRole("button", { name: STOP }).click();
+  // 停止之後才同意，不會自己開始
+  await page.evaluate(() => (window as unknown as { answer: () => void }).answer());
+  await face(page, 90);
+  await expect(page.getByRole("status")).toBeEmpty();
+  await expect(page.getByRole("button", { name: START })).toBeVisible();
+  expect(await getListenerCount(page)).toBe(0);
+});
+
+test("compass_asks_to_lower_raised_phone", async ({ page }) => {
+  await openHome(page);
+  const status = page.getByRole("status");
+  await start(page);
+  await face(page, 90, "ios", 150);
+  await expect(status).toContainText("請先把手機放低");
+  // 有羅盤，只是還不能確定方位，不會當成沒有感測器
+  await page.waitForTimeout(3200);
+  await expect(status).toContainText("請先把手機放低");
+
+  await face(page, 90, "ios", 30);
+  await expect(status).toHaveText("面向東方");
+  await face(page, 90, "ios", 150);
+  await expect(status).toHaveText("面向東方");
+  await expectAtBottom(page, "東");
 });
 
 test("compass_is_hidden_without_sensor", async ({ page, browser, baseURL, request }) => {

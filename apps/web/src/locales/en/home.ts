@@ -29,6 +29,7 @@ export default {
     start: "Turn with my phone",
     stop: "Stop turning",
     waiting: "Reading your phone's direction…",
+    raised: "Lower your phone with the screen facing up to set the direction, then raise it again",
     facing: "Facing {{direction}}",
     help: "Hold your phone flat or raise it to the sky. The direction is approximate. If it seems off, wave your phone in a figure eight.",
     denied:
