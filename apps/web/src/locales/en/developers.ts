@@ -54,7 +54,7 @@ export default {
     title: "Parameters",
     note: "All of them are optional except date for birthday. A misspelled name or code returns 400 instead of falling back to a default.",
     descriptions: {
-      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars are the same for every city.",
+      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars list the same things for every city, but times are still given in local time for it.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
@@ -66,9 +66,9 @@ export default {
   format: {
     title: "Response format",
     success:
-      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. All times are ISO 8601 in the selected city's local time with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are.",
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
     error:
-      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches or the space station has no data for now, you get 503, which does not mean there are no launches or passes.",
+      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches or the space station has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches or passes.",
     example: "A 400 error",
   },
   markdown: {

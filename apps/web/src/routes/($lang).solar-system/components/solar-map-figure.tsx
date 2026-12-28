@@ -5,10 +5,9 @@ import { Link } from "react-router";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { getEclipticConstellation } from "@/lib/astronomy/ecliptic-constellations";
-import { getPlanetPositions, type PlanetPosition } from "@/lib/astronomy/solar-system";
+import { getExtremes, getPlanetPositions, type PlanetPosition } from "@/lib/astronomy/solar-system";
 import { formatFullDate } from "@/lib/format-time";
 
-import { getExtremes } from "../format-solar-system";
 import { getOrbits } from "../map-scale";
 import { getNoon } from "../solar-system-date";
 import { SolarMap } from "./solar-map";

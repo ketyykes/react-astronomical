@@ -78,6 +78,8 @@ export const iss = defineResource({
       .describe("In time order, including a pass in progress"),
   }),
   path: "/iss",
+  queryHint:
+    "For the current position only, not passes, you can query the source directly: https://api.wheretheiss.at/v1/satellites/25544",
   sources: [{ name: "Where the ISS at?", url: "https://wheretheiss.at/w/developer" }],
   async load({ city: cityId, lang }) {
     const city = resolveCity(cityId);

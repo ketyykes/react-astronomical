@@ -66,6 +66,10 @@ test("openapi_lists_all_resources", async () => {
     }
 
     expect(Object.keys(get.responses), slug).toEqual(["200", "400", "500", "503"]);
+    expect(get.responses[503].description, slug).toMatch(
+      /^The external data source .* Try again in/,
+    );
+    expect(get.responses[503].headers, slug).toHaveProperty("Retry-After");
     for (const [status, { description, content }] of Object.entries<any>(get.responses)) {
       const { schema } = content["application/json"];
       expect(description, `${slug} ${status}`).toBeTruthy();

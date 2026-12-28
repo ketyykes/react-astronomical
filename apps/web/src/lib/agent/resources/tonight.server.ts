@@ -8,8 +8,8 @@ import {
   getCityInfo,
   moonPhaseSchema,
   round,
-  toIso,
   timeSchema,
+  toIso,
 } from "@/lib/agent/define-resource.server";
 import { getNightStart, getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
@@ -54,7 +54,9 @@ export const tonight = defineResource({
           magnitude: z.number().describe("Apparent magnitude; lower is brighter"),
         }),
       )
-      .describe("Planets that climb at least 10 degrees above the horizon in a dark sky"),
+      .describe(
+        "Planets that climb at least 10 degrees above the horizon while the Sun is at least 6 degrees below it",
+      ),
   }),
   path: "/",
   sources: [ASTRONOMY_ENGINE],

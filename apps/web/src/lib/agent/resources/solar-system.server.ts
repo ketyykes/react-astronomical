@@ -4,6 +4,7 @@ import { commonInput, defineResource, round, timeSchema } from "@/lib/agent/defi
 import { KM_PER_AU } from "@/lib/astronomy/constants";
 import {
   FIRST_DATE,
+  getExtremes,
   getPlanetPositions,
   isSelectableDate,
   LAST_DATE,
@@ -42,7 +43,7 @@ export const solarSystem = defineResource({
       .meta({ format: "date" })
       .optional()
       .describe(
-        `Date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}. Positions are for 12:00 UTC. Defaults to today in the city; otherwise the data is the same for every city.`,
+        `Date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}. Positions are for 12:00 UTC. Defaults to today in the city; the positions do not depend on the city.`,
       ),
   }),
   output: z.object({
@@ -67,15 +68,13 @@ export const solarSystem = defineResource({
     const time = new Date(`${date}T12:00:00Z`);
     const { names } = resources[lang]["solar-system"];
     const positions = getPlanetPositions(time);
-    const byDistance = positions
-      .filter(({ id }) => id !== "earth")
-      .sort((a, b) => a.earthDistanceAu - b.earthDistanceAu);
+    const { nearest, farthest } = getExtremes(positions);
 
     return {
       date,
       time: time.toISOString(),
-      nearestToEarth: byDistance[0].id,
-      farthestFromEarth: byDistance.at(-1)!.id,
+      nearestToEarth: nearest.id,
+      farthestFromEarth: farthest.id,
       planets: positions.map((planet) => {
         const base = {
           id: planet.id,

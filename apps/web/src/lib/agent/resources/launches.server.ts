@@ -1,11 +1,7 @@
 import z from "zod";
 
-import {
-  commonInput,
-  defineResource,
-  timeSchema,
-  toLocalIso,
-} from "@/lib/agent/define-resource.server";
+import { commonInput, defineResource, timeSchema } from "@/lib/agent/define-resource.server";
+import { toLocalIso } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
 import { LAUNCHES_URL } from "@/lib/launches";
 import { getLaunchSchedule } from "@/lib/launches.server";
@@ -47,7 +43,7 @@ export const launches = defineResource({
       .describe("In time order; launches in flight are included"),
   }),
   path: "/launches",
-  queryUrl: LAUNCHES_URL,
+  queryHint: `The source limits requests per IP address, so you may be able to query it from your own network now: ${LAUNCHES_URL}`,
   sources: [{ name: "Launch Library 2 by The Space Devs", url: "https://thespacedevs.com/llapi" }],
   async load() {
     const schedule = await getLaunchSchedule(new Date());

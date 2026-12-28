@@ -39,6 +39,9 @@ test("mcp_lists_read_only_tools", async () => {
     const client = await connect(WEB_URL, mode);
     expect(client.getProtocolEra()).toBe(era);
     expect(client.getInstructions(), mode).toContain("meta.url");
+    // 時刻已是當地時間，不可再要求代理換算
+    expect(client.getInstructions(), mode).toContain("local time");
+    expect(client.getInstructions(), mode).not.toMatch(/convert/i);
 
     const { tools } = await client.listTools();
     expect(tools.map(({ name }) => name).sort(), mode).toEqual(TOOL_NAMES);

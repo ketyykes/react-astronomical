@@ -10,7 +10,11 @@ import {
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 
 const ALLOWED_METHODS = "GET, HEAD, OPTIONS";
-const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  // 不在瀏覽器預設可讀的標頭內
+  "Access-Control-Expose-Headers": "Retry-After",
+};
 
 function createError(
   status: number,

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { toLocalIso } from "@/lib/agent/define-resource.server";
 import { moon } from "@/lib/agent/resources/moon.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { toLocalIso } from "@/lib/format-time";
 import { action, loader } from "@/routes/api.v1.$";
 
 const ORIGIN = "https://example.com";
@@ -15,6 +15,11 @@ function createArgs(path: string, search = "", method = "GET") {
   const request = new Request(`${ORIGIN}/api/v1/${path}${search}`, { method });
   return { request, params: { "*": path } };
 }
+
+const QUERY_URLS: Record<string, string> = {
+  launches: "https://ll.thespacedevs.com/2.3.0/launches/upcoming/",
+  iss: "https://api.wheretheiss.at/v1/satellites/25544",
+};
 
 describe("公開 API", () => {
   beforeEach(() => {
@@ -265,10 +270,9 @@ describe("公開 API", () => {
       const { error } = await response.json();
       expect(error.code).toBe("source_unavailable");
       expect(error.message).toMatch(/Try again in \d+ minutes/);
-      if (resource === "launches") {
-        // 額度依 IP 計算，代理可以從自己的網路直接查詢
-        expect(error.message).toContain("https://ll.thespacedevs.com/2.3.0/launches/upcoming/");
-      }
+      // 附上可以直接查詢來源的網址；瀏覽器端的代理也讀得到重試時間
+      expect(error.message).toContain(QUERY_URLS[resource]);
+      expect(response.headers.get("Access-Control-Expose-Headers")).toBe("Retry-After");
     }
   });
 

@@ -59,13 +59,13 @@ const summarySchema = z.object({
     ),
   tonight: z
     .object({
-      bestTime: timeSchema,
+      bestTime: timeSchema.describe("When its center is highest tonight"),
       altitudeDegrees: z.number(),
       azimuthDegrees: z.number().describe("0 north, 90 east"),
     })
     .nullable()
     .describe(
-      "Highest position while the sky is dark tonight; null if it stays below 10 degrees all night",
+      "Highest position tonight while the Sun is at least 12 degrees below the horizon; null if it stays below 10 degrees all night",
     ),
 });
 

@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
 import { KM_PER_AU } from "@/lib/astronomy/constants";
-import type { PlanetPosition } from "@/lib/astronomy/solar-system";
+import { getExtremes, type PlanetPosition } from "@/lib/astronomy/solar-system";
 import { formatNumber } from "@/lib/format-number";
 import { formatFullDate } from "@/lib/format-time";
 
@@ -33,14 +33,6 @@ export function formatLightTime(t: TFunction<"solar-system">, totalSeconds: numb
   }
   const minutes = Math.round(totalSeconds / 60);
   return t("units.hours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
-}
-
-/** 離地球最近與最遠的行星 */
-export function getExtremes(positions: PlanetPosition[]) {
-  const others = positions
-    .filter(({ id }) => id !== "earth")
-    .sort((a, b) => a.earthDistanceAu - b.earthDistanceAu);
-  return { nearest: others[0], farthest: others[others.length - 1] };
 }
 
 /** 開頭的一句話，可單獨引用 */

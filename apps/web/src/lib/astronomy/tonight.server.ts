@@ -11,7 +11,7 @@ import {
 } from "astronomy-engine";
 
 import type { City } from "@/lib/cities";
-import { getFormatter } from "@/lib/format-time";
+import { getWallClock } from "@/lib/format-time";
 
 export type MoonPhaseName =
   | "new"
@@ -74,31 +74,6 @@ export const INTERMEDIATE_PHASES: MoonPhaseName[] = [
   "waningGibbous",
   "waningCrescent",
 ];
-
-// 該時刻在指定時區的時鐘讀數，以 UTC 毫秒表示，方便計算
-function getWallClock(time: number, timeZone: string): number {
-  const parts = getFormatter("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  }).formatToParts(time);
-  const read = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((part) => part.type === type)?.value);
-
-  return Date.UTC(
-    read("year"),
-    read("month") - 1,
-    read("day"),
-    read("hour"),
-    read("minute"),
-    read("second"),
-  );
-}
 
 // 城市當地最近一次已過的正午
 export function getLatestNoon(now: Date, city: City): Date {

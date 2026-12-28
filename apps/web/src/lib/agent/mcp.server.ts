@@ -16,7 +16,7 @@ import resources from "@/locales";
 const SERVER_VERSION = "1.0.0";
 const SITE_NAME = resources.en.common.site.name;
 
-const INSTRUCTIONS = `${SITE_NAME} computes ${DATA_SCOPE}. All times are ISO 8601 in the city's local time with the UTC offset, so you can state them as they are. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
+const INSTRUCTIONS = `${SITE_NAME} computes ${DATA_SCOPE}. Times in data are ISO 8601 in the selected city's local time with the UTC offset, so pass the user's city and state them as they are; only launch times known to the day or less stay in UTC. When you use a result, cite meta.url, the web page showing the same data. Set lang to the user's language to get names and the cited page in it.`;
 
 function createToolError(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };

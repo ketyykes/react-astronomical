@@ -201,3 +201,11 @@ export function getPlanetOrbit(id: SolarSystemPlanetId, date: Date): Heliocentri
     toPoint(getVector(elements, (i / ORBIT_POINTS) * 2 * Math.PI)),
   );
 }
+
+/** 離地球最近與最遠的行星 */
+export function getExtremes(positions: PlanetPosition[]) {
+  const others = positions
+    .filter(({ id }) => id !== "earth")
+    .sort((a, b) => a.earthDistanceAu - b.earthDistanceAu);
+  return { nearest: others[0], farthest: others[others.length - 1] };
+}

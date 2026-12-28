@@ -108,7 +108,7 @@ export const birthday = defineResource({
         }),
       )
       .describe(
-        "Naked-eye planets that climbed at least 10 degrees above the horizon in a dark sky at some point that night, not necessarily at chartTime",
+        "Naked-eye planets that climbed at least 10 degrees above the horizon while the Sun was at least 6 degrees below it at some point that night, not necessarily at chartTime",
       ),
     sunConstellation: constellationSchema.describe(
       "Astronomical constellation the Sun was in at local noon; not the astrological sign",

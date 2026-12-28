@@ -19,6 +19,42 @@ export function getFormatter(
   return formatter;
 }
 
+/** 該時刻在指定時區的時鐘讀數，以 UTC 毫秒表示，方便計算 */
+export function getWallClock(time: number, timeZone: string): number {
+  const parts = getFormatter("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(time);
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return Date.UTC(
+    read("year"),
+    read("month") - 1,
+    read("day"),
+    read("hour"),
+    read("minute"),
+    read("second"),
+  );
+}
+
+/** 以指定時區的當地時間加上時差表示，例如 `2026-12-28T18:06:51+09:00` */
+export function toLocalIso(date: Date, timeZone: string): string {
+  // 早年的地方平時有秒數，ISO 8601 的時差只到分鐘，因此取整後再推回當地時間
+  const offset = Math.round((getWallClock(date.getTime(), timeZone) - date.getTime()) / 60_000);
+  const local = new Date(date.getTime() + offset * 60_000).toISOString().slice(0, 19);
+  const sign = offset < 0 ? "-" : "+";
+  const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
+  const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
+  return `${local}${sign}${hours}:${minutes}`;
+}
+
 /** 城市當地時刻，例如 `20:05`；午夜為 `00:00` */
 export function formatTime(date: Date, locale: Locale, timeZone: string): string {
   return getFormatter(locale, {

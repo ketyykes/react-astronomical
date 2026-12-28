@@ -35,11 +35,19 @@ const createErrorResponses = () => ({
     z.array(z.object({ parameter: z.string(), message: z.string() })),
   ),
   500: createErrorResponse(CALCULATION_FAILED_MESSAGE, "internal_error", z.null()),
-  503: createErrorResponse(
-    `${SOURCE_UNAVAILABLE_MESSAGE} Only endpoints that depend on an external source return this.`,
-    "source_unavailable",
-    metaSchema.shape.sources,
-  ),
+  503: {
+    ...createErrorResponse(
+      `${SOURCE_UNAVAILABLE_MESSAGE} Only endpoints that depend on an external source return this.`,
+      "source_unavailable",
+      metaSchema.shape.sources,
+    ),
+    headers: {
+      "Retry-After": {
+        description: "Seconds to wait before retrying",
+        schema: { type: "integer" },
+      },
+    },
+  },
 });
 
 function createParameters(input: z.ZodObject) {
@@ -90,7 +98,7 @@ export function createOpenApiDocument(origin: string) {
     openapi: OPENAPI_VERSION,
     info: {
       title: `${resources.en.common.site.name} API`,
-      description: `Read-only ${DATA_SCOPE}. No key is required. All times are ISO 8601 in the selected city's local time with the UTC offset.`,
+      description: `Read-only ${DATA_SCOPE}. No key is required. Times in data are ISO 8601 in the selected city's local time with the UTC offset, except launch times known only to the day or less, which stay in UTC (+00:00).`,
       version: API_VERSION,
     },
     servers: [{ url: origin }],
