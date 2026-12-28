@@ -52,7 +52,7 @@ export default {
     solarPartial: "{{city}}看得到日偏食，{{time}} 遮得最多，太陽有 {{percent}}% 被遮住。",
     solarHidden: "{{text}}。",
     totalAt: "在{{region}}，太陽會完全被遮住約 {{duration}}。",
-    annularAt: "在{{region}}，太陽會剩下一圈光環約 {{duration}}。",
+    annularAt: "在{{region}}，太陽會剩下一圈光環，最久約 {{duration}}。",
     lunarTotal: "整個月面會變成暗紅色，用肉眼就能看。{{period}} 看得到，{{time}} 食得最深。",
     lunarPartial:
       "地球的影子會遮住 {{percent}}% 的月面，用肉眼就能看。{{period}} 看得到，{{time}} 遮得最多。",
@@ -110,7 +110,7 @@ export default {
     lunarPenumbral: "{{time}} 最明顯，但肉眼幾乎看不出來",
     // 沒有中心線的日偏食，只在南北極附近看得到
     eclipsePolar: "{{city}}看不到，主要在高緯度地區看得到",
-    greatest: "{{text}}，遮得最多的地方在{{region}}",
+    greatest: "{{text}}，時間最長的地方在{{region}}",
     meteorShower: "{{period}} 最適合看，每小時約 {{rate}} 顆，{{moon}}",
     fullMoon: "{{time}} 最圓，當天晚上整夜可見",
     fullMoonEarly: "凌晨 {{time}} 最圓，前一天晚上到這天清晨整夜可見",

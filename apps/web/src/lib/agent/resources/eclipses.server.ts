@@ -19,6 +19,7 @@ import {
 } from "@/lib/astronomy/eclipses.server";
 import { resolveCity, type CityId } from "@/lib/cities";
 import { getBestTime, getFullSeconds, type EclipseType } from "@/lib/eclipse-format";
+import { getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
 import resources from "@/locales/all.server";
 
 const kindSchema = z.enum(["total", "annular", "hybrid", "partial", "penumbral"]);
@@ -29,6 +30,12 @@ const eclipseSchema = z.object({
   kind: kindSchema.describe("Kind for the whole Earth"),
   name: z.string(),
   greatestTime: timeSchema.describe("Moment of greatest eclipse for the whole Earth"),
+  pathRegions: z
+    .string()
+    .nullable()
+    .describe(
+      "Countries and seas crossed by the path of totality or annularity, from start to end; null for partial solar eclipses and lunar eclipses",
+    ),
   localView: z
     .object({
       kind: kindSchema.describe("Kind seen from the city, which can differ from the global kind"),
@@ -84,6 +91,7 @@ function toItem(eclipse: Eclipse, cityId: CityId, lang: Locale): z.input<typeof 
     kind: eclipse.kind,
     name: getEclipseName(eclipse, lang),
     greatestTime: eclipse.peak,
+    pathRegions: getPathRegions(eclipse.slug, lang),
     localView: getLocalView(eclipse, cityId, lang),
   };
 }

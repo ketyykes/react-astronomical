@@ -86,16 +86,16 @@ describe("當地看不到的日食與月食", () => {
   test("other_cities_are_listed_with_what_they_see", () => {
     // 地點的代碼由頁面的 loader 換成名稱，EG 是埃及、AU 是澳洲
     const partial = getTexts("taipei", "2027-08-02", "total-solar-eclipse-2027-08-02");
-    expect(partial.details).toBe("台北看不到；新加坡和倫敦看得到日偏食，遮得最多的地方在EG");
+    expect(partial.details).toBe("台北看不到；新加坡和倫敦看得到日偏食，時間最長的地方在EG");
     expect(partial.highlight).toBe(
       "台北看不到；新加坡和倫敦看得到日偏食。在EG，太陽會完全被遮住約 6 分 23 秒。",
     );
     // 雪梨在全食帶上
     expect(getTexts("taipei", "2028-07-22", "total-solar-eclipse-2028-07-22").details).toBe(
-      "台北看不到；雪梨看得到日全食，新加坡看得到日偏食，遮得最多的地方在AU",
+      "台北看不到；雪梨看得到日全食，新加坡看得到日偏食，時間最長的地方在AU",
     );
     expect(getTexts("taipei", "2028-07-22", "total-solar-eclipse-2028-07-22", "en").details).toBe(
-      "Not visible from Taipei; total from Sydney, partial from Singapore; deepest point: AU",
+      "Not visible from Taipei; total from Sydney, partial from Singapore; longest: AU",
     );
     expect(getTexts("taipei", "2026-08-28", "partial-lunar-eclipse-2026-08-28").details).toContain(
       "看得到月偏食",
@@ -113,4 +113,14 @@ test("local_totality_uses_local_duration", () => {
   // 最長的地點是 5 分 10 秒，雪梨只有不到 4 分鐘
   const { highlight } = getTexts("sydney", "2028-07-22", "total-solar-eclipse-2028-07-22");
   expect(highlight).toBe("雪梨看得到日全食，14:01 太陽會完全被遮住，前後約 3 分 49 秒。");
+});
+
+test("annular_highlight_uses_longest_place", () => {
+  const slug = "annular-solar-eclipse-2032-05-09";
+  expect(getTexts("taipei", "2032-05-09", slug).highlight).toContain(
+    "在indian-ocean，太陽會剩下一圈光環，最久約 42 秒。",
+  );
+  expect(getTexts("taipei", "2032-05-09", slug, "en").highlight).toContain(
+    "A ring of sunlight lasts up to about 42 s (indian-ocean).",
+  );
 });

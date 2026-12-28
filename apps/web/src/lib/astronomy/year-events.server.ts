@@ -16,6 +16,7 @@ import {
 } from "@/lib/astronomy/planet-events.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
 import { type EclipseType, getBestTime, getFullSeconds } from "@/lib/eclipse-format";
+import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 import { getLocalDate } from "@/lib/format-time";
 import { getRegionCode } from "@/lib/world/region";
 
@@ -52,7 +53,7 @@ export type EclipseEvent = BaseEvent & {
     | null;
   // 看得到的其他城市與當地看到的類型，每個時區一個
   elsewhere: { id: CityId; kind: EclipseType["kind"] }[];
-  // 遮得最多的地點；月食與日偏食沒有
+  // 全食或環食最久的地點與長度；沒有中心線時為遮得最多的地點，月食與日偏食沒有
   region: string | null;
   durationSeconds: number | null;
 };
@@ -114,7 +115,10 @@ function getLocalView(eclipse: Eclipse, city: City): EclipseEvent["local"] {
 
 function getEclipseEvent(eclipse: Eclipse, city: City): Omit<EclipseEvent, "date"> {
   const view = eclipse.cities[city.id];
-  const greatest = eclipse.type === "solar" ? eclipse.greatest : undefined;
+  // 有些日環食在路徑一端最久，不是食甚地點
+  const longest =
+    findEclipseMap(eclipse.slug)?.path?.longest ??
+    (eclipse.type === "solar" ? eclipse.greatest : undefined);
 
   return {
     type: "eclipse",
@@ -125,8 +129,8 @@ function getEclipseEvent(eclipse: Eclipse, city: City): Omit<EclipseEvent, "date
     eclipse: { type: eclipse.type, kind: eclipse.kind } as EclipseType,
     local: getLocalView(eclipse, city),
     elsewhere: view ? [] : getElsewhere(eclipse),
-    region: greatest ? getRegionCode(greatest.latitude, greatest.longitude) : null,
-    durationSeconds: greatest?.durationSeconds ?? null,
+    region: longest ? getRegionCode(longest.latitude, longest.longitude) : null,
+    durationSeconds: longest?.durationSeconds ?? null,
   };
 }
 

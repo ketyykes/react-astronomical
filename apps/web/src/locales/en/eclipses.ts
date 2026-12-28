@@ -100,9 +100,18 @@ export default {
   detail: {
     name: "{{date}} {{kind}}",
     meta: {
-      title: "{{name}}: where and when to see it",
-      description:
-        "{{lead}} Check whether you can see it from {{count}} cities including Taipei, Hong Kong, Tokyo, London and New York, with local times for each phase and viewing advice.",
+      title: {
+        solarPath: "{{name}}: path and where to see it",
+        solarPartial: "{{name}}: where and when to see it",
+        lunar: "{{name}}: where and when to see it",
+      },
+      description: {
+        solarPath:
+          "{{lead}} See the path map, local times for {{count}} cities and viewing advice.",
+        solarPartial:
+          "{{lead}} Find where to see it on a map, with local times for {{count}} cities and viewing advice.",
+        lunar: "{{lead}} Check if you can see it from {{count}} cities, with local times.",
+      },
       lead: {
         solarTotal: "{{name}}, with up to {{duration}} of totality.",
         solarAnnular: "{{name}}, with a ring of sunlight for up to {{duration}}.",
@@ -215,6 +224,61 @@ export default {
         partial: "Binoculars make the edge of Earth's shadow easier to see.",
         penumbral:
           "A penumbral eclipse changes the Moon very little. Comparing photos taken before and at maximum shows it better than your eyes can.",
+      },
+    },
+    map: {
+      title: "Where can you see the {{kind}}?",
+      summary: {
+        total: "The path of totality crosses {{regions}}.",
+        annular: "The path of annularity crosses {{regions}}.",
+        hybrid: "The path of the total and annular eclipse crosses {{regions}}.",
+        longest: "It lasts longest {{name}} ({{place}}), at about {{duration}}.",
+        partial:
+          "This eclipse is only partial: nowhere on Earth sees a total or annular eclipse. It is deepest near {{place}}, with at most about {{percent}}% of the Sun covered.",
+      },
+      band: {
+        total: "Path of totality",
+        annular: "Path of annularity",
+        hybrid: "Path of the total and annular eclipse",
+      },
+      longest: "Longest: {{duration}}",
+      label: "Path map of the {{kind}}: half of Earth, centered on the point of greatest eclipse",
+      labelPartial:
+        "Visibility map of the {{kind}}: half of Earth, centered on the point of greatest eclipse",
+      marker: "Selected place: {{place}}. Move with the arrow keys, or hold Shift to move faster",
+      legend: {
+        label: "Legend",
+        level: "Most of the Sun covered",
+        shadow: "The Moon's shadow",
+      },
+      farSide:
+        "{{city}} is on the far side of Earth; the marker on the edge only shows its direction.",
+      universalTime: "Universal Time",
+      slider: "Shadow time",
+      time: "{{universalTime}} Universal Time, {{cityTime}} in {{city}}",
+      play: "Play shadow",
+      pause: "Pause shadow",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      backToCity: "Back to {{city}}",
+      hint: "Select any place on the map to see what the eclipse looks like there. With a keyboard, move to the ring marker and press the arrow keys to go 1° at a time, or 5° while holding Shift.",
+      note: "We calculate the path ourselves and have checked it against <nasa>NASA's path table</nasa>. Mountains and valleys along the edge of the Moon are not included. The path is usually within 5 km, but can be off by up to 10 km at high latitudes.",
+      notePartial:
+        "We calculate the area ourselves; compare it with <nasa>NASA's map</nasa>. Places where less than 0.5% of the Sun is covered are left out, because the change is hard to notice.",
+      view: {
+        caption: "When the eclipse is visible from the selected place",
+        total: "A total solar eclipse, with about {{duration}} of totality.",
+        annular: "An annular solar eclipse, with a ring of sunlight for about {{duration}}.",
+        partial: "A partial solar eclipse, with at most about {{percent}}% of the Sun covered.",
+        night: "Not visible: the Sun is below the horizon during the eclipse.",
+        outside: "Not visible: the Moon's shadow does not pass over this place.",
+        rises: "Already under way at sunrise, so only the later part is visible.",
+        sets: "Still in progress at sunset, so only the earlier part is visible.",
+        risesAndSets: "Already under way at sunrise and still in progress at sunset.",
+        begin: "Start",
+        best: "Deepest",
+        end: "End",
+        altitude: "Sun altitude at deepest",
       },
     },
     simulation: {

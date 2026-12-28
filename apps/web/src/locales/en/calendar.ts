@@ -56,7 +56,7 @@ export default {
     solarHidden: "{{text}}.",
     totalAt:
       "The Sun is completely covered for about {{duration}} at the deepest point ({{region}}).",
-    annularAt: "A ring of sunlight lasts about {{duration}} at the deepest point ({{region}}).",
+    annularAt: "A ring of sunlight lasts up to about {{duration}} ({{region}}).",
     lunarTotal:
       "The whole Moon turns dark red, and you need no equipment to see it. Visible from {{period}}, deepest at {{time}}.",
     lunarPartial:
@@ -120,7 +120,7 @@ export default {
       "Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse",
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
-    greatest: "{{text}}; deepest point: {{region}}",
+    greatest: "{{text}}; longest: {{region}}",
     meteorShower: "Best from {{period}}, about {{rate}} per hour, {{moon}}",
     fullMoon: "Fullest at {{time}}, visible all that night",
     fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",

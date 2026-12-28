@@ -226,7 +226,7 @@ test.describe("食相模擬", () => {
       await route.continue();
     });
     await page.goto(`${SOLAR}?city=london`, { waitUntil: "commit" });
-    const slider = page.getByRole("slider", { name: "時刻" });
+    const slider = page.getByRole("slider", { name: "時刻", exact: true });
     await slider.press("Home");
     await expect(slider).toHaveValue("0");
     release();
@@ -237,9 +237,9 @@ test.describe("食相模擬", () => {
 
   test("play_button_advances_and_stops", async ({ page }) => {
     await page.goto(`${SOLAR}?city=london`);
-    const slider = page.getByRole("slider", { name: "時刻" });
-    const play = page.getByRole("button", { name: "播放" });
-    const pause = page.getByRole("button", { name: "暫停" });
+    const slider = page.getByRole("slider", { name: "時刻", exact: true });
+    const play = page.getByRole("button", { name: "播放", exact: true });
+    const pause = page.getByRole("button", { name: "暫停", exact: true });
     const last = Number(await slider.getAttribute("max"));
 
     // 從結尾附近開始，不必等完整的 12 秒
@@ -280,17 +280,17 @@ test.describe("食相模擬", () => {
     );
 
     await page.goto(SOLAR);
-    const slider = page.getByRole("slider", { name: "時刻" });
+    const slider = page.getByRole("slider", { name: "時刻", exact: true });
     const peak = await slider.inputValue();
     await page.waitForTimeout(1000);
     await expect(slider).toHaveValue(peak);
     await expect(slider).toHaveAttribute("aria-valuetext", /^18:06，遮住 100%/);
-    await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible();
   });
 
   test("corona_appears_only_during_totality", async ({ page }) => {
     await page.goto(SOLAR);
-    const slider = page.getByRole("slider", { name: "時刻" });
+    const slider = page.getByRole("slider", { name: "時刻", exact: true });
     const corona = page.getByTestId("corona");
     await expect(corona).toBeVisible();
     const sky = page.locator("div:has(> svg[role=img])");

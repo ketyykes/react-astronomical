@@ -1,0 +1,97 @@
+import { MAP_HEIGHT, MAP_WIDTH, type GeoPoint, type MapPoint } from "@/lib/astronomy/iss-track";
+import land from "@/lib/world/land-path.json";
+
+// 由世界地圖的陸地外框（等距圓柱投影）取得經緯度，供其他投影使用；純函式，前端可匯入
+
+function readRing(path: string): MapPoint[] {
+  const [startX, startY, ...steps] = path.match(/-?\d+/g)!.map(Number);
+  const ring = [{ x: startX, y: startY }];
+  for (let index = 0; index < steps.length; index += 2) {
+    const { x, y } = ring.at(-1)!;
+    ring.push({ x: x + steps[index], y: y + steps[index + 1] });
+  }
+  return ring;
+}
+
+// 世界地圖的左右與下方邊緣是 180 度經線與南極點，不是海岸
+function isMapEdge(from: MapPoint, to: MapPoint) {
+  return (
+    (from.x === to.x && (from.x === 0 || from.x === MAP_WIDTH)) ||
+    (from.y === MAP_HEIGHT && to.y === MAP_HEIGHT)
+  );
+}
+
+/** 去掉沿著地圖邊緣的線段；沒有碰到邊緣的外框維持原樣 */
+function splitAtMapEdge(ring: MapPoint[]): MapPoint[][] {
+  const seam = ring.findIndex((point, index) => isMapEdge(ring.at(index - 1)!, point));
+  if (seam === -1) {
+    return [ring];
+  }
+  const lines: MapPoint[][] = [];
+  let previous = ring.at(seam - 1)!;
+  for (const point of [...ring.slice(seam), ...ring.slice(0, seam)]) {
+    if (isMapEdge(previous, point)) {
+      lines.push([point]);
+    } else {
+      lines.at(-1)!.push(point);
+    }
+    previous = point;
+  }
+  // 只剩一點的是邊緣線段中間的轉角
+  return lines.filter(({ length }) => length > 1);
+}
+
+/** 把在 180 度經線切開的線段接回封閉的外框 */
+function joinRings(lines: MapPoint[][]): MapPoint[][] {
+  const rings: MapPoint[][] = [];
+  const remaining = [...lines];
+  while (remaining.length > 0) {
+    const ring = remaining.shift()!;
+    const [start] = ring;
+    let end = ring.at(-1)!;
+    // 各外框的方向一致，因此終點會接到對側最近的起點，可能就是自己的起點
+    while (end.x === 0 || end.x === MAP_WIDTH) {
+      const getGap = (point: MapPoint) =>
+        point.x === MAP_WIDTH - end.x ? Math.abs(point.y - end.y) : Infinity;
+      const gaps = remaining.map(([point]) => getGap(point));
+      const nearest = Math.min(...gaps, Infinity);
+      if (getGap(start) <= nearest) {
+        break;
+      }
+      const [next] = remaining.splice(gaps.indexOf(nearest), 1);
+      ring.push(...next);
+      end = next.at(-1)!;
+    }
+    rings.push(ring);
+  }
+  return rings;
+}
+
+const mapRings = land.path.split("z").filter(Boolean).map(readRing);
+
+/** 陸地外框的經緯度；跨越 180 度經線的陸地已經接合，環繞南極的外框不含地圖下緣 */
+export const LAND_RINGS: GeoPoint[][] = joinRings(mapRings.flatMap(splitAtMapEdge)).map((ring) =>
+  ring.map(({ x, y }) => ({
+    latitude: 90 - (y / MAP_HEIGHT) * 180,
+    longitude: (x / MAP_WIDTH) * 360 - 180,
+  })),
+);
+
+/** 該地點是否為陸地；向東的水平線與外框相交奇數次即在內部 */
+export function isLand({ latitude, longitude }: GeoPoint): boolean {
+  const x = ((longitude + 180) / 360) * MAP_WIDTH;
+  const y = ((90 - latitude) / 180) * MAP_HEIGHT;
+  let inside = false;
+  for (const ring of mapRings) {
+    for (const [index, to] of ring.entries()) {
+      const from = ring.at(index - 1)!;
+      if (
+        from.y > y !== to.y > y &&
+        x < from.x + ((y - from.y) / (to.y - from.y)) * (to.x - from.x)
+      ) {
+        inside = !inside;
+      }
+    }
+  }
+  return inside;
+}
