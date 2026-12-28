@@ -40,7 +40,7 @@ const LUNAR_TABLE = "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_artifact_
 const NASA_ROVERS =
   "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-mars-rovers-close-out-year-of-records-new-science/";
 
-export const MOON_LANDINGS = [
+const moonLandings = [
   {
     // LRO 在這個座標找不到登陸艇，實際位置可能在 10 公里以外
     id: "luna-9",
@@ -307,7 +307,7 @@ export const MOON_LANDINGS = [
 ] as const satisfies Landing[];
 
 // 多數取自 HiRISE 拍攝著陸地點的影像頁，座標系統與火星貼圖相同（行星中心緯度、東經）
-export const MARS_LANDINGS = [
+const marsLandings = [
   {
     // 登陸艇沒有確認的影像，只有當年公布的大略位置
     id: "mars-3",
@@ -421,5 +421,8 @@ export const MARS_LANDINGS = [
   },
 ] as const satisfies Landing[];
 
-export type MoonLandingId = (typeof MOON_LANDINGS)[number]["id"];
-export type MarsLandingId = (typeof MARS_LANDINGS)[number]["id"];
+export type MoonLandingId = (typeof moonLandings)[number]["id"];
+export type MarsLandingId = (typeof marsLandings)[number]["id"];
+
+export const MOON_LANDINGS: readonly Landing<MoonLandingId>[] = moonLandings;
+export const MARS_LANDINGS: readonly Landing<MarsLandingId>[] = marsLandings;

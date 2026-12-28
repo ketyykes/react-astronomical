@@ -12,11 +12,14 @@ import gravity from "./gravity";
 import home from "./home";
 import iss from "./iss";
 import lab from "./lab";
+import landings from "./landings";
 import launches from "./launches";
 import login from "./login";
 import mars from "./mars";
+import marsLandings from "./mars-landings";
 import meteors from "./meteors";
 import moon from "./moon";
+import moonLandings from "./moon-landings";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
@@ -41,11 +44,14 @@ export default {
   home,
   iss,
   lab,
+  landings,
   launches,
   login,
   mars,
+  "mars-landings": marsLandings,
   meteors,
   moon,
+  "moon-landings": moonLandings,
   planets,
   probes,
   regions,

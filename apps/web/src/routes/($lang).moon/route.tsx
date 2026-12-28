@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
+import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import {
@@ -70,8 +72,9 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 }
 
 export default function Moon({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["moon", "cities"]);
+  const { t } = useTranslation(["moon", "cities", "moon-landings"]);
   const { city, now, today, moon, quarters, calendar, monthName } = loaderData;
+  const getCityPath = useCityPath();
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -82,6 +85,12 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
           </h1>
           <CityPicker cityId={city.id} />
           <MoonAnswer now={now} today={today} moon={moon} quarters={quarters} city={city} />
+          <Link
+            to={getCityPath("/moon-landings")}
+            className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          >
+            {t("moon-landings:link")}
+          </Link>
         </div>
         <MoonFigure moon={moon} city={city} />
       </div>
