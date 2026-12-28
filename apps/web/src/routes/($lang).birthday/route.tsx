@@ -67,7 +67,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
     description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: common.nav.lab, path: "/lab" },
+      { name: common.nav.categories.lab, path: "/lab" },
       { name: birthday.name, path },
     ]),
   });
@@ -91,7 +91,10 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
         <div className="space-y-3 lg:self-end">
-          <Breadcrumbs parent={{ path: "/lab", name: t("common:nav.lab") }} current={t("name")} />
+          <Breadcrumbs
+            parent={{ path: "/lab", name: t("common:nav.categories.lab") }}
+            current={t("name")}
+          />
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {titleValues ? (
               // 寬度不夠時在日期與城市之間換行

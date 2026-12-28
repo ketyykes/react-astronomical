@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { getSubsolarPoint } from "../src/lib/landings/subsolar.server";
 import { getDirection, unproject } from "../src/lib/webgl/globe-view";
+import { getSection } from "./fixtures/navigation";
 
 const APOLLO = [11, 12, 14, 15, 16, 17].map((number) => `阿波羅 ${number} 號`);
 
@@ -605,10 +606,9 @@ test("landing_pages_are_linked_and_indexed", async ({ page, request, baseURL }) 
   const enMarkdown = await (await request.get("/en/mars-landings?format=md")).text();
   expect(enMarkdown).toMatch(/\[Perseverance\].*18\.44° N, 77\.45° E/);
 
-  // 登陸頁屬於導覽列的月相與火星
-  const nav = page.getByRole("navigation", { name: "主要導覽" });
+  // 登陸頁都在導覽的太空任務
   await page.goto("/mars-landings");
-  await expect(nav.getByRole("link", { name: "火星" })).toHaveAttribute("aria-current", "page");
+  expect(await getSection(page)).toEqual({ category: "太空任務", page: "火星登陸地點" });
   await page.goto("/moon-landings");
-  await expect(nav.getByRole("link", { name: "月相" })).toHaveAttribute("aria-current", "page");
+  expect(await getSection(page)).toEqual({ category: "太空任務", page: "月球登陸地點" });
 });

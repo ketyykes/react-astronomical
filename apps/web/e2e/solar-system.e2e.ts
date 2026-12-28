@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { getSection } from "./fixtures/navigation";
+
 const PLANETS = ["水星", "金星", "地球", "火星", "木星", "土星", "天王星", "海王星"];
 const ANSWER =
   /\d{4}年\d{1,2}月\d{1,2}日，離地球最近的行星是(水星|金星|火星)，約 \d\.\d{2} 億公里；最遠的是海王星，約 \d{2}\.\d{2} 億公里。/;
@@ -342,9 +344,7 @@ test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("從上方看太陽系");
     await expect(page).toHaveURL("/solar-system?city=tokyo");
-    await expect(
-      page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "行星" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(await getSection(page)).toEqual({ category: "星球", page: "太陽系" });
   }
 });
 

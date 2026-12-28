@@ -96,7 +96,7 @@ test("busy_error_page_offers_reload", async ({ page }) => {
     },
     {
       path: "/en/moon?city=tokyo",
-      link: "Meteors",
+      link: "Meteor showers",
       heading: "Meteor showers",
       text: "The site is busy right now. Please wait a few seconds and try again.",
       title: "Something went wrong | Skywell",

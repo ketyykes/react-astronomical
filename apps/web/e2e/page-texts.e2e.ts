@@ -60,8 +60,8 @@ test("pages_download_only_their_texts", async ({ page }) => {
     await route.continue();
   });
   const request = page.waitForRequest("**/src/locales/zh-TW/planets.ts*");
-  const nav = page.getByRole("navigation", { name: texts.common.nav.label });
-  await nav.getByRole("link", { name: texts.common.nav.planets }).click();
+  const nav = page.getByRole("navigation", { name: texts.common.nav.allPages });
+  await nav.getByRole("link", { name: texts.common.nav.pages.planets.name, exact: true }).click();
   await request;
   await expect(page.getByRole("heading", { name: texts.home.planets.title })).toBeVisible();
   release();
@@ -71,7 +71,7 @@ test("pages_download_only_their_texts", async ({ page }) => {
   expect(getOthers()).toEqual([]);
 
   // 回到先前的頁面，文字仍在
-  await nav.getByRole("link", { name: texts.common.nav.tonight }).click();
+  await nav.getByRole("link", { name: texts.common.nav.pages.home.name }).click();
   await expect(page.getByRole("heading", { name: texts.home.planets.title })).toBeVisible();
 
   expect([...rawKeys]).toEqual([]);

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { getSection } from "./fixtures/navigation";
+
 const LAST_YEAR = 2035;
 
 /** 首頁與 /calendar 該指向的年份：城市當地的今年，12 月起為下一年 */
@@ -255,8 +257,5 @@ test("year_pages_are_indexed_and_linked", async ({ page, request, baseURL }) => 
   await expect(link).toHaveAttribute("href", `/calendar/${year}?city=new-york`);
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${year} 年天象`);
-  // 屬於今晚天空單元
-  await expect(
-    page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "今晚天空" }),
-  ).toHaveAttribute("aria-current", "page");
+  expect(await getSection(page)).toEqual({ category: "天象", page: "整年天象" });
 });

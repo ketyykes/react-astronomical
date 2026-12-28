@@ -26,7 +26,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: gravity.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: common.nav.lab, path: "/lab" },
+      { name: common.nav.categories.lab, path: "/lab" },
       { name: gravity.name, path },
     ]),
   });
@@ -38,7 +38,10 @@ export default function Gravity() {
   return (
     <div className="space-y-12 lg:space-y-16">
       <div className="space-y-3 lg:pt-8">
-        <Breadcrumbs parent={{ path: "/lab", name: t("common:nav.lab") }} current={t("name")} />
+        <Breadcrumbs
+          parent={{ path: "/lab", name: t("common:nav.categories.lab") }}
+          current={t("name")}
+        />
         <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             <Trans t={t} i18nKey="title" components={{ part: <span className="inline-block" /> }} />

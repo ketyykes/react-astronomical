@@ -6,14 +6,15 @@ import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { CITIES } from "@/lib/cities";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { NAV_CATEGORIES } from "@/lib/navigation";
 import type resources from "@/locales";
 
 type Texts = (typeof resources)["zh-TW"]["developers"];
 // 代稱與參數來自資源登錄表，型別只是字串；endpoint-texts.test.ts 確認語系檔每一種都有
-type PageKey = keyof (typeof resources)["zh-TW"]["share"];
 type EndpointKey = keyof Texts["endpoints"]["descriptions"];
 type ParameterKey = keyof Texts["parameters"]["descriptions"];
+
+const PAGES = NAV_CATEGORIES.flatMap(({ pages }) => [...pages]);
 
 export interface Endpoint {
   slug: string;
@@ -24,7 +25,7 @@ export interface Endpoint {
 }
 
 export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
-  const { t } = useTranslation(["developers", "common", "share"]);
+  const { t } = useTranslation(["developers", "common"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
 
@@ -39,11 +40,8 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
       </p>
       <ul className="mt-6 divide-y border-y">
         {endpoints.map(({ slug, path, parameters, example }) => {
-          const navItem = NAV_ITEMS.find((item) => item.path === path);
-          // 不在主導覽的頁面用分享圖上的頁名，鍵與路徑相同
-          const pageName = navItem
-            ? t(`common:nav.${navItem.key}`)
-            : t(`share:${path.slice(1) as PageKey}.title`);
+          // 每個端點都對應一個公開頁面，navigation.test.ts 確認它們都有分類
+          const page = PAGES.find((item) => item.path === path)!;
           return (
             <li key={slug} className="py-4">
               <p>
@@ -68,7 +66,7 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
                     to={getCityPath(path)}
                     className="text-foreground underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   >
-                    {pageName}
+                    {t(`common:nav.pages.${page.key}.name`)}
                   </Link>
                 </span>
               </p>

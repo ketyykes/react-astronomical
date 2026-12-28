@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { getSection } from "./fixtures/navigation";
+
 const RATIO_TABLE = "https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html";
 
 function getWeights(page: Page) {
@@ -312,9 +314,7 @@ test("gravity_page_is_linked_and_indexed", async ({ page, request, baseURL }) =>
   await page.goto("/lab");
   await page.getByRole("main").getByRole("link", { name: "星球重力" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("你在其他星球有多重");
-  await expect(
-    page.getByRole("navigation", { name: "主要導覽" }).getByRole("link", { name: "宇宙實驗室" }),
-  ).toHaveAttribute("aria-current", "page");
+  expect(await getSection(page)).toEqual({ category: "宇宙實驗室", page: "星球重力" });
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const llms = await (await request.get("/llms.txt")).text();

@@ -1,87 +1,248 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+import { getSection } from "./fixtures/navigation";
+
+const PAGES = [
+  "/",
+  "/stargazing",
+  "/planets",
+  "/moon",
+  "/constellations",
+  "/iss",
+  "/milky-way",
+  "/eclipses",
+  "/meteor-showers",
+  "/aurora",
+  "/calendar",
+  "/solar-system",
+  "/mars",
+  "/asteroids",
+  "/exoplanets",
+  "/launches",
+  "/probes",
+  "/moon-landings",
+  "/mars-landings",
+  "/history",
+  "/lab",
+  "/black-hole",
+  "/wormhole",
+  "/time-dilation",
+  "/gravity",
+  "/scale",
+  "/birthday",
+  "/widgets",
+  "/developers",
+];
+
+function getMenu(page: Page, name = "主要導覽") {
+  return page.getByRole("navigation", { name });
+}
+
+/** 尚未 hydrate 時按了沒有反應，因此重試到開啟為止 */
+async function openMobileMenu(page: Page, button = "選單") {
+  const dialog = page.getByRole("dialog", { name: button });
+  await expect(async () => {
+    await page.getByRole("button", { name: button }).click({ timeout: 1000 });
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  return dialog;
+}
+
+async function expectNoOverflow(page: Page, message: string) {
+  const overflow = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
+  expect(overflow, message).toBeLessThanOrEqual(0);
+}
+
+test("category_opens_with_mouse_and_keyboard", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const events = getMenu(page).getByRole("button", { name: "天象" });
+  const eclipses = page.getByRole("link", { name: /^日月食 / });
+  const names = [/^日月食 /, /^流星雨 /, /^極光 /, /^整年天象 /];
+  await expect(eclipses).toHaveCount(0);
+
+  // 滑過展開，移到面板上不會關閉
+  await events.hover();
+  for (const name of names) {
+    await expect(page.getByRole("link", { name })).toBeVisible();
+  }
+  await page.getByRole("link", { name: names[2] }).hover();
+  await expect(eclipses).toBeVisible();
+  await page.mouse.move(5, 700, { steps: 5 });
+  await expect(eclipses).toHaveCount(0);
+
+  // 鍵盤展開、逐項移動、Escape 關閉並回到分類
+  await events.focus();
+  await page.keyboard.press("Enter");
+  await expect(events).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  await expect(eclipses).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: names[1] })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(eclipses).toHaveCount(0);
+  await expect(events).toBeFocused();
+
+  // 點選後前往並關閉
+  await events.click();
+  await eclipses.click();
+  await expect(page).toHaveURL("/eclipses");
+  await expect(page.getByRole("link", { name: names[1] })).toHaveCount(0);
+});
 
 test("navigation_marks_current_section", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "主要導覽" });
-  const tonight = nav.getByRole("link", { name: "今晚天空" });
-  const eclipses = nav.getByRole("link", { name: "日月食" });
-
-  await page.goto("/");
-  await expect(tonight).toHaveAttribute("aria-current", "page");
-  await expect(eclipses).not.toHaveAttribute("aria-current");
-
-  for (const path of ["/eclipses", "/eclipses/total-solar-eclipse-2027-08-02"]) {
-    await page.goto(path);
-    await expect(eclipses, path).toHaveAttribute("aria-current", "page");
-    await expect(tonight, path).not.toHaveAttribute("aria-current");
-  }
-
-  for (const path of ["/constellations", "/constellations/ori"]) {
-    await page.goto(path);
-    await expect(tonight, path).toHaveAttribute("aria-current", "page");
-  }
-
-  await page.goto("/en/eclipses");
-  await expect(
-    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Eclipses" }),
-  ).toHaveAttribute("aria-current", "page");
-});
-
-test("navigation_fits_small_screen", async ({ page }) => {
-  for (const [path, label, eclipses, eclipsesUrl] of [
-    ["/", "主要導覽", "日月食", "/eclipses"],
-    ["/en", "Main", "Eclipses", "/en/eclipses"],
+  for (const [path, category, current] of [
+    ["/", "今晚觀星", "今晚的星空"],
+    ["/eclipses", "天象", "日月食"],
+    ["/eclipses/total-solar-eclipse-2027-08-02", "天象", "日月食"],
+    ["/moon-landings", "太空任務", "月球登陸地點"],
+    ["/en/constellations/ori", "Tonight", "Constellations"],
   ] as const) {
-    await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(path);
-    const nav = page.getByRole("navigation", { name: label });
-    for (const link of await nav.getByRole("link").all()) {
-      await link.scrollIntoViewIfNeeded();
-      await expect(link, path).toBeInViewport({ ratio: 1 });
-      expect((await link.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
-    }
-
-    // 自成一列時延伸到螢幕左右邊緣，且頁面本身不可水平捲動
-    for (const width of [320, 360, 1023]) {
-      await page.setViewportSize({ width, height: 740 });
-      const box = (await nav.boundingBox())!;
-      expect([box.x, box.width], `${path} ${width}`).toEqual([0, width]);
-      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect(scrollWidth, `${path} ${width}`).toBeLessThanOrEqual(width);
-    }
-
-    // 連結維持目前語系
-    await nav.getByRole("link", { name: eclipses }).click();
-    await expect(page).toHaveURL(eclipsesUrl);
+    expect(await getSection(page), path).toEqual({ category, page: current });
   }
+  // 不屬於任何分類
+  await page.goto("/developers");
+  expect(await getSection(page)).toEqual({ category: null, page: null });
 });
 
-test("current_section_is_scrolled_into_view", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "主要導覽" });
-  const eclipses = nav.getByRole("link", { name: "日月食" });
-
-  // 沒有超出時不淡出
-  await page.goto("/eclipses");
-  await expect(nav).toHaveCSS("--fade-left", "0px");
-  await expect(nav).toHaveCSS("--fade-right", "0px");
-
-  // 縮到很窄，讓現有項目就超出導覽列
-  await page.setViewportSize({ width: 120, height: 740 });
-  await expect(nav).toHaveCSS("--fade-right", "24px");
-  await page.reload();
-  await expect(eclipses).toBeInViewport({ ratio: 1 });
-  await expect(nav).toHaveCSS("--fade-left", "24px");
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+test("navigation_fits_every_width", async ({ page }) => {
+  for (const [path, label, menu] of [
+    ["/", "主要導覽", "選單"],
+    ["/en", "Main", "Menu"],
+  ] as const) {
+    await page.goto(path);
+    for (const width of [320, 360, 768, 1023, 1024, 1280, 1536]) {
+      await page.setViewportSize({ width, height: 740 });
+      const isWide = width >= 1024;
+      await expect(getMenu(page, label), `${width}`).toBeVisible({ visible: isWide });
+      await expect(page.getByRole("button", { name: menu }), `${width}`).toBeVisible({
+        visible: !isWide,
+      });
+      // 頁首只有一列
+      const { height } = (await page.getByRole("banner").boundingBox())!;
+      expect(height, `${path} ${width}`).toBeLessThan(80);
+      await expectNoOverflow(page, `${path} ${width}`);
+    }
+  }
 });
 
 test("navigation_keeps_city", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "主要導覽" });
-
-  await page.goto("/?city=tokyo");
-  await nav.getByRole("link", { name: "日月食" }).click();
-  await expect(page).toHaveURL("/eclipses?city=tokyo");
-
+  await page.goto("/eclipses?city=tokyo&visible=1", { waitUntil: "networkidle" });
   // 只保留城市，不帶頁面專屬的參數
-  await page.goto("/eclipses?city=tokyo&visible=1");
-  await nav.getByRole("link", { name: "今晚天空" }).click();
-  await expect(page).toHaveURL("/?city=tokyo");
+  await getMenu(page).getByRole("button", { name: "星球" }).click();
+  await page.getByRole("link", { name: /^火星 / }).click();
+  await expect(page).toHaveURL("/mars?city=tokyo");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en?city=tokyo");
+  const menu = await openMobileMenu(page, "Menu");
+  await menu.getByRole("link", { name: "Eclipses" }).click();
+  await expect(page).toHaveURL("/en/eclipses?city=tokyo");
+});
+
+test("mobile_menu_traps_and_restores_focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "選單" });
+
+  const menu = await openMobileMenu(page);
+  for (let index = 0; index < 32; index++) {
+    await page.keyboard.press("Tab");
+    expect(await menu.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await menu.getByRole("button", { name: "關閉" }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  // 點選單外的背景
+  await button.click();
+  await expect(menu).toBeVisible();
+  await page.mouse.click(10, 400);
+  await expect(menu).toHaveCount(0);
+});
+
+test("mobile_menu_navigates_and_closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const menu = await openMobileMenu(page);
+  await menu.getByRole("link", { name: "火星", exact: true }).click();
+  await expect(page).toHaveURL("/mars");
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+
+  // 開啟時轉成寬螢幕，選單關閉且頁面可以捲動
+  await page.goto("/mars");
+  await openMobileMenu(page);
+  await page.setViewportSize({ width: 1100, height: 844 });
+  await expect(menu).toHaveCount(0);
+  await expect(getMenu(page)).toBeVisible();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+});
+
+test("mobile_menu_scrolls_on_short_screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  for (const [path, name, last] of [
+    ["/", "選單", "生日星空"],
+    ["/en", "Menu", "Birthday sky"],
+  ] as const) {
+    await page.goto(path);
+    const menu = await openMobileMenu(page, name);
+    const links = menu.getByRole("link");
+    await expect(links).toHaveCount(PAGES.length - 2);
+    for (const link of await links.all()) {
+      const { height } = (await link.boundingBox())!;
+      expect(height, await link.innerText()).toBeGreaterThanOrEqual(44);
+      // 文字沒有被切斷
+      expect(await link.evaluate((item) => item.scrollWidth <= item.clientWidth)).toBe(true);
+    }
+    await menu.getByRole("link", { name: last }).scrollIntoViewIfNeeded();
+    await expect(menu.getByRole("link", { name: last })).toBeInViewport({ ratio: 1 });
+    await expectNoOverflow(page, path);
+  }
+});
+
+test("page_index_works_without_script", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/?city=tokyo");
+    // 沒有 JavaScript 時按了不會有反應的按鈕都不顯示
+    await expect(page.getByRole("button", { name: "選單" })).toBeHidden();
+    await expect(getMenu(page)).toBeHidden();
+    await page.getByRole("banner").getByRole("link", { name: "所有頁面" }).click();
+    const index = page.getByRole("navigation", { name: "所有頁面" });
+    await expect(index).toBeInViewport();
+    await index.getByRole("link", { name: "火星", exact: true }).click();
+    await expect(page).toHaveURL("/mars?city=tokyo");
+  }
+  await context.close();
+});
+
+test("html_links_to_every_public_page", async ({ request }) => {
+  for (const path of ["/", "/en/lab", "/eclipses/total-solar-eclipse-2027-08-02"]) {
+    const html = await (await request.get(path)).text();
+    const prefix = path.startsWith("/en") ? "/en" : "";
+    for (const item of PAGES) {
+      const href = item === "/" ? prefix || "/" : `${prefix}${item}`;
+      expect(html, `${path} → ${href}`).toContain(`href="${href}"`);
+    }
+  }
 });

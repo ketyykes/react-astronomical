@@ -104,7 +104,7 @@ function executeTool(page: Page, name: string, input: Record<string, unknown>) {
 async function navigateToMoon(page: Page) {
   await page.evaluate(() => Object.assign(window, { isSameDocument: true }));
   await page
-    .getByRole("navigation", { name: "主要導覽" })
+    .getByRole("navigation", { name: "所有頁面" })
     .getByRole("link", { name: "月相" })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("今晚的月亮");

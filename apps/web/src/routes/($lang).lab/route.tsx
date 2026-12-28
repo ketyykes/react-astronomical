@@ -24,7 +24,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: lab.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: common.nav.lab, path },
+      { name: common.nav.categories.lab, path },
     ]),
   });
 }

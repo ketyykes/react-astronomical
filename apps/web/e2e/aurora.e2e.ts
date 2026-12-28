@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
+import { getSection } from "./fixtures/navigation";
 import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 // 極光資料來自 fixtures/aurora-sources.ts：隔天 12 時（UTC）起是輕微磁暴，15 時起是強烈磁暴，其餘平靜
@@ -187,29 +188,17 @@ test("aurora_faq_answers_first", async ({ request }) => {
 
 test("aurora_is_in_navigation_and_index", async ({ page, request, baseURL }) => {
   const errors = await collectErrors(page);
-  for (const [path, label, name, previous] of [
-    ["/aurora", "主要導覽", "極光", "流星雨"],
-    ["/en/aurora", "Main", "Aurora", "Meteors"],
+  for (const [path, category, name] of [
+    ["/aurora", "天象", "極光"],
+    ["/en/aurora", "Sky events", "Aurora"],
   ] as const) {
     await page.goto(path);
-    const nav = page.getByRole("navigation", { name: label });
-    const link = nav.getByRole("link", { name, exact: true });
-    await expect(link).toHaveAttribute("aria-current", "page");
-    const names = await nav.getByRole("link").allTextContents();
-    expect(names.indexOf(name), path).toBe(names.indexOf(previous) + 1);
+    expect(await getSection(page), path).toEqual({ category, page: name });
 
     for (const width of [320, 390, 768, 1024, 1280, 1536]) {
       await page.setViewportSize({ width, height: 800 });
       await expectNoOverflow(page, `${path} ${width}`);
-      // 導覽維持一列，目前的單元看得到
-      const tops = await nav
-        .getByRole("link")
-        .evaluateAll((links) => links.map((item) => item.getBoundingClientRect().top));
-      expect(new Set(tops).size, `${path} ${width}`).toBe(1);
     }
-    await page.setViewportSize({ width: 320, height: 800 });
-    await page.reload();
-    await expect(link, path).toBeInViewport({ ratio: 1 });
   }
   expect(errors).toEqual([]);
 

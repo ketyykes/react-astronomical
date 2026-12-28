@@ -2,6 +2,12 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useCityPath } from "@/hooks/use-city-path";
+import { NAV_CATEGORIES } from "@/lib/navigation";
+
+import { NavLinks } from "./nav-links";
+
+/** 頁面索引的 id，沒有 JavaScript 時由頁首連過來 */
+export const ALL_PAGES_ID = "all-pages";
 
 const SOURCES = [
   { key: "catalog", url: "https://github.com/ofrohn/d3-celestial" },
@@ -14,38 +20,56 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t print:hidden">
-      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-4 py-8 text-sm sm:px-6 md:grid-cols-[1fr_auto]">
-        <div className="space-y-2">
-          <p>{t("site.tagline")}</p>
-          <p className="text-muted-foreground">{t("footer.note")}</p>
-          <p className="flex flex-wrap gap-x-6 gap-y-2">
-            {(["widgets", "developers"] as const).map((page) => (
-              <Link
-                key={page}
-                to={getCityPath(`/${page}`)}
-                className="underline decoration-border underline-offset-4 hover:decoration-current"
-              >
-                {t(`footer.${page}`)}
-              </Link>
-            ))}
-          </p>
-        </div>
-        <dl className="grid content-start gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
-          {SOURCES.map(({ key, url }) => (
-            <div key={key} className="sm:contents">
-              <dt className="text-muted-foreground">{t(`footer.${key}`)}</dt>
-              <dd>
-                <a
-                  href={url}
-                  rel="noreferrer"
+      <nav
+        id={ALL_PAGES_ID}
+        aria-label={t("nav.allPages")}
+        className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 pt-8 text-sm sm:grid-cols-3 sm:px-6 lg:grid-cols-5"
+      >
+        {NAV_CATEGORIES.map((category) => (
+          <section key={category.key}>
+            <h2 className="text-muted-foreground">{t(`nav.categories.${category.key}`)}</h2>
+            <NavLinks
+              category={category}
+              className="mt-2"
+              linkClassName="inline-block py-1.5 decoration-border underline-offset-4 outline-ring hover:underline focus-visible:outline-2 aria-[current=page]:underline aria-[current=page]:decoration-primary"
+            />
+          </section>
+        ))}
+      </nav>
+      <div className="mx-auto max-w-6xl px-4 pt-8 text-sm sm:px-6">
+        <div className="grid gap-x-12 gap-y-6 border-t py-8 md:grid-cols-[1fr_auto]">
+          <div className="space-y-2">
+            <p>{t("site.tagline")}</p>
+            <p className="text-muted-foreground">{t("footer.note")}</p>
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              {(["widgets", "developers"] as const).map((page) => (
+                <Link
+                  key={page}
+                  to={getCityPath(`/${page}`)}
                   className="underline decoration-border underline-offset-4 hover:decoration-current"
                 >
-                  {t(`footer.${key}Source`)}
-                </a>
-              </dd>
-            </div>
-          ))}
-        </dl>
+                  {t(`footer.${page}`)}
+                </Link>
+              ))}
+            </p>
+          </div>
+          <dl className="grid content-start gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+            {SOURCES.map(({ key, url }) => (
+              <div key={key} className="sm:contents">
+                <dt className="text-muted-foreground">{t(`footer.${key}`)}</dt>
+                <dd>
+                  <a
+                    href={url}
+                    rel="noreferrer"
+                    className="underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    {t(`footer.${key}Source`)}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </footer>
   );

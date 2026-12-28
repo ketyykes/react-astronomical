@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { getSection } from "./fixtures/navigation";
+
 test("lab_lists_experiments", async ({ page }) => {
   for (const [path, experiments] of [
     [
@@ -37,9 +39,6 @@ test("lab_lists_experiments", async ({ page }) => {
 });
 
 test("lab_navigation_covers_experiments", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "主要導覽" });
-  const lab = nav.getByRole("link", { name: "宇宙實驗室" });
-
   for (const path of [
     "/lab",
     "/black-hole",
@@ -50,8 +49,7 @@ test("lab_navigation_covers_experiments", async ({ page }) => {
     "/birthday",
   ]) {
     await page.goto(path);
-    await expect(lab, path).toHaveAttribute("aria-current", "page");
-    await expect(nav.locator("[aria-current]"), path).toHaveCount(1);
+    expect((await getSection(page)).category, path).toBe("宇宙實驗室");
   }
 
   // 實驗頁的麵包屑回到索引
