@@ -2,7 +2,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { expect, test } from "@playwright/test";
 
 import { CITIES } from "../src/lib/cities";
-import { NO_LAUNCHES_WEB_URL, WEB_URL } from "./fixtures/servers";
+import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
   "get_birthday_sky",
@@ -114,7 +114,7 @@ test("mcp_tool_reports_invalid_city", async () => {
 });
 
 test("mcp_tool_reports_missing_source", async () => {
-  const client = await connect(NO_LAUNCHES_WEB_URL);
+  const client = await connect(NO_SOURCES_WEB_URL);
 
   for (const name of ["get_rocket_launches", "get_iss_passes"]) {
     const result = await client.callTool({ name });

@@ -257,7 +257,7 @@ const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/shar
 );
 const { localizePath, SUPPORTED_LOCALES } =
   await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
-const { ISS_SOURCE_URL, LAUNCH_SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } = await load<
+const { ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } = await load<
   typeof import("../e2e/fixtures/servers")
 >("./e2e/fixtures/servers.ts");
 
@@ -266,9 +266,9 @@ Object.assign(process.env, {
   VITE_SERVER_URL: "http://localhost:3000",
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
-  PORT: String(LAUNCH_SOURCE_PORT),
+  PORT: String(SOURCE_PORT),
 });
-await load("./e2e/fixtures/launch-server.ts");
+await load("./e2e/fixtures/source-server.ts");
 const server = await createServer({ root, server: { port: WEB_PORT, strictPort: true } });
 await server.listen();
 

@@ -1,8 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { LAUNCH_SOURCE_URL, NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
+import { LAUNCH_SOURCE_URL, NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
-// 發射資料來自 fixtures/launch-server.ts：日期相對於今天，時刻固定
+// 發射資料來自 fixtures/source-server.ts：日期相對於今天，時刻固定
 
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
@@ -129,7 +129,7 @@ test("launch_page_credits_source", async ({ page }) => {
 });
 
 test("launch_page_explains_missing_data", async ({ request }) => {
-  const html = await getHtml(request, `${NO_LAUNCHES_WEB_URL}/launches`);
+  const html = await getHtml(request, `${NO_SOURCES_WEB_URL}/launches`);
 
   expect(getText(html)).toContain("現在暫時無法取得發射資料");
   expect(html).toContain('href="https://thespacedevs.com/"');
@@ -153,7 +153,7 @@ test("browser_loads_launches_when_server_cannot", async ({ page, request }) => {
   });
   const sourceRequest = page.waitForRequest(SOURCE_PATTERN);
 
-  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  await page.goto(`${NO_SOURCES_WEB_URL}/launches`);
   const status = page.getByRole("main").getByRole("status");
   await expect(status).toHaveText("正在從你的瀏覽器直接取得發射資料");
   // 只能有瀏覽器自己加的標頭；自訂標頭會觸發 CORS 預檢，來源不一定允許
@@ -189,7 +189,7 @@ test("browser_loaded_countdown_ignores_device_clock", async ({ page, request }) 
 
   // 裝置時鐘快 4 天，倒數與下一次發射仍和伺服器一致
   await page.clock.install({ time: Date.now() + 4 * 86_400_000 });
-  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  await page.goto(`${NO_SOURCES_WEB_URL}/launches`);
   await expect(page.getByRole("region", { name: "發射倒數" })).toContainText(expected!);
   await expect(page.getByText(/^下一次發射是 .*Vega-C/)).toBeVisible();
 });
@@ -205,7 +205,7 @@ test("browser_reuses_pending_launch_request", async ({ page, request }) => {
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
-  await page.goto(`${NO_LAUNCHES_WEB_URL}/moon`);
+  await page.goto(`${NO_SOURCES_WEB_URL}/moon`);
   // 主題選單打得開代表已完成 hydration，之後的連結才是站內換頁
   await expect(async () => {
     await page.getByRole("button", { name: "切換主題" }).click();
@@ -223,7 +223,7 @@ test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
   await page.route(SOURCE_PATTERN, (route) => route.fulfill({ status: 429 }));
   const sourceResponse = page.waitForResponse(SOURCE_PATTERN);
 
-  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  await page.goto(`${NO_SOURCES_WEB_URL}/launches`);
   await sourceResponse;
   await expect(page.getByRole("main").getByRole("status")).toBeEmpty();
   const explanation = page.getByText("現在暫時無法取得發射資料");
