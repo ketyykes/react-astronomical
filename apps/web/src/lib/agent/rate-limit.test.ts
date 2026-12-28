@@ -176,6 +176,20 @@ describe("流量限制", () => {
     expect(limiter.limit).not.toHaveBeenCalled();
   });
 
+  test("only_agent_routes_are_limited", () => {
+    // 限流掛在路由上，因此看哪些路由的 middleware 用到它就知道範圍
+    const routes = import.meta.glob<string>("../../routes/**/*.{ts,tsx}", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    });
+    const limited = Object.entries(routes)
+      .filter(([, source]) => /export const middleware = \[\w+RateLimit\]/.test(source))
+      .map(([path]) => path);
+    expect(limited).toEqual(["../../routes/api.v1.$.ts", "../../routes/mcp.ts"]);
+    expect(Object.keys(routes).length).toBeGreaterThan(20);
+  });
+
   test("mcp_client_reports_rate_limit", async () => {
     for (const mode of ["auto", "legacy"] as const) {
       // 連線成功之後才超過上限
