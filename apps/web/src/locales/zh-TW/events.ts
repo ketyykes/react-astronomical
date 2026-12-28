@@ -26,6 +26,7 @@ export default {
       conjunctionMorning: "清晨 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
       conjunctionEvening: "傍晚 {{time}} 往{{direction}}方看，最近時相距約 {{separation}} 度",
     },
+    wholeYear: "看 {{year}} 年整年天象",
     subscribe: "訂閱行事曆",
     download: "下載 .ics",
     subscribeNote:

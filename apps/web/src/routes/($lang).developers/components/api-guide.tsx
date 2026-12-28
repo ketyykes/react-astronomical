@@ -1,9 +1,9 @@
 import { Trans, useTranslation } from "react-i18next";
 
+import { CodeBlock } from "@/components/code-block";
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 
-import { CodeBlock } from "./code-block";
 import { InlineCode } from "./inline-code";
 
 // 與 /api/v1/tonight?location=tokyo 的實際回應相同，由 e2e 測試確認

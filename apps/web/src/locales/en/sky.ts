@@ -2,6 +2,11 @@ import type zhTW from "../zh-TW/sky";
 
 export default {
   orientation: "North is up and east is left, as if you were looking up.",
+  turningOrientation: "The direction you face is at the bottom, as if you were looking up.",
+  chartLinks: {
+    label: "Constellations on the chart",
+    skip: "Skip constellations on the chart",
+  },
   moon: "Moon",
   directions: {
     n: "N",

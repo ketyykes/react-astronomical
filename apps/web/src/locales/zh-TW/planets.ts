@@ -1,3 +1,4 @@
+import planetNames from "./planet-names";
 import sky from "./sky";
 
 const { aqr, ari, cap, cnc, gem, leo, lib, oph, ori, peg, psc, sco, sgr, tau, vir } =
@@ -11,11 +12,7 @@ export default {
   },
   name: "行星",
   title: "{{city}}今晚看得到<wbr/>哪些行星？",
-  names: {
-    ...sky.planets,
-    uranus: "天王星",
-    neptune: "海王星",
-  },
+  names: planetNames,
   // 只列行星會經過的星座
   constellations: {
     aqr,
@@ -58,6 +55,8 @@ export default {
     only: "它在 {{date}} {{time}} 位置最高，{{position}}。",
     faint: "{{planets}}也在天上，但要在沒有光害的地方用雙筒望遠鏡找。",
   },
+  map: "看行星現在在太陽系的哪裡",
+  exoplanets: "看所有已知的系外行星",
   timeline: {
     title: "今晚從日落到日出",
     note: "時刻是{{city}}當地時間。",

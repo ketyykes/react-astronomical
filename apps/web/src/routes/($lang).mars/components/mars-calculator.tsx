@@ -28,6 +28,8 @@ function createCalculatorSchema(t: TFunction<"mars">) {
   return z.object({
     weight: z
       .string()
+      // 中文輸入法可能打出全形數字
+      .normalize("NFKC")
       .refine(
         (value) => value === "" || (Number(value) > 0 && Number(value) <= MAX_WEIGHT_KG),
         t("calculator.weightError", { max: MAX_WEIGHT_KG }),
@@ -64,9 +66,10 @@ export function MarsCalculator() {
   useEffect(() => setIsHydrated(true), []);
 
   let weightText: string | undefined;
-  if (weight && schema.shape.weight.safeParse(weight).success) {
+  const parsedWeight = schema.shape.weight.safeParse(weight);
+  if (weight && parsedWeight.success) {
     weightText = t("calculator.weightValue", {
-      kg: formatNumber(getMarsWeight(Number(weight)), locale, 1),
+      kg: formatNumber(getMarsWeight(Number(parsedWeight.data)), locale, 1),
     });
   }
 

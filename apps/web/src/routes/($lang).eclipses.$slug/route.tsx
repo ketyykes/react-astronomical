@@ -10,13 +10,17 @@ import { getI18nInstance } from "@/i18n/middleware";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
+import { getEclipseMapView } from "@/lib/eclipse-map/eclipse-map.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
 
 import type { Route } from "./+types/route";
 import { CityTable } from "./components/city-table";
 import { EclipseAnswer } from "./components/eclipse-answer";
 import { EclipseFactList } from "./components/eclipse-fact-list";
+import { EclipseMap } from "./components/eclipse-map";
 import { EclipseSafety } from "./components/eclipse-safety";
 import { EclipseSimulator } from "./components/eclipse-simulator";
 import { PhaseTable } from "./components/phase-table";
@@ -35,6 +39,7 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   return {
     ...details,
     city,
+    map: getEclipseMapView(eclipse.slug, locale),
     simulation: getEclipseSimulation(eclipse, city),
     page: getPageMeta(t, locale, details.eclipse, details.facts),
   };
@@ -77,6 +82,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     facts,
     previous,
     next,
+    map,
     simulation,
     page,
   } = loaderData;
@@ -106,6 +112,16 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <EclipseSafety eclipse={eclipse} view={view} city={city} />
+      {map && eclipse.type === "solar" && (
+        // 換一次日食或換城市時，標記回到所選城市
+        <EclipseMap
+          key={`map-${eclipse.slug}-${city.id}`}
+          map={map}
+          kind={eclipse.kind}
+          city={city}
+          cityView={view}
+        />
+      )}
       {simulation && (
         // 換一次食或換城市時回到食甚
         <EclipseSimulator key={`${eclipse.slug}-${city.id}`} simulation={simulation} city={city} />

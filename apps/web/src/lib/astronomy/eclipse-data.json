@@ -7,7 +7,7 @@
     "greatest": {
       "latitude": -64.72,
       "longitude": 86.71,
-      "durationSeconds": 136,
+      "durationSeconds": 139,
       "obscuration": 0.9275
     },
     "cities": {}
@@ -102,7 +102,7 @@
     "greatest": {
       "latitude": 65.22,
       "longitude": -25.25,
-      "durationSeconds": 141,
+      "durationSeconds": 138,
       "obscuration": 1
     },
     "cities": {
@@ -117,7 +117,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.0939,
+        "obscuration": 0.0942,
         "begin": "2026-08-12T17:07:39Z",
         "peak": "2026-08-12T17:53:55Z",
         "end": "2026-08-12T18:38:36Z",
@@ -164,7 +164,7 @@
     "greatest": {
       "latitude": -31.29,
       "longitude": -48.47,
-      "durationSeconds": 465,
+      "durationSeconds": 471,
       "obscuration": 0.8615
     },
     "cities": {}
@@ -318,13 +318,13 @@
     "greatest": {
       "latitude": 25.49,
       "longitude": 33.19,
-      "durationSeconds": 387,
+      "durationSeconds": 383,
       "obscuration": 1
     },
     "cities": {
       "singapore": {
         "kind": "partial",
-        "obscuration": 0.2323,
+        "obscuration": 0.2326,
         "begin": "2027-08-02T10:52:23Z",
         "peak": "2027-08-02T11:15:09Z",
         "end": "2027-08-02T12:18:36Z",
@@ -333,7 +333,7 @@
       },
       "london": {
         "kind": "partial",
-        "obscuration": 0.4178,
+        "obscuration": 0.418,
         "begin": "2027-08-02T08:03:33Z",
         "peak": "2027-08-02T09:00:02Z",
         "end": "2027-08-02T09:59:20Z",
@@ -408,13 +408,13 @@
     "greatest": {
       "latitude": 2.97,
       "longitude": -51.55,
-      "durationSeconds": 620,
+      "durationSeconds": 627,
       "obscuration": 0.8479
     },
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.5196,
+        "obscuration": 0.5197,
         "begin": "2028-01-26T15:35:55Z",
         "peak": "2028-01-26T16:36:24Z",
         "end": "2028-01-26T17:55:05Z",
@@ -423,7 +423,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.0294,
+        "obscuration": 0.0295,
         "begin": "2028-01-26T14:17:38Z",
         "peak": "2028-01-26T15:01:48Z",
         "end": "2028-01-26T15:47:37Z",
@@ -510,13 +510,13 @@
     "greatest": {
       "latitude": -15.6,
       "longitude": 126.71,
-      "durationSeconds": 315,
+      "durationSeconds": 310,
       "obscuration": 1
     },
     "cities": {
       "singapore": {
         "kind": "partial",
-        "obscuration": 0.5976,
+        "obscuration": 0.5977,
         "begin": "2028-07-22T00:34:37Z",
         "peak": "2028-07-22T01:43:58Z",
         "end": "2028-07-22T03:03:24Z",
@@ -531,8 +531,8 @@
         "end": "2028-07-22T05:14:35Z",
         "visibleBegin": "2028-07-22T02:40:40Z",
         "visibleEnd": "2028-07-22T05:14:35Z",
-        "totalBegin": "2028-07-22T03:59:27Z",
-        "totalEnd": "2028-07-22T04:03:20Z"
+        "totalBegin": "2028-07-22T03:59:29Z",
+        "totalEnd": "2028-07-22T04:03:18Z"
       }
     }
   },
@@ -621,7 +621,7 @@
     "cities": {
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.4071,
+        "obscuration": 0.4073,
         "begin": "2029-01-14T16:25:06Z",
         "peak": "2029-01-14T17:50:17Z",
         "end": "2029-01-14T19:10:51Z",
@@ -630,7 +630,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.5161,
+        "obscuration": 0.5162,
         "begin": "2029-01-14T15:07:44Z",
         "peak": "2029-01-14T16:21:23Z",
         "end": "2029-01-14T17:45:27Z",
@@ -777,13 +777,13 @@
     "greatest": {
       "latitude": 56.51,
       "longitude": 80.07,
-      "durationSeconds": 316,
+      "durationSeconds": 321,
       "obscuration": 0.8917
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.2439,
+        "obscuration": 0.2441,
         "begin": "2030-06-01T07:05:43Z",
         "peak": "2030-06-01T08:15:04Z",
         "end": "2030-06-01T09:14:50Z",
@@ -792,7 +792,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.2402,
+        "obscuration": 0.2404,
         "begin": "2030-06-01T07:05:38Z",
         "peak": "2030-06-01T08:14:55Z",
         "end": "2030-06-01T09:14:37Z",
@@ -801,7 +801,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.2137,
+        "obscuration": 0.2139,
         "begin": "2030-06-01T07:08:07Z",
         "peak": "2030-06-01T08:15:33Z",
         "end": "2030-06-01T09:13:47Z",
@@ -810,7 +810,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.1824,
+        "obscuration": 0.1826,
         "begin": "2030-06-01T07:12:09Z",
         "peak": "2030-06-01T08:16:44Z",
         "end": "2030-06-01T09:12:45Z",
@@ -819,7 +819,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.1752,
+        "obscuration": 0.1754,
         "begin": "2030-06-01T07:13:37Z",
         "peak": "2030-06-01T08:17:17Z",
         "end": "2030-06-01T09:12:37Z",
@@ -828,7 +828,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.2193,
+        "obscuration": 0.2195,
         "begin": "2030-06-01T07:09:27Z",
         "peak": "2030-06-01T08:16:33Z",
         "end": "2030-06-01T09:14:35Z",
@@ -837,7 +837,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.1893,
+        "obscuration": 0.1895,
         "begin": "2030-06-01T07:09:27Z",
         "peak": "2030-06-01T08:15:22Z",
         "end": "2030-06-01T09:12:24Z",
@@ -846,7 +846,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.1122,
+        "obscuration": 0.1124,
         "begin": "2030-06-01T07:10:45Z",
         "peak": "2030-06-01T08:11:04Z",
         "end": "2030-06-01T09:03:41Z",
@@ -855,7 +855,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.7226,
+        "obscuration": 0.7227,
         "begin": "2030-06-01T06:53:22Z",
         "peak": "2030-06-01T08:07:47Z",
         "end": "2030-06-01T09:13:06Z",
@@ -864,7 +864,7 @@
       },
       "london": {
         "kind": "partial",
-        "obscuration": 0.4767,
+        "obscuration": 0.4768,
         "begin": "2030-06-01T04:25:29Z",
         "peak": "2030-06-01T05:21:41Z",
         "end": "2030-06-01T06:22:02Z",
@@ -951,7 +951,7 @@
     "greatest": {
       "latitude": -43.61,
       "longitude": 71.24,
-      "durationSeconds": 227,
+      "durationSeconds": 224,
       "obscuration": 1
     },
     "cities": {
@@ -1075,13 +1075,13 @@
     "greatest": {
       "latitude": 8.92,
       "longitude": 71.73,
-      "durationSeconds": 319,
+      "durationSeconds": 325,
       "obscuration": 0.9196
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.1385,
+        "obscuration": 0.1387,
         "begin": "2031-05-21T08:01:08Z",
         "peak": "2031-05-21T08:52:57Z",
         "end": "2031-05-21T09:39:54Z",
@@ -1090,7 +1090,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.1414,
+        "obscuration": 0.1416,
         "begin": "2031-05-21T08:00:35Z",
         "peak": "2031-05-21T08:52:52Z",
         "end": "2031-05-21T09:40:11Z",
@@ -1099,7 +1099,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.1651,
+        "obscuration": 0.1654,
         "begin": "2031-05-21T07:58:10Z",
         "peak": "2031-05-21T08:53:21Z",
         "end": "2031-05-21T09:42:57Z",
@@ -1108,7 +1108,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.1963,
+        "obscuration": 0.1966,
         "begin": "2031-05-21T07:55:46Z",
         "peak": "2031-05-21T08:54:11Z",
         "end": "2031-05-21T09:46:17Z",
@@ -1117,7 +1117,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.2043,
+        "obscuration": 0.2045,
         "begin": "2031-05-21T07:55:29Z",
         "peak": "2031-05-21T08:54:33Z",
         "end": "2031-05-21T09:47:08Z",
@@ -1126,7 +1126,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.1613,
+        "obscuration": 0.1616,
         "begin": "2031-05-21T07:59:40Z",
         "peak": "2031-05-21T08:53:57Z",
         "end": "2031-05-21T09:42:50Z",
@@ -1135,7 +1135,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.1879,
+        "obscuration": 0.1881,
         "begin": "2031-05-21T07:55:17Z",
         "peak": "2031-05-21T08:53:20Z",
         "end": "2031-05-21T09:45:08Z",
@@ -1144,7 +1144,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.2684,
+        "obscuration": 0.2686,
         "begin": "2031-05-21T07:42:31Z",
         "peak": "2031-05-21T08:50:54Z",
         "end": "2031-05-21T09:50:30Z",
@@ -1316,13 +1316,13 @@
     "greatest": {
       "latitude": -0.63,
       "longitude": -137.63,
-      "durationSeconds": 73,
+      "durationSeconds": 68,
       "obscuration": 1
     },
     "cities": {
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.0252,
+        "obscuration": 0.0254,
         "begin": "2031-11-14T21:01:54Z",
         "peak": "2031-11-14T21:38:08Z",
         "end": "2031-11-14T22:12:57Z",
@@ -1411,7 +1411,7 @@
     "greatest": {
       "latitude": -51.3,
       "longitude": -7.04,
-      "durationSeconds": 17,
+      "durationSeconds": 22,
       "obscuration": 0.9915
     },
     "cities": {}
@@ -1501,7 +1501,7 @@
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.2225,
+        "obscuration": 0.2227,
         "begin": "2032-11-03T05:10:15Z",
         "peak": "2032-11-03T06:26:18Z",
         "end": "2032-11-03T07:33:55Z",
@@ -1510,7 +1510,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.2218,
+        "obscuration": 0.222,
         "begin": "2032-11-03T05:09:45Z",
         "peak": "2032-11-03T06:25:54Z",
         "end": "2032-11-03T07:33:38Z",
@@ -1519,7 +1519,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.2049,
+        "obscuration": 0.2051,
         "begin": "2032-11-03T05:10:56Z",
         "peak": "2032-11-03T06:25:50Z",
         "end": "2032-11-03T07:32:36Z",
@@ -1528,7 +1528,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.1817,
+        "obscuration": 0.1819,
         "begin": "2032-11-03T05:13:46Z",
         "peak": "2032-11-03T06:26:26Z",
         "end": "2032-11-03T07:31:24Z",
@@ -1537,7 +1537,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.1745,
+        "obscuration": 0.1748,
         "begin": "2032-11-03T05:15:15Z",
         "peak": "2032-11-03T06:27:02Z",
         "end": "2032-11-03T07:31:14Z",
@@ -1546,7 +1546,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.2011,
+        "obscuration": 0.2013,
         "begin": "2032-11-03T05:13:44Z",
         "peak": "2032-11-03T06:27:41Z",
         "end": "2032-11-03T07:33:30Z",
@@ -1555,7 +1555,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.1933,
+        "obscuration": 0.1936,
         "begin": "2032-11-03T05:10:15Z",
         "peak": "2032-11-03T06:24:35Z",
         "end": "2032-11-03T07:31:03Z",
@@ -1564,7 +1564,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.1636,
+        "obscuration": 0.1638,
         "begin": "2032-11-03T05:01:58Z",
         "peak": "2032-11-03T06:15:32Z",
         "end": "2032-11-03T07:22:30Z",
@@ -1573,7 +1573,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.3957,
+        "obscuration": 0.3959,
         "begin": "2032-11-03T05:20:49Z",
         "peak": "2032-11-03T06:35:24Z",
         "end": "2032-11-03T07:41:17Z",
@@ -1590,13 +1590,13 @@
     "greatest": {
       "latitude": 71.29,
       "longitude": -155.57,
-      "durationSeconds": 160,
+      "durationSeconds": 157,
       "obscuration": 1
     },
     "cities": {
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.0079,
+        "obscuration": 0.008,
         "begin": "2033-03-30T18:26:56Z",
         "peak": "2033-03-30T18:47:22Z",
         "end": "2033-03-30T19:07:40Z",
@@ -1605,7 +1605,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.2638,
+        "obscuration": 0.2641,
         "begin": "2033-03-30T16:26:05Z",
         "peak": "2033-03-30T17:20:49Z",
         "end": "2033-03-30T18:19:36Z",
@@ -1788,7 +1788,7 @@
     "greatest": {
       "latitude": 16.04,
       "longitude": 22.23,
-      "durationSeconds": 254,
+      "durationSeconds": 249,
       "obscuration": 1
     },
     "cities": {}
@@ -1874,7 +1874,7 @@
     "greatest": {
       "latitude": -18.23,
       "longitude": -72.59,
-      "durationSeconds": 172,
+      "durationSeconds": 177,
       "obscuration": 0.9481
     },
     "cities": {}
@@ -1990,13 +1990,13 @@
     "greatest": {
       "latitude": -29.05,
       "longitude": -154.94,
-      "durationSeconds": 42,
+      "durationSeconds": 47,
       "obscuration": 0.984
     },
     "cities": {
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.6165,
+        "obscuration": 0.6166,
         "begin": "2035-03-09T20:21:20Z",
         "peak": "2035-03-09T21:25:19Z",
         "end": "2035-03-09T22:37:12Z",
@@ -2038,13 +2038,13 @@
     "greatest": {
       "latitude": 29.1,
       "longitude": 158.05,
-      "durationSeconds": 179,
+      "durationSeconds": 174,
       "obscuration": 1
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.4484,
+        "obscuration": 0.4486,
         "begin": "2035-09-01T23:28:16Z",
         "peak": "2035-09-02T00:35:48Z",
         "end": "2035-09-02T01:52:07Z",
@@ -2053,7 +2053,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.4459,
+        "obscuration": 0.4461,
         "begin": "2035-09-01T23:28:06Z",
         "peak": "2035-09-02T00:35:22Z",
         "end": "2035-09-02T01:51:25Z",
@@ -2062,7 +2062,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.4127,
+        "obscuration": 0.4129,
         "begin": "2035-09-01T23:28:24Z",
         "peak": "2035-09-02T00:34:20Z",
         "end": "2035-09-02T01:48:52Z",
@@ -2071,7 +2071,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.3694,
+        "obscuration": 0.3696,
         "begin": "2035-09-01T23:29:22Z",
         "peak": "2035-09-02T00:33:37Z",
         "end": "2035-09-02T01:46:12Z",
@@ -2080,7 +2080,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.3569,
+        "obscuration": 0.3571,
         "begin": "2035-09-01T23:29:54Z",
         "peak": "2035-09-02T00:33:47Z",
         "end": "2035-09-02T01:45:56Z",
@@ -2089,7 +2089,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.4099,
+        "obscuration": 0.4102,
         "begin": "2035-09-01T23:29:25Z",
         "peak": "2035-09-02T00:35:55Z",
         "end": "2035-09-02T01:51:04Z",
@@ -2098,7 +2098,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.3881,
+        "obscuration": 0.3883,
         "begin": "2035-09-01T23:28:07Z",
         "peak": "2035-09-02T00:32:33Z",
         "end": "2035-09-02T01:45:23Z",
@@ -2107,7 +2107,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.3327,
+        "obscuration": 0.333,
         "begin": "2035-09-01T23:25:30Z",
         "peak": "2035-09-02T00:24:31Z",
         "end": "2035-09-02T01:31:04Z",
@@ -2210,7 +2210,7 @@
     "cities": {
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.0099,
+        "obscuration": 0.0101,
         "begin": "2036-02-27T05:33:22Z",
         "peak": "2036-02-27T05:57:05Z",
         "end": "2036-02-27T06:20:04Z",
@@ -2266,7 +2266,7 @@
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.6019,
+        "obscuration": 0.602,
         "begin": "2036-08-21T17:15:35Z",
         "peak": "2036-08-21T18:07:09Z",
         "end": "2036-08-21T18:56:01Z",
@@ -2283,7 +2283,7 @@
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.4627,
+        "obscuration": 0.4628,
         "begin": "2037-01-16T07:51:25Z",
         "peak": "2037-01-16T09:06:49Z",
         "end": "2037-01-16T10:29:40Z",
@@ -2377,13 +2377,13 @@
     "greatest": {
       "latitude": -24.76,
       "longitude": 139.07,
-      "durationSeconds": 243,
+      "durationSeconds": 239,
       "obscuration": 1
     },
     "cities": {
       "singapore": {
         "kind": "partial",
-        "obscuration": 0.0144,
+        "obscuration": 0.0146,
         "begin": "2037-07-13T00:56:49Z",
         "peak": "2037-07-13T01:20:08Z",
         "end": "2037-07-13T01:44:20Z",
@@ -2392,7 +2392,7 @@
       },
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.8681,
+        "obscuration": 0.8682,
         "begin": "2037-07-13T01:40:16Z",
         "peak": "2037-07-13T03:11:34Z",
         "end": "2037-07-13T04:35:58Z",
@@ -2439,13 +2439,13 @@
     "greatest": {
       "latitude": 2.08,
       "longitude": -25.45,
-      "durationSeconds": 192,
+      "durationSeconds": 198,
       "obscuration": 0.9464
     },
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.0472,
+        "obscuration": 0.0474,
         "begin": "2038-01-05T13:54:27Z",
         "peak": "2038-01-05T14:34:33Z",
         "end": "2038-01-05T15:13:03Z",
@@ -2454,7 +2454,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.3405,
+        "obscuration": 0.3407,
         "begin": "2038-01-05T11:25:45Z",
         "peak": "2038-01-05T12:22:42Z",
         "end": "2038-01-05T13:25:49Z",
@@ -2527,13 +2527,13 @@
     "greatest": {
       "latitude": 25.43,
       "longitude": -21.89,
-      "durationSeconds": 53,
+      "durationSeconds": 59,
       "obscuration": 0.9824
     },
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.074,
+        "obscuration": 0.0742,
         "begin": "2038-07-02T13:17:56Z",
         "peak": "2038-07-02T14:03:37Z",
         "end": "2038-07-02T14:47:40Z",
@@ -2542,7 +2542,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.0592,
+        "obscuration": 0.0594,
         "begin": "2038-07-02T11:45:50Z",
         "peak": "2038-07-02T12:20:37Z",
         "end": "2038-07-02T12:57:17Z",
@@ -2705,13 +2705,13 @@
     "greatest": {
       "latitude": -40.29,
       "longitude": 163.94,
-      "durationSeconds": 142,
+      "durationSeconds": 138,
       "obscuration": 1
     },
     "cities": {
       "singapore": {
         "kind": "partial",
-        "obscuration": 0.4317,
+        "obscuration": 0.4319,
         "begin": "2038-12-25T22:21:55Z",
         "peak": "2038-12-25T23:09:02Z",
         "end": "2038-12-26T00:00:37Z",
@@ -2812,13 +2812,13 @@
     "greatest": {
       "latitude": 78.89,
       "longitude": -102.16,
-      "durationSeconds": 241,
+      "durationSeconds": 245,
       "obscuration": 0.8939
     },
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.6329,
+        "obscuration": 0.633,
         "begin": "2039-06-21T17:30:28Z",
         "peak": "2039-06-21T18:34:48Z",
         "end": "2039-06-21T19:34:11Z",
@@ -2827,7 +2827,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.1649,
+        "obscuration": 0.1652,
         "begin": "2039-06-21T14:46:39Z",
         "peak": "2039-06-21T15:38:26Z",
         "end": "2039-06-21T16:36:04Z",
@@ -2919,7 +2919,7 @@
     "greatest": {
       "latitude": -80.84,
       "longitude": 172.59,
-      "durationSeconds": 114,
+      "durationSeconds": 111,
       "obscuration": 1
     },
     "cities": {}
@@ -2932,7 +2932,7 @@
     "cities": {
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.1662,
+        "obscuration": 0.1664,
         "begin": "2040-05-11T02:57:03Z",
         "peak": "2040-05-11T04:04:25Z",
         "end": "2040-05-11T05:07:49Z",
@@ -3026,7 +3026,7 @@
     "cities": {
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.5709,
+        "obscuration": 0.5711,
         "begin": "2040-11-04T18:06:36Z",
         "peak": "2040-11-04T19:26:01Z",
         "end": "2040-11-04T20:39:30Z",
@@ -3035,7 +3035,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.0076,
+        "obscuration": 0.0077,
         "begin": "2040-11-04T18:01:55Z",
         "peak": "2040-11-04T18:24:31Z",
         "end": "2040-11-04T18:47:19Z",
@@ -3129,7 +3129,7 @@
     "greatest": {
       "latitude": -9.63,
       "longitude": 12.2,
-      "durationSeconds": 116,
+      "durationSeconds": 111,
       "obscuration": 1
     },
     "cities": {}
@@ -3167,13 +3167,13 @@
     "greatest": {
       "latitude": 9.92,
       "longitude": 162.86,
-      "durationSeconds": 361,
+      "durationSeconds": 367,
       "obscuration": 0.8962
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.3769,
+        "obscuration": 0.3771,
         "begin": "2041-10-24T22:51:05Z",
         "peak": "2041-10-24T23:58:19Z",
         "end": "2041-10-25T01:13:56Z",
@@ -3182,7 +3182,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.372,
+        "obscuration": 0.3722,
         "begin": "2041-10-24T22:51:11Z",
         "peak": "2041-10-24T23:58:06Z",
         "end": "2041-10-25T01:13:20Z",
@@ -3191,7 +3191,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.34,
+        "obscuration": 0.3402,
         "begin": "2041-10-24T22:52:42Z",
         "peak": "2041-10-24T23:58:09Z",
         "end": "2041-10-25T01:11:37Z",
@@ -3200,7 +3200,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.3025,
+        "obscuration": 0.3027,
         "begin": "2041-10-24T22:54:55Z",
         "peak": "2041-10-24T23:58:39Z",
         "end": "2041-10-25T01:10:01Z",
@@ -3209,7 +3209,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.2943,
+        "obscuration": 0.2945,
         "begin": "2041-10-24T22:55:36Z",
         "peak": "2041-10-24T23:59:02Z",
         "end": "2041-10-25T01:10:03Z",
@@ -3218,7 +3218,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.3486,
+        "obscuration": 0.3488,
         "begin": "2041-10-24T22:52:51Z",
         "peak": "2041-10-24T23:59:11Z",
         "end": "2041-10-25T01:13:44Z",
@@ -3227,7 +3227,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.3093,
+        "obscuration": 0.3096,
         "begin": "2041-10-24T22:53:57Z",
         "peak": "2041-10-24T23:57:34Z",
         "end": "2041-10-25T01:08:49Z",
@@ -3236,7 +3236,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.2114,
+        "obscuration": 0.2117,
         "begin": "2041-10-24T22:58:09Z",
         "peak": "2041-10-24T23:53:51Z",
         "end": "2041-10-25T00:55:28Z",
@@ -3365,13 +3365,13 @@
     "greatest": {
       "latitude": 26.95,
       "longitude": 137.29,
-      "durationSeconds": 295,
+      "durationSeconds": 291,
       "obscuration": 1
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.6904,
+        "obscuration": 0.6905,
         "begin": "2042-04-20T00:39:00Z",
         "peak": "2042-04-20T01:48:31Z",
         "end": "2042-04-20T03:03:57Z",
@@ -3380,7 +3380,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.6849,
+        "obscuration": 0.685,
         "begin": "2042-04-20T00:38:47Z",
         "peak": "2042-04-20T01:48:05Z",
         "end": "2042-04-20T03:03:20Z",
@@ -3389,7 +3389,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.6896,
+        "obscuration": 0.6897,
         "begin": "2042-04-20T00:36:34Z",
         "peak": "2042-04-20T01:45:38Z",
         "end": "2042-04-20T03:00:47Z",
@@ -3398,7 +3398,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.7064,
+        "obscuration": 0.7065,
         "begin": "2042-04-20T00:33:45Z",
         "peak": "2042-04-20T01:42:48Z",
         "end": "2042-04-20T02:58:07Z",
@@ -3407,7 +3407,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.7175,
+        "obscuration": 0.7176,
         "begin": "2042-04-20T00:33:00Z",
         "peak": "2042-04-20T01:42:13Z",
         "end": "2042-04-20T02:57:46Z",
@@ -3416,7 +3416,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.717,
+        "obscuration": 0.7171,
         "begin": "2042-04-20T00:36:40Z",
         "peak": "2042-04-20T01:46:32Z",
         "end": "2042-04-20T03:02:32Z",
@@ -3425,7 +3425,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.6767,
+        "obscuration": 0.6768,
         "begin": "2042-04-20T00:34:44Z",
         "peak": "2042-04-20T01:43:06Z",
         "end": "2042-04-20T02:57:37Z",
@@ -3434,7 +3434,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.5795,
+        "obscuration": 0.5796,
         "begin": "2042-04-20T00:29:59Z",
         "peak": "2042-04-20T01:34:08Z",
         "end": "2042-04-20T02:44:20Z",
@@ -3443,7 +3443,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.8574,
+        "obscuration": 0.8575,
         "begin": "2042-04-20T01:18:04Z",
         "peak": "2042-04-20T02:34:54Z",
         "end": "2042-04-20T03:53:34Z",
@@ -3547,13 +3547,13 @@
     "greatest": {
       "latitude": -23.76,
       "longitude": 137.81,
-      "durationSeconds": 458,
+      "durationSeconds": 464,
       "obscuration": 0.8651
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.1621,
+        "obscuration": 0.1624,
         "begin": "2042-10-13T23:09:16Z",
         "peak": "2042-10-14T00:04:03Z",
         "end": "2042-10-14T01:04:01Z",
@@ -3562,7 +3562,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.1658,
+        "obscuration": 0.1661,
         "begin": "2042-10-13T23:08:54Z",
         "peak": "2042-10-14T00:03:55Z",
         "end": "2042-10-14T01:04:13Z",
@@ -3571,7 +3571,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.1918,
+        "obscuration": 0.192,
         "begin": "2042-10-13T23:06:59Z",
         "peak": "2042-10-14T00:04:06Z",
         "end": "2042-10-14T01:07:00Z",
@@ -3580,7 +3580,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.2245,
+        "obscuration": 0.2247,
         "begin": "2042-10-13T23:05:05Z",
         "peak": "2042-10-14T00:04:37Z",
         "end": "2042-10-14T01:10:33Z",
@@ -3589,7 +3589,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.2322,
+        "obscuration": 0.2324,
         "begin": "2042-10-13T23:04:47Z",
         "peak": "2042-10-14T00:04:55Z",
         "end": "2042-10-14T01:11:38Z",
@@ -3598,7 +3598,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.1852,
+        "obscuration": 0.1855,
         "begin": "2042-10-13T23:07:46Z",
         "peak": "2042-10-14T00:04:44Z",
         "end": "2042-10-14T01:07:25Z",
@@ -3607,7 +3607,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.2178,
+        "obscuration": 0.218,
         "begin": "2042-10-13T23:05:11Z",
         "peak": "2042-10-14T00:03:53Z",
         "end": "2042-10-14T01:08:49Z",
@@ -3616,7 +3616,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.3104,
+        "obscuration": 0.3106,
         "begin": "2042-10-13T23:00:06Z",
         "peak": "2042-10-14T00:02:07Z",
         "end": "2042-10-14T01:11:23Z",
@@ -3733,7 +3733,7 @@
     "cities": {
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.0153,
+        "obscuration": 0.0155,
         "begin": "2043-04-09T18:16:27Z",
         "peak": "2043-04-09T18:40:44Z",
         "end": "2043-04-09T19:05:24Z",
@@ -3782,7 +3782,7 @@
     "greatest": {
       "latitude": -61.12,
       "longitude": 35.14,
-      "obscuration": 0.8902
+      "obscuration": 0.8901
     },
     "cities": {}
   },
@@ -3794,7 +3794,7 @@
     "greatest": {
       "latitude": -62.19,
       "longitude": -25.74,
-      "durationSeconds": 144,
+      "durationSeconds": 147,
       "obscuration": 0.9217
     },
     "cities": {}
@@ -3884,13 +3884,13 @@
     "greatest": {
       "latitude": 64.33,
       "longitude": -120.59,
-      "durationSeconds": 126,
+      "durationSeconds": 124,
       "obscuration": 1
     },
     "cities": {
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.7954,
+        "obscuration": 0.7955,
         "begin": "2044-08-23T01:13:59Z",
         "peak": "2044-08-23T02:08:35Z",
         "end": "2044-08-23T02:59:35Z",
@@ -3989,13 +3989,13 @@
     "greatest": {
       "latitude": -28.25,
       "longitude": -166.2,
-      "durationSeconds": 461,
+      "durationSeconds": 466,
       "obscuration": 0.8621
     },
     "cities": {
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.4843,
+        "obscuration": 0.4845,
         "begin": "2045-02-16T21:00:04Z",
         "peak": "2045-02-16T22:17:38Z",
         "end": "2045-02-16T23:46:32Z",
@@ -4004,7 +4004,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.0738,
+        "obscuration": 0.074,
         "begin": "2045-02-17T01:14:15Z",
         "peak": "2045-02-17T01:37:00Z",
         "end": "2045-02-17T02:35:02Z",
@@ -4059,13 +4059,13 @@
     "greatest": {
       "latitude": 25.9,
       "longitude": -78.55,
-      "durationSeconds": 370,
+      "durationSeconds": 366,
       "obscuration": 1
     },
     "cities": {
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.508,
+        "obscuration": 0.5082,
         "begin": "2045-08-12T16:16:40Z",
         "peak": "2045-08-12T17:25:46Z",
         "end": "2045-08-12T18:32:57Z",
@@ -4239,13 +4239,13 @@
     "greatest": {
       "latitude": 4.79,
       "longitude": -171.4,
-      "durationSeconds": 576,
+      "durationSeconds": 582,
       "obscuration": 0.8524
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.0071,
+        "obscuration": 0.0072,
         "begin": "2046-02-05T20:46:23Z",
         "peak": "2046-02-05T22:35:09Z",
         "end": "2046-02-05T22:38:28Z",
@@ -4254,7 +4254,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.0116,
+        "obscuration": 0.0117,
         "begin": "2046-02-05T20:44:10Z",
         "peak": "2046-02-05T22:33:35Z",
         "end": "2046-02-05T22:38:05Z",
@@ -4263,7 +4263,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.0423,
+        "obscuration": 0.0424,
         "begin": "2046-02-05T21:29:07Z",
         "peak": "2046-02-05T22:06:52Z",
         "end": "2046-02-05T22:47:25Z",
@@ -4272,7 +4272,7 @@
       },
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.0581,
+        "obscuration": 0.0583,
         "begin": "2046-02-05T20:41:07Z",
         "peak": "2046-02-05T21:20:20Z",
         "end": "2046-02-05T22:02:10Z",
@@ -4281,7 +4281,7 @@
       },
       "los-angeles": {
         "kind": "partial",
-        "obscuration": 0.6283,
+        "obscuration": 0.6284,
         "begin": "2046-02-05T23:41:29Z",
         "peak": "2046-02-06T00:56:47Z",
         "end": "2046-02-06T02:03:52Z",
@@ -4323,7 +4323,7 @@
     "greatest": {
       "latitude": -12.75,
       "longitude": 15.18,
-      "durationSeconds": 296,
+      "durationSeconds": 291,
       "obscuration": 1
     },
     "cities": {}
@@ -4368,7 +4368,7 @@
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.4135,
+        "obscuration": 0.4136,
         "begin": "2047-01-25T23:25:56Z",
         "peak": "2047-01-26T00:38:54Z",
         "end": "2047-01-26T02:02:07Z",
@@ -4377,7 +4377,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.4123,
+        "obscuration": 0.4125,
         "begin": "2047-01-25T23:25:44Z",
         "peak": "2047-01-26T00:38:29Z",
         "end": "2047-01-26T02:01:27Z",
@@ -4386,7 +4386,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.3937,
+        "obscuration": 0.3939,
         "begin": "2047-01-25T23:24:50Z",
         "peak": "2047-01-26T00:36:21Z",
         "end": "2047-01-26T01:58:00Z",
@@ -4395,7 +4395,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.3682,
+        "obscuration": 0.3684,
         "begin": "2047-01-25T23:24:01Z",
         "peak": "2047-01-26T00:34:03Z",
         "end": "2047-01-26T01:54:02Z",
@@ -4404,7 +4404,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.3606,
+        "obscuration": 0.3608,
         "begin": "2047-01-25T23:23:56Z",
         "peak": "2047-01-26T00:33:39Z",
         "end": "2047-01-26T01:53:17Z",
@@ -4413,7 +4413,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.3915,
+        "obscuration": 0.3917,
         "begin": "2047-01-25T23:25:21Z",
         "peak": "2047-01-26T00:37:24Z",
         "end": "2047-01-26T01:59:34Z",
@@ -4422,7 +4422,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.3792,
+        "obscuration": 0.3794,
         "begin": "2047-01-25T23:23:55Z",
         "peak": "2047-01-26T00:34:03Z",
         "end": "2047-01-26T01:54:12Z",
@@ -4431,7 +4431,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.3342,
+        "obscuration": 0.3344,
         "begin": "2047-01-25T23:21:21Z",
         "peak": "2047-01-26T00:25:59Z",
         "end": "2047-01-26T01:39:43Z",
@@ -4440,7 +4440,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.5284,
+        "obscuration": 0.5286,
         "begin": "2047-01-26T00:00:26Z",
         "peak": "2047-01-26T01:27:53Z",
         "end": "2047-01-26T02:59:18Z",
@@ -4546,7 +4546,7 @@
     "cities": {
       "sydney": {
         "kind": "partial",
-        "obscuration": 0.0219,
+        "obscuration": 0.0221,
         "begin": "2047-07-22T21:14:24Z",
         "peak": "2047-07-22T21:41:21Z",
         "end": "2047-07-22T22:09:16Z",
@@ -4607,13 +4607,13 @@
     "greatest": {
       "latitude": 63.67,
       "longitude": -11.52,
-      "durationSeconds": 294,
+      "durationSeconds": 298,
       "obscuration": 0.8915
     },
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.6213,
+        "obscuration": 0.6214,
         "begin": "2048-06-11T11:48:20Z",
         "peak": "2048-06-11T13:22:51Z",
         "end": "2048-06-11T14:50:59Z",
@@ -4622,7 +4622,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.6983,
+        "obscuration": 0.6984,
         "begin": "2048-06-11T10:19:00Z",
         "peak": "2048-06-11T11:23:39Z",
         "end": "2048-06-11T12:36:25Z",
@@ -4669,7 +4669,7 @@
     "greatest": {
       "latitude": -46.13,
       "longitude": -56.39,
-      "durationSeconds": 212,
+      "durationSeconds": 208,
       "obscuration": 1
     },
     "cities": {}
@@ -4788,7 +4788,7 @@
     "greatest": {
       "latitude": 15.29,
       "longitude": -29.85,
-      "durationSeconds": 279,
+      "durationSeconds": 285,
       "obscuration": 0.9277
     },
     "cities": {}
@@ -4952,13 +4952,13 @@
     "greatest": {
       "latitude": -3.8,
       "longitude": 95.25,
-      "durationSeconds": 43,
+      "durationSeconds": 38,
       "obscuration": 1
     },
     "cities": {
       "taipei": {
         "kind": "partial",
-        "obscuration": 0.1803,
+        "obscuration": 0.1806,
         "begin": "2049-11-25T05:33:55Z",
         "peak": "2049-11-25T06:39:07Z",
         "end": "2049-11-25T07:36:58Z",
@@ -4967,7 +4967,7 @@
       },
       "taoyuan": {
         "kind": "partial",
-        "obscuration": 0.1794,
+        "obscuration": 0.1796,
         "begin": "2049-11-25T05:33:20Z",
         "peak": "2049-11-25T06:38:38Z",
         "end": "2049-11-25T07:36:36Z",
@@ -4976,7 +4976,7 @@
       },
       "taichung": {
         "kind": "partial",
-        "obscuration": 0.1931,
+        "obscuration": 0.1934,
         "begin": "2049-11-25T05:30:40Z",
         "peak": "2049-11-25T06:38:04Z",
         "end": "2049-11-25T07:37:41Z",
@@ -4985,7 +4985,7 @@
       },
       "tainan": {
         "kind": "partial",
-        "obscuration": 0.2159,
+        "obscuration": 0.2161,
         "begin": "2049-11-25T05:27:50Z",
         "peak": "2049-11-25T06:38:04Z",
         "end": "2049-11-25T07:39:49Z",
@@ -4994,7 +4994,7 @@
       },
       "kaohsiung": {
         "kind": "partial",
-        "obscuration": 0.2248,
+        "obscuration": 0.2251,
         "begin": "2049-11-25T05:27:29Z",
         "peak": "2049-11-25T06:38:32Z",
         "end": "2049-11-25T07:40:53Z",
@@ -5003,7 +5003,7 @@
       },
       "hualien": {
         "kind": "partial",
-        "obscuration": 0.2035,
+        "obscuration": 0.2037,
         "begin": "2049-11-25T05:32:23Z",
         "peak": "2049-11-25T06:40:05Z",
         "end": "2049-11-25T07:39:50Z",
@@ -5012,7 +5012,7 @@
       },
       "penghu": {
         "kind": "partial",
-        "obscuration": 0.1984,
+        "obscuration": 0.1987,
         "begin": "2049-11-25T05:27:18Z",
         "peak": "2049-11-25T06:36:15Z",
         "end": "2049-11-25T07:37:08Z",
@@ -5021,7 +5021,7 @@
       },
       "hong-kong": {
         "kind": "partial",
-        "obscuration": 0.1936,
+        "obscuration": 0.1938,
         "begin": "2049-11-25T05:11:03Z",
         "peak": "2049-11-25T06:24:06Z",
         "end": "2049-11-25T07:29:05Z",
@@ -5030,7 +5030,7 @@
       },
       "tokyo": {
         "kind": "partial",
-        "obscuration": 0.107,
+        "obscuration": 0.1073,
         "begin": "2049-11-25T06:06:41Z",
         "peak": "2049-11-25T06:51:27Z",
         "end": "2049-11-25T07:32:56Z",
@@ -5128,7 +5128,7 @@
     "greatest": {
       "latitude": -40.12,
       "longitude": -123.7,
-      "durationSeconds": 26,
+      "durationSeconds": 21,
       "obscuration": 1
     },
     "cities": {}
@@ -5173,7 +5173,7 @@
     "cities": {
       "london": {
         "kind": "partial",
-        "obscuration": 0.7342,
+        "obscuration": 0.7343,
         "begin": "2050-11-14T12:19:22Z",
         "peak": "2050-11-14T13:48:56Z",
         "end": "2050-11-14T15:12:22Z",
@@ -5182,7 +5182,7 @@
       },
       "new-york": {
         "kind": "partial",
-        "obscuration": 0.0722,
+        "obscuration": 0.0724,
         "begin": "2050-11-14T11:25:12Z",
         "peak": "2050-11-14T12:04:05Z",
         "end": "2050-11-14T12:45:24Z",

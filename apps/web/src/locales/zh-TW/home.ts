@@ -14,10 +14,34 @@ export default {
     planets: "今晚看得到{{planets}}。",
     noPlanets: "今晚沒有容易看到的行星。",
   },
-  birthday: "也可以看看<birthday>你出生那晚的星空</birthday>。",
+  more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<milkyWay>今晚看不看得到銀河</milkyWay>和<birthday>你出生那晚的星空</birthday>。",
+  history: {
+    today: "太空史上的今天：{{year}} 年，<event>{{title}}</event>。",
+    next: "太空史上的下一則：{{date}}，<event>{{title}}</event>（{{year}} 年）。",
+    all: "看整年的太空史",
+  },
+  experiments: { all: "看每個實驗的說明" },
+  maps: {
+    title: "太空地圖",
+    moon: "月球登陸地點",
+    mars: "火星登陸地點",
+    solarSystem: "太陽系現在的樣子",
+    exoplanets: "系外行星",
+  },
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖",
     moment: "{{date}} {{time}} 的星空。",
+  },
+  compass: {
+    start: "跟著手機方向轉動",
+    stop: "停止轉動",
+    waiting: "正在讀取手機的方位…",
+    raised: "請先把手機放低、螢幕朝上，對準方位後再舉起來",
+    facing: "面向{{direction}}方",
+    help: "手機平拿，或舉起來對著天空都可以。方位是大約值，不準時拿著手機在空中畫 8 字。",
+    denied:
+      "沒有取得方向權限，星圖維持北方在上。要重新開啟，iPhone 請完全關閉瀏覽器再回到這一頁，按下按鈕後選「允許」；Android 請在瀏覽器的網站設定允許動作感應器。",
+    unavailable: "這個裝置讀不到方位，沒辦法跟著轉動。星圖維持北方在上。",
   },
   times: {
     title: "今晚時刻",
@@ -40,5 +64,6 @@ export default {
     magnitude: "亮度",
     empty: "今晚天黑期間，沒有行星升到仰角 10 度以上。",
     guide: "看每顆行星幾點看得到",
+    map: "看行星現在在太陽系的哪裡",
   },
 };

@@ -8,20 +8,26 @@ import type { City } from "@/lib/cities";
 import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
 import { formatFullDate, formatTime } from "@/lib/format-time";
 
-import type { NextLunarEclipse, NextSolarEclipse } from "../city-eclipses.server";
+import type { NextLunarEclipse, NextSolarEclipse, NextTotalEclipse } from "../city-eclipses.server";
 
-/** 開頭的答案：所選城市下一次看得到的日食與月食，每句都可單獨引用 */
+const LINK_STYLE =
+  "font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
+/** 開頭的答案：所選城市下一次看得到的日食與月食，以及全球下一次日全食，每句都可單獨引用 */
 export function NextEclipses({
   solar,
   lunar,
+  total,
   city,
 }: {
   solar: NextSolarEclipse | null;
   lunar: NextLunarEclipse | null;
+  total: NextTotalEclipse | null;
   city: City;
 }) {
   const { t } = useTranslation(["eclipses", "cities"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const cityName = t(`cities:${city.id}`);
 
   return (
@@ -44,6 +50,23 @@ export function NextEclipses({
           <Answer eclipse={lunar} city={city} />
         ) : (
           <p>{t("answer.lunarNone", { city: cityName })}</p>
+        )}
+        {total && (
+          <p>
+            <Trans
+              t={t}
+              i18nKey="answer.nextTotal"
+              values={{
+                // 與專頁的標題一致，以世界時的日期表示
+                date: formatFullDate(total.peak, locale, "UTC"),
+                place: total.place,
+                duration: formatDuration(t, "solar", total.durationSeconds),
+              }}
+              components={{
+                event: <Link to={getCityPath(`/eclipses/${total.slug}`)} className={LINK_STYLE} />,
+              }}
+            />
+          </p>
         )}
       </div>
       <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -99,12 +122,7 @@ function Answer({
           i18nKey={`answer.${eclipse.type}`}
           values={{ city: t(`cities:${city.id}`), date, kind, detail }}
           components={{
-            event: (
-              <Link
-                to={getCityPath(`/eclipses/${eclipse.slug}`)}
-                className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-              />
-            ),
+            event: <Link to={getCityPath(`/eclipses/${eclipse.slug}`)} className={LINK_STYLE} />,
           }}
         />
         {children}

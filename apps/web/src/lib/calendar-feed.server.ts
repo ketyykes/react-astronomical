@@ -8,7 +8,7 @@ import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;

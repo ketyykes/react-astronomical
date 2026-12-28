@@ -37,6 +37,20 @@ describe("MCP 路由", () => {
     expect(await response.text()).toContain("Cite this page: https://example.com/moon");
   });
 
+  test("mcp_missing_source_explains_next_step", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("Too Many Requests", { status: 429 })),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const body = await (await callTool("get_rocket_launches")).text();
+    vi.unstubAllGlobals();
+    expect(body).toContain('"isError":true');
+    expect(body).toMatch(/Try again in \d+ minutes/);
+    expect(body).toContain("https://ll.thespacedevs.com/2.3.0/launches/upcoming/");
+  });
+
   test("mcp_hides_calculation_failure", async () => {
     const failure = new Error("secret detail");
     const logError = vi.spyOn(console, "error").mockImplementation(() => {});

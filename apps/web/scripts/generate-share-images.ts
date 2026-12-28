@@ -31,9 +31,98 @@ interface Figure {
   render: () => string;
 }
 
+/** 球體畫在畫布上，無法直接取出 HTML，先換成截圖 */
+async function replaceGlobe(page: Page) {
+  const stage = page.getByRole("application");
+  await stage.locator("canvas").waitFor();
+  await stage.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+  const image = (await stage.screenshot()).toString("base64");
+  await stage.evaluate((el, data) => {
+    el.outerHTML = `<img data-globe src="data:image/png;base64,${data}" alt="" class="size-full" />`;
+  }, image);
+}
+
+function getGlobeImage() {
+  return document.querySelector("[data-globe]")!.outerHTML;
+}
+
+/** 圖上的行星畫在畫布上，調整成分享圖的比例、放大文字後換成截圖 */
+async function replaceExoplanetChart(page: Page) {
+  const zoom = 1.6;
+  const stage = page.getByRole("application");
+  await stage.locator("canvas").waitFor();
+  await stage.evaluate((el, ratio) => {
+    // 畫布依 devicePixelRatio 決定解析度，放大後才不會模糊
+    Object.defineProperty(window, "devicePixelRatio", { value: ratio });
+    // 最後一個記號是選取的行星
+    el.lastElementChild!.remove();
+    // 截圖固定在左上角，內容不受頁面版面影響
+    Object.assign(el.style, {
+      position: "fixed",
+      inset: "0 auto auto 0",
+      zIndex: "50",
+      width: `${580 / ratio}px`,
+      height: `${630 / ratio}px`,
+      aspectRatio: "auto",
+      border: "none",
+      zoom: String(ratio),
+    });
+  }, zoom);
+  // 等畫布依新的大小重畫
+  await page.waitForTimeout(500);
+  const image = (await stage.screenshot()).toString("base64");
+  await stage.evaluate((el, data) => {
+    el.outerHTML = `<img data-chart src="data:image/png;base64,${data}" alt="" class="size-full" />`;
+  }, image);
+}
+
 const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
+  "/constellations": {
+    // 列表頁沒有大圖，改用獵戶座的放大星圖
+    source: "/constellations/ori",
+    render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
+  "/milky-way": {
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector('[data-testid="visible"]')!.closest("svg")!;
+      // 圖的欄位是直的，改用手機的方向：日期往下、時刻往右
+      const group = chart.querySelector("g")!;
+      group.classList.remove(...[...group.classList].filter((name) => name.startsWith("sm:")));
+      return chart.outerHTML;
+    },
+  },
+  "/calendar": {
+    // 清單頁沒有大圖，改畫一整年每一天的月相，一列是一個月
+    source: "/calendar/2027",
+    isFullBleed: true,
+    render: () => {
+      const day = 86_400_000;
+      const lunation = 29.530588 * day;
+      // 2027 年第一次新月
+      const newMoon = Date.parse("2027-01-07T20:24:00Z");
+      const start = Date.UTC(2027, 0, 1);
+      const discs = Array.from({ length: 365 }, (_, index) => {
+        const date = new Date(start + index * day);
+        const age = ((((date.getTime() - newMoon) / lunation) % 1) + 1) % 1;
+        // 畫法與 MoonDisc 相同：盈月亮在右側，明暗界線是半個橢圓
+        const cosine = Math.cos(age * 2 * Math.PI);
+        const terminator = `A${Math.abs(cosine).toFixed(3)} 1 0 0 ${cosine > 0 ? 0 : 1} 0 -1`;
+        const mirror = age > 0.5 ? " scale(-1 1)" : "";
+        const x = date.getUTCDate() * 18 - 9;
+        const y = date.getUTCMonth() * 48 + 24;
+        return `<g transform="translate(${x} ${y}) scale(7.5)">
+          <circle r="1" class="fill-constellation/30" />
+          <path d="M0-1A1 1 0 0 1 0 1${terminator}" transform="rotate(0)${mirror}" class="fill-moon" />
+        </g>`;
+      });
+      return `<svg viewBox="-11 -27 580 630" class="size-full bg-sky">${discs.join("")}</svg>`;
+    },
   },
   "/eclipses": {
     source: "/eclipses/total-solar-eclipse-2027-08-02",
@@ -73,6 +162,9 @@ const FIGURES: Record<PagePath, Figure> = {
       return chart.outerHTML;
     },
   },
+  "/aurora": {
+    render: () => document.querySelector("[data-probability]")!.closest("svg")!.outerHTML,
+  },
   "/moon": {
     render: () => {
       const disc = document.querySelector('main figure [data-testid="moon-lit"]')!.closest("svg")!;
@@ -80,6 +172,7 @@ const FIGURES: Record<PagePath, Figure> = {
       return disc.outerHTML;
     },
   },
+  "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {
       // 七顆行星的清單在前，後面是行星天象
@@ -92,6 +185,17 @@ const FIGURES: Record<PagePath, Figure> = {
       });
       return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
     },
+  },
+  "/solar-system": {
+    render: () => {
+      const map = document.querySelector('[data-testid="orbit-neptune"]')!.closest("svg")!;
+      return map.outerHTML;
+    },
+  },
+  "/exoplanets": {
+    prepare: replaceExoplanetChart,
+    isFullBleed: true,
+    render: () => document.querySelector("[data-chart]")!.outerHTML,
   },
   "/iss": {
     isFullBleed: true,
@@ -121,6 +225,28 @@ const FIGURES: Record<PagePath, Figure> = {
   "/probes": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/history": {
+    // 清單頁沒有圖形，列出幾件大事的日期，標出首次登月
+    render: () => {
+      const ids = [
+        "gagarin",
+        "hubble-launch",
+        "apollo-11-landing",
+        "voyager-1-launch",
+        "sputnik-1",
+        "apollo-8-earthrise",
+      ];
+      const rows = ids.map((id) => {
+        const date = document.querySelector(`#${id} time`)!.getAttribute("datetime")!;
+        const [year, month, day] = date.split("-").map(Number);
+        const color = id === "apollo-11-landing" ? "text-primary" : "";
+        return `<li class="flex flex-1 items-center justify-between tabular-nums ${color}">
+          <span class="text-5xl">${month}/${day}</span><span class="text-3xl">${year}</span>
+        </li>`;
+      });
+      return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
+    },
+  },
   "/mars": {
     // 切到下一個出發窗口，畫面會多出飛往火星的軌道
     prepare: async (page) => {
@@ -134,14 +260,20 @@ const FIGURES: Record<PagePath, Figure> = {
       return map.outerHTML;
     },
   },
+  "/mars-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/lab": {
     isFullBleed: true,
     render: () => {
-      const [wormhole, clocks] = document.querySelectorAll("main li :is(img, svg)");
+      // 只取蟲洞與時鐘，黑洞在自己的分享圖
+      const [, wormhole, clocks] = document.querySelectorAll("main li :is(img, svg)");
       wormhole.setAttribute("class", "min-h-0 flex-1 object-cover");
       clocks.setAttribute("class", "min-h-0 flex-1 bg-sky");
       return `<div class="flex size-full flex-col divide-y">${wormhole.outerHTML}${clocks.outerHTML}</div>`;
     },
+  },
+  "/black-hole": {
+    isFullBleed: true,
+    render: () => `<img src="/black-hole.webp" alt="" class="size-full object-cover" />`,
   },
   "/wormhole": {
     isFullBleed: true,
@@ -156,6 +288,27 @@ const FIGURES: Record<PagePath, Figure> = {
         return `<div class="flex-1 text-center text-3xl">${clock.outerHTML}<p class="mt-6">${name}</p></div>`;
       });
       return `<div class="flex size-full items-center gap-8">${items.join("")}</div>`;
+    },
+  },
+  "/gravity": {
+    render: () => {
+      const chart = document.querySelector('[data-testid="ground"]')!.parentElement!.parentElement!;
+      // 每公尺的長度，讓最高的人剛好在圖內
+      chart.style.setProperty("--meter", "82px");
+      return `<div class="flex size-full flex-col justify-center text-xl">${chart.outerHTML}</div>`;
+    },
+  },
+  "/scale": {
+    // 停在太陽，左邊是木星、右邊是大角星的邊緣
+    source: "/scale?at=sun",
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("#chart svg")!;
+      chart.querySelectorAll("path[data-index]").forEach((leader) => leader.remove());
+      // 較窄的版面只裁掉右側
+      chart.setAttribute("preserveAspectRatio", "xMinYMid slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      return chart.outerHTML;
     },
   },
   "/birthday": {
@@ -178,6 +331,19 @@ const FIGURES: Record<PagePath, Figure> = {
         `<path d="M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z" transform="translate(1.9 -11.8) scale(0.6)" class="fill-primary" />`,
       );
       return chart.outerHTML;
+    },
+  },
+  "/widgets": {
+    // 上下排兩個小工具，下面那個超出圖的邊緣
+    isFullBleed: true,
+    render: () => {
+      const { src } = document.querySelector<HTMLIFrameElement>("main iframe")!;
+      const moon = src.replace("theme=auto", "theme=dark");
+      const frames = [
+        { url: moon, height: 260 },
+        { url: moon.replace("/embed/moon", "/embed/events"), height: 360 },
+      ].map(({ url, height }) => `<iframe src="${url}" width="320" height="${height}"></iframe>`);
+      return `<div class="flex h-full flex-col items-center gap-6 overflow-hidden bg-sky pt-8 *:shrink-0" style="zoom: 1.5">${frames.join("")}</div>`;
     },
   },
   "/developers": {
@@ -246,18 +412,18 @@ const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/shar
 );
 const { localizePath, SUPPORTED_LOCALES } =
   await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
-const { ISS_SOURCE_URL, LAUNCH_SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } = await load<
-  typeof import("../e2e/fixtures/servers")
->("./e2e/fixtures/servers.ts");
+const { AURORA_SOURCE_URLS, ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } =
+  await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
 
 Object.assign(process.env, {
   NODE_ENV: "development",
   VITE_SERVER_URL: "http://localhost:3000",
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
-  PORT: String(LAUNCH_SOURCE_PORT),
+  ...AURORA_SOURCE_URLS,
+  PORT: String(SOURCE_PORT),
 });
-await load("./e2e/fixtures/launch-server.ts");
+await load("./e2e/fixtures/source-server.ts");
 const server = await createServer({ root, server: { port: WEB_PORT, strictPort: true } });
 await server.listen();
 

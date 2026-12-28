@@ -14,6 +14,10 @@ import { type City, resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/iss";
+import "@/locales/texts/regions";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
 import { IssAnswer } from "./components/iss-answer";

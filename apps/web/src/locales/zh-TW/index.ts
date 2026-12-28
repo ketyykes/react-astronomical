@@ -1,47 +1,75 @@
+import aurora from "./aurora";
 import birthday from "./birthday";
+import blackHole from "./black-hole";
+import calendar from "./calendar";
 import cities from "./cities";
 import common from "./common";
+import constellations from "./constellations";
 import dashboard from "./dashboard";
 import developers from "./developers";
 import eclipses from "./eclipses";
 import events from "./events";
+import exoplanets from "./exoplanets";
+import gravity from "./gravity";
+import history from "./history";
 import home from "./home";
 import iss from "./iss";
 import lab from "./lab";
+import landings from "./landings";
 import launches from "./launches";
 import login from "./login";
 import mars from "./mars";
+import marsLandings from "./mars-landings";
 import meteors from "./meteors";
+import milkyWay from "./milky-way";
 import moon from "./moon";
+import moonLandings from "./moon-landings";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
+import scale from "./scale";
 import share from "./share";
 import sky from "./sky";
+import solarSystem from "./solar-system";
 import timeDilation from "./time-dilation";
+import widgets from "./widgets";
 import wormhole from "./wormhole";
 
 export default {
+  aurora,
   birthday,
+  "black-hole": blackHole,
+  calendar,
   cities,
   common,
+  constellations,
   dashboard,
   developers,
   eclipses,
   events,
+  exoplanets,
+  gravity,
+  history,
   home,
   iss,
   lab,
+  landings,
   launches,
   login,
   mars,
+  "mars-landings": marsLandings,
   meteors,
+  "milky-way": milkyWay,
   moon,
+  "moon-landings": moonLandings,
   planets,
   probes,
   regions,
+  scale,
   share,
   sky,
+  "solar-system": solarSystem,
   "time-dilation": timeDilation,
+  widgets,
   wormhole,
 };

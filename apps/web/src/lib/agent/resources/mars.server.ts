@@ -6,9 +6,10 @@ import {
   constellationSchema,
   defineResource,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { getLaunchWindows, getMarsStatus, getNextOppositions } from "@/lib/astronomy/mars.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["mars"]["constellations"];
 
@@ -47,7 +48,7 @@ export const mars = defineResource({
       constellation: constellationSchema,
     }),
     nextOppositions: z
-      .array(z.object({ time: z.iso.datetime(), ...appearance }))
+      .array(z.object({ time: timeSchema, ...appearance }))
       .describe("When Mars is closest, brightest and up all night, about every 26 months"),
     nextLaunchWindows: z
       .array(

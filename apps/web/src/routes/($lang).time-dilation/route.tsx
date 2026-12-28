@@ -1,10 +1,13 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/time-dilation";
 
 import type { Route } from "./+types/route";
 import { DilationCalculator } from "./components/dilation-calculator";
@@ -37,6 +40,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function TimeDilation() {
   const { t } = useTranslation(["time-dilation", "common"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const state = useDilationParams();
   const { answer } = getDilationResult(t, state.params, locale);
 
@@ -53,7 +57,20 @@ export default function TimeDilation() {
             <p className="min-h-[3lh] text-xl leading-relaxed text-pretty sm:min-h-[2lh] [&:lang(en)]:min-h-[5lh] max-[22.4rem]:[&:lang(en)]:min-h-[6lh] sm:[&:lang(en)]:min-h-[3lh]">
               {answer}
             </p>
-            <p className="leading-relaxed text-pretty text-muted-foreground">{t("intro")}</p>
+            <p className="leading-relaxed text-pretty text-muted-foreground">
+              <Trans
+                t={t}
+                i18nKey="intro"
+                components={{
+                  hole: (
+                    <Link
+                      to={getCityPath("/black-hole")}
+                      className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    />
+                  ),
+                }}
+              />
+            </p>
           </div>
         </div>
       </div>

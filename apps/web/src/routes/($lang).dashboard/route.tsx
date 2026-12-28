@@ -4,6 +4,7 @@ import { redirect } from "react-router";
 
 import { getLocaleFromPathname, localizePath } from "@/i18n/config";
 import { authClient } from "@/lib/auth-client";
+import "@/locales/texts/dashboard";
 
 import type { Route } from "./+types/route";
 

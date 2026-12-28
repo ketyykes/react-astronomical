@@ -7,7 +7,7 @@ import { describe, expect, test } from "vite-plus/test";
 import type { Locale } from "@/i18n/config";
 import type { SolarCityView, SolarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getEclipseDetails } from "../eclipse-details.server";
 import { PhaseTable } from "./phase-table";

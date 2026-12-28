@@ -2,9 +2,27 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { resolveCity } from "@/lib/cities";
 
-import { getNextEclipses, getUpcomingYears } from "./city-eclipses.server";
+import { getNextEclipses, getNextTotalEclipse, getUpcomingYears } from "./city-eclipses.server";
 
 const from = new Date("2026-12-28T00:00:00Z");
+
+describe("全球下一次日全食", () => {
+  test("next_total_eclipse_names_longest_place", () => {
+    expect(getNextTotalEclipse(from, "zh-TW")).toMatchObject({
+      slug: "total-solar-eclipse-2027-08-02",
+      place: "埃及路克索附近",
+      durationSeconds: 383,
+    });
+    expect(getNextTotalEclipse(from, "en")?.place).toBe("near Luxor, Egypt");
+  });
+
+  test("next_total_eclipse_skips_past_and_other_kinds", () => {
+    const getSlug = (now: string) => getNextTotalEclipse(new Date(now), "zh-TW")?.slug;
+    // 2028-01-26 是日環食
+    expect(getSlug("2027-08-03T00:00:00Z")).toBe("total-solar-eclipse-2028-07-22");
+    expect(getSlug("2050-12-31T00:00:00Z")).toBeUndefined();
+  });
+});
 
 describe("下一次看得到的日食與月食", () => {
   test("next_solar_eclipse_distinguishes_local_and_global_kind", () => {
@@ -21,7 +39,7 @@ describe("下一次看得到的日食與月食", () => {
       slug: "total-solar-eclipse-2028-07-22",
       kind: "total",
       detail: "total",
-      fullSeconds: 233,
+      fullSeconds: 229,
     });
   });
 

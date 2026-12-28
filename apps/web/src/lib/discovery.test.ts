@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, test } from "vite-plus/test";
 
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 import { loader as llmsLoader } from "@/routes/llms[.]txt";
 import { loader as robotsLoader } from "@/routes/robots[.]txt";
 import { loader as sitemapLoader } from "@/routes/sitemap[.]xml";
@@ -12,6 +14,13 @@ const ORIGIN = "https://example.com";
 function createArgs(path: string) {
   return { request: new Request(`${ORIGIN}${path}?city=tokyo`) };
 }
+
+test("hashed_assets_are_cached_for_a_year", () => {
+  const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
+  const rules = headers.replaceAll(/^#.*\n/gm, "").trim();
+  // 只有 /assets 的檔名帶雜湊，其他檔案不可長期快取
+  expect(rules).toBe("/assets/*\n  Cache-Control: public, max-age=31536000, immutable");
+});
 
 describe("探索檔案", () => {
   test("sitemap_lists_public_pages_in_each_locale", async () => {
@@ -53,6 +62,22 @@ describe("探索檔案", () => {
     expect(body).toContain(`<loc>${ORIGIN}/en${path}</loc>`);
     // 13 場，中英文各一頁
     expect(body.match(/<loc>[^<]*\/meteor-showers\/[^<]+<\/loc>/g)).toHaveLength(26);
+  });
+
+  test("sitemap_lists_constellations", async () => {
+    const body = await sitemapLoader(createArgs("/sitemap.xml")).text();
+
+    for (const path of ["/constellations", "/constellations/ori"]) {
+      expect(body).toContain(`<loc>${ORIGIN}${path}</loc>`);
+      expect(body).toContain(`<loc>${ORIGIN}/en${path}</loc>`);
+    }
+    // 88 個星座，中英文各一頁
+    expect(body.match(/<loc>[^<]*\/constellations\/[^<]+<\/loc>/g)).toHaveLength(176);
+
+    // llms.txt 只列列表頁
+    const llms = await llmsLoader(createArgs("/llms.txt")).text();
+    expect(llms).toContain(`](${ORIGIN}/en/constellations): `);
+    expect(llms).not.toContain("/constellations/");
   });
 
   test("robots_disallows_private_pages_and_links_sitemap", async () => {

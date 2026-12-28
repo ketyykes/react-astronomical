@@ -13,7 +13,7 @@
 #### Scenario: 取得今晚天空
 
 - **WHEN** 請求 `/api/v1/tonight?city=tokyo`
-- **THEN** 回應為 JSON，含城市、時區、日落與日出時刻、月相與可見行星，時刻為 ISO 8601 UTC
+- **THEN** 回應為 JSON，含城市、時區、當晚日期、日落與日出時刻、月相與可見行星
 
 #### Scenario: 取得行星資料
 
@@ -81,3 +81,102 @@
 
 - **WHEN** 訪客開啟 `/developers`
 - **THEN** 頁面有 API、Markdown、MCP 與行事曆訂閱的使用範例
+
+### Requirement: 當地時刻
+
+系統 SHALL 以 ISO 8601 表示時刻，寫成所選城市的當地時間並附時差。只確定到日期或更粗精度的發射時間 MUST 維持世界時，避免換算後日期改變。
+
+#### Scenario: 附時差的當地時間
+
+- **WHEN** 請求 `/api/v1/tonight?city=tokyo`
+- **THEN** 日落等時刻以 `+09:00` 結尾，日期與時刻可直接引用，且與世界時為同一時刻
+
+#### Scenario: 日光節約時間
+
+- **WHEN** 請求倫敦 1990-05-20 的生日資料
+- **THEN** 星圖時刻以 `+01:00` 表示
+
+#### Scenario: 時間未定的發射
+
+- **WHEN** 發射只確定到日期，而所選城市在世界時以西
+- **THEN** 該筆時刻以 `+00:00` 表示，日期與來源相同
+
+### Requirement: 來源失效時的指引
+
+外部來源沒有資料時，系統 SHALL 在 503 回應附上 `Retry-After`；來源允許公開查詢時，錯誤訊息 MUST 附上可直接查詢的網址。
+
+#### Scenario: 發射資料拿不到
+
+- **WHEN** 請求 `/api/v1/launches` 而來源失效
+- **THEN** 回應 503、`Retry-After` 為秒數，訊息含來源的查詢網址
+
+### Requirement: 可直接引用的比較結果
+
+系統 SHALL 在 `solar-system` 提供離地球最近與最遠的行星代稱，與網頁開頭句一致。
+
+#### Scenario: 最近的行星
+
+- **WHEN** 請求 `/api/v1/solar-system?date=2026-12-28`
+- **THEN** `nearestToEarth` 為 `venus`，`farthestFromEarth` 為 `neptune`
+
+### Requirement: 流量限制
+
+系統 SHALL 依訪客 IP 限制 `/api/v1/*` 與 `/mcp` 合計每分鐘 60 次。超過時 MUST 回傳 429 與既有格式的 JSON 錯誤，附 `Retry-After`，允許跨網域讀取，且訊息說明多久後再試。CORS 預檢請求 MUST NOT 計入。限流功能 MUST NOT 記錄或儲存 IP。
+
+#### Scenario: 未超過
+
+- **WHEN** 同一 IP 一分鐘內的請求未超過上限
+- **THEN** 回應與沒有限制時相同
+
+#### Scenario: 超過
+
+- **WHEN** 同一 IP 一分鐘內超過 60 次
+- **THEN** 狀態為 429，`error.code` 為 `rate_limited`，`Retry-After` 為秒數，並含允許跨網域讀取的標頭
+
+#### Scenario: 不同 IP
+
+- **WHEN** 一個 IP 已超過上限，另一個 IP 發出請求
+- **THEN** 後者照常得到資料
+
+#### Scenario: API 與 MCP 合併計算
+
+- **WHEN** 同一 IP 的 API 與 MCP 請求合計超過上限
+- **THEN** 兩者都回 429
+
+#### Scenario: 沒有限流服務或服務出錯
+
+- **WHEN** 執行環境沒有限流服務，或服務拋出錯誤
+- **THEN** 請求照常處理
+
+#### Scenario: 不限制的路徑
+
+- **WHEN** 已超過上限的 IP 請求網頁、`/llms.txt` 或 `/openapi.json`
+- **THEN** 照常回應
+
+#### Scenario: 改變網址寫法
+
+- **WHEN** 以大小寫不同、百分比編碼或結尾斜線的網址請求 API
+- **THEN** 只要會執行到 API，就同樣計入限制
+
+### Requirement: 說明流量限制
+
+系統 SHALL 在 OpenAPI、開發者頁（中英文）與 `llms.txt` 寫明上限、計算方式與超過時的回應。
+
+#### Scenario: 查詢文件
+
+- **WHEN** 代理讀取 OpenAPI
+- **THEN** 每個端點都列出 429 回應與 `Retry-After`，說明含每分鐘次數
+
+### Requirement: 日食路徑經過的地區
+
+系統 SHALL 在日月食端點的每一筆日食列出全食帶或環食帶由起點到終點經過的主要國家與海域，文字依 `lang` 參數的語系；日偏食與月食 MUST 為 null，並在 OpenAPI 文件說明。
+
+#### Scenario: 日全食
+
+- **WHEN** 請求 `/api/v1/eclipses?lang=zh-TW`，結果包含 2027 年 8 月 2 日的日全食
+- **THEN** 該筆的 `pathRegions` 包含埃及；`lang=en` 時包含 Egypt
+
+#### Scenario: 沒有全食帶
+
+- **WHEN** 結果中有日偏食或月食
+- **THEN** 該筆的 `pathRegions` 為 null

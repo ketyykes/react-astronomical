@@ -102,9 +102,10 @@ const MIN_VISIBLE_OBSCURATION = 0.005;
 // 月面進入本影不到 0.1% 時，各家目錄因地影大小取法不同而判定不一，也無法察覺，一律歸為半影月食
 const MIN_UMBRAL_OBSCURATION = 0.001;
 
-// 半徑與扁率採用 astronomy-engine 計算遮蔽比例時的數值，兩者結果才會一致
-const SUN_RADIUS = 695_700 / KM_PER_AU;
-const MOON_RADIUS = 1736 / KM_PER_AU;
+// 日月半徑採用 NASA 日食預報的數值：太陽在 1 天文單位處為 959.63 角秒，月球為地球赤道半徑的 0.272281 倍。
+// astronomy-engine 的太陽較小，全食會多算 3 到 5 秒
+const SUN_RADIUS = 695_990 / KM_PER_AU;
+const MOON_RADIUS = 1736.65 / KM_PER_AU;
 const EARTH_RADIUS = 6378.1366 / KM_PER_AU;
 const EARTH_FLATTENING = 0.996647180302104;
 
@@ -224,11 +225,42 @@ function getObscuration({ sunRadius, moonRadius, separation }: Discs): number {
   return overlap / (Math.PI * sunRadius ** 2);
 }
 
-function getSolarObscuration(time: number, observer: Observer): number {
+function getObserverDiscs(time: number, observer: Observer): Discs {
   const date = new Date(time);
-  return getObscuration(
-    getDiscs(GeoVector(Body.Sun, date, true), GeoMoon(date), ObserverVector(date, observer, false)),
+  return getDiscs(
+    GeoVector(Body.Sun, date, true),
+    GeoMoon(date),
+    ObserverVector(date, observer, false),
   );
+}
+
+function getSolarObscuration(time: number, observer: Observer): number {
+  return getObscuration(getObserverDiscs(time, observer));
+}
+
+/** 當地全食或環食的種類與起訖，localPeak 為當地食甚；只有偏食時回傳 null。誤差 0.1 秒內 */
+function getCentralPhase(localPeak: number, observer: Observer) {
+  const getKind = (time: number) => getKindFromDiscs(getObserverDiscs(time, observer));
+  const kind = getKind(localPeak);
+  if (kind === "partial") {
+    return null;
+  }
+
+  // 環食最長約 12 分鐘，食甚前後 15 分鐘一定已經結束
+  const [begin, end] = [-HOUR / 4, HOUR / 4].map((offset) => {
+    let inside = localPeak;
+    let outside = localPeak + offset;
+    while (Math.abs(outside - inside) > 100) {
+      const middle = (inside + outside) / 2;
+      if (getKind(middle) === "partial") {
+        outside = middle;
+      } else {
+        inside = middle;
+      }
+    }
+    return inside;
+  });
+  return { kind, begin, end };
 }
 
 // 月影軸線落在地面的位置與當地所見的日月圓盤；軸線未觸及地面時（central 為 false）取最接近軸線的地點
@@ -260,7 +292,11 @@ function getShadowAxisView(time: number) {
   return { central, place, discs: getDiscs(sun, moon, place) };
 }
 
-function getKindFromDiscs({ sunRadius, moonRadius, separation }: Discs): SolarEclipseKind {
+function getKindFromDiscs({
+  sunRadius,
+  moonRadius,
+  separation,
+}: Discs): Exclude<SolarEclipseKind, "hybrid"> {
   if (separation >= Math.abs(sunRadius - moonRadius)) {
     return "partial";
   }
@@ -306,21 +342,17 @@ function getGreatest(
     };
   }
 
-  const local = SearchLocalSolarEclipse(
-    new Date(peakTime - DAY),
-    new Observer(latitude, longitude, 0),
-  );
-  if (!local.total_begin || !local.total_end) {
+  const central = getCentralPhase(peakTime, new Observer(latitude, longitude, 0));
+  if (!central) {
     throw new Error(`找不到 ${peak} 日食在食甚地點的全食或環食階段`);
   }
-  const duration = local.total_end.time.date.getTime() - local.total_begin.time.date.getTime();
   const kind = eclipse.kind === EclipseKind.Total ? "total" : "annular";
   return {
     kind: isHybrid(peakTime) ? "hybrid" : kind,
     greatest: {
       latitude: round(latitude, 2),
       longitude: round(longitude, 2),
-      durationSeconds: Math.round(duration / 1000),
+      durationSeconds: Math.round((central.end - central.begin) / 1000),
       obscuration: round(obscuration, 4),
     },
   };
@@ -355,11 +387,14 @@ function getSolarCityView(globalPeak: number, observer: Observer): SolarCityView
     visibleBegin: toIsoSeconds(best.period.begin),
     visibleEnd: toIsoSeconds(best.period.end),
   };
-  const { total_begin: totalBegin, total_end: totalEnd } = local;
-  if (totalBegin && totalEnd && (totalBegin.altitude > 0 || totalEnd.altitude > 0)) {
-    view.kind = local.kind === EclipseKind.Total ? "total" : "annular";
-    view.totalBegin = toIsoSeconds(totalBegin.time.date.getTime());
-    view.totalEnd = toIsoSeconds(totalEnd.time.date.getTime());
+  const central = getCentralPhase(localPeak, observer);
+  if (
+    central &&
+    [central.begin, central.end].some((time) => getAltitude(Body.Sun, time, observer) > 0)
+  ) {
+    view.kind = central.kind;
+    view.totalBegin = toIsoSeconds(central.begin);
+    view.totalEnd = toIsoSeconds(central.end);
   }
   return view;
 }

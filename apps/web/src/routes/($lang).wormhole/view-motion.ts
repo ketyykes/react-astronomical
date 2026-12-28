@@ -100,7 +100,7 @@ export function advance(playback: Playback, elapsed: number): Playback {
   };
 }
 
-/** 轉動視角（弧度）；穿越途中可以自己環顧，轉身途中則改由使用者接手 */
+/** 轉動視角（弧度）；拖曳時畫面跟著指標走，像是抓住星空。穿越途中可以自己環顧，轉身途中則改由使用者接手 */
 export function turnView({ view, motion }: Playback, yaw: number, pitch: number): Playback {
   return {
     view: {

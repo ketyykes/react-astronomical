@@ -19,10 +19,34 @@ export default {
     planets: "You can see {{planets}} tonight.",
     noPlanets: "No planets are easy to see tonight.",
   },
-  birthday: "You can also see <birthday>the sky the night you were born</birthday>.",
+  more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also check <milkyWay>whether the Milky Way is visible</milkyWay> or see <birthday>the sky the night you were born</birthday>.",
+  history: {
+    today: "This day in space history: <event>{{title}}</event> ({{year}}).",
+    next: "Next in space history, {{date}}: <event>{{title}}</event> ({{year}}).",
+    all: "See the whole year in space history",
+  },
+  experiments: { all: "About each experiment" },
+  maps: {
+    title: "Maps of space",
+    moon: "Moon landing sites",
+    mars: "Mars landing sites",
+    solarSystem: "The solar system now",
+    exoplanets: "Exoplanets",
+  },
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",
+  },
+  compass: {
+    start: "Turn with my phone",
+    stop: "Stop turning",
+    waiting: "Reading your phone's direction…",
+    raised: "Lower your phone with the screen facing up to set the direction, then raise it again",
+    facing: "Facing {{direction}}",
+    help: "Hold your phone flat or raise it to the sky. The direction is approximate. If it seems off, wave your phone in a figure eight.",
+    denied:
+      "The chart can't turn without access to your phone's orientation, so north stays up. To try again on iPhone, quit your browser, come back to this page, tap the button and choose Allow. On Android, allow motion sensors in your browser's site settings.",
+    unavailable: "This device doesn't report a direction, so the chart can't turn. North stays up.",
   },
   times: {
     title: "Tonight's times",
@@ -45,5 +69,6 @@ export default {
     magnitude: "Magnitude",
     empty: "No planet climbs above 10° while the sky is dark tonight.",
     guide: "See when each planet is up",
+    map: "See where the planets are in the solar system now",
   },
 } satisfies typeof zhTW;

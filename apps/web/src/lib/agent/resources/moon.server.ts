@@ -8,6 +8,7 @@ import {
   getCityInfo,
   moonPhaseSchema,
   round,
+  timeSchema,
   toIso,
 } from "@/lib/agent/define-resource.server";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/lib/astronomy/moon.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const UPCOMING_QUARTERS = 8;
 
@@ -46,20 +47,14 @@ export const moon = defineResource({
       phaseAngleDegrees: z.number().describe("0 new moon, 90 first quarter, 180 full moon"),
       illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
       distanceKm: z.number().describe("From the centre of Earth"),
-      moonrise: z.iso
-        .datetime()
-        .nullable()
-        .describe("Current or coming night; null if there is none"),
-      moonset: z.iso
-        .datetime()
-        .nullable()
-        .describe("Current or coming night; null if there is none"),
+      moonrise: timeSchema.nullable().describe("Current or coming night; null if there is none"),
+      moonset: timeSchema.nullable().describe("Current or coming night; null if there is none"),
     }),
     upcomingPhases: z.array(
       z.object({
         phase: z.enum(["new", "firstQuarter", "full", "lastQuarter"]),
         phaseName: z.string(),
-        time: z.iso.datetime(),
+        time: timeSchema,
       }),
     ),
     calendar: z.object({
@@ -70,8 +65,7 @@ export const moon = defineResource({
           phase: moonPhaseSchema,
           phaseName: z.string(),
           illuminationFraction: z.number().describe("At 21:00 local time, 0 to 1"),
-          phaseTime: z.iso
-            .datetime()
+          phaseTime: timeSchema
             .optional()
             .describe("Exact moment, only on days with a new, quarter or full moon"),
         }),

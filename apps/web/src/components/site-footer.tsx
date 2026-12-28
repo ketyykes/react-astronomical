@@ -13,18 +13,21 @@ export function SiteFooter() {
   const getCityPath = useCityPath();
 
   return (
-    <footer className="border-t">
+    <footer className="border-t print:hidden">
       <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-4 py-8 text-sm sm:px-6 md:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <p>{t("site.tagline")}</p>
           <p className="text-muted-foreground">{t("footer.note")}</p>
-          <p>
-            <Link
-              to={getCityPath("/developers")}
-              className="underline decoration-border underline-offset-4 hover:decoration-current"
-            >
-              {t("footer.developers")}
-            </Link>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            {(["widgets", "developers"] as const).map((page) => (
+              <Link
+                key={page}
+                to={getCityPath(`/${page}`)}
+                className="underline decoration-border underline-offset-4 hover:decoration-current"
+              >
+                {t(`footer.${page}`)}
+              </Link>
+            ))}
           </p>
         </div>
         <dl className="grid content-start gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">

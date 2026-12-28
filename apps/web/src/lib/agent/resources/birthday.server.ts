@@ -7,13 +7,15 @@ import {
   constellationSchema,
   defineResource,
   getCityInfo,
+  HYG_CATALOG,
   moonPhaseSchema,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { type BirthdayError, getBirthdayError, getBirthdayRange } from "@/lib/astronomy/birthday";
 import { type BirthdayStarResult, getBirthdaySky } from "@/lib/astronomy/birthday.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 const ERROR_MESSAGES: Record<BirthdayError, string> = {
   malformed: "Expected YYYY-MM-DD",
@@ -81,11 +83,9 @@ export const birthday = defineResource({
   output: z.object({
     city: citySchema,
     date: z.iso.date().describe("Local date in the city"),
-    chartTime: z.iso
-      .datetime()
-      .describe(
-        "21:00 local time, or when it got dark if that was later; the Moon is for this time",
-      ),
+    chartTime: timeSchema.describe(
+      "21:00 local time, or when it got dark if that was later; the Moon is for this time",
+    ),
     isTwilightAllNight: z
       .boolean()
       .describe("True if the sky never became fully dark (Sun 18 degrees below the horizon)"),
@@ -99,14 +99,16 @@ export const birthday = defineResource({
         z.object({
           id: z.string(),
           name: z.string(),
-          bestTime: z.iso.datetime().describe("When the planet was highest in a dark sky"),
+          bestTime: timeSchema.describe(
+            "When the planet was highest while the Sun was at least 6 degrees below the horizon",
+          ),
           altitudeDegrees: z.number().describe("Height above the horizon at bestTime"),
           azimuthDegrees: z.number().describe("Direction at bestTime: 0 north, 90 east"),
           magnitude: z.number().describe("Apparent magnitude; lower is brighter"),
         }),
       )
       .describe(
-        "Naked-eye planets that climbed at least 10 degrees above the horizon in a dark sky at some point that night, not necessarily at chartTime",
+        "Naked-eye planets that climbed at least 10 degrees above the horizon while the Sun was at least 6 degrees below it at some point that night, not necessarily at chartTime",
       ),
     sunConstellation: constellationSchema.describe(
       "Astronomical constellation the Sun was in at local noon; not the astrological sign",
@@ -134,10 +136,7 @@ export const birthday = defineResource({
       name: "NASA Planetary Fact Sheets",
       url: "https://nssdc.gsfc.nasa.gov/planetary/planetfact.html",
     },
-    {
-      name: "HYG 4.1 star catalog (CC BY-SA 4.0)",
-      url: "https://github.com/astronexus/HYG-Database",
-    },
+    HYG_CATALOG,
   ],
   load({ city: cityId, lang, date }) {
     const city = resolveCity(cityId);

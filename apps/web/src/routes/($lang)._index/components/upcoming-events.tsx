@@ -3,31 +3,37 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { CalendarLinks } from "@/components/calendar-links";
 import { ContentSection } from "@/components/content-section";
 import { EclipseGlyph } from "@/components/eclipse-glyph";
 import { MoonDisc } from "@/components/moon-disc";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import type { UpcomingItem } from "@/lib/astronomy/upcoming-items.server";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
+import { getEventName } from "@/lib/event-name";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-import type { UpcomingItem } from "../upcoming-items.server";
 import { formatMagnitude } from "./format-magnitude";
 import { MeteorGlyph } from "./meteor-glyph";
 
 export function UpcomingEvents({
   events,
+  calendarYear,
   city,
   origin,
 }: {
   events: UpcomingItem[];
+  // 整年天象連到哪一年
+  calendarYear: number;
   city: City;
   origin: string;
 }) {
   const { t } = useTranslation(["events", "cities"]);
+  const getCityPath = useCityPath();
 
   return (
     <ContentSection
@@ -41,7 +47,17 @@ export function UpcomingEvents({
           </li>
         ))}
       </ol>
-      <CalendarLinks city={city} origin={origin} />
+      <p className="mt-4">
+        <Link
+          to={getCityPath(`/calendar/${calendarYear}`)}
+          className="inline-block py-1 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("upcoming.wholeYear", { year: calendarYear })}
+        </Link>
+      </p>
+      <div className="mt-6">
+        <CalendarLinks city={city} origin={origin} />
+      </div>
     </ContentSection>
   );
 }
@@ -121,11 +137,12 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
 function useEventText(event: UpcomingItem, city: City): { name: string; details: string } {
   const { t } = useTranslation(["events", "meteors", "eclipses", "sky", "common"]);
   const { locale } = useLocale();
+  const name = getEventName(t, event);
   const time = formatTime(event.time, locale, city.timeZone);
 
   if (event.type === "meteorShower") {
     return {
-      name: t("upcoming.meteorShower", { name: t(`meteors:names.${event.id}`) }),
+      name,
       details: t("upcoming.details.meteorShower", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -134,13 +151,9 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
     };
   }
   if (event.type === "conjunction") {
-    const [first, second] = event.planets;
     const detailsKey = event.isMorning ? "conjunctionMorning" : "conjunctionEvening";
     return {
-      name: t("conjunction", {
-        first: t(`sky:planets.${first}`),
-        second: t(`sky:planets.${second}`),
-      }),
+      name,
       details: t(`upcoming.details.${detailsKey}`, {
         time,
         direction: t(`common:directions.${getDirectionKey(event.azimuth)}`),
@@ -150,7 +163,7 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "opposition") {
     return {
-      name: t("opposition", { planet: t(`sky:planets.${event.planet}`) }),
+      name,
       details: t("upcoming.details.opposition", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -160,7 +173,7 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "marsOpposition") {
     return {
-      name: t("marsOpposition"),
+      name,
       details: t("upcoming.details.marsOpposition", {
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
@@ -170,41 +183,12 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "fullMoon") {
     const detailsKey = event.isDaytime ? "fullMoonDaytime" : "fullMoon";
-    return { name: t("fullMoon"), details: t(`upcoming.details.${detailsKey}`, { time }) };
+    return { name, details: t(`upcoming.details.${detailsKey}`, { time }) };
   }
   const { type, kind, obscuration } = event;
   const detailsKey = kind === "total" ? (`${type}Total` as const) : type;
   return {
-    name: type === "solar" ? t(`eclipses:solar.${kind}`) : t(`eclipses:lunar.${kind}`),
+    name,
     details: t(`upcoming.details.${detailsKey}`, { time, percent: getPercent(obscuration) }),
   };
-}
-
-function CalendarLinks({ city, origin }: { city: City; origin: string }) {
-  const { t } = useTranslation("events");
-  const { locale } = useLocale();
-  const path = `/calendar.ics?${new URLSearchParams({ city: city.id, lang: locale })}`;
-
-  return (
-    <div className="mt-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a
-          href={`${origin.replace(/^https?:/, "webcal:")}${path}`}
-          className="flex h-11 items-center border border-foreground px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          {t("upcoming.subscribe")}
-        </a>
-        <a
-          href={path}
-          download
-          className="py-2 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-        >
-          {t("upcoming.download")}
-        </a>
-      </div>
-      <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-        {t("upcoming.subscribeNote")}
-      </p>
-    </div>
-  );
 }

@@ -8,7 +8,7 @@ import {
   round,
 } from "@/lib/agent/define-resource.server";
 import { getProbeStatuses } from "@/lib/astronomy/probes.server";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["probes"]["constellations"];
 

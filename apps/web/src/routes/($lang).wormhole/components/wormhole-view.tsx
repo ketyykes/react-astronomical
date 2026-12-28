@@ -1,8 +1,9 @@
 import { Button } from "@react-astronomical/ui/components/button";
 import { Pause, Play } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { LiveFigure } from "@/components/live-figure";
 import { RangeSlider } from "@/components/range-slider";
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLocale } from "@/hooks/use-locale";
@@ -20,7 +21,7 @@ import {
   type Motion,
   type Playback,
 } from "../view-motion";
-import { WormholeCanvas } from "./wormhole-canvas";
+import { createWormholeRenderer } from "../wormhole-renderer";
 
 // 滑桿下方標示的距離，左右對稱
 const TICKS = [1, 2, 4, 8];
@@ -29,9 +30,8 @@ const THROAT_DISTANCE = 0.25;
 
 /** 蟲洞的模擬畫面：可以環顧、調整距離與穿越；靜態圖由伺服器輸出，不執行 JavaScript 也看得到 */
 export function WormholeView() {
-  const { t } = useTranslation("wormhole");
+  const { t } = useTranslation(["wormhole", "common"]);
   const { locale } = useLocale();
-  const hintId = useId();
   const sliderRef = useRef<HTMLInputElement>(null);
   // null 表示還不知道瀏覽器能不能顯示即時畫面
   const [isLive, setIsLive] = useState<boolean | null>(null);
@@ -124,36 +124,19 @@ export function WormholeView() {
 
   return (
     <div className="space-y-6">
-      <figure>
-        <div className="relative aspect-square max-h-[80svh] w-full bg-black sm:aspect-video">
-          <img
-            src="/wormhole.webp"
-            alt={t("view.alt")}
-            aria-hidden={isLive === true || undefined}
-            width={1280}
-            height={720}
-            fetchPriority="high"
-            className="size-full object-cover"
-          />
-          <WormholeCanvas
-            view={view}
-            isLive={isLive === true}
-            label={t("view.label")}
-            hintId={hintId}
-            onLiveChange={setIsLive}
-            onVisibleChange={setIsVisible}
-            onTurn={(yaw, pitch) => setPlayback((playback) => turnView(playback, yaw, pitch))}
-          />
-        </div>
-        <figcaption className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
-          {t("view.caption")}
-          {isLive !== false && (
-            <span id={hintId} data-md-skip className="block noscript:hidden">
-              {t("view.hint")}
-            </span>
-          )}
-        </figcaption>
-      </figure>
+      <LiveFigure
+        view={view}
+        createRenderer={createWormholeRenderer}
+        src="/wormhole.webp"
+        alt={t("view.alt")}
+        label={t("view.label")}
+        caption={t("view.caption")}
+        hint={t("view.hint")}
+        isLive={isLive}
+        onLiveChange={setIsLive}
+        onVisibleChange={setIsVisible}
+        onTurn={(yaw, pitch) => setPlayback((playback) => turnView(playback, yaw, pitch))}
+      />
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
         <dl className="grid w-full grid-cols-[auto_1fr_auto] gap-x-6 tabular-nums sm:w-auto sm:grid-cols-[6rem_14rem_8rem] sm:gap-x-4">
           {[
@@ -193,7 +176,7 @@ export function WormholeView() {
         )}
       </div>
       {isLive === false ? (
-        <p className="leading-relaxed text-pretty">{t("view.unsupported")}</p>
+        <p className="leading-relaxed text-pretty">{t("common:liveView.unsupported")}</p>
       ) : (
         <div className="noscript:hidden">
           <RangeSlider

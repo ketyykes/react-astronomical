@@ -14,7 +14,6 @@ export default {
     caption: "模擬畫面，不是照片。喉部是蟲洞最窄的地方，距離以喉部半徑為單位。",
     label: "蟲洞的即時畫面",
     hint: "拖曳畫面或按方向鍵，可以環顧四周。",
-    unsupported: "你的瀏覽器無法顯示即時畫面（需要 WebGL 2），上面是同一個畫面的靜態圖。",
     side: "位置",
     sides: { near: "這一側", throat: "喉部", far: "另一側" },
     distance: "與喉部的距離",

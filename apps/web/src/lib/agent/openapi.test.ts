@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
+import { AURORA_PLACES } from "@/lib/aurora/places";
 import { CITIES } from "@/lib/cities";
 import { loader } from "@/routes/openapi[.]json";
 
@@ -12,11 +13,16 @@ const ENDPOINTS = {
   "meteor-showers": "get_meteor_showers",
   moon: "get_moon",
   planets: "get_planets",
+  "solar-system": "get_solar_system",
+  aurora: "get_aurora_forecast",
   iss: "get_iss_passes",
   launches: "get_rocket_launches",
   probes: "get_deep_space_probes",
   mars: "get_mars",
+  history: "get_space_history",
   birthday: "get_birthday_sky",
+  constellations: "get_constellations",
+  "milky-way": "get_milky_way",
 };
 
 test("openapi_lists_all_resources", async () => {
@@ -49,12 +55,16 @@ test("openapi_lists_all_resources", async () => {
     expect(get.description, slug).toBeTruthy();
 
     // 除了生日的日期，參數都有預設值或可省略，並列出可用的值
+    const location =
+      slug === "aurora"
+        ? { name: "place", ids: AURORA_PLACES.map(({ id }) => id), defaultId: "yellowknife" }
+        : { name: "city", ids: CITIES.map(({ id }) => id), defaultId: "taipei" };
     expect(get.parameters, slug).toContainEqual({
-      name: "city",
+      name: location.name,
       in: "query",
       required: false,
       description: expect.stringMatching(/./),
-      schema: { type: "string", enum: CITIES.map(({ id }) => id), default: "taipei" },
+      schema: { type: "string", enum: location.ids, default: location.defaultId },
     });
     for (const parameter of get.parameters) {
       const required = slug === "birthday" && parameter.name === "date";
@@ -63,7 +73,11 @@ test("openapi_lists_all_resources", async () => {
       expect(parameter.schema.type, `${slug} ${parameter.name}`).toBeTruthy();
     }
 
-    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "500", "503"]);
+    expect(Object.keys(get.responses), slug).toEqual(["200", "400", "429", "500", "503"]);
+    expect(get.responses[503].description, slug).toMatch(
+      /^The external data source .* Try again in/,
+    );
+    expect(get.responses[503].headers, slug).toHaveProperty("Retry-After");
     for (const [status, { description, content }] of Object.entries<any>(get.responses)) {
       const { schema } = content["application/json"];
       expect(description, `${slug} ${status}`).toBeTruthy();
@@ -90,5 +104,8 @@ test("openapi_lists_all_resources", async () => {
   const getParameterNames = (slug: string) =>
     document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);
   expect(getParameterNames("moon")).toEqual(["city", "lang", "month"]);
+  expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
+  expect(getParameterNames("constellations")).toEqual(["city", "lang", "id"]);
+  expect(getParameterNames("aurora")).toEqual(["place", "lang"]);
   expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
 });

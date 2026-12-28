@@ -1,7 +1,7 @@
 import { initReactI18next } from "react-i18next";
 import { createI18nextMiddleware } from "remix-i18next";
 
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { DEFAULT_LOCALE, getLocaleFromPathname, SUPPORTED_LOCALES } from "./config";
 

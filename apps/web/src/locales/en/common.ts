@@ -11,6 +11,7 @@ export default {
     tonight: "Tonight",
     eclipses: "Eclipses",
     meteors: "Meteors",
+    aurora: "Aurora",
     moon: "Moon",
     planets: "Planets",
     iss: "ISS",
@@ -22,6 +23,11 @@ export default {
   cityPicker: {
     label: "Observing city",
     submit: "Update",
+  },
+  copy: {
+    idle: "Copy",
+    copied: "Copied",
+    failed: "Copy failed",
   },
   breadcrumbs: "Breadcrumbs",
   directions: {
@@ -36,6 +42,7 @@ export default {
   },
   footer: {
     developers: "For developers and AI",
+    widgets: "Website widgets",
     catalog: "Star catalog",
     catalogSource: "d3-celestial (BSD-3-Clause)",
     computation: "Astronomical calculations",
@@ -50,6 +57,10 @@ export default {
     night: "Night vision (red)",
     nightNote: "Red light is gentler on dark-adapted eyes; dim your screen too",
   },
+  liveView: {
+    unsupported:
+      "Your browser can't show the live view, which needs WebGL 2. The image above is a still of the same scene.",
+  },
   userMenu: {
     signIn: "Sign In",
     myAccount: "My Account",
@@ -58,7 +69,11 @@ export default {
   error: {
     title: "Oops!",
     unexpected: "An unexpected error occurred.",
+    busy: "The site is busy right now. Please wait a few seconds and try again.",
     notFound: "The requested page could not be found.",
+    pageTitle: "Something went wrong | Skywell",
+    notFoundPageTitle: "Page not found | Skywell",
+    reload: "Reload",
     backHome: "Back to home",
   },
   loading: "Loading...",

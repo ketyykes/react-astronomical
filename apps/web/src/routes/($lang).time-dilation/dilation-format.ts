@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
+import { formatLargeNumber } from "@/lib/format-number";
 import {
   DESTINATIONS,
   type DilationParams,
@@ -34,23 +35,9 @@ function formatQuantity(value: number, locale: Locale): { count: number; value: 
   return { count, value: count.toLocaleString(locale) };
 }
 
-/** 例如 `278 萬`、`2.78 million` */
-function formatLargeNumber(value: number, locale: Locale): string {
-  return (
-    value
-      .toLocaleString(locale, {
-        notation: "compact",
-        compactDisplay: "long",
-        maximumSignificantDigits: 3,
-      })
-      // 中文的單位緊接著數字，補上空格
-      .replace(/(\d)(?=[^\d.,\s])/, "$1 ")
-  );
-}
-
 export function formatLightYears(t: T, lightYears: number, locale: Locale): string {
   if (lightYears >= LARGE_NUMBER) {
-    return t("units.lightYearsLarge", { value: formatLargeNumber(lightYears, locale) });
+    return t("units.lightYearsLarge", { value: formatLargeNumber(lightYears, locale, 3) });
   }
   // 只有比鄰星不到 10 光年，取兩位小數才和內文的 4.25 一致
   const value =
@@ -70,7 +57,7 @@ function formatYears(t: T, years: number, locale: Locale): string {
   if (years < LARGE_NUMBER) {
     return t("units.years", formatQuantity(years, locale));
   }
-  return t("units.yearsLarge", { value: formatLargeNumber(years, locale) });
+  return t("units.yearsLarge", { value: formatLargeNumber(years, locale, 3) });
 }
 
 /** 依長短取最大的兩個單位，例如 `1 小時 44 分`、`4 天 4 小時` */

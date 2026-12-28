@@ -18,8 +18,6 @@ export default {
       "This is a simulation, not a photo. The throat is the wormhole's narrowest point, and distances are measured in throat radii.",
     label: "Live view of the wormhole",
     hint: "Drag the view or press the arrow keys to look around.",
-    unsupported:
-      "Your browser can't show the live view, which needs WebGL 2. The image above is a still of the same scene.",
     side: "Location",
     sides: { near: "This side", throat: "Throat", far: "The other side" },
     distance: "Distance to the throat",

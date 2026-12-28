@@ -8,10 +8,11 @@ import {
   getCityInfo,
   IMO_CALENDAR,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { getUpcomingNights } from "@/lib/astronomy/meteor-showers.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 export const meteorShowers = defineResource({
   slug: "meteor-showers",
@@ -27,7 +28,7 @@ export const meteorShowers = defineResource({
         z.object({
           id: z.string().describe("Also the slug of the web page at /meteor-showers/{id}"),
           name: z.string(),
-          peakTime: z.iso.datetime(),
+          peakTime: timeSchema,
           zenithalHourlyRate: z
             .number()
             .describe("Theoretical maximum under perfect conditions; meteorsPerHour is realistic"),
@@ -37,8 +38,8 @@ export const meteorShowers = defineResource({
             .describe("True if the radiant stays below the horizon all night in this city"),
           bestViewing: z
             .object({
-              from: z.iso.datetime(),
-              until: z.iso.datetime(),
+              from: timeSchema,
+              until: timeSchema,
               meteorsPerHour: z
                 .number()
                 .describe("Expected at the best moment under a dark sky; far fewer in a city"),

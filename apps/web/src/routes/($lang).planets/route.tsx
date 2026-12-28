@@ -1,12 +1,16 @@
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
+import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/planets";
 
 import type { Route } from "./+types/route";
 import { NightTimeline } from "./components/night-timeline";
@@ -15,6 +19,9 @@ import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
+
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
@@ -50,6 +57,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Planets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["planets", "cities"]);
   const { city, now, night, events } = loaderData;
+  const getCityPath = useCityPath();
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -65,7 +73,17 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
           </h1>
           <CityPicker cityId={city.id} />
         </div>
-        <PlanetsAnswer night={night} now={now} city={city} />
+        <div>
+          <PlanetsAnswer night={night} now={now} city={city} />
+          <div className="mt-3 flex flex-col items-start">
+            <Link to={getCityPath("/solar-system")} className={LINK_CLASS}>
+              {t("map")}
+            </Link>
+            <Link to={getCityPath("/exoplanets")} className={LINK_CLASS}>
+              {t("exoplanets")}
+            </Link>
+          </div>
+        </div>
       </div>
       <NightTimeline night={night} now={now} city={city} />
       <PlanetList planets={night.planets} city={city} />

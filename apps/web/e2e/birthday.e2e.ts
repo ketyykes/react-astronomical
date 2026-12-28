@@ -153,12 +153,14 @@ test("birthday_result_describes_sky", async ({ request }) => {
   expect(html).toContain("這是 1995年8月17日星期四 21:00 的星空");
   expect(html).toMatch(/月相是虧凸月，月面有 5\d% 被照亮。/);
   expect(html).toContain("這一晚看得到火星、木星和土星。");
-  expect(html).toMatch(/太陽在獅子座的範圍裡.*占星/);
+  expect(html).toMatch(/太陽在<a [^>]*href="\/constellations\/leo[^>]*>獅子座<\/a>的範圍裡.*占星/);
 
   const en = await getHtml("/en/birthday?date=1995-08-17&city=taipei");
   expect(en).toContain("This is the sky at 21:00 on Thursday, August 17, 1995.");
   expect(en).toMatch(/The Moon is in its waning gibbous phase, 5\d% lit\./);
-  expect(en).toMatch(/the Sun was in front of Leo.*astrology/);
+  expect(en).toMatch(
+    /the Sun was in front of <a [^>]*href="\/en\/constellations\/leo[^>]*>Leo<\/a>\..*astrology/,
+  );
 
   // 倫敦六月晚上 9 點天還沒暗，而且整晚都有微光
   const london = await getHtml("/birthday?date=1995-06-21&city=london");
@@ -228,7 +230,7 @@ test("birthday_resource_matches_page", async ({ page, request, baseURL }) => {
   expect(meta.url).toBe(`${baseURL}/birthday?date=1995-08-17`);
   expect(data).toMatchObject({
     date: "1995-08-17",
-    chartTime: "1995-08-17T13:00:00.000Z",
+    chartTime: "1995-08-17T21:00:00+08:00",
     isTwilightAllNight: false,
     sunConstellation: { id: "leo", name: "獅子座" },
   });

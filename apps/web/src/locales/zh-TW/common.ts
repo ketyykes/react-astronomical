@@ -9,6 +9,7 @@ export default {
     tonight: "今晚天空",
     eclipses: "日月食",
     meteors: "流星雨",
+    aurora: "極光",
     moon: "月相",
     planets: "行星",
     iss: "太空站",
@@ -20,6 +21,11 @@ export default {
   cityPicker: {
     label: "觀測城市",
     submit: "更新",
+  },
+  copy: {
+    idle: "複製",
+    copied: "已複製",
+    failed: "複製失敗",
   },
   breadcrumbs: "麵包屑",
   // 句子裡的方位；星圖標示的縮寫在 sky.ts
@@ -35,6 +41,7 @@ export default {
   },
   footer: {
     developers: "給開發者與 AI",
+    widgets: "網站小工具",
     catalog: "星表",
     catalogSource: "d3-celestial（BSD-3-Clause）",
     computation: "天文計算",
@@ -49,6 +56,9 @@ export default {
     night: "夜視（紅光）",
     nightNote: "紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度",
   },
+  liveView: {
+    unsupported: "你的瀏覽器無法顯示即時畫面（需要 WebGL 2），上面是同一個畫面的靜態圖。",
+  },
   userMenu: {
     signIn: "登入",
     myAccount: "我的帳號",
@@ -57,7 +67,11 @@ export default {
   error: {
     title: "發生錯誤",
     unexpected: "發生未預期的錯誤。",
-    notFound: "找不到您要的頁面。",
+    busy: "網站暫時忙不過來，請等幾秒再試一次。",
+    notFound: "找不到你要的頁面。",
+    pageTitle: "發生錯誤｜觀天",
+    notFoundPageTitle: "找不到頁面｜觀天",
+    reload: "重新整理",
     backHome: "回首頁",
   },
   loading: "載入中…",

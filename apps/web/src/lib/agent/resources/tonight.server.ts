@@ -8,13 +8,15 @@ import {
   getCityInfo,
   moonPhaseSchema,
   round,
+  timeSchema,
   toIso,
 } from "@/lib/agent/define-resource.server";
-import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getNightStart, getTonight } from "@/lib/astronomy/tonight.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import { getLocalDate } from "@/lib/format-time";
+import resources from "@/locales/all.server";
 
-const time = z.iso.datetime().nullable();
+const time = timeSchema.nullable();
 
 export const tonight = defineResource({
   slug: "tonight",
@@ -25,6 +27,7 @@ export const tonight = defineResource({
   input: commonInput,
   output: z.object({
     city: citySchema,
+    night: z.iso.date().describe("Local date on which this night begins"),
     sunset: time,
     astronomicalDuskEnd: time.describe(
       "When the sky becomes fully dark (Sun 18 degrees below the horizon); null if that does not happen",
@@ -43,23 +46,31 @@ export const tonight = defineResource({
         z.object({
           id: z.string(),
           name: z.string(),
-          bestTime: z.iso.datetime().describe("When the planet is highest in a dark sky"),
+          bestTime: timeSchema.describe(
+            "When the planet is highest while the Sun is at least 6 degrees below the horizon, so it can fall in twilight",
+          ),
           altitudeDegrees: z.number().describe("Height above the horizon at bestTime"),
           azimuthDegrees: z.number().describe("Direction at bestTime: 0 north, 90 east"),
           magnitude: z.number().describe("Apparent magnitude; lower is brighter"),
         }),
       )
-      .describe("Planets that climb at least 10 degrees above the horizon in a dark sky"),
+      .describe(
+        "Planets that climb at least 10 degrees above the horizon while the Sun is at least 6 degrees below it",
+      ),
   }),
   path: "/",
   sources: [ASTRONOMY_ENGINE],
   load({ city: cityId, lang }) {
     const city = resolveCity(cityId);
-    const { moon, planets, ...sun } = getTonight(new Date(), city);
+    const now = new Date();
+    const { moon, planets, ...sun } = getTonight(now, city);
+    // 高緯度可能沒有日落，因此以這一夜起算的時刻決定日期
+    const nightStart = getNightStart(now, city);
     const { sky } = resources[lang];
 
     return {
       city: getCityInfo(city, lang),
+      night: getLocalDate(nightStart, city.timeZone),
       sunset: toIso(sun.sunset),
       astronomicalDuskEnd: toIso(sun.duskEnd),
       astronomicalDawnStart: toIso(sun.dawnStart),

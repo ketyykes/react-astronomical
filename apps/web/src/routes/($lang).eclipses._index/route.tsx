@@ -5,14 +5,16 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
 
 import type { Route } from "./+types/route";
-import { getNextEclipses, getUpcomingYears } from "./city-eclipses.server";
+import { getNextEclipses, getNextTotalEclipse, getUpcomingYears } from "./city-eclipses.server";
 import { EclipseFaq } from "./components/eclipse-faq";
 import { EclipseList } from "./components/eclipse-list";
 import { NextEclipses } from "./components/next-eclipses";
 
-export function loader({ url }: Route.LoaderArgs) {
+export function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const visibleOnly = url.searchParams.get("visible") === "1";
   const now = new Date();
@@ -21,6 +23,7 @@ export function loader({ url }: Route.LoaderArgs) {
     city,
     visibleOnly,
     next: getNextEclipses(now, city),
+    nextTotal: getNextTotalEclipse(now, parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE),
     years: getUpcomingYears(now, city, visibleOnly),
   };
 }
@@ -46,7 +49,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Eclipses({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
-  const { city, visibleOnly, next, years } = loaderData;
+  const { city, visibleOnly, next, nextTotal, years } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -56,7 +59,7 @@ export default function Eclipses({ loaderData }: Route.ComponentProps) {
         </h1>
         <CityPicker cityId={city.id} />
         <div className="pt-4">
-          <NextEclipses {...next} city={city} />
+          <NextEclipses {...next} total={nextTotal} city={city} />
         </div>
       </div>
       <EclipseList years={years} city={city} visibleOnly={visibleOnly} />

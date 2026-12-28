@@ -26,7 +26,7 @@ describe("日月食專頁資料", () => {
   test("phases_include_local_totality", () => {
     const { view, phases } = getDetails("total-solar-eclipse-2028-07-22", "sydney");
 
-    expect(view).toMatchObject({ visibility: "total", fullSeconds: 233 });
+    expect(view).toMatchObject({ visibility: "total", fullSeconds: 229 });
     expect(phases.map(({ id }) => id)).toEqual([
       "partialBegin",
       "totalBegin",
@@ -47,11 +47,16 @@ describe("日月食專頁資料", () => {
 
   test("elsewhere_picks_one_city_per_time_zone", () => {
     expect(getDetails("total-solar-eclipse-2027-08-02", "taipei").elsewhere).toEqual({
+      sight: "partial",
       count: 2,
       ids: ["london", "singapore"],
     });
     // 台灣的 7 個城市同時區，只列一個
+    // 雪梨看得到日全食，新加坡只有日偏食
+    expect(getDetails("total-solar-eclipse-2028-07-22", "taipei").elsewhere.sight).toBe("mixed");
+
     const { elsewhere } = getDetails("total-lunar-eclipse-2028-12-31", "new-york");
+    expect(elsewhere.sight).toBe("same");
     expect(elsewhere.count).toBe(12);
     expect(elsewhere.ids).toHaveLength(5);
     expect(elsewhere.ids).toContain("taipei");

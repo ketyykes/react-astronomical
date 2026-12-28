@@ -2,35 +2,56 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
-import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
+import { getCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
+import { getTodaysHistory } from "@/lib/history/history.server";
 import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/cities";
+import "@/locales/texts/eclipses";
+import "@/locales/texts/events";
+import "@/locales/texts/home";
+import "@/locales/texts/lab";
+import "@/locales/texts/meteors";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
+import { ExperimentLinks } from "./components/experiment-links";
+import { HistoryLine } from "./components/history-line";
 import { PlanetTable } from "./components/planet-table";
+import { SpaceMaps } from "./components/space-maps";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
+import { TurningChart } from "./components/turning-chart";
 import { UpcomingEvents } from "./components/upcoming-events";
-import { getUpcomingItems } from "./upcoming-items.server";
 
-export function loader({ url }: Route.LoaderArgs) {
+const EVENT_COUNT = 5;
+
+export function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
+  const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const now = new Date();
 
   const tonight = getTonight(now, city);
+  const history = getTodaysHistory(now, city);
+  const isToday = history.events.length > 0;
+  // 同一天有多則時，首頁只放最早的一則
+  const [event] = isToday ? history.events : history.next.events;
 
   return {
     city,
     tonight,
     chart: getSkyChart(now, city),
-    events: getUpcomingItems(now, city, tonight.sunrise),
+    events: getUpcomingItems(now, city, tonight.sunrise, EVENT_COUNT),
+    calendarYear: getCalendarYear(now, city),
+    history: { isToday, id: event.id, date: event.date, title: event.text[locale].title },
   };
 }
 
@@ -61,7 +82,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, chart, events } = loaderData;
+  const { city, tonight, chart, events, calendarYear, history } = loaderData;
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const chartMoment = {
@@ -82,8 +103,20 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           <p>
             <Trans
               t={t}
-              i18nKey="birthday"
+              i18nKey="more"
               components={{
+                constellations: (
+                  <Link
+                    to={getCityPath("/constellations")}
+                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  />
+                ),
+                milkyWay: (
+                  <Link
+                    to={getCityPath("/milky-way")}
+                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  />
+                ),
                 birthday: (
                   <Link
                     to={getCityPath("/birthday")}
@@ -94,7 +127,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
             />
           </p>
         </div>
-        <SkyChartFigure
+        <TurningChart
           chart={chart}
           moon={tonight.moon}
           city={city}
@@ -102,9 +135,17 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           caption={t("chart.moment", chartMoment)}
         />
       </div>
-      <UpcomingEvents events={events} city={city} origin={getOrigin(matches)} />
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={tonight.planets} city={city} />
+      <UpcomingEvents
+        events={events}
+        calendarYear={calendarYear}
+        city={city}
+        origin={getOrigin(matches)}
+      />
+      <HistoryLine event={history} />
+      <ExperimentLinks />
+      <SpaceMaps />
     </div>
   );
 }

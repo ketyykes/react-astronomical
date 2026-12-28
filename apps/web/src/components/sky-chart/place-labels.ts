@@ -3,14 +3,17 @@ import type { ChartPoint } from "@/lib/astronomy/sky-chart.server";
 export interface ChartLabel extends ChartPoint {
   id: string;
   text: string;
-  kind: "track" | "body" | "star" | "constellation";
+  // member 是星座頁上主角星座的星，比全天星圖的 star 多幾個候選位置
+  kind: "track" | "body" | "star" | "member" | "constellation";
 }
 
 export interface PlacedLabel extends ChartLabel {
   anchor: "start" | "middle" | "end";
+  // 星圖轉動時文字繞著這一點保持正立，與它的相對位置在畫面上不變；沒有時繞著 x、y
+  pivot?: ChartPoint;
 }
 
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -20,8 +23,8 @@ interface Box {
 // 標籤需留在地平線圓內，與圓周保留一點距離
 const LABEL_RADIUS = 98;
 // 標籤與天體中心的距離，以及天體本身占用的半徑
-const LABEL_GAP = 3.5;
-const MARKER_RADIUS = 2.5;
+export const LABEL_GAP = 3.5;
+export const MARKER_RADIUS = 2.5;
 const STAR_RADIUS = 1;
 // 路徑沿線保留的寬度（一半）與取點間隔
 const TRACK_RADIUS = 1.5;
@@ -36,7 +39,7 @@ function estimateWidth(text: string, fontSize: number): number {
   return width * fontSize;
 }
 
-function getSideCandidates(label: ChartLabel, fontSize: number, gap: number): PlacedLabel[] {
+export function getSideCandidates(label: ChartLabel, fontSize: number, gap: number): PlacedLabel[] {
   const { x, y } = label;
   const lineGap = gap + fontSize / 2;
   return [
@@ -60,7 +63,7 @@ function getDiagonalCandidates(label: ChartLabel, fontSize: number, gap: number)
   ];
 }
 
-function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
+export function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
   const { x, y } = label;
 
   // 星座名稱沒有對應的點，優先放在正中央，其次上下左右微調
@@ -83,10 +86,18 @@ function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[] {
   if (label.kind === "track") {
     return [...sides, ...getDiagonalCandidates(label, fontSize, LABEL_GAP)];
   }
+  // 排成一列的星（例如獵戶座腰帶）兩側都被鄰星佔去，近的位置放不下時才往外找
+  if (label.kind === "member") {
+    return [LABEL_GAP, LABEL_GAP * 1.6].flatMap((gap) => [
+      ...getSideCandidates(label, fontSize, gap),
+      ...getDiagonalCandidates(label, fontSize, gap),
+    ]);
+  }
   return sides;
 }
 
-function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
+/** 文字占用的範圍 */
+export function getBox({ x, y, text, anchor }: PlacedLabel, fontSize: number): Box {
   const width = estimateWidth(text, fontSize);
   let left = x;
   if (anchor === "middle") left = x - width / 2;
@@ -116,11 +127,11 @@ function getReach({ left, right, top, bottom }: Box): number {
   return Math.hypot(x, y);
 }
 
-function isInsideChart(box: Box): boolean {
+export function isInsideChart(box: Box): boolean {
   return getReach(box) <= LABEL_RADIUS;
 }
 
-function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
+export function getMarkerBox({ x, y }: ChartPoint, radius: number): Box {
   return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
 }
 
@@ -132,8 +143,13 @@ function isMisleading(
   fontSize: number,
 ) {
   const { left, right, top, bottom } = getBox(label, fontSize);
-  const getDistance = ({ x, y }: ChartPoint) =>
-    Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
+  const getDistance = ({ x, y }: ChartPoint) => {
+    // 星排得很密，中心的距離都差不多，讀者看的是哪顆星最靠近文字的邊緣
+    if (label.kind === "member") {
+      return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+    }
+    return Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
+  };
   return others.some((other) => getDistance(other) < getDistance(marker));
 }
 
@@ -221,10 +237,11 @@ export function placeLabels(
 
   for (const label of labels) {
     const isRequired = label.kind === "body" || label.kind === "track";
-    // 時刻只與時刻、天體只與天體容易讀錯
-    const rivals = isRequired
-      ? labels.filter((other) => other.kind === label.kind && other !== label)
-      : [];
+    // 時刻只與時刻、天體只與天體、星只與星容易讀錯
+    const rivals =
+      isRequired || label.kind === "member"
+        ? labels.filter((other) => other.kind === label.kind && other !== label)
+        : [];
     const available = getCandidates(label, fontSize).filter((candidate) => {
       const box = getBox(candidate, fontSize);
       return (

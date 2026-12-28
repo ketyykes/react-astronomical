@@ -2,14 +2,22 @@ import type z from "zod";
 
 import {
   CALCULATION_FAILED_MESSAGE,
+  getSourceUnavailableMessage,
   loadResource,
-  SOURCE_UNAVAILABLE_MESSAGE,
+  SOURCE_RETRY_SECONDS,
   type AgentResource,
 } from "@/lib/agent/define-resource.server";
+import { apiRateLimit } from "@/lib/agent/rate-limit.server";
 import { AGENT_RESOURCES } from "@/lib/agent/resources.server";
 
+export const middleware = [apiRateLimit];
+
 const ALLOWED_METHODS = "GET, HEAD, OPTIONS";
-const CORS_HEADERS = { "Access-Control-Allow-Origin": "*" };
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  // 不在瀏覽器預設可讀的標頭內
+  "Access-Control-Expose-Headers": "Retry-After",
+};
 
 function createError(
   status: number,
@@ -86,7 +94,13 @@ export async function loader({ request, params }: { request: Request; params: { 
     return createError(500, "internal_error", CALCULATION_FAILED_MESSAGE, null);
   }
   if (!result) {
-    return createError(503, "source_unavailable", SOURCE_UNAVAILABLE_MESSAGE, resource.sources);
+    return createError(
+      503,
+      "source_unavailable",
+      getSourceUnavailableMessage(resource),
+      resource.sources,
+      { "Retry-After": String(SOURCE_RETRY_SECONDS) },
+    );
   }
   return Response.json(result, {
     headers: { ...CORS_HEADERS, "Cache-Control": "public, max-age=300" },

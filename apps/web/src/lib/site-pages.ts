@@ -1,6 +1,8 @@
 import type { Locale } from "@/i18n/config";
+import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
+import { CALENDAR_YEARS } from "@/lib/astronomy/year-events";
 import type resources from "@/locales";
 
 /**
@@ -9,28 +11,44 @@ import type resources from "@/locales";
  */
 export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
+  { path: "/constellations", namespace: "constellations" },
+  { path: "/milky-way", namespace: "milky-way" },
+  // 會轉到現在的年份；sitemap 改列每一年的頁面
+  { path: "/calendar", namespace: "calendar" },
   { path: "/eclipses", namespace: "eclipses" },
   { path: "/meteor-showers", namespace: "meteors" },
+  { path: "/aurora", namespace: "aurora" },
   { path: "/moon", namespace: "moon" },
+  { path: "/moon-landings", namespace: "moon-landings" },
   { path: "/planets", namespace: "planets" },
+  { path: "/solar-system", namespace: "solar-system" },
+  { path: "/exoplanets", namespace: "exoplanets" },
   { path: "/iss", namespace: "iss" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
+  { path: "/history", namespace: "history" },
   { path: "/mars", namespace: "mars" },
+  { path: "/mars-landings", namespace: "mars-landings" },
   { path: "/lab", namespace: "lab" },
+  { path: "/black-hole", namespace: "black-hole" },
   { path: "/wormhole", namespace: "wormhole" },
   { path: "/time-dilation", namespace: "time-dilation" },
+  { path: "/gravity", namespace: "gravity" },
+  { path: "/scale", namespace: "scale" },
   { path: "/birthday", namespace: "birthday" },
+  { path: "/widgets", namespace: "widgets" },
   { path: "/developers", namespace: "developers" },
 ] as const satisfies readonly {
   path: string;
   namespace: keyof (typeof resources)[Locale];
 }[];
 
-/** 所有可被收錄的路徑（不含語系前綴），包含每一次日月食與每一場流星雨的專頁，sitemap 由此產生 */
+/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象、每個星座、每一次日月食與每一場流星雨的專頁，sitemap 由此產生 */
 export function getSitePaths(): string[] {
   return [
-    ...PUBLIC_PAGES.map(({ path }) => path),
+    ...PUBLIC_PAGES.map(({ path }) => path).filter((path) => path !== "/calendar"),
+    ...CALENDAR_YEARS.map((year) => `/calendar/${year}`),
+    ...CONSTELLATION_IDS.map((id) => `/constellations/${id}`),
     ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
     ...METEOR_SHOWERS.map(({ id }) => `/meteor-showers/${id}`),
   ];

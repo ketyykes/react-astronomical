@@ -1,5 +1,5 @@
 const FETCH_TIMEOUT_MS = 5000;
-const RETRY_COOLDOWN_MS = 5 * 60_000;
+export const RETRY_COOLDOWN_MS = 5 * 60_000;
 
 // Workers 的 fetch 另外接受 cf 選項；Node.js 會忽略
 interface WorkersRequestInit extends RequestInit {

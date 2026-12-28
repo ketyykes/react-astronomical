@@ -8,6 +8,7 @@ import {
   defineResource,
   getCityInfo,
   round,
+  timeSchema,
 } from "@/lib/agent/define-resource.server";
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
@@ -18,7 +19,8 @@ import {
 } from "@/lib/astronomy/eclipses.server";
 import { resolveCity, type CityId } from "@/lib/cities";
 import { getBestTime, getFullSeconds, type EclipseType } from "@/lib/eclipse-format";
-import resources from "@/locales";
+import { getPathRegions } from "@/lib/eclipse-map/eclipse-regions";
+import resources from "@/locales/all.server";
 
 const kindSchema = z.enum(["total", "annular", "hybrid", "partial", "penumbral"]);
 
@@ -27,12 +29,18 @@ const eclipseSchema = z.object({
   type: z.enum(["solar", "lunar"]),
   kind: kindSchema.describe("Kind for the whole Earth"),
   name: z.string(),
-  greatestTime: z.iso.datetime().describe("Moment of greatest eclipse for the whole Earth"),
+  greatestTime: timeSchema.describe("Moment of greatest eclipse for the whole Earth"),
+  pathRegions: z
+    .string()
+    .nullable()
+    .describe(
+      "Countries and seas crossed by the path of totality or annularity, from start to end; null for partial solar eclipses and lunar eclipses",
+    ),
   localView: z
     .object({
       kind: kindSchema.describe("Kind seen from the city, which can differ from the global kind"),
       name: z.string(),
-      bestTime: z.iso.datetime().describe("When the most is covered as seen from the city"),
+      bestTime: timeSchema.describe("When the most is covered as seen from the city"),
       coveredFraction: z
         .number()
         .describe(
@@ -43,8 +51,8 @@ const eclipseSchema = z.object({
         .describe(
           "How long totality or the annular phase is visible from the city; 0 if it is not",
         ),
-      visibleFrom: z.iso.datetime(),
-      visibleUntil: z.iso.datetime(),
+      visibleFrom: timeSchema,
+      visibleUntil: timeSchema,
     })
     .nullable()
     .describe(
@@ -83,6 +91,7 @@ function toItem(eclipse: Eclipse, cityId: CityId, lang: Locale): z.input<typeof 
     kind: eclipse.kind,
     name: getEclipseName(eclipse, lang),
     greatestTime: eclipse.peak,
+    pathRegions: getPathRegions(eclipse.slug, lang),
     localView: getLocalView(eclipse, cityId, lang),
   };
 }

@@ -14,6 +14,9 @@ export function UsageNotes() {
       <div className="space-y-3 leading-relaxed text-pretty">
         <p>{t("usage.cache")}</p>
         <p>
+          <Trans t={t} i18nKey="usage.rateLimit" components={{ code: <InlineCode /> }} />
+        </p>
+        <p>
           <Trans t={t} i18nKey="usage.cite" components={{ code: <InlineCode /> }} />
         </p>
       </div>

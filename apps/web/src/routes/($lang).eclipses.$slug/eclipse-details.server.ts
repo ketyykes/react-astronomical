@@ -12,6 +12,7 @@ import {
   getVisibility,
   isPeakHidden,
 } from "@/lib/eclipse-format";
+import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 
 const MAX_ELSEWHERE_CITIES = 5;
 
@@ -185,8 +186,22 @@ function getCityVisibilities(eclipse: Eclipse): CityVisibility[] {
   });
 }
 
+export type ElsewhereSight = "same" | "partial" | "mixed";
+
+/** 全食帶與環食帶很窄，看得到的城市多半只有日偏食，要說清楚才不會誤會 */
+function getSight(eclipse: Eclipse, visible: CityVisibility[]): ElsewhereSight {
+  if (eclipse.type === "lunar" || eclipse.kind === "partial") {
+    return "same";
+  }
+  const partialCount = visible.filter(({ visibility }) => visibility === "partial").length;
+  if (partialCount === 0) {
+    return "same";
+  }
+  return partialCount === visible.length ? "partial" : "mixed";
+}
+
 /** 看得到的城市中，每個時區挑看得最完整的一個，避免整串都是鄰近的城市 */
-function getElsewhere(cities: CityVisibility[]) {
+function getElsewhere(eclipse: Eclipse, cities: CityVisibility[]) {
   const visible = cities.filter(({ visibility }) => visibility !== "none");
   const sorted = visible.sort(
     (a, b) =>
@@ -198,13 +213,23 @@ function getElsewhere(cities: CityVisibility[]) {
   );
   return {
     count: visible.length,
+    sight: getSight(eclipse, visible),
     ids: picked.slice(0, MAX_ELSEWHERE_CITIES).map(({ id }) => id),
   };
 }
 
 function getFacts(eclipse: Eclipse): EclipseFacts | null {
   if (eclipse.type === "solar") {
-    return eclipse.greatest ? { type: "solar", ...eclipse.greatest } : null;
+    if (!eclipse.greatest) {
+      return null;
+    }
+    // 有些環食在路徑兩端比食甚地點更久
+    const longest = findEclipseMap(eclipse.slug)?.path?.longest;
+    return {
+      type: "solar",
+      ...eclipse.greatest,
+      durationSeconds: longest?.durationSeconds ?? eclipse.greatest.durationSeconds,
+    };
   }
   const { contacts, obscuration } = eclipse;
   return {
@@ -227,7 +252,7 @@ export function getEclipseDetails(eclipse: Eclipse, city: City) {
     view,
     phases: getPhases(eclipse, city, view),
     cities,
-    elsewhere: getElsewhere(cities),
+    elsewhere: getElsewhere(eclipse, cities),
     facts: getFacts(eclipse),
     previous: previous && getSummary(previous),
     next: next && getSummary(next),

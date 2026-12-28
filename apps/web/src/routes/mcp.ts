@@ -1,3 +1,7 @@
+import { mcpRateLimit } from "@/lib/agent/rate-limit.server";
+
+export const middleware = [mcpRateLimit];
+
 // 資料公開唯讀，也不使用 cookie，任何來源都可以連線，因此不限制 Origin。
 // 規格要求檢查 Origin 是為了防止 DNS rebinding，對象是只開放給本機或內網的伺服器
 const ALLOWED_ORIGIN = "*";

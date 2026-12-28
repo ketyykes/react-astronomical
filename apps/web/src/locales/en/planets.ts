@@ -1,4 +1,5 @@
 import type zhTW from "../zh-TW/planets";
+import planetNames from "./planet-names";
 import sky from "./sky";
 
 const { aqr, ari, cap, cnc, gem, leo, lib, oph, ori, peg, psc, sco, sgr, tau, vir } =
@@ -12,11 +13,7 @@ export default {
   },
   name: "Planets",
   title: "Which planets can you see from {{city}} tonight?",
-  names: {
-    ...sky.planets,
-    uranus: "Uranus",
-    neptune: "Neptune",
-  },
+  names: planetNames,
   constellations: {
     aqr,
     ari,
@@ -59,6 +56,8 @@ export default {
     only: "It is highest at {{time}} on {{date}}, {{position}}.",
     faint: "Away from light pollution, you can also find {{planets}} with binoculars.",
   },
+  map: "See where the planets are in the solar system now",
+  exoplanets: "See every known exoplanet",
   timeline: {
     title: "Tonight from sunset to sunrise",
     note: "Times are local to {{city}}.",

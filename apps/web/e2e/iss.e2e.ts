@@ -1,9 +1,9 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import { CITIES } from "../src/lib/cities";
-import { NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
+import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
-// 軌道根數來自 fixtures/launch-server.ts，時間是今天；過境次數隨日期改變，可能一次都沒有
+// 軌道根數來自 fixtures/source-server.ts，時間是今天；過境次數隨日期改變，可能一次都沒有
 
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
@@ -100,7 +100,7 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
 test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) => {
   const { city, passes } = await findCityWithPasses(request);
   const second = passes[1];
-  const param = `${second.peak.time.slice(0, 16)}Z`;
+  const param = `${new Date(second.peak.time).toISOString().slice(0, 16)}Z`;
   const peakTime = new Date(second.peak.time).toLocaleTimeString("zh-TW", {
     timeZone: city.timeZone,
     hour: "2-digit",
@@ -162,7 +162,7 @@ test("selecting_pass_updates_chart_and_url", async ({ page, request, baseURL }) 
 });
 
 test("iss_page_explains_missing_orbit", async ({ request }) => {
-  const html = await getHtml(request, `${NO_LAUNCHES_WEB_URL}/iss`);
+  const html = await getHtml(request, `${NO_SOURCES_WEB_URL}/iss`);
 
   expect(getText(html)).toContain("現在暫時無法預報太空站過境");
   expect(html).toContain('href="https://www.nasa.gov/spot-the-station/"');
@@ -223,7 +223,7 @@ test("live_map_is_hidden_without_orbit", async ({ request }) => {
   // 正常時有這個區塊，才能確認下面不是因為名稱改變而找不到
   expect(await getHtml(request, "/iss")).toContain('id="now"');
 
-  const html = await getHtml(request, `${NO_LAUNCHES_WEB_URL}/iss`);
+  const html = await getHtml(request, `${NO_SOURCES_WEB_URL}/iss`);
   expect(html).not.toContain('id="now"');
   expect(html).not.toContain('href="#now"');
   expect(getText(html)).not.toMatch(/太空站現在在哪裡|上空，高度/);
@@ -472,7 +472,7 @@ for (const theme of ["light", "dark", "night"]) {
 test("track_is_reloaded_before_it_ends", async ({ page, request }) => {
   const { city, passes } = await findCityWithPasses(request);
   const reloads = await watchReloads(page);
-  const pass = `${passes[1].peak.time.slice(0, 16)}Z`;
+  const pass = `${new Date(passes[1].peak.time).toISOString().slice(0, 16)}Z`;
   await openLiveMap(page, `/iss?city=${city.id}&pass=${encodeURIComponent(pass)}#now`);
   const answer = page.getByText(/^這是你選的過境，不是下一次：/);
   const answerText = (await answer.textContent())!;

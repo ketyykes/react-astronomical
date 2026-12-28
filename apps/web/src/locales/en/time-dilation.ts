@@ -9,7 +9,7 @@ export default {
   name: "Time dilation",
   title: "Time can slow down",
   intro:
-    "This is time dilation: the faster you fly, or the closer you get to gravity as strong as a black hole's, the slower your time runs. Change the conditions and see how much.",
+    "This is time dilation: the faster you fly, or the closer you get to gravity as strong as that of a <hole>black hole</hole>, the slower your time runs. Change the conditions and see how much.",
   units: {
     years_one: "{{value}} year",
     years_other: "{{value}} years",
@@ -120,6 +120,6 @@ export default {
     gravity:
       "Being near a black hole uses the Schwarzschild solution of general relativity: the factor is 1 ÷ √(1 − 1/r), where r is the distance from the center in Schwarzschild radii.",
     distances:
-      "Distances used: Proxima Centauri, <proxima>4.25 light-years</proxima>; TRAPPIST-1, <trappist>about 40 light-years</trappist> (40.7 in the calculation); the center of the Milky Way, <center>about 26,700 light-years</center>; the Andromeda Galaxy, <andromeda>about 2.5 million light-years</andromeda>.",
+      "Distances used: Proxima Centauri, <proxima>4.25 light-years</proxima>; TRAPPIST-1, <trappist>about 40 light-years</trappist> (40.5 in the calculation); the center of the Milky Way, <center>about 26,700 light-years</center>; the Andromeda Galaxy, <andromeda>about 2.5 million light-years</andromeda>.",
   },
 } satisfies typeof zhTW;

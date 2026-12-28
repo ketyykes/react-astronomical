@@ -14,7 +14,12 @@ import {
   getLocalDate,
 } from "@/lib/format-time";
 
-import type { EclipseFacts, EclipseSummary, EclipseView } from "../eclipse-details.server";
+import type {
+  EclipseFacts,
+  EclipseSummary,
+  EclipseView,
+  ElsewhereSight,
+} from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
 
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
@@ -27,7 +32,7 @@ export function EclipseAnswer({
 }: {
   eclipse: EclipseSummary;
   view: EclipseView | null;
-  elsewhere: { count: number; ids: CityId[] };
+  elsewhere: { count: number; ids: CityId[]; sight: ElsewhereSight };
   facts: EclipseFacts | null;
   city: City;
 }) {
@@ -205,13 +210,13 @@ function NotVisibleAnswer({
   city,
 }: {
   eclipse: EclipseSummary;
-  elsewhere: { count: number; ids: CityId[] };
+  elsewhere: { count: number; ids: CityId[]; sight: ElsewhereSight };
   facts: EclipseFacts | null;
   city: City;
 }) {
   const { t } = useTranslation(["eclipses", "cities"]);
   const { locale } = useLocale();
-  const { count, ids } = elsewhere;
+  const { count, ids, sight } = elsewhere;
   const values = { city: t(`cities:${city.id}`), kind: getKindName(t, eclipse) };
 
   function getOtherPlaces() {
@@ -224,7 +229,7 @@ function NotVisibleAnswer({
     return (
       <Trans
         t={t}
-        i18nKey={count > ids.length ? "detail.notVisible.someCities" : "detail.notVisible.cities"}
+        i18nKey={`detail.notVisible.${count > ids.length ? "someCities" : "cities"}.${sight}`}
         values={{ count }}
         components={{ cities: <CityLinks ids={ids} /> }}
       />

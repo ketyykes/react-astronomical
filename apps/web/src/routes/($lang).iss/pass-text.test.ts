@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
 import { resolveCity } from "@/lib/cities";
-import resources from "@/locales";
+import resources from "@/locales/all.server";
 
 import { getPassAnswer } from "./pass-text";
 
