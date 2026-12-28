@@ -12,7 +12,7 @@ import { getChartTrack, getSkyChartAt } from "@/lib/astronomy/sky-chart.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { type City, resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
-import { getCloudCover, getForecast, waitBriefly } from "@/lib/weather.server";
+import { getCloudCover, getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
 import "@/locales/texts/cities";
@@ -45,7 +45,7 @@ export async function loader({ url, params, context }: Route.LoaderArgs) {
   const now = new Date();
   const [orbit, weather] = await Promise.all([
     getIssOrbit(now),
-    waitBriefly(getForecast(city, now)),
+    getForecast(city, now, QUICK_WAIT_MS),
   ]);
   if (!orbit) {
     return { city, now, forecast: null };

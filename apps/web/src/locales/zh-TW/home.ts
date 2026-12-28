@@ -19,6 +19,7 @@ export default {
     good: "今晚適合觀星：{{window}} 雲最少，平均雲量 {{cloud}}%。",
     mixed: "今晚觀星要看運氣：{{window}} 雲最少，平均雲量 {{cloud}}%。",
     poor: "今晚不適合觀星：天黑後預報雲量都在 {{cloud}}% 以上。",
+    overcast: "今晚不適合觀星：天黑後預報都是陰天，雲量 100%。",
     details: "看逐時雲量",
   },
   more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<milkyWay>今晚看不看得到銀河</milkyWay>和<birthday>你出生那晚的星空</birthday>。",

@@ -7,7 +7,7 @@ const IDLE_SIGNAL = { aborted: false, addEventListener() {}, removeEventListener
  *
  * 啟動階段不能使用計時器，渲染期間換成不會執行的替代品，回傳的函式負責還原，處理請求前一定要先呼叫。
  * 這裡不等待結果，失敗也不影響啟動。此時的時鐘固定在 1970 年，不要渲染會保留資料的頁面（例如發射與極光）；
- * 首頁的雲量預報在這時一定取得失敗，只會略過那一句
+ * 首頁會依網址略過雲量預報
  */
 export function warmUp(paths: string[], render: (path: string) => Promise<Response>): () => void {
   const { setTimeout } = globalThis;

@@ -29,6 +29,9 @@ export interface StargazingHour {
   isMoonUp: boolean;
 }
 
+/** 月亮在某段時間裡全程、部分時間，或都不在天上 */
+export type MoonPresence = "all" | "part" | "none";
+
 export interface StargazingWindow {
   start: Date;
   end: Date;
@@ -53,6 +56,11 @@ export interface StargazingNight {
   window: StargazingWindow | null;
   // 還沒過去的天黑時段裡最低的雲量（%）；沒有預報時為 null
   minCloud: number | null;
+  // 只因為離天亮不到 2 小時而不列為適合
+  isTooLate: boolean;
+  // 天黑時段與建議時段裡月亮在不在天上；沒有建議時段時為 null
+  darkMoon: MoonPresence;
+  windowMoon: MoonPresence | null;
   // 建議時段內月亮在天上，且被照亮超過一半
   isMoonlit: boolean;
   // 逐時預報只涵蓋部分天黑時段時，預報結束的時刻；完整涵蓋或沒有預報時為 null
@@ -83,6 +91,8 @@ interface NightSky extends Pick<
   "date" | "dark" | "hasDarkness" | "moonIllumination"
 > {
   hours: Omit<StargazingHour, "cloud">[];
+  // 各整點與天黑起訖時刻的月亮；只看整點會漏掉最後一小時內升起的月亮
+  moonSamples: { time: Date; isMoonUp: boolean }[];
 }
 
 // 逐時雲量是整點當下的數值，以它代表接下來的一小時；最後一小時最晚到天亮為止
@@ -115,13 +125,16 @@ function computeNightSky(nightStart: Date, city: City): NightSky {
   const sunset = SearchRiseSet(Body.Sun, observer, -1, nightStart, 1)?.date ?? dark.start;
   const sunrise = SearchRiseSet(Body.Sun, observer, 1, nightStart, 1)?.date ?? dark.end;
 
+  const isMoonUp = (time: Date) =>
+    getHorizontalPosition(Body.Moon, time, observer).altitude > MOONRISE_ALTITUDE;
+
   const hours: NightSky["hours"] = [];
   for (let at = Math.ceil(sunset.getTime() / HOUR) * HOUR; at < sunrise.getTime(); at += HOUR) {
     const time = new Date(at);
     hours.push({
       time,
       isDark: hasDarkness && time >= dark.start && time < dark.end,
-      isMoonUp: getHorizontalPosition(Body.Moon, time, observer).altitude > MOONRISE_ALTITUDE,
+      isMoonUp: isMoonUp(time),
     });
   }
 
@@ -131,6 +144,10 @@ function computeNightSky(nightStart: Date, city: City): NightSky {
     dark,
     hasDarkness,
     hours,
+    moonSamples: [
+      ...hours,
+      ...[dark.start, dark.end].map((time) => ({ time, isMoonUp: isMoonUp(time) })),
+    ],
     moonIllumination: Illumination(Body.Moon, middle).phase_fraction,
   };
 }
@@ -179,8 +196,19 @@ function toWindow(slots: Slot[]): StargazingWindow {
   return { start: new Date(start), end: new Date(end), cloud: total / (end - start) };
 }
 
-function isLongEnough({ start, end }: StargazingWindow) {
-  return end.getTime() - start.getTime() >= MIN_WINDOW;
+// 進行中的那一小時只算剩下的部分
+function isLongEnough({ start, end }: { start: Date; end: Date }, now: Date) {
+  return end.getTime() - Math.max(start.getTime(), now.getTime()) >= MIN_WINDOW;
+}
+
+/** 起訖時刻也算在內 */
+function getMoonPresence(
+  samples: NightSky["moonSamples"],
+  { start, end }: { start: Date; end: Date },
+): MoonPresence {
+  const during = samples.filter(({ time }) => time >= start && time <= end);
+  if (during.every(({ isMoonUp }) => isMoonUp)) return "all";
+  return during.some(({ isMoonUp }) => isMoonUp) ? "part" : "none";
 }
 
 // 平均雲量最少的時段；相同時取較長的，再相同取較早的
@@ -194,10 +222,10 @@ function getClearestWindow(windows: StargazingWindow[]): StargazingWindow {
 }
 
 // 連續 2 小時以上少於 30% 為適合，全部 70% 以上為不適合，其他為看運氣
-function rateSlots(slots: Slot[], isMostlyForecast: boolean) {
+function rateSlots(slots: Slot[], isMostlyForecast: boolean, now: Date) {
   const clearWindows = getRuns(slots, ({ cloud }) => cloud < CLEAR_CLOUD_COVER)
     .map(toWindow)
-    .filter(isLongEnough);
+    .filter((window) => isLongEnough(window, now));
   if (clearWindows.length > 0) {
     return { rating: "good", window: getClearestWindow(clearWindows) } as const;
   }
@@ -218,7 +246,7 @@ function rateSlots(slots: Slot[], isMostlyForecast: boolean) {
       ),
     )
     .map(toWindow)
-    .filter(isLongEnough);
+    .filter((window) => isLongEnough(window, now));
   return {
     rating: "mixed",
     window: getClearestWindow(candidates.length > 0 ? candidates : runs.map(toWindow)),
@@ -226,7 +254,8 @@ function rateSlots(slots: Slot[], isMostlyForecast: boolean) {
 }
 
 function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
-  const { dark, moonIllumination } = sky;
+  const { moonSamples, ...rest } = sky;
+  const { dark, moonIllumination } = rest;
   const darkEnd = dark.end.getTime();
   const hours = sky.hours.map((hour) => ({ ...hour, cloud: getCloudCover(forecast, hour.time) }));
 
@@ -244,18 +273,23 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
   const { rating, window } = rateSlots(
     slots,
     slots.length > 0 && slots.length * 2 >= remaining.length,
+    now,
   );
+  const windowMoon = window && getMoonPresence(moonSamples, window);
   return {
-    ...sky,
+    ...rest,
     isOver: dark.end <= now,
     hours,
     rating,
     window,
     minCloud: slots.length > 0 ? Math.min(...slots.map(({ cloud }) => cloud)) : null,
-    isMoonlit:
-      window !== null &&
-      moonIllumination > 0.5 &&
-      hours.some(({ time, isMoonUp }) => isMoonUp && time >= window.start && time < window.end),
+    isTooLate:
+      rating === "mixed" &&
+      !isLongEnough(dark, now) &&
+      slots.every(({ cloud }) => cloud < CLEAR_CLOUD_COVER),
+    darkMoon: getMoonPresence(moonSamples, dark),
+    windowMoon,
+    isMoonlit: moonIllumination > 0.5 && windowMoon !== null && windowMoon !== "none",
     forecastEnd: isPartial ? new Date(slots[slots.length - 1].end) : null,
   };
 }

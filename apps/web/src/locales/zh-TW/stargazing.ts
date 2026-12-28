@@ -14,6 +14,8 @@ export default {
     good: "{{city}}{{when}}適合觀星：{{window}} 雲最少，平均雲量 {{cloud}}%。",
     mixed: "{{city}}{{when}}觀星要看運氣：{{window}} 雲最少，平均雲量 {{cloud}}%。",
     poor: "{{city}}{{when}}不適合觀星：{{window}} 天黑，預報雲量都在 {{cloud}}% 以上。",
+    overcast: "{{city}}{{when}}不適合觀星：{{window}} 天黑，預報整段時間都是陰天，雲量 100%。",
+    tooLate: "離天亮不到 2 小時，所以不列為適合。",
     unknown:
       "現在沒有{{city}}{{when}}的雲量預報，沒辦法判斷適不適合觀星。過幾分鐘再回來看，或先查當地的天氣預報。天黑時段和月亮由本站計算，下面照常列出。",
     moonlit:
@@ -45,6 +47,7 @@ export default {
     cloud: "雲量",
     // 不適合的夜晚沒有建議時段
     cloudAbove: "都在 {{cloud}}% 以上",
+    cloudFull: "都是 100%",
     moon: "月亮",
     moonAll: "亮面 {{percent}}%，天黑後都在天上",
     moonPart: "亮面 {{percent}}%，部分時間在天上",

@@ -16,6 +16,9 @@ export default {
     mixed:
       "{{when}} is hit or miss for stargazing in {{city}}. The clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
     poor: "{{when}} is not good for stargazing in {{city}}: cloud cover is forecast to stay at or above {{cloud}}% while it is dark ({{window}}).",
+    overcast:
+      "{{when}} is not good for stargazing in {{city}}: the sky is forecast to stay fully overcast while it is dark ({{window}}).",
+    tooLate: "Less than 2 hours of darkness are left, so it isn't rated good.",
     unknown:
       "There is no cloud forecast for {{city}} right now, so we can't say whether the night will be good for stargazing. Check back in a few minutes or look at a local weather forecast. We calculate the dark hours and the Moon ourselves, so they are still listed below.",
     moonlit:
@@ -49,6 +52,7 @@ export default {
     bestValue: "{{window}}, {{cloud}}% on average",
     cloud: "Cloud",
     cloudAbove: "{{cloud}}% or more throughout",
+    cloudFull: "100% throughout",
     moon: "Moon",
     moonAll: "{{percent}}% lit, up all through the dark hours",
     moonPart: "{{percent}}% lit, up for part of the dark hours",

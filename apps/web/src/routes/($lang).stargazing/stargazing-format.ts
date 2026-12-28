@@ -1,16 +1,4 @@
-import type { StargazingHour, StargazingNight } from "@/lib/astronomy/stargazing.server";
-
-/** 天黑時段裡的整點；整晚不會全暗時，是太陽最低的那段時間 */
-export function getDarkHours({ hours, dark }: StargazingNight): StargazingHour[] {
-  return hours.filter(({ time }) => time >= dark.start && time < dark.end);
-}
-
-/** 月亮在這些整點裡全程、部分時間，或都不在天上 */
-export function getMoonPresence(hours: StargazingHour[]): "all" | "part" | "none" {
-  const count = hours.filter(({ isMoonUp }) => isMoonUp).length;
-  if (count === 0) return "none";
-  return count === hours.length ? "all" : "part";
-}
+import type { StargazingNight } from "@/lib/astronomy/stargazing.server";
 
 /** 圖上的橫軸：第幾晚的範圍都是 start 加上幾天，三晚上下對齊才好比較 */
 export interface ChartAxis {

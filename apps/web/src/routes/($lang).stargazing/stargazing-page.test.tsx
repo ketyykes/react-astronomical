@@ -83,6 +83,22 @@ test("answer_covers_every_situation", () => {
   expect(cloudy).toContain("沒有算進光害、霧霾和空氣透明度");
   expect(cloudy).toContain("預報更新時間是 1月7日 15:00（台北時間）。");
 
+  const overcast = Array(60).fill(100);
+  expect(getAnswer(afternoon, overcast)).toMatch(
+    /^台北今晚不適合觀星：1月7日 18:1\d 到隔天 05:4\d 天黑，預報整段時間都是陰天，雲量 100%。/,
+  );
+  expect(getAnswer(afternoon, overcast, { locale: "en" })).toMatch(
+    /^Tonight is not good for stargazing in Taipei: the sky is forecast to stay fully overcast while it is dark \(January 7, 18:1\d to 05:4\d the next day\)\./,
+  );
+  expect(getNights(render(afternoon, overcast))[0]).toContain("都是 100%");
+
+  // 天亮前雲很少，但時間不夠
+  expect(
+    getAnswer("2027-01-08T04:10:00+08:00", Array(60).fill(10), {
+      from: "2027-01-08T04:00:00+08:00",
+    }),
+  ).toMatch(/^台北今晚觀星要看運氣：.*離天亮不到 2 小時，所以不列為適合。/);
+
   // 12/28 的月亮約 21:40 升起，亮面約七成
   const december = "2026-12-28T15:00:00+08:00";
   const evening = [90, 90, 90, 90, 5, 5, ...Array(54).fill(90)];

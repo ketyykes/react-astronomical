@@ -205,7 +205,12 @@ createServer((request, response) => {
     return;
   }
   if (request.url?.startsWith("/weather")) {
-    response.end(JSON.stringify(createWeather(new Date(), request.url.includes("lat=35.68"))));
+    const { url } = request;
+    // 紐約與洛杉磯的回應很慢，超過網站願意等待的時間
+    const delay = /lat=(40\.71|34\.05)&/.test(url) ? 8000 : 0;
+    setTimeout(() => {
+      response.end(JSON.stringify(createWeather(new Date(), url.includes("lat=35.68"))));
+    }, delay);
     return;
   }
   response.end(JSON.stringify({ count: launches.length, results: launches }));

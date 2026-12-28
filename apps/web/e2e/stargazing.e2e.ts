@@ -124,6 +124,26 @@ test("stargazing_page_explains_missing_forecast", async ({ page, request }) => {
   expect(response.status()).toBe(503);
 });
 
+test("slow_weather_does_not_delay_other_pages", async ({ request }) => {
+  // 先編譯兩個頁面，才不會算進回應時間
+  await getHtml(request, "/");
+  await getHtml(request, "/iss");
+
+  // 假來源在這兩個城市要 8 秒才回應
+  for (const [path, contents] of [
+    ["/?city=los-angeles", ["洛杉磯", "今晚時刻", "今晚看得到的行星"]],
+    ["/iss?city=new-york", ["紐約", "太空站現在在哪裡", "常見問題"]],
+  ] as const) {
+    const start = Date.now();
+    const html = await getHtml(request, path);
+    expect(Date.now() - start, path).toBeLessThan(2500);
+    for (const content of contents) {
+      expect(html, path).toContain(content);
+    }
+    expect(html, path).not.toContain("cloud-line");
+  }
+});
+
 test("stargazing_faq_has_answers_and_sources", async ({ request }) => {
   const html = await getHtml(request, "/stargazing");
   for (const [question, answer] of [

@@ -144,6 +144,32 @@ describe("每晚的判斷", () => {
     expect(ending).toMatchObject({ date: "2027-01-07", rating: "unknown", isOver: true });
   });
 
+  test("past_minutes_do_not_count", () => {
+    // 21 到 23 點少雲；22 點半時只剩半小時，21 點時剛好 2 小時
+    const forecast = createForecast(
+      "2027-01-07T19:00:00+08:00",
+      [80, 80, 20, 20, 80, 80, 80, 80, 80, 80, 80],
+    );
+    const getRating = (time: string) =>
+      getStargazing(new Date(`2027-01-07T${time}:00+08:00`), taipei, forecast).nights[0].rating;
+    expect(getRating("21:00")).toBe("good");
+    expect(getRating("21:01")).toBe("mixed");
+  });
+
+  test("last_hours_before_dawn_are_marked", () => {
+    const getNight = (time: string, cloud: number) =>
+      getStargazing(
+        new Date(`2027-01-08T${time}:00+08:00`),
+        taipei,
+        createForecast("2027-01-07T19:00:00+08:00", Array(11).fill(cloud)),
+      ).nights[0];
+    // 約 5:43 天亮
+    expect(getNight("03:30", 10)).toMatchObject({ rating: "good", isTooLate: false });
+    expect(getNight("04:10", 10)).toMatchObject({ rating: "mixed", isTooLate: true });
+    // 雲本來就多，不是時間的問題
+    expect(getNight("04:10", 50)).toMatchObject({ rating: "mixed", isTooLate: false });
+  });
+
   test("tonight_alone_matches_first_night", () => {
     const forecast = createForecast("2027-01-07T19:00:00+08:00", Array(48).fill(20));
     // 先只算今晚，再算三晚
@@ -200,6 +226,22 @@ describe("月光", () => {
     expect(crescent.moonIllumination).toBeLessThan(0.5);
     expect(crescent.isMoonlit).toBe(false);
   });
+});
+
+test("moonrise_within_last_hour_counts", () => {
+  // 花蓮 2027-11-18 的月亮在 21 點多升起，建議時段 20 到 22 點的兩個整點都還沒升起
+  const hualien = resolveCity("hualien");
+  const clouds = [90, 90, 5, 5, 90, 90, 90, 90, 90, 90, 90, 90];
+  const forecast = createForecast("2027-11-18T18:00:00+08:00", clouds);
+  const [night] = getStargazing(new Date("2027-11-18T15:00:00+08:00"), hualien, forecast).nights;
+
+  expect(night.window).toMatchObject({
+    start: new Date("2027-11-18T20:00:00+08:00"),
+    end: new Date("2027-11-18T22:00:00+08:00"),
+  });
+  expect(night.windowMoon).toBe("part");
+  expect(night.isMoonlit).toBe(true);
+  expect(night.darkMoon).toBe("part");
 });
 
 describe("高緯度的夏夜", () => {

@@ -14,7 +14,8 @@ import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { getTodaysHistory } from "@/lib/history/history.server";
 import { buildMeta, getOrigin } from "@/lib/seo";
-import { getForecast, waitBriefly } from "@/lib/weather.server";
+import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
+import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/eclipses";
@@ -41,8 +42,9 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const now = new Date();
-  // 先送出請求，等待期間完成天文計算
-  const pendingForecast = waitBriefly(getForecast(city, now));
+  // 先送出請求，等待期間完成天文計算；啟動時的預先渲染不能連外
+  const pendingForecast =
+    url.origin === WARM_UP_ORIGIN ? null : getForecast(city, now, QUICK_WAIT_MS);
 
   const tonight = getTonight(now, city);
   const history = getTodaysHistory(now, city);

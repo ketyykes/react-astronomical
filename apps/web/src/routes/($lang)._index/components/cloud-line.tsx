@@ -21,6 +21,7 @@ export function CloudLine({
 
   function getText(): string | null {
     if (rating === "poor" && minCloud !== null) {
+      if (minCloud === 100) return t("cloud.overcast");
       return t("cloud.poor", { cloud: Math.floor(minCloud) });
     }
     if (!window || (rating !== "good" && rating !== "mixed")) {

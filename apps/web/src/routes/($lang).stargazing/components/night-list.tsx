@@ -8,7 +8,7 @@ import type { City } from "@/lib/cities";
 import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 import { getNightWindow } from "@/lib/night-window";
 
-import { type ChartAxis, getChartAxis, getDarkHours, getMoonPresence } from "../stargazing-format";
+import { type ChartAxis, getChartAxis } from "../stargazing-format";
 import { HourTable } from "./hour-table";
 import { NightChart } from "./night-chart";
 
@@ -108,7 +108,9 @@ function NightRow({
           )}
           {rating === "poor" && minCloud !== null && (
             <Fact label={t("nights.cloud")}>
-              {t("nights.cloudAbove", { cloud: Math.floor(minCloud) })}
+              {minCloud === 100
+                ? t("nights.cloudFull")
+                : t("nights.cloudAbove", { cloud: Math.floor(minCloud) })}
             </Fact>
           )}
           <Fact label={t("nights.dark")}>
@@ -117,7 +119,7 @@ function NightRow({
               : t("nights.notDark", { window: formatWindow(dark) })}
           </Fact>
           <Fact label={t("nights.moon")}>
-            {t(MOON_KEYS[getMoonPresence(getDarkHours(night))], {
+            {t(MOON_KEYS[night.darkMoon], {
               percent: Math.round(night.moonIllumination * 100),
             })}
           </Fact>

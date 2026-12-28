@@ -2,12 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { getStargazing } from "@/lib/astronomy/stargazing.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import {
-  createForecastLoader,
-  getCloudCover,
-  QUICK_WAIT_MS,
-  waitBriefly,
-} from "@/lib/weather.server";
+import { createForecastLoader, getCloudCover, QUICK_WAIT_MS } from "@/lib/weather.server";
 
 const HOUR = 3_600_000;
 // 台北 12/28 傍晚 5 點
@@ -180,17 +175,48 @@ describe("天氣預報", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("deprecated"));
   });
 
-  test("secondary_pages_wait_briefly", async () => {
-    vi.useFakeTimers();
+  test("slow_source_keeps_old_forecast", async () => {
+    vi.useFakeTimers({ now: START });
     try {
       // Workers 啟動時會先渲染首頁，那時呼叫 clearTimeout 會拋出錯誤，整頁都無法預先編譯
       const clear = vi.spyOn(globalThis, "clearTimeout");
-      expect(await waitBriefly(Promise.resolve("forecast"))).toBe("forecast");
+      fetchMock.mockResolvedValueOnce(createResponse(createForecast(START, 10)));
+      const getForecast = createForecastLoader();
+      const original = await getForecast(taipei, START, QUICK_WAIT_MS);
+      expect(original).not.toBeNull();
       expect(clear).not.toHaveBeenCalled();
 
-      const slow = waitBriefly(new Promise(() => {}));
+      // 舊資料過期後來源卡住：等 1 秒後沿用舊資料
+      fetchMock.mockImplementation(() => new Promise(() => {}));
+      const slow = getForecast(taipei, hoursLater(4), QUICK_WAIT_MS);
       await vi.advanceTimersByTimeAsync(QUICK_WAIT_MS);
-      expect(await slow).toBeNull();
+      expect(await slow).toEqual(original);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("slow_source_is_waited_for_once", async () => {
+    vi.useFakeTimers({ now: START });
+    try {
+      let respond = (_response: Response) => {};
+      fetchMock.mockImplementation(() => new Promise((resolve) => (respond = resolve)));
+      const getForecast = createForecastLoader();
+      const first = getForecast(taipei, START, QUICK_WAIT_MS);
+      await vi.advanceTimersByTimeAsync(QUICK_WAIT_MS);
+      expect(await first).toBeNull();
+
+      // 冷卻期間不再等待，也不重複請求
+      expect(await getForecast(taipei, hoursLater(0.01), QUICK_WAIT_MS)).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      // 觀星頁願意等久一點，不受這個冷卻影響
+      const patient = getForecast(taipei, hoursLater(0.01));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      respond(createResponse(createForecast(START, 10)));
+      expect(await patient).not.toBeNull();
+      expect(await getForecast(taipei, hoursLater(0.02), QUICK_WAIT_MS)).not.toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }

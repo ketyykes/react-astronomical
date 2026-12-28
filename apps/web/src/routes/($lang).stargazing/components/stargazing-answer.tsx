@@ -7,8 +7,6 @@ import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { getNightWindow } from "@/lib/night-window";
 
-import { getMoonPresence } from "../stargazing-format";
-
 /** 開頭的答案：今晚適不適合、時段、雲量與月光；今晚的天黑時段已過時改說下一晚 */
 export function StargazingAnswer({
   nights: [tonight, next],
@@ -40,11 +38,14 @@ export function StargazingAnswer({
         window: formatWindow(window),
         cloud: Math.round(window.cloud),
       }),
-      getMoonText(t, night, window),
+      getMoonText(t, night),
     );
+    if (night.isTooLate) {
+      sentences.push(t("answer.tooLate"));
+    }
   } else if (rating === "poor") {
     sentences.push(
-      t("answer.poor", {
+      t(minCloud === 100 ? "answer.overcast" : "answer.poor", {
         ...values,
         window: formatWindow(dark),
         cloud: Math.floor(minCloud ?? 0),
@@ -80,16 +81,14 @@ export function StargazingAnswer({
 /** 建議時段的月光 */
 function getMoonText(
   t: TFunction<["stargazing"]>,
-  { hours, isMoonlit, moonIllumination }: StargazingNight,
-  { start, end }: { start: Date; end: Date },
+  { windowMoon, isMoonlit, moonIllumination }: StargazingNight,
 ): string {
-  const presence = getMoonPresence(hours.filter(({ time }) => time >= start && time < end));
   const percent = Math.round(moonIllumination * 100);
-  if (presence === "none") {
+  if (windowMoon === "none") {
     return t("answer.moonDown");
   }
   if (!isMoonlit) {
     return t("answer.moonDim", { percent });
   }
-  return t(presence === "all" ? "answer.moonlit" : "answer.moonlitPart", { percent });
+  return t(windowMoon === "all" ? "answer.moonlit" : "answer.moonlitPart", { percent });
 }
