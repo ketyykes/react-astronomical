@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import type { EclipseEvent, YearEvent } from "@/lib/astronomy/year-events.server";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
-import { formatDuration, getPercent } from "@/lib/eclipse-format";
+import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
 import { formatNumber } from "@/lib/format-number";
 import { formatTime, getLocalDate } from "@/lib/format-time";
 
@@ -37,9 +37,17 @@ type OppositionEvent = Extract<YearEvent, { type: "opposition" }>;
 
 // 幾點以前算前一夜的延續
 const EARLY_HOUR = 6;
+// 月面最多被遮住這個百分比以下的月偏食，不容易察覺
+const SLIGHT_PERCENT = 5;
+// 食的類型在句中的順序，看得最完整的在前
+const KINDS = ["total", "annular", "partial"] as const;
 
-function isEarly(date: Date, { locale, city }: TextOptions): boolean {
-  return Number(formatTime(date, locale, city.timeZone).slice(0, 2)) < EARLY_HOUR;
+function getHour(date: Date, { locale, city }: TextOptions): number {
+  return Number(formatTime(date, locale, city.timeZone).slice(0, 2));
+}
+
+function isEarly(date: Date, options: TextOptions): boolean {
+  return getHour(date, options) < EARLY_HOUR;
 }
 
 function isNextDay(date: Date, event: YearEvent, { city }: TextOptions): boolean {
@@ -65,8 +73,40 @@ function getPeriod(end: Date, event: YearEvent, options: TextOptions): string {
   return t(`calendar:period.${isEarly(event.begin, options) ? "early" : "evening"}`, values);
 }
 
-function getCityNames({ elsewhere }: EclipseEvent, { t, locale }: TextOptions): string {
-  return new Intl.ListFormat(locale).format(elsewhere.map((id) => t(`cities:${id}`)));
+function getKindName(eclipse: EclipseType, t: CalendarText): string {
+  if (eclipse.type === "solar") {
+    return t(`eclipses:solar.${eclipse.kind}`);
+  }
+  return t(`eclipses:lunar.${eclipse.kind}`);
+}
+
+/** 所選城市看不到，以及哪些城市看得到什麼 */
+function getHiddenText({ eclipse, elsewhere }: EclipseEvent, options: TextOptions): string {
+  const { t, locale, city } = options;
+  const cityName = t(`cities:${city.id}`);
+  const formatNames = (cities: EclipseEvent["elsewhere"]) =>
+    new Intl.ListFormat(locale).format(cities.map(({ id }) => t(`cities:${id}`)));
+
+  if (elsewhere.length === 0) {
+    return t("calendar:elsewhere.none", { city: cityName });
+  }
+  if (eclipse.kind === "penumbral") {
+    return t("calendar:elsewhere.penumbral", { city: cityName, cities: formatNames(elsewhere) });
+  }
+  const places = KINDS.map((kind) => ({
+    kind,
+    cities: elsewhere.filter((item) => item.kind === kind),
+  }))
+    .filter(({ cities }) => cities.length > 0)
+    .map(({ kind, cities }) =>
+      t(`calendar:elsewhere.${kind}`, {
+        cities: formatNames(cities),
+        // type 與 kind 的組合來自同一筆資料，TypeScript 無法保留兩者的對應
+        kind: getKindName({ type: eclipse.type, kind } as EclipseType, t),
+      }),
+    )
+    .join(t("calendar:elsewhere.separator"));
+  return t("calendar:elsewhere.some", { city: cityName, places });
 }
 
 /** 距離取到百公里，顯示的數字才不會比計算更精確 */
@@ -74,31 +114,48 @@ function formatDistance({ distanceKm }: FullMoonEvent, locale: Locale): string {
   return formatNumber(Math.round(distanceKm / 100) * 100, locale);
 }
 
+/** 看得到的日食或月食各句共用的內容 */
+function getLocalValues(event: EclipseEvent, options: TextOptions) {
+  const { t, city } = options;
+  const { type, obscuration, time, end, fullSeconds, totalBeginBeforeMoonset } = event.local!;
+  return {
+    city: t(`cities:${city.id}`),
+    time: getMoment(time, event, options),
+    period: getPeriod(end, event, options),
+    percent: getPercent(obscuration),
+    duration: formatDuration(t, type, fullSeconds),
+    totalBegin: totalBeginBeforeMoonset && getMoment(totalBeginBeforeMoonset, event, options),
+    moonset: getMoment(end, event, options),
+  };
+}
+
+/** 月食的說明在清單與重點共用的鍵 */
+function getLunarKey({ kind, obscuration, ...local }: NonNullable<EclipseEvent["local"]>) {
+  if (local.isTotalityHidden) {
+    return "lunarTotalityHidden";
+  }
+  if (local.totalBeginBeforeMoonset) {
+    return "lunarMoonset";
+  }
+  if (kind === "total") {
+    return "lunarTotal";
+  }
+  return getPercent(obscuration) <= SLIGHT_PERCENT ? "lunarSlight" : "lunarPartial";
+}
+
 function getEclipseDetails(event: EclipseEvent, options: TextOptions): string {
   const { t, city } = options;
   const { local, elsewhere, region } = event;
-  const cityName = t(`cities:${city.id}`);
 
   if (!local) {
     if (elsewhere.length === 0 && !region) {
-      return t("calendar:details.eclipsePolar", { city: cityName });
+      return t("calendar:details.eclipsePolar", { city: t(`cities:${city.id}`) });
     }
-    const text =
-      elsewhere.length > 0
-        ? t("calendar:details.eclipseElsewhere", {
-            city: cityName,
-            cities: getCityNames(event, options),
-          })
-        : t("calendar:details.eclipseHidden", { city: cityName });
+    const text = getHiddenText(event, options);
     return region ? t("calendar:details.greatest", { text, region }) : text;
   }
 
-  const values = {
-    city: cityName,
-    time: getMoment(local.time, event, options),
-    period: getPeriod(local.end, event, options),
-    percent: getPercent(local.obscuration),
-  };
+  const values = getLocalValues(event, options);
   if (local.type === "solar") {
     if (local.kind === "partial") {
       return t("calendar:details.solarPartial", values);
@@ -108,16 +165,10 @@ function getEclipseDetails(event: EclipseEvent, options: TextOptions): string {
       values,
     );
   }
-  if (local.isTotalityHidden) {
-    return t("calendar:details.lunarTotalityHidden", values);
+  if (local.kind === "penumbral") {
+    return t("calendar:details.lunarPenumbral", values);
   }
-  if (local.kind === "total") {
-    return t("calendar:details.lunarTotal", values);
-  }
-  return t(
-    `calendar:details.${local.kind === "partial" ? "lunarPartial" : "lunarPenumbral"}`,
-    values,
-  );
+  return t(`calendar:details.${getLunarKey(local)}`, values);
 }
 
 function getShowerDetails(event: ShowerEvent, options: TextOptions): string {
@@ -140,9 +191,14 @@ function getMoonText(interference: "none" | "mild" | "severe", t: CalendarText):
 
 function getFullMoonView(event: FullMoonEvent, options: TextOptions): string {
   const { t, locale, city } = options;
-  return t(`calendar:details.${isEarly(event.begin, options) ? "fullMoonEarly" : "fullMoon"}`, {
-    time: formatTime(event.begin, locale, city.timeZone),
-  });
+  const hour = getHour(event.begin, options);
+  const time = formatTime(event.begin, locale, city.timeZone);
+
+  if (hour < EARLY_HOUR) {
+    return t("calendar:details.fullMoonEarly", { time });
+  }
+  // 上午最圓時，前後兩晚離滿月差不多久
+  return t(`calendar:details.${hour < 12 ? "fullMoonMorning" : "fullMoon"}`, { time });
 }
 
 function getFullMoonDetails(event: FullMoonEvent, options: TextOptions): string {
@@ -236,12 +292,8 @@ export function getSummaryTexts(
 
 export function getEventName(event: YearEvent, t: CalendarText): string {
   switch (event.type) {
-    case "eclipse": {
-      const { eclipse } = event;
-      return eclipse.type === "solar"
-        ? t(`eclipses:solar.${eclipse.kind}`)
-        : t(`eclipses:lunar.${eclipse.kind}`);
-    }
+    case "eclipse":
+      return getKindName(event.eclipse, t);
     case "meteorShower":
       return t("events:upcoming.meteorShower", { name: t(`meteors:names.${event.shower}`) });
     case "fullMoon":
@@ -287,41 +339,24 @@ export function getEventDetails(event: YearEvent, options: TextOptions): string 
 }
 
 function getSolarHighlight(event: EclipseEvent, options: TextOptions): string {
-  const { t, locale, city } = options;
-  const { local, elsewhere, region, durationSeconds, eclipse } = event;
-  const cityName = t(`cities:${city.id}`);
+  const { t, locale } = options;
+  const { local, region, durationSeconds, eclipse } = event;
 
-  let where: string;
-  if (local) {
-    const values = {
-      city: cityName,
-      time: getMoment(local.time, event, options),
-      percent: getPercent(local.obscuration),
-    };
-    if (local.kind === "partial") {
-      where = t("calendar:highlights.solarPartial", values);
-    } else {
-      const key = local.kind === "annular" ? "solarAnnular" : "solarTotal";
-      where = t(`calendar:highlights.${key}`, values);
-    }
-  } else if (elsewhere.length > 0) {
-    where = t("calendar:highlights.solarElsewhere", {
-      city: cityName,
-      cities: getCityNames(event, options),
-    });
-  } else {
-    where = t("calendar:highlights.solarHidden", { city: cityName });
+  // 當地就看得到全食或環食時，不需要再說別處的長度
+  if (local && local.kind !== "partial") {
+    const key = local.kind === "annular" ? "solarAnnular" : "solarTotal";
+    return t(`calendar:highlights.${key}`, getLocalValues(event, options));
   }
+  const where = local
+    ? t("calendar:highlights.solarPartial", getLocalValues(event, options))
+    : t("calendar:highlights.solarHidden", { text: getHiddenText(event, options) });
   if (!region || !durationSeconds) {
     return where;
   }
 
   const greatest = t(
     `calendar:highlights.${eclipse.kind === "annular" ? "annularAt" : "totalAt"}`,
-    {
-      region,
-      duration: formatDuration(t, "solar", durationSeconds),
-    },
+    { region, duration: formatDuration(t, "solar", durationSeconds) },
   );
   // 英文句子之間需要空格，中文不用
   return [where, greatest].join(locale === "en" ? " " : "");
@@ -336,18 +371,7 @@ export function getHighlightText(event: YearEvent, options: TextOptions): string
     if (local?.type !== "lunar") {
       return getSolarHighlight(event, options);
     }
-    const values = {
-      period: getPeriod(local.end, event, options),
-      time: getMoment(local.time, event, options),
-      percent: getPercent(local.obscuration),
-    };
-    if (local.isTotalityHidden) {
-      return t("calendar:highlights.lunarTotalityHidden", values);
-    }
-    return t(
-      `calendar:highlights.${local.kind === "total" ? "lunarTotal" : "lunarPartial"}`,
-      values,
-    );
+    return t(`calendar:highlights.${getLunarKey(local)}`, getLocalValues(event, options));
   }
   if (event.type === "meteorShower" && event.best) {
     return t("calendar:highlights.meteorShower", {

@@ -4,7 +4,7 @@ export default {
   home: { title: "Tonight's sky", tagline: "Pick a city and see which stars are overhead." },
   calendar: {
     title: "Astronomy calendar",
-    tagline: "The date of every eclipse, meteor shower and full moon this year.",
+    tagline: "The date of every eclipse, meteor shower and full moon in a year.",
   },
   constellations: {
     title: "The 88 constellations",

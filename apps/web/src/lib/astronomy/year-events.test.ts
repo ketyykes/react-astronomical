@@ -43,7 +43,10 @@ describe("整年天象", () => {
       {
         date: "2027-08-02",
         eclipse: { kind: "total" },
-        elsewhere: ["singapore", "london"],
+        elsewhere: [
+          { id: "singapore", kind: "partial" },
+          { id: "london", kind: "partial" },
+        ],
         region: "EG",
       },
       { date: "2027-08-17", eclipse: { kind: "penumbral" } },
@@ -198,5 +201,13 @@ describe("年度重點", () => {
       { type: "meteorShower", shower: "perseids" },
       { type: "conjunction", planets: ["venus", "mars"], date: "2027-11-25" },
     ]);
+  });
+
+  test("closest_conjunctions_are_preferred", () => {
+    // 2028 年只剩一個名額，水星與木星相距 0.95 度，金星與木星 0.61 度
+    const conjunctions = getHighlights(getYearEvents(2028, taipei)).filter(
+      ({ type }) => type === "conjunction",
+    );
+    expect(conjunctions).toMatchObject([{ planets: ["venus", "jupiter"], date: "2028-11-10" }]);
   });
 });

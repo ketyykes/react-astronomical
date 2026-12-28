@@ -44,14 +44,15 @@ export default {
   },
   highlights: {
     title: "Highlights of {{year}}",
-    note: "Up to six events, in date order. Eclipses you can see take priority, followed by total solar eclipses elsewhere, Mars at opposition, strong meteor showers without much moonlight, the largest full moon, and planets very close together. “Supermoon” has no agreed definition, so only the full moon closest to Earth is listed.",
+    note: "Up to six events, in date order. Eclipses you can see take priority, followed by total solar eclipses elsewhere, Mars at opposition, strong meteor showers without much moonlight, the largest full moon, and planets very close together. Annular eclipses elsewhere fill any space left. “Supermoon” has no agreed definition, so only the full moon closest to Earth is listed.",
     fullMoonName: "Largest full moon of {{year}}",
-    solarTotal: "Total from {{city}}: the Sun is completely covered at {{time}}.",
-    solarAnnular: "Annular from {{city}}: only a ring of sunlight is left at {{time}}.",
+    solarTotal:
+      "Total from {{city}}: the Sun is completely covered for about {{duration}} around {{time}}.",
+    solarAnnular:
+      "Annular from {{city}}: only a ring of sunlight is left for about {{duration}} around {{time}}.",
     solarPartial:
       "Partial from {{city}}: deepest at {{time}}, with {{percent}}% of the Sun covered.",
-    solarHidden: "Not visible from {{city}}.",
-    solarElsewhere: "Not visible from {{city}}, but visible from {{cities}}.",
+    solarHidden: "{{text}}.",
     totalAt:
       "The Sun is completely covered for about {{duration}} at the deepest point ({{region}}).",
     annularAt: "A ring of sunlight lasts about {{duration}} at the deepest point ({{region}}).",
@@ -59,6 +60,10 @@ export default {
       "The whole Moon turns dark red, and you need no equipment to see it. Visible from {{period}}, deepest at {{time}}.",
     lunarPartial:
       "Earth's shadow covers {{percent}}% of the Moon, and you need no equipment to see it. Visible from {{period}}, deepest at {{time}}.",
+    lunarSlight:
+      "Earth's shadow only grazes the Moon: even at its deepest ({{time}}) just a sliver of the edge darkens, which is easy to miss. Visible from {{period}}.",
+    lunarMoonset:
+      "The whole Moon turns dark red, and you need no equipment to see it. Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse.",
     lunarTotalityHidden:
       "The partial phase is visible from {{period}}; the Moon is below the horizon during totality.",
     meteorShower:
@@ -83,6 +88,16 @@ export default {
     early: "{{begin}} to {{end}}, before dawn",
   },
   nextDay: "{{time}} the next day",
+  elsewhere: {
+    none: "Not visible from {{city}}",
+    some: "Not visible from {{city}}; {{places}}",
+    penumbral:
+      "Not visible from {{city}}; the Moon is up in {{cities}}, but the change is nearly impossible to notice there too",
+    total: "total from {{cities}}",
+    annular: "annular from {{cities}}",
+    partial: "partial from {{cities}}",
+    separator: ", ",
+  },
   seasons: {
     marchEquinox: "March equinox",
     juneSolstice: "June solstice",
@@ -98,14 +113,17 @@ export default {
       "Visible from {{period}}, deepest at {{time}} with {{percent}}% of the Moon in Earth's umbra",
     lunarTotalityHidden:
       "Partial phase visible from {{period}}; the Moon is below the horizon during totality",
+    lunarSlight:
+      "Visible from {{period}}, but only a sliver of the edge darkens, which is easy to miss",
+    lunarMoonset:
+      "Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse",
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
-    eclipseHidden: "Not visible from {{city}}",
-    eclipseElsewhere: "Not visible from {{city}}, but visible from {{cities}}",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
     greatest: "{{text}}; deepest point: {{region}}",
     meteorShower: "Best from {{period}}, about {{rate}} per hour, {{moon}}",
     fullMoon: "Fullest at {{time}}, visible all that night",
     fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",
+    fullMoonMorning: "Fullest at {{time}}; looks full the night before and that night",
     largestFullMoon: "{{text}}; the largest of {{year}}, about {{distance}} km from Earth",
     opposition: "Visible from {{period}}, as bright as it gets about once a year",
     marsOpposition: "Visible from {{period}}, as bright as it gets about once every two years",

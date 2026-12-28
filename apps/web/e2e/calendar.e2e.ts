@@ -4,7 +4,9 @@ const LAST_YEAR = 2035;
 
 /** 首頁與 /calendar 該指向的年份：城市當地的今年，12 月起為下一年 */
 function getCurrentYear(timeZone: string): number {
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format();
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format(
+    new Date(),
+  );
   const [year, month] = date.split("-").map(Number);
   return Math.min(month === 12 ? year + 1 : year, LAST_YEAR);
 }
@@ -28,13 +30,13 @@ test("year_page_lists_twelve_months", async ({ browser, baseURL }) => {
 
   // 看不到的日食說明哪裡看得到
   const eclipse = months.getByRole("link", { name: /日全食/ });
-  await expect(eclipse).toContainText(/2\s*週一/);
-  await expect(eclipse).toContainText("台北看不到，新加坡和倫敦看得到");
+  await expect(eclipse).toContainText("8月2日週一");
+  await expect(eclipse).toContainText("台北看不到；新加坡和倫敦看得到日偏食");
   await expect(eclipse).toContainText("埃及");
   await expect(eclipse).toHaveAttribute("href", "/eclipses/total-solar-eclipse-2027-08-02");
   // 跨過午夜的時段寫明是隔天
   await expect(months.getByRole("link", { name: /火星衝/ })).toContainText(
-    /19\s*週五.*\d{2}:\d{2} 到隔天 \d{2}:\d{2} 看得到/,
+    /2月19日週五.*\d{2}:\d{2} 到隔天 \d{2}:\d{2} 看得到/,
   );
   // 月光太強的流星雨不列為重點，但清單中有註明
   await expect(months.getByRole("link", { name: /雙子座流星雨/ })).toContainText("月光影響嚴重");
@@ -55,7 +57,7 @@ test("year_page_lists_twelve_months", async ({ browser, baseURL }) => {
   // 台北 2028 年最後一天晚上的月全食，食甚已是隔年
   await page.goto("/calendar/2028");
   await expect(months.getByRole("link", { name: /月全食/ })).toContainText(
-    /31\s*週日.*23:07 到隔天 \d{2}:\d{2} 看得到，隔天 00:5\d/,
+    /12月31日週日.*23:07 到隔天 \d{2}:\d{2} 看得到，隔天 00:5\d/,
   );
 
   // 南半球註明季節相反
@@ -157,9 +159,65 @@ test("year_page_prints_cleanly", async ({ page }) => {
     await expect(page.locator("body")).toHaveCSS("color", "rgb(0, 0, 0)");
   }
 
-  // A4 直式兩頁內
-  const pdf = (await page.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1");
-  expect(pdf.match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(2);
+  // 兩頁內；Letter 紙較矮，新加坡 2028 年的英文版是最長的一種
+  for (const [path, format] of [
+    ["/calendar/2027", "A4"],
+    ["/en/calendar/2028?city=singapore", "A4"],
+    ["/en/calendar/2028?city=singapore", "Letter"],
+  ]) {
+    await page.goto(path);
+    const pdf = (await page.pdf({ format, preferCSSPageSize: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page\b/g)!.length, `${path} ${format}`).toBeLessThanOrEqual(2);
+  }
+});
+
+test("dark_themes_print_with_light_colors", async ({ page }) => {
+  const tokens = ["sky", "star", "constellation", "planet", "moon", "primary", "secondary", "card"];
+  const readTokens = () =>
+    page.evaluate((names) => {
+      const styles = getComputedStyle(document.documentElement);
+      return names.map((name) => styles.getPropertyValue(`--${name}`));
+    }, tokens);
+  await page.addInitScript(() => localStorage.setItem("theme", sessionStorage.theme ?? "light"));
+  await page.emulateMedia({ media: "print" });
+  await page.goto("/constellations/ori");
+  const light = await readTokens();
+  const label = page.locator("main figure svg text").first();
+  const labelColor = await label.evaluate((text) => getComputedStyle(text).fill);
+
+  for (const theme of ["dark", "night"]) {
+    await page.evaluate((value) => sessionStorage.setItem("theme", value), theme);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+    expect(await readTokens(), theme).toEqual(light);
+    await expect(label, theme).toHaveCSS("fill", labelColor);
+
+    // 螢幕上仍是原本的主題
+    await page.emulateMedia({ media: "screen" });
+    expect(await readTokens(), theme).not.toEqual(light);
+    await page.emulateMedia({ media: "print" });
+  }
+
+  // 固定使用深色的食相模擬，印出來也維持深色
+  await page.goto("/eclipses/total-solar-eclipse-2027-08-02");
+  const stage = page.locator("main .dark").first();
+  expect(await stage.evaluate((el) => getComputedStyle(el).getPropertyValue("--sky"))).not.toBe(
+    light[0],
+  );
+});
+
+test("hidden_events_stay_readable_in_night_mode", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "night"));
+  await page.goto("/calendar/2027");
+  const hidden = page.getByRole("link", { name: /台北看不到/ }).last();
+  await expect(hidden).toHaveCSS("color", "rgb(255, 0, 0)");
+});
+
+test("year_page_markdown_has_full_dates", async ({ request }) => {
+  const zh = await (await request.get("/calendar/2027?format=md")).text();
+  expect(zh).toMatch(/^\d+\. \[8月2日週一 日全食 台北看不到/m);
+  const en = await (await request.get("/en/calendar/2027?format=md")).text();
+  expect(en).toMatch(/^\d+\. \[Mon, Aug 2 total solar eclipse /m);
 });
 
 test("year_page_fits_small_screen", async ({ page }) => {

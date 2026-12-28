@@ -36,7 +36,7 @@ export function MonthList({
       </div>
       <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2 print:mt-0 print:block print:columns-2 print:gap-x-4">
         {months.map(({ month, events }) => (
-          <div key={month} className="print:pt-2">
+          <div key={month} className="print:pt-1.5">
             <h3 className="text-xl print:break-after-avoid print:text-base print:font-bold">
               {monthFormatter.format(new Date(month))}
             </h3>
@@ -59,20 +59,35 @@ function EventRow({ event, city }: { event: YearEvent; city: City }) {
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const weekdayFormatter = getFormatter(locale, { timeZone: "UTC", weekday: "short" });
+  const fullFormatter = getFormatter(locale, {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+  });
 
   return (
     <Link
       to={getCityPath(event.path)}
       className={cn(
-        "group grid grid-cols-[3.5rem_1fr] gap-x-3 py-3 outline-ring focus-visible:outline-2 print:grid-cols-[2.75rem_1fr] print:gap-x-1 print:py-0.5 print:leading-tight print:text-[8pt]",
-        !isVisible(event) && "text-muted-foreground",
+        "group grid grid-cols-[3.5rem_1fr] gap-x-3 py-3 outline-ring focus-visible:outline-2 print:grid-cols-[2.75rem_1fr] print:gap-x-1 print:py-px print:leading-tight print:text-[8pt]",
+        // 夜視主題的次要文字太暗，看不到的只取消粗體
+        !isVisible(event) && "text-muted-foreground in-[.night]:text-foreground",
       )}
     >
       <time dateTime={event.date} className="whitespace-nowrap">
-        <span className="block text-2xl leading-none tabular-nums print:inline print:text-[8pt] print:font-bold">
+        {/* 畫面上由月份標題表示月份，報讀器與 Markdown 讀完整的日期 */}
+        <span className="sr-only print:hidden">{fullFormatter.format(new Date(event.date))}</span>
+        <span
+          aria-hidden
+          className="block text-2xl leading-none tabular-nums print:inline print:text-[8pt] print:font-bold"
+        >
           {Number(event.date.slice(-2))}
         </span>{" "}
-        <span className="mt-1 block text-sm text-muted-foreground print:inline print:text-[8pt]">
+        <span
+          aria-hidden
+          className="mt-1 block text-sm text-muted-foreground print:inline print:text-[8pt]"
+        >
           {weekdayFormatter.format(new Date(event.date))}
         </span>
       </time>{" "}

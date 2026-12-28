@@ -43,18 +43,21 @@ export default {
   },
   highlights: {
     title: "{{year}} 年重點",
-    note: "看得到的日食和月食優先，其次是其他地區的日全食、火星衝、月光影響小的大型流星雨、最大的滿月，以及靠得很近的行星，最多六項，依日期排列。「超級月亮」沒有統一的定義，這裡只列離地球最近的滿月。",
+    note: "看得到的日食和月食優先，其次是其他地區的日全食、火星衝、月光影響小的大型流星雨、最大的滿月，以及靠得很近的行星；有空位時再列其他地區的日環食。最多六項，依日期排列。「超級月亮」沒有統一的定義，這裡只列離地球最近的滿月。",
     fullMoonName: "{{year}} 年最大的滿月",
-    solarTotal: "{{city}}看得到日全食，{{time}} 太陽會完全被遮住。",
-    solarAnnular: "{{city}}看得到日環食，{{time}} 太陽會剩下一圈光環。",
+    solarTotal: "{{city}}看得到日全食，{{time}} 太陽會完全被遮住，前後約 {{duration}}。",
+    solarAnnular: "{{city}}看得到日環食，{{time}} 太陽會剩下一圈光環，前後約 {{duration}}。",
     solarPartial: "{{city}}看得到日偏食，{{time}} 遮得最多，太陽有 {{percent}}% 被遮住。",
-    solarHidden: "{{city}}看不到。",
-    solarElsewhere: "{{city}}看不到，{{cities}}看得到。",
+    solarHidden: "{{text}}。",
     totalAt: "在{{region}}，太陽會完全被遮住約 {{duration}}。",
     annularAt: "在{{region}}，太陽會剩下一圈光環約 {{duration}}。",
     lunarTotal: "整個月面會變成暗紅色，用肉眼就能看。{{period}} 看得到，{{time}} 食得最深。",
     lunarPartial:
       "地球的影子會遮住 {{percent}}% 的月面，用肉眼就能看。{{period}} 看得到，{{time}} 遮得最多。",
+    lunarSlight:
+      "地球的影子只擦過月面，{{time}} 遮得最多時也只有邊緣一小角變暗，不容易察覺。{{period}} 看得到。",
+    lunarMoonset:
+      "整個月面會變成暗紅色，用肉眼就能看。{{period}} 看得到，{{totalBegin}} 起全食，月亮 {{moonset}} 落下時還沒到食甚。",
     lunarTotalityHidden: "{{period}} 看得到月偏食；全食的時候，月亮在地平線下。",
     meteorShower: "理想暗空下每小時約 {{rate}} 顆，{{moon}}。{{period}} 最適合看。",
     mars: "火星離地球最近、也最亮的時候，約兩年一次。{{period}} 用肉眼就看得到。",
@@ -77,6 +80,16 @@ export default {
   },
   // 列在前一天的天象，過了午夜的時刻
   nextDay: "隔天 {{time}}",
+  // 所選城市看不到的日食或月食
+  elsewhere: {
+    none: "{{city}}看不到",
+    some: "{{city}}看不到；{{places}}",
+    penumbral: "{{city}}看不到；這時月亮在{{cities}}的地平線上，但肉眼也幾乎看不出來",
+    total: "{{cities}}看得到{{kind}}",
+    annular: "{{cities}}看得到{{kind}}",
+    partial: "{{cities}}看得到{{kind}}",
+    separator: "，",
+  },
   seasons: {
     marchEquinox: "春分",
     juneSolstice: "夏至",
@@ -90,15 +103,17 @@ export default {
     lunarTotal: "{{period}} 看得到，{{time}} 月面完全在地球本影裡",
     lunarPartial: "{{period}} 看得到，{{time}} 遮得最多，月面有 {{percent}}% 進入地球本影",
     lunarTotalityHidden: "{{period}} 看得到月偏食，全食時月亮在地平線下",
+    lunarSlight: "{{period}} 看得到，但只有邊緣一小角變暗，不容易察覺",
+    lunarMoonset: "{{period}} 看得到，{{totalBegin}} 起全食，月亮 {{moonset}} 落下時還沒到食甚",
     lunarPenumbral: "{{time}} 最明顯，但肉眼幾乎看不出來",
-    eclipseHidden: "{{city}}看不到",
-    eclipseElsewhere: "{{city}}看不到，{{cities}}看得到",
     // 沒有中心線的日偏食，只在南北極附近看得到
     eclipsePolar: "{{city}}看不到，主要在高緯度地區看得到",
     greatest: "{{text}}，遮得最多的地方在{{region}}",
     meteorShower: "{{period}} 最適合看，每小時約 {{rate}} 顆，{{moon}}",
     fullMoon: "{{time}} 最圓，當天晚上整夜可見",
     fullMoonEarly: "凌晨 {{time}} 最圓，前一天晚上到這天清晨整夜可見",
+    // 上午最圓，前後兩晚看起來差不多
+    fullMoonMorning: "{{time}} 最圓，前一晚和當晚都很圓",
     largestFullMoon: "{{text}}，是 {{year}} 年最大的滿月，離地球約 {{distance}} 公里",
     opposition: "{{period}} 看得到，是約一年一次最亮的時候",
     marsOpposition: "{{period}} 看得到，是約兩年一次最亮的時候",

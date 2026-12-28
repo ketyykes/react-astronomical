@@ -42,12 +42,16 @@ export type EclipseEvent = BaseEvent & {
         // 看得到的時段中遮得最多的時刻
         time: Date;
         end: Date;
+        // 看得到的全食或環食長度，沒有時為 0
+        fullSeconds: number;
         // 月全食的全食階段都在地平線下
         isTotalityHidden: boolean;
+        // 月全食途中月亮在食甚之前落下時，為全食開始的時刻，否則為 null
+        totalBeginBeforeMoonset: Date | null;
       })
     | null;
-  // 看得到的其他城市，每個時區一個
-  elsewhere: CityId[];
+  // 看得到的其他城市與當地看到的類型，每個時區一個
+  elsewhere: { id: CityId; kind: EclipseType["kind"] }[];
   // 遮得最多的地點；月食與日偏食沒有
   region: string | null;
   durationSeconds: number | null;
@@ -79,12 +83,33 @@ const HIGHLIGHT_SHOWER_RATE = 50;
 const HIGHLIGHT_SEPARATION = 1;
 
 /** 看得到的城市中每個時區取一個，避免整串都是鄰近的城市 */
-function getElsewhere(eclipse: Eclipse): CityId[] {
+function getElsewhere(eclipse: Eclipse): EclipseEvent["elsewhere"] {
   const visible = CITIES.filter(({ id }) => eclipse.cities[id]);
   return visible
     .filter(({ timeZone }, index) => visible.findIndex((c) => c.timeZone === timeZone) === index)
     .slice(0, MAX_ELSEWHERE_CITIES)
-    .map(({ id }) => id);
+    .map(({ id }) => ({ id, kind: getLocalEclipse(eclipse, id).kind }));
+}
+
+/** 所選城市看得到的情形 */
+function getLocalView(eclipse: Eclipse, city: City): EclipseEvent["local"] {
+  const view = eclipse.cities[city.id];
+  if (!view) {
+    return null;
+  }
+  const contacts = eclipse.type === "lunar" ? eclipse.contacts : eclipse.cities[city.id]!;
+  const fullSeconds = getFullSeconds(contacts, view);
+  const setsDuringTotality =
+    eclipse.type === "lunar" && fullSeconds > 0 && view.visibleEnd < eclipse.peak;
+
+  return {
+    ...getLocalEclipse(eclipse, city.id),
+    time: getBestTime(eclipse, city.id),
+    end: new Date(view.visibleEnd),
+    fullSeconds,
+    isTotalityHidden: eclipse.type === "lunar" && eclipse.kind === "total" && fullSeconds === 0,
+    totalBeginBeforeMoonset: setsDuringTotality ? new Date(contacts.totalBegin!) : null,
+  };
 }
 
 function getEclipseEvent(eclipse: Eclipse, city: City): Omit<EclipseEvent, "date"> {
@@ -98,17 +123,7 @@ function getEclipseEvent(eclipse: Eclipse, city: City): Omit<EclipseEvent, "date
     path: `/eclipses/${eclipse.slug}`,
     // type 與 kind 的組合來自同一筆資料，展開後 TypeScript 無法保留兩者的對應
     eclipse: { type: eclipse.type, kind: eclipse.kind } as EclipseType,
-    local: view
-      ? {
-          ...getLocalEclipse(eclipse, city.id),
-          time: getBestTime(eclipse, city.id),
-          end: new Date(view.visibleEnd),
-          isTotalityHidden:
-            eclipse.type === "lunar" &&
-            eclipse.kind === "total" &&
-            getFullSeconds(eclipse.contacts, view) === 0,
-        }
-      : null,
+    local: getLocalView(eclipse, city),
     elsewhere: view ? [] : getElsewhere(eclipse),
     region: greatest ? getRegionCode(greatest.latitude, greatest.longitude) : null,
     durationSeconds: greatest?.durationSeconds ?? null,
@@ -239,13 +254,17 @@ function getPriority(event: YearEvent): number | null {
   return null;
 }
 
+function getSeparation(event: YearEvent): number {
+  return event.type === "conjunction" ? event.separation : 0;
+}
+
 /** 這一年最值得看的幾項，依日期排序；超過 6 項時依 getPriority 的順序取捨 */
 export function getHighlights(events: YearEvent[]): YearEvent[] {
   const selected = events
     .map((event) => ({ event, priority: getPriority(event) }))
     .filter((item): item is { event: YearEvent; priority: number } => item.priority !== null)
-    // 優先順序相同時維持日期順序
-    .sort((a, b) => a.priority - b.priority)
+    // 優先順序相同時維持日期順序，相合則以靠得較近的優先
+    .sort((a, b) => a.priority - b.priority || getSeparation(a.event) - getSeparation(b.event))
     .slice(0, MAX_HIGHLIGHTS)
     .map(({ event }) => event);
 

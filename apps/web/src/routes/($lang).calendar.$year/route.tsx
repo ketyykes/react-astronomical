@@ -92,7 +92,7 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
           <CityPicker cityId={city.id} />
           <YearNavigation previousYear={previousYear} nextYear={nextYear} />
         </div>
-        <p className="max-w-prose pt-4 text-lg leading-relaxed text-pretty print:pt-0 print:text-sm">
+        <p className="max-w-prose pt-4 text-lg leading-relaxed text-pretty print:max-w-none print:pt-0 print:text-xs">
           {summary}
         </p>
       </div>
