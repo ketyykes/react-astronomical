@@ -58,7 +58,7 @@ export default {
     "blue-whale": {
       name: "藍鯨",
       measure: "長度，目前量過最長的紀錄",
-      comparison: "已知有史以來最重的動物。",
+      comparison: "目前活著的動物裡最重的。",
     },
     "taipei-101": {
       name: "台北 101",

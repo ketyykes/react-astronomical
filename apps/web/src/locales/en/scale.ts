@@ -62,7 +62,7 @@ export default {
     "blue-whale": {
       name: "Blue whale",
       measure: "Longest reliably measured, 98 ft",
-      comparison: "The heaviest animal known to have ever lived.",
+      comparison: "The heaviest animal alive today.",
     },
     "taipei-101": {
       name: "Taipei 101",
