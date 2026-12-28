@@ -137,11 +137,16 @@ const FIGURES: Record<PagePath, Figure> = {
   "/lab": {
     isFullBleed: true,
     render: () => {
-      const [wormhole, clocks] = document.querySelectorAll("main li :is(img, svg)");
+      // 只取蟲洞與時鐘，黑洞在自己的分享圖
+      const [, wormhole, clocks] = document.querySelectorAll("main li :is(img, svg)");
       wormhole.setAttribute("class", "min-h-0 flex-1 object-cover");
       clocks.setAttribute("class", "min-h-0 flex-1 bg-sky");
       return `<div class="flex size-full flex-col divide-y">${wormhole.outerHTML}${clocks.outerHTML}</div>`;
     },
+  },
+  "/black-hole": {
+    isFullBleed: true,
+    render: () => `<img src="/black-hole.webp" alt="" class="size-full object-cover" />`,
   },
   "/wormhole": {
     isFullBleed: true,

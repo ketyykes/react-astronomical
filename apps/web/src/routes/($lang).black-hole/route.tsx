@@ -6,7 +6,9 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { BlackHoleFaq } from "./components/black-hole-faq";
 import { BlackHoleView } from "./components/black-hole-view";
+import { FallSection } from "./components/fall-section";
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
@@ -48,6 +50,8 @@ export default function BlackHole() {
         </div>
         <BlackHoleView />
       </div>
+      <FallSection />
+      <BlackHoleFaq />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default {
   name: "Time dilation",
   title: "Time can slow down",
   intro:
-    "This is time dilation: the faster you fly, or the closer you get to gravity as strong as a black hole's, the slower your time runs. Change the conditions and see how much.",
+    "This is time dilation: the faster you fly, or the closer you get to gravity as strong as that of a <hole>black hole</hole>, the slower your time runs. Change the conditions and see how much.",
   units: {
     years_one: "{{value}} year",
     years_other: "{{value}} years",

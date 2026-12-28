@@ -125,8 +125,18 @@ test("black_hole_page_works_without_webgl", async ({ page, browser, request, bas
     await expect(target.getByRole("img", { name: /^黑洞的模擬畫面/ })).toBeVisible();
     await expect(target.getByText(/^黑洞是重力強到連光都逃不出來的天體/)).toBeVisible();
     await expect(target.getByText(/不是實際拍攝的影像/)).toBeVisible();
-    await expect(target.getByText(/不自轉/)).toBeVisible();
-    await expect(target.getByText(/顏色與亮度經過調整/)).toBeVisible();
+    await expect(
+      target
+        .getByRole("figure")
+        .first()
+        .getByText(/不自轉/),
+    ).toBeVisible();
+    await expect(
+      target
+        .getByRole("figure")
+        .first()
+        .getByText(/顏色與亮度經過調整/),
+    ).toBeVisible();
     await expect(target.getByText(/朝你轉來的左側比較亮/)).toBeVisible();
   };
   await checkContent(page);
@@ -158,4 +168,140 @@ test("black_hole_controls_fit_narrow_screen", async ({ page }) => {
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("fall_result_is_in_html", async ({ page, request, browser, baseURL }) => {
+  // 每個黑洞的大小、頭腳的重力差與抵達中心的時間都在 HTML 裡
+  for (const [path, answer, ...facts] of [
+    [
+      "/black-hole?hole=ten-solar-masses",
+      /你會在抵達視界前就被扯開/,
+      "59 公里",
+      "地球重力的 1800 萬倍",
+      "最多 0.15 毫秒",
+    ],
+    [
+      "/black-hole?hole=gw150914",
+      /你會在抵達視界前就被扯開/,
+      "370 公里",
+      "地球重力的 45 萬倍",
+      "最多 0.98 毫秒",
+    ],
+    [
+      "/black-hole?hole=m87",
+      /你會完整通過視界，而且感覺不到異狀/,
+      "380 億公里",
+      "地球重力的 240 億分之 1",
+      "最多 28 小時",
+    ],
+    [
+      "/en/black-hole?hole=holmberg-15a",
+      /cross the horizon in one piece without feeling anything/,
+      "240 billion km",
+      "900 billion times weaker than Earth",
+      "At most 7.2 days",
+    ],
+    // 沒有選擇或選擇無效時使用人馬座 A*
+    ...["", "?hole=x", "?hole=", "?hole=m87x"].map(
+      (query) =>
+        [
+          `/black-hole${query}`,
+          /掉進人馬座 A\*/,
+          "2500 萬公里",
+          "地球重力的 1 萬分之 1",
+          "最多 66 秒",
+        ] as const,
+    ),
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toMatch(answer);
+    for (const fact of facts) {
+      expect(html, path).toContain(fact);
+    }
+    expect(html, path).toMatch(/<link rel="canonical" href="[^"?]*\/black-hole"\/>/);
+  }
+
+  // 切換後更新網址，頁面不捲動，上方畫面的設定與其他參數都保留
+  await page.goto("/black-hole?city=tokyo");
+  const section = page.getByRole("region", { name: "如果掉進黑洞會怎樣？" });
+  const holes = section.getByRole("list", { name: "選一個黑洞" });
+  await expect(holes.locator("[aria-current]")).toHaveText(/^人馬座 A\*/);
+  const distance = page.getByRole("slider", { name: "與黑洞的距離" });
+  await distance.press("End");
+  await expect(distance).toHaveValue("60");
+  const m87 = holes.getByRole("link", { name: /^M87\*/ });
+  await m87.scrollIntoViewIfNeeded();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  await m87.click();
+  await expect(section.getByText(/^掉進 M87\*/)).toBeVisible();
+  await expect(section.getByText("最多 28 小時", { exact: true })).toBeVisible();
+  await expect(section.getByRole("link", { name: "事件視界望遠鏡的觀測" })).toBeVisible();
+  await expect(page).toHaveURL("/black-hole?city=tokyo&hole=m87");
+  await expect(holes.locator("[aria-current]")).toHaveText(/^M87\*/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  await expect(distance).toHaveValue("60");
+
+  // 沒有 JavaScript 時一樣能切換
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const plainPage = await context.newPage();
+  await plainPage.goto("/black-hole");
+  await plainPage.getByRole("link", { name: /^M87\*/ }).click();
+  await expect(plainPage).toHaveURL("/black-hole?hole=m87");
+  await expect(plainPage.getByText(/^掉進 M87\*/)).toBeVisible();
+  await context.close();
+});
+
+test("black_hole_faq_answers_directly", async ({ page }) => {
+  for (const [path, title, answers] of [
+    [
+      "/black-hole",
+      "常見問題",
+      [
+        ["黑洞真的存在嗎？", /^存在，[^。]*重力波[^。]*影像/],
+        ["掉進黑洞真的會被拉成麵條嗎？", /^會，/],
+        ["從外面看，掉進黑洞的人會怎樣？", /^會愈來愈慢/],
+        ["太陽會變成黑洞嗎？", /^不會，/],
+        ["黑洞會把所有東西都吸進去嗎？", /^不會，/],
+        ["這個畫面有哪些簡化？", /^[^。]*不自轉[^。]*顏色與亮度[^。]*光子環/],
+      ],
+    ],
+    [
+      "/en/black-hole",
+      "Common questions",
+      [
+        ["Do black holes really exist?", /^Yes\. [^.]*gravitational waves[^.]*images/],
+        ["Would a black hole really stretch you like a noodle?", /^Yes, /],
+        ["What would someone watching from outside see?", /^They would see you slow down/],
+        ["Will the Sun become a black hole?", /^No\. /],
+        ["Do black holes suck in everything?", /^No\. /],
+        [
+          "What has been simplified in this view?",
+          /^[^.]*does not spin[^.]*colors and brightness[^.]*photon ring/,
+        ],
+      ],
+    ],
+  ] as const) {
+    await page.goto(path);
+    const section = page.getByRole("region", { name: title });
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(answers.length);
+    for (const [question, answer] of answers) {
+      const item = section.locator("div").filter({
+        has: page.getByRole("heading", { level: 3, name: question, exact: true }),
+      });
+      await expect(item.last().getByRole("paragraph"), question).toHaveText(answer);
+      await expect(item.last().locator('a[href^="https://"]').first(), question).toBeVisible();
+    }
+  }
+});
+
+test("time_dilation_and_black_hole_link_to_each_other", async ({ page }) => {
+  await page.goto("/time-dilation");
+  await page.getByRole("main").getByRole("link", { name: "黑洞", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^黑洞/);
+  await page.getByRole("main").getByRole("link", { name: "時間過得愈慢" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("時間會變慢");
+  await expect(page).toHaveURL("/time-dilation?mode=gravity");
 });

@@ -26,6 +26,10 @@ export default {
     title: "Lab",
     tagline: "Things no one can experience, worked out with real physics.",
   },
+  "black-hole": {
+    title: "Black hole",
+    tagline: "Gravity so strong it traps light, and bends it into this.",
+  },
   wormhole: { title: "Wormhole", tagline: "What you would see if one opened in front of you." },
   "time-dilation": {
     title: "Time dilation",

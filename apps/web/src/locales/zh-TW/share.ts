@@ -11,6 +11,7 @@ export default {
   probes: { title: "深空探測器", tagline: "飛得最遠的五艘太空船，現在到哪裡了。" },
   mars: { title: "火星", tagline: "現在離我們多遠，什麼時候適合出發。" },
   lab: { title: "宇宙實驗室", tagline: "沒辦法親身體驗的事，用物理公式算給你看。" },
+  "black-hole": { title: "黑洞", tagline: "連光都逃不出來，還會把光彎成這樣。" },
   wormhole: { title: "蟲洞", tagline: "如果眼前有一個蟲洞，看起來會是這樣。" },
   "time-dilation": { title: "時間膨脹", tagline: "飛得愈快，你的時間就過得愈慢。" },
   birthday: { title: "生日星空", tagline: "看那晚有哪些星，算你在火星上幾歲。" },

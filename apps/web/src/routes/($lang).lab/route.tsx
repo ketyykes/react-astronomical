@@ -13,6 +13,19 @@ import { DilationGlyph } from "./components/dilation-glyph";
 // id 對應語系檔的 experiments
 const EXPERIMENTS = [
   {
+    id: "black-hole",
+    path: "/black-hole",
+    image: (
+      <img
+        src="/black-hole.webp"
+        alt=""
+        width={1280}
+        height={720}
+        className="block h-auto w-full"
+      />
+    ),
+  },
+  {
     id: "wormhole",
     path: "/wormhole",
     image: (

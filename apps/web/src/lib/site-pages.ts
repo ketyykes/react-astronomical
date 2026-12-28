@@ -18,6 +18,7 @@ export const PUBLIC_PAGES = [
   { path: "/probes", namespace: "probes" },
   { path: "/mars", namespace: "mars" },
   { path: "/lab", namespace: "lab" },
+  { path: "/black-hole", namespace: "black-hole" },
   { path: "/wormhole", namespace: "wormhole" },
   { path: "/time-dilation", namespace: "time-dilation" },
   { path: "/birthday", namespace: "birthday" },
