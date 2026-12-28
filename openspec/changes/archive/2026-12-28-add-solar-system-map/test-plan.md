@@ -22,6 +22,8 @@
 | ------------------------------------------- | ------------------ | ------------------------------------------------------- | -------------- | ---- |
 | `date_slider_moves_planets_and_updates_url` | 改變日期           | 鍵盤移動滑桿 → 位置、日期、距離與網址更新；重新載入相同 | 主要互動       | e2e  |
 | `solar_system_play_advances_and_stops`      | 播放、偏好減少動態 | 播放後日期前進，再按停止；減少動態時逐格更新            | 計時器行為     | e2e  |
+| `typing_a_date_stops_playing`               | 改變日期、播放     | 播放中在日期欄位輸入 → 停止播放，輸入不被蓋掉           | 複審發現       | e2e  |
+| `date_entered_before_hydration_is_kept`     | 改變日期           | 延後載入 JavaScript 時輸入的日期會保留                  | 慢速網路       | e2e  |
 | `invalid_solar_system_date_falls_back`      | 日期無效           | 無效日期 → 200、顯示今天                                | 網址可能被改壞 | e2e  |
 
 ### Requirement: 行星距離表
