@@ -5,6 +5,7 @@ import { getBirthdaySky } from "@/lib/astronomy/birthday.server";
 import { resolveCity } from "@/lib/cities";
 import { loader } from "@/routes/api.v1.$";
 
+import { createApproachResponse } from "../../../e2e/fixtures/asteroid-source";
 import {
   createAuroraMap,
   createKpForecast,
@@ -18,7 +19,7 @@ const ISS_ELEMENTS = {
   line2: "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598",
 };
 
-// 發射、太空站與極光的外部來源；其他資源不需要
+// 發射、太空站、極光與小行星的外部來源；其他資源不需要
 function createSourceFetch() {
   const createLaunch = (id: string, net: string, precision: string) => ({
     id,
@@ -47,6 +48,9 @@ function createSourceFetch() {
     }
     if (url.includes("27-day")) {
       return new Response(createOutlook(NOW));
+    }
+    if (url.includes("cad.api")) {
+      return Response.json(createApproachResponse(NOW));
     }
     return Response.json(ISS_ELEMENTS);
   });

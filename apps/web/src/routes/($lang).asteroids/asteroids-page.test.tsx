@@ -1,0 +1,74 @@
+import i18next from "i18next";
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { MemoryRouter } from "react-router";
+import { expect, test } from "vite-plus/test";
+
+import type { Locale } from "@/i18n/config";
+import type { AsteroidApproach } from "@/lib/asteroids/asteroid";
+import resources from "@/locales/all.server";
+
+import Asteroids from "./route";
+
+const NOW = new Date("2027-01-10T03:00:00Z");
+const APPROACH: AsteroidApproach = {
+  designation: "2014 BP",
+  name: "2014 BP",
+  time: new Date("2027-01-13T15:42:00Z"),
+  timeUncertaintyMinutes: 1,
+  distanceKm: { nominal: 40_000, min: 39_900, max: 40_100 },
+  speedKmPerSecond: 10,
+  diameterMeters: { min: 1100, max: 2400 },
+};
+
+function render(approaches: AsteroidApproach[] | null, locale: Locale = "zh-TW"): string {
+  const i18n = i18next.createInstance();
+  void i18n
+    .use(initReactI18next)
+    .init({ lng: locale, resources, defaultNS: "common", interpolation: { escapeValue: false } });
+  const data = approaches && { approaches, updatedAt: NOW };
+  const props = { loaderData: { data } } as unknown as ComponentProps<typeof Asteroids>;
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter initialEntries={[locale === "en" ? "/en/asteroids" : "/asteroids"]}>
+        <Asteroids {...props} />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+  return html.replaceAll(/<[^>]+>/g, "");
+}
+
+test("answer_follows_uncertainty", () => {
+  // 誤差大的只寫日期與範圍；最近的可能距離在地球之內時，不說不會撞上
+  const uncertain: AsteroidApproach = {
+    ...APPROACH,
+    timeUncertaintyMinutes: 5 * 60,
+    distanceKm: { nominal: 300_000, min: 5000, max: 3_000_000 },
+  };
+  const page = render([uncertain, { ...APPROACH, designation: "99942", name: "Apophis" }]);
+  expect(page).toContain("2014 BP 的軌道還不夠確定，最新的評估請看 JPL 的撞擊風險表");
+  expect(page).not.toContain("這份名單上的小行星都不會撞上地球");
+  expect(page).toContain(
+    "下一顆是 2014 BP，約 1月13日最接近，距離在月球距離的 0.01 到 7.8 倍之間，軌道還不夠確定。",
+  );
+  expect(page).toContain("前後 5 小時");
+  expect(render([uncertain], "en")).toContain(
+    "The next one, 2014 BP, comes closest around January 13, somewhere between 0.01 and 7.8 times the distance to the Moon.",
+  );
+
+  // 比月球近、直徑超過 1 公里、時刻誤差半小時
+  const close = render([{ ...APPROACH, timeUncertaintyMinutes: 30 }]);
+  expect(close).toContain(
+    "1月13日約 23:42（台灣時間）最接近，距離約 4 萬公里，是月球距離的 0.10 倍。估計寬 1.1 到 2.4 公里，大約是一座山的大小。",
+  );
+});
+
+test("empty_list_differs_from_missing_list", () => {
+  const empty = render([]);
+  expect(empty).toContain("未來 60 天，沒有已知的小行星會進入 10 倍月球距離以內。");
+  expect(empty).toContain("阿波菲斯 2029 年會撞上地球嗎？");
+  const missing = render(null);
+  expect(missing).toContain("現在暫時拿不到 JPL 的小行星名單");
+  expect(missing).not.toContain("沒有已知的小行星");
+});

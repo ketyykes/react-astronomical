@@ -5,6 +5,7 @@ import { CITIES } from "../src/lib/cities";
 import { WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
+  "get_asteroid_approaches",
   "get_aurora_forecast",
   "get_birthday_sky",
   "get_constellations",

@@ -107,6 +107,14 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
       </p>
       <p>
         <Link
+          to={getCityPath("/asteroids")}
+          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("asteroids")}
+        </Link>
+      </p>
+      <p>
+        <Link
           to={getCityPath("/exoplanets")}
           className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >

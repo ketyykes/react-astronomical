@@ -53,6 +53,7 @@ export default {
     unit: "（億公里）",
     distanceValue: "{{hundredMillionKm}}",
   },
+  asteroids: "看接下來會接近地球的小行星",
   faq: {
     title: "常見問題",
     align: {

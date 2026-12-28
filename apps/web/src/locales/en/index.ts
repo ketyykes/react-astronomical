@@ -1,3 +1,4 @@
+import asteroids from "./asteroids";
 import aurora from "./aurora";
 import birthday from "./birthday";
 import blackHole from "./black-hole";
@@ -36,6 +37,7 @@ import widgets from "./widgets";
 import wormhole from "./wormhole";
 
 export default {
+  asteroids,
   aurora,
   birthday,
   "black-hole": blackHole,

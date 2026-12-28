@@ -1,6 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 
-// 發射資料、太空站軌道與極光的假來源，前兩者只保留會用到的欄位，極光見 aurora-sources.ts。
+// 發射資料、太空站軌道、極光與小行星的假來源，前兩者只保留會用到的欄位，
+// 極光見 aurora-sources.ts，小行星見 asteroid-source.ts。
 // 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles。
 // 由 Node.js 直接執行，不經過打包
 
@@ -172,6 +173,10 @@ function createIssOrbit() {
 const auroraSourcesUrl = new URL("./aurora-sources.ts", import.meta.url).href;
 const { createAuroraMap, createKpForecast, createOutlook }: typeof import("./aurora-sources") =
   await import(auroraSourcesUrl);
+const asteroidSourceUrl = new URL("./asteroid-source.ts", import.meta.url).href;
+const { createApproachResponse }: typeof import("./asteroid-source") = await import(
+  asteroidSourceUrl
+);
 
 /** 極光資料每次請求都以現在的時間產生，測試執行再久也不會過舊 */
 function respondAurora(url: string | undefined, response: ServerResponse) {
@@ -200,6 +205,10 @@ createServer((request, response) => {
   response.writeHead(200, { "Content-Type": "application/json" });
   if (request.url === "/iss-tle") {
     response.end(JSON.stringify(createIssOrbit()));
+    return;
+  }
+  if (request.url === "/asteroids") {
+    response.end(JSON.stringify(createApproachResponse(new Date())));
     return;
   }
   response.end(JSON.stringify({ count: launches.length, results: launches }));

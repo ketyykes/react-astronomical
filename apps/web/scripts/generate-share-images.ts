@@ -192,6 +192,18 @@ const FIGURES: Record<PagePath, Figure> = {
       return map.outerHTML;
     },
   },
+  "/asteroids": {
+    // 名單會過期，改用阿波菲斯的比例圖，放大到地球與同步衛星軌道，月球在圖外
+    isFullBleed: true,
+    render: () => {
+      const figure = document.querySelector('[data-body="apophis"]')!.closest("svg")!;
+      figure.setAttribute("viewBox", "-54 -58.7 108 117.3");
+      figure.setAttribute("class", "size-full bg-sky");
+      // 拉到文字標示的線
+      figure.querySelector("g")!.remove();
+      return figure.outerHTML;
+    },
+  },
   "/exoplanets": {
     prepare: replaceExoplanetChart,
     isFullBleed: true,
@@ -412,8 +424,15 @@ const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/shar
 );
 const { localizePath, SUPPORTED_LOCALES } =
   await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
-const { AURORA_SOURCE_URLS, ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } =
-  await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
+const {
+  ASTEROID_SOURCE_URL,
+  AURORA_SOURCE_URLS,
+  ISS_SOURCE_URL,
+  SOURCE_PORT,
+  LAUNCH_SOURCE_URL,
+  WEB_PORT,
+  WEB_URL,
+} = await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
 
 Object.assign(process.env, {
   NODE_ENV: "development",
@@ -421,6 +440,7 @@ Object.assign(process.env, {
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
   ...AURORA_SOURCE_URLS,
+  ASTEROID_API_URL: ASTEROID_SOURCE_URL,
   PORT: String(SOURCE_PORT),
 });
 await load("./e2e/fixtures/source-server.ts");

@@ -14,6 +14,7 @@ const ENDPOINTS = {
   moon: "get_moon",
   planets: "get_planets",
   "solar-system": "get_solar_system",
+  asteroids: "get_asteroid_approaches",
   aurora: "get_aurora_forecast",
   iss: "get_iss_passes",
   launches: "get_rocket_launches",

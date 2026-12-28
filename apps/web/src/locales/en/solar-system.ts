@@ -55,6 +55,7 @@ export default {
     unit: "(million km)",
     distanceValue: "{{millionKm}}",
   },
+  asteroids: "See which asteroids are coming close to Earth",
   faq: {
     title: "Common questions",
     align: {

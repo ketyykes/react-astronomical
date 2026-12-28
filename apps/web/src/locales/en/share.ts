@@ -39,6 +39,10 @@ export default {
     title: "Solar system map",
     tagline: "Where the eight planets are now, and which one is closest to Earth.",
   },
+  asteroids: {
+    title: "Will an asteroid hit Earth?",
+    tagline: "What is passing by next, and how close Apophis comes in 2029.",
+  },
   exoplanets: {
     title: "Exoplanets",
     tagline: "Over 6,000 planets beyond the solar system, next to Earth and Jupiter.",

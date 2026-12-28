@@ -12,6 +12,10 @@ export default {
   "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，現在怎麼樣了。" },
   planets: { title: "今晚的行星", tagline: "看得到哪幾顆、幾點看、往哪個方向找。" },
   "solar-system": { title: "太陽系俯瞰圖", tagline: "八顆行星現在在哪裡，哪一顆離地球最近。" },
+  asteroids: {
+    title: "小行星會撞地球嗎？",
+    tagline: "接下來哪些會接近地球，2029 年的阿波菲斯有多近。",
+  },
   exoplanets: {
     title: "系外行星",
     tagline: "六千多顆行星，和地球、木星比大小。",
