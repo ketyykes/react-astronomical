@@ -23,6 +23,10 @@ export default {
     title: "Moon phases",
     tagline: "What the Moon looks like tonight, and when it is next full.",
   },
+  "moon-landings": {
+    title: "Moon landing sites",
+    tagline: "Where every soft landing came down, and what is left there.",
+  },
   planets: {
     title: "Planets tonight",
     tagline: "Which ones you can see, when, and where to look.",
@@ -38,6 +42,10 @@ export default {
     tagline: "Where the five most distant spacecraft are now.",
   },
   mars: { title: "Mars", tagline: "How far away it is, and when to set off." },
+  "mars-landings": {
+    title: "Mars landing sites",
+    tagline: "Where every soft landing came down, and which still work.",
+  },
   lab: {
     title: "Lab",
     tagline: "Things no one can experience, worked out with real physics.",

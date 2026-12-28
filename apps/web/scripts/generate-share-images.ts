@@ -31,6 +31,23 @@ interface Figure {
   render: () => string;
 }
 
+/** 球體畫在畫布上，無法直接取出 HTML，先換成截圖 */
+async function replaceGlobe(page: Page) {
+  const stage = page.getByRole("application");
+  await stage.locator("canvas").waitFor();
+  await stage.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+  const image = (await stage.screenshot()).toString("base64");
+  await stage.evaluate((el, data) => {
+    el.outerHTML = `<img data-globe src="data:image/png;base64,${data}" alt="" class="size-full" />`;
+  }, image);
+}
+
+function getGlobeImage() {
+  return document.querySelector("[data-globe]")!.outerHTML;
+}
+
 const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
@@ -115,6 +132,7 @@ const FIGURES: Record<PagePath, Figure> = {
       return disc.outerHTML;
     },
   },
+  "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {
       // 七顆行星的清單在前，後面是行星天象
@@ -175,6 +193,7 @@ const FIGURES: Record<PagePath, Figure> = {
       return map.outerHTML;
     },
   },
+  "/mars-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/lab": {
     isFullBleed: true,
     render: () => {
