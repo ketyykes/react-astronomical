@@ -5,6 +5,12 @@ import { getBirthdaySky } from "@/lib/astronomy/birthday.server";
 import { resolveCity } from "@/lib/cities";
 import { loader } from "@/routes/api.v1.$";
 
+import {
+  createAuroraMap,
+  createKpForecast,
+  createOutlook,
+} from "../../../e2e/fixtures/aurora-sources";
+
 const NOW = new Date("2026-12-27T10:00:00Z");
 // 2026-12-27 取自 wheretheiss.at 的真實根數
 const ISS_ELEMENTS = {
@@ -12,7 +18,7 @@ const ISS_ELEMENTS = {
   line2: "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598",
 };
 
-// 發射與太空站的外部來源；其他資源不需要
+// 發射、太空站與極光的外部來源；其他資源不需要
 function createSourceFetch() {
   const createLaunch = (id: string, net: string, precision: string) => ({
     id,
@@ -32,6 +38,15 @@ function createSourceFetch() {
           createLaunch("date", "2027-01-05T00:00:00Z", "DAY"),
         ],
       });
+    }
+    if (url.includes("k-index")) {
+      return Response.json(createKpForecast(NOW));
+    }
+    if (url.includes("ovation")) {
+      return Response.json(createAuroraMap(NOW));
+    }
+    if (url.includes("27-day")) {
+      return new Response(createOutlook(NOW));
     }
     return Response.json(ISS_ELEMENTS);
   });
@@ -56,7 +71,10 @@ describe("API 的時刻", () => {
 
   test("times_use_city_offset", async () => {
     for (const { slug, example } of AGENT_RESOURCES) {
-      const search = `?${new URLSearchParams({ city: "new-york", ...example })}`;
+      // 極光以地點選擇，沒有 city 參數
+      const location: Record<string, string> =
+        slug === "aurora" ? { place: "fairbanks" } : { city: "new-york" };
+      const search = `?${new URLSearchParams({ ...location, ...example })}`;
       const response = await load(slug, search);
       expect(response.status, slug).toBe(200);
       const { data } = await response.json();

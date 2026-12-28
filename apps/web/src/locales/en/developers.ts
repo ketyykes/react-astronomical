@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, rocket launches, deep space probes, Mars and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, the aurora, rocket launches, deep space probes, Mars and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -40,6 +40,8 @@ export default {
       "solar-system":
         "Where the eight planets are around the Sun on any day from 1900 to 2100, with their distances from the Sun and Earth and the light time.",
       iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
+      aurora:
+        "Aurora forecast for eight popular destinations: the Kp index now and for three days, the aurora probability for the coming hour, darkness and moonlight for the next three nights, and a 27-day outlook. Compiled from NOAA Space Weather Prediction Center data; not an official forecast, and weather is not included. Choose with place; there is no city parameter.",
       launches:
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",
@@ -55,6 +57,8 @@ export default {
     note: "All of them are optional except date for birthday. A misspelled name or code returns 400 instead of falling back to a default.",
     descriptions: {
       city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes and Mars list the same things for every city, but times are still given in local time for it.",
+      place:
+        "Aurora destination, yellowknife by default. The other codes are fairbanks, reykjavik, tromso, abisko, rovaniemi, queenstown and hobart. Times are given in local time for it.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
@@ -66,9 +70,9 @@ export default {
   format: {
     title: "Response format",
     success:
-      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (for the aurora, the selected place's) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
     error:
-      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches or the space station has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches or passes.",
+      "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches, the space station or the aurora has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches, passes or auroras. The aurora has three sources: if only some of them fail you still get 200, with <code>null</code> for what is missing.",
     example: "A 400 error",
   },
   markdown: {
@@ -109,6 +113,6 @@ export default {
   sources: {
     title: "Sources and limits",
     limits:
-      "Event times are calculated and do not account for weather, terrain or buildings. Launch schedules can change at any time, and space station passes shift when it adjusts its orbit, so fetch the data again before you rely on it. Launch windows to Mars are ideal estimates; real missions usually differ by a few weeks.",
+      "Event times are calculated and do not account for weather, terrain or buildings. Launch schedules can change at any time, and space station passes shift when it adjusts its orbit, so fetch the data again before you rely on it. Aurora forecasts change often, and clouds can hide the aurora. Launch windows to Mars are ideal estimates; real missions usually differ by a few weeks.",
   },
 } satisfies typeof zhTW;

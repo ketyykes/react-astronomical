@@ -1,4 +1,5 @@
 import type { AgentResource } from "@/lib/agent/define-resource.server";
+import { aurora } from "@/lib/agent/resources/aurora.server";
 import { birthday } from "@/lib/agent/resources/birthday.server";
 import { constellations } from "@/lib/agent/resources/constellations.server";
 import { eclipses } from "@/lib/agent/resources/eclipses.server";
@@ -22,6 +23,7 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   moon,
   planets,
   solarSystem,
+  aurora,
   iss,
   launches,
   probes,

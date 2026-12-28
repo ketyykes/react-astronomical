@@ -1,6 +1,6 @@
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 
-// 發射資料與太空站軌道的假來源，都只保留會用到的欄位。
+// 發射資料、太空站軌道與極光的假來源，前兩者只保留會用到的欄位，極光見 aurora-sources.ts。
 // 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles。
 // 由 Node.js 直接執行，不經過打包
 
@@ -168,10 +168,33 @@ function createIssOrbit() {
   return { line1: `${body}${checksum}`, line2: ISS_LINE2 };
 }
 
+// Node.js 直接執行時需要副檔名，但 TypeScript 不允許匯入 .ts，因此以網址動態載入
+const auroraSourcesUrl = new URL("./aurora-sources.ts", import.meta.url).href;
+const { createAuroraMap, createKpForecast, createOutlook }: typeof import("./aurora-sources") =
+  await import(auroraSourcesUrl);
+
+/** 極光資料每次請求都以現在的時間產生，測試執行再久也不會過舊 */
+function respondAurora(url: string | undefined, response: ServerResponse) {
+  const now = new Date();
+  if (url === "/aurora-outlook") {
+    response.writeHead(200, { "Content-Type": "text/plain" }).end(createOutlook(now));
+    return true;
+  }
+  if (url === "/aurora-kp" || url === "/aurora-map") {
+    const body = url === "/aurora-kp" ? createKpForecast(now) : createAuroraMap(now);
+    response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+    return true;
+  }
+  return false;
+}
+
 createServer((request, response) => {
   // 模擬來源超過使用上限
   if (request.url === "/unavailable") {
     response.writeHead(429).end();
+    return;
+  }
+  if (respondAurora(request.url, response)) {
     return;
   }
   response.writeHead(200, { "Content-Type": "application/json" });

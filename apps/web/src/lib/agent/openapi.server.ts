@@ -106,7 +106,7 @@ export function createOpenApiDocument(origin: string) {
     openapi: OPENAPI_VERSION,
     info: {
       title: `${resources.en.common.site.name} API`,
-      description: `Read-only ${DATA_SCOPE}. No key is required. Times in data are ISO 8601 in the selected city's local time with the UTC offset, except launch times known only to the day or less, which stay in UTC (+00:00). ${RATE_LIMIT_DESCRIPTION} Beyond that you get 429 with Retry-After.`,
+      description: `Read-only ${DATA_SCOPE}. No key is required. Times in data are ISO 8601 in the selected city's local time (the selected place's for the aurora) with the UTC offset, except launch times known only to the day or less, which stay in UTC (+00:00). ${RATE_LIMIT_DESCRIPTION} Beyond that you get 429 with Retry-After.`,
       version: API_VERSION,
     },
     servers: [{ url: origin }],

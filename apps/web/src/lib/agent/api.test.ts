@@ -19,6 +19,7 @@ function createArgs(path: string, search = "", method = "GET") {
 const QUERY_URLS: Record<string, string> = {
   launches: "https://ll.thespacedevs.com/2.3.0/launches/upcoming/",
   iss: "https://api.wheretheiss.at/v1/satellites/25544",
+  aurora: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
 };
 
 describe("公開 API", () => {
@@ -261,7 +262,7 @@ describe("公開 API", () => {
     // 失敗時會記錄原因，測試中不輸出
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    for (const resource of ["launches", "iss"]) {
+    for (const resource of ["launches", "iss", "aurora"]) {
       const response = await loader(createArgs(resource));
 
       expect(response.status).toBe(503);

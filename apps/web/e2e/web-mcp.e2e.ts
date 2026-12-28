@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
 import { WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
+  "get_aurora_forecast",
   "get_birthday_sky",
   "get_constellations",
   "get_deep_space_probes",
@@ -139,14 +141,18 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
     expect(title, name).toBeTruthy();
     expect(description, name).toBeTruthy();
     expect(annotations, name).toEqual({ effectHint: "none", readOnlyHint: true });
+    const location =
+      name === "get_aurora_forecast"
+        ? { name: "place", ids: AURORA_PLACES.map(({ id }) => id), defaultId: "yellowknife" }
+        : { name: "city", ids: CITIES.map(({ id }) => id), defaultId: "taipei" };
     expect(inputSchema, name).toMatchObject({
       type: "object",
       properties: {
-        city: {
+        [location.name]: {
           type: "string",
           description: expect.stringMatching(/./),
-          enum: CITIES.map(({ id }) => id),
-          default: "taipei",
+          enum: location.ids,
+          default: location.defaultId,
         },
       },
       required: name === "get_birthday_sky" ? ["date"] : [],

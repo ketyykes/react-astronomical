@@ -8,7 +8,7 @@ import resources from "@/locales";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, and the 88 constellations";
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, the planets, space station passes, rocket launches, deep space probes, Mars, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, and the 88 constellations, plus an aurora forecast for popular aurora destinations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 /** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */
@@ -66,7 +66,7 @@ const DEFAULT_CITY = CITIES[0].id;
 /** 資料中的時刻，附有時差 */
 export const timeSchema = z.iso.datetime({ offset: true });
 
-/** 每個資源都接受的參數；不認得的參數視為錯誤，避免默默回傳預設城市的資料 */
+/** 除了以 place 選地點的極光，每個資源都接受的參數；不認得的參數視為錯誤，避免默默回傳預設城市的資料 */
 export const commonInput = z.strictObject({
   city: z
     .enum(CITIES.map(({ id }) => id))

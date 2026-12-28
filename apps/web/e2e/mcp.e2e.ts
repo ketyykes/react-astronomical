@@ -1,10 +1,12 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { expect, test } from "@playwright/test";
 
+import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
 import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
+  "get_aurora_forecast",
   "get_birthday_sky",
   "get_constellations",
   "get_deep_space_probes",
@@ -49,12 +51,19 @@ test("mcp_lists_read_only_tools", async () => {
       expect(title, name).toBeTruthy();
       expect(description, name).toBeTruthy();
       expect(annotations?.readOnlyHint, name).toBe(true);
-      // 除了生日的日期，參數都有預設值或可省略，並列出可用的城市
+      // 除了生日的日期，參數都有預設值或可省略，並列出可用的城市或極光地點
       expect(inputSchema.required ?? [], name).toEqual(name === "get_birthday_sky" ? ["date"] : []);
-      expect(inputSchema.properties?.city, name).toMatchObject({
-        enum: CITIES.map(({ id }) => id),
-        default: "taipei",
-      });
+      if (name === "get_aurora_forecast") {
+        expect(inputSchema.properties?.place, name).toMatchObject({
+          enum: AURORA_PLACES.map(({ id }) => id),
+          default: "yellowknife",
+        });
+      } else {
+        expect(inputSchema.properties?.city, name).toMatchObject({
+          enum: CITIES.map(({ id }) => id),
+          default: "taipei",
+        });
+      }
       expect(outputSchema?.required, name).toEqual(["data", "meta"]);
     }
     // 已有 format 的欄位不附正規表示式，避免工具清單佔用代理程式的上下文
@@ -120,7 +129,7 @@ test("mcp_tool_reports_invalid_city", async () => {
 test("mcp_tool_reports_missing_source", async () => {
   const client = await connect(NO_SOURCES_WEB_URL);
 
-  for (const name of ["get_rocket_launches", "get_iss_passes"]) {
+  for (const name of ["get_rocket_launches", "get_iss_passes", "get_aurora_forecast"]) {
     const result = await client.callTool({ name });
     expect(result.isError, name).toBe(true);
     expect(result.structuredContent, name).toBeUndefined();

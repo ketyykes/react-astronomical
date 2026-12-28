@@ -1,3 +1,4 @@
+import aurora from "./aurora";
 import birthday from "./birthday";
 import blackHole from "./black-hole";
 import cities from "./cities";
@@ -26,6 +27,7 @@ import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
 
 export default {
+  aurora,
   birthday,
   "black-hole": blackHole,
   cities,
