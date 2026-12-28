@@ -123,6 +123,35 @@ test("home_links_to_birthday_page", async ({ page }) => {
   await expect(page.getByLabel("出生城市")).toHaveValue("tokyo");
 });
 
+test("home_lists_same_experiments_as_lab", async ({ page }) => {
+  await page.goto("/lab");
+  const expected = await page
+    .getByRole("main")
+    .getByRole("listitem")
+    .getByRole("link")
+    .evaluateAll((links) => links.map((link) => [link.textContent, link.getAttribute("href")]));
+  expect(expected.length).toBeGreaterThan(3);
+
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "宇宙實驗室" });
+  const links = section.getByRole("listitem").getByRole("link");
+  expect(
+    await links.evaluateAll((items) =>
+      items.map((link) => [link.textContent, link.getAttribute("href")]),
+    ),
+  ).toEqual(expected);
+  // 首次畫面用不到，延後載入並預留空間
+  for (const image of await section.locator("img").all()) {
+    await expect(image).toHaveAttribute("loading", "lazy");
+    await expect(image).toHaveAttribute("width", /\d+/);
+    await expect(image).toHaveAttribute("height", /\d+/);
+  }
+
+  await page.goto("/?city=tokyo");
+  await links.filter({ hasText: "黑洞" }).click();
+  await expect(page).toHaveURL("/black-hole?city=tokyo");
+});
+
 test("language_switch_keeps_city", async ({ page }) => {
   await page.goto("/?city=tokyo");
 

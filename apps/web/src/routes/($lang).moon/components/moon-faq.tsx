@@ -1,38 +1,7 @@
-import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { FaqSection } from "@/components/faq-section";
 
-import { ContentSection } from "@/components/content-section";
-import { useCityPath } from "@/hooks/use-city-path";
-
-const QUESTIONS = ["phases", "eclipses", "quarters"] as const;
+const QUESTIONS = { phases: {}, eclipses: { eclipses: "/eclipses" }, quarters: {} };
 
 export function MoonFaq() {
-  const { t } = useTranslation("moon");
-  const getCityPath = useCityPath();
-
-  return (
-    <ContentSection title={t("faq.title")}>
-      <div className="space-y-8">
-        {QUESTIONS.map((id) => (
-          <div key={id}>
-            <h3 className="text-lg font-bold text-balance">{t(`faq.${id}.question`)}</h3>
-            <p className="mt-2 leading-relaxed text-pretty">
-              <Trans
-                t={t}
-                i18nKey={`faq.${id}.answer`}
-                components={{
-                  eclipses: (
-                    <Link
-                      to={getCityPath("/eclipses")}
-                      className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-                    />
-                  ),
-                }}
-              />
-            </p>
-          </div>
-        ))}
-      </div>
-    </ContentSection>
-  );
+  return <FaqSection namespace="moon" questions={QUESTIONS} />;
 }

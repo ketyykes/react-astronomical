@@ -14,6 +14,7 @@ import { buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { ExperimentLinks } from "./components/experiment-links";
 import { PlanetTable } from "./components/planet-table";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
@@ -103,6 +104,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
         />
       </div>
       <UpcomingEvents events={events} city={city} origin={getOrigin(matches)} />
+      <ExperimentLinks />
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={tonight.planets} city={city} />
     </div>

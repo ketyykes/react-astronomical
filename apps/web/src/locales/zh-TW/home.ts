@@ -15,6 +15,7 @@ export default {
     noPlanets: "今晚沒有容易看到的行星。",
   },
   birthday: "也可以看看<birthday>你出生那晚的星空</birthday>。",
+  experiments: { all: "看每個實驗的說明" },
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖",
     moment: "{{date}} {{time}} 的星空。",

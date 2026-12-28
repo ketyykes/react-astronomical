@@ -3,7 +3,7 @@ import z from "zod";
 
 import developers from "../src/locales/zh-TW/developers";
 
-// 外部來源（發射與太空站軌道）來自 fixtures/launch-server.ts
+// 外部來源（發射與太空站軌道）來自 fixtures/source-server.ts
 
 /** 必填的參數補上範例值 */
 function getExampleUrl(path: string) {

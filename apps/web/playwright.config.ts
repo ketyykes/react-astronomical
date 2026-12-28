@@ -2,10 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 import {
   ISS_SOURCE_URL,
-  LAUNCH_SOURCE_PORT,
+  SOURCE_PORT,
   LAUNCH_SOURCE_URL,
-  NO_LAUNCHES_WEB_PORT,
-  NO_LAUNCHES_WEB_URL,
+  NO_SOURCES_WEB_PORT,
+  NO_SOURCES_WEB_URL,
   UNAVAILABLE_SOURCE_URL,
   WEB_PORT,
   WEB_URL,
@@ -49,15 +49,15 @@ export default defineConfig({
   // 只啟動前端；後端 API 由各測試以 page.route 模擬，伺服器端擷取的發射資料與太空站軌道來自假來源
   webServer: [
     {
-      command: "node e2e/fixtures/launch-server.ts",
+      command: "node e2e/fixtures/source-server.ts",
       url: LAUNCH_SOURCE_URL,
-      env: { PORT: String(LAUNCH_SOURCE_PORT) },
+      env: { PORT: String(SOURCE_PORT) },
       reuseExistingServer,
     },
     createWebServer(WEB_PORT, WEB_URL, LAUNCH_SOURCE_URL, ISS_SOURCE_URL, "e2e"),
     createWebServer(
-      NO_LAUNCHES_WEB_PORT,
-      NO_LAUNCHES_WEB_URL,
+      NO_SOURCES_WEB_PORT,
+      NO_SOURCES_WEB_URL,
       UNAVAILABLE_SOURCE_URL,
       UNAVAILABLE_SOURCE_URL,
       "e2e-no-sources",
