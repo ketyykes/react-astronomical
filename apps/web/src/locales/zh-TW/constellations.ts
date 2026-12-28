@@ -83,7 +83,7 @@ export default {
     sgr: "射手座",
     uma: "北斗七星",
     vir: "處女座",
-  },
+  } as Partial<Record<IauConstellationId, string>>,
   months: {
     single: "{{month}}",
     range: "{{from}}到 {{to}}",

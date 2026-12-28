@@ -54,6 +54,16 @@ describe("星座列表", () => {
     expect([...findMatches(" Scorpio ")]).toEqual(["sco"]);
     expect([...findMatches("UMa")]).toEqual(["uma"]);
     expect([...findMatches("北斗")]).toEqual(["uma"]);
+    for (const [query, id] of [
+      ["Southern Cross", "cru"],
+      ["Little Dipper", "umi"],
+      ["little bear", "umi"],
+      ["Great Bear", "uma"],
+      ["swan", "cyg"],
+      ["Northern Cross", "cyg"],
+    ]) {
+      expect([...findMatches(query)], query).toEqual([id]);
+    }
     expect([...findMatches("大")].sort()).toEqual(["cma", "uma"]);
     expect(findMatches("").size).toBe(88);
     expect(findMatches("xyz").size).toBe(0);
