@@ -1,0 +1,224 @@
+---
+name: 觀天 Skywell
+description: 從井底往上看的天空：安靜、聚焦、標示精準
+colors:
+  background: "oklch(0.985 0.006 230)"
+  foreground: "oklch(0.23 0.045 262)"
+  card: "oklch(1 0 0)"
+  primary: "oklch(0.42 0.12 256)"
+  primary-foreground: "oklch(0.985 0.006 230)"
+  secondary: "oklch(0.945 0.018 232)"
+  muted-foreground: "oklch(0.47 0.04 258)"
+  border: "oklch(0.87 0.025 238)"
+  ring: "oklch(0.55 0.13 256)"
+  destructive: "oklch(0.55 0.21 27)"
+  sky: "oklch(0.93 0.03 234)"
+  constellation: "oklch(0.62 0.06 245)"
+  planet: "oklch(0.55 0.19 35)"
+  moon: "oklch(0.6 0.12 85)"
+  background-dark: "oklch(0.17 0.035 262)"
+  foreground-dark: "oklch(0.95 0.012 235)"
+  card-dark: "oklch(0.215 0.042 262)"
+  primary-dark: "oklch(0.84 0.13 82)"
+  primary-foreground-dark: "oklch(0.2 0.04 262)"
+  secondary-dark: "oklch(0.275 0.045 262)"
+  muted-foreground-dark: "oklch(0.75 0.03 240)"
+  border-dark: "oklch(0.36 0.045 260)"
+  ring-dark: "oklch(0.84 0.13 82)"
+  sky-dark: "oklch(0.13 0.04 265)"
+  star-dark: "oklch(0.97 0.01 230)"
+  constellation-dark: "oklch(0.5 0.07 250)"
+  planet-dark: "oklch(0.78 0.15 50)"
+  moon-dark: "oklch(0.93 0.06 95)"
+typography:
+  display:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  headline:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.333
+  title:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.556
+  body:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  label:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.429
+rounded:
+  none: "0px"
+  full: "9999px"
+spacing:
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+  section: "48px"
+components:
+  nav-trigger:
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "0 12px"
+    height: "44px"
+  nav-trigger-open:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.foreground}"
+  select:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "0 40px 0 12px"
+    height: "44px"
+  button-ghost:
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.none}"
+    padding: "0 10px"
+    height: "32px"
+---
+
+# Design System: 觀天 Skywell
+
+## Overview
+
+**Creative North Star: "井底看天"**
+
+坐在井底，抬頭只看得到一小塊天空，但那一塊看得很清楚。每一頁都像那個井口：四周安靜，中間只放一個答案或一張圖，讓人先看見今晚的天空，再決定要不要往下讀。
+
+目前這個意象是用印刷星圖集的手法做出來的：淡藍白的紙、深藍的墨、細線分隔、精準的標示，暗色主題則是觀測夜空。這是現況，不是不能動的規定。之後的設計可以更有「從井裡往上看」的情境感，但夜視紅光模式與「有來源、不誇大」必須留下。
+
+**Key Characteristics:**
+
+- 一頁一個主角：先是一句答案或一張圖，其他內容退到後面
+- 平面、細線、留白，沒有陰影與漸層
+- 顏色有固定意義：圖上的主角、會發光的天體、參考線各有自己的顏色
+- 三種主題地位相同：亮色、暗色、夜視
+
+## Colors
+
+低彩度的藍為底，只用一個強調色；圖上的顏色取自星圖圖例。權杖定義在 `packages/ui/src/styles/globals.css`，結尾是 `-dark` 的是暗色主題的值，程式裡名稱相同、由主題切換。
+
+### Primary
+
+- **墨藍** (oklch(0.42 0.12 256))：亮色主題的強調色，用在目前所在位置的底線、品牌標記與主要按鈕。
+- **燈火黃** (oklch(0.84 0.13 82))：暗色主題的強調色，用途相同；同時是暗色主題的焦點框。
+
+### Neutral
+
+- **圖紙白** (oklch(0.985 0.006 230))：亮色的頁面底色。
+- **夜空** (oklch(0.17 0.035 262))：暗色的頁面底色。
+- **墨色** (oklch(0.23 0.045 262))：亮色的內文。
+- **註記灰藍** (oklch(0.47 0.04 258)，暗色 oklch(0.75 0.03 240))：說明、標籤與次要文字。
+- **圖框線** (oklch(0.87 0.025 238)，暗色 oklch(0.36 0.045 260))：分隔線、邊框與連結底線。
+
+### 圖例
+
+- **行星橘紅** (oklch(0.55 0.19 35)，暗色 oklch(0.78 0.15 50))：圖上的主角，也就是讀者該看的那個點，例如行星、太空站、探測器、小行星與「你」。
+- **月光黃** (oklch(0.6 0.12 85)，暗色 oklch(0.93 0.06 95))：月亮與其他會發光的天體。
+- **星座線** (oklch(0.62 0.06 245)，暗色 oklch(0.5 0.07 250))：參考線與配角，例如星座連線、軌道與刻度。
+- **天空** (oklch(0.93 0.03 234)，暗色 oklch(0.13 0.04 265))：星圖的底色。
+
+### 夜視
+
+底色 `rgb(14 0 0)`、文字 `rgb(255 0 0)`、次要文字 `rgb(215 0 0)`、邊框 `rgb(120 0 0)`。整個畫面再蓋上一層相乘的純紅圖層，圖片與畫布也只剩紅色。
+
+### Named Rules
+
+**The 只剩紅色 Rule.** 夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在紅色圖層之上而漏光，使用前要另外處理。
+
+**The 不靠顏色 Rule.** 任何狀態或分類都要另外有文字、形狀或位置可以分辨，因為夜視模式只有一種顏色。
+
+## Typography
+
+**Display / Body / Label Fonts:** 拉丁字母與數字用 B612（400 與 700），中文用系統黑體（PingFang TC、Microsoft JhengHei、Noto Sans TC）。B612 是為駕駛艙儀表設計的字型，數字清楚，適合以時刻與角度為主的內容。
+
+### Hierarchy
+
+- **Display**（700、手機 2.25rem、640px 以上 3rem、行高 1.25）：每頁一個 h1，直接寫出答案或主題。
+- **Headline**（700、1.5rem）：內容區塊的標題。
+- **Title**（700、1.125rem）：常見問題的題目與清單項目。
+- **Body**（400、1rem、行高 1.625）：內文。
+- **Label**（400、0.875rem）：說明、導覽與資料標籤。0.75rem 只用在圖上標示與頁首的小按鈕。
+- 頁面主角是數字時可以放大，例如火星距離用 `clamp(2rem, 11vw, 8.5rem)`。
+
+### Named Rules
+
+**The 斷行 Rule.** 標題使用 `text-balance`，段落使用 `text-pretty`，避免最後一行只剩一兩個字。
+
+## Layout
+
+- 內容最寬 72rem（`max-w-6xl`）並置中，左右留白 16px，640px 以上 24px。
+- 內容區塊以上方細線開始，間隔 48 到 64px。1024px 以上分兩欄（5fr 與 7fr）：左欄是標題與說明，捲動時留在畫面上；右欄是內容。
+- 斷點：640px、768px、1024px。1024px 以上顯示分類選單，較窄時改為漢堡選單。
+- 320px 寬不可以出現水平捲動。
+
+## Elevation & Depth
+
+元件沒有陰影。層次靠細線與底色的深淺：頁面底色、`card` 與 `popover` 稍亮一階、滑過時用 `secondary`。浮在頁面上的面板加 1px 邊框；側邊選單後方的頁面蓋上 50% 的黑色。
+
+例外：主題選單仍是 shadcn 原本的淡陰影，尚未統一；圖上的文字有一圈底色描邊，可捲動區域的邊緣有淡出遮罩，兩者都是為了看清楚，不是裝飾。
+
+## Shapes
+
+方角。`--radius` 是 0.25rem，但介面用到的 `rounded-none` 與 `rounded-sm` 算出來都是 0；圓形只用於天體、滑桿把手與標記點。主要圖形是圓：星圖的地平線、月面、行星，也是井口。
+
+## Components
+
+### Navigation
+
+安靜地標示位置。分類按鈕高 44px，文字是註記灰藍；目前所在的分類換成墨色並加上 2px 強調色底線。展開的面板有兩欄，每頁一個粗體名稱與一句說明。滑過只換底色，鍵盤焦點是往內縮 2px 的實線框。
+
+### Mobile Menu
+
+1024px 以下由右側滑出，一次列出五類全部頁面，不用逐層展開。連結高 44px，兩欄；字級放大時自動變成一欄。
+
+### Inputs
+
+觀測城市選單高 44px、1px 邊框、方角、16px 文字。焦點時邊框換成 `ring` 色並加上 2px 外框。
+
+### Links
+
+內文連結保留底線，底線用邊框色，滑過時變成文字的顏色；焦點是 2px 實線框。
+
+### Buttons
+
+以透明底的 ghost 為主，滑過換底色。頁首的語言與主題按鈕高 32px，比導覽與表單的 44px 小，是目前還沒統一的地方。
+
+### Content Section
+
+全站的基本結構：上方細線、左標題右內容。常見問題與資料來源也用它，不用卡片。
+
+### Sky Chart（代表元件）
+
+圓形星圖，北在上、東在左。恆星依亮度分級，星座線是細線，行星用主角的橘紅並標上名稱。由伺服器輸出 SVG，跟著主題變色。
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** 讓每一頁的 h1 直接回答問題，或直接說出這頁是什麼。
+- **Do** 在亮色、暗色與夜視三種主題都看過，才算完成。
+- **Do** 用 1px 的 `border` 細線分隔內容。
+- **Do** 讓新的導覽與表單控制項至少 44px 高。
+- **Do** 給每個可操作的元件 2px 的鍵盤焦點框。
+
+### Don't:
+
+- **Don't** 移除夜視紅光模式，或加入會在夜視模式漏出其他顏色的內容。
+- **Don't** 寫沒有來源的數字、誇張的標題或編造的評價。
+- **Don't** 把行星橘紅、月光黃與星座線的顏色拿去當介面裝飾，它們只出現在圖與圖例。
+- **Don't** 用陰影或漸層來做層次。
+- **Don't** 只用顏色表示狀態。
