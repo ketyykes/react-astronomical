@@ -11,7 +11,10 @@ import {
   HYG_CATALOG,
   round,
 } from "@/lib/agent/define-resource.server";
-import { getConstellationChart } from "@/lib/astronomy/constellation-chart.server";
+import {
+  getConstellationChart,
+  getNearbyConstellations,
+} from "@/lib/astronomy/constellation-chart.server";
 import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import {
   type Constellation,
@@ -68,7 +71,7 @@ const detailShape = {
   neighbors: z
     .array(constellationSchema)
     .optional()
-    .describe("Only with id: constellations next to it in the sky"),
+    .describe("Only with id: nearby constellations shown on its chart, most prominent first"),
   areaSquareDegrees: z.number().optional().describe("Only with id"),
   visibleLatitudes: z
     .object({ south: z.number(), north: z.number() })
@@ -118,7 +121,7 @@ function getDetails(
       magnitude: star.magnitude,
       distanceLightYears: star.distanceLightYears && round(star.distanceLightYears, 1),
     })),
-    neighbors: getConstellationChart(id).neighborLabels.map((neighbor) => ({
+    neighbors: getNearbyConstellations(getConstellationChart(id)).map((neighbor) => ({
       id: neighbor.id,
       name: resources[lang].constellations.names[neighbor.id],
     })),

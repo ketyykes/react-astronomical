@@ -87,6 +87,17 @@ test("constellation_resource_matches_page", async ({ request, baseURL }) => {
   for (const neighbor of orion.neighbors) {
     expect(page).toContain(neighbor.name);
   }
+  // 附近的星座與頁面上的清單相同；長蛇座的圖上標了二十幾個，頁面只列最主要的
+  const hydra = await (await request.get("/api/v1/constellations?id=hya")).json();
+  const hydraPage = await (await request.get("/constellations/hya")).text();
+  const [, neighborList] = /附近的星座<\/h3>.*?<dl[^>]*>(.*?)<\/dl>/s.exec(hydraPage)!;
+  const listed = [...neighborList.matchAll(/href="\/constellations\/([a-z]{3})"/g)].map(
+    ([, id]) => id,
+  );
+  expect(listed.length).toBeGreaterThan(0);
+  expect(hydra.data.constellations[0].neighbors.map(({ id }: { id: string }) => id).sort()).toEqual(
+    listed.sort(),
+  );
   if (orion.tonight) {
     const time = new Date(orion.tonight.bestTime).toLocaleTimeString("zh-TW", {
       timeZone: data.city.timeZone,

@@ -305,3 +305,11 @@ export function getConstellationChart(id: IauConstellationId): ConstellationChar
     neighborLabels: neighbors.labels,
   };
 }
+
+// 太多時讀者看不完，只取露出最多的幾個
+const MAX_NEARBY = 8;
+
+/** 附近的星座，由圖上露出最多的開始；頁面的清單與公開 API 共用 */
+export function getNearbyConstellations({ neighborLabels }: ConstellationChart) {
+  return neighborLabels.slice(0, MAX_NEARBY);
+}

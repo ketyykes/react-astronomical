@@ -1,5 +1,8 @@
 import type { Locale } from "@/i18n/config";
-import { getConstellationChart } from "@/lib/astronomy/constellation-chart.server";
+import {
+  getConstellationChart,
+  getNearbyConstellations,
+} from "@/lib/astronomy/constellation-chart.server";
 import type { IauConstellationId } from "@/lib/astronomy/constellation-ids";
 import {
   type Constellation,
@@ -14,7 +17,6 @@ import { CITIES, type City, type CityId } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 import { getProperName, getStarName } from "@/locales/star-names.server";
 
-const MAX_NEIGHBORS = 8;
 const MAX_ELSEWHERE_CITIES = 4;
 // 名稱離圓心比這個近時，算不出有意義的方向（圖的半徑為 100）
 const CENTER_RADIUS = 15;
@@ -121,7 +123,7 @@ export function getConstellationDetails(
     // 城市當地的月份（1–12）
     currentMonth: Number(getLocalDate(now, city.timeZone).slice(5, 7)),
     chart,
-    neighbors: chart.neighborLabels.slice(0, MAX_NEIGHBORS).map((label): Neighbor => ({
+    neighbors: getNearbyConstellations(chart).map((label): Neighbor => ({
       id: label.id,
       azimuth: getChartAzimuth(label),
     })),
