@@ -7,7 +7,12 @@ import { CITIES, resolveCity } from "@/lib/cities";
 import resources from "@/locales";
 
 import { getCityView } from "./constellation-details.server";
-import { type ConstellationText, getAnswerSentences, getPageText } from "./constellation-text";
+import {
+  type ConstellationText,
+  getAnswerSentences,
+  getNextMonthText,
+  getPageText,
+} from "./constellation-text";
 
 const NOW = new Date("2026-12-28T04:00:00Z");
 
@@ -63,5 +68,12 @@ describe("星座頁的文字", () => {
     expect(getAnswer("cru", "london")).toContain("它的中心永遠在地平線下");
     expect(getAnswer("cru", "taipei")).toContain("它的中心最高約 5 度，幾乎貼著地平線");
     expect(getAnswer("cru", "taipei")).toContain("要到北緯約 20 度以南才看得清楚。");
+  });
+
+  test("next_month_in_the_following_year_is_labeled", () => {
+    // 適合的月份只有這個月、今晚又看不到時，下一次是一整年後
+    expect(getNextMonthText(getText("zh-TW"), 4, 4, "zh-TW")).toBe("明年 4月");
+    expect(getNextMonthText(getText("en"), 4, 4, "en")).toBe("April next year");
+    expect(getNextMonthText(getText("zh-TW"), 5, 4, "zh-TW")).toBe("5月");
   });
 });

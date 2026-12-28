@@ -87,6 +87,7 @@ export default {
   months: {
     single: "{{month}}",
     range: "{{from}}到 {{to}}",
+    nextYear: "明年 {{month}}",
   },
   // 中心最高的仰角；接近 0 度與 10 度時不取整數，才不會和看不到的原因矛盾
   heights: { about: "約 {{degrees}} 度", under: "不到 {{degrees}} 度" },

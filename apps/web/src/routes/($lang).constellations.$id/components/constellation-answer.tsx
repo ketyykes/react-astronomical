@@ -20,7 +20,7 @@ export function ConstellationAnswer({
 }) {
   const { t } = useTranslation(["constellations", "common", "cities"]);
   const { locale } = useLocale();
-  const { id, visibility, visibleStars, elsewhere, nightStart } = details;
+  const { id, visibility, visibleStars, elsewhere, nightStart, currentMonth } = details;
   const separator = locale === "en" ? " " : "";
 
   // 英文句子之間需要空格，中文不用
@@ -70,7 +70,7 @@ export function ConstellationAnswer({
     if (!tonight) {
       return t("detail.tonight.none", {
         ...common,
-        month: getNextMonthText(details, locale),
+        month: getNextMonthText(t, visibility.nextMonth!, currentMonth, locale),
       });
     }
 

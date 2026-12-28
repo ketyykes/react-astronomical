@@ -11,6 +11,7 @@ import {
 import type { ChartPoint } from "@/lib/astronomy/sky-chart.server";
 import { getNightStart } from "@/lib/astronomy/tonight.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
+import { getLocalDate } from "@/lib/format-time";
 import { getProperName, getStarName } from "@/locales/star-names.server";
 
 const MAX_NEIGHBORS = 8;
@@ -117,6 +118,8 @@ export function getConstellationDetails(
     }),
     elsewhere: status === "visible" ? [] : getElsewhere(visibleLatitudes),
     nightStart: getNightStart(now, city),
+    // 城市當地的月份（1–12）
+    currentMonth: Number(getLocalDate(now, city.timeZone).slice(5, 7)),
     chart,
     neighbors: chart.neighborLabels.slice(0, MAX_NEIGHBORS).map((label): Neighbor => ({
       id: label.id,

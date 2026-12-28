@@ -45,9 +45,15 @@ export function getVisibleLatitudesText(
   });
 }
 
-/** 下一個適合的月份，例如「7月」 */
-export function getNextMonthText({ visibility }: CityView, locale: Locale): string {
-  return formatMonthName(visibility.nextMonth!, locale);
+/** 下一個適合的月份，例如「7月」；和這個月相同時是一整年後，寫成「明年 7月」 */
+export function getNextMonthText(
+  t: ConstellationText,
+  nextMonth: number,
+  currentMonth: number,
+  locale: Locale,
+): string {
+  const month = formatMonthName(nextMonth, locale);
+  return nextMonth === currentMonth ? t("months.nextYear", { month }) : month;
 }
 
 /** 看不到或看不完整的原因 */

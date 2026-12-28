@@ -85,6 +85,7 @@ export default {
   months: {
     single: "in {{month}}",
     range: "from {{from}} to {{to}}",
+    nextYear: "{{month}} next year",
   },
   heights: { about: "about {{degrees}}°", under: "less than {{degrees}}°" },
   latitudes: {
