@@ -14,6 +14,13 @@ export default {
     planets: "今晚看得到{{planets}}。",
     noPlanets: "今晚沒有容易看到的行星。",
   },
+  // {{window}} 是含日期的時段，用 sky 的 windows
+  cloud: {
+    good: "今晚適合觀星：{{window}} 雲最少，平均雲量 {{cloud}}%。",
+    mixed: "今晚觀星要看運氣：{{window}} 雲最少，平均雲量 {{cloud}}%。",
+    poor: "今晚不適合觀星：天黑後預報雲量都在 {{cloud}}% 以上。",
+    details: "看逐時雲量",
+  },
   more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<milkyWay>今晚看不看得到銀河</milkyWay>和<birthday>你出生那晚的星空</birthday>。",
   history: {
     today: "太空史上的今天：{{year}} 年，<event>{{title}}</event>。",

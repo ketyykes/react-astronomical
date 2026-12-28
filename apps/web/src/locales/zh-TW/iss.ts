@@ -79,9 +79,13 @@ export default {
     startReasons: { shadow: "離開影子", twilight: "天色變暗" },
     endReasons: { shadow: "進入影子", twilight: "天色變亮" },
     minutes: "{{count}} 分鐘",
+    cloud: "雲量 {{percent}}%",
+    cloudMissing: "尚無預報",
     underMinute: "不到 1 分鐘",
     legend:
       "「最值得看」是這 7 天升得最高的一次。「離開影子」與「進入影子」表示太空站在半空中突然出現或消失，沒有標示的是從低空升起或落下。「最高」是看得見的期間裡最高的位置。",
+    cloudNote:
+      "雲量是最高點那個小時的預報，愈低愈容易看到。「尚無預報」是還沒有那個時刻的雲量，預報只到大約兩天半後，資料整理自 <met>MET Norway</met>（<license>CC BY 4.0</license>）。每個小時的雲量在<stargazing>觀星天氣</stargazing>。",
   },
   now: {
     link: "看太空站現在飛到哪裡",
@@ -153,6 +157,6 @@ export default {
     changes: "太空站不時會調整軌道，調整後過境的時刻會跟著改變，出門前請再看一次這一頁。",
     map: "世界地圖與所在地區取自公共領域的 <naturalEarth>Natural Earth</naturalEarth>。地區以約 200 公里見方的格子判定，靠近海岸或邊界時可能是隔壁的地區。",
     limits:
-      "這裡只列出仰角 10 度以上、天色已暗、太空站又照得到陽光的過境，不預報亮度，也沒有考慮天氣、地形與大樓遮擋。",
+      "這裡只列出仰角 10 度以上、天色已暗、太空站又照得到陽光的過境，不預報亮度，除了清單上的雲量預報，也沒有考慮其他天氣、地形與大樓遮擋。",
   },
 };

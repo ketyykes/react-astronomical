@@ -83,9 +83,13 @@ export default {
     startReasons: { shadow: "leaves shadow", twilight: "sky darkens" },
     endReasons: { shadow: "enters shadow", twilight: "sky brightens" },
     minutes: "{{count}} min",
+    cloud: "{{percent}}% cloud",
+    cloudMissing: "no forecast",
     underMinute: "under 1 min",
     legend:
       "“Best pass” is the one that climbs highest in these 7 days. “Leaves shadow” and “enters shadow” mean the station suddenly appears or disappears in mid-sky; unmarked passes rise or set low in the sky. “Highest” is the highest position while the station is visible.",
+    cloudNote:
+      "Cloud cover is the forecast for the hour of the highest point; the lower it is, the better your chances. “No forecast” means there is no cloud data for that time yet, as it only runs about two and a half days ahead. It is based on data from <met>MET Norway</met> (<license>CC BY 4.0</license>). See every hour in the <stargazing>stargazing forecast</stargazing>.",
   },
   now: {
     link: "See where the space station is now",
@@ -159,6 +163,6 @@ export default {
       "The space station adjusts its orbit from time to time, which changes its pass times, so check this page again before you go out.",
     map: "The world map and region names are based on public domain data from <naturalEarth>Natural Earth</naturalEarth>. Regions are looked up on a grid of squares about 200 km wide, so near a coast or border the name may be that of the region next door.",
     limits:
-      "Only passes at least 10° above the horizon, in a dark sky and with the station in sunlight are listed. Brightness is not predicted, and weather, terrain and buildings are not taken into account.",
+      "Only passes at least 10° above the horizon, in a dark sky and with the station in sunlight are listed. Brightness is not predicted, and apart from the cloud forecast in the list, weather, terrain and buildings are not taken into account.",
   },
 } satisfies typeof zhTW;

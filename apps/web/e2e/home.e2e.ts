@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { resolveCity } from "../src/lib/cities";
 import { getTodaysHistory } from "../src/lib/history/history.server";
+import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
@@ -57,6 +58,26 @@ test("home_html_contains_tonight_summary", async ({ request }) => {
   expect(en).toMatch(/<p[^>]*>[^<]*the Sun sets in Taipei at \d{2}:\d{2}[^<]*<\/p>/);
   expect(en).toMatch(/The Moon is in its [a-z ]+ phase, \d+% lit\./);
   expect(en).toMatch(/(You can see [^<]+ tonight|No planets are easy to see tonight)\./);
+});
+
+test("home_shows_cloud_forecast", async ({ request }) => {
+  const response = await request.get("/api/v1/stargazing?city=tokyo");
+  const [tonight] = (await response.json()).data.nights;
+  const html = await getHtml(request, "/?city=tokyo");
+  const line = /<p data-testid="cloud-line"[^>]*>(.*?)<\/p>/s.exec(html)?.[1];
+
+  // 假來源讓東京整晚陰天；天亮前今晚已經過了，不顯示
+  if (tonight.isOver) {
+    expect(line).toBeUndefined();
+  } else {
+    expect(line).toMatch(/今晚不適合觀星[^<]*雲量都在 (<!-- -->)?8\d% 以上/);
+    expect(line).toContain('href="/stargazing?city=tokyo"');
+  }
+
+  // 沒有天氣資料時不顯示，其他內容照常
+  const withoutWeather = await getHtml(request, `${NO_SOURCES_WEB_URL}/`);
+  expect(withoutWeather).not.toContain("cloud-line");
+  expect(withoutWeather).toMatch(/<p[^>]*>[^<]*台北 \d{2}:\d{2} 日落，[^<]*<\/p>/);
 });
 
 test("sky_chart_has_accessible_name", async ({ page }) => {
