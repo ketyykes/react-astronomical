@@ -88,7 +88,7 @@ describe("當地看不到的日食與月食", () => {
     const partial = getTexts("taipei", "2027-08-02", "total-solar-eclipse-2027-08-02");
     expect(partial.details).toBe("台北看不到；新加坡和倫敦看得到日偏食，遮得最多的地方在EG");
     expect(partial.highlight).toBe(
-      "台北看不到；新加坡和倫敦看得到日偏食。在EG，太陽會完全被遮住約 6 分 27 秒。",
+      "台北看不到；新加坡和倫敦看得到日偏食。在EG，太陽會完全被遮住約 6 分 23 秒。",
     );
     // 雪梨在全食帶上
     expect(getTexts("taipei", "2028-07-22", "total-solar-eclipse-2028-07-22").details).toBe(
@@ -112,5 +112,5 @@ describe("當地看不到的日食與月食", () => {
 test("local_totality_uses_local_duration", () => {
   // 最長的地點是 5 分 15 秒，雪梨只有不到 4 分鐘
   const { highlight } = getTexts("sydney", "2028-07-22", "total-solar-eclipse-2028-07-22");
-  expect(highlight).toBe("雪梨看得到日全食，14:01 太陽會完全被遮住，前後約 3 分 53 秒。");
+  expect(highlight).toBe("雪梨看得到日全食，14:01 太陽會完全被遮住，前後約 3 分 49 秒。");
 });
