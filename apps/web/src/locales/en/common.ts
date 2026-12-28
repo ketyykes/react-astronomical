@@ -11,6 +11,7 @@ export default {
     tonight: "Tonight",
     eclipses: "Eclipses",
     meteors: "Meteors",
+    aurora: "Aurora",
     moon: "Moon",
     planets: "Planets",
     iss: "ISS",

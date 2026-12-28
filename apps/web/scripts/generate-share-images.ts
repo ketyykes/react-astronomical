@@ -78,6 +78,9 @@ const FIGURES: Record<PagePath, Figure> = {
       return chart.outerHTML;
     },
   },
+  "/aurora": {
+    render: () => document.querySelector("[data-probability]")!.closest("svg")!.outerHTML,
+  },
   "/moon": {
     render: () => {
       const disc = document.querySelector('main figure [data-testid="moon-lit"]')!.closest("svg")!;
@@ -270,15 +273,15 @@ const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/shar
 );
 const { localizePath, SUPPORTED_LOCALES } =
   await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
-const { ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } = await load<
-  typeof import("../e2e/fixtures/servers")
->("./e2e/fixtures/servers.ts");
+const { AURORA_SOURCE_URLS, ISS_SOURCE_URL, SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } =
+  await load<typeof import("../e2e/fixtures/servers")>("./e2e/fixtures/servers.ts");
 
 Object.assign(process.env, {
   NODE_ENV: "development",
   VITE_SERVER_URL: "http://localhost:3000",
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
+  ...AURORA_SOURCE_URLS,
   PORT: String(SOURCE_PORT),
 });
 await load("./e2e/fixtures/source-server.ts");

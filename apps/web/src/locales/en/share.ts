@@ -11,6 +11,10 @@ export default {
     title: "Meteor showers",
     tagline: "Which night, what time, and whether moonlight gets in the way.",
   },
+  aurora: {
+    title: "Aurora forecast",
+    tagline: "The next three days of activity, dark hours and moonlight.",
+  },
   moon: {
     title: "Moon phases",
     tagline: "What the Moon looks like tonight, and when it is next full.",

@@ -1,0 +1,166 @@
+import i18next from "i18next";
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { MemoryRouter } from "react-router";
+import { describe, expect, test } from "vite-plus/test";
+
+import type { Locale } from "@/i18n/config";
+import type { AuroraForecast } from "@/lib/aurora/aurora-forecast.server";
+import { parseAuroraMap } from "@/lib/aurora/aurora-map.server";
+import { getCurrentKp, getPeakKp, type KpPeriod } from "@/lib/aurora/kp-forecast.server";
+import { getAuroraNights } from "@/lib/aurora/nights.server";
+import { parseOutlook } from "@/lib/aurora/outlook.server";
+import { type AuroraPlaceId, resolveAuroraPlace } from "@/lib/aurora/places";
+import resources from "@/locales";
+
+import { createAuroraMap, createOutlook } from "../../../e2e/fixtures/aurora-sources";
+import { getLocalNights } from "./local-nights.server";
+import Aurora from "./route";
+
+const HOUR = 3_600_000;
+const NOW = new Date("2026-12-28T07:00:00Z");
+
+/** 從 now 所在的時段開始，每 3 小時一筆 */
+function createPeriods(values: number[], start = "2026-12-28T06:00:00Z"): KpPeriod[] {
+  const scales = [null, null, null, null, null, "G1", "G2", "G3", "G4", "G5"] as const;
+  return values.map((kp, index) => ({
+    start: new Date(Date.parse(start) + index * 3 * HOUR),
+    end: new Date(Date.parse(start) + (index + 1) * 3 * HOUR),
+    kp,
+    status: "predicted",
+    stormScale: scales[Math.round(kp)],
+  }));
+}
+
+function render({
+  now = NOW,
+  placeId = "yellowknife",
+  locale = "zh-TW",
+  periods = createPeriods([2, 3]),
+  map = null,
+  outlook = null,
+}: {
+  now?: Date;
+  placeId?: AuroraPlaceId;
+  locale?: Locale;
+  periods?: KpPeriod[] | null;
+  map?: AuroraForecast["map"];
+  outlook?: AuroraForecast["outlook"];
+}): string {
+  const place = resolveAuroraPlace(placeId);
+  const nights = getAuroraNights(now, place, periods);
+  const loaderData = {
+    place,
+    hemisphere: "north",
+    now,
+    kp: periods && {
+      updatedAt: now,
+      periods,
+      current: getCurrentKp(periods, now),
+      peak: getPeakKp(periods, now, periods.at(-1)!.end),
+    },
+    map: map && { ...map, areas: map.areas.north, coastline: "", darkArea: "" },
+    outlook,
+    local: getLocalNights({ nights, map }, place, now),
+  };
+  const i18n = i18next.createInstance();
+  void i18n
+    .use(initReactI18next)
+    .init({ resources, lng: locale, interpolation: { escapeValue: false }, initAsync: false });
+
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter initialEntries={[locale === "en" ? "/en/aurora" : "/aurora"]}>
+        <Aurora {...({ loaderData } as unknown as ComponentProps<typeof Aurora>)} />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+  return html.replace(/<svg.*?<\/svg>/gs, "[svg]").replace(/<[^>]+>/g, "|");
+}
+
+describe("極光頁", () => {
+  test("answer_describes_activity_and_peak", () => {
+    expect(render({ periods: createPeriods([2, 1.33, 3.33]) })).toContain(
+      "目前地磁活動平靜，Kp 2。接下來三天最高是 Kp 3，在 12月28日 20:00 到 23:00（台灣時間）。",
+    );
+    // 三天都平靜時，哪一段最高並不重要
+    expect(render({ periods: createPeriods([1, 1.67, 2.33]) })).toContain(
+      "目前地磁活動平靜，Kp 1。接下來三天預報都平靜，最高 Kp 2。",
+    );
+    // 4.67 在 NOAA 的分級已是 Kp 5（G1）
+    expect(render({ periods: createPeriods([3.33, 4.67]) })).toContain(
+      "目前地磁略有擾動，Kp 3。接下來三天最高是 Kp 5，達到輕微磁暴（G1）",
+    );
+    expect(render({ periods: createPeriods([6.33, 2]) })).toContain(
+      "目前正在發生中等磁暴（G2），Kp 6。接下來三天最高也是 Kp 6。",
+    );
+    expect(render({ periods: createPeriods([4, 5]), locale: "en" })).toContain(
+      "Geomagnetic activity is elevated right now, at Kp 4. The forecast for the next three days peaks at Kp 5, rated G1 (minor geomagnetic storm), on December 28 from 09:00 to 12:00 UTC.",
+    );
+    // 有缺口時只說明預報
+    const gap = render({ periods: createPeriods([3], "2026-12-28T15:00:00Z") });
+    expect(gap).toContain("接下來三天最高是 Kp 3，在 12月28日 23:00 到隔天 02:00（台灣時間）。");
+    expect(gap).not.toContain("目前地磁");
+  });
+
+  test("nights_explain_darkness", () => {
+    // 特羅姆瑟的永晝：不顯示時段
+    const summer = render({
+      now: new Date("2026-06-20T12:00:00Z"),
+      placeId: "tromso",
+      periods: null,
+    });
+    expect(summer).toContain("接下來三晚天色都不夠暗，看不到極光。");
+    expect(summer).not.toContain("進行中");
+
+    // 黃刀鎮當地凌晨 1 點，這一晚正在進行；預報只有 6 小時
+    const winter = render({});
+    expect(winter).toMatch(/12月27日\|.*週日\|.*進行中\|.*到 \d{2}:\d{2}\|/);
+    expect(winter).not.toMatch(/12月27日\|[^天]*天黑\|\|\d{2}:\d{2} 到/);
+    expect(winter).toContain("預報還沒涵蓋整晚");
+    expect(winter).toContain("還沒有預報");
+    expect(winter).toMatch(/\d{2}:\d{2} 到 \d{2}:\d{2}（隔天）/);
+  });
+
+  test("local_nights_report_polar_night_and_daylight", () => {
+    const place = resolveAuroraPlace("tromso");
+    const moon = { illumination: 0.5, visibility: "all" } as const;
+    const local = getLocalNights(
+      { nights: [{ date: "2026-12-28", darkness: "allDay", kp: null, moon }], map: null },
+      place,
+      NOW,
+    );
+    expect(local).toMatchObject({ hoursFromTaipei: -7, hoursFromUtc: 1, isDarkNow: true });
+    expect(local.nights).toEqual([{ date: "2026-12-28", darkness: "allDay", kp: null, moon }]);
+
+    // 荷巴特的傍晚，天還沒黑
+    const text = render({ placeId: "hobart", map: parseAuroraMap(createAuroraMap(NOW)) });
+    expect(text).toContain("那裡現在天色不夠暗，有極光也看不到。");
+    expect(text).toContain("比台灣快 3 小時");
+  });
+
+  test("missing_sources_are_explained_separately", () => {
+    const map = parseAuroraMap(createAuroraMap(NOW));
+    const { issuedAt, days } = parseOutlook(createOutlook(NOW));
+    const outlook = { issuedAt, days: days.filter(({ date }) => date >= "2026-12-28") };
+
+    const withoutMap = render({ outlook });
+    expect(withoutMap).toContain("極光機率地圖暫時取不到");
+    expect(withoutMap).toContain("每 3 小時的 Kp 指數");
+    expect(withoutMap).toContain(
+      "到 1月16日為止，預估最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
+    );
+    expect(withoutMap).not.toContain("模型算出");
+
+    const withoutKp = render({ periods: null, map, outlook });
+    expect(withoutKp).toContain("現在暫時取不到 Kp 預報");
+    expect(withoutKp).toContain("暫時取不到|");
+    expect(withoutKp).toContain("模型算出黃刀鎮上空");
+    expect(withoutKp).not.toContain("每 3 小時的 Kp 指數");
+
+    const withoutOutlook = render({ map });
+    expect(withoutOutlook).toContain("展望暫時取不到");
+    expect(withoutOutlook).toContain("每天最高的 Kp");
+  });
+});
