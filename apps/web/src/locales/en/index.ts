@@ -15,6 +15,7 @@ import moon from "./moon";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
+import share from "./share";
 import sky from "./sky";
 import timeDilation from "./time-dilation";
 import wormhole from "./wormhole";
@@ -37,6 +38,7 @@ export default {
   planets,
   probes,
   regions,
+  share,
   sky,
   "time-dilation": timeDilation,
   wormhole,

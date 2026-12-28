@@ -1,0 +1,38 @@
+import type zhTW from "../zh-TW/share";
+
+export default {
+  home: { title: "Tonight's sky", tagline: "Pick a city and see which stars are overhead." },
+  eclipses: { title: "Eclipses", tagline: "Can you see the next one from your city?" },
+  "meteor-showers": {
+    title: "Meteor showers",
+    tagline: "Which night, what time, and whether moonlight gets in the way.",
+  },
+  moon: {
+    title: "Moon phases",
+    tagline: "What the Moon looks like tonight, and when it is next full.",
+  },
+  planets: {
+    title: "Planets tonight",
+    tagline: "Which ones you can see, when, and where to look.",
+  },
+  iss: { title: "Space station", tagline: "When to look up and see it cross your sky." },
+  launches: { title: "Rocket launches", tagline: "When and where the next rocket lifts off." },
+  probes: {
+    title: "Deep space probes",
+    tagline: "Where the five most distant spacecraft are now.",
+  },
+  mars: { title: "Mars", tagline: "How far away it is, and when to set off." },
+  lab: {
+    title: "Lab",
+    tagline: "Things no one can experience, worked out with real physics.",
+  },
+  wormhole: { title: "Wormhole", tagline: "What you would see if one opened in front of you." },
+  "time-dilation": {
+    title: "Time dilation",
+    tagline: "The faster you fly, the slower your time runs.",
+  },
+  developers: {
+    title: "For developers and AI",
+    tagline: "Astronomy data as JSON, Markdown and MCP. No API key needed.",
+  },
+} satisfies typeof zhTW;

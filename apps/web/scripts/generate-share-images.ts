@@ -1,0 +1,287 @@
+// 重新產生各公開頁面的社群分享圖 public/og/<頁面>.<語系>.jpg
+// 修改版型、頁面圖形或 locales/<語系>/share.ts 後執行：node apps/web/scripts/generate-share-images.ts
+// 需要 Playwright 的 Chromium 與系統內建的中文黑體（目前的圖使用文泉驛正黑，macOS 會改用蘋方）。
+// 會占用 E2E_PORT（預設 5174）起的兩個 port，不可與端對端測試同時執行
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { chromium, type Page } from "@playwright/test";
+import { createServer, runnerImport } from "vite";
+
+// 台北深夜，雙子座升到高處、月亮是眉月；換時刻後要重新檢查每張圖
+const FIXED_TIME = Date.parse("2026-12-12T15:00:00Z");
+const MAX_BYTES = 90 * 1024;
+const QUALITIES = [92, 88, 84, 80, 75, 70];
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const outputDir = new URL("../public/og/", import.meta.url);
+
+type SitePages = typeof import("../src/lib/site-pages");
+type PagePath = SitePages["PUBLIC_PAGES"][number]["path"];
+
+interface Figure {
+  // 圖形所在的頁面，預設為分享圖對應的頁面
+  source?: string;
+  // 取出圖形前的操作，例如切換到要呈現的狀態
+  prepare?: (page: Page) => Promise<void>;
+  // 填滿右側到圖的邊緣，預設為留白置中
+  isFullBleed?: boolean;
+  // 在瀏覽器內執行，回傳圖形的 HTML；會過期的文字要在這裡移除
+  render: () => string;
+}
+
+const FIGURES: Record<PagePath, Figure> = {
+  "/": {
+    render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
+  "/eclipses": {
+    source: "/eclipses/total-solar-eclipse-2027-08-02",
+    isFullBleed: true,
+    render: () => {
+      const scene = document.querySelector('[data-testid="corona"]')!.closest("svg")!;
+      scene.setAttribute("viewBox", "-1.9 -1.9 3.8 3.8");
+      return `<div class="relative size-full bg-sky">${scene.outerHTML}</div>`;
+    },
+  },
+  "/meteor-showers": {
+    // 首頁的星圖放大到雙子座，再疊上首頁天象清單的流星圖示
+    source: "/",
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("main figure svg")!;
+      const meteors = [...document.querySelectorAll("main li svg")].find(
+        (glyph) => glyph.querySelectorAll("path.fill-star").length > 3,
+      )!;
+      chart.querySelectorAll("text").forEach((text) => text.remove());
+      // 星點與流星原本是給小圖看的，放大後要畫細一點
+      chart.querySelectorAll("[stroke-linecap] path").forEach((stars) => {
+        stars.setAttribute("stroke-width", String(Number(stars.getAttribute("stroke-width")) / 2));
+      });
+      meteors.querySelectorAll("path").forEach((meteor) => {
+        meteor.setAttribute("transform", `${meteor.getAttribute("transform")} scale(1 0.25)`);
+      });
+      // 雙子座流星雨的輻射點在北河二旁邊
+      const radiant = { x: -35, y: -13 };
+      chart.setAttribute("viewBox", `${radiant.x - 40} ${radiant.y - 40} 80 80`);
+      chart.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      chart.insertAdjacentHTML(
+        "beforeend",
+        `<g transform="translate(${radiant.x} ${radiant.y}) scale(3.2)">${meteors.innerHTML}</g>`,
+      );
+      return chart.outerHTML;
+    },
+  },
+  "/moon": {
+    render: () => {
+      const disc = document.querySelector('main figure [data-testid="moon-lit"]')!.closest("svg")!;
+      disc.setAttribute("class", "size-full");
+      return disc.outerHTML;
+    },
+  },
+  "/planets": {
+    render: () => {
+      // 七顆行星的清單在前，後面是行星天象
+      const items = [...document.querySelectorAll("main li:has(svg circle):has(h3)")].slice(0, 7);
+      const rows = items.map((item) => {
+        const glyph = item.querySelector("svg")!;
+        glyph.setAttribute("class", "size-18");
+        const name = item.querySelector("h3")!.textContent;
+        return `<li class="flex flex-1 items-center gap-8 text-3xl">${glyph.outerHTML}${name}</li>`;
+      });
+      return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
+    },
+  },
+  "/iss": {
+    isFullBleed: true,
+    render: () => {
+      const map = document.querySelector('[data-testid="iss-marker"]')!.closest("svg")!;
+      map.setAttribute("class", "size-full");
+      map.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      return map.outerHTML;
+    },
+  },
+  "/launches": {
+    // 發射頁沒有圖形，沿用星圖的畫法畫出從地面到軌道的路徑
+    render: () => `
+      <svg viewBox="-103 -103 206 206" class="size-full fill-none">
+        <clipPath id="plate"><circle r="100" /></clipPath>
+        <circle r="100" class="fill-sky" />
+        <g clip-path="url(#plate)">
+          <circle cy="205" r="150" class="fill-constellation/30 stroke-foreground" />
+          <circle cy="205" r="238" stroke-dasharray="3 3" class="stroke-constellation" />
+          <path d="M-45 62C-45 5 -20 -33 40 -29.6" stroke-width="2" class="stroke-primary" />
+        </g>
+        <circle cx="-45" cy="62" r="3" class="fill-primary" />
+        <path d="M0 0L-10 -4L-7.5 0L-10 4Z" transform="translate(46 -28.6) rotate(11)" class="fill-primary" />
+        <circle r="100" class="stroke-foreground" />
+      </svg>`,
+  },
+  "/probes": {
+    render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
+  "/mars": {
+    // 切到下一個出發窗口，畫面會多出飛往火星的軌道
+    prepare: async (page) => {
+      await page.locator("main button[type=button] .tabular-nums").last().click();
+      await page.getByTestId("transfer-orbit").waitFor();
+    },
+    render: () => {
+      const map = document.querySelector('[data-testid="transfer-orbit"]')!.closest("svg")!;
+      // 每組標示的最後一個是當天的距離
+      map.querySelectorAll("g > text:last-child").forEach((text) => text.remove());
+      return map.outerHTML;
+    },
+  },
+  "/lab": {
+    isFullBleed: true,
+    render: () => {
+      const [wormhole, clocks] = document.querySelectorAll("main li :is(img, svg)");
+      wormhole.setAttribute("class", "min-h-0 flex-1 object-cover");
+      clocks.setAttribute("class", "min-h-0 flex-1 bg-sky");
+      return `<div class="flex size-full flex-col divide-y">${wormhole.outerHTML}${clocks.outerHTML}</div>`;
+    },
+  },
+  "/wormhole": {
+    isFullBleed: true,
+    render: () => `<img src="/wormhole.webp" alt="" class="size-full object-cover" />`,
+  },
+  "/time-dilation": {
+    render: () => {
+      const clocks = [...document.querySelectorAll('main svg[viewBox="-50 -50 100 100"]')];
+      const items = clocks.map((clock) => {
+        const name = clock.nextElementSibling!.querySelector("p")!.textContent;
+        clock.classList.remove("max-w-32", "sm:max-lg:w-28");
+        return `<div class="flex-1 text-center text-3xl">${clock.outerHTML}<p class="mt-6">${name}</p></div>`;
+      });
+      return `<div class="flex size-full items-center gap-8">${items.join("")}</div>`;
+    },
+  },
+  "/developers": {
+    render: () => {
+      const paths = [...document.querySelectorAll('main li a[href^="/api/v1/"]')].slice(0, 7);
+      const rows = paths.map(
+        ({ textContent }) =>
+          `<li class="flex flex-1 items-center font-mono text-3xl">${textContent}</li>`,
+      );
+      return `<ul class="ml-auto flex h-full w-115 flex-col divide-y border-y">${rows.join("")}</ul>`;
+    },
+  },
+};
+
+/** 在瀏覽器內執行：把整頁換成分享圖的版型，品牌取自頁首，顏色與字型沿用網站的樣式 */
+function compose(content: {
+  title: string;
+  tagline: string;
+  figure: string;
+  isFullBleed: boolean;
+}) {
+  const brand = document.querySelector("header a")!;
+  const figureClass = content.isFullBleed
+    ? "h-full w-145 shrink-0 border-l"
+    : "mr-12 size-134 shrink-0";
+
+  document.body.innerHTML = `
+    <div class="fixed inset-0 z-50 flex items-center justify-between overflow-hidden bg-background">
+      <div class="flex h-full w-140 flex-col justify-between py-12 pl-14">
+        <div style="zoom: 1.6">${brand.outerHTML}</div>
+        <div>
+          <p class="text-[5rem] leading-[1.15] font-bold text-balance">${content.title}</p>
+          <p class="mt-8 border-t border-foreground pt-6 text-[1.75rem] leading-normal text-balance text-muted-foreground">
+            ${content.tagline}
+          </p>
+        </div>
+      </div>
+      <div class="${figureClass}">${content.figure}</div>
+    </div>`;
+}
+
+// 伺服器與假來源都在這個程序內執行，因此固定 Date 就能讓各頁以同一時刻計算，重跑的結果也相同
+const RealDate = Date;
+globalThis.Date = class extends RealDate {
+  constructor(...args: [] | [string | number | Date]) {
+    if (args.length === 0) {
+      super(FIXED_TIME);
+    } else {
+      super(...args);
+    }
+  }
+  static now() {
+    return FIXED_TIME;
+  }
+} as DateConstructor;
+
+// Node.js 不認得 `@/` 別名，改由 Vite 依 tsconfig 解析
+async function load<Module>(path: string) {
+  const { module } = await runnerImport<Module>(path, { root, resolve: { tsconfigPaths: true } });
+  return module;
+}
+
+const { PUBLIC_PAGES } = await load<SitePages>("./src/lib/site-pages.ts");
+const { getShareImage, SHARE_IMAGE } = await load<typeof import("../src/lib/share-image")>(
+  "./src/lib/share-image.ts",
+);
+const { localizePath, SUPPORTED_LOCALES } =
+  await load<typeof import("../src/i18n/config")>("./src/i18n/config.ts");
+const { ISS_SOURCE_URL, LAUNCH_SOURCE_PORT, LAUNCH_SOURCE_URL, WEB_PORT, WEB_URL } = await load<
+  typeof import("../e2e/fixtures/servers")
+>("./e2e/fixtures/servers.ts");
+
+Object.assign(process.env, {
+  NODE_ENV: "development",
+  VITE_SERVER_URL: "http://localhost:3000",
+  LAUNCH_API_URL: LAUNCH_SOURCE_URL,
+  ISS_TLE_URL: ISS_SOURCE_URL,
+  PORT: String(LAUNCH_SOURCE_PORT),
+});
+await load("./e2e/fixtures/launch-server.ts");
+const server = await createServer({ root, server: { port: WEB_PORT, strictPort: true } });
+await server.listen();
+
+const { width, height } = SHARE_IMAGE;
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: { width, height },
+  colorScheme: "dark",
+  reducedMotion: "reduce",
+});
+await context.clock.setFixedTime(FIXED_TIME);
+
+rmSync(outputDir, { recursive: true, force: true });
+mkdirSync(outputDir, { recursive: true });
+
+for (const { path } of PUBLIC_PAGES) {
+  const { source = path, prepare, isFullBleed = false, render } = FIGURES[path];
+
+  for (const locale of SUPPORTED_LOCALES) {
+    const image = getShareImage(path, locale);
+    const page = await context.newPage();
+    await page.goto(`${WEB_URL}${localizePath(source, locale)}`, { waitUntil: "networkidle" });
+    await prepare?.(page);
+    const figure = await page.evaluate(render);
+    await page.evaluate(compose, {
+      title: image.title,
+      tagline: image.tagline,
+      figure,
+      isFullBleed,
+    });
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+
+    let file: Buffer | undefined;
+    for (const quality of QUALITIES) {
+      file = await page.screenshot({ type: "jpeg", quality });
+      if (file.length <= MAX_BYTES) break;
+    }
+    if (!file || file.length > MAX_BYTES) throw new Error(`${image.path} 超過大小上限`);
+
+    writeFileSync(new URL(`../public${image.path}`, import.meta.url), file);
+    console.log(`${image.path}　${Math.round(file.length / 1024)} KB`);
+    await page.close();
+  }
+}
+
+await browser.close();
+await server.close();
+// 假來源沒有提供關閉的方式
+process.exit();
