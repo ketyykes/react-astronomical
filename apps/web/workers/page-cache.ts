@@ -1,9 +1,13 @@
 import { stripLocalePrefix } from "@/i18n/config";
 import { prefersMarkdown } from "@/lib/prefers-markdown";
 
-// 多久內視為最新，以及最久還能使用多久。頁面含有「現在」的數值，不可放太久
+// 多久內視為最新，以及最久還能使用多久。瀏覽器會補上經過的時間（src/lib/server-clock.ts），但文字與清單仍是產生當時的
 const FRESH_MS = 60_000;
 const MAX_AGE_MS = 10 * 60_000;
+// 過境與發射只有幾分鐘，不使用過期的內容
+const TIME_SENSITIVE_PATH = /^\/(iss|launches)(\/|$)/;
+// 等回應送出後才開始渲染；渲染是連續的運算，太早開始會讓訪客一起等
+const REFRESH_DELAY_MS = 50;
 
 // 需要登入的頁面，以及有自己的快取或流量限制的介面
 const EXCLUDED_PATH = /^\/(login|dashboard|api|mcp)(\/|$)/;
@@ -22,9 +26,10 @@ interface PageCacheOptions {
   waitUntil: (promise: Promise<unknown>) => void;
 }
 
-function isCacheable(request: Request): boolean {
+/** 這個請求的快取最久可以使用多久；不可快取時為 0 */
+function getMaxAge(request: Request): number {
   if (request.method !== "GET") {
-    return false;
+    return 0;
   }
   const { pathname, searchParams } = new URL(request.url);
   let path: string;
@@ -34,14 +39,17 @@ function isCacheable(request: Request): boolean {
       .toLowerCase()
       .replace(/\.data$/, "");
   } catch {
-    return false;
+    return 0;
   }
   path = stripLocalePrefix(path);
   // 網址裡有生日，不可留下
   if (path.startsWith("/birthday") && searchParams.has("date")) {
-    return false;
+    return 0;
   }
-  return !EXCLUDED_PATH.test(path);
+  if (EXCLUDED_PATH.test(path)) {
+    return 0;
+  }
+  return TIME_SENSITIVE_PATH.test(path) ? FRESH_MS : MAX_AGE_MS;
 }
 
 function getKey(request: Request, buildId: string): string {
@@ -86,6 +94,8 @@ function restore(stored: Response, age: number): Response {
     }
   }
   headers.delete(STORED_AT);
+  // 存入時由 Cloudflare 加上的
+  headers.delete("Last-Modified");
   headers.set("Age", String(Math.floor(age / 1000)));
   return new Response(stored.body, { headers });
 }
@@ -98,7 +108,8 @@ export async function serveWithPageCache(
   request: Request,
   { cache, buildId, render, waitUntil }: PageCacheOptions,
 ): Promise<Response> {
-  if (!cache || !isCacheable(request)) {
+  const maxAge = getMaxAge(request);
+  if (!cache || maxAge === 0) {
     return render(request);
   }
   const key = getKey(request, buildId);
@@ -106,9 +117,10 @@ export async function serveWithPageCache(
 
   const stored = await cache.match(key).catch(logError);
   const age = Date.now() - Number(stored?.headers.get(STORED_AT));
-  if (stored && age < MAX_AGE_MS) {
+  if (stored && age < maxAge) {
     if (age >= FRESH_MS) {
       const refresh = async () => {
+        await new Promise((resolve) => setTimeout(resolve, REFRESH_DELAY_MS));
         const response = await render(request);
         if (canStore(response)) {
           await store(cache, key, response);

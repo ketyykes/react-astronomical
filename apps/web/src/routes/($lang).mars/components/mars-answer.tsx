@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { MarsOpposition, MarsStatus } from "@/lib/astronomy/mars.server";
 import { formatFullDate } from "@/lib/format-time";
@@ -14,8 +16,9 @@ export function MarsAnswer({
   status: MarsStatus;
   nextOpposition: MarsOpposition;
 }) {
-  const { t } = useTranslation("mars");
+  const { t } = useTranslation(["mars", "mars-landings"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
 
   return (
     <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
@@ -32,6 +35,12 @@ export function MarsAnswer({
           distance: formatDistance(t, nextOpposition.distanceKm, locale),
         })}
       </p>
+      <Link
+        to={getCityPath("/mars-landings")}
+        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+      >
+        {t("mars-landings:link")}
+      </Link>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { LaunchSchedule } from "@/lib/launches";
+import { createElapsedTimer } from "@/lib/server-clock";
 
 /**
  * 伺服器沒有發射資料時改由瀏覽器取得。
@@ -20,9 +21,9 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
       return;
     }
     let isCurrent = true;
-    // 裝置時鐘可能不準，只取差值加到伺服器的時刻上
-    const start = Date.now();
-    const getNow = () => new Date(serverNow.getTime() + Date.now() - start);
+    // 裝置時鐘可能不準，以伺服器的時刻為準
+    const getElapsed = createElapsedTimer(serverNow);
+    const getNow = () => new Date(serverNow.getTime() + getElapsed());
     setIsLoading(true);
     setHasFailed(false);
     // 只有這時才需要驗證程式，動態載入

@@ -14,7 +14,10 @@ function createCache() {
       const control = response.headers.get("Cache-Control") ?? "";
       expect(control).toMatch(/max-age=\d+/);
       expect(response.headers.has("Set-Cookie")).toBe(false);
-      stored.set(key, new Response(await response.text(), response));
+      const copy = new Response(await response.text(), response);
+      // Cloudflare 會自行加上存入的時間
+      copy.headers.set("Last-Modified", new Date().toUTCString());
+      stored.set(key, copy);
     }),
   };
 }
@@ -57,8 +60,11 @@ describe("頁面快取", () => {
       waitUntil: (promise) => background.push(promise),
     });
     const body = await response.text();
+    // 背景工作在回應送出之後才開始
+    const isRenderedBeforeResponse = render.mock.calls.length > 0;
+    await vi.advanceTimersByTimeAsync(100);
     await Promise.all(background.splice(0));
-    return { body, response };
+    return { body, response, isRenderedBeforeResponse };
   }
 
   test("fresh_page_is_served_without_rendering", async () => {
@@ -69,18 +75,22 @@ describe("頁面快取", () => {
     expect(render).toHaveBeenCalledOnce();
     expect(second.body).toBe(first.body);
     expect(second.response.status).toBe(200);
-    expect(second.response.headers.get("Age")).toBe("40");
-    // 瀏覽器仍然不儲存頁面
-    for (const name of ["Cache-Control", "Content-Type", "Vary"]) {
-      expect(second.response.headers.get(name), name).toBe(first.response.headers.get(name));
-    }
+    // 除了存放的秒數，標頭與第一次完全相同；瀏覽器仍然不儲存頁面
+    const { age, ...headers } = Object.fromEntries(second.response.headers);
+    expect(age).toBe("40");
+    expect(headers).toEqual(Object.fromEntries(first.response.headers));
+    expect(headers["cache-control"]).toBe("no-store");
   });
 
   test("stale_page_is_served_and_refreshed", async () => {
     await get("/moon");
     vi.advanceTimersByTime(5 * 60_000);
-    expect((await get("/moon")).body).toBe("第 1 次");
-    expect(render).toHaveBeenCalledTimes(2);
+    render.mockClear();
+    const stale = await get("/moon");
+    expect(stale.body).toBe("第 1 次");
+    // 訪客不必等渲染
+    expect(stale.isRenderedBeforeResponse).toBe(false);
+    expect(render).toHaveBeenCalledOnce();
     expect((await get("/moon")).body).toBe("第 2 次");
 
     // 背景更新失敗時沿用舊的，不影響訪客
@@ -88,9 +98,23 @@ describe("頁面快取", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     render.mockRejectedValueOnce(new Error("render failed"));
     expect((await get("/moon")).body).toBe("第 2 次");
+    // 錯誤頁不可取代原本的內容
+    render.mockResolvedValueOnce(createPage("出錯了", { status: 500 }));
+    expect((await get("/moon")).body).toBe("第 2 次");
 
     vi.advanceTimersByTime(5 * 60_000);
     expect((await get("/moon")).body).toBe("第 3 次");
+  });
+
+  test("time_sensitive_pages_are_not_served_stale", async () => {
+    // 過境與發射只有幾分鐘，不可用舊的「進行中」
+    for (const path of ["/iss", "/en/launches", "/iss.data?city=tokyo"]) {
+      const { body } = await get(path);
+      vi.advanceTimersByTime(50_000);
+      expect((await get(path)).body, path).toBe(body);
+      vi.advanceTimersByTime(20_000);
+      expect((await get(path)).body, path).not.toBe(body);
+    }
   });
 
   test("versions_are_cached_separately", async () => {
