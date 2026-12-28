@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 // 極光資料來自 fixtures/aurora-sources.ts：隔天 12 時（UTC）起是輕微磁暴，15 時起是強烈磁暴，其餘平靜
@@ -193,7 +193,7 @@ test("aurora_is_in_navigation_and_index", async ({ page, request, baseURL }) => 
     ["/en/aurora", "Sky events", "Aurora"],
   ] as const) {
     await page.goto(path);
-    expect(await getSection(page), path).toEqual({ category, page: name });
+    await expectSection(page, category, name);
 
     for (const width of [320, 390, 768, 1024, 1280, 1536]) {
       await page.setViewportSize({ width, height: 800 });

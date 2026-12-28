@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { getSubsolarPoint } from "../src/lib/landings/subsolar.server";
 import { getDirection, unproject } from "../src/lib/webgl/globe-view";
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 const APOLLO = [11, 12, 14, 15, 16, 17].map((number) => `阿波羅 ${number} 號`);
 
@@ -475,7 +475,7 @@ test("leaving_page_stops_globe", async ({ page }) => {
   const stage = await openGlobe(page);
   // 剛選取時還在轉動
   await stage.getByRole("link", { name: "測量員 7 號", exact: true }).click();
-  await page.getByRole("link", { name: "宇宙實驗室", exact: true }).click();
+  await page.getByRole("link", { name: "實驗室總覽", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("宇宙實驗室");
   await expect(stage).toHaveCount(0);
 
@@ -608,7 +608,7 @@ test("landing_pages_are_linked_and_indexed", async ({ page, request, baseURL }) 
 
   // 登陸頁都在導覽的太空任務
   await page.goto("/mars-landings");
-  expect(await getSection(page)).toEqual({ category: "太空任務", page: "火星登陸地點" });
+  await expectSection(page, "太空任務", "火星登陸地點");
   await page.goto("/moon-landings");
-  expect(await getSection(page)).toEqual({ category: "太空任務", page: "月球登陸地點" });
+  await expectSection(page, "太空任務", "月球登陸地點");
 });

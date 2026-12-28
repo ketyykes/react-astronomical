@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { getPosition } from "../src/routes/($lang).exoplanets/chart-scale";
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 const ANSWER =
   "截至 2026年12月28日，已確認的系外行星有 6,488 顆。離地球最近的是比鄰星 b，距離 4.24 光年。";
@@ -237,7 +237,7 @@ test("chart_failure_keeps_page_usable", async ({ page }) => {
 
 test("shared_planet_outside_lists_is_loaded_on_phone", async ({ page }) => {
   // 英文版的圖在第一個畫面之外，還沒捲到時不載入全部行星
-  await page.setViewportSize({ width: 320, height: 480 });
+  await page.setViewportSize({ width: 320, height: 400 });
   const requests: string[] = [];
   page.on("request", (request) => {
     if (request.url().endsWith("/data/exoplanets.json")) {
@@ -443,5 +443,5 @@ test("exoplanet_page_is_linked_and_indexed", async ({ page, request, baseURL }) 
 
   // 在導覽的位置
   await page.goto("/exoplanets");
-  expect(await getSection(page)).toEqual({ category: "星球", page: "系外行星" });
+  await expectSection(page, "星球", "系外行星");
 });

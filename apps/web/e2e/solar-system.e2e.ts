@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 const PLANETS = ["水星", "金星", "地球", "火星", "木星", "土星", "天王星", "海王星"];
 const ANSWER =
@@ -344,7 +344,7 @@ test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("從上方看太陽系");
     await expect(page).toHaveURL("/solar-system?city=tokyo");
-    expect(await getSection(page)).toEqual({ category: "星球", page: "太陽系" });
+    await expectSection(page, "星球", "太陽系");
   }
 });
 

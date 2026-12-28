@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 const PAGES = [
   "/",
@@ -101,11 +101,11 @@ test("navigation_marks_current_section", async ({ page }) => {
     ["/en/constellations/ori", "Tonight", "Constellations"],
   ] as const) {
     await page.goto(path);
-    expect(await getSection(page), path).toEqual({ category, page: current });
+    await expectSection(page, category, current);
   }
   // 不屬於任何分類
   await page.goto("/developers");
-  expect(await getSection(page)).toEqual({ category: null, page: null });
+  await expectSection(page, null, null);
 });
 
 test("navigation_fits_every_width", async ({ page }) => {

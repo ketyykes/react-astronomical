@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 const LAST_YEAR = 2035;
 
@@ -257,5 +257,5 @@ test("year_pages_are_indexed_and_linked", async ({ page, request, baseURL }) => 
   await expect(link).toHaveAttribute("href", `/calendar/${year}?city=new-york`);
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${year} 年天象`);
-  expect(await getSection(page)).toEqual({ category: "天象", page: "整年天象" });
+  await expectSection(page, "天象", "整年天象");
 });

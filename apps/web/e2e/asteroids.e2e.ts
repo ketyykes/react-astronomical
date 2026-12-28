@@ -2,7 +2,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { expect, test, type Page } from "@playwright/test";
 
 import { getLayoutShift, TRACK_LAYOUT_SHIFT } from "./fixtures/layout-shift";
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 // 名單來自 fixtures/asteroid-source.ts：共 11 顆，第一顆在隔天 12:23（UTC）掠過
@@ -255,5 +255,5 @@ test("asteroid_resource_matches_page", async ({ page, request, baseURL }) => {
   await page.goto("/solar-system");
   await page.getByRole("link", { name: "看接下來會接近地球的小行星" }).click();
   await expect(page).toHaveURL("/asteroids");
-  expect(await getSection(page)).toEqual({ category: "星球", page: "近地小行星" });
+  await expectSection(page, "星球", "近地小行星");
 });

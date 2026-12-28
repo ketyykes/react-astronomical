@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { getSection } from "./fixtures/navigation";
+import { expectSection } from "./fixtures/navigation";
 
 test("lab_lists_experiments", async ({ page }) => {
   for (const [path, experiments] of [
@@ -39,17 +39,17 @@ test("lab_lists_experiments", async ({ page }) => {
 });
 
 test("lab_navigation_covers_experiments", async ({ page }) => {
-  for (const path of [
-    "/lab",
-    "/black-hole",
-    "/wormhole",
-    "/time-dilation",
-    "/gravity",
-    "/scale",
-    "/birthday",
+  for (const [path, name] of [
+    ["/lab", "實驗室總覽"],
+    ["/black-hole", "黑洞"],
+    ["/wormhole", "蟲洞"],
+    ["/time-dilation", "時間膨脹"],
+    ["/gravity", "星球重力"],
+    ["/scale", "宇宙有多大"],
+    ["/birthday", "生日星空"],
   ]) {
     await page.goto(path);
-    expect((await getSection(page)).category, path).toBe("宇宙實驗室");
+    await expectSection(page, "宇宙實驗室", name);
   }
 
   // 實驗頁的麵包屑回到索引

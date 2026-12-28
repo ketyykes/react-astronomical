@@ -215,7 +215,7 @@ test("browser_reuses_pending_launch_request", async ({ page, request }) => {
   await page.keyboard.press("Escape");
 
   // 開發模式在站內換頁時會執行兩次 effect，仍只請求一次
-  await page.getByRole("link", { name: "發射", exact: true }).click();
+  await page.getByRole("link", { name: "火箭發射", exact: true }).click();
   await expect(page.getByRole("region", { name: "發射倒數" })).toBeVisible();
   expect(requestCount).toBe(1);
 });

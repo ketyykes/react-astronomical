@@ -109,7 +109,7 @@ test("busy_error_page_offers_reload", async ({ page }) => {
     await expect(async () => {
       if (!page.url().includes("/moon")) await page.goto(path);
       await page.waitForLoadState("networkidle");
-      await page.getByRole("banner").getByRole("link", { name: link }).first().click();
+      await page.getByRole("contentinfo").getByRole("link", { name: link }).click();
       await expect(main).toContainText(text, { timeout: 2000 });
     }).toPass();
     await expect(main).not.toContainText("Service Unavailable");
