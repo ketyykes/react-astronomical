@@ -20,8 +20,13 @@ async function fetchLaunches(now: Date): Promise<LaunchData> {
 
 const loadLaunches = createCachedLoader(fetchLaunches, LAUNCHES_CACHE_TTL_MS);
 
+let pending: ReturnType<typeof loadLaunches> | null = null;
+
 /** 由瀏覽器直接向來源取得發射時程；拿不到時為 null */
-export async function loadBrowserSchedule() {
-  const now = new Date();
-  return createLaunchSchedule(await loadLaunches(now), now);
+export async function loadBrowserSchedule(now: Date) {
+  // 取得期間離開再回來時沿用同一個請求，避免浪費訪客的額度
+  pending ??= loadLaunches(now).finally(() => {
+    pending = null;
+  });
+  return createLaunchSchedule(await pending, now);
 }

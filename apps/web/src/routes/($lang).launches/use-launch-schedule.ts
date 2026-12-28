@@ -19,25 +19,28 @@ export function useLaunchSchedule(serverSchedule: LaunchSchedule | null, serverN
       return;
     }
     let isCurrent = true;
+    // 裝置時鐘可能不準，只取差值加到伺服器的時刻上
+    const start = Date.now();
+    const getNow = () => new Date(serverNow.getTime() + Date.now() - start);
     setIsLoading(true);
     // 只有這時才需要驗證程式，動態載入
     import("./browser-launches")
-      .then(({ loadBrowserSchedule }) => loadBrowserSchedule())
+      .then(({ loadBrowserSchedule }) => loadBrowserSchedule(getNow()))
       .catch(() => null)
       .then((schedule) => {
         if (isCurrent) {
           // 倒數從取得資料的時刻起算
-          setBrowserData(schedule && { schedule, now: new Date() });
+          setBrowserData(schedule && { schedule, now: getNow() });
           setIsLoading(false);
         }
       });
     return () => {
       isCurrent = false;
     };
-  }, [isMissing]);
+  }, [isMissing, serverNow]);
 
   if (isMissing && browserData) {
-    return { ...browserData, isLoading };
+    return { ...browserData, isLoading: false };
   }
   return { schedule: serverSchedule, now: serverNow, isLoading };
 }

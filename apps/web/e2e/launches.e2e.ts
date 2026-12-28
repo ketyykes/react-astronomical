@@ -156,8 +156,11 @@ test("browser_loads_launches_when_server_cannot", async ({ page, request }) => {
   await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
   const status = page.getByRole("main").getByRole("status");
   await expect(status).toHaveText("正在從你的瀏覽器直接取得發射資料");
-  // 自訂的 User-Agent 會觸發 CORS 預檢，來源不一定允許
-  expect((await sourceRequest).headers()["user-agent"]).toContain("Mozilla");
+  // 只能有瀏覽器自己加的標頭；自訂標頭會觸發 CORS 預檢，來源不一定允許
+  const customHeaders = Object.keys((await sourceRequest).headers()).filter(
+    (name) => !/^(user-agent|referer|origin|accept.*|sec-.*)$/.test(name),
+  );
+  expect(customHeaders).toEqual([]);
 
   release();
   await expect(page.getByText(/^下一次發射是 .*Vega-C 火箭從法屬圭亞那太空中心發射/)).toBeVisible();
@@ -168,6 +171,31 @@ test("browser_loads_launches_when_server_cannot", async ({ page, request }) => {
   await expect(page.getByRole("region", { name: "資料來源" })).toContainText("更新於");
   await expect(page.getByText("現在暫時無法取得發射資料")).toHaveCount(0);
   await expect(status).toBeEmpty();
+});
+
+test("browser_loaded_countdown_ignores_device_clock", async ({ page, request }) => {
+  const body = await (await request.get(LAUNCH_SOURCE_URL)).text();
+  let requestCount = 0;
+  await page.route(SOURCE_PATTERN, (route) => {
+    requestCount += 1;
+    return route.fulfill({
+      body,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  const getSpoken = (html: string) =>
+    getText(html).match(/距離發射還有 \d 天( \d{1,2} 小時)?/)?.[0];
+  const expected = getSpoken(await getHtml(request, "/launches"));
+  expect(expected).toBeDefined();
+
+  // 裝置時鐘快 4 天，倒數與下一次發射仍和伺服器一致
+  await page.clock.install({ time: Date.now() + 4 * 86_400_000 });
+  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  await expect(page.getByRole("region", { name: "發射倒數" })).toContainText(expected!);
+  await expect(page.getByText(/^下一次發射是 .*Vega-C/)).toBeVisible();
+  // 嚴格模式會執行兩次 effect，仍只請求一次
+  expect(requestCount).toBe(1);
 });
 
 test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
