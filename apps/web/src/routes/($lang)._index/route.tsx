@@ -129,6 +129,8 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           caption={t("chart.moment", chartMoment)}
         />
       </div>
+      <TonightTimes tonight={tonight} city={city} />
+      <PlanetTable planets={tonight.planets} city={city} />
       <UpcomingEvents
         events={events}
         calendarYear={calendarYear}
@@ -138,8 +140,6 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
       <HistoryLine event={history} />
       <ExperimentLinks />
       <SpaceMaps />
-      <TonightTimes tonight={tonight} city={city} />
-      <PlanetTable planets={tonight.planets} city={city} />
     </div>
   );
 }
