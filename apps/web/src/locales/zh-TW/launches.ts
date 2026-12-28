@@ -19,6 +19,7 @@ export default {
     next: "下一次發射是 {{when}}，{{rocket}} 火箭從{{site}}發射，執行 <original>{{mission}}</original> 任務。",
     nextWithoutMission: "下一次發射是 {{when}}，{{rocket}} 火箭從{{site}}發射，任務內容尚未公布。",
     undetermined: "近期發射的時間都還沒確定，目前只知道大約的月份、季度或年份。",
+    loading: "正在從你的瀏覽器直接取得發射資料",
     missing:
       "現在暫時無法取得發射資料，請過一陣子再回來看。也可以直接到 <spaceDevs>The Space Devs</spaceDevs> 或 <spaceLaunchNow>Space Launch Now</spaceLaunchNow> 查詢最新時程。",
   },

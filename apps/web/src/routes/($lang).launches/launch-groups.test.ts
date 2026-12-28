@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 
 import { groupLaunches } from "./launch-groups";
 

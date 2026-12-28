@@ -6,7 +6,7 @@ import {
   getNextLaunch,
   getUpcomingLaunches,
 } from "./launch-time";
-import type { Launch } from "./launches.server";
+import type { Launch } from "./launches";
 
 const NOW = new Date("2027-01-15T12:00:00Z");
 

@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 
 import { formatNextLaunchTime, getSiteName } from "./format-launch";
 

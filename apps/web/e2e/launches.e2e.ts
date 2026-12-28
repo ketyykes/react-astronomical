@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
+import { LAUNCH_SOURCE_URL, NO_LAUNCHES_WEB_URL } from "./fixtures/servers";
 
 // 發射資料來自 fixtures/launch-server.ts：日期相對於今天，時刻固定
 
@@ -10,6 +10,9 @@ async function getHtml(request: APIRequestContext, path: string) {
   expect(response.status(), path).toBe(200);
   return response.text();
 }
+
+// 伺服器沒有資料時，瀏覽器直接請求的正式來源
+const SOURCE_PATTERN = "https://ll.thespacedevs.com/**";
 
 /** 去除標籤與 React 的註解節點，方便比對含有標記的完整句子 */
 function getText(html: string) {
@@ -132,6 +135,64 @@ test("launch_page_explains_missing_data", async ({ request }) => {
   expect(html).toContain('href="https://thespacedevs.com/"');
   expect(html).toContain('href="https://spacelaunchnow.app/"');
   expect(html).not.toContain("後續發射");
+});
+
+test("browser_loads_launches_when_server_cannot", async ({ page, request }) => {
+  const body = await (await request.get(LAUNCH_SOURCE_URL)).text();
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(SOURCE_PATTERN, async (route) => {
+    await released;
+    await route.fulfill({
+      body,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  const sourceRequest = page.waitForRequest(SOURCE_PATTERN);
+
+  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  const status = page.getByRole("main").getByRole("status");
+  await expect(status).toHaveText("正在從你的瀏覽器直接取得發射資料");
+  // 自訂的 User-Agent 會觸發 CORS 預檢，來源不一定允許
+  expect((await sourceRequest).headers()["user-agent"]).toContain("Mozilla");
+
+  release();
+  await expect(page.getByText(/^下一次發射是 .*Vega-C 火箭從法屬圭亞那太空中心發射/)).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "後續發射" }).getByRole("listitem"),
+  ).not.toHaveCount(0);
+  await expect(page.getByRole("region", { name: "發射倒數" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "資料來源" })).toContainText("更新於");
+  await expect(page.getByText("現在暫時無法取得發射資料")).toHaveCount(0);
+  await expect(status).toBeEmpty();
+});
+
+test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
+  await page.route(SOURCE_PATTERN, (route) => route.fulfill({ status: 429 }));
+  const sourceResponse = page.waitForResponse(SOURCE_PATTERN);
+
+  await page.goto(`${NO_LAUNCHES_WEB_URL}/launches`);
+  await sourceResponse;
+  await expect(page.getByRole("main").getByRole("status")).toBeEmpty();
+  const explanation = page.getByText("現在暫時無法取得發射資料");
+  await expect(explanation.getByRole("link", { name: "Space Launch Now" })).toBeVisible();
+});
+
+test("browser_does_not_request_source_when_server_has_data", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route(SOURCE_PATTERN, (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+
+  await page.goto("/launches");
+  const seconds = page.getByTestId("countdown-seconds");
+  // 倒數開始跳動代表已完成 hydration，effect 都執行過了
+  await expect(seconds).not.toHaveText((await seconds.textContent())!);
+  expect(requests).toEqual([]);
 });
 
 test("countdown_updates_every_second", async ({ request, page }) => {

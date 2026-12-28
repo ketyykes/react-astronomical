@@ -22,6 +22,7 @@ export default {
       "The next launch is {{rocket}} on {{when}}, lifting off from {{site}}. Its mission has not been announced.",
     undetermined:
       "None of the upcoming launches has a firm date yet. So far only an approximate month, quarter or year is known.",
+    loading: "Fetching launch data directly from your browser",
     missing:
       "Launch data is temporarily unavailable. Please check back in a while, or look up the latest schedule at <spaceDevs>The Space Devs</spaceDevs> or <spaceLaunchNow>Space Launch Now</spaceLaunchNow>.",
   },

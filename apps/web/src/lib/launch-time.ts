@@ -1,4 +1,4 @@
-import type { Launch } from "./launches.server";
+import type { Launch } from "./launches";
 
 export type LaunchTimePrecision = "exact" | "hour" | "date" | "month" | "quarter" | "year";
 

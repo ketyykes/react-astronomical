@@ -1,6 +1,6 @@
 import { getLocalDate } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 
 /** 群組的排序鍵：月份為 YYYY-MM，季與年接在所屬期間最後一個月之後 */
 function getGroupKey({ net, precision }: Launch, timeZone: string): string {

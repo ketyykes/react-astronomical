@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 
 import { getOrbitName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";

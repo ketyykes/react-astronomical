@@ -15,20 +15,12 @@ import { LaunchFaq } from "./components/launch-faq";
 import { LaunchList } from "./components/launch-list";
 import { LaunchSource } from "./components/launch-source";
 import { NextLaunchFacts } from "./components/next-launch-facts";
-
-async function getSchedule(now: Date) {
-  const schedule = await getLaunchSchedule(now);
-  if (!schedule) {
-    return null;
-  }
-  const { upcoming, next, updatedAt } = schedule;
-  return { next, later: upcoming.filter((launch) => launch !== next), updatedAt };
-}
+import { useLaunchSchedule } from "./use-launch-schedule";
 
 export async function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
-  return { city, now, schedule: await getSchedule(now) };
+  return { city, now, schedule: await getLaunchSchedule(now) };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -52,7 +44,9 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Launches({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("launches");
-  const { city, now, schedule } = loaderData;
+  const { city } = loaderData;
+  const { schedule, now, isLoading } = useLaunchSchedule(loaderData.schedule, loaderData.now);
+  const later = schedule?.upcoming.filter((launch) => launch !== schedule.next) ?? [];
   const countdownTarget = getCountdownTarget(schedule?.next ?? null);
 
   return (
@@ -65,14 +59,20 @@ export default function Launches({ loaderData }: Route.ComponentProps) {
           {schedule && <CityPicker cityId={city.id} />}
         </div>
         <div className="space-y-8">
-          {schedule ? <LaunchAnswer next={schedule.next} city={city} /> : <MissingLaunches />}
+          <div>
+            {schedule ? <LaunchAnswer next={schedule.next} city={city} /> : <MissingLaunches />}
+            {/* 內容改變時才會報讀，所以沒有文字時也要保留 */}
+            {loaderData.schedule === null && (
+              <p role="status" className="mt-4 text-muted-foreground empty:mt-0">
+                {isLoading && t("answer.loading")}
+              </p>
+            )}
+          </div>
           {schedule?.next && <NextLaunchFacts launch={schedule.next} />}
         </div>
       </div>
       {countdownTarget && <LaunchCountdown target={countdownTarget} now={now} />}
-      {schedule && schedule.later.length > 0 && (
-        <LaunchList launches={schedule.later} city={city} />
-      )}
+      {later.length > 0 && <LaunchList launches={later} city={city} />}
       <LaunchFaq />
       {schedule && <LaunchSource updatedAt={schedule.updatedAt} city={city} />}
     </div>

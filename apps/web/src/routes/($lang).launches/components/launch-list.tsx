@@ -5,7 +5,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatMonth } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 
 import { groupLaunches } from "../launch-groups";
 import { formatLaunchTime, getOrbitName, getSiteName } from "./format-launch";

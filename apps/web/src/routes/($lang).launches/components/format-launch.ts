@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 import type { Locale } from "@/i18n/config";
 import { formatDate, formatMonth, formatTime } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
-import type { Launch } from "@/lib/launches.server";
+import type { Launch } from "@/lib/launches";
 import type resources from "@/locales";
 
 type LaunchText = (typeof resources)["zh-TW"]["launches"];
