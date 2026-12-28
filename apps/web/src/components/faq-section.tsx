@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -23,10 +22,12 @@ export function FaqSection<N extends FaqNamespace>({
   questions,
 }: {
   namespace: N;
-  questions: Partial<Record<FaqId<N>, Record<string, string>>>;
+  questions: Record<FaqId<N>, Record<string, string>>;
 }) {
-  // 鍵由 props 的型別保證存在，泛型的命名空間無法直接推導
-  const { t } = useTranslation(namespace as FaqNamespace) as unknown as { t: TFunction };
+  // 鍵由 props 的型別保證存在；泛型的命名空間無法讓 i18next 推導，因此當成一般字串
+  const { t } = useTranslation(namespace as FaqNamespace) as unknown as {
+    t: (key: string) => string;
+  };
   const getCityPath = useCityPath();
 
   function createLink(href: string) {
@@ -42,14 +43,14 @@ export function FaqSection<N extends FaqNamespace>({
   }
 
   return (
-    <ContentSection title={t("faq.title" as never)}>
+    <ContentSection title={t("faq.title")}>
       <div className="space-y-8">
-        {Object.entries<Record<string, string>>(questions as never).map(([id, links]) => (
+        {Object.entries<Record<string, string>>(questions).map(([id, links]) => (
           <div key={id}>
-            <h3 className="text-lg font-bold text-balance">{t(`faq.${id}.question` as never)}</h3>
+            <h3 className="text-lg font-bold text-balance">{t(`faq.${id}.question`)}</h3>
             <p className="mt-2 leading-relaxed text-pretty">
               <Trans
-                t={t}
+                t={t as never}
                 i18nKey={`faq.${id}.answer` as never}
                 components={Object.fromEntries(
                   Object.entries(links).map(([tag, href]) => [tag, createLink(href)]),
