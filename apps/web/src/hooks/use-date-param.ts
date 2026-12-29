@@ -11,8 +11,11 @@ export function useDateParam(date: string, defaultDate?: string) {
   // 網址一改變，新內容就到了，之後以 date 為準
   const [selected, setSelected] = useState({ date, key });
 
+  // 只先換成選到的日期，用在會自己改變網址的連結
+  const select = (value: string) => setSelected({ date: value, key });
+
   function setDate(value: string) {
-    setSelected({ date: value, key });
+    select(value);
     setSearchParams(
       (params) => {
         if (value === defaultDate) params.delete("date");
@@ -23,5 +26,5 @@ export function useDateParam(date: string, defaultDate?: string) {
     );
   }
 
-  return [selected.key === key ? selected.date : date, setDate] as const;
+  return [selected.key === key ? selected.date : date, setDate, select] as const;
 }

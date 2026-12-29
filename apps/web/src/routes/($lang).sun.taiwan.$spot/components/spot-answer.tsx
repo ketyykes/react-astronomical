@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
 import { getDirectionKey } from "@/lib/direction";
-import type { SightingClouds } from "@/lib/sun-spots/clouds.server";
 import {
   formatBearing,
   formatSpotTime,
@@ -44,7 +43,7 @@ export function SpotAnswer({ details }: { details: SpotDetails }) {
       </dl>{" "}
       {clouds && (
         <p className="max-w-prose text-lg leading-relaxed font-bold text-pretty">
-          {getCloudText(clouds, t, locale)}
+          {t(`spot.clouds.${clouds.rating}`, { cover: clouds.cover })}
         </p>
       )}{" "}
       <p className="max-w-prose text-lg leading-relaxed text-pretty">
@@ -80,16 +79,4 @@ function getReason(
     return t(`spot.${kind}.high`, { minutes, elevation: elevation.toLocaleString("en") });
   }
   return t(`spot.${kind}.similar`);
-}
-
-// 低雲超過一半時，才說可能是雲海
-const SEA_OF_CLOUDS = 50;
-
-function getCloudText({ cover, rating, below }: SightingClouds, t: SpotText, locale: Locale) {
-  if (below === null) return t(`spot.clouds.${rating}`, { cover });
-
-  const ratings = { clear: "highClear", mixed: "highMixed", cloudy: "highCloudy" } as const;
-  const sentences = [t(`spot.clouds.${ratings[rating]}`, { cover })];
-  if (below >= SEA_OF_CLOUDS) sentences.push(t("spot.clouds.below", { below }));
-  return sentences.join(locale === "en" ? " " : "");
 }

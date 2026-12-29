@@ -6,11 +6,14 @@ const MINUTE = 60_000;
 // 圖的座標：1 度是 10 個單位，左右各畫 12 度
 const UNITS_PER_DEGREE = 10;
 const HALF_SPAN = 12;
+// 天際線每 0.2 度一點
+const SAMPLES_PER_DEGREE = 5;
 // 分鐘；間隔再短，手機上的時刻會疊在一起
 const SUN_INTERVAL = 15;
 const SUN_COUNT = 3;
-// 最高的太陽與天際線上方、平坦的地平線與最低的天際線下方留白（度）
-const MARGIN = 1.5;
+// 最高的太陽與天際線上方、平坦的地平線與最低的天際線下方留白（度）；下方要放得下一行字
+const TOP_MARGIN = 1.5;
+const BOTTOM_MARGIN = 2;
 
 export interface FigurePoint {
   x: number;
@@ -20,8 +23,8 @@ export interface FigurePoint {
 export interface SkylineFigure {
   width: number;
   height: number;
-  // 天際線以下的範圍
-  terrain: string;
+  // 由左到右、間隔相同的天際線縱座標，頭尾在圖的兩邊
+  outline: number[];
   // 太陽每 15 分鐘的位置，第一個是露出來（日出）或消失（日落）的那一刻
   suns: (FigurePoint & { time: number })[];
   // 被山擋住的那一段路徑，由平坦的地平線開始；沒有被擋住時為 null
@@ -51,30 +54,23 @@ export function getSkylineFigure(spot: Spot, sighting: Sighting): SkylineFigure 
     const time = sighting.time + direction * index * SUN_INTERVAL * MINUTE;
     return { time, ...getApparentSun(time, spot) };
   });
-  const samples = Array.from({ length: 2 * HALF_SPAN * 5 + 1 }, (_, index) => {
-    const azimuth = left + index / 5;
-    return { azimuth, altitude: getSkylineAltitude(spot, azimuth) };
-  });
-  const top =
-    Math.max(...samples.map(({ altitude }) => altitude), ...suns.map(({ altitude }) => altitude)) +
-    MARGIN;
-  const bottom = Math.min(...samples.map(({ altitude }) => altitude), 0) - MARGIN;
+  const altitudes = Array.from({ length: 2 * HALF_SPAN * SAMPLES_PER_DEGREE + 1 }, (_, index) =>
+    getSkylineAltitude(spot, left + index / SAMPLES_PER_DEGREE),
+  );
+  const top = Math.max(...altitudes, ...suns.map(({ altitude }) => altitude)) + TOP_MARGIN;
+  const bottom = Math.min(...altitudes, 0) - BOTTOM_MARGIN;
+  const toY = (altitude: number) => round((top - altitude) * UNITS_PER_DEGREE);
   const toPoint = ({ azimuth, altitude }: { azimuth: number; altitude: number }): FigurePoint => ({
     x: round((azimuth - left) * UNITS_PER_DEGREE),
-    y: round((top - altitude) * UNITS_PER_DEGREE),
+    y: toY(altitude),
   });
-  const width = 2 * HALF_SPAN * UNITS_PER_DEGREE;
-  const height = round((top - bottom) * UNITS_PER_DEGREE);
 
   const isInside = (azimuth: number) => azimuth > left + 1 && azimuth < left + 2 * HALF_SPAN - 1;
   const firstTick = Math.ceil(left / 5) * 5;
   return {
-    width,
-    height,
-    terrain: `M0 ${height}L${samples
-      .map(toPoint)
-      .map(({ x, y }) => `${x} ${y}`)
-      .join("L")}L${width} ${height}Z`,
+    width: 2 * HALF_SPAN * UNITS_PER_DEGREE,
+    height: toY(bottom),
+    outline: altitudes.map(toY),
     suns: suns.map((sun) => ({ time: sun.time, ...toPoint(sun) })),
     hidden: isBlocked ? getHiddenPath(spot, sighting).map(toPoint) : null,
     landmarks: spot.landmarks

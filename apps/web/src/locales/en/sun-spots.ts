@@ -11,14 +11,14 @@ export default {
   spots: {
     alishan: { name: "Alishan", place: "Zhushan viewing platform" },
     hehuanshan: { name: "Hehuanshan", place: "the summit of the main peak" },
-    wuling: { name: "Wuling", place: "beside the parking lot" },
+    wuling: { name: "Wuling", place: "the lookout" },
     yushan: { name: "Yushan", place: "the summit of the main peak" },
     taipingshan: { name: "Taipingshan", place: "the viewing deck near the villas" },
     "sun-moon-lake": { name: "Sun Moon Lake", place: "Zhaowu Pier" },
     erliao: { name: "Erliao", place: "the sunrise pavilion" },
     datunshan: { name: "Datunshan", place: "the deck by the navigation station" },
     sandiaojiao: { name: "Cape Sandiao", place: "beside the lighthouse" },
-    waiao: { name: "Wai'ao", place: "the beach" },
+    waiao: { name: "Wai'ao", place: "the beach by the station" },
     qixingtan: { name: "Qixingtan", place: "the seafront" },
     sanxiantai: { name: "Sanxiantai", place: "the shore by the visitor area" },
     taimali: { name: "Taimali", place: "Millennium Dawn Memorial Park" },
@@ -27,7 +27,7 @@ export default {
     lanyu: { name: "Orchid Island", place: "Dongqing Bay" },
     tamsui: { name: "Tamsui", place: "Lover's Bridge at Fisherman's Wharf" },
     gaomei: { name: "Gaomei Wetlands", place: "the start of the boardwalk" },
-    eryanping: { name: "Eryanping Trail", place: "the viewing deck off the Alishan Highway" },
+    eryanping: { name: "Eryanping Trail", place: "the viewing deck about 1 km along the trail" },
     anping: { name: "Anping", place: "the Sunset Platform" },
     sizihwan: { name: "Sizihwan", place: "the beach" },
     guanshan: { name: "Guanshan", place: "the hillside in Hengchun" },
@@ -128,13 +128,6 @@ export default {
         "The forecast is {{cover}}% cloud at that time, so you have a good chance of seeing the Sun.",
       mixed: "The forecast is {{cover}}% cloud at that time, so it is down to luck.",
       cloudy: "The forecast is {{cover}}% cloud at that time, so you may not see the Sun.",
-      highClear:
-        "Above 2,000 m, the forecast is {{cover}}% cloud at that time, so you have a good chance of seeing the Sun.",
-      highMixed:
-        "Above 2,000 m, the forecast is {{cover}}% cloud at that time, so it is down to luck.",
-      highCloudy:
-        "Above 2,000 m, the forecast is {{cover}}% cloud at that time, so you may not see the Sun.",
-      below: "Below 2,000 m it is {{below}}%. Those clouds may be beneath you, as a sea of clouds.",
       pending: "The cloud forecast is only available about two days ahead.",
     },
     skyline: {
@@ -160,7 +153,13 @@ export default {
     place: {
       title: "The exact spot",
       text: "{{place}}, {{elevation}} m above sea level, at {{latitude}}° N, {{longitude}}° E.",
-      note: "In the mountains the ridges are close, so a different spot can change the time by several minutes.",
+      note: "Where mountains or an island are in front, a different spot can change the time by several minutes.",
+      nearby: {
+        wuling:
+          "The two ends of the parking lot next to it are far apart in time. On New Year's Day 2027, the Sun appears at about 7:11 from the southwest corner, but not until about 7:36 from the northeast corner.",
+        waiao:
+          "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day 2027, the Sun appears there at 6:37.",
+      },
       all: "See all the places",
     },
     adjacent: { label: "Other places", previous: "Previous", next: "Next" },
@@ -170,17 +169,17 @@ export default {
     first: {
       question: "Where in Taiwan is the first sunrise of the year?",
       answer:
-        "<museum>According to the Taipei Astronomical Museum</museum>, the first sunrise of 2027 is at 6:28 on Maxishan in Hualien, 3,443 m high and hard to reach. Orchid Island follows at 6:29. The first on low ground on the main island is Longpan Park in Kenting, at 6:33.",
+        "<museum>According to the Taipei Astronomical Museum</museum>, the first sunrise of 2027 is at 6:28 on Maxishan in Hualien, 3,443 m high and hard to reach. Hongtoushan on Orchid Island follows at 6:29. The first on low ground on the main island is Longpan Park in Kenting, at 6:33. High mountains come out about a minute earlier on this page, because it includes the extra bending of light when you look down from a height.",
     },
     news: {
       question: "Why are these times later than the ones in the news?",
       answer:
-        "News reports usually quote when the Sun reaches a flat horizon, without the mountains in front. For Alishan on New Year's Day 2027, <news>the reported time is 6:31</news>. But Yushan is in the way: <railway>the forest railway expects the Sun to appear at Zhushan at 7:05</railway>, one minute from the 7:04 calculated here.",
+        "News reports usually allow for the altitude, but not for the mountains in front. For Alishan on New Year's Day 2027, <news>the reported time is 6:31</news>. But Yushan is in the way: <railway>the forest railway expects the Sun to appear at Zhushan at 7:05</railway>, the same as calculated here.",
     },
     arrive: {
       question: "How early should I get there?",
       answer:
-        "The sky lights up 23 to 26 minutes before sunrise over a flat horizon. This is called first light. To watch it change color, get there before then. Where high mountains are in front, there is a long wait after that: at Sun Moon Lake on New Year's Day, the Sun appears almost an hour and a half after first light.",
+        "The sky lights up 22 to 26 minutes before sunrise over a flat horizon. This is called first light. To watch it change color, get there before then. Where high mountains are in front, there is a long wait after that: at Sun Moon Lake on New Year's Day, the Sun appears almost an hour and a half after first light.",
     },
     safety: {
       question: "Is it safe to look at the rising Sun?",
@@ -191,11 +190,11 @@ export default {
   sources: {
     title: "Sources and limits",
     terrain:
-      "Skylines are calculated from the 30 m elevation data of the <dem>Copernicus DEM</dem>, including the curvature of the Earth and the bending of light. Checked against <railway>the forest railway's year-round table for Zhushan</railway>, more than half of the times are within 1 minute and the largest difference is 6 minutes.",
+      "Skylines are calculated from the 30 m elevation data of the <dem>Copernicus DEM</dem>, including the curvature of the Earth and the bending of light. Checked against <railway>the forest railway's year-round table for Zhushan</railway>, using the middle day of each period, about 80% of the times are within 2 minutes and the largest difference is 5 minutes.",
     places:
       "Locations are from <osm>OpenStreetMap</osm> contributors, and mountain positions are from <wikidata>Wikidata</wikidata>.",
     clouds:
-      "Cloud forecasts are from <met>MET Norway</met>. They are averages over a wide area, so they cannot show clouds far out at sea.",
+      "Cloud forecasts are from <met>MET Norway</met>. They are averages over a wide area, so they cannot show clouds far out at sea, or tell whether clouds are above or below a summit.",
     limits:
       "Trees and buildings within 200 m are not included, nor are the weather, road conditions and opening hours. Check local announcements before you go.",
     notice:

@@ -2,12 +2,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { getStargazing } from "@/lib/astronomy/stargazing.server";
 import { CITIES, resolveCity } from "@/lib/cities";
-import {
-  createForecastLoader,
-  getCloudCover,
-  getCloudLayers,
-  QUICK_WAIT_MS,
-} from "@/lib/weather.server";
+import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
+import { createForecastLoader, getCloudCover, QUICK_WAIT_MS } from "@/lib/weather.server";
 
 const HOUR = 3_600_000;
 // 台北 12/28 傍晚 5 點
@@ -78,30 +74,6 @@ describe("天氣預報", () => {
       const forecast = await createForecastLoader()(taipei, START);
       expect(getCloudCover(forecast, START)).toBe(rounded);
     }
-  });
-
-  test("layered_forecast_is_parsed", async () => {
-    const body = createForecast(START, 90);
-    const [first, second] = body.properties.timeseries;
-    Object.assign(first.data.instant.details, {
-      cloud_area_fraction_low: 89.6,
-      cloud_area_fraction_medium: 4.5,
-      cloud_area_fraction_high: 0,
-    });
-    // 缺少其中一層的項目不用
-    Object.assign(second.data.instant.details, { cloud_area_fraction_low: 10 });
-    fetchMock.mockImplementation(async () => createResponse(body));
-
-    const forecast = await createForecastLoader("complete")(taipei, START);
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/2.0/complete?lat=25.03&lon=121.56");
-    expect(getCloudLayers(forecast, START)).toEqual({ low: 90, medium: 5, high: 0 });
-    expect(getCloudLayers(forecast, hoursLater(1))).toBeNull();
-    expect(getCloudCover(forecast, hoursLater(1))).toBe(90);
-    expect(getCloudLayers(null, START)).toBeNull();
-
-    // 城市的頁面只需要總雲量，用精簡格式
-    await createForecastLoader()(taipei, START);
-    expect(String(fetchMock.mock.calls[1][0])).toContain("/2.0/compact?");
   });
 
   test("forecast_is_cached_per_city", async () => {
@@ -264,10 +236,17 @@ describe("天氣預報", () => {
     }
   });
 
-  test("coordinates_have_at_most_four_decimals", () => {
-    for (const { latitude, longitude } of CITIES) {
-      // 來源會以 403 拒絕五位以上的小數
-      expect(`${latitude},${longitude}`).toMatch(/^-?\d+(\.\d{1,4})?,-?\d+(\.\d{1,4})?$/);
+  test("requests_have_at_most_four_decimals", async () => {
+    fetchMock.mockImplementation(async () => createResponse(createForecast(START, 10)));
+    const load = createForecastLoader();
+    // 看日出日落的地點有五位小數，來源的條款說可能以 403 拒絕
+    for (const place of [...CITIES, ...SUN_SPOTS]) {
+      await load(place, START);
+    }
+
+    expect(fetchMock).toHaveBeenCalledTimes(CITIES.length + SUN_SPOTS.length);
+    for (const [url] of fetchMock.mock.calls) {
+      expect(url).toMatch(/\?lat=-?\d+(\.\d{1,4})?&lon=-?\d+(\.\d{1,4})?$/);
     }
   });
 });

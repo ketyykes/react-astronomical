@@ -11,14 +11,14 @@ export default {
   spots: {
     alishan: { name: "阿里山", place: "祝山觀日平台" },
     hehuanshan: { name: "合歡山", place: "主峰山頂" },
-    wuling: { name: "武嶺", place: "停車場旁" },
+    wuling: { name: "武嶺", place: "瞭望臺" },
     yushan: { name: "玉山", place: "主峰山頂" },
     taipingshan: { name: "太平山", place: "太平山莊旁的觀景台" },
     "sun-moon-lake": { name: "日月潭", place: "朝霧碼頭" },
     erliao: { name: "二寮", place: "二寮觀日亭" },
     datunshan: { name: "大屯山", place: "助航站觀景台" },
     sandiaojiao: { name: "三貂角", place: "燈塔旁" },
-    waiao: { name: "外澳", place: "沙灘" },
+    waiao: { name: "外澳", place: "車站前的沙灘" },
     qixingtan: { name: "七星潭", place: "海邊" },
     sanxiantai: { name: "三仙台", place: "遊憩區海邊" },
     taimali: { name: "太麻里", place: "千禧曙光紀念園區" },
@@ -27,7 +27,7 @@ export default {
     lanyu: { name: "蘭嶼", place: "東清灣" },
     tamsui: { name: "淡水", place: "漁人碼頭情人橋" },
     gaomei: { name: "高美濕地", place: "木棧道入口" },
-    eryanping: { name: "二延平步道", place: "阿里山公路旁的觀景台" },
+    eryanping: { name: "二延平步道", place: "步道約 1 公里處的觀景台" },
     anping: { name: "安平", place: "觀夕平台" },
     sizihwan: { name: "西子灣", place: "沙灘" },
     guanshan: { name: "關山", place: "恆春的山坡上" },
@@ -69,8 +69,8 @@ export default {
     withDate: "{{when}}（{{date}}）",
   },
   list: {
-    // 高山是海拔 1,000 公尺以上
-    answer: "{{when}}最早看得到日出的，高山是{{high}}，{{highTime}}；平地是{{low}}，{{lowTime}}。",
+    // 山上是海拔 1,000 公尺以上
+    answer: "{{when}}最早看得到日出的，山上是{{high}}，{{highTime}}；平地是{{low}}，{{lowTime}}。",
     example:
       "這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 {{time}} 才看得到太陽，比平坦的地平線晚 {{minutes}} 分鐘。",
     sunrise: { title: "看日出", note: "{{date}}看得到太陽的時刻，由早到晚，都是台灣時間。" },
@@ -120,10 +120,6 @@ export default {
       clear: "預報那時候的雲量是 {{cover}}%，看得到太陽的機會很大。",
       mixed: "預報那時候的雲量是 {{cover}}%，看不看得到要碰運氣。",
       cloudy: "預報那時候的雲量是 {{cover}}%，可能看不到太陽。",
-      highClear: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，看得到太陽的機會很大。",
-      highMixed: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，看不看得到要碰運氣。",
-      highCloudy: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，可能看不到太陽。",
-      below: "2,000 公尺以下的雲量是 {{below}}%，這些雲可能在腳下，變成雲海。",
       pending: "雲量預報要到大約兩天前才有。",
     },
     skyline: {
@@ -147,7 +143,13 @@ export default {
     place: {
       title: "計算用的位置",
       text: "{{place}}，海拔 {{elevation}} 公尺，北緯 {{latitude}} 度、東經 {{longitude}} 度。",
-      note: "山區的稜線離得近，換個位置，時刻就可能差好幾分鐘。",
+      note: "前方有山或島時，換個位置，時刻就可能差好幾分鐘。",
+      nearby: {
+        wuling:
+          "旁邊的停車場，兩端差很多：以 2027 年元旦來說，西南角大約 7:11 就看得到太陽，東北角要到 7:36 左右。",
+        waiao:
+          "往南走到外澳服務區前的沙灘，元旦前後龜山島就不會擋在日出的方向。以 2027 年元旦來說，那裡 6:37 就看得到太陽。",
+      },
       all: "看所有地點",
     },
     adjacent: { label: "其他地點", previous: "上一個", next: "下一個" },
@@ -157,17 +159,17 @@ export default {
     first: {
       question: "元旦在台灣哪裡最早看到日出？",
       answer:
-        "<museum>依臺北天文館的計算</museum>，2027 年元旦全台灣最早的是花蓮的馬西山，海拔 3,443 公尺，6:28 日出，但不容易抵達。離島是蘭嶼，6:29。本島的平地是墾丁的龍磐公園，6:33。",
+        "<museum>依臺北天文館的計算</museum>，2027 年元旦全台灣最早的是花蓮的馬西山，海拔 3,443 公尺，6:28 日出，但不容易抵達。離島是蘭嶼的紅頭山，6:29。本島的平地是墾丁的龍磐公園，6:33。這裡的高山時刻會再早 1 分鐘左右，因為從高處往下看時，光線彎曲得比較多，也算了進去。",
     },
     news: {
       question: "為什麼這裡的時刻比新聞寫的晚？",
       answer:
-        "新聞引用的日出，多半是太陽碰到平坦地平線的時刻，沒有算進前方的山。以 2027 年元旦的阿里山為例，<news>新聞寫 6:31</news>；但東邊有玉山擋著，<railway>林業鐵路預估祝山 7:05 才看得到太陽</railway>，和這裡算出的 7:04 差 1 分鐘。",
+        "新聞引用的日出，多半只算進海拔，沒有算進前方的山。以 2027 年元旦的阿里山為例，<news>新聞寫 6:31</news>；但東邊有玉山擋著，<railway>林業鐵路預估祝山 7:05 才看得到太陽</railway>，和這裡算出的時刻相同。",
     },
     arrive: {
       question: "要提早多久到？",
       answer:
-        "天空在平坦地平線的日出前 23 到 26 分鐘就會亮起來，也就是「第一道曙光」。想看天色變化，要在那之前到。前方有高山的地點，天亮之後還要等很久，例如日月潭的元旦，天亮後將近一個半小時才看得到太陽。",
+        "天空在平坦地平線的日出前 22 到 26 分鐘就會亮起來，也就是「第一道曙光」。想看天色變化，要在那之前到。前方有高山的地點，天亮之後還要等很久，例如日月潭的元旦，天亮後將近一個半小時才看得到太陽。",
     },
     safety: {
       question: "可以直接看剛升起的太陽嗎？",
@@ -178,14 +180,14 @@ export default {
   sources: {
     title: "資料來源與限制",
     terrain:
-      "天際線由 <dem>Copernicus DEM</dem> 的 30 公尺高程資料算出，計入地球曲率與大氣折射。以<railway>林業鐵路公布的祝山全年時刻表</railway>核對，一半以上相差 1 分鐘以內，最多差 6 分鐘。",
+      "天際線由 <dem>Copernicus DEM</dem> 的 30 公尺高程資料算出，計入地球曲率與大氣折射。以<railway>林業鐵路公布的祝山全年時刻表</railway>核對，每段日期取中間那天，約八成相差 2 分鐘以內，最多差 5 分鐘。",
     places:
       "地點的位置來自 <osm>OpenStreetMap</osm> 的貢獻者，山峰的位置來自 <wikidata>Wikidata</wikidata>。",
     clouds:
-      "雲量預報來自<met>挪威氣象局（MET Norway）</met>，是一大片天空的平均，看不出遠方海面上有沒有雲。",
+      "雲量預報來自<met>挪威氣象局（MET Norway）</met>，是一大片天空的平均，看不出遠方海面上有沒有雲，也分不出雲在山頂的上面還是下面。",
     limits:
       "沒有算進 200 公尺內的樹與建築，也沒有考慮天氣、路況與開放時間，出發前請再看當地的公告。",
     notice:
-      "高程資料的授權聲明：Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 負責 Copernicus 計畫的機構，不對這些資料的使用負任何責任。",
+      "高程資料的授權聲明：Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 依法或受委託負責 Copernicus 計畫的機構，對 Copernicus WorldDEM-30 的任何使用都不負任何責任。",
   },
 };

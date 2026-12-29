@@ -5,8 +5,8 @@
 - [x] 1.1 產生資料：`scripts/generate-sun-horizons.ts`、地點與山峰清單、`horizon-data.json`
 - [x] 1.2 RED: write tests `horizon_matches_known_peaks`, `sighting_matches_alishan_timetable`, `sighting_matches_museum_at_the_coast`, `summit_sees_the_sun_earlier`
 - [x] 1.3 GREEN: `lib/sun-spots/`
-- [x] 1.4 RED: write tests `layered_forecast_is_parsed`, `clouds_below_the_summit_are_not_in_the_way`, `clouds_only_for_forecast_days`
-- [x] 1.5 GREEN: 分層雲量與判斷
+- [x] 1.4 RED: write tests `clouds_use_the_same_levels_as_stargazing`, `clouds_only_for_forecast_days`
+- [x] 1.5 GREEN: 雲量與判斷
 
 ## 2. 頁面
 
@@ -23,3 +23,13 @@
 - [x] 3.1 RED: write tests `sun_spots_api_matches_the_page`
 - [x] 3.2 GREEN: 公開 API 與 MCP、開發者頁的說明
 - [x] 3.3 分享圖
+
+## 4. 審查後的修正
+
+- [x] 4.1 雲量改用總雲量，座標最多四位小數
+- [x] 4.2 武嶺改用瞭望臺、外澳改到沙灘上，並寫出附近的差別
+- [x] 4.3 從高處往下看的折射，以光線追蹤核對
+- [x] 4.4 換地點保留日期、過了午夜換日、同一分鐘的先後
+- [x] 4.5 圖上的山名避開時刻
+- [x] 4.6 文字：蘭嶼紅頭山、和天文館的差別、核對祝山的方式、頁尾與授權聲明
+- [x] 4.7 e2e 不寫死會隨日期改變的答案

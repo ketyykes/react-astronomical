@@ -2,8 +2,10 @@ import { useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SunSpotSources } from "@/components/sun-spot-sources";
+import { useToday } from "@/hooks/use-today";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import resources from "@/locales";
 import "@/locales/texts/sun";
 import "@/locales/texts/sun-spots";
@@ -41,7 +43,8 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function SunSpots({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["sun-spots", "sun"]);
-  const { today, date, newYear, sunrise, sunset } = loaderData;
+  const { now, date, newYear, sunrise, sunset } = loaderData;
+  const today = useToday(now, TAIWAN_TIME_ZONE);
 
   return (
     <div className="space-y-12 lg:space-y-16">

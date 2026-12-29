@@ -1,11 +1,17 @@
 import { isSelectableDate } from "@/lib/calendar-date";
 import { getLocalDate } from "@/lib/format-time";
-import { getNextDate, getSighting, type Spot, SPOTS } from "@/lib/sun-spots/sightings.server";
+import {
+  getNextDate,
+  getSighting,
+  type Sighting,
+  type Spot,
+  SPOTS,
+} from "@/lib/sun-spots/sightings.server";
 import { getDelay, getMiniSkyline } from "@/lib/sun-spots/skyline.server";
 import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import type { SunSpotId, SunSpotKind } from "@/lib/sun-spots/sun-spots";
 
-// 海拔這麼高以上算高山（公尺）
+// 海拔這麼高以上算在山上（公尺）
 const HIGHLAND = 1000;
 
 export interface SpotItem {
@@ -26,8 +32,7 @@ export interface SpotGroup {
   items: SpotItem[];
 }
 
-function getItem(spot: Spot, date: string): SpotItem {
-  const sighting = getSighting(spot, date);
+function getItem({ spot, sighting }: { spot: Spot; sighting: Sighting }): SpotItem {
   return {
     id: spot.id,
     time: sighting.time,
@@ -41,7 +46,11 @@ function getItem(spot: Spot, date: string): SpotItem {
 function getGroup(kind: SunSpotKind, now: Date, date: string | null): SpotGroup {
   const spots = SPOTS.filter((spot) => spot.kind === kind);
   const groupDate = date ?? getNextDate(spots, now);
-  const items = spots.map((spot) => getItem(spot, groupDate)).sort((a, b) => a.time - b.time);
+  // 以沒有取整的時刻排，同一分鐘的先後才會正確
+  const items = spots
+    .map((spot) => ({ spot, sighting: getSighting(spot, groupDate) }))
+    .sort((a, b) => a.sighting.exactTime - b.sighting.exactTime)
+    .map(getItem);
   return { kind, date: groupDate, items };
 }
 
@@ -51,7 +60,7 @@ export function getSpotList(now: Date, param: string | null) {
   const today = getLocalDate(now, TAIWAN_TIME_ZONE);
   const newYear = `${today.slice(0, 4)}-01-01`;
   return {
-    today,
+    now,
     // 網址指定的日期
     date,
     // 今天或之後的第一個元旦

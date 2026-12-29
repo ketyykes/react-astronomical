@@ -77,7 +77,7 @@ export default {
     catalogSource: "d3-celestial（BSD-3-Clause）",
     computation: "天文計算",
     computationSource: "Astronomy Engine",
-    note: "時刻由天文演算法計算，未考慮地形與天氣。",
+    note: "時刻由天文演算法計算，除非另外註明，未考慮地形與天氣。",
   },
   theme: {
     label: "切換主題",

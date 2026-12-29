@@ -116,7 +116,11 @@ const { module: spots } = await runnerImport<typeof import("../src/lib/sun-spots
   new URL("../src/lib/sun-spots/sun-spots.ts", import.meta.url).pathname,
 );
 
-const data: Record<string, { elevation: number; altitudes: number[] }> = {};
+// 位置一起存下來，測試才能發現地點移動了卻沒有重新產生
+const data: Record<
+  string,
+  { latitude: number; longitude: number; elevation: number; altitudes: number[] }
+> = {};
 for (const spot of spots.SUN_SPOTS) {
   const measured = getElevation(spot.latitude, spot.longitude);
   // 30 公尺一格會把山頂削平，有公告的海拔時以公告的為準
@@ -127,7 +131,8 @@ for (const spot of spots.SUN_SPOTS) {
     // 存成 0.01 度的整數
     altitudes.push(Math.round(getHorizonAltitude(spot, elevation + EYE_HEIGHT, azimuth) * 100));
   }
-  data[spot.id] = { elevation, altitudes };
+  const { latitude, longitude } = spot;
+  data[spot.id] = { latitude, longitude, elevation, altitudes };
   console.log(
     `${spot.id}　海拔 ${elevation}（高程資料 ${Math.round(measured)}）　天際線 ${Math.min(...altitudes) / 100} 到 ${Math.max(...altitudes) / 100} 度`,
   );

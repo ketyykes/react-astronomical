@@ -1,9 +1,7 @@
 import { isSelectableDate } from "@/lib/calendar-date";
-import { getLocalDate } from "@/lib/format-time";
 import { getSightingClouds } from "@/lib/sun-spots/clouds.server";
 import { getNextDate, getSighting, type Spot, SPOTS } from "@/lib/sun-spots/sightings.server";
 import { getDelay, getSkylineFigure } from "@/lib/sun-spots/skyline.server";
-import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import type { WeatherForecast } from "@/lib/weather.server";
 
 const HOUR = 3_600_000;
@@ -32,7 +30,7 @@ export function getSpotDetails(
   const { id, kind, latitude, longitude, elevation } = spot;
   const date = resolveDate(spot, now, param);
   const sighting = getSighting(spot, date);
-  const clouds = getSightingClouds(spot, sighting.time, forecast);
+  const clouds = getSightingClouds(sighting.time, forecast);
   const side = kind === "sunrise" ? sighting.day.morning : sighting.day.evening;
   const year = date.slice(0, 4);
 
@@ -44,8 +42,10 @@ export function getSpotDetails(
     latitude,
     longitude,
     elevation,
-    today: getLocalDate(now, TAIWAN_TIME_ZONE),
+    now,
     date,
+    // 網址指定的日期，連到其他地點時帶過去；沒有指定時為 null
+    selectedDate: param === date ? param : null,
     nextDate: getNextDate([spot], now),
     time: sighting.time,
     azimuth: sighting.azimuth,

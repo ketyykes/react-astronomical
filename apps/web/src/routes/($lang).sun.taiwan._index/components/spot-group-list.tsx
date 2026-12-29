@@ -9,6 +9,7 @@ import {
   formatBearing,
   formatSpotTime,
   formatWhenWithDate,
+  getSpotPath,
   NOTABLE_DELAY,
 } from "@/lib/sun-spots/spot-format";
 import type { SunSpotKind } from "@/lib/sun-spots/sun-spots";
@@ -65,7 +66,7 @@ function SpotRow({
 
   return (
     <Link
-      to={getCityPath(`/sun/taiwan/${id}${date ? `?date=${date}` : ""}`)}
+      to={getCityPath(getSpotPath(date, id))}
       className="group grid grid-cols-[4rem_1fr_5rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2 sm:grid-cols-[5rem_1fr_7.5rem] sm:gap-x-4"
     >
       <time

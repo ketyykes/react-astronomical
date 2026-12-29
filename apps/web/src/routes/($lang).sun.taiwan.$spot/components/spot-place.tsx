@@ -3,12 +3,13 @@ import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
+import { getSpotPath } from "@/lib/sun-spots/spot-format";
 
 import type { SpotDetails } from "../spot-details.server";
 
 /** 計算用的位置 */
 export function SpotPlace({
-  details: { id, elevation, latitude, longitude },
+  details: { id, elevation, latitude, longitude, selectedDate },
 }: {
   details: SpotDetails;
 }) {
@@ -26,10 +27,13 @@ export function SpotPlace({
             longitude: longitude.toFixed(3),
           })}
         </p>
-        <p>{t("spot.place.note")}</p>
+        <p>
+          {/* 附近就差很多的地點，寫出差多少 */}
+          {id === "wuling" || id === "waiao" ? t(`spot.place.nearby.${id}`) : t("spot.place.note")}
+        </p>
         <p>
           <Link
-            to={getCityPath("/sun/taiwan")}
+            to={getCityPath(getSpotPath(selectedDate))}
             className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t("spot.place.all")}

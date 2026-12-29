@@ -35,7 +35,7 @@ test("sun_spots_api_matches_the_page", async () => {
     longitude: 120.82366,
     elevationMeters: 2451,
     date: "2027-01-01",
-    time: "2027-01-01T07:04:00+08:00",
+    time: "2027-01-01T07:05:00+08:00",
     azimuthDegrees: 118,
     skylineAltitudeDegrees: 4.9,
     flatHorizonTime: "2027-01-01T06:39:00+08:00",
@@ -44,7 +44,7 @@ test("sun_spots_api_matches_the_page", async () => {
   const gaomei = data.spots.find(({ id }: { id: string }) => id === "gaomei");
   expect(gaomei).toMatchObject({
     kind: "sunset",
-    time: "2027-01-01T17:20:00+08:00",
+    time: "2027-01-01T17:19:00+08:00",
     landmark: null,
   });
   expect(meta.url).toBe(`${ORIGIN}/sun/taiwan?date=2027-01-01`);

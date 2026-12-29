@@ -5,6 +5,8 @@ import { addDays } from "@/lib/calendar-date";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
 
+import type { SunSpotId } from "./sun-spots";
+
 export type SpotText = TFunction<["sun-spots", "common"]>;
 
 /** 地點都在台灣 */
@@ -14,6 +16,12 @@ export const NOTABLE_DELAY = 4;
 
 export const formatSpotTime = (time: number, locale: Locale) =>
   formatTime(new Date(time), locale, TAIWAN_TIME_ZONE);
+
+/** 地點列表或專頁的路徑；選了日期時一起帶過去 */
+export function getSpotPath(date: string | null, id?: SunSpotId): string {
+  const path = id ? `/sun/taiwan/${id}` : "/sun/taiwan";
+  return date ? `${path}?date=${date}` : path;
+}
 
 /** 方向與度數，例如「東南方 118 度」 */
 export function formatBearing(azimuth: number, t: SpotText): string {

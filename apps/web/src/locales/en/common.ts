@@ -81,7 +81,7 @@ export default {
     catalogSource: "d3-celestial (BSD-3-Clause)",
     computation: "Astronomical calculations",
     computationSource: "Astronomy Engine",
-    note: "Times come from astronomical algorithms and do not account for terrain or weather.",
+    note: "Times come from astronomical algorithms and, unless noted, do not account for terrain or weather.",
   },
   theme: {
     label: "Change theme",

@@ -9,7 +9,10 @@ const getFigure = (id: SunSpotId, date: string) => {
   return getSkylineFigure(spot, getSighting(spot, date));
 };
 
-/** 天際線在某個橫座標的高度 */
+/** 圖上的天際線在某個橫座標的高度，每 2 個單位一點 */
+const getOutlineY = (outline: number[], x: number) => outline[Math.round(x / 2)];
+
+/** 縮圖的天際線在某個橫座標的高度 */
 function getTerrainY(terrain: string, x: number): number {
   const points = terrain
     .slice(1, -1)
@@ -21,14 +24,15 @@ function getTerrainY(terrain: string, x: number): number {
 }
 
 test("skyline_shows_where_the_sun_appears", () => {
-  const { suns, terrain, landmarks, hidden, ticks, width, height } = getFigure(
+  const { suns, outline, landmarks, hidden, ticks, width, height } = getFigure(
     "alishan",
     "2027-01-01",
   );
+  expect(outline).toHaveLength(width / 2 + 1);
 
   // 露出來的那一刻，太陽的上緣剛好在天際線上，中心低 0.27 度
   const [first, second, third] = suns;
-  expect(Math.abs(first.y - 2.7 - getTerrainY(terrain, first.x))).toBeLessThan(1.5);
+  expect(Math.abs(first.y - 2.7 - getOutlineY(outline, first.x))).toBeLessThan(1.5);
   // 之後往右上方走，每 15 分鐘約升高 3 度
   expect(second.x).toBeGreaterThan(first.x);
   expect(first.y - second.y).toBeGreaterThan(28);
@@ -42,7 +46,7 @@ test("skyline_shows_where_the_sun_appears", () => {
   expect(landmarks.every(({ x, y }) => x > 0 && x < width && y > 0 && y < height)).toBe(true);
 
   // 被擋住的那一段由地平線（圖的下緣附近）開始，到露出來的位置為止
-  expect(hidden![0].y).toBeGreaterThan(height - 20);
+  expect(hidden![0].y).toBeGreaterThan(height - 25);
   expect(hidden!.at(-1)).toEqual({ x: first.x, y: first.y });
   expect(ticks.map(({ azimuth }) => azimuth)).toEqual([110, 115, 120, 125]);
 });

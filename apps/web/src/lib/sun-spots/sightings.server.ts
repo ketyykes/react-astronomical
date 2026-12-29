@@ -19,12 +19,12 @@ const MINUTE = 60_000;
 const DEGREE = Math.PI / 180;
 // 太陽的視半徑（度），一年裡的變化只影響 1 秒
 const SUN_RADIUS = 0.2666;
-// 玉山頂比平地早 11 分鐘看到太陽，日月潭的冬天要晚一小時；在這個範圍裡找（分鐘）
+// 玉山頂比平地早 12 分鐘看到太陽，日月潭的冬天要晚一小時；在這個範圍裡找（分鐘）
 const EARLIEST = 15;
 const LATEST = 120;
 const SEARCH_STEP = 2;
 // 離太陽出現的方位這麼近，才說在那座山旁邊（度）
-const NEARBY = 2.5;
+const NEARBY = 3;
 
 export interface Spot {
   id: SunSpotId;
@@ -42,6 +42,8 @@ export interface Sighting {
   date: string;
   // 第一眼（日出）或最後一眼（日落）看到太陽的時刻，四捨五入到分
   time: number;
+  // 沒有取整的時刻，排先後時使用
+  exactTime: number;
   // 那時太陽的方位，與那個方位的天際線仰角（度）
   azimuth: number;
   altitude: number;
@@ -91,11 +93,36 @@ export function getSkylineAltitude({ id, kind }: Spot, azimuth: number): number 
   return (altitudes[index] * (1 - part) + altitudes[index + 1] * part) / 100;
 }
 
-/** 太陽看起來的仰角與方位（度）；低空的光線會彎曲，看起來比實際高，用 Sæmundsson 的公式 */
+/** 在海平面往上看時，大氣折射使天體看起來高多少（度）；altitude 是看起來的仰角，用 Bennett 的公式 */
+const getSeaLevelRefraction = (altitude: number) =>
+  1 / Math.tan((altitude + 7.31 / (altitude + 4.4)) * DEGREE) / 60;
+
+/** 標準大氣裡某個海拔的空氣密度，海平面是 1；折射和密度成正比 */
+const getAirDensity = (elevation: number) => (1 - 2.25577e-5 * elevation) ** 4.2559;
+
+/**
+ * 看起來在某個仰角的天體，被大氣折射抬高多少（度）。由高處往下看時，光線先降到最低點再往上穿出大氣，
+ * 等於經過兩次低空，因此比從海平面看更大。和標準大氣的光線追蹤相比，差 6% 以內
+ */
+export function getRefraction(altitude: number, elevation: number): number {
+  if (altitude >= 0) return getSeaLevelRefraction(altitude) * getAirDensity(elevation);
+  // 往下看多少度會看到多低的地方：俯角（角分）約是高度差（公尺）平方根的 1.76 倍
+  const lowest = Math.max(elevation - ((60 * altitude) / 1.76) ** 2, 0);
+  return (
+    2 * getSeaLevelRefraction(0) * getAirDensity(lowest) -
+    getSeaLevelRefraction(-altitude) * getAirDensity(elevation)
+  );
+}
+
+/** 太陽中心看起來的仰角與方位（度） */
 export function getApparentSun(time: number, spot: Spot) {
   const { altitude, azimuth } = getSunPosition(time, spot);
-  const refraction = 1.02 / Math.tan((altitude + 10.3 / (altitude + 5.11)) * DEGREE) / 60;
-  return { altitude: altitude + refraction, azimuth };
+  // 折射隨看起來的仰角改變，反覆代入幾次就會穩定
+  let apparent = altitude + getRefraction(0, spot.elevation);
+  for (let step = 0; step < 4; step++) {
+    apparent = altitude + getRefraction(apparent, spot.elevation);
+  }
+  return { altitude: apparent, azimuth };
 }
 
 /** 某一天站在那裡，第一眼或最後一眼看到太陽的時刻 */
@@ -106,8 +133,9 @@ export function getSighting(spot: Spot, date: string): Sighting {
   const direction = spot.kind === "sunrise" ? 1 : -1;
   const toTime = (minutes: number) => flatTime + direction * minutes * MINUTE;
   const isVisible = (minutes: number) => {
-    const { altitude, azimuth } = getApparentSun(toTime(minutes), spot);
-    return altitude + SUN_RADIUS >= getSkylineAltitude(spot, azimuth);
+    const { altitude, azimuth } = getSunPosition(toTime(minutes), spot);
+    const skyline = getSkylineAltitude(spot, azimuth);
+    return altitude + SUN_RADIUS >= skyline - getRefraction(skyline, spot.elevation);
   };
 
   let visible = -EARLIEST;
@@ -119,11 +147,13 @@ export function getSighting(spot: Spot, date: string): Sighting {
     else hidden = middle;
   }
 
-  const { azimuth } = getApparentSun(toTime(visible), spot);
+  const exactTime = toTime(visible);
+  const { azimuth } = getSunPosition(exactTime, spot);
   const landmark = spot.landmarks.find((item) => Math.abs(item.azimuth - azimuth) <= NEARBY);
   return {
     date,
-    time: roundToMinute(toTime(visible)),
+    time: roundToMinute(exactTime),
+    exactTime,
     azimuth,
     altitude: getSkylineAltitude(spot, azimuth),
     landmark: landmark?.id ?? null,

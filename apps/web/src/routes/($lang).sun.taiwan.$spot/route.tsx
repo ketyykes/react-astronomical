@@ -7,12 +7,13 @@ import { DateField } from "@/components/date-field";
 import { SunSpotSources } from "@/components/sun-spot-sources";
 import { useDateParam } from "@/hooks/use-date-param";
 import { useLocale } from "@/hooks/use-locale";
+import { useToday } from "@/hooks/use-today";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getSpot } from "@/lib/sun-spots/sightings.server";
-import { formatWhen } from "@/lib/sun-spots/spot-format";
-import { getLayeredForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
+import { formatWhen, getSpotPath, TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
+import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/sky";
 import "@/locales/texts/sun";
@@ -32,7 +33,7 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   const now = new Date();
   const date = url.searchParams.get("date");
   const forecast = needsForecast(spot, now, date)
-    ? await getLayeredForecast(spot, now, QUICK_WAIT_MS)
+    ? await getForecast(spot, now, QUICK_WAIT_MS)
     : null;
   return getSpotDetails(spot, now, date, forecast);
 }
@@ -67,7 +68,8 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
   const { t } = useTranslation(["sun-spots", "common"]);
   const { locale } = useLocale();
-  const { id, kind, date, nextDate, today, previous, next } = details;
+  const { id, kind, now, date, nextDate, selectedDate, previous, next } = details;
+  const today = useToday(now, TAIWAN_TIME_ZONE);
   const [selected, setDate] = useDateParam(date, nextDate);
   const name = t(`spots.${id}.name`);
 
@@ -76,7 +78,10 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div className="space-y-6">
           <div className="space-y-3">
-            <Breadcrumbs parent={{ path: "/sun/taiwan", name: t("name") }} current={name} />
+            <Breadcrumbs
+              parent={{ path: getSpotPath(selectedDate), name: t("name") }}
+              current={name}
+            />
             <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
               <Trans
                 t={t}
@@ -110,12 +115,12 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
       <AdjacentLinks
         label={t("spot.adjacent.label")}
         previous={{
-          path: `/sun/taiwan/${previous}`,
+          path: getSpotPath(selectedDate, previous),
           label: t("spot.adjacent.previous"),
           name: t(`spots.${previous}.name`),
         }}
         next={{
-          path: `/sun/taiwan/${next}`,
+          path: getSpotPath(selectedDate, next),
           label: t("spot.adjacent.next"),
           name: t(`spots.${next}.name`),
         }}

@@ -1,7 +1,7 @@
 import { FaqSection } from "@/components/faq-section";
 
 const QUESTIONS = {
-  first: { museum: "https://health.tvbs.com.tw/nutrition/367859" },
+  first: { museum: "https://www.ctee.com.tw/news/20261221701106-431401" },
   news: {
     news: "https://www.ctee.com.tw/news/20261221701106-431401",
     railway: "https://news.tvbs.com.tw/life/4061343",

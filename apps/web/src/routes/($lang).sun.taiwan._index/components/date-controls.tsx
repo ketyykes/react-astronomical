@@ -17,7 +17,7 @@ export function DateControls({
   newYear: string;
 }) {
   const { t } = useTranslation("sun-spots");
-  const [selected, setDate] = useDateParam(date ?? nextDate);
+  const [selected, setDate, select] = useDateParam(date ?? nextDate);
 
   return (
     <div className="space-y-3">
@@ -35,10 +35,10 @@ export function DateControls({
         onChange={setDate}
       />
       <div className="flex flex-wrap gap-2 print:hidden">
-        <DateLink date={null} isCurrent={date === null}>
+        <DateLink date={null} isCurrent={date === null} onClick={() => select(nextDate)}>
           {t("controls.current")}
         </DateLink>
-        <DateLink date={newYear} isCurrent={date === newYear}>
+        <DateLink date={newYear} isCurrent={date === newYear} onClick={() => select(newYear)}>
           {t("controls.newYear", { year: newYear.slice(0, 4) })}
         </DateLink>
       </div>
@@ -49,10 +49,12 @@ export function DateControls({
 function DateLink({
   date,
   isCurrent,
+  onClick,
   children,
 }: {
   date: string | null;
   isCurrent: boolean;
+  onClick: () => void;
   children: ReactNode;
 }) {
   const [searchParams] = useSearchParams();
@@ -64,6 +66,7 @@ function DateLink({
     <Link
       to={{ search: params.toString() }}
       preventScrollReset
+      onClick={onClick}
       aria-current={isCurrent ? "date" : undefined}
       className="flex h-11 items-center border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2 aria-[current=date]:border-foreground aria-[current=date]:font-bold"
     >

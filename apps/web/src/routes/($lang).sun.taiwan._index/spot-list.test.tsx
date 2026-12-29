@@ -6,10 +6,14 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
+import { addDays } from "@/lib/calendar-date";
+import { getSighting, getSpot } from "@/lib/sun-spots/sightings.server";
 import resources from "@/locales/all.server";
 
 import SunSpots from "./route";
 import { getSpotList } from "./spot-list.server";
+
+const NEW_YEAR = "2027-01-01";
 
 /** 某個時刻開啟頁面；date 是網址的日期 */
 function render(now: string, { date = null as string | null, locale = "zh-TW" as Locale } = {}) {
@@ -52,12 +56,12 @@ test("list_answers_who_sees_it_first", () => {
   const { getText } = render("2026-12-29T16:00:00+08:00", { date: "2027-01-01" });
 
   expect(getText("spots-answer")).toBe(
-    "2027年1月1日最早看得到日出的，高山是玉山，06:29；平地是蘭嶼，06:32。 這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 07:04 才看得到太陽，比平坦的地平線晚 25 分鐘。",
+    "2027年1月1日最早看得到日出的，山上是玉山，06:27；平地是蘭嶼，06:32。 這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 07:05 才看得到太陽，比平坦的地平線晚 26 分鐘。",
   );
 
   const sunrise = getText("spots-sunrise");
-  expect(sunrise).toMatch(/^06:29 玉山 主峰山頂 東南方 114 度 站得高，早 9 分鐘 06:32 蘭嶼 /);
-  expect(sunrise).toMatch(/07:04 阿里山 祝山觀日平台 東南方 11[78] 度 被擋住，晚 25 分鐘/);
+  expect(sunrise).toMatch(/^06:27 玉山 主峰山頂 東南方 114 度 站得高，早 11 分鐘 06:32 蘭嶼 /);
+  expect(sunrise).toMatch(/07:05 阿里山 祝山觀日平台 東南方 11[78] 度 被擋住，晚 26 分鐘/);
   expect(sunrise).toMatch(/07:38 日月潭 朝霧碼頭 東南方 12\d 度 被擋住，晚 59 分鐘$/);
   expect(sunrise).toContain("三仙台 遊憩區海邊 東南方 115 度 和平地差不多");
   const sunset = getText("spots-sunset");
@@ -85,9 +89,21 @@ test("list_uses_the_next_sunrise_and_sunset", () => {
   }
 
   const { text, getText } = render("2026-12-29T16:00:00+08:00");
-  expect(getText("spots-answer")).toMatch(/^明天最早看得到日出的，高山是玉山，06:28；/);
+  expect(getText("spots-answer")).toMatch(/^明天最早看得到日出的，山上是玉山，06:26；/);
   expect(text).toContain("明天（12月30日）看得到太陽的時刻，由早到晚，都是台灣時間。");
   expect(text).toContain("今天（12月29日）最後看得到太陽的時刻，由早到晚，都是台灣時間。");
+});
+
+test("list_is_sorted_by_the_exact_time", () => {
+  // 同一分鐘看到日出時，寫真正最早的那一個
+  let ties = 0;
+  for (let day = 0; day < 365; day++) {
+    const { sunrise } = getSpotList(new Date("2027-01-01T00:00:00+08:00"), addDays(NEW_YEAR, day));
+    const times = sunrise.items.map(({ id }) => getSighting(getSpot(id)!, sunrise.date).exactTime);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    if (sunrise.items[0].time === sunrise.items[1].time) ties++;
+  }
+  expect(ties).toBeGreaterThan(0);
 });
 
 test("new_year_link_points_to_the_next_one", () => {
@@ -111,9 +127,9 @@ test("list_is_available_in_english", () => {
   const { getText } = render("2026-12-29T16:00:00+08:00", { date: "2027-01-01", locale: "en" });
 
   expect(getText("spots-answer")).toMatch(
-    /^The first places to see the sunrise on January 1, 2027 are Yushan in the mountains, at 06:29, and Orchid Island on low ground, at 06:32\./,
+    /^The first places to see the sunrise on January 1, 2027 are Yushan in the mountains, at 06:27, and Orchid Island on low ground, at 06:32\./,
   );
   expect(getText("spots-sunrise")).toMatch(
-    /07:04 Alishan Zhushan viewing platform southeast, 11[78]° blocked, 25 min later/,
+    /07:05 Alishan Zhushan viewing platform southeast, 11[78]° blocked, 26 min later/,
   );
 });
