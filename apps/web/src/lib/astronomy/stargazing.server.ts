@@ -58,7 +58,7 @@ export interface StargazingNight {
   minCloud: number | null;
   // 不適合時，第一個 70% 以上的整點
   cloudyFrom: Date | null;
-  // 不適合時，不到 30 分鐘而沒有算進去的放晴（最後一段）開始的時刻
+  // 不適合時，不到 30 分鐘而沒有算進去的放晴（最後一段）所在的整點
   briefBreak: Date | null;
   // 只因為離天亮不到 2 小時而不列為適合
   isTooLate: boolean;
@@ -265,31 +265,20 @@ function getCandidates(run: Slot[], now: Date): StargazingWindow[] {
 
 const toHour = (time: number) => Math.floor(time / HOUR) * HOUR;
 
-// 天黑時段裡還沒過去的每個小時；沒有預報的雲量為 null。
-// 來源不提供過去的雲量，若把快取裡剩下的舊時段也算進去，結果會隨快取的時間而不同，也會推薦已經結束的時段
-function getRemainingHours(
-  { start, end }: { start: Date; end: Date },
-  now: Date,
-  forecast: WeatherForecast | null,
-): (Omit<Slot, "cloud"> & { cloud: number | null })[] {
-  const hours = [];
-  for (let at = toHour(start.getTime()); at < end.getTime(); at += HOUR) {
-    const hour = {
-      start: Math.max(at, start.getTime()),
-      end: Math.min(at + HOUR, end.getTime()),
-      cloud: getCloudCover(forecast, new Date(at)),
-    };
-    if (hour.end > now.getTime()) hours.push(hour);
-  }
-  return hours;
-}
-
 function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
   const { moonSamples, ...rest } = sky;
   const { dark, moonIllumination } = rest;
   const hours = sky.hours.map((hour) => ({ ...hour, cloud: getCloudCover(forecast, hour.time) }));
 
-  const remaining = getRemainingHours(dark, now, forecast);
+  // 天黑時段裡還沒過去的每個小時，頭尾只算天黑的部分。來源不提供過去的雲量，
+  // 若把快取裡剩下的舊時段也算進去，結果會隨快取的時間而不同，也會推薦已經結束的時段
+  const remaining = hours
+    .map(({ time, cloud }) => ({
+      start: Math.max(time.getTime(), dark.start.getTime()),
+      end: Math.min(time.getTime() + HOUR, dark.end.getTime()),
+      cloud,
+    }))
+    .filter(({ start, end }) => end > Math.max(start, now.getTime()));
   const slots = remaining.filter((slot): slot is Slot => slot.cloud !== null);
   const forecastEnd = slots.at(-1)?.end ?? null;
 
@@ -311,7 +300,7 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     window,
     minCloud: countedSlots.length > 0 ? Math.min(...countedSlots.map(({ cloud }) => cloud)) : null,
     cloudyFrom: isPoor ? new Date(toHour(countedSlots[0].start)) : null,
-    briefBreak: briefBreak ? new Date(briefBreak.start) : null,
+    briefBreak: briefBreak ? new Date(toHour(briefBreak.start)) : null,
     isTooLate:
       rating === "mixed" &&
       !isLongEnough(dark, now) &&

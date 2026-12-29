@@ -15,7 +15,7 @@ describe("星座列表", () => {
           now,
           city,
           "zh-TW",
-          { stage: "before", window: null },
+          { stage: "before", verdict: null, window: null },
         );
         const tonightItems = tonight.flatMap(({ items }) => items);
         const label = `${city.id} ${month + 1}`;
@@ -39,6 +39,7 @@ describe("星座列表", () => {
     const getHighlights = (time: string, cityId: string) =>
       getConstellationList(new Date(time), resolveCity(cityId), "zh-TW", {
         stage: "during",
+        verdict: "clear",
         window: null,
       }).highlights;
 
@@ -64,6 +65,7 @@ describe("星座列表", () => {
     const getHighlights = (start: string, end: string) =>
       getConstellationList(now, resolveCity("taipei"), "zh-TW", {
         stage: "before",
+        verdict: "mixed",
         window: {
           start: new Date(`${start}:00+08:00`),
           end: new Date(`${end}:00+08:00`),
@@ -83,15 +85,38 @@ describe("星座列表", () => {
     expect(allNight).toEqual(
       getConstellationList(now, resolveCity("taipei"), "zh-TW", {
         stage: "before",
+        verdict: null,
         window: null,
       }).highlights.map(({ id }) => id),
     );
+  });
+
+  test("cloudy_night_highlights_wait_for_the_window", () => {
+    // 台北 2026-12-29 的實際預報：18 點多雲，凌晨 4 點起雲較少
+    const window = {
+      start: new Date("2026-12-30T04:00:00+08:00"),
+      end: new Date("2026-12-30T05:44:00+08:00"),
+      cloud: 62,
+    };
+    const getList = (verdict: "cloudy" | "mixed") =>
+      getConstellationList(new Date("2026-12-29T18:20:00+08:00"), resolveCity("taipei"), "zh-TW", {
+        stage: "during",
+        verdict,
+        window,
+      });
+
+    const cloudy = getList("cloudy");
+    expect(cloudy.highlightPeriod).toBe("window");
+    expect(cloudy.highlights.map(({ id }) => id)).toEqual(["uma", "leo", "gem"]);
+    // 現在還有機會看到時，仍說現在的
+    expect(getList("mixed").highlightPeriod).toBe("now");
   });
 
   test("seasons_follow_hemisphere", () => {
     const getSeasons = (cityId: string) =>
       getConstellationList(new Date("2026-12-28T04:00:00Z"), resolveCity(cityId), "zh-TW", {
         stage: "before",
+        verdict: null,
         window: null,
       }).later.map(({ firstMonth, season }) => [firstMonth, season]);
     expect(getSeasons("taipei")).toEqual([

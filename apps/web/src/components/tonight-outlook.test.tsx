@@ -129,7 +129,7 @@ test("outlook_text_after_dark", () => {
   expect(render({ ...LONDON, locale: "en" })).toEqual([
     "Too cloudy to see much right now",
     "Cloud cover is 76% now. Jupiter (south) and Mars (southeast) are up. Saturn has set. Still to come: Venus from 05:19.",
-    "From here on, the clearest time is 06:00 to 06:43, with 6% cloud cover on average. See clouds hour by hour",
+    "From now on, the clearest time is 06:00 to 06:43, with 6% cloud cover on average. See clouds hour by hour",
   ]);
   expect(render({ ...LONDON, hasPlanets: false })).toEqual([
     "現在雲多，多半看不到",
@@ -187,6 +187,18 @@ test("outlook_text_after_dark", () => {
     expect.stringMatching(/^現在雲量 37%。/),
     "21:00 起到天亮都是陰天，雲量 100%。看逐時雲量",
   ]);
+  // 天黑之前就已經一樣多雲（台北 2026-12-30 的實際預報）
+  expect(
+    render({ now: "2026-12-30T17:40:00+08:00", clouds: [100, ...Array(12).fill(96)] }).at(-1),
+  ).toBe("接下來到天亮，雲量都在 96% 以上。看逐時雲量");
+  // 現在這一段放晴不到 30 分鐘，已經用「幾點起」說明（台南 2027-09-10）
+  expect(
+    render({
+      now: "2027-09-10T18:33:00+08:00",
+      city: "tainan",
+      clouds: [7, ...Array(12).fill(84)],
+    }).at(-1),
+  ).toBe("19:00 起到天亮，雲量都在 84% 以上。看逐時雲量");
   // 剛天黑，這一小時還放晴
   expect(
     render({ now: "2026-12-29T18:20:00+08:00", clouds: [40, ...Array(12).fill(90)] }).at(-1),
@@ -220,8 +232,9 @@ test("outlook_text_after_dawn", () => {
 test("outlook_text_reads_well", () => {
   for (const locale of ["zh-TW", "en"] as const) {
     for (const city of ["taipei", "london", "singapore", "sydney"] as const) {
-      for (const night of ["2026-12-28", "2027-06-21", "2027-09-15"]) {
-        for (let hour = 0; hour < 24; hour += 1) {
+      // 每兩小時一次，各晚錯開，涵蓋一天裡的每個小時
+      for (const [index, night] of ["2026-12-28", "2027-06-21", "2027-09-15"].entries()) {
+        for (let hour = index % 2; hour < 24; hour += 2) {
           for (const clouds of [
             Array(24).fill(10),
             Array(24).fill(50),

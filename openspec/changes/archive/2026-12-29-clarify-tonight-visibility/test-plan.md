@@ -4,18 +4,20 @@
 
 ### Requirement: 觀星判斷
 
-| Test name                                | Scenario               | Assertion                                                                                        | Why first                | Tier |
-| ---------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------ | ------------------------ | ---- |
-| `two_clear_hours`                        | 雲少的夜晚             | 既有測試維持通過：連續 2 小時低於 30% → 適合，時段與平均不變                                     | 既有行為不可改變         | unit |
-| `window_excludes_cloudy_hours`           | 介於中間               | 98、68、55% → 時段從 68% 那一小時開始、平均不含 98%；連續低於 70% 達 2 小時的取平均最低的 2 小時 | 這次修正的核心           | unit |
-| `short_clear_stretch_is_reported`        | 只有短暫放晴           | 100、84、6%（最後一段 43 分鐘）→ 看運氣，時段 43 分鐘、平均 6%                                   | 倫敦的實際案例           | unit |
-| `last_minutes_before_dawn_do_not_count`  | 天亮前只剩幾分鐘放晴   | 85% 以上，最後 14 分鐘 34% → 不適合，最低雲量是 85%                                              | 紐約的實際案例           | unit |
-| `first_minutes_after_dark_count`         | 剛天黑時還放晴         | 雪梨 21:13 天黑，21 點 64%、之後 100% → 看運氣，時段 21:13 到 22:00                              | 審查以真實預報找到的錯誤 | unit |
-| `breaks_need_thirty_minutes`             | 只有短暫放晴、整晚多雲 | 放晴還剩 30 分鐘 → 看運氣；剩 29 分鐘 → 不適合，並記下多雲開始的整點                             | 門檻的邊界               | unit |
-| `last_hours_before_dawn_are_marked`      | 天黑的時間快結束       | 離天亮 18 分鐘、雲量 10% → 看運氣；90% → 不適合                                                  | 避免因為太短而說錯       | unit |
-| `overcast_night_is_poor`                 | 整晚多雲               | 全部 70% 以上 → 不適合，沒有時段                                                                 | 邊界                     | unit |
-| `night_rating_mentions_moonlight`        | 月光明亮               | 既有測試維持通過                                                                                 | 既有行為                 | unit |
-| `night_without_darkness_uses_lowest_sun` | 整晚不會天黑           | 既有測試維持通過                                                                                 | 既有行為                 | unit |
+| Test name                                | Scenario               | Assertion                                                                                        | Why first                  | Tier |
+| ---------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------ | -------------------------- | ---- |
+| `two_clear_hours`                        | 雲少的夜晚             | 既有測試維持通過：連續 2 小時低於 30% → 適合，時段與平均不變                                     | 既有行為不可改變           | unit |
+| `window_excludes_cloudy_hours`           | 介於中間               | 98、68、55% → 時段從 68% 那一小時開始、平均不含 98%；連續低於 70% 達 2 小時的取平均最低的 2 小時 | 這次修正的核心             | unit |
+| `short_clear_stretch_is_reported`        | 只有短暫放晴           | 100、84、6%（最後一段 43 分鐘）→ 看運氣，時段 43 分鐘、平均 6%                                   | 倫敦的實際案例             | unit |
+| `last_minutes_before_dawn_do_not_count`  | 天亮前只剩幾分鐘放晴   | 85% 以上，最後 14 分鐘 34% → 不適合，最低雲量是 85%                                              | 紐約的實際案例             | unit |
+| `first_minutes_after_dark_count`         | 剛天黑時還放晴         | 雪梨 21:13 天黑，21 點 64%、之後 100% → 看運氣，時段 21:13 到 22:00                              | 審查以真實預報找到的錯誤   | unit |
+| `breaks_need_thirty_minutes`             | 只有短暫放晴、整晚多雲 | 放晴還剩 30 分鐘 → 看運氣；剩 29 分鐘 → 不適合，並記下多雲開始的整點                             | 門檻的邊界                 | unit |
+| `hours_before_the_chart_do_not_count`    | 整晚多雲               | 新加坡 19:56 天黑，19 點 71%、之後 95% → 「都在 95% 以上」，與圖和逐時表一致                     | 判斷只用頁面列得出來的時間 | unit |
+| `cloud_cover_is_rounded`                 | 雲少的夜晚、介於中間   | 29.4 → 29、29.5 → 30、69.5 → 70                                                                  | 畫面上的數字要和標準相符   | unit |
+| `last_hours_before_dawn_are_marked`      | 天黑的時間快結束       | 離天亮 18 分鐘、雲量 10% → 看運氣；90% → 不適合                                                  | 避免因為太短而說錯         | unit |
+| `overcast_night_is_poor`                 | 整晚多雲               | 全部 70% 以上 → 不適合，沒有時段                                                                 | 邊界                       | unit |
+| `night_rating_mentions_moonlight`        | 月光明亮               | 既有測試維持通過                                                                                 | 既有行為                   | unit |
+| `night_without_darkness_uses_lowest_sun` | 整晚不會天黑           | 既有測試維持通過                                                                                 | 既有行為                   | unit |
 
 ### Requirement: 今晚的結論
 
@@ -73,12 +75,14 @@
 
 ### Requirement: 星座列表頁
 
-| Test name                                 | Scenario                   | Assertion                                                                                        | Why first        | Tier |
-| ----------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ---- |
-| `constellation_list_groups_by_visibility` | 今晚看得到                 | 開頭是結論，接著數量與容易認的；第一組標題是「今晚在天上的星座」                                 | 改寫既有測試     | e2e  |
-| `night_highlights_are_still_up`           | 半夜造訪                   | 台北半夜 → 推薦的星座現在都在 25 度以上，不含天鵝座；不足三個時只列出符合的                      | 夜裡的答案       | unit |
-| `highlights_fit_the_clearest_window`      | 推薦的星座配合雲最少的時段 | 台北 04:00 到 05:44 → 大熊座、獅子座、雙子座，時刻都在這段時間裡；整晚放晴時和沒有建議時段時相同 | 推薦要和結論一致 | unit |
-| `constellation_filter_matches_names`      | 依名稱篩選                 | 既有測試維持通過                                                                                 | 既有行為         | e2e  |
+| Test name                                     | Scenario                               | Assertion                                                                                        | Why first        | Tier |
+| --------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ---- |
+| `constellation_list_groups_by_visibility`     | 今晚看得到                             | 開頭是結論，接著數量與容易認的；第一組標題是「今晚在天上的星座」                                 | 改寫既有測試     | e2e  |
+| `night_highlights_are_still_up`               | 半夜造訪                               | 台北半夜 → 推薦的星座現在都在 25 度以上，不含天鵝座；不足三個時只列出符合的                      | 夜裡的答案       | unit |
+| `highlights_fit_the_clearest_window`          | 推薦的星座配合雲最少的時段             | 台北 04:00 到 05:44 → 大熊座、獅子座、雙子座，時刻都在這段時間裡；整晚放晴時和沒有建議時段時相同 | 推薦要和結論一致 | unit |
+| `cloudy_night_highlights_wait_for_the_window` | 推薦的星座配合雲最少的時段、半夜造訪   | 現在多半看不到、凌晨 4 點起雲較少 → 推薦那段時間的；要看運氣時仍說現在的                         | 推薦要和結論一致 | unit |
+| `highlight_text_matches_its_period`           | 今晚看得到、推薦的星座配合雲最少的時段 | 沒有建議時段時附最高的時刻；雲最少的時段與現在附方向，中英文皆是                                 | 說法要對應依據   | unit |
+| `constellation_filter_matches_names`          | 依名稱篩選                             | 既有測試維持通過                                                                                 | 既有行為         | e2e  |
 
 ## milky-way-guide
 

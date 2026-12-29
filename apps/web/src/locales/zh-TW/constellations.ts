@@ -104,7 +104,7 @@ export default {
   },
   list: {
     answer: "{{date}}這一晚，在{{city}}有 {{count}} 個星座升得夠高。",
-    // 每個星座後面以括號附註：天色夠暗時是現在的方向，其他時候是位置最高的時刻
+    // 每個星座後面以括號附註：night 是位置最高的時刻，window 與 now 是那時的方向
     easy: {
       night: "最容易認的是<constellations/>。",
       window: "雲最少的時段，最容易認的是<constellations/>。",

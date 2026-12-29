@@ -18,7 +18,7 @@ import { getStarName } from "@/locales/star-names.server";
 
 import { getGlyphs } from "./constellation-glyphs.server";
 
-type OutlookPeriod = Pick<TonightOutlook, "stage" | "window">;
+type OutlookPeriod = Pick<TonightOutlook, "stage" | "verdict" | "window">;
 type Season = "spring" | "summer" | "autumn" | "winter";
 type NightPeriod = "dusk" | "evening" | "late" | "dawn";
 
@@ -121,9 +121,9 @@ function getLaterGroups(items: LaterItem[], currentMonth: number, { latitude }: 
     .sort((a, b) => getWait(a.items[0].month) - getWait(b.items[0].month));
 }
 
-// 天色夠暗後看現在，之前看雲最少的時段；沒有建議的時段時看整晚
-function getHighlightPeriod({ stage, window }: OutlookPeriod): HighlightPeriod {
-  if (stage === "during") return "now";
+// 天色夠暗後看現在，但多半看不到時改看之後雲最少的時段；沒有建議的時段時看整晚
+function getHighlightPeriod({ stage, verdict, window }: OutlookPeriod): HighlightPeriod {
+  if (stage === "during" && !(verdict === "cloudy" && window)) return "now";
   return window ? "window" : "night";
 }
 
@@ -134,7 +134,8 @@ function getHighlights(
   city: City,
   outlook: OutlookPeriod,
 ): Highlight[] {
-  const period = outlook.stage === "during" ? { start: now, end: now } : outlook.window;
+  const isNow = getHighlightPeriod(outlook) === "now";
+  const period = isNow ? { start: now, end: now } : outlook.window;
   const easyItems = EASY_IDS.flatMap((id): Highlight[] => {
     const item = items.find((candidate) => candidate.id === id);
     if (!item) return [];

@@ -145,6 +145,12 @@ test("brief_break_is_explained", () => {
   expect(next).not.toContain("不到 30 分鐘");
 });
 
+test("chart_highlights_hours_in_the_window", () => {
+  // 18:12 天黑、05:47 天亮，整晚放晴：18 點到 5 點的 12 條都算在時段裡
+  const [tonight] = getNights(render("2027-01-07T15:00:00+08:00", Array(60).fill(20)));
+  expect(tonight.match(/class="fill-primary"/g)).toHaveLength(12);
+});
+
 test("night_without_darkness_is_explained", () => {
   // 北緯 58 度的夏至；城市的天色依代碼快取，改用另一個代碼
   const city = { ...resolveCity("london"), id: "sydney" as const, latitude: 58 };

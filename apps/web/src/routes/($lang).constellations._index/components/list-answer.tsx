@@ -55,7 +55,7 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
   );
 }
 
-/** 容易認的星座，附上現在的方向；天色還不夠暗時改附位置最高的時刻 */
+/** 容易認的星座，附上那時的方向；沒有建議的時段時，改附整晚位置最高的時刻 */
 function HighlightLinks({
   list: { highlights, highlightPeriod },
   city,
@@ -69,7 +69,7 @@ function HighlightLinks({
 
   function getNote(index: number): string {
     const { bestTime, altitude, azimuth } = highlights[index];
-    if (highlightPeriod !== "now") {
+    if (highlightPeriod === "night") {
       const time = formatTime(bestTime, locale, city.timeZone);
       return index === 0 ? t("list.easy.highestAt", { time }) : time;
     }

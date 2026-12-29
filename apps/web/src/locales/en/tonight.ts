@@ -17,16 +17,16 @@ export default {
   current: "Cloud cover is {{cloud}}% now.",
   window: "The clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
   nextWindow:
-    "From here on, the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
+    "From now on, the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
   until: { sameDay: "now until {{end}}", overnight: "now until {{end}} tomorrow" },
   cloudy: {
     before: "Cloud cover is forecast to stay at or above {{cloud}}% after dark.",
-    during: "From here until dawn, cloud cover is forecast to stay at or above {{cloud}}%.",
+    during: "From now until dawn, cloud cover is forecast to stay at or above {{cloud}}%.",
     later: "From {{time}} until dawn, cloud cover is forecast to stay at or above {{cloud}}%.",
   },
   overcast: {
     before: "The sky is forecast to stay fully overcast after dark.",
-    during: "From here until dawn, the sky is forecast to stay fully overcast.",
+    during: "From now until dawn, the sky is forecast to stay fully overcast.",
     later: "From {{time}} until dawn, the sky is forecast to stay fully overcast.",
   },
   sunrise: "Sunrise is at {{time}}. After that, this page moves on to the next night.",

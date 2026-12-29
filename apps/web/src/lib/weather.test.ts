@@ -62,6 +62,19 @@ describe("天氣預報", () => {
     vi.restoreAllMocks();
   });
 
+  test("cloud_cover_is_rounded", async () => {
+    // 畫面上顯示整數，判斷也以整數為準
+    for (const [cloud, rounded] of [
+      [29.4, 29],
+      [29.5, 30],
+      [69.5, 70],
+    ]) {
+      fetchMock.mockResolvedValueOnce(createResponse(createForecast(START, cloud)));
+      const forecast = await createForecastLoader()(taipei, START);
+      expect(getCloudCover(forecast, START)).toBe(rounded);
+    }
+  });
+
   test("forecast_is_cached_per_city", async () => {
     vi.stubEnv("WEATHER_API_URL", "http://localhost:1/weather");
     // 期限短於條款要求的 3 小時，以 3 小時為準

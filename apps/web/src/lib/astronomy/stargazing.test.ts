@@ -9,6 +9,7 @@ const taipei = resolveCity("taipei");
 const london = resolveCity("london");
 const newYork = resolveCity("new-york");
 const sydney = resolveCity("sydney");
+const singapore = resolveCity("singapore");
 // 台北 1/7 新月前後，夜裡大多沒有月亮
 const noMoonAfternoon = new Date("2027-01-07T15:00:00+08:00");
 
@@ -173,6 +174,18 @@ describe("每晚的判斷", () => {
       end: new Date("2026-12-30T22:00:00+11:00"),
       cloud: 64,
     });
+  });
+
+  test("hours_before_the_chart_do_not_count", () => {
+    // 新加坡 2026-12-29 在 19:56 天黑，和日落在同一個小時裡；圖與逐時表從 20 點開始
+    const forecast = createForecast("2026-12-29T19:00:00+08:00", [71, ...Array(12).fill(95)]);
+    const now = new Date("2026-12-29T15:00:00+08:00");
+    const { rating, minCloud, cloudyFrom, hours } = getStargazing(now, singapore, forecast)
+      .nights[0];
+
+    expect(rating).toBe("poor");
+    expect(minCloud).toBe(95);
+    expect(cloudyFrom).toEqual(hours[0].time);
   });
 
   test("breaks_need_thirty_minutes", () => {

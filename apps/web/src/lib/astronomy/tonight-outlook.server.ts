@@ -87,9 +87,9 @@ export function getTonightOutlook(
   const night = getStargazingTonight(now, city, forecast);
   const { rating, window, minCloud, cloudyFrom, briefBreak } = night;
   const stage = getStage(now, darkStart, darkEnd);
-  // 先取整數再判斷，畫面上的數字才會和標準相符
-  const current = stage === "during" ? getCloudCover(forecast, now) : null;
-  const cloud = current === null ? null : Math.round(current);
+  const cloud = stage === "during" ? getCloudCover(forecast, now) : null;
+  // 現在的雲還沒那麼多，才需要說從幾點起
+  const isClearerNow = cloud !== null && minCloud !== null && cloud < minCloud;
   return {
     now,
     stage,
@@ -97,7 +97,7 @@ export function getTonightOutlook(
     cloud,
     window,
     minCloud: rating === "poor" ? minCloud : null,
-    cloudyFrom: cloudyFrom && cloudyFrom > now ? cloudyFrom : null,
+    cloudyFrom: isClearerNow ? cloudyFrom : null,
     hasBriefBreak: briefBreak !== null && briefBreak > now,
     sunrise,
   };

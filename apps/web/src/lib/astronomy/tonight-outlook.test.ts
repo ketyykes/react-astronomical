@@ -68,18 +68,13 @@ describe("今晚的結論", () => {
         createForecast("2026-12-29T02:00:00Z", [cloud, 97, 100, 84, 6]),
       ).outlook;
 
-    // 以畫面上顯示的整數判斷，數字才會和標準相符
-    for (const [cloud, verdict, shown] of [
-      [29.4, "clear", 29],
-      [29.6, "mixed", 30],
-      [69.4, "mixed", 69],
-      [69.6, "cloudy", 70],
+    for (const [cloud, verdict] of [
+      [29, "clear"],
+      [30, "mixed"],
+      [69, "mixed"],
+      [70, "cloudy"],
     ] as const) {
-      expect(getVerdict(cloud), String(cloud)).toMatchObject({
-        stage: "during",
-        verdict,
-        cloud: shown,
-      });
+      expect(getVerdict(cloud), String(cloud)).toMatchObject({ stage: "during", verdict, cloud });
     }
     // 仍附上接下來雲最少的時段
     expect(getVerdict(76).window).toMatchObject({
