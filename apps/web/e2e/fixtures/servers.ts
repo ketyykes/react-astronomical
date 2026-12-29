@@ -10,6 +10,8 @@ export const AURORA_SOURCE_URLS = {
   AURORA_KP_URL: `${LAUNCH_SOURCE_URL}/aurora-kp`,
   AURORA_MAP_URL: `${LAUNCH_SOURCE_URL}/aurora-map`,
   AURORA_OUTLOOK_URL: `${LAUNCH_SOURCE_URL}/aurora-outlook`,
+  AURORA_NOWCAST_URL: `${LAUNCH_SOURCE_URL}/aurora-nowcast`,
+  AURORA_ALERTS_URL: `${LAUNCH_SOURCE_URL}/aurora-alerts`,
 };
 export const ASTEROID_SOURCE_URL = `${LAUNCH_SOURCE_URL}/asteroids`;
 export const WEATHER_SOURCE_URL = `${LAUNCH_SOURCE_URL}/weather`;

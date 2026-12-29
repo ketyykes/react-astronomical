@@ -4,15 +4,18 @@ import { createAuroraForecastLoader } from "@/lib/aurora/aurora-forecast.server"
 import { resolveAuroraPlace } from "@/lib/aurora/places";
 
 import {
+  createAlerts,
   createAuroraMap,
   createKpForecast,
+  createNowcast,
   createOutlook,
 } from "../../../e2e/fixtures/aurora-sources";
 
 const START = new Date("2026-12-28T05:32:00Z");
 const TROMSO = resolveAuroraPlace("tromso");
 
-type SourceName = "kp" | "map" | "outlook";
+const SOURCES = ["kp", "map", "outlook", "nowcast", "warnings"] as const;
+type SourceName = (typeof SOURCES)[number] | "weather";
 
 function minutesLater(minutes: number) {
   return new Date(START.getTime() + minutes * 60_000);
@@ -22,6 +25,9 @@ function getSourceName(url: string): SourceName {
   if (url.endsWith("/noaa-planetary-k-index-forecast.json")) return "kp";
   if (url.endsWith("/ovation_aurora_latest.json")) return "map";
   if (url.endsWith("/27-day-outlook.txt")) return "outlook";
+  if (url.endsWith("/planetary_k_index_1m.json")) return "nowcast";
+  if (url.endsWith("/alerts.json")) return "warnings";
+  if (url.startsWith("https://api.met.no/")) return "weather";
   throw new Error(`Unexpected source: ${url}`);
 }
 
@@ -29,6 +35,21 @@ const responses: Record<SourceName, () => Response> = {
   kp: () => Response.json(createKpForecast(START), { headers: { Age: "60" } }),
   map: () => Response.json(createAuroraMap(START)),
   outlook: () => new Response(createOutlook(START)),
+  nowcast: () => Response.json(createNowcast(START)),
+  warnings: () => Response.json(createAlerts(START)),
+  weather: () =>
+    Response.json({
+      properties: {
+        meta: { updated_at: "2026-12-28T05:00:00Z" },
+        timeseries: Array.from({ length: 60 }, (_, index) => ({
+          time: new Date(Date.parse("2026-12-28T05:00:00Z") + index * 3_600_000).toISOString(),
+          data: {
+            instant: { details: { cloud_area_fraction: 20 } },
+            next_1_hours: { summary: { symbol_code: "fair_night" } },
+          },
+        })),
+      },
+    }),
 };
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
@@ -42,7 +63,7 @@ function mockSources(overrides: Partial<typeof responses> = {}) {
 }
 
 function countRequests() {
-  const counts = { kp: 0, map: 0, outlook: 0 };
+  const counts = { kp: 0, map: 0, outlook: 0, nowcast: 0, warnings: 0, weather: 0 };
   for (const [url] of fetchMock.mock.calls) {
     counts[getSourceName(url)] += 1;
   }
@@ -75,20 +96,31 @@ test("aurora_sources_fail_independently", async () => {
   expect(complete.outlook?.days[0].date).toBe("2026-12-28");
   expect(complete.outlook?.days).toHaveLength(20);
   expect(complete.nights).toHaveLength(3);
-  expect(complete.nights[0]).toMatchObject({ kp: { isPartial: false } });
+  expect(complete.nowcast).toMatchObject({ kp: 1.33, peak: { kp: 4 } });
+  // 只有還沒結束的預警
+  expect(complete.warnings).toEqual([
+    { kp: 4, from: minutesLater(-180), until: minutesLater(360) },
+  ]);
+  expect(complete.weatherUpdatedAt).toEqual(new Date("2026-12-28T05:00:00Z"));
+  expect(complete.nights[0]).toMatchObject({
+    // 預警涵蓋特羅姆瑟天亮前的最後一段，比三天預報高
+    kp: { max: 4, isPartial: false, source: "warning" },
+    clouds: { rating: "good" },
+    chance: "good",
+  });
 
   const failures: [string, () => Response][] = [
     ["狀態 503", () => new Response("Service Unavailable", { status: 503 })],
     ["錯誤頁", () => new Response("<html>Error</html>")],
     ["格式不符", () => Response.json({ message: "error" })],
   ];
-  for (const name of ["kp", "map", "outlook"] as const) {
+  for (const name of SOURCES) {
     for (const [reason, respond] of failures) {
       mockSources({ [name]: respond });
       const forecast = await createAuroraForecastLoader()(START, TROMSO);
       const label = `${name} ${reason}`;
       expect(forecast[name], label).toBeNull();
-      for (const other of ["kp", "map", "outlook"] as const) {
+      for (const other of SOURCES) {
         if (other !== name) {
           expect(forecast[other], label).toEqual(complete[other]);
         }
@@ -109,12 +141,15 @@ test("aurora_sources_are_cached_separately", async () => {
   mockSources();
   const load = createAuroraForecastLoader();
   await load(START, TROMSO);
-  await load(minutesLater(9), resolveAuroraPlace("hobart"));
-  expect(countRequests()).toEqual({ kp: 1, map: 1, outlook: 1 });
+  await load(minutesLater(4), resolveAuroraPlace("hobart"));
+  expect(countRequests()).toMatchObject({ kp: 1, map: 1, outlook: 1, nowcast: 1, warnings: 1 });
+  // 即時的推估與預警更新得比較勤
+  await load(minutesLater(9), TROMSO);
+  expect(countRequests()).toMatchObject({ kp: 1, map: 1, outlook: 1, nowcast: 2, warnings: 2 });
   await load(minutesLater(10), TROMSO);
-  expect(countRequests()).toEqual({ kp: 2, map: 2, outlook: 1 });
+  expect(countRequests()).toMatchObject({ kp: 2, map: 2, outlook: 1, nowcast: 2, warnings: 2 });
   await load(minutesLater(6 * 60), TROMSO);
-  expect(countRequests()).toEqual({ kp: 3, map: 3, outlook: 2 });
+  expect(countRequests()).toMatchObject({ kp: 3, map: 3, outlook: 2, nowcast: 3, warnings: 3 });
 });
 
 test("outdated_aurora_data_is_hidden", async () => {
@@ -135,6 +170,10 @@ test("outdated_aurora_data_is_hidden", async () => {
   const later = await load(minutesLater(2 * hour + 51), TROMSO);
   expect(later.map).toBeNull();
   expect(later.kp).not.toBeNull();
+  // 推估停更半小時就不算現在；預警到有效時間為止
+  expect(later.nowcast).toBeNull();
+  expect(later.warnings).toHaveLength(1);
+  expect((await load(minutesLater(6 * hour + 1), TROMSO)).warnings).toEqual([]);
 
   // 最後一筆已觀測的時段在 28 日 03 時結束，超過 12 小時就不能當成目前的情形
   expect((await load(new Date("2026-12-28T15:00:00Z"), TROMSO)).kp).not.toBeNull();

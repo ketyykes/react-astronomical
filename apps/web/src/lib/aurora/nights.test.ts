@@ -6,12 +6,21 @@ import { parseKpForecast } from "@/lib/aurora/kp-forecast.server";
 import { getAuroraNights } from "@/lib/aurora/nights.server";
 import { resolveAuroraPlace } from "@/lib/aurora/places";
 import { getLocalDate, toLocalIso } from "@/lib/format-time";
+import type { WeatherForecast } from "@/lib/weather.server";
 
 const TROMSO = resolveAuroraPlace("tromso");
 const REYKJAVIK = resolveAuroraPlace("reykjavik");
 const HOBART = resolveAuroraPlace("hobart");
+const YELLOWKNIFE = resolveAuroraPlace("yellowknife");
+const QUEENSTOWN = resolveAuroraPlace("queenstown");
+const HOUR = 3_600_000;
 // 加拿大的阿勒特，12 月正午的太陽也在地平線下 16 度
-const ALERT = { latitude: 82.5, longitude: -62.35, timeZone: "America/Toronto" };
+const ALERT = {
+  latitude: 82.5,
+  longitude: -62.35,
+  geomagneticLatitude: 87,
+  timeZone: "America/Toronto",
+};
 
 function getAltitude(body: Body, time: Date, place: { latitude: number; longitude: number }) {
   return getHorizontalPosition(body, time, new Observer(place.latitude, place.longitude, 0))
@@ -196,4 +205,155 @@ test("night_moon_near_horizon_is_judged_at_middle", () => {
     expect(getAltitude(Body.Moon, middle, place), placeId).toBeGreaterThan(5);
     expect(night.moon.visibility, placeId).toBe("all");
   }
+});
+
+// 黃刀鎮 2026-12-29 下午 3 點，當晚約 18:22 天黑、隔天 08:57 天亮
+const AFTERNOON = new Date("2026-12-29T22:00:00Z");
+
+/** 從 from 起三天，每 3 小時都是同樣的 Kp */
+function createSteadyKp(from: Date, kp: number, scale?: string) {
+  const start = Math.floor(from.getTime() / (3 * HOUR)) * 3 * HOUR;
+  return createKp(
+    Array.from({ length: 28 }, (_, index) => [
+      new Date(start + index * 3 * HOUR).toISOString().slice(0, 19),
+      kp,
+      scale,
+    ]),
+  );
+}
+
+/** 從 from 起，每小時的雲量依序重複；hours 是逐時預報的長度 */
+function createWeather(from: Date, clouds: number[], hours = 60): WeatherForecast {
+  const start = Math.floor(from.getTime() / HOUR) * HOUR;
+  return {
+    updatedAt: from,
+    clouds: new Map(
+      Array.from({ length: hours }, (_, index) => [
+        start + index * HOUR,
+        clouds[index % clouds.length],
+      ]),
+    ),
+  };
+}
+
+type Sources = Parameters<typeof getAuroraNights>[3];
+
+function getTonight(
+  place: typeof YELLOWKNIFE,
+  kp: number,
+  { now = AFTERNOON, clouds = [10], ...sources }: Sources & { now?: Date; clouds?: number[] } = {},
+) {
+  const [night] = getAuroraNights(now, place, createSteadyKp(now, kp), {
+    weather: createWeather(now, clouds),
+    ...sources,
+  });
+  if (night.darkness === "none") {
+    throw new Error("應有天黑的時段");
+  }
+  return night;
+}
+
+test("chance_follows_the_auroral_oval", () => {
+  // 黃刀鎮的地磁緯度 68.5 度，平靜時極光帶就在頭頂；Kp 2 以下的極光通常很暗
+  expect(getTonight(YELLOWKNIFE, 3)).toMatchObject({ chance: "good", reach: "overhead" });
+  expect(getTonight(YELLOWKNIFE, 2.67)).toMatchObject({ chance: "good" });
+  expect(getTonight(YELLOWKNIFE, 2.33)).toMatchObject({ chance: "fair", reach: "overhead" });
+
+  // 皇后鎮在 52.6 度：Kp 2 的邊緣在 62 度，還差 9.4 度
+  const summer = new Date("2026-12-29T03:00:00Z");
+  const getQueenstown = (kp: number) => getTonight(QUEENSTOWN, kp, { now: summer });
+  expect(getQueenstown(2)).toMatchObject({ chance: "slim", reach: "beyond" });
+  expect(getQueenstown(2).distance).toBeCloseTo(9.4);
+  expect(getQueenstown(5)).toMatchObject({ chance: "low", reach: "distant" });
+  expect(getQueenstown(6)).toMatchObject({ chance: "fair", reach: "near" });
+  expect(getQueenstown(7)).toMatchObject({ chance: "good", reach: "overhead" });
+
+  // 沒有 Kp 時不下結論
+  const [unknown] = getAuroraNights(AFTERNOON, YELLOWKNIFE, null);
+  expect(unknown).toMatchObject({ chance: "unknown", reach: null, distance: null });
+});
+
+test("clouds_override_the_aurora", () => {
+  // 整晚都在 70% 以上時會被雲擋住；離得太遠時，雲不是主要的原因
+  expect(getTonight(YELLOWKNIFE, 4, { clouds: [80, 95] })).toMatchObject({
+    chance: "cloudy",
+    clouds: { rating: "poor", window: null, minCloud: 80, isPartial: false },
+  });
+  const summer = new Date("2026-12-29T03:00:00Z");
+  expect(getTonight(QUEENSTOWN, 2, { now: summer, clouds: [90] }).chance).toBe("slim");
+
+  // 雲有空隙或沒有預報時，最多只說有機會
+  expect(getTonight(YELLOWKNIFE, 4, { clouds: [50] })).toMatchObject({
+    chance: "fair",
+    clouds: { rating: "mixed" },
+  });
+  expect(getTonight(YELLOWKNIFE, 4, { weather: null })).toMatchObject({
+    chance: "fair",
+    clouds: { rating: "unknown", window: null, minCloud: null, isPartial: false },
+  });
+});
+
+test("chance_is_none_without_darkness", () => {
+  const now = new Date("2027-06-21T10:00:00Z");
+  const nights = getAuroraNights(now, TROMSO, createSteadyKp(now, 7, "G3"), {
+    weather: createWeather(now, [0]),
+  });
+  expect(nights.map(({ darkness }) => darkness)).toEqual(["none", "none", "none"]);
+  // 沒有 Kp、雲量與結論，頁面只說明不會天黑
+  expect(nights[0]).toEqual({ date: "2027-06-21", darkness: "none" });
+});
+
+test("chance_uses_active_warnings", () => {
+  const warn = (from: string, until: string) => ({
+    warnings: [{ kp: 5, from: new Date(from), until: new Date(until) }],
+  });
+  // 有效期間和天黑的時段重疊
+  expect(
+    getTonight(YELLOWKNIFE, 2, warn("2026-12-29T20:00:00Z", "2026-12-30T06:00:00Z")),
+  ).toMatchObject({
+    chance: "good",
+    kp: { max: 5, stormScale: "G1", isPartial: false, source: "warning" },
+  });
+  // 天黑前就結束
+  expect(
+    getTonight(YELLOWKNIFE, 2, warn("2026-12-29T20:00:00Z", "2026-12-29T23:00:00Z")).kp,
+  ).toEqual({ max: 2, stormScale: null, isPartial: false });
+  // 預報已經比預警高
+  expect(
+    getTonight(YELLOWKNIFE, 6, warn("2026-12-29T20:00:00Z", "2026-12-30T06:00:00Z")).kp,
+  ).toEqual({ max: 6, stormScale: null, isPartial: false });
+
+  // 正在天黑時，也看每分鐘的推估；還沒天黑時不看
+  const peak = { time: AFTERNOON, kp: 5.33, stormScale: "G1" as const };
+  const nowcast = { ...peak, peak };
+  expect(getTonight(YELLOWKNIFE, 2, { nowcast }).kp).toMatchObject({ max: 2 });
+  const midnight = new Date("2026-12-30T07:00:00Z");
+  expect(getTonight(YELLOWKNIFE, 2, { now: midnight, nowcast }).kp).toMatchObject({
+    max: 5.33,
+    stormScale: "G1",
+    source: "nowcast",
+  });
+});
+
+test("nights_include_clouds", () => {
+  // 前 6 小時多雲，之後 4 小時晴朗，再多雲
+  const now = new Date("2026-12-30T01:00:00Z");
+  const clouds = [...Array(6).fill(90), ...Array(4).fill(5), ...Array(50).fill(90)] as number[];
+  const { clouds: tonight } = getTonight(YELLOWKNIFE, 3, { now, clouds });
+  expect(tonight).toMatchObject({ rating: "good", isPartial: false });
+  expect(tonight.window).toEqual({
+    start: new Date("2026-12-30T07:00:00Z"),
+    end: new Date("2026-12-30T11:00:00Z"),
+    cloud: 5,
+  });
+
+  // 逐時預報只到第三晚的一半
+  const nights = getAuroraNights(now, YELLOWKNIFE, createSteadyKp(now, 3), {
+    weather: createWeather(now, [10], 58),
+  });
+  expect(nights.map((night) => night.darkness !== "none" && night.clouds.isPartial)).toEqual([
+    false,
+    false,
+    true,
+  ]);
 });

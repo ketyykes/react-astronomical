@@ -7,13 +7,24 @@ import {
   SearchRiseSet,
 } from "astronomy-engine";
 
+import {
+  rateDarkHours,
+  type StargazingRating,
+  type StargazingWindow,
+} from "@/lib/astronomy/stargazing.server";
 import { getHorizontalPosition } from "@/lib/astronomy/tonight.server";
 import { getPeakKp, type KpPeriod, type StormScale } from "@/lib/aurora/kp-forecast.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
+import { type AuroraReach, getOvalDistance, getReach } from "@/lib/aurora/reach";
+import { getStormScale, type KpWarning, type Nowcast } from "@/lib/aurora/space-weather.server";
 import { getLocalDate } from "@/lib/format-time";
+import { getCloudCover, type WeatherForecast } from "@/lib/weather.server";
 
-const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 const NIGHT_COUNT = 3;
+// 四捨五入後是 Kp 3 以上，極光才比較亮、比較活躍；NOAA 說 Kp 0 到 2 時很暗、不太活動
+const LIVELY_KP = 2.5;
 // 太陽低於此仰角（度）才算天黑
 const DARK_SUN_ALTITUDE = -12;
 
@@ -23,7 +34,26 @@ export interface NightKp {
   stormScale: StormScale | null;
   // 預報只涵蓋這一晚的一部分
   isPartial: boolean;
+  // 三天預報跟不上突然的變化；最高的數字來自每分鐘的推估或 NOAA 的預警時才有
+  source?: "nowcast" | "warning";
 }
+
+/** 天黑時段的雲量，標準和觀星天氣相同 */
+export interface NightClouds {
+  rating: StargazingRating;
+  // 雲最少的時段；整晚多雲或沒有預報時為 null
+  window: StargazingWindow | null;
+  // 還沒過去的時段裡最低的雲量（%），沒有預報時為 null
+  minCloud: number | null;
+  // 逐時預報只涵蓋這一晚的一部分
+  isPartial: boolean;
+}
+
+/**
+ * 看到極光的機會：很有機會、有機會、機會不大、機會很小、會被雲擋住；沒有 Kp 預報時為 unknown。
+ * 結論寧可保守：沒有雲量預報或雲有空隙時，最多是有機會
+ */
+export type AuroraChance = "good" | "fair" | "low" | "slim" | "cloudy" | "unknown";
 
 export interface NightMoon {
   // 夜晚中間時刻被照亮的比例，0 至 1
@@ -35,7 +65,19 @@ export interface NightMoon {
 interface NightConditions {
   // 沒有任何預報涵蓋時為 null
   kp: NightKp | null;
+  clouds: NightClouds;
   moon: NightMoon;
+  // 極光相對於地點的位置，與離極光帶邊緣多遠（地磁緯度，度）；沒有 Kp 時為 null
+  reach: AuroraReach | null;
+  distance: number | null;
+  chance: AuroraChance;
+}
+
+/** 三天預報以外的來源，取不到的可以省略 */
+interface NightSources {
+  nowcast?: Nowcast | null;
+  warnings?: KpWarning[];
+  weather?: WeatherForecast | null;
 }
 
 // date 為這一晚所屬的當地日期（YYYY-MM-DD），由正午算起；夏末可能過了午夜才天黑，start 就落在隔天
@@ -62,7 +104,7 @@ function getDarkness(noon: Date, nextNoon: Date, observer: Observer): Darkness {
   return start && end ? { type: "night", start, end } : { type: "none" };
 }
 
-function getNightKp(periods: KpPeriod[], from: Date, to: Date): NightKp | null {
+function getForecastKp(periods: KpPeriod[], from: Date, to: Date): NightKp | null {
   const peak = getPeakKp(periods, from, to);
   if (!peak) {
     return null;
@@ -77,6 +119,71 @@ function getNightKp(periods: KpPeriod[], from: Date, to: Date): NightKp | null {
     stormScale: peak.stormScale,
     isPartial: covered < to.getTime() - from.getTime(),
   };
+}
+
+/** 還沒過去的天黑時段裡最高的 Kp，取三天預報、正在天黑時的推估與有效預警中最高的 */
+function getNightKp(
+  periods: KpPeriod[],
+  { start, end }: { start: Date; end: Date },
+  now: Date,
+  { nowcast, warnings = [] }: NightSources,
+): NightKp | null {
+  const from = start > now ? start : now;
+  let kp = getForecastKp(periods, from, end);
+  if (!kp) return null;
+
+  if (nowcast && start <= now && nowcast.kp > kp.max) {
+    kp = { ...kp, max: nowcast.kp, stormScale: nowcast.stormScale, source: "nowcast" };
+  }
+  for (const warning of warnings) {
+    if (warning.from < end && warning.until > from && warning.kp > kp.max) {
+      kp = {
+        ...kp,
+        max: warning.kp,
+        stormScale: getStormScale(warning.kp),
+        source: "warning",
+      };
+    }
+  }
+  return kp;
+}
+
+function getNightClouds(
+  dark: { start: Date; end: Date },
+  now: Date,
+  weather: WeatherForecast | null = null,
+): NightClouds {
+  const hours: { time: Date; cloud: number | null }[] = [];
+  for (
+    let at = Math.floor(dark.start.getTime() / HOUR) * HOUR;
+    at < dark.end.getTime();
+    at += HOUR
+  ) {
+    const time = new Date(at);
+    hours.push({ time, cloud: getCloudCover(weather, time) });
+  }
+  const { rating, window, minCloud, isTooLate, forecastEnd } = rateDarkHours(hours, dark, now);
+  return {
+    // 離天亮不到 2 小時，觀星不列為適合；但極光只要天空晴朗，很短的時間也看得到
+    rating: isTooLate ? "good" : rating,
+    window,
+    minCloud,
+    isPartial: forecastEnd !== null,
+  };
+}
+
+function getChance(
+  kp: NightKp | null,
+  reach: AuroraReach | null,
+  clouds: NightClouds,
+): AuroraChance {
+  if (!kp || !reach) return "unknown";
+  if (reach === "beyond") return "slim";
+  // 雲後面的極光再強也看不到
+  if (clouds.rating === "poor") return "cloudy";
+  if (reach === "distant") return "low";
+  const isLively = reach === "overhead" && kp.max >= LIVELY_KP;
+  return isLively && clouds.rating === "good" ? "good" : "fair";
 }
 
 function getNightMoon(start: Date, end: Date, observer: Observer): NightMoon {
@@ -97,9 +204,11 @@ function getNightMoon(start: Date, end: Date, observer: Observer): NightMoon {
 /** 接下來三晚的觀賞條件，正在進行的夜晚算第一晚；沒有 Kp 預報時 periods 為 null */
 export function getAuroraNights(
   now: Date,
-  { latitude, longitude, timeZone }: Pick<AuroraPlace, "latitude" | "longitude" | "timeZone">,
+  place: Pick<AuroraPlace, "latitude" | "longitude" | "geomagneticLatitude" | "timeZone">,
   periods: KpPeriod[] | null,
+  sources: NightSources = {},
 ): AuroraNight[] {
+  const { latitude, longitude, timeZone } = place;
   const observer = new Observer(latitude, longitude, 0);
   const nights: AuroraNight[] = [];
   let noon = SearchHourAngle(Body.Sun, observer, 0, now, -1).time.date;
@@ -122,9 +231,17 @@ export function getAuroraNights(
     if (end <= now) {
       continue;
     }
-    const conditions = {
-      kp: periods && getNightKp(periods, start > now ? start : now, end),
+    const kp = periods && getNightKp(periods, { start, end }, now, sources);
+    const clouds = getNightClouds({ start, end }, now, sources.weather);
+    const distance = kp && getOvalDistance(place, kp.max);
+    const reach = distance === null ? null : getReach(distance);
+    const conditions: NightConditions = {
+      kp,
+      clouds,
       moon: getNightMoon(start, end, observer),
+      reach,
+      distance,
+      chance: getChance(kp, reach, clouds),
     };
     if (type === "allDay") {
       nights.push({ date, darkness: type, ...conditions });
