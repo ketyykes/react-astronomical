@@ -9,11 +9,11 @@ import { getNeededKp } from "@/lib/aurora/reach";
 
 import { formatMonthPart, formatMonths } from "../aurora-format";
 
-export type ClimateSummary = Pick<PlaceClimate, "season" | "clearest">;
+export type ClimateSummary = Pick<PlaceClimate, "season" | "best">;
 
-const CELL_CLASS = "py-2 pl-2 align-top max-[22.4rem]:pl-1.5 sm:pl-4";
+const CELL_CLASS = "py-2 pl-1.5 align-top min-[22.5rem]:pl-3 sm:pl-6";
 
-/** 每個地點看得到的期間、雲最少的月份與需要的 Kp；選了地點回到最上面看當地今晚的機會 */
+/** 每個地點最好的月份、看得到的期間、雲量與需要的 Kp；選了地點回到最上面看當地今晚的機會 */
 export function PlaceComparison({
   climates,
   placeId,
@@ -26,49 +26,47 @@ export function PlaceComparison({
 
   return (
     <ContentSection title={title} note={t("compare.note")}>
-      <table
-        aria-label={title}
-        className="w-full text-left text-sm text-pretty tabular-nums max-[22.4rem]:text-xs sm:text-base"
-      >
-        <thead className="text-xs text-muted-foreground sm:text-sm">
-          <tr className="border-b border-foreground">
-            <th scope="col" className="pb-2 align-bottom font-normal">
-              {t("compare.place")}
-            </th>
-            {(["season", "cloud"] as const).map((column) => (
-              <th key={column} scope="col" className="pb-2 pl-2 align-bottom font-normal sm:pl-4">
-                {t(`compare.${column}`)}
+      {/* 字級放大到放不下時，只有表格可以左右捲動；外圍的留白讓連結的外框不會被切掉 */}
+      <div className="relative -m-1 overflow-x-auto p-1">
+        <table
+          aria-label={title}
+          className="w-full text-left text-sm text-pretty tabular-nums sm:text-base"
+        >
+          <thead className="text-sm text-muted-foreground">
+            <tr className="border-b border-foreground *:align-bottom *:font-normal">
+              <th scope="col" className="py-2">
+                {t("compare.place")}
               </th>
-            ))}
-            {(["horizon", "overhead"] as const).map((column) => (
-              <th
-                key={column}
-                scope="col"
-                className="pb-2 pl-2 text-right align-bottom font-normal sm:pl-4"
-              >
-                Kp <span className="block whitespace-nowrap">{t(`compare.${column}`)}</span>
+              <th scope="col" className={CELL_CLASS}>
+                {t("compare.best")} <span className="block">{t("compare.season")}</span>
               </th>
+              <th scope="col" className={CELL_CLASS}>
+                {t("compare.cloud")}
+              </th>
+              <th scope="col" className={CELL_CLASS}>
+                Kp <span className="max-sm:sr-only sm:block">{t("compare.kp")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {AURORA_PLACES.map((place) => (
+              <PlaceRow
+                key={place.id}
+                place={place}
+                climate={climates[place.id]}
+                isSelected={place.id === placeId}
+              />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {AURORA_PLACES.map((place) => (
-            <PlaceRow
-              key={place.id}
-              place={place}
-              climate={climates[place.id]}
-              isSelected={place.id === placeId}
-            />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </ContentSection>
   );
 }
 
 function PlaceRow({
   place,
-  climate: { season, clearest },
+  climate: { season, best },
   isSelected,
 }: {
   place: AuroraPlace;
@@ -81,40 +79,40 @@ function PlaceRow({
   const params = new URLSearchParams(searchParams);
   params.set("place", place.id);
   params.delete("hemisphere");
-  const { horizon, overhead } = getNeededKp(place);
 
   return (
     <tr className="border-b">
-      <th scope="row" className="py-2 align-top font-normal">
+      <th scope="row" className="align-top font-normal">
         <Link
           to={{ search: params.toString() }}
           aria-current={isSelected ? "true" : undefined}
-          className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 aria-current:decoration-primary aria-current:decoration-2"
+          className="group block py-2 outline-ring focus-visible:outline-2"
         >
-          {t(`places.${place.id}`)}
-        </Link>{" "}
-        <span className="block text-xs text-muted-foreground sm:text-sm">
-          {t(`countries.${place.country}`)}
-        </span>
+          <span className="font-bold underline decoration-border underline-offset-4 group-hover:decoration-current group-aria-[current=true]:decoration-primary group-aria-[current=true]:decoration-2">
+            {t(`places.${place.id}`)}
+          </span>{" "}
+          <span className="block text-sm text-muted-foreground">
+            {t(`countries.${place.country}`)}
+          </span>
+        </Link>
       </th>
       <td className={CELL_CLASS}>
-        {season
-          ? t("compare.range", {
-              start: formatMonthPart(t, season.start, locale, "short"),
-              end: formatMonthPart(t, season.end, locale, "short"),
-            })
-          : t("compare.allYear")}
-      </td>
-      <td className={CELL_CLASS}>
-        {clearest.isUniform
-          ? t("compare.uniform")
-          : formatMonths(t, clearest.months, locale, "short")}{" "}
-        <span className="block text-xs whitespace-nowrap text-muted-foreground sm:text-sm">
-          {t("compare.cloudValue", { cloud: clearest.cloud })}
+        {formatMonths(t, best.months, locale, "short")}{" "}
+        <span className="block text-sm text-muted-foreground">
+          {season
+            ? t("months.range", {
+                start: formatMonthPart(t, season.start, locale, "short"),
+                end: formatMonthPart(t, season.end, locale, "short"),
+              })
+            : t("compare.allYear")}
         </span>
       </td>
-      <td className={`${CELL_CLASS} text-right`}>{horizon}</td>
-      <td className={`${CELL_CLASS} text-right`}>{overhead}</td>
+      <td className={CELL_CLASS}>{best.cloud}%</td>
+      <td className={CELL_CLASS}>
+        <span className="whitespace-nowrap">
+          {getNeededKp(place, "fair")}／{getNeededKp(place, "good")}
+        </span>
+      </td>
     </tr>
   );
 }

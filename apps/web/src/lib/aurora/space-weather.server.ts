@@ -5,6 +5,8 @@ import type { StormScale } from "./kp-forecast.server";
 const MINUTE = 60_000;
 // 推估每分鐘更新，停更這麼久就不算現在
 const NOWCAST_MAX_AGE_MS = 30 * MINUTE;
+// 推估每 3 小時從 0 重新累積，剛開始的這段時間也看前一段的最後幾筆
+const NOWCAST_WARM_UP_MS = 60 * MINUTE;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 interface KpEstimate {
@@ -27,15 +29,6 @@ export interface KpWarning {
   until: Date;
 }
 
-const estimateSchema = z.object({
-  // 沒有時區標記，但代表世界時
-  time_tag: z.iso
-    .datetime({ local: true })
-    .transform((time) => new Date(`${time}Z`))
-    .pipe(z.date()),
-  estimated_kp: z.number().min(0).max(9),
-});
-
 const messageSchema = z.object({ issue_datetime: z.string(), message: z.string() });
 
 /** NOAA 的磁暴等級；Kp 以三分之一為單位，4.67（5-）已是 G1，8.67（9-）仍是 G4 */
@@ -47,28 +40,38 @@ export function getStormScale(kp: number): StormScale | null {
   return kp > 4.6 ? "G1" : null;
 }
 
-/** 解析每分鐘的 Kp 推估；格式不符時拋出錯誤 */
+/** 解析每分鐘的 Kp 推估；格式不符時拋出錯誤。將近 360 筆，直接檢查只要 zod 的幾十分之一時間 */
 export function parseNowcast(body: unknown): KpEstimate[] {
-  return z
-    .array(estimateSchema)
-    .min(1)
-    .parse(body)
-    .map(({ time_tag, estimated_kp }) => ({ time: time_tag, kp: estimated_kp }));
+  if (!Array.isArray(body) || body.length === 0) {
+    throw new Error("Kp estimates are missing");
+  }
+  return body.map((entry: { time_tag?: unknown; estimated_kp?: unknown } | null) => {
+    // 沒有時區標記，但代表世界時
+    const time = new Date(`${entry?.time_tag}Z`);
+    const kp = entry?.estimated_kp;
+    if (Number.isNaN(time.getTime()) || typeof kp !== "number" || !(kp >= 0 && kp <= 9)) {
+      throw new Error(`Invalid Kp estimate: ${JSON.stringify(entry)}`);
+    }
+    return { time, kp };
+  });
 }
 
-/**
- * 現在的推估，太舊時為 null。推估是「這 3 小時到目前為止」的數字，剛換到下一段時會突然變小，
- * 所以一定要連同過去幾小時最高的一起看
- */
+/** 現在的 Kp：過去一小時裡最高的推估，太舊時為 null */
 export function selectNowcast(series: KpEstimate[] | null, now: Date): Nowcast | null {
   const latest = series?.at(-1);
   if (!series || !latest || now.getTime() - latest.time.getTime() > NOWCAST_MAX_AGE_MS) {
     return null;
   }
   const peak = series.reduce((highest, item) => (item.kp >= highest.kp ? item : highest));
+  const kp = Math.max(
+    ...series
+      .filter(({ time }) => latest.time.getTime() - time.getTime() < NOWCAST_WARM_UP_MS)
+      .map((item) => item.kp),
+  );
   return {
-    ...latest,
-    stormScale: getStormScale(latest.kp),
+    time: latest.time,
+    kp,
+    stormScale: getStormScale(kp),
     peak: { ...peak, stormScale: getStormScale(peak.kp) },
   };
 }

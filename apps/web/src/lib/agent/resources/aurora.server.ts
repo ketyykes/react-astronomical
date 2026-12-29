@@ -38,24 +38,9 @@ const periodSchema = z.object({
 
 const estimateSchema = z.object({ time: timeSchema, kp: kpSchema, stormScale: stormScaleSchema });
 
-const cloudSchema = z.object({
-  rating: z
-    .enum(["good", "mixed", "poor", "unknown"])
-    .describe(
-      "good: at least 2 hours below 30% cloud; poor: 70% or more throughout; mixed: in between; unknown: not enough of a forecast",
-    ),
-  clearest: z
-    .object({
-      start: timeSchema,
-      end: timeSchema,
-      averagePercent: z.number().describe("Average cloud cover, 0 to 100"),
-    })
-    .nullable()
-    .describe("Clearest stretch of the dark hours; null when cloudy throughout or unknown"),
-  isPartial: z
-    .boolean()
-    .describe("True if the hourly forecast covers only part of the dark period"),
-});
+const kpSourceSchema = z
+  .enum(["forecast", "nowcast", "warning"])
+  .describe("Where the value comes from: NOAA's 3-day forecast, its live estimate or a warning");
 
 const moonSchema = z.object({
   illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
@@ -68,7 +53,7 @@ export const aurora = defineResource({
   slug: "aurora",
   toolName: "get_aurora_forecast",
   title: "Aurora forecast",
-  description: `Northern and southern lights forecast for one of ${AURORA_PLACES.length} popular aurora destinations: the chance of seeing an aurora on each of the next three nights with darkness, Kp, cloud cover and moonlight; the live and 3-day Kp index with NOAA warnings in effect; the aurora probability from the OVATION model; a 27-day Kp outlook; and the season, clearest months and Kp needed for planning a trip. Use it for whether an aurora may be visible at a destination tonight, when to go, or how active the geomagnetic field is. Taiwan is too far south to see the aurora. Compiled by this site from NOAA Space Weather Prediction Center and other public data; the chances are this site's own judgment, not an official forecast. A null section means that its source is unavailable, not that activity is low.`,
+  description: `Northern and southern lights forecast for one of ${AURORA_PLACES.length} popular aurora destinations: the chance of seeing an aurora on each of the next three nights with darkness, Kp, cloud cover and moonlight; the live and 3-day Kp index with NOAA warnings in effect; the aurora probability from the OVATION model; a 27-day Kp outlook; and the season, best months and Kp needed for planning a trip. Use it for whether an aurora may be visible at a destination tonight, when to go, or how active the geomagnetic field is. Taiwan is too far south to see the aurora. Compiled by this site from NOAA Space Weather Prediction Center and other public data; the chances are this site's own judgment, not an official forecast. A null section means that its source is unavailable, not that activity is low.`,
   input: z.strictObject({
     place: z
       .enum(AURORA_PLACES.map(({ id }) => id))
@@ -87,16 +72,18 @@ export const aurora = defineResource({
       longitude: z.number(),
       geomagneticLatitude: z.number().describe("Corrected geomagnetic latitude in degrees"),
       neededKp: z
-        .object({ horizon: z.number(), overhead: z.number() })
+        .object({ low: z.number(), fair: z.number(), good: z.number() })
         .describe(
-          "Whole-number Kp at which an aurora may show up low in the sky, and overhead; based on averages",
+          "Lowest whole-number Kp for each level of chance under clear skies; based on averages",
         ),
     }),
     activity: z
       .object({
         now: estimateSchema
           .nullable()
-          .describe("NOAA's estimate for the current 3-hour period so far, updated every minute"),
+          .describe(
+            "Highest of NOAA's estimates over the past hour, which are updated every minute",
+          ),
         recentPeak: estimateSchema.nullable().describe("Highest estimate in the past 6 hours"),
         warnings: z
           .array(
@@ -167,9 +154,7 @@ export const aurora = defineResource({
               isPartial: z
                 .boolean()
                 .describe("True if the forecast covers only part of the remaining dark period"),
-              source: z
-                .enum(["forecast", "nowcast", "warning"])
-                .describe("Where the highest value comes from: 3-day forecast, live or a warning"),
+              source: kpSourceSchema,
             })
             .nullable()
             .describe(
@@ -178,9 +163,35 @@ export const aurora = defineResource({
           chance: z
             .enum(["good", "fair", "low", "slim", "cloudy", "unknown", "none"])
             .describe(
-              "This site's judgment: good (oval overhead, Kp 3 or more, clear), fair, low (only if bright, low in the sky), slim (oval too far away), cloudy (hidden by clouds), unknown (no Kp forecast) or none (never dark)",
+              "This site's judgment from Kp and cloud cover compared hour by hour: good (oval overhead, Kp 3 or more, clear), fair, low (faint, or only if bright and low in the sky), slim (oval too far away), cloudy (hidden by clouds), unknown (not enough of a forecast) or none (never dark)",
             ),
-          clouds: cloudSchema.nullable().describe("Null if it never gets dark"),
+          best: z
+            .object({
+              start: timeSchema,
+              end: timeSchema,
+              kp: kpSchema.describe("Highest Kp in this stretch"),
+              stormScale: stormScaleSchema,
+              source: kpSourceSchema,
+              cloudPercent: z
+                .number()
+                .nullable()
+                .describe("Average cloud cover in this stretch, 0 to 100; null if unknown"),
+            })
+            .nullable()
+            .describe(
+              "The stretch of the remaining dark period that the chance is based on: the best one, or what would be the best one without clouds if the chance is cloudy; null if unknown or never dark",
+            ),
+          clouds: z
+            .object({
+              averagePercent: z
+                .number()
+                .describe("Average cloud cover in the remaining dark period, 0 to 100"),
+              isPartial: z
+                .boolean()
+                .describe("True if the hourly forecast covers only part of that period"),
+            })
+            .nullable()
+            .describe("Null if it never gets dark or there is no hourly forecast"),
           moon: moonSchema.nullable().describe("Null if it never gets dark"),
         }),
       )
@@ -193,6 +204,11 @@ export const aurora = defineResource({
           .describe(
             "Part of the year with at least 2 hours of darkness a night, as MM-DD; null if that is all year",
           ),
+        bestMonths: z
+          .array(z.number())
+          .describe(
+            "Months (1 to 12) with the most hours that are both dark and clear, counting up to 8 hours a night",
+          ),
         nightCloudPercent: z
           .array(z.number().nullable())
           .describe(
@@ -203,7 +219,9 @@ export const aurora = defineResource({
           .describe("Hours of darkness per night in the middle of each month, January to December"),
         stormDaysPercent: z
           .array(z.number())
-          .describe("Share of days reaching storm level (Kp 5) worldwide, January to December"),
+          .describe(
+            "Share of days reaching storm level (Kp 5) worldwide over the past 30 years, January to December",
+          ),
       })
       .describe("Long-term statistics for choosing when to go"),
     outlook: z
@@ -238,7 +256,7 @@ export const aurora = defineResource({
     const place = resolveAuroraPlace(placeId);
     const now = new Date();
     const { kp, nowcast, warnings, map, outlook, nights } = await getAuroraForecast(now, place);
-    if (!kp && !map && !outlook) {
+    if (!kp && !nowcast && !map && !outlook) {
       return null;
     }
 
@@ -261,27 +279,28 @@ export const aurora = defineResource({
           darkEnd: null,
           kp: null,
           chance: "none" as const,
+          best: null,
           clouds: null,
           moon: null,
         };
       }
-      const { rating, window, isPartial } = night.clouds;
+      const { chance, best, kp: highest, cloud } = night;
       return {
         date,
         darkness,
         darkStart: darkness === "night" ? toLocal(night.start) : null,
         darkEnd: darkness === "night" ? toLocal(night.end) : null,
-        kp: night.kp && { ...night.kp, source: night.kp.source ?? ("forecast" as const) },
-        chance: night.chance,
-        clouds: {
-          rating,
-          clearest: window && {
-            start: toLocal(window.start),
-            end: toLocal(window.end),
-            averagePercent: Math.round(window.cloud),
-          },
-          isPartial,
+        kp: highest,
+        chance,
+        best: best && {
+          start: toLocal(best.start),
+          end: toLocal(best.end),
+          kp: best.kp.max,
+          stormScale: best.kp.stormScale,
+          source: best.kp.source,
+          cloudPercent: best.cloud,
         },
+        clouds: cloud && { averagePercent: cloud.average, isPartial: cloud.isPartial },
         moon: {
           illuminationFraction: round(night.moon.illumination, 3),
           aboveHorizon: night.moon.visibility,
@@ -295,7 +314,7 @@ export const aurora = defineResource({
       kp: value,
       stormScale,
     });
-    const { season, clouds: nightCloudPercent, darkHours } = getPlaceClimate(id);
+    const { season, best, clouds: nightCloudPercent, darkHours } = getPlaceClimate(id);
 
     return {
       place: {
@@ -305,7 +324,11 @@ export const aurora = defineResource({
         latitude,
         longitude,
         geomagneticLatitude,
-        neededKp: getNeededKp(place),
+        neededKp: {
+          low: getNeededKp(place, "low"),
+          fair: getNeededKp(place, "fair"),
+          good: getNeededKp(place, "good"),
+        },
       },
       activity: {
         now: nowcast && toEstimate(nowcast),
@@ -333,6 +356,7 @@ export const aurora = defineResource({
       nights: nights.map(toNight),
       planning: {
         season,
+        bestMonths: best.months,
         nightCloudPercent,
         darkHours,
         stormDaysPercent: STORM_DAYS.percent,

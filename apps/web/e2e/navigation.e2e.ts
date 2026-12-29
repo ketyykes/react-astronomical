@@ -329,7 +329,11 @@ test("navigation_fits_enlarged_text", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const [path, name] of [
     ["/", "選單"],
+    ["/en", "Menu"],
     ["/en/lab", "Menu"],
+    // 地名很長的標題與欄位多的比較表
+    ["/aurora?place=kangerlussuaq", "選單"],
+    ["/en/aurora?place=stewart-island", "Menu"],
   ] as const) {
     await page.goto(path);
     // 等同把瀏覽器的預設字級從 16px 調成 24px

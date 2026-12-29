@@ -20,11 +20,29 @@ export default {
       unknown: "還不能判斷。",
       none: "看不到，整晚天色都不夠暗。",
     },
-    // Kp 從哪裡來，後面接極光帶的位置
+    // 哪一晚、天黑到幾點
+    night: {
+      coming: "當地 {{date}}晚上，{{period}} 天黑。",
+      now: "當地現在是晚上，天黑到 {{end}}。",
+      allDay: "當地整天的天色都夠暗。",
+    },
+    // Kp 從哪裡來
     kp: {
-      forecast: "天黑時段預報的最高 Kp 是 {{kp}}，",
-      nowcast: "現在的 Kp 已經到 {{kp}}，",
-      warning: "NOAA 預警，天黑時段的 Kp 可能達到 {{kp}}，",
+      forecast: "最高 Kp {{kp}}",
+      nowcast: "現在的 Kp 已經到 {{kp}}",
+      warning: "NOAA 預警 Kp 可能達到 {{kp}}",
+    },
+    // 機會最好的一段，後面接極光帶的位置
+    best: {
+      whole: "整晚的機會差不多：{{kp}}，平均雲量 {{cloud}}%。",
+      part: "{{window}} 最有機會：{{kp}}，平均雲量 {{cloud}}%。",
+      wholeNoCloud: "整晚的機會差不多：{{kp}}。",
+      partNoCloud: "{{window}} 最有機會：{{kp}}。",
+      slim: "這一晚的預報：{{kp}}。",
+      cloudy: {
+        whole: "整晚都有雲，平均雲量 {{cloud}}%；{{kp}}。",
+        part: "{{window}} 本來最有機會（{{kp}}），但那時的平均雲量是 {{cloud}}%。",
+      },
     },
     reach: {
       overhead: "極光帶會延伸到{{place}}上空。",
@@ -36,13 +54,17 @@ export default {
     },
     poleward: { north: "北", south: "南" },
     dim: "不過 Kp 2 以下的極光通常很暗，也不太活動。",
-    clouds: {
-      good: "{{window}}（當地時間）雲最少，平均雲量 {{cloud}}%。",
-      mixed: "雲有空隙：{{window}}（當地時間）最少，平均雲量 {{cloud}}%。",
-      poor: "天黑時段的雲量都在 {{cloud}}% 以上。",
-      overcast: "整個天黑時段都是陰天，雲量 100%。",
-      unknown: "現在沒有足夠的雲量預報，這個結論沒有算進雲，出門前請看當地的天氣預報。",
+    moon: {
+      none: "沒有月光。",
+      all: "月亮亮 {{percent}}%，一直在天上。",
+      part: "月亮亮 {{percent}}%，部分時間在天上。",
+      allBright: "月亮亮 {{percent}}%，一直在天上，會蓋過比較暗的極光。",
+      partBright: "月亮亮 {{percent}}%，部分時間在天上，會蓋過比較暗的極光。",
     },
+    unknownClouds: "現在取不到雲量預報，這個結論沒有算進雲，出門前請看當地的天氣預報。",
+    partialKp: "Kp 預報還沒涵蓋整晚，目前只知道{{kp}}。",
+    partialClouds: "雲量預報還沒涵蓋整晚，有預報的時段平均 {{cloud}}%。",
+    kpMeaning: "Kp 是全球地磁活動的強度，從 0 到 9，愈高愈容易看到極光。",
     season: "{{place}}要到 {{start}}，夜裡才會夠暗。",
     missingKp:
       "現在暫時取不到 Kp 預報。過幾分鐘再回來看，或直接看 <forecast>NOAA 的三天預報</forecast>。",
@@ -105,6 +127,10 @@ export default {
     allDay: "整天都夠暗",
     none: "整晚天色都不夠暗，看不到極光",
     allNone: "接下來三晚天色都不夠暗，看不到極光。",
+    // 不是整晚都一樣時，寫出最好的一段
+    best: "{{window}} 最有機會：Kp {{kp}}，雲量 {{cloud}}%",
+    bestNoCloud: "{{window}} 最有機會：Kp {{kp}}",
+    bestCloudy: "{{window}} 本來最有機會（Kp {{kp}}），但雲量 {{cloud}}%",
     kp: "最高 Kp",
     kpStorm: "{{kp}}（{{scale}}）",
     kpWarning: "NOAA 預警",
@@ -112,31 +138,30 @@ export default {
     partial: "預報還沒涵蓋整晚",
     kpNone: "還沒有預報",
     missing: "暫時取不到",
-    cloud: "雲量",
-    cloudLeast: "{{window}} 最少，平均 {{cloud}}%",
-    cloudAbove: "都在 {{cloud}}% 以上",
-    cloudFull: "都是 100%",
+    cloud: "平均雲量",
     cloudNone: "還沒有預報",
     moon: "月亮",
     moonAll: "亮 {{percent}}%，一直在天上",
     moonPart: "亮 {{percent}}%，部分時間在天上",
     moonNone: "不在天上",
     rules:
-      "天黑以太陽低於地平線 12 度為準。最高 Kp 與雲量只看天黑的時段，已經過去的不算；雲量的標準和<stargazing>觀星天氣</stargazing>相同。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
+      "天黑以太陽低於地平線 12 度為準，已經過去的時段不算。機會是每個小時的 Kp 和雲量一起比出來的：雲量 30% 以下算晴朗，70% 以上算被雲擋住，和<stargazing>觀星天氣</stargazing>的標準相同。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
   },
   months: {
     title: "{{place}}幾月去最好",
-    note: "上面是每個月中旬夜裡天黑幾小時，下面是夜間的平均雲量。",
+    note: "上排是每個月中旬夜裡天黑幾小時，下排是夜間的平均雲量，標出來的是最好的月份。",
+    best: "{{months}}最好：一晚看 8 小時的話，平均大約有 {{hours}} 小時天黑又沒有雲。",
     season: "{{start}}到 {{end}}，夜裡至少有 2 小時天黑，看得到極光。",
     allYear: "整年夜裡都會天黑，{{month}}的夜最長。",
-    clearest: "雲最少的是 {{months}}，夜間平均雲量大約 {{cloud}}%。",
-    uniform: "每個月的雲都差不多，夜間平均雲量大約 {{cloud}}%。",
     storms:
-      "強一點的極光在春天和秋天比較多：<gfz>{{from}} 到 {{to}} 年的紀錄</gfz>裡，3、4 月和 9、10 月大約每四天就有一天達到磁暴，12 月大約七天才有一天。",
+      "強一點的極光在春天和秋天比較多：<gfz>{{from}} 到 {{to}} 年的紀錄</gfz>裡，3、4 月和 9、10 月大約每六天就有一天達到磁暴，12 月大約十一天才有一天。<alaska>阿拉斯加大學也建議</alaska>，挑天空晴朗的地方，在 3 月或 9 月前後去。",
+    source: "平均雲量是 <power>NASA POWER 在這個地點</power> 2001 到 2025 年的統計。",
     dark: "每晚天黑（小時）",
     cloud: "夜間平均雲量（%）",
     // 數字和「月」之間是不換行的空格，窄欄位才不會拆成兩行
     month: "{{month}}\u00a0月",
+    range: "{{start}}到 {{end}}",
+    and: "和 ",
     // 期間的起訖，例如 8 月中
     parts: {
       early: "{{month}}\u00a0月初",
@@ -146,20 +171,19 @@ export default {
   },
   compare: {
     title: "{{count}} 個熱門地點比較",
-    note: "選一個地點，看當地今晚的機會。看得到的期間是一晚至少天黑 2 小時的日子。後兩欄是極光可能出現在天邊、可能到頭頂時的 Kp，0 代表地磁平靜時就有機會；這是平均，個別晚上會有出入。",
+    note: "選一個地點，看當地今晚的機會。看得到的期間是一晚至少天黑 2 小時的日子，雲量是最好的月份夜間的平均。Kp 欄的兩個數字，是天空晴朗時有機會、很有機會看到需要的 Kp，0 代表地磁平靜時就有機會；這是平均，個別晚上會有出入。",
     place: "地點",
     season: "看得到的期間",
-    cloud: "雲最少的月份",
-    horizon: "天邊",
-    overhead: "頭頂",
-    range: "{{start}}到 {{end}}",
+    best: "最好的月份",
+    cloud: "雲量",
+    kp: "有機會／很有機會",
     allYear: "整年",
-    uniform: "都差不多",
-    cloudValue: "約 {{cloud}}%",
   },
   kp: {
     title: "現在的地磁活動",
     note: "Kp 從 0 到 9，數字愈大，地磁活動愈強，5 以上就是磁暴。圖上每 3 小時一條，時刻是台灣時間。",
+    noteWithoutChart:
+      "Kp 從 0 到 9，數字愈大，地磁活動愈強，5 以上就是磁暴。三天預報暫時取不到，因此沒有圖。",
     activity: {
       quiet: "目前地磁活動平靜，Kp {{kp}}。",
       unsettled: "目前地磁略有擾動，Kp {{kp}}。",
@@ -173,10 +197,12 @@ export default {
       "NOAA 有一則生效中的預警：{{until}}以前，Kp 可能達到 {{kp}}，也就是{{storm}}（{{scale}}）。",
     until: "{{date}} {{time}}（台灣時間）",
     warningsMissing: "NOAA 的預警現在取不到。",
-    peak: "接下來三天最高是 Kp {{kp}}，在 {{when}}。",
-    peakStorm: "接下來三天最高是 Kp {{kp}}，達到{{storm}}（{{scale}}），在 {{when}}。",
+    peak: "三天預報裡最高是 Kp {{kp}}，在 {{when}}。",
+    peakStorm: "三天預報裡最高是 Kp {{kp}}，達到{{storm}}（{{scale}}），在 {{when}}。",
     peakQuiet: "接下來三天預報都平靜，最高 Kp {{kp}}。",
-    peakSame: "接下來三天最高也是 Kp {{kp}}。",
+    peakSame: "三天預報裡最高也是 Kp {{kp}}。",
+    // 預警或現在的 Kp 比較高時
+    peakBehind: "三天預報還沒算進這些變化，裡面最高只有 Kp {{kp}}。",
     when: "{{date}} {{start}} 到 {{end}}（台灣時間）",
     whenNextDay: "{{date}} {{start}} 到隔天 {{end}}（台灣時間）",
     label:
@@ -207,12 +233,12 @@ export default {
     taiwan: {
       question: "台灣看得到極光嗎？",
       answer:
-        "台灣看不到極光。就算是最高等級的磁暴（G5），<scale>極光通常最低只到地磁緯度 40 度左右</scale>，台北只有大約 16 度。2024 年 5 月的強烈磁暴，<may>墨西哥北部看得到，台灣沒有</may>。",
+        "台灣看不到極光。就算是最高等級的磁暴（G5），<scale>極光通常最低只到地磁緯度 40 度左右</scale>，台北只有大約 16 度。2024 年 5 月的極端磁暴，<may>墨西哥北部看得到，台灣沒有</may>。",
     },
     where: {
       question: "去哪裡最容易看到極光？",
       answer:
-        "北美內陸比較有利，例如黃刀鎮、邱吉爾和費爾班克斯：地磁平靜時極光帶就在頭頂附近，冬天夜裡的平均雲量是五到六成。北歐的極光帶一樣近，但<power>挪威海岸和冰島夜裡的平均雲量大約八成</power>，要多留幾晚。塔斯馬尼亞和紐西蘭離極光帶遠，<bom>澳洲氣象局的專家不建議專程為了極光去塔斯馬尼亞</bom>。",
+        "加拿大北部和阿拉斯加比較有利，例如黃刀鎮、邱吉爾和費爾班克斯：地磁平靜時極光帶就在頭頂附近，冬天夜裡的平均雲量是五到六成。北歐的極光帶一樣近，但<power>挪威海岸和冰島夜裡的平均雲量大約八成</power>，要多留幾晚。塔斯馬尼亞和紐西蘭離極光帶遠，<bom>澳洲氣象局的專家不建議專程為了極光去塔斯馬尼亞</bom>。",
     },
     stay: {
       question: "要待幾晚才看得到？",
@@ -239,9 +265,9 @@ export default {
     title: "資料來源與限制",
     noaa: "本站整理自 NOAA 太空天氣預報中心的公開資料，不是官方預報。官方頁面有 <forecast>Kp 三天預報</forecast>、<now>即時的 Kp 推估</now>、<warnings>預警</warnings>、<map>極光機率</map>與 <outlook>27 天展望</outlook>。",
     method:
-      "看不看得到是本站的判斷。NOAA 說 <tips>Kp 0 時極光帶靠赤道的邊緣大約在地磁緯度 66 度，Kp 每升一級往赤道移大約 2 度</tips>；離邊緣 7 度以內可能在天邊看到，和<limit>澳洲氣象局的對照表</limit>相符。各地的地磁緯度以 <aacgm>AACGM-v2</aacgm> 計算。",
+      "看不看得到是本站的判斷。NOAA 說 <tips>Kp 0 時極光帶靠赤道的邊緣大約在地磁緯度 66 度，Kp 每升一級往赤道移大約 2 度</tips>；離邊緣 7 度以內可能在天邊看到，和<limit>澳洲氣象局的對照表</limit>相符。Kp 2 以下的極光通常很暗，機會少算一級。各地的地磁緯度以 <aacgm>AACGM-v2</aacgm> 計算。",
     clouds:
-      "逐時雲量來自<met>挪威氣象局（MET Norway）</met>（CC BY 4.0），每月的夜間平均雲量是 <power>NASA POWER</power> 2001 到 2025 年的統計，磁暴日數取自<gfz>德國 GFZ 的 Kp 指數</gfz>（CC BY 4.0）。",
+      "逐時雲量來自<met>挪威氣象局（MET Norway）</met>（CC BY 4.0），每月的夜間平均雲量是 <power>NASA POWER</power> 2001 到 2025 年的統計，磁暴日數以<gfz>德國 GFZ 的 Kp 指數</gfz>（CC BY 4.0）最近 30 年的紀錄計算。",
     updatedKp: "Kp 預報在 {{date}} {{time}}（台灣時間）取得，頁面上依 NOAA 的分級寫成整數。",
     updatedMap: "機率模型採用 {{date}} {{time}}（台灣時間）的太陽風觀測。",
     updatedClouds: "雲量預報更新於 {{date}} {{time}}（台灣時間）。",

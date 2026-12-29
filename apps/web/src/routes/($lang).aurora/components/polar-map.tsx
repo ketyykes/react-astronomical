@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type { ProbabilityArea } from "@/lib/aurora/aurora-map.server";
-import { placeNames } from "@/lib/aurora/place-names";
 import { AURORA_PLACES, type AuroraPlaceId } from "@/lib/aurora/places";
 import {
   type Hemisphere,
@@ -13,12 +12,16 @@ import {
   projectToPolarMap,
 } from "@/lib/aurora/polar-map";
 
+import { placeNames } from "../place-names";
+
 export interface PolarMapData {
   areas: ProbabilityArea[];
   coastline: string;
   darkArea: string;
 }
 
+// 名稱移到標記的斜上方或斜下方時，引線的水平長度（地圖的單位）
+const LEADER_WIDTH = 28;
 // 緯度 50、60、70、80 度
 const LATITUDE_RADII = [400, 300, 200, 100];
 
@@ -149,6 +152,7 @@ function PlaceMarker({ x, y, isSelected }: { x: number; y: number; isSelected: b
         </g>
       )}
       <circle
+        data-testid="place-marker"
         r="0.27em"
         strokeWidth="0.1em"
         className="fill-foreground stroke-background [paint-order:stroke]"
@@ -162,16 +166,30 @@ function PlaceName({
   x,
   y,
   side,
+  shift,
   isSelected,
 }: ReturnType<typeof placeNames>[number] & { isSelected: boolean }) {
-  const isLeft = side === "left";
+  const direction = side === "left" ? -1 : 1;
 
   return (
     <g transform={`translate(${x} ${y})`}>
+      {shift !== 0 && (
+        <line
+          // 從所選地點的外圈開始
+          x1={direction * LEADER_WIDTH * 0.35}
+          y1={shift * 0.35}
+          x2={direction * LEADER_WIDTH}
+          y2={shift}
+          strokeWidth="3"
+          className="stroke-foreground"
+        />
+      )}
       <text
-        x={isLeft ? "-0.75em" : "0.75em"}
+        // 有引線時接在引線的末端，不隨字級移動
+        x={shift === 0 ? `${direction * 0.75}em` : direction * (LEADER_WIDTH + 6)}
+        y={shift}
         dy="0.35em"
-        textAnchor={isLeft ? "end" : "start"}
+        textAnchor={side === "left" ? "end" : "start"}
         strokeWidth="0.25em"
         strokeLinejoin="round"
         className={cn(

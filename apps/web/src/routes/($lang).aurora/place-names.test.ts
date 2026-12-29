@@ -1,10 +1,10 @@
 import { expect, test } from "vite-plus/test";
 
+import { AURORA_PLACES } from "@/lib/aurora/places";
+import { POLAR_MAP_RADIUS, projectToPolarMap } from "@/lib/aurora/polar-map";
 import resources from "@/locales/all.server";
 
-import { getNameBox, placeNames } from "./place-names";
-import { AURORA_PLACES } from "./places";
-import { POLAR_MAP_RADIUS, projectToPolarMap } from "./polar-map";
+import { getNameBox, isMarkerCovered, placeNames } from "./place-names";
 
 test("map_names_do_not_overlap", () => {
   for (const locale of ["zh-TW", "en"] as const) {
@@ -27,10 +27,16 @@ test("map_names_do_not_overlap", () => {
 
       // 所選的地點一定有名稱，也不超出地圖
       expect(names[0].id, message).toBe(selected.id);
-      const boxes = names.map((name) => getNameBox(name, name.side));
+      const boxes = names.map((name) => getNameBox(name, name));
       for (const [index, box] of boxes.entries()) {
         expect(box.left, message).toBeGreaterThanOrEqual(-POLAR_MAP_RADIUS);
         expect(box.right, message).toBeLessThanOrEqual(POLAR_MAP_RADIUS);
+        // 名稱畫在標記上面，不能蓋住任何一個圓點
+        const covered = markers.filter((marker) => isMarkerCovered(box, marker));
+        expect(
+          covered.map(({ name }) => name),
+          `${message}：${names[index].name}`,
+        ).toEqual([]);
         for (const other of boxes.slice(index + 1)) {
           const isOverlapping =
             box.left < other.right &&

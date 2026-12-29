@@ -7,16 +7,16 @@ import { useLocale } from "@/hooks/use-locale";
 import type { PlaceClimate } from "@/lib/aurora/climate.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
 
-import { formatMonthPart, formatMonths } from "../aurora-format";
-import { SOURCE_PAGES } from "./official-pages";
+import { formatMonthPart, formatMonths, joinSentences } from "../aurora-format";
+import { getPowerUrl, SOURCE_PAGES } from "./official-pages";
 
 // 長條的高度（px）：24 小時或 100% 是滿格
 const BAR_HEIGHT = 64;
 
-/** 所選地點幾月去最好：看得到極光的期間、雲最少的月份，以及 12 個月夜裡天黑幾小時與平均雲量 */
+/** 所選地點幾月去最好：天黑又沒有雲的時間最長的月份、看得到極光的期間，以及 12 個月的天黑時數與平均雲量 */
 export function MonthGuide({
   place,
-  climate: { clouds, darkHours, season, clearest },
+  climate: { clouds, darkHours, longestMonth, season, best },
   stormYears,
 }: {
   place: AuroraPlace;
@@ -27,27 +27,20 @@ export function MonthGuide({
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
   const title = t("months.title", { place: t(`places.${place.id}`) });
-  const longest = darkHours.indexOf(Math.max(...darkHours)) + 1;
   const sentences = [
+    t("months.best", { months: formatMonths(t, best.months, locale), hours: best.hours }),
     season
       ? t("months.season", {
           start: formatMonthPart(t, season.start, locale),
           end: formatMonthPart(t, season.end, locale),
         })
-      : t("months.allYear", { month: formatMonths(t, [longest], locale) }),
-    clearest.isUniform
-      ? t("months.uniform", { cloud: clearest.cloud })
-      : t("months.clearest", {
-          months: formatMonths(t, clearest.months, locale),
-          cloud: clearest.cloud,
-        }),
+      : t("months.allYear", { month: formatMonths(t, [longestMonth], locale) }),
   ];
-  const best = clearest.isUniform ? [] : clearest.months;
 
   return (
     <ContentSection title={title} note={t("months.note")}>
       <p className="max-w-prose text-lg leading-relaxed text-pretty tabular-nums">
-        {sentences.join(locale === "en" ? " " : "")}
+        {joinSentences(sentences, locale)}
       </p>
       <table aria-label={title} className="mt-6 w-full table-fixed text-center tabular-nums">
         <thead className="text-xs text-muted-foreground sm:text-sm">
@@ -58,7 +51,7 @@ export function MonthGuide({
                 scope="col"
                 className={cn(
                   "pb-2 font-normal",
-                  best.includes(index + 1) && "font-bold text-foreground",
+                  best.months.includes(index + 1) && "font-bold text-foreground",
                 )}
               >
                 {/* 欄很窄，只看得到數字；標題的文字由朗讀軟體讀出 */}
@@ -68,22 +61,37 @@ export function MonthGuide({
             ))}
           </tr>
         </thead>
-        <MonthRow label={t("months.dark")} values={darkHours} maximum={24} best={best} />
-        <MonthRow label={t("months.cloud")} values={clouds} maximum={100} best={best} />
+        <MonthRow
+          label={t("months.dark")}
+          values={darkHours.map(Math.round)}
+          maximum={24}
+          best={best.months}
+        />
+        <MonthRow label={t("months.cloud")} values={clouds} maximum={100} best={best.months} />
       </table>
       <p className="mt-6 max-w-prose leading-relaxed text-pretty">
         <Trans
           t={t}
           i18nKey="months.storms"
           values={{ from: stormYears[0], to: stormYears[1] }}
-          components={{ gfz: <SourceLink href={SOURCE_PAGES.gfz} /> }}
+          components={{
+            gfz: <SourceLink href={SOURCE_PAGES.gfz} />,
+            alaska: <SourceLink href={SOURCE_PAGES.alaska} />,
+          }}
+        />
+      </p>
+      <p className="mt-3 text-sm text-muted-foreground">
+        <Trans
+          t={t}
+          i18nKey="months.source"
+          components={{ power: <SourceLink href={getPowerUrl(place)} /> }}
         />
       </p>
     </ContentSection>
   );
 }
 
-/** 一列標題與 12 個月的長條；雲最少的月份用強調色與粗體 */
+/** 一列標題與 12 個月的長條；最好的月份用強調色與粗體 */
 function MonthRow({
   label,
   values,

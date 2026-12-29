@@ -3,7 +3,8 @@
 //   太陽整個月不落下時沒有數字
 // - darkHours：每個月中旬，夜裡太陽低於 12 度幾小時，以 Astronomy Engine 計算
 // - season：一晚至少這樣暗 2 小時的期間（MM-DD），整年都有時為 null
-// - storms：每個月有多少比例的日子達到磁暴（%），德國 GFZ 1932 年起的 Kp 指數（CC BY 4.0）
+// - storms：每個月有多少比例的日子達到磁暴（%），德國 GFZ 的 Kp 指數最近 30 年的統計（CC BY 4.0）；
+//   更早的幾十年太陽比較活躍，算進去會高估現在的機會
 // 用法：node apps/web/scripts/generate-aurora-climate.ts，再以 vp check --fix 整理格式
 // 在需要 proxy 才能連線的環境，前面加上 NODE_USE_ENV_PROXY=1
 import { writeFileSync } from "node:fs";
@@ -26,6 +27,7 @@ const DARK_SUN_ALTITUDE = -12;
 const MIN_DARK_HOURS = 2;
 // 5- 以上是磁暴
 const STORM_KP = 4.6;
+const STORM_YEARS = 30;
 
 interface Place {
   latitude: number;
@@ -81,7 +83,7 @@ async function getClouds({ latitude, longitude }: Place): Promise<(number | null
   });
 }
 
-/** 每個月達到磁暴的日子占多少（%），只算完整的年份 */
+/** 每個月達到磁暴的日子占多少（%），取最近 30 個完整的年份 */
 async function getStormDays(): Promise<{ years: [number, number]; percent: number[] }> {
   const text = await (await request(KP_URL)).text();
   // 每 3 小時一筆：年、月、日……第 8 欄是 Kp，缺值為 -1
@@ -99,9 +101,10 @@ async function getStormDays(): Promise<{ years: [number, number]; percent: numbe
     const [year, month] = date.split("-").map(Number);
     return { year, month, isStorm: kp > STORM_KP };
   });
-  const complete = days.filter(({ year }) => year <= lastYear);
+  const firstYear = lastYear - STORM_YEARS + 1;
+  const complete = days.filter(({ year }) => year >= firstYear && year <= lastYear);
   return {
-    years: [complete[0].year, lastYear],
+    years: [firstYear, lastYear],
     percent: MONTHS.map((_, index) => {
       const inMonth = complete.filter(({ month }) => month === index + 1);
       return Math.round((inMonth.filter(({ isStorm }) => isStorm).length / inMonth.length) * 100);
@@ -125,9 +128,11 @@ for (const place of module.AURORA_PLACES) {
   const hours = Array.from({ length: 365 }, (_, index) => getDarkHours(place, index));
   places[place.id] = {
     clouds: await getClouds(place),
-    darkHours: MONTHS.map((_, month) =>
-      Math.round(hours[(Date.UTC(YEAR, month, 15) - Date.UTC(YEAR, 0, 1)) / DAY]),
-    ),
+    // 取到小數一位，最長的夜才比得出來
+    darkHours: MONTHS.map((_, month) => {
+      const middle = (Date.UTC(YEAR, month, 15) - Date.UTC(YEAR, 0, 1)) / DAY;
+      return Math.round(hours[middle] * 10) / 10;
+    }),
     season: getSeason(hours),
   };
   console.log(place.id, JSON.stringify(places[place.id]));

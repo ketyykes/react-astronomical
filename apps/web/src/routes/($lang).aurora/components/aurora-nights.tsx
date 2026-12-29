@@ -6,12 +6,13 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
-import type { NightKp, NightMoon } from "@/lib/aurora/nights.server";
+import { getDisplayKp } from "@/lib/aurora/display-kp";
+import type { NightMoon } from "@/lib/aurora/nights.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, getFormatter } from "@/lib/format-time";
 
-import { formatDay, getDisplayKp, getPeriodText } from "../aurora-format";
+import { formatDay, getPeriodText } from "../aurora-format";
 import type { LocalDarkNight, LocalNight, LocalNights, LocalOffset } from "../local-nights.server";
 
 type AuroraText = TFunction<["aurora"]>;
@@ -87,7 +88,7 @@ export function AuroraNights({
 
 /** 模型算出的機率，只代表大約一小時後 */
 function Probability({
-  local: { chance, isDarkNow },
+  local: { probability, isDarkNow },
   place,
 }: {
   local: LocalNights;
@@ -95,16 +96,16 @@ function Probability({
 }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
-  if (!chance) {
+  if (!probability) {
     return null;
   }
 
   const hemisphere = place.latitude > 0 ? "north" : "south";
-  const isHigherPoleward = chance.poleward > chance.overhead;
+  const isHigherPoleward = probability.poleward > probability.overhead;
   const sentences = [
     t(`nights.${isHigherPoleward ? "chance" : "chanceSame"}.${hemisphere}`, {
       place: t(`places.${place.id}`),
-      ...chance,
+      ...probability,
     }),
   ];
   if (!isDarkNow) {
@@ -124,6 +125,7 @@ function NightRow({ night, hasKpForecast }: { night: LocalNight; hasKpForecast: 
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
   const date = new Date(night.date);
+  const bestText = night.darkness !== "none" && getBestText(t, night);
 
   return (
     <li
@@ -146,6 +148,7 @@ function NightRow({ night, hasKpForecast }: { night: LocalNight; hasKpForecast: 
       ) : (
         <div>
           <p className="font-bold">{t(`nights.chances.${night.chance}`)}</p>
+          {bestText && <p className="mt-1 tabular-nums">{bestText}</p>}
           <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-[3fr_2fr]">
             <Fact label={t("nights.dark")}>{getDarkText(t, night)}</Fact>
             <Fact label={t("nights.kp")} note={getKpNote(t, night.kp)}>
@@ -153,9 +156,9 @@ function NightRow({ night, hasKpForecast }: { night: LocalNight; hasKpForecast: 
             </Fact>
             <Fact
               label={t("nights.cloud")}
-              note={night.clouds.isPartial ? t("nights.partial") : null}
+              note={night.cloud?.isPartial ? t("nights.partial") : null}
             >
-              {getCloudText(t, night.clouds)}
+              {night.cloud ? `${night.cloud.average}%` : t("nights.cloudNone")}
             </Fact>
             <Fact label={t("nights.moon")}>{getMoonText(t, night.moon)}</Fact>
           </dl>
@@ -196,24 +199,29 @@ function getDarkText(t: AuroraText, night: LocalDarkNight): string {
   return getPeriodText(t, night);
 }
 
+/** 不是整晚都一樣時，寫出最好的一段與那時的 Kp、雲量 */
+function getBestText(t: AuroraText, { chance, best }: LocalDarkNight): string | null {
+  if (!best || best.isWholeNight || chance === "slim") {
+    return null;
+  }
+  let key: "best" | "bestCloudy" | "bestNoCloud" = "best";
+  if (chance === "cloudy") key = "bestCloudy";
+  if (best.cloud === null) key = "bestNoCloud";
+  return t(`nights.${key}`, {
+    window: getPeriodText(t, best),
+    kp: getDisplayKp(best.kp.max, best.kp.stormScale),
+    cloud: best.cloud,
+  });
+}
+
 /** 最高的 Kp 不是來自三天預報，或預報還沒涵蓋整晚 */
-function getKpNote(t: AuroraText, kp: NightKp | null): string | null {
+function getKpNote(t: AuroraText, kp: LocalDarkNight["kp"]): string | null {
   if (kp?.source === "warning") return t("nights.kpWarning");
   if (kp?.source === "nowcast") return t("nights.kpNowcast");
   return kp?.isPartial ? t("nights.partial") : null;
 }
 
-function getCloudText(t: AuroraText, { window, minCloud }: LocalDarkNight["clouds"]): string {
-  if (window) {
-    return t("nights.cloudLeast", { window: getPeriodText(t, window), cloud: window.cloud });
-  }
-  if (minCloud === null) return t("nights.cloudNone");
-  return minCloud === 100
-    ? t("nights.cloudFull")
-    : t("nights.cloudAbove", { cloud: Math.floor(minCloud) });
-}
-
-function getKpText(t: AuroraText, kp: NightKp | null, hasKpForecast: boolean): string {
+function getKpText(t: AuroraText, kp: LocalDarkNight["kp"], hasKpForecast: boolean): string {
   if (!kp) {
     return t(hasKpForecast ? "nights.kpNone" : "nights.missing");
   }

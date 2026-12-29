@@ -35,17 +35,16 @@ const createMessage = (issued: string, lines: string[]) => ({
 
 describe("目前的地磁活動", () => {
   test("nowcast_reads_the_latest_estimate", () => {
-    // 剛換到新的 3 小時，推估會突然變小，因此也要看過去 6 小時最高
-    const series = parseNowcast(createEstimates([2.33, 4, 3.67, 0.67]));
+    const series = parseNowcast(createEstimates([4, ...Array(89).fill(2.33), 2.67, 2.67]));
     expect(selectNowcast(series, NOW)).toEqual({
       time: new Date("2026-12-29T09:19:00Z"),
-      kp: 0.67,
+      kp: 2.67,
       stormScale: null,
-      peak: { time: new Date("2026-12-29T09:17:00Z"), kp: 4, stormScale: null },
+      peak: { time: new Date("2026-12-29T07:48:00Z"), kp: 4, stormScale: null },
     });
     expect(selectNowcast(parseNowcast(createEstimates([6, 5.33])), NOW)).toMatchObject({
-      kp: 5.33,
-      stormScale: "G1",
+      kp: 6,
+      stormScale: "G2",
       peak: { kp: 6, stormScale: "G2" },
     });
 
@@ -54,8 +53,29 @@ describe("目前的地磁活動", () => {
       selectNowcast(parseNowcast(createEstimates([2], "2026-12-29T08:49:00")), NOW),
     ).toBeNull();
     expect(selectNowcast(null, NOW)).toBeNull();
+    expect(() => parseNowcast({ error: "maintenance" })).toThrow();
     expect(() => parseNowcast([])).toThrow();
-    expect(() => parseNowcast([{ time_tag: "2026-12-29T09:19:00", estimated_kp: 12 }])).toThrow();
+    for (const broken of [
+      { time_tag: "2026-12-29T09:19:00", estimated_kp: 12 },
+      { time_tag: "2026-12-29T09:19:00", estimated_kp: "2.33" },
+      { time_tag: "tomorrow", estimated_kp: 2 },
+      { estimated_kp: 2 },
+      null,
+    ]) {
+      expect(() => parseNowcast([broken]), JSON.stringify(broken)).toThrow();
+    }
+  });
+
+  test("nowcast_survives_the_start_of_a_new_period", () => {
+    // 推估是「這 3 小時到目前為止」：2026-12-29 的真實資料在 08:59 是 3.67，09:00 從 0 重新累積
+    const getKp = (time: string, minutesIntoPeriod: number) => {
+      const values = [...Array(180).fill(3.67), ...Array(minutesIntoPeriod).fill(0.33)];
+      return selectNowcast(parseNowcast(createEstimates(values, time)), new Date(`${time}Z`))!.kp;
+    };
+    expect(getKp("2026-12-29T09:00:00", 1)).toBe(3.67);
+    expect(getKp("2026-12-29T09:58:00", 59)).toBe(3.67);
+    // 累積超過一小時就看新的時段
+    expect(getKp("2026-12-29T10:05:00", 66)).toBe(0.33);
   });
 
   test("storm_scale_follows_noaa", () => {

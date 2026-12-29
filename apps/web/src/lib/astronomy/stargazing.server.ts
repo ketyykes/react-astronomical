@@ -266,15 +266,11 @@ function getCandidates(run: Slot[], now: Date): StargazingWindow[] {
 
 const toHour = (time: number) => Math.floor(time / HOUR) * HOUR;
 
-/** 依雲量判斷天黑時段裡還沒過去的部分；hours 是涵蓋天黑時段的整點。極光頁也用同一套標準 */
-export function rateDarkHours(
-  hours: Pick<StargazingHour, "time" | "cloud">[],
-  dark: StargazingNight["dark"],
-  now: Date,
-): Pick<
-  StargazingNight,
-  "rating" | "window" | "minCloud" | "cloudyFrom" | "briefBreak" | "isTooLate" | "forecastEnd"
-> {
+function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
+  const { moonSamples, ...rest } = sky;
+  const { dark, moonIllumination } = rest;
+  const hours = sky.hours.map((hour) => ({ ...hour, cloud: getCloudCover(forecast, hour.time) }));
+
   // 天黑時段裡還沒過去的每個小時，頭尾只算天黑的部分。來源不提供過去的雲量，
   // 若把快取裡剩下的舊時段也算進去，結果會隨快取的時間而不同，也會推薦已經結束的時段
   const remaining = hours
@@ -296,7 +292,11 @@ export function rateDarkHours(
   const isPoor = rating === "poor";
   const countedSlots = isPoor ? slots.filter(isCloudy) : slots;
   const briefBreak = isPoor ? slots.filter((slot) => !isCloudy(slot)).at(-1) : undefined;
+  const windowMoon = window && getMoonPresence(moonSamples, window);
   return {
+    ...rest,
+    isOver: dark.end <= now,
+    hours,
     rating,
     window,
     minCloud: countedSlots.length > 0 ? Math.min(...countedSlots.map(({ cloud }) => cloud)) : null,
@@ -306,25 +306,11 @@ export function rateDarkHours(
       rating === "mixed" &&
       !isLongEnough(dark, now) &&
       slots.every(({ cloud }) => cloud < CLEAR_CLOUD_COVER),
-    forecastEnd:
-      forecastEnd !== null && forecastEnd < dark.end.getTime() ? new Date(forecastEnd) : null,
-  };
-}
-
-function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
-  const { moonSamples, ...rest } = sky;
-  const { dark, moonIllumination } = rest;
-  const hours = sky.hours.map((hour) => ({ ...hour, cloud: getCloudCover(forecast, hour.time) }));
-  const rated = rateDarkHours(hours, dark, now);
-  const windowMoon = rated.window && getMoonPresence(moonSamples, rated.window);
-  return {
-    ...rest,
-    ...rated,
-    isOver: dark.end <= now,
-    hours,
     darkMoon: getMoonPresence(moonSamples, dark),
     windowMoon,
     isMoonlit: moonIllumination > 0.5 && windowMoon !== null && windowMoon !== "none",
+    forecastEnd:
+      forecastEnd !== null && forecastEnd < dark.end.getTime() ? new Date(forecastEnd) : null,
   };
 }
 

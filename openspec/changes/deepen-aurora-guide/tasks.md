@@ -25,3 +25,13 @@
 - [x] 3.1 RED: write tests `aurora_api_matches_the_page`
 - [x] 3.2 GREEN: 公開 API 與 MCP、開發者頁的說明
 - [x] 3.3 分享圖與描述
+
+## 4. 審查後的修正
+
+- [x] 4.1 RED: write tests `best_stretch_compares_kp_and_clouds_hour_by_hour`, `chance_needs_enough_of_a_forecast`, `live_estimate_counts_for_the_current_period`, `dim_aurora_lowers_the_chance`
+- [x] 4.2 GREEN: 逐小時比對 Kp 與雲量；以整數 Kp 判斷；很暗時少一級
+- [x] 4.3 RED: write tests `nowcast_survives_the_start_of_a_new_period`, `best_months_are_dark_and_clear`, `longest_night_uses_unrounded_hours`
+- [x] 4.4 GREEN: 「現在」的推估、最好的月份與最近 30 年的磁暴
+- [x] 4.5 RED: write tests `answer_names_the_best_hours`, `answer_moves_on_before_dawn`, `answer_explains_missing_forecasts`, `map_names_are_readable`, `navigation_fits_enlarged_text`
+- [x] 4.6 GREEN: 第一個畫面、三晚、比較表、地圖名稱與字級放大
+- [x] 4.7 公開 API、英文分享圖；e2e 換成 3、5、6、8 月的日期也通過

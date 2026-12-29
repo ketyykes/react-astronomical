@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
 import type { AuroraForecast, KpForecast } from "@/lib/aurora/aurora-forecast.server";
+import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { StormScale } from "@/lib/aurora/kp-forecast.server";
 import { formatDate, formatTime, getFormatter, getLocalDate } from "@/lib/format-time";
 
@@ -11,16 +12,6 @@ type AuroraText = TFunction<["aurora"]>;
 
 /** 全球共通的資料使用的時區，語系檔的文字也要一致；各地點的夜晚則用當地時間 */
 export const PAGE_TIME_ZONES: Record<Locale, string> = { "zh-TW": "Asia/Taipei", en: "UTC" };
-
-const STORM_KP: Record<StormScale, number> = { G1: 5, G2: 6, G3: 7, G4: 8, G5: 9 };
-
-/**
- * 顯示用的整數 Kp。來源以三分之一為單位，磁暴時依 NOAA 的等級換算：4.67（5-）已是 G1，
- * 但 8.67（9-）仍是 G4，單純四捨五入會和等級不一致
- */
-export function getDisplayKp(kp: number, stormScale: StormScale | null): number {
-  return stormScale ? STORM_KP[stormScale] : Math.min(Math.round(kp), 4);
-}
 
 /** 圖表用的簡短日期，例如 `12/28`、`Dec 28` */
 export function formatShortDay(date: Date, locale: Locale, timeZone: string): string {
@@ -51,16 +42,35 @@ function getMonthName(month: number, locale: Locale, style: "long" | "short"): s
   );
 }
 
-/** 幾個月份，例如「2、3 月」、`February and March`；short 用在表格 */
+/** 把月份合併成連續的期間，可能跨年，例如 1、2、3、12 月是 12 月到 3 月 */
+function getMonthRanges(months: number[]): [start: number, end: number][] {
+  const isIncluded = (month: number) => months.includes(((month + 11) % 12) + 1);
+  if (months.length === 12) return [[1, 12]];
+  return months
+    .filter((month) => !isIncluded(month - 1))
+    .map((start) => {
+      let end = start;
+      while (isIncluded(end + 1)) end += 1;
+      return [start, ((end - 1) % 12) + 1];
+    });
+}
+
+/** 幾個月份，例如「12 月到 3 月」、「3 月和 9 月」、`December to March`；short 用在表格 */
 export function formatMonths(
   t: AuroraText,
   months: number[],
   locale: Locale,
   style: "long" | "short" = "long",
 ): string {
-  const names = months.map((month) => getMonthName(month, locale, style));
-  if (locale !== "en") return t("months.month", { month: names.join("、") });
-  return style === "short" ? names.join(", ") : new Intl.ListFormat(locale).format(names);
+  const getName = (month: number) =>
+    t("months.month", { month: getMonthName(month, locale, style) });
+  return getMonthRanges(months)
+    .map(([start, end]) =>
+      start === end
+        ? getName(start)
+        : t("months.range", { start: getName(start), end: getName(end) }),
+    )
+    .join(t("months.and"));
 }
 
 /** MM-DD 寫成月初、月中或月底；每一年會差一兩天，不必寫到日。short 用在表格 */
@@ -82,10 +92,15 @@ function getActivity(kp: number) {
   return "active";
 }
 
-/** 現在的地磁活動、過去 6 小時最高的 Kp、生效中的預警，以及接下來三天最高的 Kp 與時刻 */
+/** 英文句子之間需要空格，中文不用 */
+export function joinSentences(sentences: string[], locale: Locale): string {
+  return sentences.join(locale === "en" ? " " : "");
+}
+
+/** 現在的地磁活動、過去 6 小時最高的 Kp、生效中的預警，以及三天預報裡最高的 Kp 與時刻 */
 export function getActivityText(
   t: AuroraText,
-  { current, peak }: Pick<KpForecast, "current" | "peak">,
+  forecast: Pick<KpForecast, "current" | "peak"> | null,
   { nowcast, warnings }: Pick<AuroraForecast, "nowcast" | "warnings">,
   now: Date,
   locale: Locale,
@@ -99,7 +114,7 @@ export function getActivityText(
   const sentences: string[] = [];
 
   // 每分鐘的推估取不到時，改用三天預報裡目前的時段
-  const latest = nowcast ?? current;
+  const latest = nowcast ?? forecast?.current;
   const latestValues = latest && getValues(latest);
   if (latestValues) {
     const key = latestValues.scale ? "storm" : getActivity(latestValues.kp);
@@ -112,33 +127,40 @@ export function getActivityText(
 
   // 只寫等級最高、已經生效的一則
   const warning = warnings?.find(({ from }) => from <= now);
-  if (warning) {
-    const values = getValues(warning);
+  const warningValues = warning && getValues(warning);
+  if (warning && warningValues) {
     const until = t("kp.until", {
       date: formatDate(warning.until, locale, timeZone),
       time: formatTime(warning.until, locale, timeZone),
     });
-    sentences.push(t(values.scale ? "kp.warningStorm" : "kp.warning", { ...values, until }));
+    sentences.push(
+      t(warningValues.scale ? "kp.warningStorm" : "kp.warning", { ...warningValues, until }),
+    );
   } else if (warnings === null) {
     sentences.push(t("kp.warningsMissing"));
   }
 
-  const peakValues = peak && getValues(peak);
-  if (peakValues && getActivity(peakValues.kp) === "quiet") {
-    sentences.push(t("kp.peakQuiet", peakValues));
-  } else if (peakValues && peakValues.kp === latestValues?.kp) {
+  if (!forecast?.peak) {
+    return joinSentences(sentences, locale);
+  }
+  const { start, end, stormScale } = forecast.peak;
+  const values = getValues(forecast.peak);
+  if (Math.max(latestValues?.kp ?? 0, warningValues?.kp ?? 0) > values.kp) {
+    // 三天預報一天只更新兩次，還沒算進上面寫的活動
+    sentences.push(t("kp.peakBehind", values));
+  } else if (getActivity(values.kp) === "quiet") {
+    sentences.push(t("kp.peakQuiet", values));
+  } else if (values.kp === latestValues?.kp) {
     // 整數 Kp 與等級一一對應，相同就代表等級也相同
-    sentences.push(t("kp.peakSame", peakValues));
-  } else if (peak) {
-    const { start, end } = peak;
+    sentences.push(t("kp.peakSame", values));
+  } else {
     const isSameDay = getLocalDate(start, timeZone) === getLocalDate(end, timeZone);
     const when = t(isSameDay ? "kp.when" : "kp.whenNextDay", {
       date: formatDate(start, locale, timeZone),
       start: formatTime(start, locale, timeZone),
       end: formatTime(end, locale, timeZone),
     });
-    sentences.push(t(peak.stormScale ? "kp.peakStorm" : "kp.peak", { ...peakValues, when }));
+    sentences.push(t(stormScale ? "kp.peakStorm" : "kp.peak", { ...values, when }));
   }
-  // 英文句子之間需要空格，中文不用
-  return sentences.join(locale === "en" ? " " : "");
+  return joinSentences(sentences, locale);
 }

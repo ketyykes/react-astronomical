@@ -39,12 +39,12 @@ function resolveHemisphere(value: string | null, place: AuroraPlace): Hemisphere
   return place.latitude > 0 ? "north" : "south";
 }
 
-/** 比較表只需要每個地點的期間與雲最少的月份 */
+/** 比較表只需要每個地點的期間與最好的月份 */
 function getClimateSummaries(): Record<AuroraPlaceId, ClimateSummary> {
   return Object.fromEntries(
     AURORA_PLACES.map(({ id }) => {
-      const { season, clearest } = getPlaceClimate(id);
-      return [id, { season, clearest }];
+      const { season, best } = getPlaceClimate(id);
+      return [id, { season, best }];
     }),
   ) as Record<AuroraPlaceId, ClimateSummary>;
 }
@@ -110,12 +110,13 @@ export default function Aurora({ loaderData }: Route.ComponentProps) {
   const { place, hemisphere, now, kp, nowcast, warnings, map, outlook, local, climate } =
     loaderData;
   // 全部取不到時，開頭的答案已經說明，不再逐區重複
-  const hasData = Boolean(kp ?? map ?? outlook);
+  const hasData = Boolean(kp ?? nowcast ?? map ?? outlook);
   const answer = (
     <AuroraAnswer
       place={place}
-      night={local.nights[0]}
+      night={local.nights[local.tonight]}
       seasonStart={climate.season?.start ?? null}
+      hasKpForecast={kp !== null}
       hasData={hasData}
     />
   );
@@ -124,7 +125,7 @@ export default function Aurora({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance wrap-anywhere break-keep sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
               i18nKey="title"
@@ -142,7 +143,9 @@ export default function Aurora({ loaderData }: Route.ComponentProps) {
       <AuroraNights local={local} place={place} hasKpForecast={kp !== null} />
       <MonthGuide place={place} climate={climate} stormYears={loaderData.stormYears} />
       <PlaceComparison climates={loaderData.climates} placeId={place.id} />
-      {kp && <KpChart kp={kp} nowcast={nowcast} warnings={warnings} now={now} />}
+      {(kp || nowcast || Boolean(warnings?.length)) && (
+        <KpChart kp={kp} nowcast={nowcast} warnings={warnings} now={now} />
+      )}
       {hasData && <OutlookTable outlook={outlook} />}
       <AuroraFaq />
       <AuroraSources

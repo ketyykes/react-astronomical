@@ -54,7 +54,7 @@ interface Night {
 test("kp_chart_separates_observed_and_forecast", async ({ page, request, baseURL }) => {
   const html = await getHtml(request, "/aurora");
   expect(getText(html)).toMatch(
-    /目前地磁活動平靜，Kp [12]。過去 6 小時最高到 Kp 4。NOAA 有一則生效中的預警：\d{1,2}月\d{1,2}日 \d{2}:\d{2}（台灣時間）以前，Kp 可能達到 4。接下來三天最高是 Kp 7，達到強烈磁暴（G3），在 \d{1,2}月\d{1,2}日 23:00 到隔天 02:00（台灣時間）。/,
+    /目前地磁活動平靜，Kp [12]。過去 6 小時最高到 Kp 4。NOAA 有一則生效中的預警：\d{1,2}月\d{1,2}日 \d{2}:\d{2}（台灣時間）以前，Kp 可能達到 4。三天預報裡最高是 Kp 7，達到強烈磁暴（G3），在 \d{1,2}月\d{1,2}日 23:00 到隔天 02:00（台灣時間）。/,
   );
   expect(html).toContain(`<link rel="canonical" href="${baseURL}/aurora"/>`);
   expect(html).toContain('"@type":"BreadcrumbList"');
@@ -162,8 +162,9 @@ test("comparison_leads_back_to_the_answer", async ({ page, browser, baseURL }) =
   // 第一個畫面就看得到結論
   const headline = page.getByTestId("aurora-answer").getByRole("paragraph").first();
   await expect(headline).toBeInViewport({ ratio: 1 });
+  // 5 月到 8 月黃刀鎮不會天黑
   await expect(headline).toHaveText(
-    /^(很有機會看到|有機會看到|機會不大|機會很小|大概會被雲擋住)。$/,
+    /^(很有機會看到|有機會看到|機會不大|機會很小|大概會被雲擋住|看不到，整晚天色都不夠暗)。$/,
   );
 
   const table = page.getByRole("table", { name: "18 個熱門地點比較" });
@@ -187,10 +188,13 @@ test("comparison_leads_back_to_the_answer", async ({ page, browser, baseURL }) =
 });
 
 test("map_names_are_readable", async ({ page }) => {
-  // 斯堪地那維亞有 7 個地點，只寫放得下的名稱；所選的一定有
+  // 斯堪地那維亞有 7 個地點擠在一起：名稱不能互相重疊，也不能蓋住任何一個圓點；所選的一定有名稱
   for (const [id, name] of [
     ["yellowknife", "黃刀鎮"],
+    ["lofoten", "羅弗敦群島"],
+    ["alta", "阿爾塔"],
     ["abisko", "阿比斯庫"],
+    ["kiruna", "基律納"],
     ["ivalo", "伊瓦洛"],
     ["stewart-island", "斯圖爾特島"],
   ]) {
@@ -199,7 +203,7 @@ test("map_names_are_readable", async ({ page }) => {
     await expect(map.locator("text", { hasText: name })).toHaveCount(1);
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      const overlaps = await map.evaluate(async (svg) => {
+      const problems = await map.evaluate(async (svg) => {
         await document.fonts.ready;
         const names = [...svg.querySelectorAll("text")].map((element) => {
           const { left, right, top, bottom, height } = element.getBoundingClientRect();
@@ -209,17 +213,24 @@ test("map_names_are_readable", async ({ page }) => {
             box: { left, right, top: top + height * 0.2, bottom: bottom - height * 0.2 },
           };
         });
-        return names.flatMap(({ text, box: a }, index) =>
-          names
+        const dots = [...svg.querySelectorAll("[data-testid=place-marker]")].map((element) => {
+          const { left, right, top, bottom } = element.getBoundingClientRect();
+          return { x: (left + right) / 2, y: (top + bottom) / 2 };
+        });
+        return names.flatMap(({ text, box: a }, index) => [
+          ...names
             .slice(index + 1)
             .filter(
               ({ box: b }) =>
                 a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
             )
-            .map((other) => `${text} 和 ${other.text}`),
-        );
+            .map((other) => `${text} 和 ${other.text} 重疊`),
+          ...dots
+            .filter(({ x, y }) => x > a.left && x < a.right && y > a.top && y < a.bottom)
+            .map(() => `${text} 蓋住圓點`),
+        ]);
       });
-      expect(overlaps, `${id} ${width}px`).toEqual([]);
+      expect(problems, `${id} ${width}px`).toEqual([]);
     }
   }
 });
@@ -248,7 +259,7 @@ test("aurora_faq_answers_first", async ({ request }) => {
 
   for (const [question, answer] of [
     ["台灣看得到極光嗎？", /^台灣看不到極光。/],
-    ["去哪裡最容易看到極光？", /^北美內陸比較有利，例如黃刀鎮、邱吉爾和費爾班克斯/],
+    ["去哪裡最容易看到極光？", /^加拿大北部和阿拉斯加比較有利，例如黃刀鎮、邱吉爾和費爾班克斯/],
     ["要待幾晚才看得到？", /^至少三晚。/],
     ["Kp 指數是什麼？要多少才看得到？", /^Kp 是全球地磁活動的指標，從 0 到 9。/],
     ["晚上幾點看最好？", /^當地晚上 10 點到凌晨 2 點最好，/],

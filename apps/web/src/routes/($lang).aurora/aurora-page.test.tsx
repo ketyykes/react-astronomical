@@ -13,26 +13,18 @@ import { getCurrentKp, getPeakKp, type KpPeriod } from "@/lib/aurora/kp-forecast
 import { getAuroraNights } from "@/lib/aurora/nights.server";
 import { parseOutlook } from "@/lib/aurora/outlook.server";
 import { AURORA_PLACES, type AuroraPlaceId, resolveAuroraPlace } from "@/lib/aurora/places";
+import { getStormScale } from "@/lib/aurora/space-weather.server";
 import { CITIES } from "@/lib/cities";
 import type { WeatherForecast } from "@/lib/weather.server";
 import resources from "@/locales/all.server";
 
 import { createAuroraMap, createOutlook } from "../../../e2e/fixtures/aurora-sources";
+import { formatMonthPart } from "./aurora-format";
 import { getLocalNights } from "./local-nights.server";
 import Aurora from "./route";
 
 const HOUR = 3_600_000;
 const NOW = new Date("2026-12-28T07:00:00Z");
-
-/** NOAA 的分級：Kp 以三分之一為單位，9-（8.67）仍屬於 G4，9 才是 G5 */
-function getScale(kp: number) {
-  if (kp >= 9) return "G5";
-  if (kp >= 7.67) return "G4";
-  if (kp >= 6.67) return "G3";
-  if (kp >= 5.67) return "G2";
-  if (kp >= 4.67) return "G1";
-  return null;
-}
 
 /** 從 now 所在的時段開始，每 3 小時一筆 */
 function createPeriods(values: number[], start = "2026-12-28T06:00:00Z"): KpPeriod[] {
@@ -41,7 +33,7 @@ function createPeriods(values: number[], start = "2026-12-28T06:00:00Z"): KpPeri
     end: new Date(Date.parse(start) + (index + 1) * 3 * HOUR),
     kp,
     status: "predicted",
-    stormScale: getScale(kp),
+    stormScale: getStormScale(kp),
   }));
 }
 
@@ -129,83 +121,165 @@ function createWeather(now: Date, clouds: number[]): WeatherForecast {
   };
 }
 
+const createNowcast = (kp: number, recent: number): AuroraForecast["nowcast"] => {
+  const time = new Date(NOW.getTime() - 2 * 60_000);
+  return {
+    time,
+    kp,
+    stormScale: getStormScale(kp),
+    peak: { time, kp: recent, stormScale: getStormScale(recent) },
+  };
+};
+
+const createWarning = (kp: number, from: string, until: string) => ({
+  kp,
+  stormScale: getStormScale(kp),
+  from: new Date(from),
+  until: new Date(until),
+});
+
 /** 每 3 小時都是同樣的 Kp，涵蓋三晚 */
 const createSteadyKp = (kp: number, start?: string) => createPeriods(Array(28).fill(kp), start);
 
 describe("極光頁", () => {
   test("first_screen_answers_tonight", () => {
-    // 黃刀鎮當地凌晨 1 點，極光帶在頭頂；雲量 10%
+    // 黃刀鎮當地凌晨 1 點，極光帶在頭頂；雲量 10%，月亮 28 日凌晨亮 80%
     const good = render({ periods: createSteadyKp(3) });
     expect(good).toContain("黃刀鎮今晚|看得到極光嗎？");
     expect(good).toContain("台灣看不到極光，要到高緯度的地方。");
-    expect(good).toContain(
-      "很有機會看到。||天黑時段預報的最高 Kp 是 3，極光帶會延伸到黃刀鎮上空。01:00 到 08:57（當地時間）雲最少，平均雲量 10%。",
+    expect(good).toMatch(
+      /很有機會看到。\|\|當地現在是晚上，天黑到 08:57。整晚的機會差不多：最高 Kp 3，平均雲量 10%。極光帶會延伸到黃刀鎮上空。月亮亮 \d{2}%，(一直|部分時間)在天上，會蓋過比較暗的極光。\|\|Kp 是全球地磁活動的強度，從 0 到 9，愈高愈容易看到極光。/,
     );
     // 平靜時很暗
-    expect(render({ periods: createSteadyKp(1) })).toContain(
-      "有機會看到。||天黑時段預報的最高 Kp 是 1，極光帶會延伸到黃刀鎮上空。不過 Kp 2 以下的極光通常很暗，也不太活動。",
+    expect(render({ periods: createSteadyKp(1) })).toMatch(
+      /有機會看到。\|\|.*?最高 Kp 1，平均雲量 10%。極光帶會延伸到黃刀鎮上空。不過 Kp 2 以下的極光通常很暗，也不太活動。/,
+    );
+    // 在天邊又很暗
+    expect(render({ placeId: "whitehorse", periods: createSteadyKp(0.33) })).toMatch(
+      /機會不大。\|\|.*?最高 Kp 0，.*?極光可能出現在北方天邊。不過 Kp 2 以下的極光通常很暗/,
     );
     expect(render({ periods: createSteadyKp(4), clouds: [100] })).toContain(
-      "大概會被雲擋住。||天黑時段預報的最高 Kp 是 4，極光帶會延伸到黃刀鎮上空。整個天黑時段都是陰天，雲量 100%。",
+      "大概會被雲擋住。||當地現在是晚上，天黑到 08:57。整晚都有雲，平均雲量 100%；最高 Kp 4。極光帶會延伸到黃刀鎮上空。|",
     );
-    expect(render({ periods: createSteadyKp(4), clouds: null })).toContain(
-      "現在沒有足夠的雲量預報，這個結論沒有算進雲",
-    );
+    const unknownClouds = render({ periods: createSteadyKp(4), clouds: null });
+    expect(unknownClouds).toContain("有機會看到。||");
+    expect(unknownClouds).toContain("整晚的機會差不多：最高 Kp 4。極光帶會延伸到黃刀鎮上空。");
+    expect(unknownClouds).toContain("這個結論沒有算進雲，出門前請看當地的天氣預報。");
 
-    // 皇后鎮：Kp 2 時太遠，Kp 5 時很亮才在天邊；不提雲
-    const far = render({ placeId: "queenstown", periods: createSteadyKp(2) });
-    expect(far).toContain(
-      "機會很小。||天黑時段預報的最高 Kp 是 2，極光帶的邊緣離皇后鎮大約還有 1000 公里，太遠了。至少要 Kp 4，才可能在南方天邊看到。|",
+    // 皇后鎮：Kp 2 時太遠，Kp 5 時很亮才在天邊；太遠時不提雲與月亮
+    expect(render({ placeId: "queenstown", periods: createSteadyKp(2) })).toMatch(
+      /機會很小。\|\|當地 12月28日晚上，23:0\d 到隔天 04:3\d 天黑。這一晚的預報：最高 Kp 2。極光帶的邊緣離皇后鎮大約還有 1000 公里，太遠了。至少要 Kp 4，才可能在南方天邊看到。\|/,
     );
-    expect(render({ placeId: "queenstown", periods: createSteadyKp(5) })).toContain(
-      "機會不大。||天黑時段預報的最高 Kp 是 5，極光帶的邊緣離皇后鎮大約還有 400 公里，很亮的時候才會出現在南方天邊。",
+    expect(render({ placeId: "queenstown", periods: createSteadyKp(5) })).toMatch(
+      /機會不大。\|\|.*?極光帶的邊緣離皇后鎮大約還有 400 公里，很亮的時候才會出現在南方天邊。/,
+    );
+    // 以畫面上的整數判斷，才不會寫出「最高 Kp 1…至少要 Kp 1」
+    expect(render({ placeId: "banff", periods: createSteadyKp(0.67) })).toMatch(
+      /機會很小。\|\|.*?最高 Kp 1。.*?太遠了。至少要 Kp 3，/,
     );
 
     // 永晝
     const summer = render({ now: new Date("2026-06-20T12:00:00Z"), placeId: "tromso" });
     expect(summer).toContain("看不到，整晚天色都不夠暗。||特羅姆瑟要到 9 月初，夜裡才會夠暗。");
 
-    expect(render({ periods: createSteadyKp(3), locale: "en" })).toContain(
-      "There is a good chance.||The highest Kp forecast for the dark hours is 3. That brings the auroral oval over Yellowknife. The clearest hours, local time, are 01:00 to 08:57, with 10% cloud on average.",
+    expect(render({ periods: createSteadyKp(3), locale: "en" })).toMatch(
+      /There is a good chance\.\|\|It is night there now, and dark until 08:57 local time\. Chances are much the same all night: Kp up to 3, with 10% cloud on average\. That brings the auroral oval over Yellowknife\. The Moon is \d{2}% lit/,
     );
+  });
+
+  test("answer_names_the_best_hours", () => {
+    // 當地凌晨 1 點起，前 3 小時是陰天，之後放晴
+    const clouds = [...Array(3).fill(100), ...Array(57).fill(20)] as number[];
+    const text = render({ periods: createSteadyKp(3), clouds });
+    expect(text).toContain("04:00 到 08:57 最有機會：最高 Kp 3，平均雲量 20%。");
+    // 三晚的列表寫同一段；整晚的數字另外列
+    expect(text).toMatch(/很有機會\|+04:00 到 08:57 最有機會：Kp 3，雲量 20%\|/);
+
+    // Kp 高的時候都被雲擋住，放晴時 Kp 已經太低
+    const mismatch = {
+      placeId: "banff",
+      periods: createPeriods([5, 5, 1, 1, 1]),
+      clouds: [...Array(5).fill(100), ...Array(55).fill(0)] as number[],
+    } as const;
+    expect(render(mismatch)).toMatch(
+      /大概會被雲擋住。\|\|.*?01:00 到 06:00 本來最有機會（最高 Kp 5），但那時的平均雲量是 100%。/,
+    );
+    expect(render({ ...mismatch, locale: "en" })).toMatch(
+      /Clouds will probably hide it\.\|\|.*?The best stretch would be 01:00 to 06:00 \(Kp up to 5\), but cloud cover averages 100% then\./,
+    );
+  });
+
+  test("answer_moves_on_before_dawn", () => {
+    // 黃刀鎮天黑到 08:57（14:57 UTC）；剩不到兩小時就回答下一晚，列表仍從進行中的開始
+    const getText = (time: string) =>
+      render({
+        now: new Date(time),
+        periods: createSteadyKp(3, "2026-12-28T12:00:00Z"),
+      });
+    expect(getText("2026-12-28T12:30:00Z")).toContain("當地現在是晚上，天黑到 08:57。");
+    const almostOver = getText("2026-12-28T13:10:00Z");
+    expect(almostOver).toMatch(/當地 12月28日晚上，18:2\d 到隔天 08:5\d 天黑。/);
+    expect(almostOver).toMatch(/12月27日\|.*?進行中\|/);
+  });
+
+  test("answer_explains_missing_forecasts", () => {
+    // Kp 或雲量只涵蓋一小部分時，不下結論並說明原因
+    const partialKp = render({
+      now: new Date("2026-12-28T22:00:00Z"),
+      periods: createPeriods([5, 5, 5, 5, 5, 5, 5]),
+    });
+    expect(partialKp).toContain("還不能判斷。||");
+    expect(partialKp).toContain("Kp 預報還沒涵蓋整晚，目前只知道最高 Kp 5。");
+    // 只有三天預報取不到時，仍列出即時推估與預警
+    const withoutForecast = render({
+      periods: null,
+      nowcast: createNowcast(4, 4),
+      warnings: [createWarning(5, "2026-12-28T04:00:00Z", "2026-12-28T15:00:00Z")],
+    });
+    expect(withoutForecast).toContain("NOAA 預警 Kp 可能達到 5");
+    expect(withoutForecast).toContain("現在暫時取不到 Kp 預報。");
+    expect(withoutForecast).toContain("三天預報暫時取不到，因此沒有圖。");
+    expect(withoutForecast).toContain("目前地磁活躍，Kp 4。NOAA 有一則生效中的預警：");
+
+    // 永晝時全部取不到，也要說明，後面才沒有地圖與圖表
+    const summer = { now: new Date("2026-06-20T12:00:00Z"), placeId: "tromso" } as const;
+    expect(render({ ...summer, periods: null, clouds: null })).toContain(
+      "現在暫時取不到極光資料。",
+    );
+    expect(render(summer)).not.toContain("暫時取不到極光資料");
   });
 
   test("activity_mentions_recent_peak_and_warning", () => {
     expect(render({ periods: createPeriods([2, 1.33, 3.33]) })).toContain(
-      "目前地磁活動平靜，Kp 2。接下來三天最高是 Kp 3，在 12月28日 20:00 到 23:00（台灣時間）。",
+      "目前地磁活動平靜，Kp 2。三天預報裡最高是 Kp 3，在 12月28日 20:00 到 23:00（台灣時間）。",
     );
-    // 每分鐘的推估比三天預報即時；剛換時段時變小，因此也寫過去 6 小時最高
-    const time = new Date("2026-12-28T06:58:00Z");
-    const nowcast = {
-      time,
-      kp: 0.67,
-      stormScale: null,
-      peak: { time, kp: 4, stormScale: null },
-    };
-    const warning = {
-      kp: 5,
-      stormScale: "G1" as const,
-      from: new Date("2026-12-28T04:00:00Z"),
-      until: new Date("2026-12-28T15:00:00Z"),
-    };
+    // 每分鐘的推估比三天預報即時；預報一天只更新兩次，還沒算進預警時要說明
+    const nowcast = createNowcast(0.67, 4);
+    const warning = createWarning(5, "2026-12-28T04:00:00Z", "2026-12-28T15:00:00Z");
     expect(render({ periods: createPeriods([2, 3.33]), nowcast, warnings: [warning] })).toContain(
-      "目前地磁活動平靜，Kp 1。過去 6 小時最高到 Kp 4。NOAA 有一則生效中的預警：12月28日 23:00（台灣時間）以前，Kp 可能達到 5，也就是輕微磁暴（G1）。接下來三天最高是 Kp 3，",
+      "目前地磁活動平靜，Kp 1。過去 6 小時最高到 Kp 4。NOAA 有一則生效中的預警：12月28日 23:00（台灣時間）以前，Kp 可能達到 5，也就是輕微磁暴（G1）。三天預報還沒算進這些變化，裡面最高只有 Kp 3。",
     );
     expect(
       render({ periods: createPeriods([2, 3.33]), nowcast, warnings: [warning], locale: "en" }),
     ).toContain(
-      "Geomagnetic activity is quiet right now, at Kp 1. It reached Kp 4 in the past 6 hours. A NOAA warning is in effect: Kp may reach 5, rated G1 (minor geomagnetic storm), before 15:00 UTC on December 28.",
+      "Geomagnetic activity is quiet right now, at Kp 1. It reached Kp 4 in the past 6 hours. A NOAA warning is in effect: Kp may reach 5, rated G1 (minor geomagnetic storm), before 15:00 UTC on December 28. The 3-day forecast has yet to take this into account and goes no higher than Kp 3.",
     );
     // 預警也算進今晚的結論；還沒生效的不寫在這裡
-    expect(render({ warnings: [warning] })).toContain("NOAA 預警，天黑時段的 Kp 可能達到 5");
+    expect(render({ periods: createSteadyKp(2), warnings: [warning] })).toContain(
+      "NOAA 預警 Kp 可能達到 5",
+    );
     expect(
       render({ warnings: [{ ...warning, from: new Date("2026-12-28T10:00:00Z") }] }),
     ).not.toContain("生效中的預警");
     expect(render({ warnings: null })).toContain("NOAA 的預警現在取不到。");
+    // 現在比三天預報高時，不說接下來都平靜
+    const rising = render({ periods: createPeriods([1, 2]), nowcast: createNowcast(4, 4) });
+    expect(rising).toContain("目前地磁活躍，Kp 4。三天預報還沒算進這些變化，裡面最高只有 Kp 2。");
+    expect(rising).not.toContain("都平靜");
 
     // 9-（8.67）屬於 G4，不能寫成 Kp 9，也不能和之後的 G5 當成一樣
     expect(render({ periods: createPeriods([8.67, 9]) })).toContain(
-      "目前正在發生嚴重磁暴（G4），Kp 8。接下來三天最高是 Kp 9，達到極端磁暴（G5）",
+      "目前正在發生嚴重磁暴（G4），Kp 8。三天預報裡最高是 Kp 9，達到極端磁暴（G5）",
     );
     // 三天都平靜時，哪一段最高並不重要
     expect(render({ periods: createPeriods([1, 1.67, 2.33]) })).toContain(
@@ -213,29 +287,53 @@ describe("極光頁", () => {
     );
     // 4.67 在 NOAA 的分級已是 Kp 5（G1）
     expect(render({ periods: createPeriods([3.33, 4.67]) })).toContain(
-      "目前地磁略有擾動，Kp 3。接下來三天最高是 Kp 5，達到輕微磁暴（G1）",
+      "目前地磁略有擾動，Kp 3。三天預報裡最高是 Kp 5，達到輕微磁暴（G1）",
     );
     expect(render({ periods: createPeriods([6.33, 2]) })).toContain(
-      "目前正在發生中等磁暴（G2），Kp 6。接下來三天最高也是 Kp 6。",
+      "目前正在發生中等磁暴（G2），Kp 6。三天預報裡最高也是 Kp 6。",
     );
     // 有缺口時只說明預報
     const gap = render({ periods: createPeriods([3], "2026-12-28T15:00:00Z") });
-    expect(gap).toContain("接下來三天最高是 Kp 3，在 12月28日 23:00 到隔天 02:00（台灣時間）。");
+    expect(gap).toContain("三天預報裡最高是 Kp 3，在 12月28日 23:00 到隔天 02:00（台灣時間）。");
     expect(gap).not.toContain("目前地磁");
   });
 
-  test("months_name_the_clearest_ones", () => {
+  test("months_name_the_best_ones", () => {
     const yellowknife = render({});
     expect(yellowknife).toContain(
-      "8 月中到 4 月底，夜裡至少有 2 小時天黑，看得到極光。雲最少的是 2、3 月，夜間平均雲量大約 50%。",
+      "12 月到 3 月最好：一晚看 8 小時的話，平均大約有 4 小時天黑又沒有雲。8 月中到 4 月底，夜裡至少有 2 小時天黑，看得到極光。",
     );
-    expect(yellowknife).toContain("1932 到 2025 年的紀錄|裡，3、4 月和 9、10 月大約每四天就有一天");
+    expect(yellowknife).toContain(
+      "1996 到 2025 年的紀錄|裡，3、4 月和 9、10 月大約每六天就有一天達到磁暴，12 月大約十一天才有一天。",
+    );
+    expect(render({ placeId: "rovaniemi" })).toContain("3 月和 9 月最好：");
     expect(render({ placeId: "hobart" })).toMatch(
-      /整年夜裡都會天黑，6 月的夜最長。每個月的雲都差不多，夜間平均雲量大約 \d{2}%。/,
+      /2 月到 10 月最好：.*?整年夜裡都會天黑，6 月的夜最長。/,
     );
+    // 12 月 13.3 小時，1 月 12.9 小時
+    expect(render({ placeId: "banff" })).toContain("整年夜裡都會天黑，12 月的夜最長。");
     expect(render({ locale: "en" })).toContain(
-      "From mid-August to late April, nights have at least 2 hours of darkness. Nights are clearest in February and March, with about 50% cloud on average.",
+      "The best time to go is December to March: on average, expect roughly 4 of every 8 hours to be both dark and clear. From mid-August to late April, nights have at least 2 hours of darkness.",
     );
+    // 統計文字裡的「每六天」「十一天」和資料一致
+    const [, , march, april, , , , , september, october, , december] = STORM_DAYS.percent;
+    expect(Math.round(400 / (march + april + september + october))).toBe(6);
+    expect(Math.round(100 / december)).toBe(11);
+  });
+
+  test("month_parts_split_the_month_in_three", () => {
+    const t = i18next.createInstance();
+    void t.init({ resources, lng: "zh-TW", initAsync: false });
+    const getPart = (day: string) =>
+      formatMonthPart(t.getFixedT("zh-TW", "aurora"), `09-${day}`, "zh-TW").replace("\u00a0", " ");
+    expect(["01", "10", "11", "20", "21", "30"].map(getPart)).toEqual([
+      "9 月初",
+      "9 月初",
+      "9 月中",
+      "9 月中",
+      "9 月底",
+      "9 月底",
+    ]);
   });
 
   test("place_table_lists_every_place", () => {
@@ -245,9 +343,11 @@ describe("極光頁", () => {
     for (const { id, country } of AURORA_PLACES) {
       expect(text, id).toMatch(new RegExp(`${places[id]}\\|+ \\|${countries[country]}\\|`));
     }
-    // 期間、雲最少的月份、可能在天邊與到頭頂的 Kp
-    expect(text).toMatch(/黃刀鎮\|+ \|加拿大\|+8 月中到 4 月底\|+2、3 月 \|約 50%\|+0\|+0\|/);
-    expect(text).toMatch(/荷巴特\|+ \|澳洲\|+整年\|+都差不多 \|約 \d{2}%\|+3\|+7\|/);
+    // 期間、最好的月份，以及有機會、很有機會需要的 Kp
+    expect(text).toMatch(
+      /黃刀鎮\|+ \|加拿大\|+8 月中到 4 月底\|+12 月到 3 月 \|雲量約 53%\|+0\|+3\|/,
+    );
+    expect(text).toMatch(/荷巴特\|+ \|澳洲\|+整年\|+2 月到 10 月 \|雲量約 \d{2}%\|+5\|+7\|/);
 
     // 地點只用在極光頁，不放進全站共用的城市
     const cityIds: string[] = CITIES.map(({ id }) => id);
@@ -258,7 +358,7 @@ describe("極光頁", () => {
     const text = render({});
     for (const [question, answer] of [
       ["台灣看得到極光嗎？", "台灣看不到極光。"],
-      ["去哪裡最容易看到極光？", "北美內陸比較有利"],
+      ["去哪裡最容易看到極光？", "加拿大北部和阿拉斯加比較有利"],
       ["要待幾晚才看得到？", "至少三晚。"],
       ["晚上幾點看最好？", "當地晚上 10 點到凌晨 2 點最好"],
     ]) {
@@ -299,21 +399,20 @@ describe("極光頁", () => {
   test("local_nights_report_polar_night_and_daylight", () => {
     const place = resolveAuroraPlace("tromso");
     const conditions = {
-      kp: null,
-      clouds: { rating: "unknown", window: null, minCloud: null, isPartial: false },
-      moon: { illumination: 0.5, visibility: "all" },
-      reach: null,
-      distance: null,
       chance: "unknown",
+      best: null,
+      kp: null,
+      cloud: null,
+      moon: { illumination: 0.5, visibility: "all" },
     } as const;
     const night = { date: "2026-12-28", darkness: "allDay", ...conditions } as const;
-    const local = getLocalNights({ nights: [night], map: null }, place, NOW);
+    const local = getLocalNights({ nights: [night, night], map: null }, place, NOW);
     expect(local).toMatchObject({
       offset: { fromTaipei: -7, fromUtc: 1 },
       offsetChange: null,
       isDarkNow: true,
     });
-    expect(local.nights).toEqual([night]);
+    expect(local.nights).toEqual([night, night]);
 
     // 荷巴特的傍晚，天還沒黑
     const text = render({ placeId: "hobart", map: parseAuroraMap(createAuroraMap(NOW)) });

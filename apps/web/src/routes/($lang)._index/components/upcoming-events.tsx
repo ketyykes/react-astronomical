@@ -70,7 +70,7 @@ function EventRow({ event, city }: { event: UpcomingItem; city: City }) {
   return (
     <Link
       to={getCityPath(event.path)}
-      className="group grid grid-cols-[5.5rem_1.75rem_1fr_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5"
+      className="group grid grid-cols-[5.5rem_1.75rem_minmax(0,1fr)_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5"
     >
       <span className="whitespace-nowrap">
         <Countdown when={event.when} />{" "}
@@ -82,7 +82,8 @@ function EventRow({ event, city }: { event: UpcomingItem; city: City }) {
         </time>
       </span>{" "}
       <EventGlyph event={event} city={city} />
-      <span className="grid gap-y-1">
+      {/* 字級放大時欄位變窄，很長的英文名稱可以在字中間換行 */}
+      <span className="grid gap-y-1 wrap-anywhere">
         <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current first-letter:uppercase">
           {name}
         </span>{" "}

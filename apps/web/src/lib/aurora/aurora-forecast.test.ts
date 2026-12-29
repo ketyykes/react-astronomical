@@ -105,8 +105,9 @@ test("aurora_sources_fail_independently", async () => {
   expect(complete.nights[0]).toMatchObject({
     // 預警涵蓋特羅姆瑟天亮前的最後一段，比三天預報高
     kp: { max: 4, isPartial: false, source: "warning" },
-    clouds: { rating: "good" },
     chance: "good",
+    best: { isWholeNight: true, cloud: expect.any(Number) },
+    cloud: { average: expect.any(Number), isPartial: false },
   });
 
   const failures: [string, () => Response][] = [
@@ -131,7 +132,9 @@ test("aurora_sources_fail_independently", async () => {
         label,
       ).toEqual(complete.nights.map(({ date }) => date));
       if (name === "kp") {
-        expect(forecast.nights[0], label).toMatchObject({ kp: null });
+        // 只剩預警涵蓋的時段知道 Kp
+        expect(forecast.nights[0], label).toMatchObject({ kp: { source: "warning" } });
+        expect(forecast.nights[1], label).toMatchObject({ kp: null, chance: "unknown" });
       }
     }
   }

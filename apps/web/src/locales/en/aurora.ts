@@ -20,10 +20,26 @@ export default {
       unknown: "We cannot tell yet.",
       none: "No, it does not get dark enough tonight.",
     },
+    night: {
+      coming: "The night of {{date}} is dark from {{period}}, local time.",
+      now: "It is night there now, and dark until {{end}} local time.",
+      allDay: "It is dark there all day.",
+    },
     kp: {
-      forecast: "The highest Kp forecast for the dark hours is {{kp}}. ",
-      nowcast: "Kp has already reached {{kp}}. ",
-      warning: "NOAA has warned that Kp may reach {{kp}} during the dark hours. ",
+      forecast: "Kp up to {{kp}}",
+      nowcast: "Kp already at {{kp}}",
+      warning: "a NOAA warning for Kp {{kp}}",
+    },
+    best: {
+      whole: "Chances are much the same all night: {{kp}}, with {{cloud}}% cloud on average.",
+      part: "The best stretch is {{window}}: {{kp}}, with {{cloud}}% cloud on average.",
+      wholeNoCloud: "Chances are much the same all night: {{kp}}.",
+      partNoCloud: "The best stretch is {{window}}: {{kp}}.",
+      slim: "The forecast for the night: {{kp}}.",
+      cloudy: {
+        whole: "It is cloudy all night, with {{cloud}}% cloud on average, and {{kp}}.",
+        part: "The best stretch would be {{window}} ({{kp}}), but cloud cover averages {{cloud}}% then.",
+      },
     },
     reach: {
       overhead: "That brings the auroral oval over {{place}}.",
@@ -35,15 +51,22 @@ export default {
     },
     poleward: { north: "north", south: "south" },
     dim: "At Kp 2 or below, though, the aurora is usually dim and not very active.",
-    clouds: {
-      good: "The clearest hours, local time, are {{window}}, with {{cloud}}% cloud on average.",
-      mixed:
-        "There are gaps in the clouds. The clearest hours, local time, are {{window}}, with {{cloud}}% cloud on average.",
-      poor: "Cloud cover stays above {{cloud}}% through the dark hours.",
-      overcast: "It is forecast to be fully overcast through the dark hours.",
-      unknown:
-        "There is not enough of a cloud forecast right now, so clouds are not taken into account. Check the local forecast before you head out.",
+    moon: {
+      none: "There is no moonlight.",
+      all: "The Moon is {{percent}}% lit and up all night.",
+      part: "The Moon is {{percent}}% lit and up part of the night.",
+      allBright:
+        "The Moon is {{percent}}% lit and up all night, which will wash out a faint aurora.",
+      partBright:
+        "The Moon is {{percent}}% lit and up part of the night, which will wash out a faint aurora.",
     },
+    unknownClouds:
+      "The cloud forecast is unavailable right now, so clouds are not taken into account. Check the local forecast before you head out.",
+    partialKp: "The Kp forecast does not cover the whole night yet. All we know so far is {{kp}}.",
+    partialClouds:
+      "The cloud forecast does not cover the whole night yet. So far it averages {{cloud}}%.",
+    kpMeaning:
+      "Kp measures geomagnetic activity worldwide on a scale from 0 to 9. The higher it is, the easier it gets to see an aurora.",
     season: "Nights in {{place}} get dark enough again in {{start}}.",
     missingKp:
       "The Kp forecast is unavailable right now. Try again in a few minutes, or go straight to <forecast>NOAA's 3-day forecast</forecast>.",
@@ -111,6 +134,9 @@ export default {
     allDay: "Dark all day",
     none: "Never dark enough to see an aurora",
     allNone: "It does not get dark enough to see an aurora on any of the next three nights.",
+    best: "Best stretch: {{window}}, Kp {{kp}}, {{cloud}}% cloud",
+    bestNoCloud: "Best stretch: {{window}}, Kp {{kp}}",
+    bestCloudy: "Best stretch would be {{window}} (Kp {{kp}}), but it is {{cloud}}% cloudy",
     kp: "Highest Kp",
     kpStorm: "{{kp}} ({{scale}})",
     kpWarning: "NOAA warning",
@@ -118,48 +144,47 @@ export default {
     partial: "Forecast ends before dawn",
     kpNone: "No forecast yet",
     missing: "Unavailable",
-    cloud: "Clouds",
-    cloudLeast: "Clearest {{window}}, {{cloud}}% on average",
-    cloudAbove: "Above {{cloud}}% throughout",
-    cloudFull: "100% throughout",
+    cloud: "Average cloud cover",
     cloudNone: "No forecast yet",
     moon: "Moon",
     moonAll: "{{percent}}% lit, up throughout",
     moonPart: "{{percent}}% lit, up part of the time",
     moonNone: "Below the horizon",
     rules:
-      "Dark means the Sun is at least 12 degrees below the horizon. The highest Kp and the clouds cover only the dark hours still to come, and clouds are rated as on the <stargazing>stargazing weather</stargazing> page. The brighter the Moon, the harder it is to see a faint aurora. See the <moon>Moon calendar</moon> for nights without moonlight.",
+      "Dark means the Sun is at least 12 degrees below the horizon, and hours already past are left out. The chances compare Kp with cloud cover hour by hour. As on the <stargazing>stargazing weather</stargazing> page, below 30% counts as clear and 70% or more as hidden by clouds. The brighter the Moon, the harder it is to see a faint aurora. See the <moon>Moon calendar</moon> for nights without moonlight.",
   },
   months: {
     title: "Best months for {{place}}",
-    note: "Above, how many hours a night it is dark in the middle of each month. Below, the average cloud cover at night.",
+    note: "The top row shows how many hours a night it is dark in the middle of each month, and the bottom row the average cloud cover at night. The best months are highlighted.",
+    best: "The best time to go is {{months}}: on average, expect roughly {{hours}} of every 8 hours to be both dark and clear.",
     season: "From {{start}} to {{end}}, nights have at least 2 hours of darkness.",
     allYear: "It gets dark at night all year round, and nights are longest in {{month}}.",
-    clearest: "Nights are clearest in {{months}}, with about {{cloud}}% cloud on average.",
-    uniform: "Cloud cover is much the same every month, with about {{cloud}}% at night on average.",
     storms:
-      "Stronger auroras are more common in spring and fall. In <gfz>records from {{from}} to {{to}}</gfz>, about one day in four reached storm level in March, April, September and October, compared with one in seven in December.",
+      "Stronger auroras are more common in spring and fall. In <gfz>records from {{from}} to {{to}}</gfz>, about one day in six reached storm level in March, April, September and October, compared with one in eleven in December. <alaska>The University of Alaska also suggests</alaska> going somewhere with clear skies around March or September.",
+    source:
+      "Average cloud cover comes from <power>NASA POWER's record for this place</power>, 2001 to 2025.",
     dark: "Darkness per night (hours)",
     cloud: "Average cloud cover at night (%)",
     month: "{{month}}",
+    range: "{{start}} to {{end}}",
+    and: " and ",
     parts: { early: "early {{month}}", mid: "mid-{{month}}", late: "late {{month}}" },
   },
   compare: {
     title: "Comparing {{count}} popular places",
-    note: "Pick a place to see its chances tonight. The season covers the days with at least 2 hours of darkness. The last two columns give the Kp at which an aurora may show up low in the sky, and high overhead. A 0 means there is a chance even when activity is quiet. These are averages, and individual nights will differ.",
+    note: "Pick a place to see its chances tonight. The season covers the days with at least 2 hours of darkness, and clouds are the average at night in the best months. The Kp column gives the lowest Kp for some chance and for a good chance under clear skies. A 0 means there is a chance even when activity is quiet. These are averages, and individual nights will differ.",
     place: "Place",
     season: "Season",
-    cloud: "Clearest months",
-    horizon: "Low",
-    overhead: "High",
-    range: "{{start}} to {{end}}",
+    best: "Best months",
+    cloud: "Clouds",
+    kp: "Some／good chance",
     allYear: "All year",
-    uniform: "All similar",
-    cloudValue: "about {{cloud}}%",
   },
   kp: {
     title: "Geomagnetic activity now",
     note: "Kp runs from 0 to 9. Higher numbers mean stronger geomagnetic activity, and 5 or more is a storm. The chart has one bar every 3 hours, with times in UTC.",
+    noteWithoutChart:
+      "Kp runs from 0 to 9. Higher numbers mean stronger geomagnetic activity, and 5 or more is a storm. There is no chart because the 3-day forecast is unavailable right now.",
     activity: {
       quiet: "Geomagnetic activity is quiet right now, at Kp {{kp}}.",
       unsettled: "Geomagnetic activity is slightly unsettled right now, at Kp {{kp}}.",
@@ -178,6 +203,8 @@ export default {
       "The forecast for the next three days peaks at Kp {{kp}}, rated {{scale}} ({{storm}}), on {{when}}.",
     peakQuiet: "The next three days are forecast to stay quiet, with Kp no higher than {{kp}}.",
     peakSame: "It is not forecast to go above Kp {{kp}} in the next three days.",
+    peakBehind:
+      "The 3-day forecast has yet to take this into account and goes no higher than Kp {{kp}}.",
     when: "{{date}} from {{start}} to {{end}} UTC",
     whenNextDay: "{{date}} from {{start}} to {{end}} UTC the next day",
     label:
@@ -211,12 +238,12 @@ export default {
     taiwan: {
       question: "Can you see the aurora from Taiwan?",
       answer:
-        "No, the aurora is not visible from Taiwan. Even in the strongest storms (G5), <scale>it typically reaches only as far as about 40 degrees geomagnetic latitude</scale>, and Taipei is at about 16. During the powerful storm of May 2024, <may>people saw it in northern Mexico, but not in Taiwan</may>.",
+        "No, the aurora is not visible from Taiwan. Even in the strongest storms (G5), <scale>it typically reaches only as far as about 40 degrees geomagnetic latitude</scale>, and Taipei is at about 16. During the extreme storm of May 2024, <may>people saw it in northern Mexico, but not in Taiwan</may>.",
     },
     where: {
       question: "Where is it easiest to see the aurora?",
       answer:
-        "Inland North America has an edge, in places such as Yellowknife, Churchill and Fairbanks: the auroral oval is close to overhead even when activity is quiet, and winter nights average 50 to 60% cloud. The oval is just as close in northern Europe, but <power>nights on the Norwegian coast and in Iceland average about 80% cloud</power>, so plan to stay longer. Tasmania and New Zealand are far from the oval, and <bom>a specialist at Australia's Bureau of Meteorology advises against visiting Tasmania just to see an aurora</bom>.",
+        "Northern Canada and Alaska have an edge, in places such as Yellowknife, Churchill and Fairbanks: the auroral oval is close to overhead even when activity is quiet, and winter nights average 50 to 60% cloud. The oval is just as close in northern Europe, but <power>nights on the Norwegian coast and in Iceland average about 80% cloud</power>, so plan to stay longer. Tasmania and New Zealand are far from the oval, and <bom>a specialist at Australia's Bureau of Meteorology advises against visiting Tasmania just to see an aurora</bom>.",
     },
     stay: {
       question: "How many nights should I stay?",
@@ -243,9 +270,9 @@ export default {
     title: "Sources and limits",
     noaa: "Compiled by this site from public data of the NOAA Space Weather Prediction Center. This is not an official forecast. For the official pages, see the <forecast>3-day Kp forecast</forecast>, the <now>live Kp estimate</now>, the <warnings>warnings</warnings>, the <map>aurora probability map</map> and the <outlook>27-day outlook</outlook>.",
     method:
-      "The chances are this site's own judgment. According to NOAA, <tips>the equatorward edge of the auroral oval is at about 66 degrees geomagnetic latitude at Kp 0 and moves about 2 degrees toward the equator with each step of Kp</tips>. We count an aurora within 7 degrees of that edge as possibly visible low in the sky, which agrees with <limit>the table of Australia's Bureau of Meteorology</limit>. Geomagnetic latitudes are calculated with <aacgm>AACGM-v2</aacgm>.",
+      "The chances are this site's own judgment. According to NOAA, <tips>the equatorward edge of the auroral oval is at about 66 degrees geomagnetic latitude at Kp 0 and moves about 2 degrees toward the equator with each step of Kp</tips>. We count an aurora within 7 degrees of that edge as possibly visible low in the sky, which agrees with <limit>the table of Australia's Bureau of Meteorology</limit>. Auroras at Kp 2 or below are usually dim, so they count for one level less. Geomagnetic latitudes are calculated with <aacgm>AACGM-v2</aacgm>.",
     clouds:
-      "Hourly cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). Monthly averages at night are from <power>NASA POWER</power> for 2001 to 2025, and storm days are counted from <gfz>the Kp index of GFZ in Germany</gfz> (CC BY 4.0).",
+      "Hourly cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). Monthly averages at night are from <power>NASA POWER</power> for 2001 to 2025, and storm days are counted from the last 30 years of <gfz>the Kp index of GFZ in Germany</gfz> (CC BY 4.0).",
     updatedKp:
       "The Kp forecast was retrieved on {{date}} at {{time}} UTC and is shown here as whole numbers, following NOAA's scale.",
     updatedMap: "The probability model uses solar wind measured on {{date}} at {{time}} UTC.",

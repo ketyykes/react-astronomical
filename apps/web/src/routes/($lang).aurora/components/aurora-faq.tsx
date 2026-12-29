@@ -1,13 +1,14 @@
 import { FaqSection } from "@/components/faq-section";
+import { resolveAuroraPlace } from "@/lib/aurora/places";
 
-import { SOURCE_PAGES } from "./official-pages";
+import { getPowerUrl, SOURCE_PAGES } from "./official-pages";
 
-const { scales, tips, limit, power } = SOURCE_PAGES;
+const { scales, tips, limit } = SOURCE_PAGES;
 
 const QUESTIONS = {
   taiwan: { scale: scales, may: "https://www.thenewslens.com/article/202590" },
   where: {
-    power,
+    power: getPowerUrl(resolveAuroraPlace("tromso")),
     bom: "https://media.bom.gov.au/social/blog/216/aurora-australis-coming-soon-to-a-night-sky-near-you",
   },
   stay: {

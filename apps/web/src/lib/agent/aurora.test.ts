@@ -107,7 +107,7 @@ test("aurora_api_matches_the_page", async () => {
     latitude: 69.65,
     longitude: 18.96,
     geomagneticLatitude: 67.3,
-    neededKp: { horizon: 0, overhead: 0 },
+    neededKp: { low: 0, fair: 0, good: 3 },
     timeZone: "Europe/Oslo",
   });
   expect(data.activity).toEqual({
@@ -159,10 +159,21 @@ test("aurora_api_matches_the_page", async () => {
     // 還有效的預警比三天預報高；取不到雲量時最多是有機會
     kp: { max: 4, stormScale: null, isPartial: false, source: "warning" },
     chance: "fair",
-    clouds: { rating: "unknown", clearest: null, isPartial: false },
+    best: {
+      start: "2026-12-28T06:44:00+01:00",
+      end: data.nights[0].darkEnd,
+      kp: 4,
+      stormScale: null,
+      source: "warning",
+      cloudPercent: null,
+    },
+    clouds: null,
     moon: { illuminationFraction: expect.any(Number), aboveHorizon: expect.any(String) },
   });
-  expect(data.planning).toMatchObject({ season: { start: "09-03", end: "04-08" } });
+  expect(data.planning).toMatchObject({
+    season: { start: "09-03", end: "04-08" },
+    bestMonths: [1, 2, 10, 11, 12],
+  });
   for (const values of [
     data.planning.nightCloudPercent,
     data.planning.darkHours,

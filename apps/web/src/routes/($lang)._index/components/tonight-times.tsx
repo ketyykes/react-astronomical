@@ -33,7 +33,7 @@ export function TonightTimes({ tonight, city }: { tonight: NightTimes; city: Cit
       <dl className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-6">
         {events.map(({ id, time }) => (
           <div key={id}>
-            <dt className="text-sm whitespace-nowrap text-muted-foreground">
+            <dt className="text-sm text-muted-foreground">
               {/* 對應時間帶下方的月亮線段 */}
               {id.startsWith("moon") && (
                 <span className="mr-1 inline-block h-1 w-2 bg-moon align-middle" />
