@@ -49,7 +49,8 @@ export function PlanetTable({ planets, city }: { planets: PlanetTonight[]; city:
                     <span className="mr-1.5 inline-block size-2 rounded-full bg-planet" />
                     {t(`sky:planets.${planet.id as NakedEyePlanet}`)}
                   </span>{" "}
-                  <span className="block text-sm font-normal break-keep text-muted-foreground">
+                  {/* 字級放大而放不下時，「現在在天上」才可以換行 */}
+                  <span className="block text-sm font-normal text-muted-foreground">
                     {planet.current ? (
                       <PlanetStateText planet={planet} city={city} />
                     ) : (

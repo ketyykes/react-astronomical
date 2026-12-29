@@ -63,10 +63,15 @@ export function formatMonths(
   return style === "short" ? names.join(", ") : new Intl.ListFormat(locale).format(names);
 }
 
-/** MM-DD 寫成月初、月中或月底；每一年會差一兩天，不必寫到日 */
-export function formatMonthPart(t: AuroraText, monthDay: string, locale: Locale): string {
+/** MM-DD 寫成月初、月中或月底；每一年會差一兩天，不必寫到日。short 用在表格 */
+export function formatMonthPart(
+  t: AuroraText,
+  monthDay: string,
+  locale: Locale,
+  style: "long" | "short" = "long",
+): string {
   const [month, day] = monthDay.split("-").map(Number);
-  const values = { month: getMonthName(month, locale, "long") };
+  const values = { month: getMonthName(month, locale, style) };
   if (day <= 10) return t("months.parts.early", values);
   return t(day <= 20 ? "months.parts.mid" : "months.parts.late", values);
 }

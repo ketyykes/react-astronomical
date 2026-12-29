@@ -11,7 +11,7 @@ import { formatMonthPart, formatMonths } from "../aurora-format";
 
 export type ClimateSummary = Pick<PlaceClimate, "season" | "clearest">;
 
-const CELL_CLASS = "py-2 pl-2 align-top sm:pl-4";
+const CELL_CLASS = "py-2 pl-2 align-top max-[22.4rem]:pl-1.5 sm:pl-4";
 
 /** 每個地點看得到的期間、雲最少的月份與需要的 Kp；選了地點回到最上面看當地今晚的機會 */
 export function PlaceComparison({
@@ -100,8 +100,8 @@ function PlaceRow({
       <td className={CELL_CLASS}>
         {season
           ? t("compare.range", {
-              start: formatMonthPart(t, season.start, locale),
-              end: formatMonthPart(t, season.end, locale),
+              start: formatMonthPart(t, season.start, locale, "short"),
+              end: formatMonthPart(t, season.end, locale, "short"),
             })
           : t("compare.allYear")}
       </td>

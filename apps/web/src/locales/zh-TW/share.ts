@@ -15,7 +15,7 @@ export default {
   "meteor-showers": { title: "流星雨", tagline: "哪一晚看、幾點最好，月光會不會干擾。" },
   aurora: {
     title: "今晚看得到極光嗎？",
-    tagline: "18 個地點今晚的機會，幾月去最好、需要多高的 Kp。",
+    tagline: "看各地今晚的機會，也看幾月去最好。",
   },
   moon: { title: "月相", tagline: "今晚的月亮長什麼樣，下次滿月是哪一天。" },
   "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，現在怎麼樣了。" },
