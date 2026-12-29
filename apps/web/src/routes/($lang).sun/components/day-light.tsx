@@ -2,7 +2,6 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
-import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import type { SunCrossings, SunDay } from "@/lib/astronomy/sun-times";
 import type { City } from "@/lib/cities";
@@ -11,7 +10,6 @@ import { formatTime } from "@/lib/format-time";
 import { getDayMinute, getLightSegments, type LightPhase, PHASE_STYLES } from "../light-phases";
 import { formatMoment } from "../sun-format";
 
-const MINUTE = 60_000;
 const DAY_MINUTES = 1440;
 const TICK_HOURS = [0, 6, 12, 18, 24];
 
@@ -36,7 +34,7 @@ const EVENING: { key: Moment; phase: LightPhase }[] = [
 ];
 
 /** 一天裡光線改變的時刻。now 為 null 代表看的不是今天 */
-export function DayLight({ day, city, now }: { day: SunDay; city: City; now: Date | null }) {
+export function DayLight({ day, city, now }: { day: SunDay; city: City; now: number | null }) {
   const { t } = useTranslation(["sun", "cities", "common"]);
 
   return (
@@ -106,12 +104,16 @@ function MomentList({
 }
 
 /** 從零時到午夜的時間帶；時刻列在下方的清單，因此對螢幕報讀器隱藏 */
-function LightBand({ day, city, now }: { day: SunDay; city: City; now: Date | null }) {
+function LightBand({ day, city, now }: { day: SunDay; city: City; now: number | null }) {
   const segments = getLightSegments(day, city.timeZone);
   const toPercent = (minute: number) => `${(minute / DAY_MINUTES) * 100}%`;
 
   return (
-    <div aria-hidden data-md-skip className={cn("text-xs text-muted-foreground", now && "pt-6")}>
+    <div
+      aria-hidden
+      data-md-skip
+      className={cn("text-xs text-muted-foreground", now !== null && "pt-6")}
+    >
       <div className="relative h-12 border">
         {/* 每一段都畫到右端，再由後面的蓋住，縮放時才不會露出細縫 */}
         {segments.map(({ phase, start }) => (
@@ -122,7 +124,7 @@ function LightBand({ day, city, now }: { day: SunDay; city: City; now: Date | nu
             className={cn("absolute inset-y-0 right-0", PHASE_STYLES[phase])}
           />
         ))}
-        {now && <CurrentTime day={day} city={city} now={now} />}
+        {now !== null && <CurrentTime day={day} city={city} now={now} />}
       </div>
       <div className="relative mt-1 h-4 tabular-nums">
         {TICK_HOURS.map((hour) => (
@@ -139,15 +141,10 @@ function LightBand({ day, city, now }: { day: SunDay; city: City; now: Date | nu
   );
 }
 
-function CurrentTime({ day, city, now }: { day: SunDay; city: City; now: Date }) {
+function CurrentTime({ day, city, now }: { day: SunDay; city: City; now: number }) {
   const { t } = useTranslation("sun");
   const { locale } = useLocale();
-  const elapsedMs = useElapsedMs(now, MINUTE);
-  const current = now.getTime() + elapsedMs;
-  const minute = getDayMinute(current, day.date, city.timeZone);
-  // 開著頁面過了午夜
-  if (minute > DAY_MINUTES) return null;
-  const position = minute / DAY_MINUTES;
+  const position = getDayMinute(now, day.date, city.timeZone) / DAY_MINUTES;
 
   return (
     <span
@@ -161,7 +158,7 @@ function CurrentTime({ day, city, now }: { day: SunDay; city: City; now: Date })
           getLabelAlignment(position),
         )}
       >
-        {t("light.now", { time: formatTime(new Date(current), locale, city.timeZone) })}
+        {t("light.now", { time: formatTime(new Date(now), locale, city.timeZone) })}
       </span>
     </span>
   );

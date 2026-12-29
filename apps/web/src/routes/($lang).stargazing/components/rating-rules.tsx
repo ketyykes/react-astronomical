@@ -5,7 +5,12 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 
-const PAGES = { tonight: "/", milkyWay: "/milky-way", meteors: "/meteor-showers" };
+const PAGES = {
+  sun: "/sun",
+  tonight: "/",
+  milkyWay: "/milky-way",
+  meteors: "/meteor-showers",
+};
 
 /** 三個等級的標準，以及雲量、天黑與月光的說明 */
 export function RatingRules() {

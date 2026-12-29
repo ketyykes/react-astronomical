@@ -6,13 +6,15 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
-import { getSunDay } from "@/lib/astronomy/sun-times";
+import { getSunDay, getSunYear } from "@/lib/astronomy/sun-times";
 import { type CityId, resolveCity } from "@/lib/cities";
-import { getLocalDate } from "@/lib/format-time";
 import resources from "@/locales/all.server";
 
+import { getLightSegments } from "./light-phases";
+import { addMonths } from "./month";
 import Sun from "./route";
-import { getSunPath } from "./sun-path";
+import { getSunPath, getSunPoint } from "./sun-path";
+import { getArea, getSampleIndexes } from "./year-geometry";
 
 /** 某個時刻開啟頁面；date 是網址的日期 */
 function render(
@@ -24,9 +26,7 @@ function render(
   }: { date?: string; cityId?: CityId; locale?: Locale } = {},
 ): string {
   const city = resolveCity(cityId);
-  const time = new Date(now);
-  const loaderData = { city, now: time, today: getLocalDate(time, city.timeZone) };
-  const props = { loaderData } as ComponentProps<typeof Sun>;
+  const props = { loaderData: { city, now: new Date(now) } } as ComponentProps<typeof Sun>;
 
   const i18n = i18next.createInstance();
   void i18n.use(initReactI18next).init({
@@ -36,8 +36,9 @@ function render(
     initAsync: false,
   });
   const path = locale === "en" ? "/en/sun" : "/sun";
+  const params = new URLSearchParams({ city: cityId, ...(date !== undefined && { date }) });
   const router = createMemoryRouter([{ path, element: <Sun {...props} /> }], {
-    initialEntries: [date ? `${path}?date=${date}` : path],
+    initialEntries: [`${path}?${params}`],
   });
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
@@ -70,12 +71,13 @@ describe("第一個畫面的答案", () => {
     );
     expect(day).toMatch(/白天有 10 小時 36 分，比前一天長 1[45] 秒。/);
     expect(day).toMatch(
-      /傍晚 16:40 到 17:29 是黃金時刻，接著到 17:39 是藍調時刻，18:35 天色全黑。$/,
+      /傍晚 16:40 到 17:29 是黃金時刻，接著到 17:39 是藍調時刻。18:07 天黑，18:35 天色全黑。$/,
     );
 
-    expect(getText(render("2026-12-29T20:00:00+08:00"), "sun-answer")).toContain(
-      "今天已經日落，明天 06:38 日出",
-    );
+    // 春分前後，日出一天早 1 分鐘：當天 05:58，隔天 05:57
+    const night = getText(render("2027-03-20T20:00:00+08:00"), "sun-answer");
+    expect(night).toContain("日出 05:58");
+    expect(night).toContain("今天已經日落，明天 05:57 日出");
     expect(getText(render("2026-12-30T05:00:00+08:00"), "sun-answer")).toContain(
       "離日出還有 1 小時 38 分",
     );
@@ -104,10 +106,24 @@ describe("第一個畫面的答案", () => {
     expect(text).not.toMatch(/還有|明天/);
   });
 
+  test("invalid_dates_fall_back_to_today", () => {
+    const now = "2027-01-01T00:30:00+08:00";
+    for (const date of ["", "2027-02-30", "2027-2-3", "1899-12-31", "2101-01-01", "abc"]) {
+      const html = render(now, { date });
+      expect(toText(html), date).toContain("台北今天 幾點日出日落？");
+      expect(html, date).toContain('value="2027-01-01"');
+    }
+    for (const date of ["1900-01-01", "2028-02-29", "2100-12-31"]) {
+      expect(render(now, { date }), date).toContain(`value="${date}"`);
+    }
+  });
+
   test("answer_explains_nights_without_darkness", () => {
     const html = render("2027-06-21T12:00:00+01:00", { cityId: "london" });
 
-    expect(getText(html, "sun-answer")).toMatch(/22:09 是藍調時刻，整夜天色都不會全黑。$/);
+    expect(getText(html, "sun-answer")).toMatch(
+      /22:09 是藍調時刻。23:24 天黑，但整夜都不會全黑。$/,
+    );
     expect(getText(html, "light-morning")).not.toContain("天文曙光");
     expect(getText(html, "light-evening")).toMatch(/這一晚不會全黑$/);
   });
@@ -132,15 +148,48 @@ describe("一天的光線", () => {
     const evening = getText(html, "light-evening");
     expect(getTimes(evening)).toEqual(["16:42", "17:15", "17:31", "17:40", "18:09", "18:37"]);
     expect(evening).toMatch(
-      /黃金時刻開始.*日落.*藍調時刻開始.*民用暮光結束.*航海暮光結束.*天色全黑/,
+      /黃金時刻開始.*日落.*藍調時刻開始.*民用暮光結束.*天黑 航海暮光結束.*天色全黑/,
     );
+  });
+
+  test("light_band_follows_the_moments", () => {
+    const toMinute = (time: string) =>
+      time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+    const getBand = (date: string, cityId: CityId) => {
+      const city = resolveCity(cityId);
+      return getLightSegments(getSunDay(date, city), city.timeZone);
+    };
+
+    const expected = [
+      ["night", "00:00"],
+      ["astronomical", "05:17"],
+      ["nautical", "05:45"],
+      ["blue", "06:14"],
+      ["golden", "06:23"],
+      ["day", "07:13"],
+      ["golden", "16:42"],
+      ["blue", "17:31"],
+      ["nautical", "17:40"],
+      ["astronomical", "18:09"],
+      ["night", "18:37"],
+    ];
+    const band = getBand("2027-01-01", "taipei");
+    expect(band.map(({ phase, start }) => [phase, start])).toEqual(
+      expected.map(([phase, time]) => [phase, toMinute(time)]),
+    );
+    expect(band.map(({ end }) => end)).toEqual([...band.slice(1).map(({ start }) => start), 1440]);
+
+    // 整夜不會全黑時沒有黑夜
+    const summer = getBand("2027-06-21", "london");
+    expect(summer[0].phase).toBe("astronomical");
+    expect(summer.at(-1)!.phase).toBe("astronomical");
   });
 
   test("phases_explain_first_light", () => {
     const html = render("2026-12-29T14:40:00+08:00");
 
     expect(getText(html, "light-morning")).toContain(
-      "06:13 第一道曙光 也叫民用曙光，地面的東西開始看得清楚。",
+      "06:13 第一道曙光 也叫民用曙光，太陽在地平線下 6 度。",
     );
     expect(toText(html)).toContain("「第一道曙光」比日出早。它 通常是指民用曙光 ，");
   });
@@ -175,6 +224,28 @@ test("sun_path_faces_the_right_way", () => {
   expect(middle.y).toBeLessThan(-40);
 });
 
+test("chart_shows_where_the_sun_is_now", () => {
+  const taipei = resolveCity("taipei");
+  const now = "2026-12-29T14:40:00+08:00";
+  const { x, y } = getSunPoint(Date.parse(now), taipei);
+
+  expect(render(now)).toMatch(new RegExp(`data-testid="current-sun" cx="${x}" cy="${y}"`));
+  // 太陽在地平線下，或看的不是今天
+  expect(render("2026-12-29T20:00:00+08:00")).not.toContain("current-sun");
+  expect(render(now, { date: "2026-12-28" })).not.toContain("current-sun");
+});
+
+test("noon_direction_depends_on_the_hemisphere", () => {
+  const getCaption = (date: string, cityId: CityId) =>
+    toText(render("2026-12-29T14:40:00+08:00", { date, cityId }));
+
+  expect(getCaption("2027-01-01", "taipei")).toMatch(/\d{2}:\d{2} 最高，在南方，仰角 42 度。/);
+  expect(getCaption("2027-06-21", "sydney")).toMatch(/\d{2}:\d{2} 最高，在北方，仰角 33 度。/);
+  // 赤道附近隨季節改變
+  expect(getCaption("2027-06-21", "singapore")).toContain("最高，在北方");
+  expect(getCaption("2027-12-21", "singapore")).toContain("最高，在南方");
+});
+
 test("caption_only_mentions_the_lines_on_the_chart", () => {
   const getCaption = (date: string, cityId: CityId = "taipei") => {
     const html = render("2026-12-29T14:40:00+08:00", { date, cityId });
@@ -199,6 +270,45 @@ test("month_table_lists_every_day", () => {
   expect(toText(rows[30])).toMatch(/1月31日.*06:37 17:37 11 小時$/);
   expect(rows.filter((row) => row.includes('aria-current="date"'))).toHaveLength(1);
   expect(rows[0]).toContain('aria-current="date"');
+});
+
+test("month_links_keep_the_day_and_the_city", () => {
+  // 沒有這一天的月份用月底
+  expect(addMonths("2027-01-31", 1)).toBe("2027-02-28");
+  expect(addMonths("2028-01-31", 1)).toBe("2028-02-29");
+  expect(addMonths("2027-01-15", -1)).toBe("2026-12-15");
+
+  const html = render("2026-12-29T14:40:00+08:00", { date: "2027-05-31", cityId: "london" });
+  const links = [...html.matchAll(/href="([^"]*date=[^"]*)"/g)].map(([, href]) =>
+    href.replace("&amp;", "&"),
+  );
+  expect(links).toEqual(["/sun?city=london&date=2027-04-30", "/sun?city=london&date=2027-06-30"]);
+  // 超出可以查的範圍時沒有連結
+  expect(render("2026-12-29T14:40:00+08:00", { date: "1900-01-01" })).not.toContain("上個月");
+});
+
+test("year_chart_steps_at_clock_changes", () => {
+  const { days } = getSunYear(2027, resolveCity("london"));
+  const getIndex = (date: string) => days.findIndex((day) => day.date === date);
+
+  // 調整時鐘的前後兩天都要畫，才會是一階而不是斜線
+  const indexes = getSampleIndexes(days);
+  for (const date of ["2027-03-27", "2027-03-28", "2027-10-30", "2027-10-31"]) {
+    expect(indexes, date).toContain(getIndex(date));
+  }
+
+  const area = getArea(
+    days,
+    () => 0,
+    ({ sunrise }) => sunrise,
+  );
+  const [before, after] = ["2027-03-27", "2027-03-28"].map((date) => {
+    const index = getIndex(date);
+    const minute = area.match(new RegExp(`[ML]${index + 0.5} ([1-9]\\d*)`));
+    return Number(minute![1]);
+  });
+  // 倫敦 3 月 28 日撥快一小時：05:47 到 06:45
+  expect(after - before).toBe(58);
 });
 
 test("year_lists_its_extremes", () => {

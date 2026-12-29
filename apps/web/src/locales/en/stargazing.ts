@@ -90,7 +90,7 @@ export default {
       "Cloud cover is how much of the sky is hidden by clouds: 0% is no clouds, 100% is a fully covered sky. “Dark” means the Sun is at least 12° below the horizon. Hours that have already passed don't count. The clearest time never includes hours at 70% or more.",
     moon: "Moonlight doesn't change the rating and is described separately. When the Moon is up and more than half lit, the Milky Way and fainter stars are hard to see.",
     links:
-      "To find out what to look for, see <tonight>tonight's sky</tonight>, <milkyWay>when the Milky Way is visible</milkyWay> and <meteors>upcoming meteor showers</meteors>.",
+      "For when it gets dark on any day, see <sun>sunrise and sunset</sun>. To find out what to look for, see <tonight>tonight's sky</tonight>, <milkyWay>when the Milky Way is visible</milkyWay> and <meteors>upcoming meteor showers</meteors>.",
   },
   faq: {
     title: "FAQ",

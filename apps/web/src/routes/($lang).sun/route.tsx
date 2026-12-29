@@ -4,6 +4,7 @@ import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { DateField } from "@/components/date-field";
+import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getSunDay, getSunYear } from "@/lib/astronomy/sun-times";
@@ -26,10 +27,10 @@ import { SunSources } from "./components/sun-sources";
 import { YearSection } from "./components/year-section";
 import { useSelectedDate } from "./use-selected-date";
 
+const MINUTE = 60_000;
+
 export function loader({ url }: Route.LoaderArgs) {
-  const city = resolveCity(url.searchParams.get("city"));
-  const now = new Date();
-  return { city, now, today: getLocalDate(now, city.timeZone) };
+  return { city: resolveCity(url.searchParams.get("city")), now: new Date() };
 }
 
 // 選日期只改變網址，時刻都在瀏覽器裡計算，不必重新請求
@@ -63,14 +64,19 @@ export function meta({ params, matches }: Route.MetaArgs) {
   });
 }
 
-export default function Sun({ loaderData: { city, now, today } }: Route.ComponentProps) {
+export default function Sun({ loaderData: { city, now } }: Route.ComponentProps) {
   const { t } = useTranslation(["sun", "cities"]);
   const { locale } = useLocale();
+  // 每分鐘更新；開著頁面過了當地午夜，「今天」也跟著換
+  const elapsedMs = useElapsedMs(now, MINUTE);
+  const current = now.getTime() + elapsedMs;
+  const today = getLocalDate(new Date(current), city.timeZone);
   const [date, setDate] = useSelectedDate(today);
   const selectedYear = Number(date.slice(0, 4));
   const day = useMemo(() => getSunDay(date, city), [date, city]);
   const year = useMemo(() => getSunYear(selectedYear, city), [selectedYear, city]);
-  const currentTime = date === today ? now : null;
+  // 看的不是今天時為 null
+  const currentTime = date === today ? current : null;
 
   const formatTitleDate = () => {
     const time = new Date(date);
@@ -86,7 +92,7 @@ export default function Sun({ loaderData: { city, now, today } }: Route.Componen
           <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
-              i18nKey={currentTime ? "title.today" : "title.other"}
+              i18nKey={currentTime === null ? "title.other" : "title.today"}
               values={{ city: t(`cities:${city.id}`), date: formatTitleDate() }}
               components={{ wbr: <wbr /> }}
             />
@@ -109,13 +115,7 @@ export default function Sun({ loaderData: { city, now, today } }: Route.Componen
           />
           <SunAnswer day={day} city={city} now={currentTime} />
         </div>
-        <SunPathFigure
-          day={day}
-          extremes={year.extremes}
-          city={city}
-          now={now}
-          isToday={date === today}
-        />
+        <SunPathFigure day={day} extremes={year.extremes} city={city} now={currentTime} />
       </div>
       <DayLight day={day} city={city} now={currentTime} />
       <YearSection year={year} date={date} city={city} onChange={setDate} />

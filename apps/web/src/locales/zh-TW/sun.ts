@@ -38,9 +38,9 @@ export default {
       same: "白天有 {{length}}，和前一天一樣長。",
     },
     evening:
-      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻，{{dark}} 天色全黑。",
+      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻。{{dusk}} 天黑，{{dark}} 天色全黑。",
     eveningWithoutDarkness:
-      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻，整夜天色都不會全黑。",
+      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻。{{dusk}} 天黑，但整夜都不會全黑。",
   },
   duration: {
     both: "{{hours}} 小時 {{minutes}} 分",
@@ -69,31 +69,42 @@ export default {
   },
   light: {
     title: "一天的光線",
-    note: "時刻是{{city}}當地時間。曙光和暮光看太陽在地平線下幾度；黃金時刻和藍調時刻沒有官方定義，這裡用攝影 App 常用的範圍。",
+    note: "時刻是{{city}}當地時間。曙光和暮光以太陽在地平線下幾度來分；黃金時刻和藍調時刻沒有官方定義，這裡用攝影 App 常用的範圍。",
     morning: "清晨",
     evening: "傍晚",
     now: "現在 {{time}}",
-    altitude: "太陽在 {{altitude}} 度",
     never: "這一晚不會全黑",
     moments: {
       morning: {
-        astronomical: { name: "天文曙光", text: "天空開始轉亮，最暗的星先看不見。" },
-        nautical: { name: "航海曙光", text: "開始看得出海平線。" },
+        astronomical: {
+          name: "天文曙光",
+          text: "太陽在地平線下 18 度。天空開始轉亮，最暗的星先看不見。",
+        },
+        nautical: { name: "航海曙光", text: "太陽在地平線下 12 度。開始看得出海平線。" },
         civil: {
           name: "第一道曙光",
-          text: "也叫民用曙光，地面的東西開始看得清楚。藍調時刻從這時開始。",
+          text: "也叫民用曙光，太陽在地平線下 6 度。地面的東西開始看得清楚，藍調時刻從這時開始。",
         },
-        blue: { name: "黃金時刻開始", text: "藍調時刻結束，天邊轉成橘黃。" },
+        blue: { name: "黃金時刻開始", text: "太陽在地平線下 4 度。藍調時刻結束，天邊轉成橘黃。" },
         horizon: { name: "日出", text: "太陽的上緣碰到地平線。" },
-        golden: { name: "黃金時刻結束", text: "太陽升高，光線轉白。" },
+        golden: { name: "黃金時刻結束", text: "太陽在地平線上 6 度。光線轉白。" },
       } satisfies Moments,
       evening: {
-        golden: { name: "黃金時刻開始", text: "太陽變低，光線轉黃。" },
+        golden: { name: "黃金時刻開始", text: "太陽在地平線上 6 度。光線轉黃。" },
         horizon: { name: "日落", text: "太陽的上緣沒入地平線。" },
-        blue: { name: "藍調時刻開始", text: "黃金時刻結束，天空轉成深藍。" },
-        civil: { name: "民用暮光結束", text: "藍調時刻結束，戶外活動通常要開燈。" },
-        nautical: { name: "航海暮光結束", text: "海平線看不清楚，可以開始觀星。" },
-        astronomical: { name: "天色全黑", text: "天文暮光結束，適合看銀河和暗的星。" },
+        blue: { name: "藍調時刻開始", text: "太陽在地平線下 4 度。黃金時刻結束，天空轉成深藍。" },
+        civil: {
+          name: "民用暮光結束",
+          text: "太陽在地平線下 6 度。藍調時刻結束，戶外活動通常要開燈。",
+        },
+        nautical: {
+          name: "天黑",
+          text: "航海暮光結束，太陽在地平線下 12 度。看不清楚海平線，可以開始觀星。",
+        },
+        astronomical: {
+          name: "天色全黑",
+          text: "天文暮光結束，太陽在地平線下 18 度。適合看銀河和暗的星。",
+        },
       } satisfies Moments,
     },
   },
@@ -116,7 +127,7 @@ export default {
   },
   month: {
     title: "{{month}}的日出日落時刻表",
-    note: "時刻是{{city}}當地時間，四捨五入到分。",
+    note: "時刻是{{city}}當地時間，四捨五入到分。白天長度以取整前的時刻計算，和表上的時刻相減可能差 1 分鐘。",
     navigation: "切換月份",
     previous: "上個月",
     next: "下個月",
@@ -140,12 +151,12 @@ export default {
     golden: {
       question: "黃金時刻和藍調時刻是什麼時候？",
       answer:
-        "黃金時刻是日出後和日落前後、光線又低又黃的時候；藍調時刻是太陽在地平線下不深、天空變成深藍的時候。兩者都<official>沒有官方定義</official>。這裡用<photopills>攝影 App 常用的範圍</photopills>：太陽在地平線上 6 度到地平線下 4 度是黃金時刻，地平線下 4 到 6 度是藍調時刻。雲量和空氣品質會影響實際的顏色。",
+        "黃金時刻是日出後和日落前後、光線又低又黃的時候；藍調時刻是太陽在地平線下不深、天空變成深藍的時候。<golden>黃金時刻</golden>和<blue>藍調時刻</blue>都沒有官方定義，這裡用<photopills>攝影 App 常用的範圍</photopills>：太陽在地平線上 6 度到地平線下 4 度是黃金時刻，地平線下 4 到 6 度是藍調時刻。雲量和空氣品質會影響實際的顏色。",
     },
     dark: {
       question: "日落之後多久才會天黑？",
       answer:
-        "在台北，日落後 23 到 26 分鐘，<usno>戶外活動通常就要開燈</usno>；大約 1 小時 16 分到 1 小時 29 分之後，天色才會全黑。緯度愈高，天黑得愈慢：倫敦從 5 月下旬到 7 月下旬，整夜都不會全黑。",
+        "在台北，日落後 23 到 26 分鐘，<usno>戶外活動通常就要開燈</usno>；49 到 57 分鐘後天黑，可以開始觀星；1 小時 16 分到 1 小時 29 分後，天色才會全黑。緯度愈高，天黑得愈慢：倫敦從 5 月下旬到 7 月下旬，整夜都不會全黑。",
     },
     solstice: {
       question: "為什麼日落最早的那天不是冬至？",
@@ -156,7 +167,7 @@ export default {
   sources: {
     title: "資料來源與限制",
     engine:
-      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine> 與<usno>美國海軍天文台</usno>的數值核對。<cwa>中央氣象署</cwa>公布的時刻可能相差 1 分鐘左右。",
+      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine>、<usno>美國海軍天文台</usno>與臺北天文館的<almanac>天文年鑑</almanac>核對：年鑑列出 2027 年台北的三千多個時刻，99% 連分鐘都相同，其餘差 1 分鐘。<cwa>中央氣象署</cwa>公布的時刻可能相差 1 分鐘左右。",
     limits:
       "這裡沒有考慮山、建築與海拔。大氣折射也會隨天氣改變，<accuracy>就算地平線沒有遮擋，實際時刻也可能差 1 分鐘以上</accuracy>。",
     links:

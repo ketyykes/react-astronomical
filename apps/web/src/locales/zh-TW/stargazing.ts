@@ -83,7 +83,7 @@ export default {
       "雲量是天空被雲遮住的比例：0% 是沒有雲，100% 是整片天都是雲。天黑以太陽低於地平線 12 度為準，已經過去的時段不算。雲最少的時段不含雲量 70% 以上的時間。",
     moon: "月光不影響等級，另外說明。月亮亮面超過一半又在天上時，銀河和較暗的星會看不清楚。",
     links:
-      "想知道今晚可以看什麼，看<tonight>今晚的星空</tonight>、<milkyWay>銀河什麼時候看得到</milkyWay>和<meteors>接下來的流星雨</meteors>。",
+      "任何一天幾點天黑，可以查<sun>日出日落</sun>。想知道今晚可以看什麼，看<tonight>今晚的星空</tonight>、<milkyWay>銀河什麼時候看得到</milkyWay>和<meteors>接下來的流星雨</meteors>。",
   },
   faq: {
     title: "常見問題",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T07:14:19Z",
+  "generatedAt": "2026-12-29T07:53:44Z",
   "title": "Design System: 觀天 Skywell",
   "extensions": {
     "colorMeta": {
@@ -770,6 +770,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "3fd5677b46ee4e6b59cfa39576764eea75ccb81ed0704d36bd48cf1963ad6828"
+    "digest": "ef984cdf9272325e7a74853c717360767a6049cf185bde60b96731a38d8f426a"
   }
 }

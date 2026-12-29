@@ -26,14 +26,17 @@ export function MonthTable({ date, city }: { date: string; city: City }) {
   return (
     <ContentSection title={title} note={t("month.note", { city: t(`cities:${city.id}`) })}>
       <MonthNavigation date={date} />
-      <table aria-label={title} className="mt-6 w-full text-left tabular-nums">
+      <table
+        aria-label={title}
+        className="mt-6 w-full text-left tabular-nums max-[22.4rem]:text-sm"
+      >
         <thead className="text-sm text-muted-foreground">
           <tr className="border-b border-foreground">
             {(["date", "sunrise", "sunset", "daylight"] as const).map((column) => (
               <th
                 key={column}
                 scope="col"
-                className="pb-2 font-normal not-first:pl-3 last:text-right"
+                className="pb-2 font-normal not-first:pl-2 last:text-right sm:not-first:pl-3"
               >
                 {t(`month.${column}`)}
               </th>
@@ -50,15 +53,17 @@ export function MonthTable({ date, city }: { date: string; city: City }) {
                 aria-current={current === date ? "date" : undefined}
                 className="border-b aria-[current=date]:bg-secondary aria-[current=date]:font-bold"
               >
-                <th scope="row" className="py-2 pr-1 text-left font-[inherit]">
+                <th scope="row" className="py-2 text-left font-[inherit] whitespace-nowrap">
                   <time dateTime={current}>{formatDate(time, locale, "UTC", "short")}</time>{" "}
-                  <span className="text-sm text-muted-foreground max-[22.4rem]:sr-only">
+                  <span className="text-sm text-muted-foreground max-[23.4rem]:sr-only">
                     {weekday.format(time)}
                   </span>
                 </th>
-                <td className="py-2 pl-3">{format(morning.horizon)}</td>
-                <td className="py-2 pl-3">{format(evening.horizon)}</td>
-                <td className="py-2 pl-3 text-right">{formatDuration(daylight, t)}</td>
+                <td className="py-2 pl-2 sm:pl-3">{format(morning.horizon)}</td>
+                <td className="py-2 pl-2 sm:pl-3">{format(evening.horizon)}</td>
+                <td className="py-2 pl-2 text-right whitespace-nowrap sm:pl-3">
+                  {formatDuration(daylight, t)}
+                </td>
               </tr>
             );
           })}

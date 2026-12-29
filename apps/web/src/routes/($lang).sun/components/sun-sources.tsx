@@ -8,6 +8,8 @@ import { useCityPath } from "@/hooks/use-city-path";
 const SOURCES = {
   engine: "https://github.com/cosinekitty/astronomy",
   usno: "https://aa.usno.navy.mil/data/RS_OneDay",
+  almanac:
+    "https://tam.gov.taipei/News_Content.aspx?n=89DC897EDC5F95FF&sms=B7D30D34581B9714&s=459FA45D3346BEE4",
   cwa: "https://www.cwa.gov.tw/V8/C/K/astronomy_day.html",
   accuracy: "https://aa.usno.navy.mil/faq/RST_defs",
 };

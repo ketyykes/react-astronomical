@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { ChartFrame } from "@/components/sky-chart/chart-frame";
 import { ChartLabels } from "@/components/sky-chart/chart-labels";
 import type { PlacedLabel } from "@/components/sky-chart/place-labels";
-import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import type { ChartPoint } from "@/lib/astronomy/sky-chart.server";
 import type { SunDay, YearExtremes } from "@/lib/astronomy/sun-times";
@@ -14,7 +13,6 @@ import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
 import { formatDirection } from "../sun-format";
 import { getHourPoints, getSunPath, getSunPoint } from "../sun-path";
 
-const MINUTE = 60_000;
 // 和至日的路徑在正午相距不到這麼多時（圖的座標），兩條線幾乎重疊，不另外畫
 const MIN_REFERENCE_GAP = 6;
 // 文字離路徑的距離，與不超出圓形天空的半徑，以圖的座標為單位
@@ -27,19 +25,17 @@ const getLabelLimit = (y: number) => Math.sqrt(LABEL_RADIUS ** 2 - y ** 2);
 /** 正午前後最高的點 */
 const getMiddle = (points: ChartPoint[]) => points[Math.floor(points.length / 2)];
 
-/** 太陽當天走過天空的路徑，畫在和星圖相同的圓形天空上 */
+/** 太陽當天走過天空的路徑，畫在和星圖相同的圓形天空上。now 為 null 代表看的不是今天 */
 export function SunPathFigure({
   day,
   extremes,
   city,
   now,
-  isToday,
 }: {
   day: SunDay;
   extremes: YearExtremes;
   city: City;
-  now: Date;
-  isToday: boolean;
+  now: number | null;
 }) {
   const { t } = useTranslation(["sun", "cities", "common", "sky"]);
   const { locale } = useLocale();
@@ -91,11 +87,8 @@ export function SunPathFigure({
     }),
   ];
 
-  const elapsedMs = useElapsedMs(now, MINUTE);
-  const time = now.getTime() + elapsedMs;
-  // 看的是今天而且太陽在地平線上時才有
-  const current =
-    isToday && time >= day.morning.horizon && time <= day.evening.horizon ? time : null;
+  // 太陽在地平線上時才畫
+  const isUp = now !== null && now >= day.morning.horizon && now <= day.evening.horizon;
   const direction = getNoonDirection(day, city);
   const values = {
     noon: format(day.noon),
@@ -106,7 +99,7 @@ export function SunPathFigure({
   const captions = [
     t("path.caption", values),
     t("sky:orientation"),
-    t(current === null ? "path.dots" : "path.dotsWithSun"),
+    t(isUp ? "path.dotsWithSun" : "path.dots"),
     ...getReferenceText(),
   ];
 
@@ -158,7 +151,7 @@ export function SunPathFigure({
           <circle cx={start.x} cy={start.y} r="2.4" />
           <circle cx={end.x} cy={end.y} r="2.4" />
         </g>
-        {current !== null && <CurrentSun time={current} city={city} />}
+        {isUp && <CurrentSun time={now} city={city} />}
         {/* 字級以圖的座標為單位，寬度不同時各用一組，與星圖相同 */}
         <ChartLabels labels={labels} fontSize={7.4} className="@min-[32.5rem]:hidden" />
         <ChartLabels labels={labels} fontSize={4.8} className="hidden @min-[32.5rem]:block" />

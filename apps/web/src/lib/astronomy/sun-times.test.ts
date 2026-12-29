@@ -13,10 +13,10 @@ import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getStargazingTonight } from "@/lib/astronomy/stargazing.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
 import { addDays } from "@/lib/calendar-date";
-import { CITIES, resolveCity } from "@/lib/cities";
+import { CITIES, type CityId, resolveCity } from "@/lib/cities";
 import { formatTime, getWallClock } from "@/lib/format-time";
 
-import { getSunDay, getSunPosition, getSunYear, resolveSunDate, type SunDay } from "./sun-times";
+import { getSunDay, getSunPosition, getSunYear, type SunDay } from "./sun-times";
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -208,22 +208,55 @@ describe("一整年", () => {
     expect(getClock("2027-10-31") - getClock("2027-10-30")).toBeLessThan(-55);
   });
 
+  test("year_matches_each_day", () => {
+    for (const cityId of ["taipei", "london", "sydney"] as const) {
+      const city = resolveCity(cityId);
+      for (const { date, darkEnd, sunrise, sunset, darkStart } of getSunYear(2027, city).days) {
+        const { morning, evening } = getSunDay(date, city);
+        for (const [minute, time] of [
+          [darkEnd, morning.astronomical],
+          [sunrise, morning.horizon],
+          [sunset, evening.horizon],
+          [darkStart, evening.astronomical],
+        ]) {
+          const expected = time && (getWallClock(time, city.timeZone) - Date.parse(date)) / MINUTE;
+          expect(minute && Math.round(minute), `${cityId} ${date}`).toBe(expected);
+        }
+      }
+    }
+  });
+
+  test("clock_changes_are_found_in_every_year", () => {
+    const hasClockChange = (year: number, cityId: CityId) =>
+      getSunYear(year, resolveCity(cityId)).hasClockChange;
+
+    // 早年不一定在春天與秋天調整，例如倫敦 1971 年到 10 月 31 日才結束夏令時間
+    for (const [year, cityId] of [
+      [1971, "london"],
+      [1971, "sydney"],
+      [1945, "hong-kong"],
+      [1974, "hong-kong"],
+    ] as const) {
+      expect(hasClockChange(year, cityId), `${cityId} ${year}`).toBe(true);
+    }
+    expect(hasClockChange(1970, "london")).toBe(false);
+    expect(hasClockChange(2027, "hong-kong")).toBe(false);
+  });
+
   test("year_covers_leap_days", () => {
     expect(getSunYear(2028, resolveCity("taipei")).days).toHaveLength(366);
     expect(getSunYear(2100, resolveCity("taipei")).days.at(-1)!.date).toBe("2100-12-31");
   });
 });
 
-test("sun_date_falls_back_to_today", () => {
-  const now = new Date("2026-12-31T16:30:00Z");
-  const resolve = (value: string | null) => resolveSunDate(value, now, "Asia/Taipei");
+test("short_darkness_around_midnight_is_kept", () => {
+  // 倫敦的夏天，天色剛好會全黑的頭尾幾天；時刻以 Astronomy Engine 核對
+  const london = resolveCity("london");
+  const formatUtc = (time: number | null) => time && new Date(time).toISOString().slice(0, 16);
 
-  for (const value of [null, "", "2027-02-30", "2027-2-3", "1899-12-31", "2101-01-01", "abc"]) {
-    expect(resolve(value), String(value)).toBe("2027-01-01");
-  }
-  for (const value of ["1900-01-01", "2028-02-29", "2100-12-31"]) {
-    expect(resolve(value)).toBe(value);
-  }
+  expect(formatUtc(getSunDay("2028-07-20", london).evening.astronomical)).toBe("2028-07-20T23:51");
+  expect(formatUtc(getSunDay("2028-07-21", london).morning.astronomical)).toBe("2028-07-21T00:24");
+  expect(getSunDay("2028-07-18", london).evening.astronomical).toBeNull();
 });
 
 test("sun_day_uses_the_local_date", () => {

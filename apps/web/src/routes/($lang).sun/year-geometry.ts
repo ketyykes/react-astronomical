@@ -25,9 +25,13 @@ export function getArea(
   getBottom: (day: YearDay) => number,
 ): string {
   const indexes = getSampleIndexes(days);
-  const toPoint = (index: number, minute: number) =>
-    // 頭尾延伸半天，才會貼齊圖的邊緣
-    `${index === days.length - 1 ? days.length : index + (index === 0 ? 0 : 0.5)} ${Math.round(minute)}`;
+  function toPoint(index: number, minute: number): string {
+    // 每天畫在正中間；頭尾延伸半天，才會貼齊圖的邊緣
+    let x = index + 0.5;
+    if (index === 0) x = 0;
+    if (index === days.length - 1) x = days.length;
+    return `${x} ${Math.round(minute)}`;
+  }
   const top = indexes.map((index) => toPoint(index, getTop(days[index])));
   const bottom = indexes.map((index) => toPoint(index, getBottom(days[index]))).reverse();
   return `M${[...top, ...bottom].join("L")}Z`;

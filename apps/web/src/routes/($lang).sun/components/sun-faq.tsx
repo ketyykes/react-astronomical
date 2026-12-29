@@ -9,7 +9,8 @@ const QUESTIONS = {
     hko: "https://www.hko.gov.hk/tc/education/astronomy-and-time/astronomy/00493-effect-of-atmospheric-refraction-on-the-times-of-sunrise-and-sunset.html",
   },
   golden: {
-    official: "https://www.timeanddate.com/astronomy/golden-hour.html",
+    golden: "https://www.timeanddate.com/astronomy/golden-hour.html",
+    blue: "https://www.timeanddate.com/astronomy/blue-hour.html",
     photopills:
       "https://www.photopills.com/articles/understanding-golden-hour-blue-hour-and-twilights",
   },

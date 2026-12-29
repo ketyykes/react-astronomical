@@ -3,7 +3,7 @@ import { getWallClock } from "@/lib/format-time";
 
 export type LightPhase = "night" | "astronomical" | "nautical" | "blue" | "golden" | "day";
 
-/** 時間帶與清單共用的底色。由黑夜到白天愈來愈亮，夜視模式只剩明暗時順序也不變 */
+/** 時間帶與清單共用的底色。藍調與黃金時刻靠顏色區分；夜視模式只剩明暗，每一段都由暗到亮 */
 export const PHASE_STYLES: Record<LightPhase, string> = {
   night: "bg-[color-mix(in_oklab,var(--constellation)_85%,var(--background))] dark:bg-sky",
   astronomical:

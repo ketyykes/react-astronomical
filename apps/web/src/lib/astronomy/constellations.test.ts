@@ -333,11 +333,9 @@ describe("可見時間", () => {
           const sun = getHorizontalPosition(Body.Sun, tonight.bestTime, observer);
           expect(sun.altitude).toBeLessThan(-11.85);
           expect(tonight.altitude).toBeGreaterThanOrEqual(10);
-          expect(tonight.altitude, `${cityId} ${id}`).toBeGreaterThan(highest - 0.05);
           // 半分鐘最多移動 0.13 度
-          expect(
-            Math.abs(tonight.altitude - getAltitude(target, tonight.bestTime, city)),
-          ).toBeLessThan(0.13);
+          expect(tonight.altitude, `${cityId} ${id}`).toBeGreaterThan(highest - 0.13);
+          expect(tonight.altitude).toBeCloseTo(getAltitude(target, tonight.bestTime, city), 1);
         }
         expect(visibleCount).toBeGreaterThan(20);
       }

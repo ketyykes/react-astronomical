@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import { getSunDay, type SunDay } from "@/lib/astronomy/sun-times";
 import { addDays } from "@/lib/calendar-date";
@@ -18,7 +17,7 @@ import {
 const MINUTE = 60_000;
 
 /** 第一個畫面的答案：日出、日落、還有多久，以及白天長度與傍晚的光線。now 為 null 代表看的不是今天 */
-export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: Date | null }) {
+export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: number | null }) {
   const { t } = useTranslation(["sun", "cities", "common"]);
   const { locale } = useLocale();
   const { timeZone } = city;
@@ -34,6 +33,7 @@ export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: Da
     golden: formatMoment(evening.golden!, date, context),
     blue: formatMoment(evening.blue!, date, context),
     civil: formatMoment(evening.civil!, date, context),
+    dusk: formatMoment(evening.nautical!, date, context),
   };
   const eveningText =
     evening.astronomical === null
@@ -42,7 +42,8 @@ export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: Da
 
   return (
     <div data-testid="sun-answer" className="space-y-4">
-      <dl className="grid grid-cols-2 gap-4 tabular-nums">
+      {/* 換日期或城市時通知螢幕報讀器 */}
+      <dl aria-live="polite" aria-atomic className="grid grid-cols-2 gap-4 tabular-nums">
         {events.map(({ key, time, azimuth }) => (
           <div key={key}>
             <dt className="text-lg">{t(`answer.${key}`)}</dt>
@@ -63,7 +64,7 @@ export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: Da
           </div>
         ))}
       </dl>
-      {now && <Countdown day={day} city={city} now={now} />}
+      {now !== null && <Countdown day={day} city={city} now={now} />}
       <p className="max-w-prose text-lg leading-relaxed text-pretty tabular-nums">
         {getDaylightText(day.daylight, difference, t)}
         {locale === "en" && " "}
@@ -84,23 +85,21 @@ function getDaylightText(daylight: number, difference: number, t: SunText): stri
   });
 }
 
-/** 離日出或日落還有多久，每分鐘更新 */
-function Countdown({ day, city, now }: { day: SunDay; city: City; now: Date }) {
+/** 離日出或日落還有多久 */
+function Countdown({ day, city, now }: { day: SunDay; city: City; now: number }) {
   const { t } = useTranslation(["sun", "cities", "common"]);
   const { locale } = useLocale();
-  const elapsedMs = useElapsedMs(now, MINUTE);
-  const current = now.getTime() + elapsedMs;
   const sunrise = day.morning.horizon;
   const sunset = day.evening.horizon;
   // 不足一分鐘時寫 1 分鐘，不寫 0 分鐘
   const formatRemaining = (time: number) =>
-    formatDuration(Math.ceil((time - current) / MINUTE) * MINUTE, t);
+    formatDuration(Math.ceil((time - now) / MINUTE) * MINUTE, t);
 
   function getText(): string {
-    if (current < sunrise) {
+    if (now < sunrise) {
       return t("answer.now.beforeSunrise", { duration: formatRemaining(sunrise) });
     }
-    if (current < sunset) {
+    if (now < sunset) {
       return t("answer.now.daytime", { duration: formatRemaining(sunset) });
     }
     const tomorrow = getSunDay(addDays(day.date, 1), city).morning.horizon;

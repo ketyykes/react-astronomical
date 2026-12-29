@@ -1,6 +1,5 @@
-import { isSelectableDate } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
-import { getLocalDate, roundToMinute } from "@/lib/format-time";
+import { roundToMinute } from "@/lib/format-time";
 import { createOffsetReader } from "@/lib/utc-offset";
 
 type Place = Pick<City, "latitude" | "longitude">;
@@ -174,8 +173,7 @@ function createDaySolver(day: number, { latitude, longitude }: Place, readSun = 
   const meanNoon = (day + 0.5 - longitude / 360) * DAY;
   const toTime = (hourAngle: number, { equation }: SunState) =>
     meanNoon + ((hourAngle - equation) / 360) * DAY;
-  const sunAtNoon = readSun(meanNoon);
-  const noon = toTime(0, sunAtNoon);
+  const noon = toTime(0, readSun(meanNoon));
   const sinLatitude = sin(latitude);
   const cosLatitude = cos(latitude);
 
@@ -183,7 +181,8 @@ function createDaySolver(day: number, { latitude, longitude }: Place, readSun = 
   function solve(side: 1 | -1, altitude: number): number | null;
   function solve(side: 1 | -1): number;
   function solve(side: 1 | -1, altitude?: number): number | null {
-    let sun = sunAtNoon;
+    // 從午夜的太陽開始：到不到得了這個仰角，要看太陽最低的時候
+    let sun = readSun(noon + (side * DAY) / 2);
     let time = noon;
     // 赤緯與均時差隨時刻改變，因此用算出的時刻反覆代入；第三次的變化已不到 0.1 秒
     for (let step = 0; step < 3; step++) {
@@ -257,11 +256,16 @@ export function getSunYear(year: number, place: Place & Pick<City, "timeZone">):
   const count = Date.UTC(year + 1, 0, 1) / DAY - first;
   const getOffset = createOffsetReader(place.timeZone);
   const readSun = createSunReader();
+  const offsets = new Set<number>();
 
   const days = Array.from({ length: count }, (_, index): YearDay => {
     const day = first + index;
     const { solve } = createDaySolver(day, place, readSun);
-    const toClock = (time: number) => (time + getOffset(time) - day * DAY) / MINUTE;
+    const toClock = (time: number) => {
+      const offset = getOffset(time);
+      offsets.add(offset);
+      return (time + offset - day * DAY) / MINUTE;
+    };
     const toClockOrNull = (time: number | null) => (time === null ? null : toClock(time));
     return {
       date: new Date(day * DAY).toISOString().slice(0, 10),
@@ -280,10 +284,9 @@ export function getSunYear(year: number, place: Place & Pick<City, "timeZone">):
   };
   const getDaylight = ({ sunrise, sunset }: YearDay) => sunset - sunrise;
 
-  const offsets = [0, 0.25, 0.5, 0.75].map((part) => getOffset((first + count * part) * DAY));
   return {
     days,
-    hasClockChange: new Set(offsets).size > 1,
+    hasClockChange: offsets.size > 1,
     extremes: {
       earliestSunrise: findDay(({ sunrise }) => sunrise, -1),
       latestSunrise: findDay(({ sunrise }) => sunrise, 1),
@@ -293,10 +296,4 @@ export function getSunYear(year: number, place: Place & Pick<City, "timeZone">):
       longestDay: findDay(getDaylight, 1),
     },
   };
-}
-
-/** 網址的日期；缺少、不存在或超出範圍時是當地的今天 */
-export function resolveSunDate(value: string | null, now: Date, timeZone: string): string {
-  if (value !== null && isSelectableDate(value)) return value;
-  return getLocalDate(now, timeZone);
 }

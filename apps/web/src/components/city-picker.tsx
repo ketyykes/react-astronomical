@@ -28,7 +28,8 @@ export function CityPicker({ cityId, resetParam }: { cityId: CityId; resetParam?
     const params = new URLSearchParams(window.location.search);
     if (resetParam) params.delete(resetParam);
     params.set("city", value);
-    void submit(params, { preventScrollReset: true });
+    // 指定目前的頁面，網址的 # 才不會留下來，換城市後又捲到那裡
+    void submit(params, { action: window.location.pathname, preventScrollReset: true });
   }
 
   return (
