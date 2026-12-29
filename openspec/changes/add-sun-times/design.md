@@ -1,0 +1,93 @@
+# Design: add-sun-times
+
+## Context
+
+- 首頁的日落與日出由 `getTonight()` 以 Astronomy Engine 計算，每次約 0.6 毫秒，算一整年太慢，套件也太大，不適合放進瀏覽器。
+- `/milky-way` 已有「整年都在瀏覽器裡算好、換日期不必重新請求」的做法：純公式、`useSearchWriter`、可用鍵盤操作的整年圖。
+- 站上的時刻都捨去秒數；美國海軍天文台與中央氣象署的慣例是四捨五入到分，同一個時刻有一半會差 1 分鐘。
+
+## Goals
+
+- 任何城市、1900 到 2100 年任何一天，換日期時立即更新
+- 和官方數字對得上，和站上其他頁面一致
+- 不懂天文的人在第一個畫面就得到答案
+
+## Non-Goals
+
+- 地形、海拔與台灣各景點的日出（下一個 change）
+- 使用者自訂經緯度
+- 月出月落（月相頁處理）
+
+## Decisions
+
+### Decision: 用純公式計算太陽位置
+
+**Choice**: `lib/astronomy/sun-times.ts` 以 Meeus《Astronomical Algorithms》第 25 章的公式，加上 VSOP87 中 14 個主要的週期項與章動，直接解出太陽到達某個仰角的時角。
+
+**Rationale**: 和 Astronomy Engine 比較 15,370 個時刻（10 個年份、14 個城市），平均差 0.14 秒、最多約 1 秒；算一整年 6 種時刻約 2 毫秒。伺服器與瀏覽器用同一份程式，結果一致。
+
+**Alternatives considered**:
+
+- 在瀏覽器載入 Astronomy Engine：檔案太大
+- 由伺服器傳整年的太陽位置：更準（最多差 0.2 秒），但換年份要重新請求，流程複雜
+- 沿用 `milky-way.ts` 的低精度公式：誤差最多 3 秒，約 1% 的時刻會和首頁差 1 分鐘
+
+### Decision: 時刻四捨五入到分，在計算的源頭處理
+
+**Choice**: 首頁、行星、觀星天氣與銀河的計算函式，回傳日出日落、曙暮光、月出月落與行星時段時先四捨五入到分。
+
+**Rationale**: 在格式化時才進位的話，23:59:40 會寫成前一天的 00:00。秒數會隨大氣折射改變，本來就沒有意義。
+
+**Alternatives considered**:
+
+- 新頁面也捨去秒數：和氣象署、美國海軍天文台有一半會差 1 分鐘
+- 只改新頁面：同一個日落，首頁和新頁面會差 1 分鐘
+
+兩種算法最多差約 1 秒，剛好落在進位邊緣時，新頁面和首頁仍可能差 1 分鐘，約每 500 個時刻 1 次，可以接受。
+
+### Decision: 黃金時刻與藍調時刻的範圍
+
+**Choice**: 黃金時刻是地平線上 6 度到地平線下 4 度，藍調時刻是地平線下 4 到 6 度，並寫明沒有官方定義。
+
+**Rationale**: [PhotoPills](https://www.photopills.com/articles/understanding-golden-hour-blue-hour-and-twilights) 使用這組範圍；[The Photographer's Ephemeris 的調查](https://photoephemeris.com/en/articles/magical-gold-and-blue-confusion-in-the-twilight-zone)裡，五個 App 有三個的黃金時刻相同、兩個的藍調時刻相同，都是最多的一種。
+
+**Alternatives considered**:
+
+- [timeanddate](https://www.timeanddate.com/astronomy/golden-hour.html) 的範圍（黃金時刻到地平線下 6 度、藍調時刻 4 到 8 度）：兩段會重疊，不容易說明
+
+### Decision: 太陽路徑畫在星圖的圓形天空上
+
+**Choice**: 沿用首頁星圖的投影、外框與方位（北在上、東在左），把當天的路徑畫成粗線，6 月與 12 月至日畫成細線。
+
+**Rationale**: 圓形天空是站上「井底看天」的核心圖像，同時回答「太陽從哪個方向升起、中午多高」。
+
+**Alternatives considered**:
+
+- 半圓形的日出日落弧線：看不出方位
+- 疊在地圖上：需要圖磚與地點，超出範圍
+
+### Decision: 至日以日期標示
+
+**Choice**: 圖上寫「6月21日」「12月22日」，不寫夏至、冬至。
+
+**Rationale**: 南半球的季節相反，日期不會誤解。
+
+### Decision: 日期控制項與時差查詢改為共用
+
+**Choice**: `/milky-way` 的日期控制項移到 `components/date-controls.tsx`，時差查詢移到 `lib/utc-offset.ts`，兩頁共用。
+
+**Rationale**: 第二個頁面需要時才移到共用層，符合專案規則。
+
+## Risks / Trade-offs
+
+- [Risk] 公開 API 的使用者依賴秒數 → Mitigation: 格式不變，只有秒數固定為 00；說明文字寫明四捨五入到分
+- [Risk] 中央氣象署的表和本站差 1 分鐘左右 → Mitigation: 資料來源寫明以美國海軍天文台核對，並說明可能的差別
+- [Trade-off] 有山或大樓遮擋時，實際看到太陽會比較晚 → 在限制中說明，下一個 change 處理台灣的山區景點
+
+## Open Questions
+
+（無）
+
+## Deferred Findings
+
+（無）
