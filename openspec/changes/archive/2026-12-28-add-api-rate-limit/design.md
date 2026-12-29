@@ -65,12 +65,11 @@
 - [Risk] 共用 IP 的多人被一起限制 → Mitigation: 上限 60 次已遠高於一般使用；API 回應可快取 5 分鐘；訊息說明原因
 - [Risk] IPv6 使用者通常有整個 /64，換位址就有新額度 → Mitigation: 依需求以 IP 計算，先不合併；出現濫用時再改以前 64 位元為鍵
 - [Risk] 架在 Cloudflare Workers 上的代理連到本站時，IP 可能相同而共用額度 → Mitigation: 訊息說明原因與等待時間
-- [Risk] Worker 預設的呼叫紀錄含請求標頭，Cloudflare 會保留 IP 最長 7 天；這在本次變更前就存在 → Mitigation: 開發者頁如實說明；要關閉需修改部署設定的 `observability`，不在這次授權範圍，由使用者決定
 - [Risk] 計數為近似值 → Mitigation: 文件寫「約」，不承諾精確
 
 ## Open Questions
 
-- 是否關閉網站 Worker 的呼叫紀錄（`invocationLogs`），讓 Cloudflare 也不保留 IP
+（無）
 
 ## Deferred Findings
 
