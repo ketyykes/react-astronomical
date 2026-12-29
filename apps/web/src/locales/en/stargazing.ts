@@ -83,10 +83,10 @@ export default {
   rules: {
     title: "How nights are rated",
     good: "Cloud cover stays below 30% for at least 2 hours in a row while it is dark.",
-    mixed: "It falls short of “Good”, but the whole night isn't cloudy either.",
-    poor: "Cloud cover is 70% or more for every dark hour.",
+    mixed: "It falls short of “Good”, but cloud cover stays below 70% for at least 30 minutes.",
+    poor: "Cloud cover stays at 70% or more while it is dark; breaks shorter than 30 minutes don't count.",
     cloud:
-      "Cloud cover is how much of the sky is hidden by clouds: 0% is no clouds, 100% is a fully covered sky. “Dark” means the Sun is at least 12° below the horizon. Hours that have already passed don't count.",
+      "Cloud cover is how much of the sky is hidden by clouds: 0% is no clouds, 100% is a fully covered sky. “Dark” means the Sun is at least 12° below the horizon. Hours that have already passed don't count. The clearest time never includes hours at 70% or more.",
     moon: "Moonlight doesn't change the rating and is described separately. When the Moon is up and more than half lit, the Milky Way and fainter stars are hard to see.",
     links:
       "To find out what to look for, see <tonight>tonight's sky</tonight>, <milkyWay>when the Milky Way is visible</milkyWay> and <meteors>upcoming meteor showers</meteors>.",

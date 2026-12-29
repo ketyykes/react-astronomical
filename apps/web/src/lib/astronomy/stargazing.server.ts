@@ -54,8 +54,10 @@ export interface StargazingNight {
   rating: StargazingRating;
   // 雲量最少的時段；不適合或無法判斷時為 null
   window: StargazingWindow | null;
-  // 還沒過去的天黑時段裡最低的雲量（%）；沒有預報時為 null
+  // 還沒過去的天黑時段裡最低的雲量（%），不適合時不含太短的放晴；沒有預報時為 null
   minCloud: number | null;
+  // 不適合，但有不到 30 分鐘的放晴
+  hasBriefBreak: boolean;
   // 只因為離天亮不到 2 小時而不列為適合
   isTooLate: boolean;
   // 天黑時段與建議時段裡月亮在不在天上；沒有建議時段時為 null
@@ -78,10 +80,13 @@ export interface Stargazing {
 export const STARGAZING_SUN_ALTITUDE = -12;
 export const CLEAR_CLOUD_COVER = 30;
 export const CLOUDY_CLOUD_COVER = 70;
+// 更短的放晴來不及使用，逐時預報也沒有這麼準
+export const MIN_BREAK_MINUTES = 30;
 
 const HOUR = 3_600_000;
 const NIGHT_COUNT = 3;
 const MIN_WINDOW = 2 * HOUR;
+const MIN_BREAK = MIN_BREAK_MINUTES * 60_000;
 // 大氣折射與月面半徑讓月亮在中心低於地平線時就已升起，與月出時刻的定義一致
 const MOONRISE_ALTITUDE = -0.833;
 
@@ -197,8 +202,8 @@ function toWindow(slots: Slot[]): StargazingWindow {
 }
 
 // 進行中的那一小時只算剩下的部分
-function isLongEnough({ start, end }: { start: Date; end: Date }, now: Date) {
-  return end.getTime() - Math.max(start.getTime(), now.getTime()) >= MIN_WINDOW;
+function isLongEnough({ start, end }: { start: Date; end: Date }, now: Date, length = MIN_WINDOW) {
+  return end.getTime() - Math.max(start.getTime(), now.getTime()) >= length;
 }
 
 /** 起訖時刻也算在內 */
@@ -221,7 +226,9 @@ function getClearestWindow(windows: StargazingWindow[]): StargazingWindow {
   return clearest;
 }
 
-// 連續 2 小時以上少於 30% 為適合，全部 70% 以上為不適合，其他為看運氣
+const isCloudy = ({ cloud }: Slot) => cloud >= CLOUDY_CLOUD_COVER;
+
+// 連續 2 小時以上少於 30% 為適合；沒有連續 30 分鐘以上低於 70% 為不適合；其他為看運氣
 function rateSlots(slots: Slot[], isMostlyForecast: boolean, now: Date) {
   const clearWindows = getRuns(slots, ({ cloud }) => cloud < CLEAR_CLOUD_COVER)
     .map(toWindow)
@@ -233,24 +240,25 @@ function rateSlots(slots: Slot[], isMostlyForecast: boolean, now: Date) {
   if (!isMostlyForecast) {
     return { rating: "unknown", window: null } as const;
   }
-  if (slots.every(({ cloud }) => cloud >= CLOUDY_CLOUD_COVER)) {
+
+  // 剩下的時段都低於 70% 時，再短也算
+  const hasCloudyHour = slots.some(isCloudy);
+  const candidates = getRuns(slots, (slot) => !isCloudy(slot))
+    .filter((run) => !hasCloudyHour || isLongEnough(toWindow(run), now, MIN_BREAK))
+    .flatMap((run) => getCandidates(run, now));
+  if (candidates.length === 0) {
     return { rating: "poor", window: null } as const;
   }
+  return { rating: "mixed", window: getClearestWindow(candidates) } as const;
+}
 
-  // 任何 2 小時以上的連續時段都是候選；天快亮、剩不到 2 小時時，改用剩下的全部時段
-  const runs = getRuns(slots, () => true);
-  const candidates = runs
-    .flatMap((run) =>
-      run.flatMap((_, from) =>
-        run.slice(from).map((_, count) => run.slice(from, from + count + 1)),
-      ),
-    )
+// 區段裡任何 2 小時以上的連續時段；不到 2 小時的取整段
+function getCandidates(run: Slot[], now: Date): StargazingWindow[] {
+  const windows = run
+    .flatMap((_, from) => run.slice(from).map((_, count) => run.slice(from, from + count + 1)))
     .map(toWindow)
     .filter((window) => isLongEnough(window, now));
-  return {
-    rating: "mixed",
-    window: getClearestWindow(candidates.length > 0 ? candidates : runs.map(toWindow)),
-  } as const;
+  return windows.length > 0 ? windows : [toWindow(run)];
 }
 
 function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
@@ -275,6 +283,8 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     slots.length > 0 && slots.length * 2 >= remaining.length,
     now,
   );
+  // 判斷為不適合時一定有 70% 以上的時段；其餘都是太短的放晴
+  const countedSlots = rating === "poor" ? slots.filter(isCloudy) : slots;
   const windowMoon = window && getMoonPresence(moonSamples, window);
   return {
     ...rest,
@@ -282,7 +292,8 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     hours,
     rating,
     window,
-    minCloud: slots.length > 0 ? Math.min(...slots.map(({ cloud }) => cloud)) : null,
+    minCloud: countedSlots.length > 0 ? Math.min(...countedSlots.map(({ cloud }) => cloud)) : null,
+    hasBriefBreak: countedSlots.length < slots.length,
     isTooLate:
       rating === "mixed" &&
       !isLongEnough(dark, now) &&

@@ -10,6 +10,7 @@ import {
   CLEAR_CLOUD_COVER,
   CLOUDY_CLOUD_COVER,
   getStargazing,
+  MIN_BREAK_MINUTES,
   STARGAZING_SUN_ALTITUDE,
 } from "@/lib/astronomy/stargazing.server";
 import { type City, resolveCity } from "@/lib/cities";
@@ -126,6 +127,24 @@ test("answer_covers_every_situation", () => {
   );
 });
 
+test("brief_break_is_explained", () => {
+  // 紐約 2026-12-28 的實際預報：只有天亮前 14 分鐘不到 70%
+  const clouds = [100, 100, 100, 100, 99, 99, 85.2, 95, 94, 34, ...Array(50).fill(90)];
+  const options = { from: "2026-12-28T21:00:00-05:00", city: resolveCity("new-york") as City };
+  const now = "2026-12-28T21:48:00-05:00";
+
+  expect(getAnswer(now, clouds, options)).toMatch(
+    /^紐約今晚不適合觀星：.* 天黑，預報雲量都在 85% 以上。不到 30 分鐘的放晴沒有算進去。/,
+  );
+  expect(getAnswer(now, clouds, { ...options, locale: "en" })).toMatch(
+    /at or above 85% while it is dark \(.*\)\. Breaks shorter than 30 minutes /,
+  );
+  const [tonight, next] = getNights(render(now, clouds, options));
+  expect(tonight).toContain("都在 85% 以上");
+  expect(tonight).toContain("不到 30 分鐘的放晴沒有算進去。");
+  expect(next).not.toContain("不到 30 分鐘");
+});
+
 test("night_without_darkness_is_explained", () => {
   // 北緯 58 度的夏至；城市的天色依代碼快取，改用另一個代碼
   const city = { ...resolveCity("london"), id: "sydney" as const, latitude: 58 };
@@ -160,7 +179,10 @@ test("rules_match_thresholds", () => {
   for (const locale of ["zh-TW", "en"] as const) {
     const { rules, faq } = resources[locale].stargazing;
     expect(rules.good).toContain(`${CLEAR_CLOUD_COVER}%`);
-    expect(rules.poor).toContain(`${CLOUDY_CLOUD_COVER}%`);
+    for (const rule of [rules.mixed, rules.poor]) {
+      expect(rule).toContain(`${CLOUDY_CLOUD_COVER}%`);
+      expect(rule).toContain(String(MIN_BREAK_MINUTES));
+    }
     expect(rules.cloud).toContain(String(-STARGAZING_SUN_ALTITUDE));
     expect(faq.cloud.answer).toContain(`${CLEAR_CLOUD_COVER}%`);
   }

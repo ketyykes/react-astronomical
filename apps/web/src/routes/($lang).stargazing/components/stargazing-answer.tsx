@@ -51,6 +51,9 @@ export function StargazingAnswer({
         cloud: Math.floor(minCloud ?? 0),
       }),
     );
+    if (night.hasBriefBreak) {
+      sentences.push(t("sky:briefBreak"));
+    }
   } else {
     sentences.push(t("answer.unknown", values));
   }
