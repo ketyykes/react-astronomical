@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import { getLayoutShift, TRACK_LAYOUT_SHIFT } from "./fixtures/layout-shift";
+import { getOutlook } from "./fixtures/outlook";
 import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 // 雲量來自 fixtures/source-server.ts：台北今晚 22 點起放晴、明晚多雲；東京每晚都是陰天。
@@ -125,13 +126,16 @@ test("stargazing_page_explains_missing_forecast", async ({ page, request }) => {
 });
 
 test("slow_weather_does_not_delay_other_pages", async ({ request }) => {
-  // 先編譯兩個頁面，才不會算進回應時間
-  await getHtml(request, "/");
-  await getHtml(request, "/iss");
+  // 先編譯這些頁面，才不會算進回應時間
+  for (const path of ["/", "/planets", "/constellations", "/iss"]) {
+    await getHtml(request, path);
+  }
 
   // 假來源在這兩個城市要 8 秒才回應
   for (const [path, contents] of [
-    ["/?city=los-angeles", ["洛杉磯", "今晚時刻", "今晚看得到的行星"]],
+    ["/?city=los-angeles", ["洛杉磯", "今晚時刻", "今晚在天上的行星"]],
+    ["/planets?city=los-angeles", ["洛杉磯", "七顆行星今晚怎麼找"]],
+    ["/constellations?city=los-angeles", ["洛杉磯", "今晚在天上的星座"]],
     ["/iss?city=new-york", ["紐約", "太空站現在在哪裡", "常見問題"]],
   ] as const) {
     const start = Date.now();
@@ -140,7 +144,7 @@ test("slow_weather_does_not_delay_other_pages", async ({ request }) => {
     for (const content of contents) {
       expect(html, path).toContain(content);
     }
-    expect(html, path).not.toContain("cloud-line");
+    expect(getOutlook(html).join(""), path).not.toMatch(/多半|運氣|適合觀星/);
   }
 });
 
