@@ -167,7 +167,7 @@ export default {
   sources: {
     title: "資料來源與限制",
     engine:
-      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine>、<usno>美國海軍天文台</usno>與臺北天文館的<almanac>天文年鑑</almanac>核對：年鑑列出 2027 年台北的三千多個時刻，99% 連分鐘都相同，其餘差 1 分鐘。<cwa>中央氣象署</cwa>公布的時刻可能相差 1 分鐘左右。",
+      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine>、<usno>美國海軍天文台</usno>與臺北天文館的<almanac>天文年鑑</almanac>核對。以天文館的位置計算 2027 年的三千多個時刻，99% 和年鑑的分鐘數相同，其餘差 1 分鐘。這裡的城市以市區的一個點為準，和年鑑、<cwa>中央氣象署</cwa>公布的時刻可能差 1 分鐘左右。",
     limits:
       "這裡沒有考慮山、建築與海拔。大氣折射也會隨天氣改變，<accuracy>就算地平線沒有遮擋，實際時刻也可能差 1 分鐘以上</accuracy>。",
     links:

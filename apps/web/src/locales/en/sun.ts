@@ -177,7 +177,7 @@ export default {
   sources: {
     title: "Sources and limits",
     engine:
-      "Times are calculated by this site with astronomical formulas and checked against <engine>Astronomy Engine</engine>, the <usno>U.S. Naval Observatory</usno> and the Taipei Astronomical Museum's <almanac>2027 almanac</almanac>. Of the 3,000 or so times it lists for Taipei, 99% match to the minute and the rest differ by one. Those published by Taiwan's <cwa>Central Weather Administration</cwa> can differ by about a minute.",
+      "Times are calculated by this site with astronomical formulas and checked against <engine>Astronomy Engine</engine>, the <usno>U.S. Naval Observatory</usno> and the Taipei Astronomical Museum's <almanac>2027 almanac</almanac>. Calculated for the museum's own location, 99% of the 3,000 or so times in the almanac match to the minute and the rest differ by one. Each city here is a single point downtown, so times can differ by about a minute from the almanac and from Taiwan's <cwa>Central Weather Administration</cwa>.",
     limits:
       "Mountains, buildings and elevation are not taken into account. The bending of light also changes with the weather, so <accuracy>even with a clear horizon the actual time can be off by a minute or more</accuracy>.",
     links:
