@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
-import type { Tonight } from "@/lib/astronomy/tonight.server";
+import type { NightTimes } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-/** 今晚重點的文字版，讓螢幕報讀器與爬蟲不必讀星圖也有答案 */
-export function TonightSummary({ tonight, city }: { tonight: Tonight; city: City }) {
+/** 這一晚的日落、天色全黑與月相，補充開頭的結論 */
+export function TonightSummary({ tonight, city }: { tonight: NightTimes; city: City }) {
   const { t } = useTranslation(["home", "sky", "cities"]);
   const { locale } = useLocale();
-  const { sunset, duskEnd, moon, planets } = tonight;
+  const { sunset, duskEnd, moon } = tonight;
   const sentences: string[] = [];
 
   if (sunset) {
@@ -33,16 +33,9 @@ export function TonightSummary({ tonight, city }: { tonight: Tonight; city: City
     }),
   );
 
-  if (planets.length > 0) {
-    const names = planets.map(({ id }) => t(`sky:planets.${id}`));
-    sentences.push(t("summary.planets", { planets: new Intl.ListFormat(locale).format(names) }));
-  } else {
-    sentences.push(t("summary.noPlanets"));
-  }
-
   // 英文句子之間需要空格，中文不用
   return (
-    <p className="text-lg leading-relaxed text-pretty">
+    <p className="leading-relaxed text-pretty text-muted-foreground tabular-nums">
       {sentences.join(locale === "en" ? " " : "")}
     </p>
   );

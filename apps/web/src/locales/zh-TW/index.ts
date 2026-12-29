@@ -34,6 +34,7 @@ import sky from "./sky";
 import solarSystem from "./solar-system";
 import stargazing from "./stargazing";
 import timeDilation from "./time-dilation";
+import tonight from "./tonight";
 import widgets from "./widgets";
 import wormhole from "./wormhole";
 
@@ -74,6 +75,7 @@ export default {
   "solar-system": solarSystem,
   stargazing,
   "time-dilation": timeDilation,
+  tonight,
   widgets,
   wormhole,
 };

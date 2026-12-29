@@ -11,16 +11,6 @@ export default {
     darkNight: "{{date}}這一晚，{{city}} {{sunset}} 日落，{{duskEnd}} 天色全黑。",
     brightNight: "{{date}}這一晚，{{city}} {{sunset}} 日落，整夜都不會全黑。",
     moon: "月相是{{phase}}，月面有 {{percent}}% 被照亮。",
-    planets: "今晚看得到{{planets}}。",
-    noPlanets: "今晚沒有容易看到的行星。",
-  },
-  // {{window}} 是含日期的時段，用 sky 的 windows
-  cloud: {
-    good: "今晚適合觀星：{{window}} 雲最少，平均雲量 {{cloud}}%。",
-    mixed: "今晚觀星要看運氣：{{window}} 雲最少，平均雲量 {{cloud}}%。",
-    poor: "今晚不適合觀星：天黑後預報雲量都在 {{cloud}}% 以上。",
-    overcast: "今晚不適合觀星：天黑後預報都是陰天，雲量 100%。",
-    details: "看逐時雲量",
   },
   more: "想認星座，可以看<constellations>今晚看得到哪些星座</constellations>；也可以看看<milkyWay>今晚看不看得到銀河</milkyWay>和<birthday>你出生那晚的星空</birthday>。",
   history: {
@@ -63,15 +53,15 @@ export default {
     none: "今晚沒有",
   },
   planets: {
-    title: "今晚看得到的行星",
-    note: "最佳時刻是天黑期間升得最高的時候。亮度是視星等，數字越小越亮。",
+    title: "今晚在天上的行星",
+    note: "最佳時刻是天色夠暗的期間升得最高的時候。亮度是視星等，數字越小越亮。這裡沒有算進雲量。",
     name: "行星",
     bestTime: "最佳時刻",
     direction: "方位",
     altitude: "仰角",
     magnitude: "亮度",
-    empty: "今晚天黑期間，沒有行星升到仰角 10 度以上。",
-    guide: "看每顆行星幾點看得到",
+    empty: "今晚天色夠暗的期間，沒有行星升到仰角 10 度以上。",
+    guide: "看每顆行星幾點在天上",
     map: "看行星現在在太陽系的哪裡",
   },
 };

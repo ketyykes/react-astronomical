@@ -34,7 +34,7 @@ export interface VisiblePlanet {
 }
 
 // 當晚沒有發生的時刻為 null；duskEnd 與 dawnStart 以太陽在地平線下 18 度為準
-export interface Tonight {
+export interface NightTimes {
   sunset: Date | null;
   duskEnd: Date | null;
   dawnStart: Date | null;
@@ -45,6 +45,9 @@ export interface Tonight {
     moonrise: Date | null;
     moonset: Date | null;
   };
+}
+
+export interface Tonight extends NightTimes {
   planets: VisiblePlanet[];
 }
 
@@ -147,27 +150,39 @@ export function getVisiblePlanets(nightStart: Date, observer: Observer): Visible
   return planets.sort((a, b) => a.bestTime.getTime() - b.bestTime.getTime());
 }
 
+function getMoon(now: Date, nightStart: Date, observer: Observer): NightTimes["moon"] {
+  const searchRiseSet = (direction: 1 | -1) =>
+    SearchRiseSet(Body.Moon, observer, direction, nightStart, 1)?.date ?? null;
+  return {
+    phase: getMoonPhaseName(now),
+    illumination: Illumination(Body.Moon, now).phase_fraction,
+    moonrise: searchRiseSet(1),
+    moonset: searchRiseSet(-1),
+  };
+}
+
+/** 只算今晚的月亮，結果與 getTonight() 相同 */
+export function getTonightMoon(now: Date, city: City): NightTimes["moon"] {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  return getMoon(now, getNightStart(now, city), observer);
+}
+
 export function getTonight(now: Date, city: City): Tonight {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
 
-  const searchRiseSet = (body: Body, direction: 1 | -1) =>
-    SearchRiseSet(body, observer, direction, nightStart, 1)?.date ?? null;
+  const searchSun = (direction: 1 | -1) =>
+    SearchRiseSet(Body.Sun, observer, direction, nightStart, 1)?.date ?? null;
   const searchTwilight = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE)
       ?.date ?? null;
 
   return {
-    sunset: searchRiseSet(Body.Sun, -1),
+    sunset: searchSun(-1),
     duskEnd: searchTwilight(-1),
     dawnStart: searchTwilight(1),
-    sunrise: searchRiseSet(Body.Sun, 1),
-    moon: {
-      phase: getMoonPhaseName(now),
-      illumination: Illumination(Body.Moon, now).phase_fraction,
-      moonrise: searchRiseSet(Body.Moon, 1),
-      moonset: searchRiseSet(Body.Moon, -1),
-    },
+    sunrise: searchSun(1),
+    moon: getMoon(now, nightStart, observer),
     planets: getVisiblePlanets(nightStart, observer),
   };
 }

@@ -14,6 +14,7 @@ import {
   ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE,
   DARK_SKY_SUN_ALTITUDE,
   getBestPosition,
+  getHorizontalPosition,
   getNightStart,
   MIN_PLANET_ALTITUDE,
   type NakedEyePlanet,
@@ -200,6 +201,24 @@ export function getSinglePlanetNight(
   const planet = PLANET_CONFIGS[id];
   const dark = getDarkPeriod(nightStart, observer, planet.sunAltitude);
   return getPlanet(planet, dark, nightStart, observer);
+}
+
+/** 某個時刻行星的仰角與方位角（度） */
+export function getPlanetPosition(id: PlanetId, date: Date, city: City) {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  return getHorizontalPosition(PLANET_CONFIGS[id].body, date, observer);
+}
+
+/** 只算天色夠暗的起訖與日出，結果與 getPlanetNight() 相同 */
+export function getDarkSky(
+  now: Date,
+  city: City,
+): Pick<PlanetNight, "darkStart" | "darkEnd" | "sunrise"> {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const nightStart = getNightStart(now, city);
+  const { start, end } = getDarkPeriod(nightStart, observer, DARK_SKY_SUN_ALTITUDE);
+  const sunrise = SearchRiseSet(Body.Sun, observer, 1, nightStart, 1)?.date ?? null;
+  return { darkStart: start, darkEnd: end, sunrise };
 }
 
 export function getPlanetNight(now: Date, city: City): PlanetNight {
