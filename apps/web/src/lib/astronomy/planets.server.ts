@@ -16,7 +16,9 @@ import {
   getBestPosition,
   getHorizontalPosition,
   getNightStart,
+  getPlanetWindow,
   MIN_PLANET_ALTITUDE,
+  MIN_PLANET_DURATION,
   type NakedEyePlanet,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
@@ -38,7 +40,8 @@ export type PlanetPeriod = "evening" | "midnight" | "allNight" | "morning";
 // noDarkness：高緯度夏季整夜沒有全暗，只會發生在天王星與海王星
 // belowHorizon：天黑期間都在地平線下（可能只在天色還亮時升到地平線上）
 // tooLow：天黑期間曾在地平線上，但最高不到 10 度
-export type HiddenReason = "nearSun" | "noDarkness" | "belowHorizon" | "tooLow";
+// tooBrief：天黑期間曾升到 10 度以上，但不到 5 分鐘
+export type HiddenReason = "nearSun" | "noDarkness" | "belowHorizon" | "tooLow" | "tooBrief";
 
 export interface VisiblePlanetNight {
   id: PlanetId;
@@ -77,7 +80,6 @@ export interface PlanetNight {
   planets: (VisiblePlanetNight | HiddenPlanetNight)[];
 }
 
-const DAY = 86_400_000;
 const ALL_NIGHT_COVERAGE = 0.8;
 
 interface PlanetConfig {
@@ -115,19 +117,6 @@ function getDarkPeriod(nightStart: Date, observer: Observer, sunAltitude: number
   const search = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, sunAltitude)?.date ?? null;
   return { start: search(-1), end: search(1) };
-}
-
-// 包含最佳時刻的那一段。黃昏與黎明各有一段時只取較高的一段；
-// 仰角門檻為 10 度，支援的城市在 2026 至 2040 年間不會出現兩段
-function getWindow(body: Body, bestTime: Date, darkStart: Date, darkEnd: Date, observer: Observer) {
-  const searchCrossing = (direction: 1 | -1, limit: Date) => {
-    const limitDays = (limit.getTime() - bestTime.getTime()) / DAY;
-    return (
-      SearchAltitude(body, observer, direction, bestTime, limitDays, MIN_PLANET_ALTITUDE)?.date ??
-      limit
-    );
-  };
-  return { start: searchCrossing(1, darkStart), end: searchCrossing(-1, darkEnd) };
 }
 
 function getPeriod(start: Date, end: Date, darkStart: Date, darkEnd: Date): PlanetPeriod {
@@ -175,7 +164,10 @@ function getPlanet(
     return hide(best.altitude < 0 ? "belowHorizon" : "tooLow");
   }
 
-  const { start, end } = getWindow(body, best.bestTime, dark.start, dark.end, observer);
+  const { start, end } = getPlanetWindow(body, best.bestTime, dark.start, dark.end, observer);
+  if (end.getTime() - start.getTime() < MIN_PLANET_DURATION) {
+    return hide("tooBrief");
+  }
   const { ra, dec } = EquatorFromVector(GeoVector(body, best.bestTime, true));
   return {
     id,

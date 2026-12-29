@@ -55,7 +55,7 @@ export const tonight = defineResource({
         }),
       )
       .describe(
-        "Planets that climb at least 10 degrees above the horizon while the Sun is at least 6 degrees below it",
+        "Planets at least 10 degrees above the horizon for 5 minutes or more while the Sun is at least 6 degrees below it",
       ),
   }),
   path: "/",

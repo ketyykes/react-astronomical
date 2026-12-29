@@ -56,10 +56,15 @@ export const DARK_SKY_SUN_ALTITUDE = -6;
 
 export const ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE = -18;
 export const MIN_PLANET_ALTITUDE = 10;
+// 行星在天上的時間（毫秒）比這更短時來不及找，視為看不到
+export const MIN_PLANET_DURATION = 5 * 60_000;
 const PRINCIPAL_PHASE_TOLERANCE = 6;
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
+
+// 地球自轉使仰角每小時最多變化約 15 度，最高時高過這個仰角（度）就一定夠久，不必找起訖
+const LONG_ENOUGH_ALTITUDE = MIN_PLANET_ALTITUDE + (15.1 * MIN_PLANET_DURATION) / HOUR;
 
 export const PLANETS: { id: NakedEyePlanet; body: Body }[] = [
   { id: "mercury", body: Body.Mercury },
@@ -131,6 +136,25 @@ export function getBestPosition(body: Body, darkStart: Date, darkEnd: Date, obse
   return best;
 }
 
+// 包含最佳時刻的那一段。黃昏與黎明各有一段時只取較高的一段；
+// 仰角門檻為 10 度，支援的城市在 1900 至 2040 年間不會出現兩段
+export function getPlanetWindow(
+  body: Body,
+  bestTime: Date,
+  darkStart: Date,
+  darkEnd: Date,
+  observer: Observer,
+) {
+  const searchCrossing = (direction: 1 | -1, limit: Date) => {
+    const limitDays = (limit.getTime() - bestTime.getTime()) / DAY;
+    return (
+      SearchAltitude(body, observer, direction, bestTime, limitDays, MIN_PLANET_ALTITUDE)?.date ??
+      limit
+    );
+  };
+  return { start: searchCrossing(1, darkStart), end: searchCrossing(-1, darkEnd) };
+}
+
 export function getVisiblePlanets(nightStart: Date, observer: Observer): VisiblePlanet[] {
   const searchDarkSky = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SKY_SUN_ALTITUDE)?.date;
@@ -143,9 +167,13 @@ export function getVisiblePlanets(nightStart: Date, observer: Observer): Visible
   const planets: VisiblePlanet[] = [];
   for (const { id, body } of PLANETS) {
     const best = getBestPosition(body, darkStart, darkEnd, observer);
-    if (best.altitude >= MIN_PLANET_ALTITUDE) {
-      planets.push({ id, ...best, magnitude: Illumination(body, best.bestTime).mag });
+    if (best.altitude < MIN_PLANET_ALTITUDE) continue;
+
+    if (best.altitude < LONG_ENOUGH_ALTITUDE) {
+      const { start, end } = getPlanetWindow(body, best.bestTime, darkStart, darkEnd, observer);
+      if (end.getTime() - start.getTime() < MIN_PLANET_DURATION) continue;
     }
+    planets.push({ id, ...best, magnitude: Illumination(body, best.bestTime).mag });
   }
   return planets.sort((a, b) => a.bestTime.getTime() - b.bestTime.getTime());
 }

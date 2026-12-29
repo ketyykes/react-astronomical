@@ -30,9 +30,9 @@ const equipmentSchema = z
   );
 
 const hiddenReasonSchema = z
-  .enum(["nearSun", "noDarkness", "belowHorizon", "tooLow"])
+  .enum(["nearSun", "noDarkness", "belowHorizon", "tooLow", "tooBrief"])
   .describe(
-    "Why it cannot be seen: nearSun (too close to the Sun), noDarkness (the sky never gets dark enough), belowHorizon (below the horizon while dark) or tooLow (never 10 degrees above the horizon while dark)",
+    "Why it cannot be seen: nearSun (too close to the Sun), noDarkness (the sky never gets dark enough), belowHorizon (below the horizon while dark), tooLow (never 10 degrees above the horizon while dark) or tooBrief (at least 10 degrees above the horizon for less than 5 minutes while dark)",
   );
 
 // 看得到時才有的位置欄位
@@ -198,7 +198,7 @@ export const planets = defineResource({
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Weather is not included.",
+    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
   input: commonInput,
   output: z.object({
     city: citySchema,

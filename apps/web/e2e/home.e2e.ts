@@ -104,7 +104,7 @@ test("planet_table_shows_window_or_state", async ({ page, request }) => {
       await expect(name).toHaveText(status);
     }
     if ((await names.count()) === 0) {
-      await expect(section).toContainText("沒有行星升到仰角 10 度以上");
+      await expect(section).toContainText("沒有行星在仰角 10 度以上停留滿 5 分鐘");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }

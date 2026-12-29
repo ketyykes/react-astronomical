@@ -28,7 +28,7 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
     const text = (await items.nth(index).textContent())!;
     const period = text.match(/傍晚|整夜|深夜|清晨|今晚看不到/)![0];
     if (period === "今晚看不到") {
-      expect(text, name).toMatch(/太陽太近|不會全暗|地平線下|位置太低/);
+      expect(text, name).toMatch(/太陽太近|不會全暗|地平線下|位置太低|不到 5 分鐘/);
       continue;
     }
     // 起訖、最佳時刻、方位、仰角、亮度、星座與器材

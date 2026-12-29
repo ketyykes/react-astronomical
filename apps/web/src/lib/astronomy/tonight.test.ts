@@ -114,6 +114,15 @@ describe("今晚可見的行星", () => {
     expect(bestTimes).toEqual([...bestTimes].sort((a, b) => a - b));
   });
 
+  test("brief_planets_are_hidden", () => {
+    // 金星在天色夠暗後還有 10 度以上的時間，另外計算是 11 月 8 日 4.66 分鐘、隔天 5.84 分鐘
+    const getIds = (date: string) =>
+      getTonight(new Date(`${date}T12:00:00+08:00`), taipei).planets.map(({ id }) => id);
+
+    expect(getIds("2027-11-08")).not.toContain("venus");
+    expect(getIds("2027-11-09")).toContain("venus");
+  });
+
   test("excludes_planets_below_ten_degrees", () => {
     const { planets, sunset, sunrise } = getTonight(taipeiEvening, taipei);
     const listed = planets.map((planet) => planet.id);
