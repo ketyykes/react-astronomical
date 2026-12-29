@@ -194,7 +194,7 @@ export default {
     places:
       "Locations are from <osm>OpenStreetMap</osm> contributors, and mountain positions are from <wikidata>Wikidata</wikidata>.",
     clouds:
-      "Cloud forecasts are from <met>MET Norway</met>. They are averages over a wide area, so they cannot show clouds far out at sea, or tell whether clouds are above or below a summit.",
+      "Cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). They are averages over a wide area, so they cannot show clouds far out at sea, or tell whether clouds are above or below a summit.",
     limits:
       "Trees and buildings within 200 m are not included, nor are the weather, road conditions and opening hours. Check local announcements before you go.",
     notice:

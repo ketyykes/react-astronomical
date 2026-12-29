@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
-// NOAA 三種極光資料的假來源，內容是 aurora-samples.json 裡 2026-12-28 的真實回應，只平移日期。
+// NOAA 極光資料的假來源：Kp 預報、機率模型與展望是 aurora-samples.json 裡 2026-12-28 的真實回應，只平移日期；
+// 每分鐘的推估與太空天氣訊息依相同的格式產生。
 // 單元測試與 source-server.ts 共用；後者由 Node.js 直接執行，因此以讀檔取代匯入 JSON
 
 interface KpRecord {
@@ -86,6 +87,67 @@ export function createAuroraMap(
     coordinates,
     type: samples.aurora.type,
   };
+}
+
+/** 過去 6 小時每分鐘的 Kp 推估；數值和 Kp 預報裡同一個時段相同，兩小時前短暫到過 4 */
+export function createNowcast(now: Date) {
+  const periods = createKpForecast(now);
+  return Array.from({ length: 360 }, (_, index) => {
+    const time = new Date(Math.floor(now.getTime() / 60_000) * 60_000 - (359 - index) * 60_000);
+    const period = periods.filter(({ time_tag }) => new Date(`${time_tag}Z`) <= time).at(-1)!;
+    const estimated_kp = index === 239 ? 4 : period.kp;
+    return {
+      time_tag: time.toISOString().slice(0, 19),
+      kp_index: Math.round(estimated_kp),
+      estimated_kp,
+      kp: "1Z",
+    };
+  });
+}
+
+// 例如 2026 Dec 29 0650 UTC
+function formatAlertTime(date: Date): string {
+  const [day, time] = date.toISOString().split("T");
+  const [year, month, dayOfMonth] = day.split("-");
+  return `${year} ${MONTHS[Number(month) - 1]} ${dayOfMonth} ${time.slice(0, 5).replace(":", "")} UTC`;
+}
+
+/** 太空天氣訊息：一則生效到 6 小時後的 Kp 4 預警、已經結束的 Kp 5 預警，以及達到 Kp 4 的通知 */
+export function createAlerts(now: Date) {
+  const at = (hours: number) => new Date(now.getTime() + hours * 3_600_000);
+  const createMessage = (code: string, issued: Date, lines: string[]) => ({
+    product_id: code,
+    issue_datetime: issued.toISOString().replace("T", " ").replace("Z", ""),
+    message: [
+      `Space Weather Message Code: ${code}`,
+      "Serial Number: 5474",
+      `Issue Time: ${formatAlertTime(issued)}`,
+      "",
+      ...lines,
+      "",
+      "NOAA Space Weather Scale descriptions can be found at",
+      "www.swpc.noaa.gov/noaa-scales-explanation",
+    ].join("\r\n"),
+  });
+  return [
+    createMessage("ALTK04", at(-2), [
+      "ALERT: Geomagnetic K-index of 4 ",
+      `Threshold Reached: ${formatAlertTime(at(-2))}`,
+      "Active Warning: YES",
+    ]),
+    createMessage("WARK04", at(-3), [
+      "WARNING: Geomagnetic K-index of 4 expected ",
+      `Valid From: ${formatAlertTime(at(-3))}`,
+      `Valid To: ${formatAlertTime(at(6))}`,
+      "Warning Conditions: Onset",
+    ]),
+    createMessage("WARK05", at(-30), [
+      "WARNING: Geomagnetic K-index of 5 expected ",
+      `Valid From: ${formatAlertTime(at(-30))}`,
+      `Valid To: ${formatAlertTime(at(-20))}`,
+      "Noaa Scale: G1 - Minor",
+    ]),
+  ];
 }
 
 /** 27 天展望，樣本在 12 月 21 日發布 */

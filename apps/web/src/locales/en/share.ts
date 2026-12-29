@@ -32,8 +32,8 @@ export default {
     tagline: "Which night, what time, and whether moonlight gets in the way.",
   },
   aurora: {
-    title: "Aurora forecast",
-    tagline: "The next three days of activity, dark hours and moonlight.",
+    title: "Aurora tonight?",
+    tagline: "Chances tonight in 18 places, the best months and the Kp you need.",
   },
   moon: {
     title: "Moon phases",

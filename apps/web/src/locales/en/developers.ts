@@ -41,7 +41,7 @@ export default {
         "Known asteroids that will come within 10 times the distance to the Moon in the next 60 days, with the time of closest approach, distance, speed and estimated size, all with uncertainties. The data comes from NASA JPL and is updated at most about every 12 hours. An empty list means none is known, not that none will come.",
       iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
       aurora:
-        "Aurora forecast for eight popular destinations: the Kp index now and for three days, the aurora probability for the coming hour, darkness and moonlight for the next three nights, and a 27-day outlook. Compiled from NOAA Space Weather Prediction Center data; not an official forecast, and weather is not included. Choose with place; there is no city parameter.",
+        "Aurora forecast for 18 popular destinations: the chance on each of the next three nights with darkness, clouds and moonlight, the Kp index now and for three days, warnings in effect, the aurora probability for the coming hour and a 27-day outlook, plus the season, monthly cloud cover and Kp needed for planning a trip. Compiled from NOAA Space Weather Prediction Center and other public data; not an official forecast. Choose with place; there is no city parameter.",
       launches:
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",

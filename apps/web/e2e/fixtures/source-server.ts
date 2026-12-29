@@ -171,8 +171,19 @@ function createIssOrbit() {
 
 // Node.js 直接執行時需要副檔名，但 TypeScript 不允許匯入 .ts，因此以網址動態載入
 const auroraSourcesUrl = new URL("./aurora-sources.ts", import.meta.url).href;
-const { createAuroraMap, createKpForecast, createOutlook }: typeof import("./aurora-sources") =
-  await import(auroraSourcesUrl);
+const {
+  createAlerts,
+  createAuroraMap,
+  createKpForecast,
+  createNowcast,
+  createOutlook,
+}: typeof import("./aurora-sources") = await import(auroraSourcesUrl);
+const AURORA_JSON_SOURCES: Record<string, (now: Date) => unknown> = {
+  "/aurora-kp": createKpForecast,
+  "/aurora-map": (now) => createAuroraMap(now),
+  "/aurora-nowcast": createNowcast,
+  "/aurora-alerts": createAlerts,
+};
 const asteroidSourceUrl = new URL("./asteroid-source.ts", import.meta.url).href;
 const { createApproachResponse }: typeof import("./asteroid-source") = await import(
   asteroidSourceUrl
@@ -187,12 +198,12 @@ function respondAurora(url: string | undefined, response: ServerResponse) {
     response.writeHead(200, { "Content-Type": "text/plain" }).end(createOutlook(now));
     return true;
   }
-  if (url === "/aurora-kp" || url === "/aurora-map") {
-    const body = url === "/aurora-kp" ? createKpForecast(now) : createAuroraMap(now);
-    response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(body));
-    return true;
-  }
-  return false;
+  const createBody = AURORA_JSON_SOURCES[url ?? ""];
+  if (!createBody) return false;
+  response
+    .writeHead(200, { "Content-Type": "application/json" })
+    .end(JSON.stringify(createBody(now)));
+  return true;
 }
 
 createServer((request, response) => {

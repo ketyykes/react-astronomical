@@ -13,7 +13,10 @@ export default {
   "milky-way": { title: "什麼時候看銀河", tagline: "哪幾晚看得到，幾點往哪個方向找。" },
   eclipses: { title: "日食與月食", tagline: "下一次日食和月食，你的城市看得到嗎？" },
   "meteor-showers": { title: "流星雨", tagline: "哪一晚看、幾點最好，月光會不會干擾。" },
-  aurora: { title: "極光預報", tagline: "未來三天地磁活不活躍，幾點天黑、月光亮不亮。" },
+  aurora: {
+    title: "今晚看得到極光嗎？",
+    tagline: "看各地今晚的機會，也看幾月去最好。",
+  },
   moon: { title: "月相", tagline: "今晚的月亮長什麼樣，下次滿月是哪一天。" },
   "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，現在怎麼樣了。" },
   planets: { title: "今晚的行星", tagline: "看得到哪幾顆、幾點看、往哪個方向找。" },

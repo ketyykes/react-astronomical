@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
-import type { KpForecast } from "@/lib/aurora/aurora-forecast.server";
+import type { AuroraForecast } from "@/lib/aurora/aurora-forecast.server";
+import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { KpPeriod, KpStatus } from "@/lib/aurora/kp-forecast.server";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
-import { formatShortDay, getDisplayKp, PAGE_TIME_ZONES } from "../aurora-format";
+import { formatShortDay, getActivityText, PAGE_TIME_ZONES } from "../aurora-format";
 
 const DAY = 86_400_000;
 const MAX_KP = 9;
@@ -29,19 +30,39 @@ const BAR_STYLES = {
 };
 const STORM_DASHES = "5 3";
 
-/** 昨天起到預報結束，每 3 小時的 Kp */
-export function KpChart({ kp, now }: { kp: KpForecast; now: Date }) {
+/** 現在的地磁活動，以及昨天起到預報結束每 3 小時的 Kp；只有三天預報取不到時沒有圖 */
+export function KpChart({
+  kp,
+  nowcast,
+  warnings,
+  now,
+}: Pick<AuroraForecast, "kp" | "nowcast" | "warnings"> & { now: Date }) {
+  const { t } = useTranslation("aurora");
+  const { locale } = useLocale();
+
+  return (
+    <ContentSection title={t("kp.title")} note={t(kp ? "kp.note" : "kp.noteWithoutChart")}>
+      <p className="max-w-prose text-lg leading-relaxed text-pretty tabular-nums">
+        {getActivityText(t, kp, { nowcast, warnings }, now, locale)}
+      </p>
+      {kp && <Forecast periods={kp.periods} now={now} />}
+    </ContentSection>
+  );
+}
+
+/** 長條圖與每天最高的 Kp */
+function Forecast({ periods: allPeriods, now }: { periods: KpPeriod[]; now: Date }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
   const timeZone = PAGE_TIME_ZONES[locale];
 
   const yesterday = getLocalDate(new Date(now.getTime() - DAY), timeZone);
-  const periods = kp.periods.filter(({ start }) => getLocalDate(start, timeZone) >= yesterday);
+  const periods = allPeriods.filter(({ start }) => getLocalDate(start, timeZone) >= yesterday);
   const days = groupByDay(periods, timeZone);
 
   return (
-    <ContentSection title={t("kp.title")} note={t("kp.note")}>
-      <div data-md-skip>
+    <>
+      <div data-md-skip className="mt-6">
         <Chart periods={periods} days={days} now={now} />
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           <LegendItem text={t("kp.observed")}>
@@ -65,7 +86,7 @@ export function KpChart({ kp, now }: { kp: KpForecast; now: Date }) {
           />
         ))}
       </dl>
-    </ContentSection>
+    </>
   );
 }
 

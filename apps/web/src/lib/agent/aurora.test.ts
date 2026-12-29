@@ -6,8 +6,10 @@ import { loader } from "@/routes/api.v1.$";
 import { action as mcpAction } from "@/routes/mcp";
 
 import {
+  createAlerts,
   createAuroraMap,
   createKpForecast,
+  createNowcast,
   createOutlook,
 } from "../../../e2e/fixtures/aurora-sources";
 
@@ -60,7 +62,7 @@ test("aurora_night_date_is_explained", () => {
   expect(properties).toContain("darkStart may fall after midnight, on the following date");
 });
 
-test("aurora_resource_reports_forecast", async () => {
+test("aurora_api_matches_the_page", async () => {
   fetchMock.mockImplementation(async () => new Response("Unavailable", { status: 503 }));
   const unavailable = await load();
   expect(unavailable.status).toBe(503);
@@ -85,7 +87,12 @@ test("aurora_resource_reports_forecast", async () => {
   expect(partialData.outlook).not.toBeNull();
 
   vi.setSystemTime(NOW.getTime() + 12 * 60_000);
-  fetchMock.mockImplementation(async () => Response.json(createAuroraMap(NOW)));
+  fetchMock.mockImplementation(async (url) => {
+    if (url.includes("k_index_1m")) return Response.json(createNowcast(new Date()));
+    if (url.includes("alerts")) return Response.json(createAlerts(NOW));
+    if (url.includes("api.met.no")) return new Response("Unavailable", { status: 503 });
+    return Response.json(createAuroraMap(NOW));
+  });
   const response = await load("?place=tromso&lang=en");
   const { data, meta } = await response.json();
 
@@ -99,7 +106,21 @@ test("aurora_resource_reports_forecast", async () => {
     name: "Tromsø",
     latitude: 69.65,
     longitude: 18.96,
+    geomagneticLatitude: 67.3,
+    neededKp: { low: 0, fair: 0, good: 3 },
     timeZone: "Europe/Oslo",
+  });
+  expect(data.activity).toEqual({
+    now: { time: "2026-12-28T06:44:00+01:00", kp: 1.33, stormScale: null },
+    recentPeak: { time: "2026-12-28T04:44:00+01:00", kp: 4, stormScale: null },
+    warnings: [
+      {
+        kp: 4,
+        stormScale: null,
+        from: "2026-12-28T03:32:00+01:00",
+        until: "2026-12-28T12:32:00+01:00",
+      },
+    ],
   });
 
   // 時刻都是特羅姆瑟的當地時間（UTC+1）
@@ -135,9 +156,31 @@ test("aurora_resource_reports_forecast", async () => {
     darkness: "night",
     darkStart: expect.stringMatching(/^2026-12-27T1[56]:.*\+01:00$/),
     darkEnd: expect.stringMatching(/^2026-12-28T0[678]:.*\+01:00$/),
-    kp: { max: 1.33, stormScale: null, isPartial: false },
+    // 還有效的預警比三天預報高；取不到雲量時最多是有機會
+    kp: { max: 4, stormScale: null, isPartial: false, source: "warning" },
+    chance: "fair",
+    best: {
+      start: "2026-12-28T06:44:00+01:00",
+      end: data.nights[0].darkEnd,
+      kp: 4,
+      stormScale: null,
+      source: "warning",
+      cloudPercent: null,
+    },
+    clouds: null,
     moon: { illuminationFraction: expect.any(Number), aboveHorizon: expect.any(String) },
   });
+  expect(data.planning).toMatchObject({
+    season: { start: "09-03", end: "04-08" },
+    bestMonths: [1, 2, 10, 11, 12],
+  });
+  for (const values of [
+    data.planning.nightCloudPercent,
+    data.planning.darkHours,
+    data.planning.stormDaysPercent,
+  ]) {
+    expect(values).toHaveLength(12);
+  }
   expect(data.outlook.days).toHaveLength(20);
   expect(data.outlook.days[0]).toEqual({ date: "2026-12-28", maxKp: 2 });
 

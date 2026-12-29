@@ -29,7 +29,7 @@ export default {
       milkyWay: { name: "銀河", note: "哪幾晚、幾點看得到" },
       eclipses: { name: "日月食", note: "下一次是什麼時候、哪裡看得到" },
       meteors: { name: "流星雨", note: "哪一晚、幾點看最好" },
-      aurora: { name: "極光", note: "現在的強度與未來三晚" },
+      aurora: { name: "極光", note: "今晚的機會與幾月去最好" },
       calendar: { name: "整年天象", note: "一整年值得看的日子" },
       solarSystem: { name: "太陽系", note: "八大行星現在的位置" },
       mars: { name: "火星", note: "現在離我們多遠、要怎麼去" },

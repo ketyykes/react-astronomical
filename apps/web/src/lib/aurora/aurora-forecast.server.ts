@@ -8,14 +8,25 @@ import {
 import { type AuroraNight, getAuroraNights } from "@/lib/aurora/nights.server";
 import { type Outlook, parseOutlook } from "@/lib/aurora/outlook.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
+import {
+  getActiveWarnings,
+  type KpWarning,
+  type Nowcast,
+  parseNowcast,
+  parseWarnings,
+  selectNowcast,
+} from "@/lib/aurora/space-weather.server";
 import { createCachedLoader, fetchSource } from "@/lib/cached-source";
 import { getLocalDate } from "@/lib/format-time";
+import { getForecast } from "@/lib/weather.server";
 
 // 公開 API 在來源失效時也會附上這個網址
 export const KP_URL =
   "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json";
 const MAP_URL = "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json";
 const OUTLOOK_URL = "https://services.swpc.noaa.gov/text/27-day-outlook.txt";
+const NOWCAST_URL = "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json";
+const ALERTS_URL = "https://services.swpc.noaa.gov/products/alerts.json";
 
 const HOUR = 3_600_000;
 // 觀測每 3 小時更新；最後一筆觀測太舊時，預報也已過時
@@ -23,6 +34,9 @@ const KP_MAX_AGE_MS = 12 * HOUR;
 const KP_CACHE_TTL_MS = 10 * 60_000;
 const MAP_CACHE_TTL_MS = 10 * 60_000;
 const OUTLOOK_CACHE_TTL_MS = 6 * HOUR;
+// 推估每分鐘更新，預警隨時會發布
+const NOWCAST_CACHE_TTL_MS = 5 * 60_000;
+const ALERTS_CACHE_TTL_MS = 5 * 60_000;
 // 機率模型只代表觀測後約一小時的情形，來源正常時每幾分鐘更新
 const MAP_MAX_AGE_MS = 3 * HOUR;
 // 展望每週更新，容許錯過一次
@@ -42,9 +56,15 @@ export interface KpForecast {
 // 取不到、格式不符或過舊的來源為 null
 export interface AuroraForecast {
   kp: KpForecast | null;
+  // 現在與過去 6 小時最高的 Kp
+  nowcast: Nowcast | null;
+  // 還沒結束的 Kp 預警，由高到低
+  warnings: KpWarning[] | null;
   map: AuroraMap | null;
   // 只含世界時今天以後的日期
   outlook: Outlook | null;
+  // 雲量預報的更新時刻
+  weatherUpdatedAt: Date | null;
   nights: AuroraNight[];
 }
 
@@ -71,6 +91,22 @@ async function fetchOutlook(): Promise<Outlook> {
     OUTLOOK_CACHE_TTL_MS,
   );
   return parseOutlook(await response.text());
+}
+
+async function fetchNowcast() {
+  const response = await fetchSource(
+    process.env.AURORA_NOWCAST_URL ?? NOWCAST_URL,
+    NOWCAST_CACHE_TTL_MS,
+  );
+  return parseNowcast(await response.json());
+}
+
+async function fetchWarnings(): Promise<KpWarning[]> {
+  const response = await fetchSource(
+    process.env.AURORA_ALERTS_URL ?? ALERTS_URL,
+    ALERTS_CACHE_TTL_MS,
+  );
+  return parseWarnings(await response.json());
 }
 
 function selectKp(
@@ -107,18 +143,36 @@ export function createAuroraForecastLoader() {
   const loadKp = createCachedLoader(fetchKpForecast, KP_CACHE_TTL_MS);
   const loadMap = createCachedLoader(fetchAuroraMap, MAP_CACHE_TTL_MS);
   const loadOutlook = createCachedLoader(fetchOutlook, OUTLOOK_CACHE_TTL_MS);
+  const loadNowcast = createCachedLoader(fetchNowcast, NOWCAST_CACHE_TTL_MS);
+  const loadWarnings = createCachedLoader(fetchWarnings, ALERTS_CACHE_TTL_MS);
 
   return async (now: Date, place: AuroraPlace): Promise<AuroraForecast> => {
-    const [kpData, map, outlook] = await Promise.all([loadKp(now), loadMap(now), loadOutlook(now)]);
+    const [kpData, map, outlook, series, allWarnings, weather] = await Promise.all([
+      loadKp(now),
+      loadMap(now),
+      loadOutlook(now),
+      loadNowcast(now),
+      loadWarnings(now),
+      getForecast(place, now),
+    ]);
     const kp = selectKp(kpData, now);
+    const nowcast = selectNowcast(series, now);
+    const warnings = allWarnings && getActiveWarnings(allWarnings, now);
     return {
       kp,
+      nowcast,
+      warnings,
       map: selectMap(map, now),
       outlook: selectOutlook(outlook, now),
-      nights: getAuroraNights(now, place, kp?.periods ?? null),
+      weatherUpdatedAt: weather?.updatedAt ?? null,
+      nights: getAuroraNights(now, place, kp?.periods ?? null, {
+        nowcast,
+        warnings: warnings ?? [],
+        weather,
+      }),
     };
   };
 }
 
-/** 目前與三天的 Kp、極光機率地圖、27 天展望，以及指定地點接下來三晚的條件 */
+/** 現在與三天的 Kp、預警、極光機率地圖、27 天展望，以及指定地點接下來三晚的條件與看得到的機會 */
 export const getAuroraForecast = createAuroraForecastLoader();

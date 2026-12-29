@@ -6,14 +6,23 @@ import { useLocale } from "@/hooks/use-locale";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import { PAGE_TIME_ZONES } from "../aurora-format";
-import { OFFICIAL_PAGES } from "./official-pages";
+import { OFFICIAL_PAGES, SOURCE_PAGES } from "./official-pages";
+
+const LINKS = Object.fromEntries(
+  Object.entries({ ...OFFICIAL_PAGES, ...SOURCE_PAGES }).map(([tag, href]) => [
+    tag,
+    <SourceLink key={tag} href={href} />,
+  ]),
+);
 
 export function AuroraSources({
   kpUpdatedAt,
   mapObservedAt,
+  cloudsUpdatedAt,
 }: {
   kpUpdatedAt?: Date;
   mapObservedAt?: Date;
+  cloudsUpdatedAt: Date | null;
 }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
@@ -26,19 +35,14 @@ export function AuroraSources({
   return (
     <ContentSection title={t("sources.title")}>
       <div className="space-y-3 leading-relaxed text-pretty">
-        <p>
-          <Trans
-            t={t}
-            i18nKey="sources.noaa"
-            components={{
-              forecast: <SourceLink href={OFFICIAL_PAGES.forecast} />,
-              map: <SourceLink href={OFFICIAL_PAGES.map} />,
-              outlook: <SourceLink href={OFFICIAL_PAGES.outlook} />,
-            }}
-          />
-        </p>
+        {(["noaa", "method", "clouds"] as const).map((key) => (
+          <p key={key}>
+            <Trans t={t} i18nKey={`sources.${key}`} components={LINKS} />
+          </p>
+        ))}
         {kpUpdatedAt && <p>{t("sources.updatedKp", getMoment(kpUpdatedAt))}</p>}
         {mapObservedAt && <p>{t("sources.updatedMap", getMoment(mapObservedAt))}</p>}
+        {cloudsUpdatedAt && <p>{t("sources.updatedClouds", getMoment(cloudsUpdatedAt))}</p>}
         <p>
           <Trans
             t={t}

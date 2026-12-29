@@ -31,7 +31,7 @@ export default {
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },
       eclipses: { name: "Eclipses", note: "When the next one is and where to see it" },
       meteors: { name: "Meteor showers", note: "The best night and hours to watch" },
-      aurora: { name: "Aurora", note: "Activity now and the next three nights" },
+      aurora: { name: "Aurora", note: "Chances tonight and the best months" },
       calendar: { name: "Year calendar", note: "The dates worth marking all year" },
       solarSystem: { name: "Solar system", note: "Where the eight planets are now" },
       mars: { name: "Mars", note: "How far it is and how to get there" },
