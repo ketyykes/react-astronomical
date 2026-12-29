@@ -1,0 +1,175 @@
+import type zhTW from "../zh-TW/sun";
+
+export default {
+  meta: {
+    title: "Sunrise and sunset times: when does it get dark today?",
+    description:
+      "Sunrise and sunset times for any day from 1900 to 2100, with day length, golden hour, blue hour, twilight and the direction of the rising and setting Sun. Covers 14 cities including Taipei, Hong Kong, Tokyo, Singapore, Sydney, London and New York.",
+  },
+  name: "Sunrise and Sunset",
+  title: {
+    today: "Sunrise and sunset in {{city}} today",
+    other: "Sunrise and sunset in {{city}} on {{date}}",
+  },
+  controls: {
+    label: "Choose a date",
+    date: "Go to a date (1900 to 2100)",
+    previous: "Previous day",
+    next: "Next day",
+    today: "Today",
+    submit: "Go",
+  },
+  answer: {
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+    direction: "{{direction}}, {{azimuth}}°",
+    now: {
+      beforeSunrise: "Sunrise is in {{duration}}",
+      daytime: "Sunset is in {{duration}}",
+      afterSunset: "The Sun has set. It rises at {{time}} tomorrow",
+    },
+    daylight: {
+      longer: "There are {{length}} of daylight, {{difference}} more than the day before.",
+      shorter: "There are {{length}} of daylight, {{difference}} less than the day before.",
+      same: "There are {{length}} of daylight, the same as the day before.",
+    },
+    evening:
+      "In the evening, golden hour is from {{golden}} to {{blue}}, followed by blue hour until {{civil}}. The sky is fully dark at {{dark}}.",
+    eveningWithoutDarkness:
+      "In the evening, golden hour is from {{golden}} to {{blue}}, followed by blue hour until {{civil}}. The sky never gets fully dark that night.",
+  },
+  duration: {
+    both: "{{hours}} h {{minutes}} min",
+    hours: "{{hours}} h",
+    minutes: "{{minutes}} min",
+  },
+  difference: {
+    both: "{{minutes}} min {{seconds}} s",
+    minutes: "{{minutes}} min",
+    seconds: "{{seconds}} s",
+  },
+  nextDay: "{{time}} the next day",
+  path: {
+    label:
+      "Path of the Sun across the sky in {{city}} on {{date}}. It rises in the {{sunriseDirection}} at {{sunrise}}, is highest at {{noon}} in the {{noonDirection}}, {{altitude}}° up, and sets in the {{sunsetDirection}} at {{sunset}}.",
+    caption: "Highest at {{noon}}, {{altitude}}° up in the {{direction}}.",
+    dots: "Small dots mark each hour.",
+    dotsWithSun: "Small dots mark each hour; the large dot is where the Sun is now.",
+    references: {
+      both: "The thin lines are the longest day, {{longest}}, and the shortest, {{shortest}}.",
+      longest: "The thin line is the longest day, {{longest}}.",
+      shortest: "The thin line is the shortest day, {{shortest}}.",
+    },
+  },
+  light: {
+    title: "Light through the day",
+    note: "Times are local to {{city}}. Twilight depends on how far the Sun is below the horizon. Golden hour and blue hour have no official definition; these are the ranges most photo apps use.",
+    morning: "Morning",
+    evening: "Evening",
+    now: "Now {{time}}",
+    altitude: "Sun at {{altitude}}°",
+    never: "Never fully dark",
+    moments: {
+      morning: {
+        astronomical: {
+          name: "Astronomical dawn",
+          text: "The sky starts to brighten and the faintest stars fade.",
+        },
+        nautical: { name: "Nautical dawn", text: "The sea horizon starts to show." },
+        civil: {
+          name: "First light",
+          text: "Also called civil dawn: you can start to make out things on the ground. Blue hour begins.",
+        },
+        blue: {
+          name: "Golden hour begins",
+          text: "Blue hour ends and the sky near the horizon turns orange.",
+        },
+        horizon: { name: "Sunrise", text: "The top edge of the Sun reaches the horizon." },
+        golden: { name: "Golden hour ends", text: "The Sun climbs and its light turns white." },
+      },
+      evening: {
+        golden: { name: "Golden hour begins", text: "The Sun is low and its light turns golden." },
+        horizon: { name: "Sunset", text: "The top edge of the Sun drops below the horizon." },
+        blue: { name: "Blue hour begins", text: "Golden hour ends and the sky turns deep blue." },
+        civil: {
+          name: "Civil dusk",
+          text: "Blue hour ends. You usually need lights for outdoor activities.",
+        },
+        nautical: {
+          name: "Nautical dusk",
+          text: "The sea horizon is no longer visible. Dark enough to start stargazing.",
+        },
+        astronomical: {
+          name: "Fully dark",
+          text: "Astronomical dusk: best for the Milky Way and faint stars.",
+        },
+      },
+    },
+  },
+  year: {
+    title: "Sunrise and sunset in {{year}}",
+    note: "Time of day runs from top to bottom and the date from left to right. The bright part is daylight, and it gets darker towards the edges.",
+    hint: "Click any day on the chart, or use the arrow keys, to change the date.",
+    slider: "Choose a date",
+    label: "Sunrise, sunset and full darkness in {{city}} for every day of {{year}}.",
+    day: "Daylight",
+    extremes: {
+      earliestSunrise: "Earliest sunrise",
+      latestSunrise: "Latest sunrise",
+      earliestSunset: "Earliest sunset",
+      latestSunset: "Latest sunset",
+      longestDay: "Longest day",
+      shortestDay: "Shortest day",
+    },
+    clock:
+      "Times follow the clock in use on that day, so sunrise and sunset jump by an hour when daylight saving time starts or ends.",
+  },
+  month: {
+    title: "Sunrise and sunset times for {{month}}",
+    note: "Times are local to {{city}}, rounded to the nearest minute.",
+    navigation: "Change month",
+    previous: "Previous month",
+    next: "Next month",
+    date: "Date",
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+    daylight: "Daylight",
+  },
+  faq: {
+    title: "Common questions",
+    firstLight: {
+      question: "Is first light the same as sunrise?",
+      answer:
+        "No, first light comes before sunrise. It <museum>usually means civil dawn</museum>, when the center of the Sun is still 6° below the horizon but the sky is already bright enough to see the ground. In Taipei, the Sun appears 23 to 26 minutes later.",
+    },
+    definition: {
+      question: "Why does the Sun come up later than the time shown?",
+      answer:
+        "Most likely a mountain or a building is in the way. Sunrise and sunset are <usno>when the top edge of the Sun is on the horizon</usno>, assuming a flat horizon with nothing blocking the view. The higher you stand, the farther you can see, and the earlier the Sun appears. The air also bends light, so at the moment of sunrise <hko>the center of the Sun is still about 0.8° below the horizon</hko>.",
+    },
+    golden: {
+      question: "When are golden hour and blue hour?",
+      answer:
+        "Golden hour is around sunrise and sunset, when sunlight is low and warm. Blue hour is when the Sun is just below the horizon and the sky turns deep blue. Neither has <official>an official definition</official>. Here we use <photopills>the ranges common in photo apps</photopills>: golden hour is while the Sun is between 6° above and 4° below the horizon, and blue hour is while it is between 4° and 6° below. Clouds and air quality change the actual colors.",
+    },
+    dark: {
+      question: "How long after sunset does it get dark?",
+      answer:
+        "In Taipei, <usno>you usually need lights for outdoor activities</usno> 23 to 26 minutes after sunset, and the sky is fully dark after about 1 h 16 min to 1 h 29 min. It takes longer at higher latitudes: in London, the sky never gets fully dark from late May to late July.",
+    },
+    solstice: {
+      question: "Why isn't the earliest sunset on the shortest day?",
+      answer:
+        "Because clocks and the Sun do not keep the same time. From mid-November to early February, <usno>the Sun is due south a few seconds to half a minute later each day</usno>, which pushes both sunrise and sunset later. So in Taipei the earliest sunset is in late November and the latest sunrise is in mid-January, while the shortest day is the winter solstice.",
+    },
+  },
+  sources: {
+    title: "Sources and limits",
+    engine:
+      "Times are calculated by this site with astronomical formulas and checked against <engine>Astronomy Engine</engine> and the <usno>U.S. Naval Observatory</usno>. Those published by Taiwan's <cwa>Central Weather Administration</cwa> can differ by about a minute.",
+    limits:
+      "Mountains, buildings and elevation are not taken into account. The bending of light also changes with the weather, so <accuracy>even with a clear horizon the actual time can be off by a minute or more</accuracy>.",
+    links:
+      "To find out what to look for after dark, see <tonight>tonight's sky</tonight>, <stargazing>whether tonight is good for stargazing</stargazing> and <moon>when the Moon rises</moon>.",
+  },
+} satisfies typeof zhTW;

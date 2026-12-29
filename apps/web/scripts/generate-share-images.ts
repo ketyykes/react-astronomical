@@ -183,6 +183,18 @@ const FIGURES: Record<PagePath, Figure> = {
       return disc.outerHTML;
     },
   },
+  "/sun": {
+    // 台北這時是深夜，改用上午 10 點的紐約，太陽在天上
+    source: "/sun?city=new-york",
+    render: () => {
+      const chart = document.querySelector("main figure svg")!;
+      for (const text of chart.querySelectorAll("text")) {
+        // 只留「日出」「日落」與日期，時刻會過期
+        text.textContent = text.textContent.replace(/ \d{2}:\d{2}$/, "");
+      }
+      return chart.outerHTML;
+    },
+  },
   "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {

@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { NightTimes } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
@@ -11,6 +13,7 @@ import { NightBand } from "./night-band";
 export function TonightTimes({ tonight, city }: { tonight: NightTimes; city: City }) {
   const { t } = useTranslation(["home", "cities"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
 
   const events = [
     { id: "sunset", time: tonight.sunset },
@@ -54,6 +57,12 @@ export function TonightTimes({ tonight, city }: { tonight: NightTimes; city: Cit
           </div>
         ))}
       </dl>
+      <Link
+        to={getCityPath("/sun")}
+        className="mt-6 inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+      >
+        {t("times.sun")}
+      </Link>
     </ContentSection>
   );
 }

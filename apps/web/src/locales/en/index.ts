@@ -33,6 +33,7 @@ import share from "./share";
 import sky from "./sky";
 import solarSystem from "./solar-system";
 import stargazing from "./stargazing";
+import sun from "./sun";
 import timeDilation from "./time-dilation";
 import tonight from "./tonight";
 import widgets from "./widgets";
@@ -74,6 +75,7 @@ export default {
   sky,
   "solar-system": solarSystem,
   stargazing,
+  sun,
   "time-dilation": timeDilation,
   tonight,
   widgets,

@@ -1,33 +1,62 @@
 import { Button } from "@react-astronomical/ui/components/button";
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Form, useSearchParams } from "react-router";
 
-import type { SelectedNight } from "../use-selected-night";
+import { addDays, isSelectableDate } from "@/lib/calendar-date";
 
 const BUTTON_CLASS = "h-11 rounded-sm text-base noscript:hidden";
 
-/** 前後一天、日期欄位與回到今晚；沒有 JavaScript 時以表單送出日期 */
-export function NightControls({ selection }: { selection: SelectedNight }) {
-  const { t } = useTranslation("milky-way");
+interface DateFieldLabels {
+  // 整組控制項的名稱
+  group: string;
+  date: string;
+  previous: string;
+  next: string;
+  // 回到今天或今晚
+  current: string;
+  submit: string;
+}
+
+/** 前後一天、日期欄位與回到今天；沒有 JavaScript 時以表單送出日期。日期以網址參數 date 表示 */
+export function DateField({
+  date,
+  first,
+  last,
+  current,
+  labels,
+  onChange,
+  onDraft,
+  className,
+}: {
+  date: string;
+  // 可以選的範圍
+  first: string;
+  last: string;
+  // 今天或今晚的日期
+  current: string;
+  labels: DateFieldLabels;
+  onChange: (date: string) => void;
+  // 輸入到一半、還不是可用的日期時呼叫
+  onDraft?: () => void;
+  className?: string;
+}) {
   const dateId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
-  // 輸入到一半的日期，直接寫回欄位會打斷輸入；date 是輸入時選的那一晚，之後由別處改變時就不再使用
+  // 輸入到一半的日期，直接寫回欄位會打斷輸入；date 是輸入時選的日期，之後由別處改變時就不再使用
   const [draft, setDraft] = useState<{ value: string; date: string } | null>(null);
-  const { nights, index, night, moveTo } = selection;
-  const { date } = night;
   const otherParams = [...searchParams].filter(([name]) => name !== "date");
 
   function changeDate(value: string) {
-    const target = nights.findIndex((item) => item.date === value);
-    if (target === -1) {
+    if (!isSelectableDate(value) || value < first || value > last) {
+      onDraft?.();
       setDraft({ value, date });
       return;
     }
     setDraft(null);
-    moveTo(target);
+    onChange(value);
   }
 
   // hydrate 之前日期欄位可能已經改變，讓畫面跟上
@@ -39,20 +68,26 @@ export function NightControls({ selection }: { selection: SelectedNight }) {
   }, []);
 
   return (
-    <Form method="get" preventScrollReset aria-label={t("controls.label")} className="print:hidden">
+    <Form
+      method="get"
+      preventScrollReset
+      aria-label={labels.group}
+      className={cn("print:hidden", className)}
+    >
       {otherParams.map(([name, value]) => (
         <input key={`${name}=${value}`} type="hidden" name={name} value={value} />
       ))}
       <label htmlFor={dateId} className="text-sm text-muted-foreground">
-        {t("controls.date")}
+        {labels.date}
       </label>
+      {/* 最窄的手機放不下時，「今天」換到下一行，日期才不會被月曆圖示蓋住 */}
       <div className="mt-2 flex flex-wrap gap-2">
         <div className="flex min-w-0 grow basis-60">
           <Button
             variant="outline"
-            aria-label={t("controls.previous")}
-            disabled={index === 0}
-            onClick={() => moveTo(index - 1)}
+            aria-label={labels.previous}
+            disabled={date === first}
+            onClick={() => onChange(addDays(date, -1))}
             className={`${BUTTON_CLASS} w-11 rounded-r-none`}
           >
             <ChevronLeft aria-hidden />
@@ -62,8 +97,8 @@ export function NightControls({ selection }: { selection: SelectedNight }) {
             id={dateId}
             name="date"
             type="date"
-            min={nights[0].date}
-            max={nights.at(-1)!.date}
+            min={first}
+            max={last}
             required
             value={draft?.date === date ? draft.value : date}
             onChange={(event) => changeDate(event.currentTarget.value)}
@@ -72,9 +107,9 @@ export function NightControls({ selection }: { selection: SelectedNight }) {
           />
           <Button
             variant="outline"
-            aria-label={t("controls.next")}
-            disabled={index === nights.length - 1}
-            onClick={() => moveTo(index + 1)}
+            aria-label={labels.next}
+            disabled={date === last}
+            onClick={() => onChange(addDays(date, 1))}
             className={`${BUTTON_CLASS} w-11 rounded-l-none`}
           >
             <ChevronRight aria-hidden />
@@ -82,18 +117,18 @@ export function NightControls({ selection }: { selection: SelectedNight }) {
         </div>
         <Button
           variant="outline"
-          onClick={() => moveTo(0)}
-          aria-current={index === 0 ? "date" : undefined}
+          onClick={() => onChange(current)}
+          aria-current={date === current ? "date" : undefined}
           className={`${BUTTON_CLASS} px-4 max-[22.4rem]:w-full aria-[current=date]:border-foreground aria-[current=date]:font-bold`}
         >
-          {t("controls.tonight")}
+          {labels.current}
         </Button>
         <noscript>
           <button
             type="submit"
             className="h-11 rounded-sm border border-input px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            {t("controls.submit")}
+            {labels.submit}
           </button>
         </noscript>
       </div>

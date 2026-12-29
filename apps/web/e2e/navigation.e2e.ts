@@ -7,6 +7,7 @@ const PAGES = [
   "/stargazing",
   "/planets",
   "/moon",
+  "/sun",
   "/constellations",
   "/iss",
   "/milky-way",

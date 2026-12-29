@@ -51,6 +51,7 @@ export default {
     moonrise: "月出",
     moonset: "月落",
     none: "今晚沒有",
+    sun: "查任何一天的日出日落",
   },
   planets: {
     title: "今晚在天上的行星",

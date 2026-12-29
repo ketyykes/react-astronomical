@@ -200,12 +200,8 @@ describe("一整年", () => {
   });
 
   test("clock_jumps_with_daylight_saving", () => {
-    const { timeZone } = resolveCity("london");
     const { days } = getSunYear(2027, resolveCity("london"));
-    const getClock = (date: string) => {
-      const { morning } = days.find((day) => day.date === date)!;
-      return (getWallClock(morning.horizon, timeZone) % DAY) / MINUTE;
-    };
+    const getClock = (date: string) => days.find((day) => day.date === date)!.sunrise;
 
     expect(days).toHaveLength(365);
     expect(getClock("2027-03-28") - getClock("2027-03-27")).toBeGreaterThan(55);

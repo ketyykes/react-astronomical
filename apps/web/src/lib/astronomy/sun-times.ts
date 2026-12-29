@@ -44,6 +44,7 @@ export interface YearExtremes {
   longestDay: SunDay;
 }
 
+const MINUTE = 60_000;
 const DAY = 86_400_000;
 const DEGREE = Math.PI / 180;
 const J2000 = Date.UTC(2000, 0, 1, 12);
@@ -132,106 +133,164 @@ export function getSunPosition(time: number, { latitude, longitude }: Place) {
   return { altitude, azimuth: (azimuth + 360) % 360 };
 }
 
-/** 一天的各個時刻，沒有取整。day 是 1970 年起算的天數 */
-function solveDay(day: number, place: Place) {
-  const { latitude, longitude } = place;
+type SunState = ReturnType<typeof getSun>;
+
+/** 整年反覆查詢時，每天世界時零時算一次，中間以三次內插，誤差不到 0.0001 度 */
+function createSunReader(): (time: number) => SunState {
+  const samples = new Map<number, SunState>();
+  function getSample(day: number): SunState {
+    const known = samples.get(day);
+    if (known) return known;
+    const sample = getSun(day * DAY);
+    samples.set(day, sample);
+    return sample;
+  }
+
+  return (time) => {
+    const day = Math.floor(time / DAY);
+    const x = time / DAY - day;
+    const [a, b, c, d] = [
+      getSample(day - 1),
+      getSample(day),
+      getSample(day + 1),
+      getSample(day + 2),
+    ];
+    const wa = (-x * (x - 1) * (x - 2)) / 6;
+    const wb = ((x + 1) * (x - 1) * (x - 2)) / 2;
+    const wc = (-(x + 1) * x * (x - 2)) / 2;
+    const wd = ((x + 1) * x * (x - 1)) / 6;
+    return {
+      declination:
+        wa * a.declination + wb * b.declination + wc * c.declination + wd * d.declination,
+      equation: wa * a.equation + wb * b.equation + wc * c.equation + wd * d.equation,
+      radius: b.radius,
+    };
+  };
+}
+
+/** 解出某一天的各個時刻，沒有取整。day 是 1970 年起算的天數 */
+function createDaySolver(day: number, { latitude, longitude }: Place, readSun = getSun) {
   // 平均太陽過中天的時刻；真太陽早或晚均時差對應的時間
   const meanNoon = (day + 0.5 - longitude / 360) * DAY;
-  const toTime = (hourAngle: number, equation: number) =>
+  const toTime = (hourAngle: number, { equation }: SunState) =>
     meanNoon + ((hourAngle - equation) / 360) * DAY;
+  const sunAtNoon = readSun(meanNoon);
+  const noon = toTime(0, sunAtNoon);
+  const sinLatitude = sin(latitude);
+  const cosLatitude = cos(latitude);
 
-  /** 太陽在過中天之前（-1）或之後（1）到達某個仰角的時刻；赤緯與均時差隨時刻改變，因此反覆代入 */
-  function solve(side: 1 | -1, getAltitude: (radius: number) => number): number | null {
-    let time = toTime(side * 90, 0);
-    for (let step = 0; step < 4; step++) {
-      const { declination, equation, radius } = getSun(time);
-      const altitude = getAltitude(radius) + SUN_PARALLAX;
+  /** 太陽在過中天之前（-1）或之後（1）到達某個仰角的時刻；沒有指定仰角時是日出或日落 */
+  function solve(side: 1 | -1, altitude: number): number | null;
+  function solve(side: 1 | -1): number;
+  function solve(side: 1 | -1, altitude?: number): number | null {
+    let sun = sunAtNoon;
+    let time = noon;
+    // 赤緯與均時差隨時刻改變，因此用算出的時刻反覆代入；第三次的變化已不到 0.1 秒
+    for (let step = 0; step < 3; step++) {
+      const target = (altitude ?? -REFRACTION - sun.radius) + SUN_PARALLAX;
+      const sinDeclination = sin(sun.declination);
       const cosine =
-        (sin(altitude) - sin(latitude) * sin(declination)) / (cos(latitude) * cos(declination));
+        (sin(target) - sinLatitude * sinDeclination) /
+        (cosLatitude * Math.sqrt(1 - sinDeclination ** 2));
       if (Math.abs(cosine) > 1) return null;
-      time = toTime((side * Math.acos(cosine)) / DEGREE, equation);
+      time = toTime((side * Math.acos(cosine)) / DEGREE, sun);
+      sun = readSun(time);
     }
     return time;
   }
 
-  const getSide = (side: 1 | -1) => ({
-    astronomical: solve(side, () => ALTITUDES.astronomical),
-    nautical: solve(side, () => ALTITUDES.nautical),
-    civil: solve(side, () => ALTITUDES.civil),
-    blue: solve(side, () => ALTITUDES.blue),
-    horizon: solve(side, (radius) => -REFRACTION - radius)!,
-    golden: solve(side, () => ALTITUDES.golden),
-  });
-
-  return {
-    morning: getSide(-1),
-    noon: toTime(0, getSun(meanNoon).equation),
-    evening: getSide(1),
-  };
-}
-
-type SolvedDay = ReturnType<typeof solveDay>;
-
-function toSunDay(day: number, { morning, noon, evening }: SolvedDay, place: Place): SunDay {
-  const roundOrNull = (time: number | null) => (time === null ? null : roundToMinute(time));
-  const roundSide = (crossings: SolvedDay["morning"]): SunCrossings => ({
-    astronomical: roundOrNull(crossings.astronomical),
-    nautical: roundOrNull(crossings.nautical),
-    civil: roundOrNull(crossings.civil),
-    blue: roundOrNull(crossings.blue),
-    horizon: roundToMinute(crossings.horizon),
-    golden: roundOrNull(crossings.golden),
-  });
-  return {
-    date: new Date(day * DAY).toISOString().slice(0, 10),
-    morning: roundSide(morning),
-    noon: roundToMinute(noon),
-    noonAltitude: getSunPosition(noon, place).altitude,
-    evening: roundSide(evening),
-    sunriseAzimuth: getSunPosition(morning.horizon, place).azimuth,
-    sunsetAzimuth: getSunPosition(evening.horizon, place).azimuth,
-    daylight: evening.horizon - morning.horizon,
-  };
+  return { noon, solve };
 }
 
 /** 某個當地日期的日出日落、曙暮光、黃金時刻與藍調時刻 */
 export function getSunDay(date: string, place: Place): SunDay {
-  const day = Date.parse(date) / DAY;
-  return toSunDay(day, solveDay(day, place), place);
+  const { noon, solve } = createDaySolver(Date.parse(date) / DAY, place);
+  const sunrise = solve(-1);
+  const sunset = solve(1);
+  const getSide = (side: 1 | -1): SunCrossings => {
+    const solveLevel = (level: keyof typeof ALTITUDES) => {
+      const time = solve(side, ALTITUDES[level]);
+      return time === null ? null : roundToMinute(time);
+    };
+    return {
+      astronomical: solveLevel("astronomical"),
+      nautical: solveLevel("nautical"),
+      civil: solveLevel("civil"),
+      blue: solveLevel("blue"),
+      horizon: roundToMinute(side === -1 ? sunrise : sunset),
+      golden: solveLevel("golden"),
+    };
+  };
+
+  return {
+    date,
+    morning: getSide(-1),
+    noon: roundToMinute(noon),
+    noonAltitude: getSunPosition(noon, place).altitude,
+    evening: getSide(1),
+    sunriseAzimuth: getSunPosition(sunrise, place).azimuth,
+    sunsetAzimuth: getSunPosition(sunset, place).azimuth,
+    daylight: sunset - sunrise,
+  };
 }
 
-/** 一整年逐日的時刻與極值 */
-export function getSunYear(
-  year: number,
-  place: Place & Pick<City, "timeZone">,
-): { days: SunDay[]; extremes: YearExtremes } {
+/** 整年的圖裡的一天；時刻是當地時鐘從零時起算的分鐘，跨過午夜時大於 1440，沒有取整 */
+export interface YearDay {
+  date: string;
+  // 天色全黑結束與開始（地平線下 18 度）；整夜不會全黑時為 null
+  darkEnd: number | null;
+  sunrise: number;
+  sunset: number;
+  darkStart: number | null;
+}
+
+export interface SunYear {
+  days: YearDay[];
+  extremes: YearExtremes;
+  // 這一年有沒有調整時鐘（日光節約時間）
+  hasClockChange: boolean;
+}
+
+/** 一整年逐日的日出、日落與全黑，以及極值 */
+export function getSunYear(year: number, place: Place & Pick<City, "timeZone">): SunYear {
   const first = Date.UTC(year, 0, 1) / DAY;
   const count = Date.UTC(year + 1, 0, 1) / DAY - first;
   const getOffset = createOffsetReader(place.timeZone);
-  const getClock = (time: number) => (time + getOffset(time)) % DAY;
+  const readSun = createSunReader();
 
-  const days = Array.from({ length: count }, (_, index) => {
-    const solved = solveDay(first + index, place);
+  const days = Array.from({ length: count }, (_, index): YearDay => {
+    const day = first + index;
+    const { solve } = createDaySolver(day, place, readSun);
+    const toClock = (time: number) => (time + getOffset(time) - day * DAY) / MINUTE;
+    const toClockOrNull = (time: number | null) => (time === null ? null : toClock(time));
     return {
-      day: toSunDay(first + index, solved, place),
-      // 連續好幾天的時刻取整後相同，要用沒有取整的時刻才找得到是哪一天
-      sunrise: getClock(solved.morning.horizon),
-      sunset: getClock(solved.evening.horizon),
-      daylight: solved.evening.horizon - solved.morning.horizon,
+      date: new Date(day * DAY).toISOString().slice(0, 10),
+      darkEnd: toClockOrNull(solve(-1, ALTITUDES.astronomical)),
+      sunrise: toClock(solve(-1)),
+      sunset: toClock(solve(1)),
+      darkStart: toClockOrNull(solve(1, ALTITUDES.astronomical)),
     };
   });
-  const findDay = (key: "sunrise" | "sunset" | "daylight", side: 1 | -1) =>
-    days.reduce((best, item) => ((item[key] - best[key]) * side > 0 ? item : best)).day;
+  // 連續好幾天的時刻取整後相同，要用沒有取整的時刻才找得到是哪一天
+  const findDay = (getValue: (day: YearDay) => number, side: 1 | -1) => {
+    const best = days.reduce((found, day) =>
+      (getValue(day) - getValue(found)) * side > 0 ? day : found,
+    );
+    return getSunDay(best.date, place);
+  };
+  const getDaylight = ({ sunrise, sunset }: YearDay) => sunset - sunrise;
 
+  const offsets = [0, 0.25, 0.5, 0.75].map((part) => getOffset((first + count * part) * DAY));
   return {
-    days: days.map(({ day }) => day),
+    days,
+    hasClockChange: new Set(offsets).size > 1,
     extremes: {
-      earliestSunrise: findDay("sunrise", -1),
-      latestSunrise: findDay("sunrise", 1),
-      earliestSunset: findDay("sunset", -1),
-      latestSunset: findDay("sunset", 1),
-      shortestDay: findDay("daylight", -1),
-      longestDay: findDay("daylight", 1),
+      earliestSunrise: findDay(({ sunrise }) => sunrise, -1),
+      latestSunrise: findDay(({ sunrise }) => sunrise, 1),
+      earliestSunset: findDay(({ sunset }) => sunset, -1),
+      latestSunset: findDay(({ sunset }) => sunset, 1),
+      shortestDay: findDay(getDaylight, -1),
+      longestDay: findDay(getDaylight, 1),
     },
   };
 }

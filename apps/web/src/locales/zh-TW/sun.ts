@@ -1,0 +1,165 @@
+import type { SunCrossings } from "@/lib/astronomy/sun-times";
+
+type Moments = Record<keyof SunCrossings, { name: string; text: string }>;
+
+export default {
+  meta: {
+    title: "日出日落時間：今天幾點日出、幾點天黑",
+    description:
+      "查任何一天的日出與日落時刻，附白天長度、黃金時刻、藍調時刻、第一道曙光與太陽升起的方向。台灣各地、香港、東京等 14 個城市，1900 到 2100 年都查得到。",
+  },
+  name: "日出日落",
+  title: {
+    // 只在 <wbr/> 與空格斷行，日期才不會被拆開
+    today: "{{city}}今天<wbr/>幾點日出日落？",
+    other: "{{city}} {{date}}<wbr/>幾點日出日落？",
+  },
+  controls: {
+    label: "選擇日期",
+    date: "查哪一天（1900 到 2100 年）",
+    previous: "前一天",
+    next: "後一天",
+    today: "今天",
+    submit: "查詢",
+  },
+  answer: {
+    sunrise: "日出",
+    sunset: "日落",
+    direction: "{{direction}}方 {{azimuth}} 度",
+    // 只有看今天時才有
+    now: {
+      beforeSunrise: "離日出還有 {{duration}}",
+      daytime: "離日落還有 {{duration}}",
+      afterSunset: "今天已經日落，明天 {{time}} 日出",
+    },
+    daylight: {
+      longer: "白天有 {{length}}，比前一天長 {{difference}}。",
+      shorter: "白天有 {{length}}，比前一天短 {{difference}}。",
+      same: "白天有 {{length}}，和前一天一樣長。",
+    },
+    evening:
+      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻，{{dark}} 天色全黑。",
+    eveningWithoutDarkness:
+      "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻，整夜天色都不會全黑。",
+  },
+  duration: {
+    both: "{{hours}} 小時 {{minutes}} 分",
+    hours: "{{hours}} 小時",
+    minutes: "{{minutes}} 分鐘",
+  },
+  // 和前一天相差的長度
+  difference: {
+    both: "{{minutes}} 分 {{seconds}} 秒",
+    minutes: "{{minutes}} 分",
+    seconds: "{{seconds}} 秒",
+  },
+  nextDay: "隔天 {{time}}",
+  path: {
+    label:
+      "{{city}} {{date}}太陽走過天空的路徑圖。{{sunrise}} 從{{sunriseDirection}}方升起，{{noon}} 在{{noonDirection}}方最高，仰角 {{altitude}} 度，{{sunset}} 從{{sunsetDirection}}方落下。",
+    caption: "{{noon}} 最高，在{{direction}}方，仰角 {{altitude}} 度。",
+    dots: "小點每小時一個。",
+    dotsWithSun: "小點每小時一個，大圓點是太陽現在的位置。",
+    // 圖上有畫出來的至日路徑；和當天幾乎重疊的不畫
+    references: {
+      both: "細線是白天最長的 {{longest}}和最短的 {{shortest}}。",
+      longest: "細線是白天最長的 {{longest}}。",
+      shortest: "細線是白天最短的 {{shortest}}。",
+    },
+  },
+  light: {
+    title: "一天的光線",
+    note: "時刻是{{city}}當地時間。曙光和暮光看太陽在地平線下幾度；黃金時刻和藍調時刻沒有官方定義，這裡用攝影 App 常用的範圍。",
+    morning: "清晨",
+    evening: "傍晚",
+    now: "現在 {{time}}",
+    altitude: "太陽在 {{altitude}} 度",
+    never: "這一晚不會全黑",
+    moments: {
+      morning: {
+        astronomical: { name: "天文曙光", text: "天空開始轉亮，最暗的星先看不見。" },
+        nautical: { name: "航海曙光", text: "開始看得出海平線。" },
+        civil: {
+          name: "第一道曙光",
+          text: "也叫民用曙光，地面的東西開始看得清楚。藍調時刻從這時開始。",
+        },
+        blue: { name: "黃金時刻開始", text: "藍調時刻結束，天邊轉成橘黃。" },
+        horizon: { name: "日出", text: "太陽的上緣碰到地平線。" },
+        golden: { name: "黃金時刻結束", text: "太陽升高，光線轉白。" },
+      } satisfies Moments,
+      evening: {
+        golden: { name: "黃金時刻開始", text: "太陽變低，光線轉黃。" },
+        horizon: { name: "日落", text: "太陽的上緣沒入地平線。" },
+        blue: { name: "藍調時刻開始", text: "黃金時刻結束，天空轉成深藍。" },
+        civil: { name: "民用暮光結束", text: "藍調時刻結束，戶外活動通常要開燈。" },
+        nautical: { name: "航海暮光結束", text: "海平線看不清楚，可以開始觀星。" },
+        astronomical: { name: "天色全黑", text: "天文暮光結束，適合看銀河和暗的星。" },
+      } satisfies Moments,
+    },
+  },
+  year: {
+    title: "{{year}} 年的日出日落",
+    note: "上下是一天的時刻，左右是一年的日期。亮的部分是白天，愈外側愈暗。",
+    hint: "點圖上任何一天，或用方向鍵換日期。",
+    slider: "選擇日期",
+    label: "{{city}} {{year}} 年每一天的日出、日落與天色全黑時刻。",
+    day: "白天",
+    extremes: {
+      earliestSunrise: "最早的日出",
+      latestSunrise: "最晚的日出",
+      earliestSunset: "最早的日落",
+      latestSunset: "最晚的日落",
+      longestDay: "白天最長",
+      shortestDay: "白天最短",
+    },
+    clock: "有日光節約時間的日子，以當時的時鐘表示，因此日出和日落會突然差一小時。",
+  },
+  month: {
+    title: "{{month}}的日出日落時刻表",
+    note: "時刻是{{city}}當地時間，四捨五入到分。",
+    navigation: "切換月份",
+    previous: "上個月",
+    next: "下個月",
+    date: "日期",
+    sunrise: "日出",
+    sunset: "日落",
+    daylight: "白天長度",
+  },
+  faq: {
+    title: "常見問題",
+    firstLight: {
+      question: "「第一道曙光」和日出有什麼不同？",
+      answer:
+        "「第一道曙光」比日出早。它<museum>通常是指民用曙光</museum>，也就是太陽中心還在地平線下 6 度的時候，天空已經亮到看得清楚地面。在台北，再過 23 到 26 分鐘，太陽才會露出來。",
+    },
+    definition: {
+      question: "為什麼我看到的日出比較晚？",
+      answer:
+        "多半是山或大樓擋住了太陽。日出和日落指的是<usno>太陽上緣碰到地平線的時刻</usno>，計算時假設地平線是平的，沒有東西遮擋。反過來說，站在高處看得比較遠，會早一點看到日出。大氣也會把光線折彎，所以日出那一刻，<hko>太陽中心其實還在地平線下大約 0.8 度</hko>。",
+    },
+    golden: {
+      question: "黃金時刻和藍調時刻是什麼時候？",
+      answer:
+        "黃金時刻是日出後和日落前後、光線又低又黃的時候；藍調時刻是太陽在地平線下不深、天空變成深藍的時候。兩者都<official>沒有官方定義</official>。這裡用<photopills>攝影 App 常用的範圍</photopills>：太陽在地平線上 6 度到地平線下 4 度是黃金時刻，地平線下 4 到 6 度是藍調時刻。雲量和空氣品質會影響實際的顏色。",
+    },
+    dark: {
+      question: "日落之後多久才會天黑？",
+      answer:
+        "在台北，日落後 23 到 26 分鐘，<usno>戶外活動通常就要開燈</usno>；大約 1 小時 16 分到 1 小時 29 分之後，天色才會全黑。緯度愈高，天黑得愈慢：倫敦從 5 月下旬到 7 月下旬，整夜都不會全黑。",
+    },
+    solstice: {
+      question: "為什麼日落最早的那天不是冬至？",
+      answer:
+        "因為時鐘和太陽走得不一樣快。從 11 月中到 2 月初，<usno>太陽每天到達正南方的時刻，都比前一天晚幾秒到半分鐘</usno>，日出和日落也跟著往後延。所以台北的日落在 11 月底最早，日出在 1 月中旬最晚，白天最短的才是冬至那天。",
+    },
+  },
+  sources: {
+    title: "資料來源與限制",
+    engine:
+      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine> 與<usno>美國海軍天文台</usno>的數值核對。<cwa>中央氣象署</cwa>公布的時刻可能相差 1 分鐘左右。",
+    limits:
+      "這裡沒有考慮山、建築與海拔。大氣折射也會隨天氣改變，<accuracy>就算地平線沒有遮擋，實際時刻也可能差 1 分鐘以上</accuracy>。",
+    links:
+      "天黑之後能看什麼，可以查<tonight>今晚的星空</tonight>、<stargazing>今晚適不適合觀星</stargazing>和<moon>月亮幾點升起</moon>。",
+  },
+};

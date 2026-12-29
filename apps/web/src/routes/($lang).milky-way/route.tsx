@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
+import { DateField } from "@/components/date-field";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getMilkyWayNights, getTonightDate, YEAR_NIGHTS } from "@/lib/astronomy/milky-way";
@@ -19,7 +20,6 @@ import { MilkyWayFaq } from "./components/milky-way-faq";
 import { MilkyWayGuide } from "./components/milky-way-guide";
 import { MilkyWaySources } from "./components/milky-way-sources";
 import { MonthList } from "./components/month-list";
-import { NightControls } from "./components/night-controls";
 import { NightDetail } from "./components/night-detail";
 import { YearChart } from "./components/year-chart";
 import { useSelectedNight } from "./use-selected-night";
@@ -102,7 +102,21 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
         </div>
         <YearChart selection={selection} />
         <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
-          <NightControls selection={selection} />
+          <DateField
+            date={selection.night.date}
+            first={nights[0].date}
+            last={nights.at(-1)!.date}
+            current={nights[0].date}
+            labels={{
+              group: t("controls.label"),
+              date: t("controls.date"),
+              previous: t("controls.previous"),
+              next: t("controls.next"),
+              current: t("controls.tonight"),
+              submit: t("controls.submit"),
+            }}
+            onChange={(date) => selection.moveTo(nights.findIndex((night) => night.date === date))}
+          />
           <NightDetail night={selection.night} city={city} />
         </div>
         <p className="mt-8 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">

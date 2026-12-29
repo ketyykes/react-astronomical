@@ -48,14 +48,15 @@ export default {
   },
   times: {
     title: "Tonight's times",
-    note: "Shown in {{city}} local time. The sky is fully dark once the Sun is 18° below the horizon; first light is when it climbs back to 18°.",
+    note: "Shown in {{city}} local time. The sky is fully dark once the Sun is 18° below the horizon; dawn begins when it climbs back to 18°.",
     sunset: "Sunset",
     duskEnd: "Fully dark",
-    dawnStart: "First light",
+    dawnStart: "Dawn begins",
     sunrise: "Sunrise",
     moonrise: "Moonrise",
     moonset: "Moonset",
     none: "Not tonight",
+    sun: "Sunrise and sunset on any day",
   },
   planets: {
     title: "Planets in the sky tonight",

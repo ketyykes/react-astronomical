@@ -22,6 +22,7 @@ export default {
       stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
       moon: { name: "月相", note: "今天的月亮與每月月曆" },
+      sun: { name: "日出日落", note: "任何一天幾點日出、幾點天黑" },
       constellations: { name: "星座", note: "今晚看得到的，以及全部 88 個" },
       iss: { name: "太空站", note: "什麼時候飛過你的頭頂" },
       milkyWay: { name: "銀河", note: "哪幾晚、幾點看得到" },
