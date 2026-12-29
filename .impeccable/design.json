@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T23:55:30Z",
+  "generatedAt": "2026-12-29T00:11:11Z",
   "title": "Design System: 觀天 Skywell",
   "extensions": {
     "colorMeta": {
@@ -231,7 +231,7 @@
       },
       "foreground-dark": {
         "role": "neutral",
-        "displayName": "foreground-dark",
+        "displayName": "文字（暗色）",
         "canonical": "oklch(0.95 0.012 235)",
         "tonalRamp": [
           "oklch(0.15 0.005 235)",
@@ -349,6 +349,21 @@
           "oklch(0.95 0.039 82)"
         ]
       },
+      "destructive-dark": {
+        "role": "neutral",
+        "displayName": "destructive-dark",
+        "canonical": "oklch(0.704 0.191 22.216)",
+        "tonalRamp": [
+          "oklch(0.15 0.086 22.216)",
+          "oklch(0.26 0.134 22.216)",
+          "oklch(0.38 0.172 22.216)",
+          "oklch(0.49 0.191 22.216)",
+          "oklch(0.61 0.191 22.216)",
+          "oklch(0.72 0.162 22.216)",
+          "oklch(0.84 0.115 22.216)",
+          "oklch(0.95 0.057 22.216)"
+        ]
+      },
       "sky-dark": {
         "role": "tertiary",
         "displayName": "天空（暗色）",
@@ -366,7 +381,7 @@
       },
       "star-dark": {
         "role": "tertiary",
-        "displayName": "star-dark",
+        "displayName": "恆星（暗色）",
         "canonical": "oklch(0.97 0.01 230)",
         "tonalRamp": [
           "oklch(0.15 0.005 230)",
@@ -423,6 +438,156 @@
           "oklch(0.84 0.036 95)",
           "oklch(0.95 0.018 95)"
         ]
+      },
+      "daylight": {
+        "role": "tertiary",
+        "displayName": "白晝",
+        "canonical": "oklch(0.53 0.115 248)",
+        "tonalRamp": [
+          "oklch(0.15 0.052 248)",
+          "oklch(0.26 0.081 248)",
+          "oklch(0.38 0.104 248)",
+          "oklch(0.49 0.115 248)",
+          "oklch(0.61 0.115 248)",
+          "oklch(0.72 0.098 248)",
+          "oklch(0.84 0.069 248)",
+          "oklch(0.95 0.035 248)"
+        ]
+      },
+      "umbra": {
+        "role": "tertiary",
+        "displayName": "本影紅銅",
+        "canonical": "oklch(0.52 0.135 38)",
+        "tonalRamp": [
+          "oklch(0.15 0.061 38)",
+          "oklch(0.26 0.095 38)",
+          "oklch(0.38 0.122 38)",
+          "oklch(0.49 0.135 38)",
+          "oklch(0.61 0.135 38)",
+          "oklch(0.72 0.115 38)",
+          "oklch(0.84 0.081 38)",
+          "oklch(0.95 0.041 38)"
+        ]
+      },
+      "background-night": {
+        "role": "neutral",
+        "displayName": "夜視底色",
+        "canonical": "rgb(14 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "foreground-night": {
+        "role": "neutral",
+        "displayName": "夜視文字",
+        "canonical": "rgb(255 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "card-night": {
+        "role": "neutral",
+        "displayName": "card-night",
+        "canonical": "rgb(26 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "secondary-night": {
+        "role": "neutral",
+        "displayName": "secondary-night",
+        "canonical": "rgb(46 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "muted-foreground-night": {
+        "role": "neutral",
+        "displayName": "註記灰藍（夜視）",
+        "canonical": "rgb(215 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "border-night": {
+        "role": "neutral",
+        "displayName": "圖框線（夜視）",
+        "canonical": "rgb(120 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "sky-night": {
+        "role": "tertiary",
+        "displayName": "天空（夜視）",
+        "canonical": "rgb(4 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
+      "constellation-night": {
+        "role": "tertiary",
+        "displayName": "星座線（夜視）",
+        "canonical": "rgb(165 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
       }
     },
     "typographyMeta": {
@@ -438,13 +603,17 @@
         "displayName": "Title",
         "purpose": "常見問題的題目與清單項目。"
       },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "標題下方的第一段，直接回答問題；宇宙實驗室的頁面用 1.25rem。"
+      },
       "body": {
         "displayName": "Body",
         "purpose": "內文。"
       },
       "label": {
         "displayName": "Label",
-        "purpose": "說明、導覽與資料標籤。"
+        "purpose": "說明、導覽與資料標籤。0.75rem 只用在圖上標示與頁首的小按鈕。"
       }
     },
     "shadows": [],
@@ -482,7 +651,7 @@
       "refersTo": "nav-trigger",
       "description": "頁首的分類；目前所在的分類有底線。",
       "html": "<button class=\"ds-nav\" aria-current=\"true\">天象</button>",
-      "css": ".ds-nav{height:44px;padding:0 12px;border:0;background:transparent;color:var(--muted-foreground);font:400 14px/1.4 B612,\"Noto Sans TC\",sans-serif;cursor:pointer;transition:background-color .15s}.ds-nav:hover,.ds-nav:active{background:var(--muted);color:var(--foreground)}.ds-nav[aria-current]{color:var(--foreground);text-decoration:underline 2px var(--primary);text-underline-offset:8px}.ds-nav:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}"
+      "css": ".ds-nav{height:44px;padding:0 12px;border:0;background:transparent;color:var(--muted-foreground);font:400 14px/1.429 B612,\"Noto Sans TC\",sans-serif;cursor:pointer;transition:background-color .15s}.ds-nav:hover,.ds-nav:active{background:var(--muted);color:var(--foreground)}.ds-nav[aria-current]{color:var(--foreground);text-decoration:underline 2px var(--primary);text-underline-offset:8px}.ds-nav:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}"
     },
     {
       "name": "選單項目",
@@ -490,7 +659,7 @@
       "refersTo": "nav-trigger-open",
       "description": "展開面板裡的一頁：名稱與一句說明。",
       "html": "<a class=\"ds-item\" href=\"#\"><b>日月食</b><span>下一次是什麼時候、哪裡看得到</span></a>",
-      "css": ".ds-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;color:var(--foreground);text-decoration:none;font:400 14px/1.4 B612,\"Noto Sans TC\",sans-serif}.ds-item span{color:var(--muted-foreground)}.ds-item:hover,.ds-item:active{background:var(--muted)}.ds-item:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}"
+      "css": ".ds-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;color:var(--foreground);text-decoration:none;font:400 14px/1.429 B612,\"Noto Sans TC\",sans-serif}.ds-item span{color:var(--muted-foreground)}.ds-item:hover,.ds-item:active{background:var(--muted)}.ds-item:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}"
     },
     {
       "name": "觀測城市選單",
@@ -498,15 +667,39 @@
       "refersTo": "select",
       "description": "切換觀測城市。",
       "html": "<select class=\"ds-select\"><option>台北</option><option>東京</option></select>",
-      "css": ".ds-select{height:44px;min-width:160px;padding:0 12px;border:1px solid var(--input);border-radius:0;background:var(--background);color:var(--foreground);font:400 16px/1.5 B612,\"Noto Sans TC\",sans-serif}.ds-select:hover{border-color:var(--muted-foreground)}.ds-select:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklab,var(--ring) 50%,transparent)}"
+      "css": ".ds-select{height:44px;min-width:160px;padding:0 12px;border:1px solid var(--input);border-radius:0;background:var(--background);color:var(--foreground);font:400 16px/1.5 B612,\"Noto Sans TC\",sans-serif}.ds-select:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklab,var(--ring) 50%,transparent)}"
     },
     {
-      "name": "Ghost 按鈕",
+      "name": "實心按鈕",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "頁面唯一的主要動作。",
+      "html": "<button class=\"ds-solid\">一起跳</button>",
+      "css": ".ds-solid{height:44px;padding:0 24px;border:1px solid transparent;background:var(--primary);color:var(--primary-foreground);font:500 16px/1.5 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-solid:hover{background:color-mix(in oklab,var(--primary) 80%,transparent)}.ds-solid:active{transform:translateY(1px)}.ds-solid:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "外框按鈕",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "圖表與模擬的操作。",
+      "html": "<button class=\"ds-outline\">播放</button>",
+      "css": ".ds-outline{height:44px;padding:0 16px;border:1px solid var(--border);background:var(--background);color:var(--foreground);font:500 16px/1.5 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-outline:hover{background:var(--muted)}.ds-outline:active{transform:translateY(1px)}.ds-outline:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "透明按鈕",
       "kind": "button",
       "refersTo": "button-ghost",
       "description": "頁首的語言與主題切換。",
       "html": "<button class=\"ds-ghost\">English</button>",
-      "css": ".ds-ghost{height:32px;padding:0 10px;border:1px solid transparent;background:transparent;color:var(--foreground);font:500 12px/1.3 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-ghost:hover{background:var(--muted)}.ds-ghost:active{transform:translateY(1px)}.ds-ghost:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
+      "css": ".ds-ghost{height:32px;padding:0 10px;border:1px solid transparent;background:transparent;color:var(--foreground);font:500 12px/1.333 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-ghost:hover{background:var(--muted)}.ds-ghost:active{transform:translateY(1px)}.ds-ghost:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "滑桿",
+      "kind": "input",
+      "refersTo": "primary",
+      "description": "拖曳時間或距離；軌道是一條細線。",
+      "html": "<div class=\"ds-range\"><input type=\"range\" aria-label=\"時間\"></div>",
+      "css": ".ds-range{position:relative;max-width:320px}.ds-range::before{content:\"\";position:absolute;inset:50% 0 auto;height:1px;background:var(--foreground)}.ds-range input{position:relative;display:block;width:calc(100% + 24px);height:44px;margin:0 -12px;appearance:none;background:transparent;cursor:pointer;outline:none}.ds-range input::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border:4px solid var(--background);border-radius:9999px;background:var(--primary)}.ds-range input::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:4px solid var(--background);border-radius:9999px;background:var(--primary)}.ds-range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ring)}.ds-range input:focus-visible::-moz-range-thumb{outline:2px solid var(--ring)}"
     },
     {
       "name": "內文連結",
@@ -514,7 +707,7 @@
       "refersTo": "border",
       "description": "內文與資料來源的連結。",
       "html": "<a class=\"ds-link\" href=\"#\">看逐時雲量</a>",
-      "css": ".ds-link{color:var(--foreground);text-decoration:underline var(--border);text-underline-offset:4px;font:400 16px/1.6 B612,\"Noto Sans TC\",sans-serif}.ds-link:hover,.ds-link:active{text-decoration-color:currentColor}.ds-link:focus-visible{outline:2px solid var(--ring)}"
+      "css": ".ds-link{color:var(--foreground);text-decoration:underline var(--border);text-underline-offset:4px;font:400 16px/1.625 B612,\"Noto Sans TC\",sans-serif}.ds-link:hover,.ds-link:active{text-decoration-color:currentColor}.ds-link:focus-visible{outline:2px solid var(--ring)}"
     },
     {
       "name": "內容區塊",
@@ -537,17 +730,20 @@
     "northStar": "井底看天",
     "overview": "坐在井底，抬頭只看得到一小塊天空，但那一塊看得很清楚。每一頁都像那個井口：四周安靜，中間只放一個答案或一張圖，讓人先看見今晚的天空，再決定要不要往下讀。\n\n目前這個意象是用印刷星圖集的手法做出來的：淡藍白的紙、深藍的墨、細線分隔、精準的標示，暗色主題則是觀測夜空。這是現況，不是不能動的規定。之後的設計可以更有「從井裡往上看」的情境感，但夜視紅光模式與「有來源、不誇大」必須留下。",
     "keyCharacteristics": [
-      ""
+      "一頁一個主角：先是一句答案或一張圖，其他內容退到後面",
+      "平面、細線、留白，不靠陰影與漸層做層次",
+      "顏色有固定意義：圖上的主角、會發光的天體、參考線各有自己的顏色",
+      "三種主題地位相同：亮色、暗色、夜視"
     ],
     "rules": [
       {
         "name": "The 只剩紅色 Rule",
-        "body": "夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在紅色圖層之上而漏光，使用前要另外處理。",
+        "body": "夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0：先換成 `-night` 的紅色，再蓋上一層相乘的純紅圖層，圖片與畫布也不例外。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在圖層之上而漏光，使用前要另外處理。",
         "section": "colors"
       },
       {
         "name": "The 不靠顏色 Rule",
-        "body": "任何狀態或分類都要另外有文字、形狀或位置可以分辨，因為夜視模式只有一種顏色。",
+        "body": "任何狀態或分類都要另外有文字、形狀、粗細或位置可以分辨，因為夜視模式只有一種顏色。",
         "section": "colors"
       },
       {
@@ -574,6 +770,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "e4f26b54a90f11916837dcf1cf1d87cde02f7d3be89513e8145c8c105e1d49b9"
+    "digest": "72947c3de7cfdb919c6432397799ee1e5b6601be2a691624ed05074dbdff7fca"
   }
 }

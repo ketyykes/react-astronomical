@@ -5,5 +5,39 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
-  }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "apps/web/src/routes/($lang).aurora/components/polar-map.tsx"
+        ],
+        "createdAt": "2026-12-29T00:08:14.197Z",
+        "reason": "Agent: 字級是 SVG 地圖座標的單位，會隨地圖寬度縮放，見該檔註解"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "apps/web/src/routes/($lang).eclipses.$slug/components/eclipse-globe.tsx"
+        ],
+        "createdAt": "2026-12-29T00:08:14.203Z",
+        "reason": "Agent: 字級是 SVG 地圖座標的單位，會隨地圖寬度縮放"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "apps/web/src/routes/($lang).embed.$widget/styles.ts"
+        ],
+        "createdAt": "2026-12-29T00:08:14.209Z",
+        "reason": "Agent: 嵌入小工具有自己的樣式表與字級，見 DESIGN.md 的 Layout"
+      }
+    ]
+  },
+  "stalenessCheck": false
 }

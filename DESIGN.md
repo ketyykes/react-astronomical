@@ -25,11 +25,22 @@ colors:
   muted-foreground-dark: "oklch(0.75 0.03 240)"
   border-dark: "oklch(0.36 0.045 260)"
   ring-dark: "oklch(0.84 0.13 82)"
+  destructive-dark: "oklch(0.704 0.191 22.216)"
   sky-dark: "oklch(0.13 0.04 265)"
   star-dark: "oklch(0.97 0.01 230)"
   constellation-dark: "oklch(0.5 0.07 250)"
   planet-dark: "oklch(0.78 0.15 50)"
   moon-dark: "oklch(0.93 0.06 95)"
+  daylight: "oklch(0.53 0.115 248)"
+  umbra: "oklch(0.52 0.135 38)"
+  background-night: "rgb(14 0 0)"
+  foreground-night: "rgb(255 0 0)"
+  card-night: "rgb(26 0 0)"
+  secondary-night: "rgb(46 0 0)"
+  muted-foreground-night: "rgb(215 0 0)"
+  border-night: "rgb(120 0 0)"
+  sky-night: "rgb(4 0 0)"
+  constellation-night: "rgb(165 0 0)"
 typography:
   display:
     fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
@@ -46,6 +57,11 @@ typography:
     fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.556
+  lead:
+    fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: 1.625
   body:
     fontFamily: "B612, B612 Fallback, PingFang TC, Microsoft JhengHei, Noto Sans TC, system-ui, sans-serif"
     fontSize: "1rem"
@@ -83,6 +99,18 @@ components:
     rounded: "{rounded.none}"
     padding: "0 40px 0 12px"
     height: "44px"
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.none}"
+    padding: "0 24px"
+    height: "44px"
+  button-outline:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.none}"
+    padding: "0 16px"
+    height: "44px"
   button-ghost:
     textColor: "{colors.foreground}"
     rounded: "{rounded.none}"
@@ -103,24 +131,24 @@ components:
 **Key Characteristics:**
 
 - 一頁一個主角：先是一句答案或一張圖，其他內容退到後面
-- 平面、細線、留白，沒有陰影與漸層
+- 平面、細線、留白，不靠陰影與漸層做層次
 - 顏色有固定意義：圖上的主角、會發光的天體、參考線各有自己的顏色
 - 三種主題地位相同：亮色、暗色、夜視
 
 ## Colors
 
-低彩度的藍為底，只用一個強調色；圖上的顏色取自星圖圖例。權杖定義在 `packages/ui/src/styles/globals.css`，結尾是 `-dark` 的是暗色主題的值，程式裡名稱相同、由主題切換。
+低彩度的藍為底，只用一個強調色；圖上的顏色取自星圖圖例。權杖定義在 `packages/ui/src/styles/globals.css`；這裡結尾是 `-dark` 與 `-night` 的，是同一個權杖在暗色與夜視主題的值。
 
 ### Primary
 
-- **墨藍** (oklch(0.42 0.12 256))：亮色主題的強調色，用在目前所在位置的底線、品牌標記與主要按鈕。
+- **墨藍** (oklch(0.42 0.12 256))：亮色主題的強調色，用在目前所在位置的底線、實心按鈕、滑桿把手，以及圖上選取或最好的那一個。
 - **燈火黃** (oklch(0.84 0.13 82))：暗色主題的強調色，用途相同；同時是暗色主題的焦點框。
 
 ### Neutral
 
 - **圖紙白** (oklch(0.985 0.006 230))：亮色的頁面底色。
 - **夜空** (oklch(0.17 0.035 262))：暗色的頁面底色。
-- **墨色** (oklch(0.23 0.045 262))：亮色的內文。
+- **墨色** (oklch(0.23 0.045 262))：亮色的內文，也是亮色星圖上的恆星。
 - **註記灰藍** (oklch(0.47 0.04 258)，暗色 oklch(0.75 0.03 240))：說明、標籤與次要文字。
 - **圖框線** (oklch(0.87 0.025 238)，暗色 oklch(0.36 0.045 260))：分隔線、邊框與連結底線。
 
@@ -130,16 +158,13 @@ components:
 - **月光黃** (oklch(0.6 0.12 85)，暗色 oklch(0.93 0.06 95))：月亮與其他會發光的天體。
 - **星座線** (oklch(0.62 0.06 245)，暗色 oklch(0.5 0.07 250))：參考線與配角，例如星座連線、軌道與刻度。
 - **天空** (oklch(0.93 0.03 234)，暗色 oklch(0.13 0.04 265))：星圖的底色。
-
-### 夜視
-
-底色 `rgb(14 0 0)`、文字 `rgb(255 0 0)`、次要文字 `rgb(215 0 0)`、邊框 `rgb(120 0 0)`。整個畫面再蓋上一層相乘的純紅圖層，圖片與畫布也只剩紅色。
+- **白晝** (oklch(0.53 0.115 248)) 與 **本影紅銅** (oklch(0.52 0.135 38))：只用在日食與月食的模擬畫面。
 
 ### Named Rules
 
-**The 只剩紅色 Rule.** 夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在紅色圖層之上而漏光，使用前要另外處理。
+**The 只剩紅色 Rule.** 夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0：先換成 `-night` 的紅色，再蓋上一層相乘的純紅圖層，圖片與畫布也不例外。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在圖層之上而漏光，使用前要另外處理。
 
-**The 不靠顏色 Rule.** 任何狀態或分類都要另外有文字、形狀或位置可以分辨，因為夜視模式只有一種顏色。
+**The 不靠顏色 Rule.** 任何狀態或分類都要另外有文字、形狀、粗細或位置可以分辨，因為夜視模式只有一種顏色。
 
 ## Typography
 
@@ -150,9 +175,10 @@ components:
 - **Display**（700、手機 2.25rem、640px 以上 3rem、行高 1.25）：每頁一個 h1，直接寫出答案或主題。
 - **Headline**（700、1.5rem）：內容區塊的標題。
 - **Title**（700、1.125rem）：常見問題的題目與清單項目。
+- **Lead**（400、1.125rem、行高 1.625）：標題下方的第一段，直接回答問題；宇宙實驗室的頁面用 1.25rem。
 - **Body**（400、1rem、行高 1.625）：內文。
 - **Label**（400、0.875rem）：說明、導覽與資料標籤。0.75rem 只用在圖上標示與頁首的小按鈕。
-- 頁面主角是數字時可以放大，例如火星距離用 `clamp(2rem, 11vw, 8.5rem)`。
+- 頁面主角是數字時可以放大：發射倒數、火星時鐘、火星距離與航海家一號的距離都隨視窗寬度放大，最大 6rem 到 8.5rem。
 
 ### Named Rules
 
@@ -160,26 +186,29 @@ components:
 
 ## Layout
 
-- 內容最寬 72rem（`max-w-6xl`）並置中，左右留白 16px，640px 以上 24px。
+- 內容最寬 72rem 並置中，左右留白 16px，640px 以上 24px。
 - 內容區塊以上方細線開始，間隔 48 到 64px。1024px 以上分兩欄（5fr 與 7fr）：左欄是標題與說明，捲動時留在畫面上；右欄是內容。
 - 斷點：640px、768px、1024px。1024px 以上顯示分類選單，較窄時改為漢堡選單。
 - 320px 寬不可以出現水平捲動。
+- 嵌入小工具（`/embed/*`）有自己的樣式表：顏色相同，字型用系統字型、字級較小，不適用這裡的字級。
 
 ## Elevation & Depth
 
-元件沒有陰影。層次靠細線與底色的深淺：頁面底色、`card` 與 `popover` 稍亮一階、滑過時用 `secondary`。浮在頁面上的面板加 1px 邊框；側邊選單後方的頁面蓋上 50% 的黑色。
+元件沒有陰影。層次靠細線與底色的深淺：頁面底色、稍亮一階的 `card`、滑過時的 `secondary`。浮在頁面上的面板加 1px 邊框；側邊選單後方的頁面蓋上 50% 的黑色。
 
 例外：主題選單仍是 shadcn 原本的淡陰影，尚未統一；圖上的文字有一圈底色描邊，可捲動區域的邊緣有淡出遮罩，兩者都是為了看清楚，不是裝飾。
 
 ## Shapes
 
-方角。`--radius` 是 0.25rem，但介面用到的 `rounded-none` 與 `rounded-sm` 算出來都是 0；圓形只用於天體、滑桿把手與標記點。主要圖形是圓：星圖的地平線、月面、行星，也是井口。
+方角。`--radius` 是 0.25rem，但介面用到的 `rounded-none` 與 `rounded-sm` 在預設字級下都是 0；圓形只用於天體、滑桿把手與標記點。主要圖形是圓：星圖的地平線、月面、行星，也是井口。
 
 ## Components
 
+`packages/ui` 裡的 card、tooltip、empty 等元件目前沒有頁面使用，樣式是 shadcn 預設值，不代表本站的樣子。
+
 ### Navigation
 
-安靜地標示位置。分類按鈕高 44px，文字是註記灰藍；目前所在的分類換成墨色並加上 2px 強調色底線。展開的面板有兩欄，每頁一個粗體名稱與一句說明。滑過只換底色，鍵盤焦點是往內縮 2px 的實線框。
+安靜地標示位置。分類按鈕高 44px，文字是註記灰藍，滑過時換底色、文字變墨色；目前所在的分類固定是墨色，並加上 2px 強調色底線。展開的面板有兩欄，每頁一個粗體名稱與一句說明。鍵盤焦點是往內縮 2px 的實線框。
 
 ### Mobile Menu
 
@@ -189,13 +218,20 @@ components:
 
 觀測城市選單高 44px、1px 邊框、方角、16px 文字。焦點時邊框換成 `ring` 色並加上 2px 外框。
 
+### Buttons
+
+- **實心**：頁面唯一的主要動作，例如送出生日、一起跳、穿越蟲洞。強調色底、高 44px、16px 文字。
+- **外框**：圖表與模擬的操作，例如播放、暫停與換日期。1px 邊框、高 44px、16px 文字。
+- **透明**：頁首的語言與主題按鈕，高 32px、12px 文字，比其他控制項的 44px 小，尚未統一。
+- 三種的焦點框都是 shadcn 原本的 1px 半透明外框，比連結與導覽的 2px 實線弱，也尚未統一。
+
+### Range Slider（代表元件）
+
+用在日月食、太陽系、黑洞、蟲洞與宇宙大小等需要拖曳的頁面。1px 的細線當軌道，24px 圓形把手是強調色、外圈 4px 頁面底色，點擊範圍高 44px；刻度畫在下方。
+
 ### Links
 
 內文連結保留底線，底線用邊框色，滑過時變成文字的顏色；焦點是 2px 實線框。
-
-### Buttons
-
-以透明底的 ghost 為主，滑過換底色。頁首的語言與主題按鈕高 32px，比導覽與表單的 44px 小，是目前還沒統一的地方。
 
 ### Content Section
 
