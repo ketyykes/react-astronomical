@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T00:11:11Z",
+  "generatedAt": "2026-12-29T03:32:14Z",
   "title": "Design System: 觀天 Skywell",
   "extensions": {
     "colorMeta": {
@@ -597,7 +597,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "內容區塊的標題。"
+        "purpose": "內容區塊的標題，以及首頁、行星與星座頁開頭的一句話結論。"
       },
       "title": {
         "displayName": "Title",
@@ -770,6 +770,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "72947c3de7cfdb919c6432397799ee1e5b6601be2a691624ed05074dbdff7fca"
+    "digest": "0a02147fc1d5b008dbf480273a99b49a543244119ebace7fa77c968a453cd63f"
   }
 }

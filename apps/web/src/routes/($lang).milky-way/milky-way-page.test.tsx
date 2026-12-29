@@ -39,10 +39,21 @@ function getAnswer(now: string, cityId: CityId, locale: Locale = "zh-TW"): strin
   return answer.slice(answer.indexOf(">") + 1, answer.indexOf("</div>")).replaceAll(/<[^>]+>/g, "");
 }
 
+test("milky_way_answer_assumes_clear_sky", () => {
+  // 時段沒有算進雲量，因此以雲少為前提，並連到雲量預報
+  const july = "2027-07-04T18:00:00+08:00";
+  expect(getAnswer(july, "taipei")).toMatch(/^雲少的話，今晚看得到。.*看今晚的雲量預報$/);
+  expect(getAnswer(july, "taipei", "en")).toMatch(
+    /^Yes, if the sky is clear tonight\. .*See tonight’s cloud forecast$/,
+  );
+  // 看不到時不受影響
+  expect(getAnswer("2026-12-28T18:00:00+08:00", "taipei")).toMatch(/^今晚在台北看不到/);
+});
+
 test("answer_covers_every_situation", () => {
   // 無月的七月
   expect(getAnswer("2027-07-04T18:00:00+08:00", "taipei")).toMatch(
-    /^今晚看得到。銀河最亮的部分（銀河中心）在 7月4日 20:1\d 到隔天 02:5\d 看得到，22:5\d 最高，在南方約 36 度高。月亮很細，不影響。/,
+    /可以看銀河最亮的部分（銀河中心）的時段是 7月4日 20:1\d 到隔天 02:5\d，22:5\d 最高，在南方約 36 度高。月亮很細，不影響。/,
   );
   // 凌晨還是同一晚
   expect(getAnswer("2027-07-05T01:00:00+08:00", "taipei")).toContain("7月4日 20:1");
@@ -64,6 +75,6 @@ test("answer_covers_every_situation", () => {
     /^倫敦緯度太高.*最高只到 9\.5 度，不到本站 10 度的標準，很難看到。.*天鵝座/,
   );
   expect(getAnswer("2027-07-04T18:00:00+10:00", "sydney", "en")).toMatch(
-    /^Yes, tonight\..* July 4, 18:2\d to .* the next day\. It is highest at .*, about 85° up in the north\./,
+    /^Yes, .* July 4, 18:2\d to .* the next day\. It is highest at .*, about 85° up in the north\./,
   );
 });
