@@ -35,3 +35,9 @@
 - [x] 4.5 RED: write tests `answer_names_the_best_hours`, `answer_moves_on_before_dawn`, `answer_explains_missing_forecasts`, `map_names_are_readable`, `navigation_fits_enlarged_text`
 - [x] 4.6 GREEN: 第一個畫面、三晚、比較表、地圖名稱與字級放大
 - [x] 4.7 公開 API、英文分享圖；e2e 換成 3、5、6、8 月的日期也通過
+
+## 5. 第二輪審查後的修正
+
+- [x] 5.1 RED: write tests `answer_treats_warnings_as_possible`, `answer_mentions_moonlight_in_the_best_hours`, `scandinavian_places_share_the_same_offset`，並補上雲量界線、短暫磁暴、快天亮的邊緣情形
+- [x] 5.2 GREEN: 挑最好的一段、預警最多是有機會、雲量涵蓋以整晚計算、月光只看最好的時段
+- [x] 5.3 用語：月面照亮、天已經黑了、每一級 Kp 的極光帶位置
