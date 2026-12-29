@@ -15,13 +15,14 @@
 
 ### Requirement: 今晚的行星
 
-| Test name                              | Scenario         | Assertion                                                                                   | Why first                        | Tier |
-| -------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------- | -------------------------------- | ---- |
-| `planet_nights_match_tonight`          | 與首頁一致       | 5 個城市加上 2027-11-09，兩個函式的名單相同                                                 | 兩種計算要相同                   | unit |
-| `opposition_night_is_all_night`        | 衝的當晚整夜可見 | 既有測試維持通過                                                                            | 既有行為                         | unit |
-| `hidden_planet_has_reason`             | 整夜看不到       | 台北 2027-11-08 的金星 → `tooBrief`；其他原因不變                                           | 原因要正確                       | unit |
-| `planet_windows_meet_visibility_rules` | 整夜看不到       | 列出的時段至少 5 分鐘；看不到的行星，每 5 分鐘取樣最多一次高於 10 度，而且原因是 `tooBrief` | 以獨立取樣確認名單沒有多也沒有少 | unit |
-| `planet_cloud_range_covers_its_window` | 在天上時是陰天   | 既有測試維持通過                                                                            | 既有行為                         | unit |
+| Test name                              | Scenario         | Assertion                                                                                             | Why first                                  | Tier |
+| -------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---- |
+| `planet_nights_match_tonight`          | 與首頁一致       | 5 個城市加上 2027-11-09，兩個函式的名單相同                                                           | 兩種計算要相同                             | unit |
+| `opposition_night_is_all_night`        | 衝的當晚整夜可見 | 既有測試維持通過                                                                                      | 既有行為                                   | unit |
+| `hidden_planet_has_reason`             | 整夜看不到       | 台北 2027-11-08 的金星 → `tooBrief`；其他原因不變                                                     | 原因要正確                                 | unit |
+| `planet_windows_meet_visibility_rules` | 整夜看不到       | 列出的時段至少 5 分鐘；看不到的行星，每 5 分鐘取樣最多一次高於 10 度，而且原因是 `tooBrief`           | 以獨立取樣確認名單沒有多也沒有少           | unit |
+| `planets_page_answers_tonight`         | 整夜看不到       | 頁面上看不到的行星都寫出原因，包含「不到 5 分鐘」；另以平移的時鐘在台北 2027-11-08 與 2028-10-22 跑過 | 這種夜晚約占一成，測試不能只在其他日子通過 | e2e  |
+| `planet_cloud_range_covers_its_window` | 在天上時是陰天   | 既有測試維持通過                                                                                      | 既有行為                                   | unit |
 
 ### Requirement: 行星大事
 
