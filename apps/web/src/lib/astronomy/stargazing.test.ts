@@ -7,6 +7,8 @@ import type { WeatherForecast } from "@/lib/weather.server";
 const HOUR = 3_600_000;
 const taipei = resolveCity("taipei");
 const london = resolveCity("london");
+const newYork = resolveCity("new-york");
+const sydney = resolveCity("sydney");
 // 台北 1/7 新月前後，夜裡大多沒有月亮
 const noMoonAfternoon = new Date("2027-01-07T15:00:00+08:00");
 
@@ -53,20 +55,20 @@ describe("每晚的判斷", () => {
       "one_clear_hour",
       [80, 80, 10, 80, 80, 80, 80, 80, 80, 80, 80],
       "mixed",
-      "07T20:00",
+      "07T21:00",
       "07T22:00",
-      45,
+      10,
     ],
     // 不到 70% 就不算整晚多雲
     [
       "just_below_70",
       [70, 70, 70, 70, 70, 69.9, 70, 70, 70, 70, 70],
       "mixed",
-      "07T23:00",
+      "08T00:00",
       "08T01:00",
-      69.95,
+      69.9,
     ],
-    ["exactly_70_percent", Array(11).fill(70), "poor", null, null, null],
+    ["overcast_night_is_poor", Array(11).fill(70), "poor", null, null, null],
     // 有兩段時取雲量較少的一段
     [
       "clearest_run_wins",
@@ -81,9 +83,27 @@ describe("每晚的判斷", () => {
       "dawn_cuts_last_hour",
       [80, 80, 80, 80, 80, 80, 80, 80, 80, 10, 10],
       "mixed",
+      "08T04:00",
       null,
+      10,
+    ],
+    // 台北 2026-12-29 的實際預報：3 點還是陰天，放晴不到兩小時
+    [
+      "window_excludes_cloudy_hours",
+      [100, 100, 100, 100, 98, 100, 100, 100, 98, 60, 60],
+      "mixed",
+      "08T04:00",
       null,
-      null,
+      60,
+    ],
+    // 連續三小時不到 70%，取其中雲最少的兩小時
+    [
+      "clearest_two_hours_of_a_long_run",
+      [44, 21, 56, 92, 92, 98, 100, 97, 100, 100, 100],
+      "mixed",
+      "07T19:00",
+      "07T21:00",
+      32.5,
     ],
     ["whole_night_clear", Array(11).fill(0), "good", "07T19:00", null, 0],
   ])("night_rating_follows_cloud_rules %s", (_, clouds, rating, start, end, cloud) => {
@@ -104,6 +124,73 @@ describe("每晚的判斷", () => {
     if (cloud !== null) {
       expect(night.window?.cloud).toBeCloseTo(cloud, 5);
     }
+  });
+
+  test("short_clear_stretch_is_reported", () => {
+    // 倫敦 2026-12-28 的實際預報：只有天亮前 43 分鐘放晴
+    const now = new Date("2026-12-29T02:48:00Z");
+    const forecast = createForecast("2026-12-29T02:00:00Z", [76, 97, 100, 84, 6]);
+    const { rating, window, dark } = getStargazing(now, london, forecast).nights[0];
+
+    expect(rating).toBe("mixed");
+    expect(window).toEqual({ start: new Date("2026-12-29T06:00:00Z"), end: dark.end, cloud: 6 });
+  });
+
+  test("last_minutes_before_dawn_do_not_count", () => {
+    // 紐約 2026-12-28 的實際預報：只有天亮前 14 分鐘不到 70%
+    const forecast = createForecast(
+      "2026-12-28T21:00:00-05:00",
+      [100, 100, 100, 100, 99, 99, 85.2, 95, 94, 34],
+    );
+    const getNight = (time: string) =>
+      getStargazing(new Date(`2026-12-${time}:00-05:00`), newYork, forecast).nights[0];
+
+    expect(getNight("28T21:48")).toMatchObject({
+      rating: "poor",
+      window: null,
+      minCloud: 85.2,
+      cloudyFrom: new Date("2026-12-28T21:00:00-05:00"),
+      briefBreak: new Date("2026-12-29T06:00:00-05:00"),
+    });
+    // 只剩這 14 分鐘時，就照實說
+    expect(getNight("29T06:02")).toMatchObject({
+      rating: "mixed",
+      window: { cloud: 34 },
+      cloudyFrom: null,
+      briefBreak: null,
+    });
+  });
+
+  test("first_minutes_after_dark_count", () => {
+    // 雪梨 2026-12-30 的實際預報：21:13 天黑，只有 21 點那個小時不到 70%
+    const forecast = createForecast("2026-12-30T21:00:00+11:00", [64, ...Array(7).fill(100)]);
+    const now = new Date("2026-12-30T17:00:00+11:00");
+    const { rating, window, dark } = getStargazing(now, sydney, forecast).nights[0];
+
+    expect(rating).toBe("mixed");
+    expect(window).toEqual({
+      start: dark.start,
+      end: new Date("2026-12-30T22:00:00+11:00"),
+      cloud: 64,
+    });
+  });
+
+  test("breaks_need_thirty_minutes", () => {
+    // 台北 2027-01-07 約 18:16 天黑，5:43 天亮；21 點那個小時放晴
+    const forecast = createForecast(
+      "2027-01-07T18:00:00+08:00",
+      [80, 80, 80, 40, 80, 80, 80, 80, 80, 80, 80, 80],
+    );
+    const getNight = (time: string) =>
+      getStargazing(new Date(`2027-01-07T${time}:00+08:00`), taipei, forecast).nights[0];
+
+    expect(getNight("21:30")).toMatchObject({ rating: "mixed", window: { cloud: 40 } });
+    expect(getNight("21:31")).toMatchObject({
+      rating: "poor",
+      minCloud: 80,
+      cloudyFrom: taipeiTime("07T22:00"),
+      briefBreak: taipeiTime("07T21:00"),
+    });
   });
 
   test("window_ends_when_darkness_ends", () => {
@@ -166,6 +253,9 @@ describe("每晚的判斷", () => {
     // 約 5:43 天亮
     expect(getNight("03:30", 10)).toMatchObject({ rating: "good", isTooLate: false });
     expect(getNight("04:10", 10)).toMatchObject({ rating: "mixed", isTooLate: true });
+    // 剩不到 30 分鐘，但整段都放晴
+    expect(getNight("05:25", 10)).toMatchObject({ rating: "mixed", isTooLate: true });
+    expect(getNight("05:25", 90)).toMatchObject({ rating: "poor", minCloud: 90 });
     // 雲本來就多，不是時間的問題
     expect(getNight("04:10", 50)).toMatchObject({ rating: "mixed", isTooLate: false });
   });

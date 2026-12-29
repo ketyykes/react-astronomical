@@ -124,6 +124,11 @@ function NightRow({
             })}
           </Fact>
         </dl>
+        {night.briefBreak && (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t("sky:briefBreak")}
+          </p>
+        )}
         {forecastEnd && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground tabular-nums">
             {t("nights.partial", { time: formatTime(forecastEnd, locale, city.timeZone) })}

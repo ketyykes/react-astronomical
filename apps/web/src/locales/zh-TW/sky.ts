@@ -47,6 +47,8 @@ export default {
     overnight: "{{start}} 到隔天 {{end}}",
     early: "隔天凌晨 {{start}} 到 {{end}}",
   },
+  // 整晚多雲、但有短暫放晴時的補充
+  briefBreak: "不到 30 分鐘的放晴沒有算進去。",
   constellations: {
     and: "仙女座",
     aqr: "寶瓶座",
@@ -108,6 +110,7 @@ export default {
   planets: Record<NakedEyePlanet, string>;
   windows: Record<NightWindowKind, string>;
   nightWindows: Record<NightWindowKind, string>;
+  briefBreak: string;
   constellations: Record<ConstellationId, string>;
   stars: Record<NamedStarId, string>;
 };

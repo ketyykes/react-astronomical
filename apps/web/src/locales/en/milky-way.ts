@@ -16,7 +16,7 @@ export default {
   },
   answer: {
     visible:
-      "Yes, tonight. The brightest part of the Milky Way, its center, is visible {{window}}. It is highest at {{time}}, {{height}} in the {{direction}}.",
+      "Yes, if the sky is clear tonight. The brightest part of the Milky Way, its center, is visible {{window}}. It is highest at {{time}}, {{height}} in the {{direction}}.",
     over: "Tonight’s chance to see the brightest part of the Milky Way, its center, is over: {{window}}.",
     hidden:
       "Not tonight. From {{city}} you can’t see the brightest part of the Milky Way, its center: {{reason}}.",

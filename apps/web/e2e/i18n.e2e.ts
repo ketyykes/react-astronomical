@@ -16,11 +16,11 @@ test.beforeEach(async ({ page }) => {
 test("伺服器依網址渲染對應語系", async ({ request }) => {
   const zhTW = await (await request.get("/")).text();
   expect(zhTW).toContain('<html lang="zh-TW"');
-  expect(zhTW).toContain("今晚看得到的行星");
+  expect(zhTW).toContain("今晚在天上的行星");
 
   const en = await (await request.get("/en")).text();
   expect(en).toContain('<html lang="en"');
-  expect(en).toContain("Planets visible tonight");
+  expect(en).toContain("Planets in the sky tonight");
 });
 
 test("切換語言時保留目前頁面，且沒有 hydration 錯誤", async ({ page }) => {

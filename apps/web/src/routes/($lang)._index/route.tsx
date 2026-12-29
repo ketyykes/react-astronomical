@@ -3,17 +3,20 @@ import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { NightModeButton } from "@/components/night-mode-button";
+import { TonightOutlook } from "@/components/tonight-outlook";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
+import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
-import { getStargazingTonight } from "@/lib/astronomy/stargazing.server";
-import { getTonight } from "@/lib/astronomy/tonight.server";
+import { getPlanetsTonight, getTonightOutlook } from "@/lib/astronomy/tonight-outlook.server";
+import { getTonightMoon } from "@/lib/astronomy/tonight.server";
 import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
 import { getCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { getTodaysHistory } from "@/lib/history/history.server";
+import { getNakedEyePlanets } from "@/lib/naked-eye-planets";
 import { buildMeta, getOrigin } from "@/lib/seo";
 import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
@@ -25,9 +28,9 @@ import "@/locales/texts/home";
 import "@/locales/texts/lab";
 import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
+import "@/locales/texts/tonight";
 
 import type { Route } from "./+types/route";
-import { CloudLine } from "./components/cloud-line";
 import { ExperimentLinks } from "./components/experiment-links";
 import { HistoryLine } from "./components/history-line";
 import { PlanetTable } from "./components/planet-table";
@@ -47,27 +50,29 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   const pendingForecast =
     url.origin === WARM_UP_ORIGIN ? null : getForecast(city, now, QUICK_WAIT_MS);
 
-  const tonight = getTonight(now, city);
+  const night = getPlanetNight(now, city);
   const history = getTodaysHistory(now, city);
   const isToday = history.events.length > 0;
   // 同一天有多則時，首頁只放最早的一則
   const [event] = isToday ? history.events : history.next.events;
   const chart = getSkyChart(now, city);
-  const events = getUpcomingItems(now, city, tonight.sunrise, EVENT_COUNT);
+  const events = getUpcomingItems(now, city, night.sunrise, EVENT_COUNT);
 
   const forecast = await pendingForecast;
-  const night = forecast && getStargazingTonight(now, city, forecast);
+  const outlook = getTonightOutlook(now, city, forecast, night);
+  const planets = getPlanetsTonight(now, city, night.planets, outlook, forecast);
 
   return {
     city,
-    tonight,
-    // 逐時資料只有觀星預報頁使用
-    clouds: night && {
-      date: night.date,
-      rating: night.rating,
-      window: night.window,
-      minCloud: night.minCloud,
+    tonight: {
+      sunset: night.sunset,
+      duskEnd: night.duskEnd,
+      dawnStart: night.dawnStart,
+      sunrise: night.sunrise,
+      moon: getTonightMoon(now, city),
     },
+    outlook,
+    planets: getNakedEyePlanets(planets),
     chart,
     events,
     calendarYear: getCalendarYear(now, city),
@@ -102,7 +107,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, clouds, chart, events, calendarYear, history } = loaderData;
+  const { city, tonight, outlook, planets, chart, events, calendarYear, history } = loaderData;
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const chartMoment = {
@@ -119,9 +124,9 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
             {t(titleKey, { city: t(`cities:${city.id}`) })}
           </h1>
           <CityPicker cityId={city.id} />
-          <TonightSummary tonight={tonight} city={city} />
-          {clouds && <CloudLine clouds={clouds} city={city} />}
+          <TonightOutlook outlook={outlook} planets={planets} city={city} />
           {chart.isLive && <NightModeButton />}
+          <TonightSummary tonight={tonight} city={city} />
           <p>
             <Trans
               t={t}
@@ -158,7 +163,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
         />
       </div>
       <TonightTimes tonight={tonight} city={city} />
-      <PlanetTable planets={tonight.planets} city={city} />
+      <PlanetTable planets={planets} city={city} />
       <UpcomingEvents
         events={events}
         calendarYear={calendarYear}

@@ -16,17 +16,6 @@ export default {
     brightNight:
       "On the night of {{date}}, the Sun sets in {{city}} at {{sunset}} and the sky never gets fully dark.",
     moon: "The Moon is in its {{phase}} phase, {{percent}}% lit.",
-    planets: "You can see {{planets}} tonight.",
-    noPlanets: "No planets are easy to see tonight.",
-  },
-  cloud: {
-    good: "Tonight is good for stargazing: the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
-    mixed:
-      "Tonight is hit or miss for stargazing: the clearest time is {{window}}, with {{cloud}}% cloud cover on average.",
-    poor: "Tonight is not good for stargazing: cloud cover is forecast to stay at or above {{cloud}}% after dark.",
-    overcast:
-      "Tonight is not good for stargazing: the sky is forecast to stay fully overcast after dark.",
-    details: "See clouds hour by hour",
   },
   more: "To learn the constellations, see <constellations>which ones are up tonight</constellations>. You can also check <milkyWay>whether the Milky Way is visible</milkyWay> or see <birthday>the sky the night you were born</birthday>.",
   history: {
@@ -69,14 +58,14 @@ export default {
     none: "Not tonight",
   },
   planets: {
-    title: "Planets visible tonight",
-    note: "The best time is when the planet is highest while the sky is dark. For magnitude, lower numbers are brighter.",
+    title: "Planets in the sky tonight",
+    note: "The best time is when the planet is highest while the sky is dark enough to see it. For magnitude, lower numbers are brighter. Below each name is when the planet is up, or its current state once the sky is dark enough; clouds are not taken into account.",
     name: "Planet",
     bestTime: "Best time",
     direction: "Direction",
     altitude: "Altitude",
     magnitude: "Magnitude",
-    empty: "No planet climbs above 10° while the sky is dark tonight.",
+    empty: "No planet climbs above 10° while the sky is dark enough tonight.",
     guide: "See when each planet is up",
     map: "See where the planets are in the solar system now",
   },

@@ -39,8 +39,8 @@ export default {
     overhead: "幾乎在頭頂，仰角約 {{altitude}} 度",
   },
   answer: {
-    visible_one: "{{date}}這一晚，在{{city}}用肉眼看得到 {{count}} 顆行星：{{groups}}。",
-    visible_other: "{{date}}這一晚，在{{city}}用肉眼看得到 {{count}} 顆行星：{{groups}}。",
+    visible_one: "{{date}}這一晚，{{city}}的天空有 {{count}} 顆肉眼可見的行星：{{groups}}。",
+    visible_other: "{{date}}這一晚，{{city}}的天空有 {{count}} 顆肉眼可見的行星：{{groups}}。",
     none: "{{date}}這一晚，在{{city}}用肉眼看不到任何一顆行星，原因列在下方清單裡。",
     groups: {
       evening: "傍晚有{{planets}}",
@@ -48,12 +48,9 @@ export default {
       midnight: "深夜有{{planets}}",
       morning: "清晨有{{planets}}",
     },
-    // 清晨那組若在午夜前就看得到，標出從幾點開始；深夜那組與要用雙筒望遠鏡的標出起訖
+    // 清晨那組若在午夜前就升得夠高，標出從幾點開始；深夜那組標出起訖
     since: "{{planet}}（{{start}} 起）",
     during: "{{planet}}（{{start}} 到 {{end}}）",
-    brightest: "最亮的是{{planet}}，{{date}} {{time}} 位置最高，{{position}}。",
-    only: "它在 {{date}} {{time}} 位置最高，{{position}}。",
-    faint: "{{planets}}也在天上，但要在沒有光害的地方用雙筒望遠鏡找。",
   },
   map: "看行星現在在太陽系的哪裡",
   exoplanets: "看所有已知的系外行星",
@@ -64,12 +61,12 @@ export default {
     skyWithoutDarkness:
       "{{sunsetDate}} {{sunset}} 日落，整夜天色都不會全暗，{{sunriseDate}} {{sunrise}} 日出。",
     label:
-      "{{city}}今晚的行星時間軸，橫軸是日落到日出，畫出{{planets}}看得到的時段。詳細時刻列在下方清單。",
+      "{{city}}今晚的行星時間軸，橫軸是日落到日出，畫出{{planets}}在天上的時段。詳細時刻列在下方清單。",
     sunset: "日落 {{time}}",
     sunrise: "日出 {{time}}",
     now: "現在 {{time}}",
     legend: {
-      nakedEye: "肉眼看得到",
+      nakedEye: "肉眼可見",
       binoculars: "需要雙筒望遠鏡以上",
       best: "位置最高",
       bright: "天還亮",
@@ -80,22 +77,25 @@ export default {
   },
   list: {
     title: "七顆行星今晚怎麼找",
-    note: "時刻是{{city}}當地時間。仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度。看得到的時段偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。",
+    note: "時刻是{{city}}當地時間。「在天上」是指天色夠暗、而且仰角 10 度以上；手臂伸直，一個拳頭約 10 度。這段時間偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。雲量是這段時間預報的最低與最高值，夜裡只算剩下的部分。",
     telescope:
       "五顆肉眼行星都不需要望遠鏡。如果有小型天文望遠鏡，還能看到土星環、木星的四顆大衛星，以及金星像月亮一樣的盈虧。",
     periods: { evening: "傍晚", allNight: "整夜", midnight: "深夜", morning: "清晨" },
     hidden: "今晚看不到",
-    when: "<start>{{start}}</start> 到 <end>{{end}}</end> 看得到，<best>{{best}}</best> 位置最高，{{position}}。",
+    // 天色夠暗時，還在天上的行星現在的位置
+    now: "現在{{position}}",
+    when: "<start>{{start}}</start> 到 <end>{{end}}</end> 在天上，<best>{{best}}</best> 位置最高，{{position}}。",
     reasons: {
       nearSun: "離太陽太近，被日光蓋過。",
       noDarkness: "這個季節整夜天色都不會全暗，看不到這麼暗的行星。",
-      belowHorizon: "天黑的時候都在地平線下。",
-      tooLow: "天黑的時候位置太低，仰角不到 10 度。",
+      belowHorizon: "天色夠暗的時候都在地平線下。",
+      tooLow: "天色夠暗的時候位置太低，仰角不到 10 度。",
     },
     magnitude: "亮度",
     magnitudeValue: "{{magnitude}} 等",
     constellation: "星座",
     equipment: "器材",
+    cloud: "雲量",
     equipments: { nakedEye: "肉眼", binoculars: "雙筒望遠鏡以上" },
   },
   events: {
@@ -168,9 +168,11 @@ export default {
   sources: {
     title: "資料來源與限制",
     engine:
-      "行星的位置、亮度與看得到的時段，由 <engine>Astronomy Engine</engine> 在開啟頁面時依城市計算；行星大事的時刻也用它事先算好。",
+      "行星的位置、亮度與在天上的時段，由 <engine>Astronomy Engine</engine> 在開啟頁面時依城市計算；行星大事的時刻也用它事先算好。",
     rules:
-      "「看得到」是指仰角至少 10 度，而且天色夠暗：肉眼行星以太陽低於地平線 6 度為準，天王星和海王星以低於 18 度（天色全暗）為準。亮度是視星等，數字越小越亮。相合只列五顆肉眼行星之間小於 5 度的。",
-    limits: "這裡沒有考慮天氣、光害、地形與大樓遮擋，出門前請再看一下天氣預報。",
+      "「在天上」是指仰角至少 10 度，而且天色夠暗：肉眼行星以太陽低於地平線 6 度為準，天王星和海王星以低於 18 度（天色全暗）為準。亮度是視星等，數字越小越亮。相合只列五顆肉眼行星之間小於 5 度的。",
+    weather:
+      "開頭的結論和每顆行星的雲量，依<met>挪威氣象局（MET Norway）</met>的雲量預報整理，以 <license>CC BY 4.0</license> 授權；判斷標準寫在<stargazing>觀星天氣</stargazing>頁。",
+    limits: "在天上的時段沒有算進雲量，預報也可能不準。這裡沒有考慮光害、霧霾、地形與大樓遮擋。",
   },
 };

@@ -1,13 +1,12 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import { PlanetGlyph } from "@/components/planet-glyph";
+import { PlanetStateText } from "@/components/planet-state-text";
 import { useLocale } from "@/hooks/use-locale";
-import type {
-  HiddenPlanetNight,
-  PlanetNight,
-  VisiblePlanetNight,
-} from "@/lib/astronomy/planets.server";
+import type { HiddenPlanetNight } from "@/lib/astronomy/planets.server";
+import type { PlanetTonight } from "@/lib/astronomy/tonight-outlook.server";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
@@ -17,7 +16,13 @@ import { getPositionText } from "../planet-text";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 
-export function PlanetList({ planets, city }: { planets: PlanetNight["planets"]; city: City }) {
+export function PlanetList({
+  planets,
+  city,
+}: {
+  planets: (PlanetTonight | HiddenPlanetNight)[];
+  city: City;
+}) {
   const { t } = useTranslation(["planets", "cities"]);
 
   return (
@@ -46,10 +51,11 @@ export function PlanetList({ planets, city }: { planets: PlanetNight["planets"];
   );
 }
 
-function VisiblePlanet({ planet, city }: { planet: VisiblePlanetNight; city: City }) {
+function VisiblePlanet({ planet, city }: { planet: PlanetTonight; city: City }) {
   const { t } = useTranslation(["planets", "common", "cities"]);
   const { locale } = useLocale();
   const { id, start, end, bestTime, period, magnitude, constellation, equipment } = planet;
+  const { current, clouds } = planet;
   const { timeZone } = city;
 
   const getMoment = (date: Date) =>
@@ -63,6 +69,21 @@ function VisiblePlanet({ planet, city }: { planet: VisiblePlanetNight; city: Cit
         <h3 className="text-lg font-bold">{t(`names.${id}`)}</h3>{" "}
         <span className="text-sm">{t(`list.periods.${period}`)}</span>
       </div>
+      {current && (
+        <p
+          data-testid="planet-state"
+          className={cn(
+            "mt-1 leading-relaxed tabular-nums",
+            current.state === "up" ? "font-bold" : "text-muted-foreground",
+          )}
+        >
+          {current.state === "up" ? (
+            t("list.now", { position: getPositionText(t, current) })
+          ) : (
+            <PlanetStateText planet={planet} city={city} />
+          )}
+        </p>
+      )}
       <p className="mt-1 leading-relaxed text-pretty tabular-nums">
         <Trans
           t={t}
@@ -92,9 +113,19 @@ function VisiblePlanet({ planet, city }: { planet: VisiblePlanetNight; city: Cit
         <div>
           <dt>{t("list.equipment")}</dt> <dd>{t(`list.equipments.${equipment}`)}</dd>
         </div>
+        {clouds && (
+          <div>
+            <dt>{t("list.cloud")}</dt> <dd>{formatCloudRange(clouds)}</dd>
+          </div>
+        )}
       </dl>
     </>
   );
+}
+
+function formatCloudRange(clouds: { min: number; max: number }): string {
+  const [min, max] = [Math.round(clouds.min), Math.round(clouds.max)];
+  return min === max ? `${min}%` : `${min}–${max}%`;
 }
 
 function HiddenPlanet({ planet: { id, reason } }: { planet: HiddenPlanetNight }) {

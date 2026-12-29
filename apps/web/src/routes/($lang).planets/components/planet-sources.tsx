@@ -1,10 +1,13 @@
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
+import { useCityPath } from "@/hooks/use-city-path";
 
 export function PlanetSources() {
   const { t } = useTranslation("planets");
+  const getCityPath = useCityPath();
 
   return (
     <ContentSection title={t("sources.title")}>
@@ -17,6 +20,24 @@ export function PlanetSources() {
           />
         </p>
         <p>{t("sources.rules")}</p>
+        <p>
+          <Trans
+            t={t}
+            i18nKey="sources.weather"
+            components={{
+              met: (
+                <SourceLink href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" />
+              ),
+              license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
+              stargazing: (
+                <Link
+                  to={getCityPath("/stargazing")}
+                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                />
+              ),
+            }}
+          />
+        </p>
         <p>{t("sources.limits")}</p>
       </div>
     </ContentSection>

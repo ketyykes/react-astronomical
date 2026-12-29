@@ -2,23 +2,35 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
 import { ConstellationSources } from "@/components/constellation-sources";
+import { TonightOutlook } from "@/components/tonight-outlook";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getTonightOutlook } from "@/lib/astronomy/tonight-outlook.server";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/constellations";
+import "@/locales/texts/sky";
+import "@/locales/texts/tonight";
 
 import type { Route } from "./+types/route";
 import { ConstellationBrowser } from "./components/constellation-browser";
 import { ListAnswer } from "./components/list-answer";
 import { getConstellationList } from "./constellation-list.server";
 
-export function loader({ url, params }: Route.LoaderArgs) {
+export async function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
+  const now = new Date();
 
-  return { city, list: getConstellationList(new Date(), city, locale) };
+  const forecast = await getForecast(city, now, QUICK_WAIT_MS);
+  const outlook = getTonightOutlook(now, city, forecast);
+  return {
+    city,
+    outlook,
+    list: getConstellationList(now, city, locale, outlook),
+  };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -42,7 +54,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Constellations({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["constellations", "cities"]);
-  const { city, list } = loaderData;
+  const { city, outlook, list } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -58,7 +70,10 @@ export default function Constellations({ loaderData }: Route.ComponentProps) {
           </h1>
           <CityPicker cityId={city.id} />
         </div>
-        <ListAnswer list={list} city={city} />
+        <div className="space-y-4">
+          <TonightOutlook outlook={outlook} city={city} />
+          <ListAnswer list={list} city={city} />
+        </div>
       </div>
       <ConstellationBrowser list={list} city={city} />
       <ConstellationSources />

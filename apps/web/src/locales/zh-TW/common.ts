@@ -18,7 +18,7 @@ export default {
     },
     // 選單裡的簡短名稱與說明
     pages: {
-      home: { name: "今晚的星空", note: "此刻的星圖、日落與天黑時刻" },
+      home: { name: "今晚的星空", note: "此刻的星圖、日落與全黑時刻" },
       stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
       moon: { name: "月相", note: "今天的月亮與每月月曆" },

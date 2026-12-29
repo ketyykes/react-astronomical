@@ -20,7 +20,7 @@ const nightSchema = z.object({
   rating: z
     .enum(["good", "mixed", "poor", "unknown"])
     .describe(
-      "good: at least 2 consecutive dark hours below 30% cloud cover; poor: every dark hour at 70% or more; mixed: anything else; unknown: the dark hours are over or the forecast covers too little of them",
+      "good: at least 2 consecutive dark hours below 30% cloud cover; poor: at 70% or more, apart from breaks shorter than 30 minutes; mixed: anything else, including less than 30 minutes of darkness left if all of it is below 70%; unknown: the dark hours are over or the forecast covers too little of them",
     ),
   isOver: z.boolean().describe("True if the dark hours of this night have already ended"),
   hasDarkness: z
@@ -42,11 +42,15 @@ const nightSchema = z.object({
         ),
     })
     .nullable()
-    .describe("Clearest period among the dark hours still to come; null if poor or unknown"),
+    .describe(
+      "Clearest period among the dark hours still to come, leaving out any at 70% cloud cover or more; null if poor or unknown",
+    ),
   lowestCloudPercent: z
     .number()
     .nullable()
-    .describe("Lowest hourly cloud cover in the dark hours still to come, rounded down"),
+    .describe(
+      "Lowest hourly cloud cover in the dark hours still to come, rounded down; if poor, breaks shorter than 30 minutes are not counted",
+    ),
   forecastEnd: timeSchema
     .nullable()
     .describe("When the hourly forecast ends, if it covers only part of the dark hours"),

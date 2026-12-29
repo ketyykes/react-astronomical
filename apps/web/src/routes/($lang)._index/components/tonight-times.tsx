@@ -2,13 +2,13 @@ import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
-import type { Tonight } from "@/lib/astronomy/tonight.server";
+import type { NightTimes } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import { NightBand } from "./night-band";
 
-export function TonightTimes({ tonight, city }: { tonight: Tonight; city: City }) {
+export function TonightTimes({ tonight, city }: { tonight: NightTimes; city: City }) {
   const { t } = useTranslation(["home", "cities"]);
   const { locale } = useLocale();
 

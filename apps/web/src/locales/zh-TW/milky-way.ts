@@ -16,8 +16,9 @@ export default {
     both: "{{hours}} 小時 {{minutes}} 分",
   },
   answer: {
+    // 時段沒有算進雲量
     visible:
-      "今晚看得到。銀河最亮的部分（銀河中心）在 {{window}} 看得到，{{time}} 最高，在{{direction}}方{{height}}。",
+      "雲少的話，今晚看得到。可以看銀河最亮的部分（銀河中心）的時段是 {{window}}；它 {{time}} 最高，在{{direction}}方{{height}}。",
     over: "今晚可以看銀河最亮的部分（銀河中心）的時段已經過了：{{window}}。",
     hidden: "今晚在{{city}}看不到銀河最亮的部分（銀河中心）：{{reason}}。",
     low: "{{city}}緯度太高，銀河最亮的部分（銀河中心）整年都很低，最高只到 {{altitude}} 度，不到本站 10 度的標準，很難看到。要到北緯 51 度以南，它才會超過 10 度。",
