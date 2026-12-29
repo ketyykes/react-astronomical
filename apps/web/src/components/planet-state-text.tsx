@@ -6,7 +6,7 @@ import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
 /** 天色夠暗時，一顆行星目前的狀態，例如「現在在天上」「05:19 起」；其他時候不顯示 */
-export function PlanetState({
+export function PlanetStateText({
   planet: { start, current },
   city,
 }: {

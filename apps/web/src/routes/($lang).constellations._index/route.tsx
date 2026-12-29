@@ -29,7 +29,7 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   return {
     city,
     outlook,
-    list: getConstellationList(now, city, locale, outlook.stage === "during"),
+    list: getConstellationList(now, city, locale, outlook),
   };
 }
 

@@ -90,7 +90,7 @@ test("constellation_list_groups_by_visibility", async ({ page, request, baseURL 
   expect(getOutlook(html)[0]).toMatch(/^(今晚|現在|天快亮了).+/);
   expect(getOutlook(html).join("")).not.toContain("行星");
   const [, count] =
-    /\d{1,2}月\d{1,2}日這一晚，在台北有 (\d+) 個星座升得夠高。(?:現在)?最容易認的是[^。]+座[^。]*。/.exec(
+    /\d{1,2}月\d{1,2}日這一晚，在台北有 (\d+) 個星座升得夠高。(?:現在|雲最少的時段，)?最容易認的是[^。]+座[^。]*。/.exec(
       getText(html),
     )!;
 

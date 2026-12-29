@@ -105,7 +105,8 @@ export default {
     answer:
       "On the night of {{date}}, {{count}} constellations climb at least 10° above the horizon in {{city}}.",
     easy: {
-      tonight: "The easiest to spot are <constellations/>.",
+      night: "The easiest to spot are <constellations/>.",
+      window: "The easiest to spot during the clearest time: <constellations/>.",
       now: "The easiest to spot right now: <constellations/>.",
       note: " ({{note}})",
       highestAt: "highest at {{time}}",
@@ -196,8 +197,7 @@ export default {
     note: {
       center: "“Highest” refers to the center of the constellation.",
       star: "“Highest” refers to {{star}}.",
-      months:
-        "Months are based on 9 p.m., or on the time the sky gets dark enough if that is later.",
+      months: "Months are based on 9 p.m., or on the time it gets dark if that is later.",
       altitude: "A fist at arm's length covers about 10° of sky.",
     },
     chart: {

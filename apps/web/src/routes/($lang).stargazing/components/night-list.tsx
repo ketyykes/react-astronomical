@@ -124,7 +124,7 @@ function NightRow({
             })}
           </Fact>
         </dl>
-        {night.hasBriefBreak && (
+        {night.briefBreak && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {t("sky:briefBreak")}
           </p>

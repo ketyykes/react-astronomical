@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { findCity } from "./fixtures/find-city";
-import { getOutlook } from "./fixtures/outlook";
+import { getOutlook, getOutlookHtml } from "./fixtures/outlook";
 import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 const PAGES = ["/", "/planets", "/constellations"];
@@ -14,7 +14,7 @@ test("three_pages_share_one_conclusion", async ({ request }) => {
       const outlooks = await Promise.all(
         PAGES.map(async (path) => {
           const html = await (await request.get(`${lang}${path}?city=${city}`)).text();
-          expect(html, `${lang}${path} ${city}`).toContain(
+          expect(getOutlookHtml(html), `${lang}${path} ${city}`).toContain(
             `href="${lang}/stargazing?city=${city}"`,
           );
           return getOutlook(html);

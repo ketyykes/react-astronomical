@@ -88,7 +88,11 @@ export function NightChart({
                   x={getX(time)}
                   width={hourWidth}
                   cloud={cloud}
-                  isBest={window !== null && time >= window.start && time < window.end}
+                  isBest={
+                    window !== null &&
+                    time.getTime() + HOUR > window.start.getTime() &&
+                    time < window.end
+                  }
                 />
               )}
             </g>

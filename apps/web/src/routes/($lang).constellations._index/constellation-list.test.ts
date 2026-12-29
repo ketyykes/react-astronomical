@@ -15,7 +15,7 @@ describe("星座列表", () => {
           now,
           city,
           "zh-TW",
-          false,
+          { stage: "before", window: null },
         );
         const tonightItems = tonight.flatMap(({ items }) => items);
         const label = `${city.id} ${month + 1}`;
@@ -37,7 +37,10 @@ describe("星座列表", () => {
 
   test("night_highlights_are_still_up", () => {
     const getHighlights = (time: string, cityId: string) =>
-      getConstellationList(new Date(time), resolveCity(cityId), "zh-TW", true).highlights;
+      getConstellationList(new Date(time), resolveCity(cityId), "zh-TW", {
+        stage: "during",
+        window: null,
+      }).highlights;
 
     // 台北 12 月底半夜，天鵝座早已落下
     const midnight = getHighlights("2026-12-29T00:30:00+08:00", "taipei");
@@ -49,21 +52,48 @@ describe("星座列表", () => {
           city.id,
         );
         expect(highlights.length).toBeLessThanOrEqual(3);
-        for (const { id, current } of highlights) {
-          expect(current!.altitude, `${city.id} ${hour} ${id}`).toBeGreaterThanOrEqual(25);
+        for (const { id, altitude } of highlights) {
+          expect(altitude, `${city.id} ${hour} ${id}`).toBeGreaterThanOrEqual(25);
         }
       }
     }
   });
 
+  test("highlights_fit_the_clearest_window", () => {
+    const now = new Date("2026-12-29T11:00:00+08:00");
+    const getHighlights = (start: string, end: string) =>
+      getConstellationList(now, resolveCity("taipei"), "zh-TW", {
+        stage: "before",
+        window: {
+          start: new Date(`${start}:00+08:00`),
+          end: new Date(`${end}:00+08:00`),
+          cloud: 62,
+        },
+      }).highlights;
+
+    // 凌晨 4 點起，獵戶座、仙后座和天鵝座都已經很低或落下
+    const early = getHighlights("2026-12-30T04:00", "2026-12-30T05:44");
+    expect(early.map(({ id }) => id)).toEqual(["uma", "leo", "gem"]);
+    for (const { id, bestTime } of early) {
+      expect(bestTime.getTime(), id).toBeGreaterThanOrEqual(Date.parse("2026-12-30T04:00+08:00"));
+      expect(bestTime.getTime(), id).toBeLessThanOrEqual(Date.parse("2026-12-30T05:44+08:00"));
+    }
+    // 整晚都放晴時和沒有建議時段時相同
+    const allNight = getHighlights("2026-12-29T18:07", "2026-12-30T05:44").map(({ id }) => id);
+    expect(allNight).toEqual(
+      getConstellationList(now, resolveCity("taipei"), "zh-TW", {
+        stage: "before",
+        window: null,
+      }).highlights.map(({ id }) => id),
+    );
+  });
+
   test("seasons_follow_hemisphere", () => {
     const getSeasons = (cityId: string) =>
-      getConstellationList(
-        new Date("2026-12-28T04:00:00Z"),
-        resolveCity(cityId),
-        "zh-TW",
-        false,
-      ).later.map(({ firstMonth, season }) => [firstMonth, season]);
+      getConstellationList(new Date("2026-12-28T04:00:00Z"), resolveCity(cityId), "zh-TW", {
+        stage: "before",
+        window: null,
+      }).later.map(({ firstMonth, season }) => [firstMonth, season]);
     expect(getSeasons("taipei")).toEqual([
       [6, "summer"],
       [9, "autumn"],

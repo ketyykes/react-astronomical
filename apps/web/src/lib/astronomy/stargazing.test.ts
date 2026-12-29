@@ -8,6 +8,7 @@ const HOUR = 3_600_000;
 const taipei = resolveCity("taipei");
 const london = resolveCity("london");
 const newYork = resolveCity("new-york");
+const sydney = resolveCity("sydney");
 // 台北 1/7 新月前後，夜裡大多沒有月亮
 const noMoonAfternoon = new Date("2027-01-07T15:00:00+08:00");
 
@@ -148,13 +149,47 @@ describe("每晚的判斷", () => {
       rating: "poor",
       window: null,
       minCloud: 85.2,
-      hasBriefBreak: true,
+      cloudyFrom: new Date("2026-12-28T21:00:00-05:00"),
+      briefBreak: new Date("2026-12-29T06:00:00-05:00"),
     });
     // 只剩這 14 分鐘時，就照實說
     expect(getNight("29T06:02")).toMatchObject({
       rating: "mixed",
       window: { cloud: 34 },
-      hasBriefBreak: false,
+      cloudyFrom: null,
+      briefBreak: null,
+    });
+  });
+
+  test("first_minutes_after_dark_count", () => {
+    // 雪梨 2026-12-30 的實際預報：21:13 天黑，只有 21 點那個小時不到 70%
+    const forecast = createForecast("2026-12-30T21:00:00+11:00", [64, ...Array(7).fill(100)]);
+    const now = new Date("2026-12-30T17:00:00+11:00");
+    const { rating, window, dark } = getStargazing(now, sydney, forecast).nights[0];
+
+    expect(rating).toBe("mixed");
+    expect(window).toEqual({
+      start: dark.start,
+      end: new Date("2026-12-30T22:00:00+11:00"),
+      cloud: 64,
+    });
+  });
+
+  test("breaks_need_thirty_minutes", () => {
+    // 台北 2027-01-07 約 18:16 天黑，5:43 天亮；21 點那個小時放晴
+    const forecast = createForecast(
+      "2027-01-07T18:00:00+08:00",
+      [80, 80, 80, 40, 80, 80, 80, 80, 80, 80, 80, 80],
+    );
+    const getNight = (time: string) =>
+      getStargazing(new Date(`2027-01-07T${time}:00+08:00`), taipei, forecast).nights[0];
+
+    expect(getNight("21:30")).toMatchObject({ rating: "mixed", window: { cloud: 40 } });
+    expect(getNight("21:31")).toMatchObject({
+      rating: "poor",
+      minCloud: 80,
+      cloudyFrom: taipeiTime("07T22:00"),
+      briefBreak: taipeiTime("07T21:00"),
     });
   });
 

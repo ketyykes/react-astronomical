@@ -86,6 +86,11 @@ test("planet_list_shows_cloud_and_state", async ({ page, request }) => {
         .evaluateAll((elements) => elements.map((el) => Date.parse(el.getAttribute("datetime")!)));
       const text = (await item.textContent())!;
       const range = /雲量 (\d+)(?:–(\d+))?%/.exec(text);
+      if (end < now) {
+        expect(range, label).toBeNull();
+      } else {
+        expect(range, label).not.toBeNull();
+      }
       // 逐時資料由日落後的整點起，第一小時可能不在裡面，因此只檢查範圍包含得住
       const known = hours.flatMap(({ time, cloudPercent }) => {
         const at = Date.parse(time);
@@ -97,8 +102,6 @@ test("planet_list_shows_cloud_and_state", async ({ page, request }) => {
         expect(Number(range[1]), label).toBeLessThanOrEqual(Math.min(...known));
         expect(Number(range[2] ?? range[1]), label).toBeGreaterThanOrEqual(Math.max(...known));
       }
-      if (end < now) expect(range, label).toBeNull();
-
       const state = item.getByTestId("planet-state");
       if (sky === "bright") {
         await expect(state, label).toHaveCount(0);

@@ -20,7 +20,7 @@ const nightSchema = z.object({
   rating: z
     .enum(["good", "mixed", "poor", "unknown"])
     .describe(
-      "good: at least 2 consecutive dark hours below 30% cloud cover; poor: never below 70% for 30 minutes or more while it is dark; mixed: anything else; unknown: the dark hours are over or the forecast covers too little of them",
+      "good: at least 2 consecutive dark hours below 30% cloud cover; poor: at 70% or more, apart from breaks shorter than 30 minutes; mixed: anything else, including less than 30 minutes of darkness left if all of it is below 70%; unknown: the dark hours are over or the forecast covers too little of them",
     ),
   isOver: z.boolean().describe("True if the dark hours of this night have already ended"),
   hasDarkness: z

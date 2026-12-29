@@ -8,14 +8,13 @@ import { OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-import type { ConstellationList, Highlight } from "../constellation-list.server";
+import type { ConstellationList } from "../constellation-list.server";
 
 /** 結論之後的說明：今晚有幾個星座升得夠高，以及最容易認的幾個 */
 export function ListAnswer({ list, city }: { list: ConstellationList; city: City }) {
   const { t } = useTranslation(["constellations", "cities"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  const [first] = list.highlights;
 
   return (
     <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
@@ -26,13 +25,13 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
           count: list.tonightCount,
         })}
         {locale === "en" && " "}
-        {/* 半夜裡可能剛好沒有容易認的星座升得夠高 */}
-        {first && (
+        {/* 半夜或建議的時段裡，可能剛好沒有容易認的星座升得夠高 */}
+        {list.highlights.length > 0 && (
           <Trans
             t={t}
-            i18nKey={first.current ? "list.easy.now" : "list.easy.tonight"}
+            i18nKey={`list.easy.${list.highlightPeriod}`}
             components={{
-              constellations: <HighlightLinks highlights={list.highlights} city={city} />,
+              constellations: <HighlightLinks list={list} city={city} />,
             }}
           />
         )}
@@ -57,21 +56,28 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
 }
 
 /** 容易認的星座，附上現在的方向；天色還不夠暗時改附位置最高的時刻 */
-function HighlightLinks({ highlights, city }: { highlights: Highlight[]; city: City }) {
+function HighlightLinks({
+  list: { highlights, highlightPeriod },
+  city,
+}: {
+  list: ConstellationList;
+  city: City;
+}) {
   const { t } = useTranslation(["constellations", "common"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
 
-  function getNote({ bestTime, current }: Highlight, index: number): string {
-    if (!current) {
+  function getNote(index: number): string {
+    const { bestTime, altitude, azimuth } = highlights[index];
+    if (highlightPeriod !== "now") {
       const time = formatTime(bestTime, locale, city.timeZone);
       return index === 0 ? t("list.easy.highestAt", { time }) : time;
     }
-    if (current.altitude >= OVERHEAD_ALTITUDE) {
+    if (altitude >= OVERHEAD_ALTITUDE) {
       return t("list.easy.overhead");
     }
     return t("list.easy.direction", {
-      direction: t(`common:directions.${getDirectionKey(current.azimuth)}`),
+      direction: t(`common:directions.${getDirectionKey(azimuth)}`),
     });
   }
 
@@ -90,7 +96,7 @@ function HighlightLinks({ highlights, city }: { highlights: Highlight[]; city: C
           >
             {t(`names.${highlight.id}`)}
           </Link>
-          {t("list.easy.note", { note: getNote(highlight, index) })}
+          {t("list.easy.note", { note: getNote(index) })}
         </span>
       );
     });

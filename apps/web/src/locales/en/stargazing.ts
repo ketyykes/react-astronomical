@@ -83,7 +83,8 @@ export default {
   rules: {
     title: "How nights are rated",
     good: "Cloud cover stays below 30% for at least 2 hours in a row while it is dark.",
-    mixed: "It falls short of “Good”, but cloud cover stays below 70% for at least 30 minutes.",
+    mixed:
+      "It falls short of “Good”, but cloud cover stays below 70% for at least 30 minutes, or for all the dark time that is left.",
     poor: "Cloud cover stays at 70% or more while it is dark; breaks shorter than 30 minutes don't count.",
     cloud:
       "Cloud cover is how much of the sky is hidden by clouds: 0% is no clouds, 100% is a fully covered sky. “Dark” means the Sun is at least 12° below the horizon. Hours that have already passed don't count. The clearest time never includes hours at 70% or more.",

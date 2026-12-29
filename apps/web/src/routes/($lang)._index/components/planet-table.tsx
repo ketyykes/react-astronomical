@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
-import { PlanetState } from "@/components/planet-state";
+import { PlanetStateText } from "@/components/planet-state-text";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { PlanetTonight } from "@/lib/astronomy/tonight-outlook.server";
@@ -49,9 +49,9 @@ export function PlanetTable({ planets, city }: { planets: PlanetTonight[]; city:
                     <span className="mr-1.5 inline-block size-2 rounded-full bg-planet" />
                     {t(`sky:planets.${planet.id as NakedEyePlanet}`)}
                   </span>{" "}
-                  <span className="block text-xs font-normal break-keep text-muted-foreground">
+                  <span className="block text-sm font-normal break-keep text-muted-foreground">
                     {planet.current ? (
-                      <PlanetState planet={planet} city={city} />
+                      <PlanetStateText planet={planet} city={city} />
                     ) : (
                       <>
                         {formatTime(planet.start, locale, city.timeZone)}–<wbr />

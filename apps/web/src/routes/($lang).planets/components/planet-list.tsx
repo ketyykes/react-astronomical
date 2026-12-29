@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
 import { PlanetGlyph } from "@/components/planet-glyph";
-import { PlanetState } from "@/components/planet-state";
+import { PlanetStateText } from "@/components/planet-state-text";
 import { useLocale } from "@/hooks/use-locale";
 import type { HiddenPlanetNight } from "@/lib/astronomy/planets.server";
 import type { PlanetTonight } from "@/lib/astronomy/tonight-outlook.server";
@@ -80,7 +80,7 @@ function VisiblePlanet({ planet, city }: { planet: PlanetTonight; city: City }) 
           {current.state === "up" ? (
             t("list.now", { position: getPositionText(t, current) })
           ) : (
-            <PlanetState planet={planet} city={city} />
+            <PlanetStateText planet={planet} city={city} />
           )}
         </p>
       )}

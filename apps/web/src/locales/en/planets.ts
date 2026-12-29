@@ -78,7 +78,7 @@ export default {
   },
   list: {
     title: "How to find each planet tonight",
-    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up.",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
     telescope:
       "None of the five naked-eye planets needs a telescope. A small one adds Saturn's rings, Jupiter's four largest moons, and the phases of Venus, which look like those of the Moon.",
     periods: {
@@ -179,10 +179,12 @@ export default {
   sources: {
     title: "Sources and limits",
     engine:
-      "Planet positions, brightness and visible times are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
+      "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
     rules:
-      "“Visible” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
+      "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
+    weather:
+      "The conclusion at the top and the cloud cover for each planet are based on the forecast from <met>MET Norway</met>, licensed under <license>CC BY 4.0</license>. The <stargazing>stargazing forecast</stargazing> explains how nights are rated.",
     limits:
-      "Weather, light pollution, terrain and buildings are not taken into account, so check the forecast before you go out.",
+      "The times a planet is up do not include clouds, and forecasts can be wrong. Light pollution, haze, terrain and buildings are not taken into account.",
   },
 } satisfies typeof zhTW;

@@ -68,13 +68,18 @@ describe("今晚的結論", () => {
         createForecast("2026-12-29T02:00:00Z", [cloud, 97, 100, 84, 6]),
       ).outlook;
 
-    for (const [cloud, verdict] of [
-      [29.9, "clear"],
-      [30, "mixed"],
-      [69.9, "mixed"],
-      [70, "cloudy"],
+    // 以畫面上顯示的整數判斷，數字才會和標準相符
+    for (const [cloud, verdict, shown] of [
+      [29.4, "clear", 29],
+      [29.6, "mixed", 30],
+      [69.4, "mixed", 69],
+      [69.6, "cloudy", 70],
     ] as const) {
-      expect(getVerdict(cloud), String(cloud)).toMatchObject({ stage: "during", verdict, cloud });
+      expect(getVerdict(cloud), String(cloud)).toMatchObject({
+        stage: "during",
+        verdict,
+        cloud: shown,
+      });
     }
     // 仍附上接下來雲最少的時段
     expect(getVerdict(76).window).toMatchObject({
@@ -131,6 +136,20 @@ describe("行星與現在的時刻", () => {
     const inWindow = planets.filter((planet) => planet.isVisible && planet.isUpInWindow);
     // 土星 23:13 起就太低，不在凌晨的時段裡
     expect(inWindow.map(({ id }) => id)).toEqual(["venus", "mars", "jupiter"]);
+
+    // 要有半小時在天上：土星與 22 點起的時段重疊 73 分鐘，與 23 點起的只有 13 分鐘
+    const isSaturnUp = (clouds: number[]) =>
+      getOutlook(
+        "2026-12-29T11:00:00+08:00",
+        "taipei",
+        createForecast("2026-12-29T18:00:00+08:00", clouds),
+      ).planets.find((planet) => planet.isVisible && planet.id === "saturn");
+    expect(isSaturnUp([90, 90, 90, 90, 9, 9, 90, 90, 90, 90, 90, 90])).toMatchObject({
+      isUpInWindow: true,
+    });
+    expect(isSaturnUp([90, 90, 90, 90, 90, 9, 9, 90, 90, 90, 90, 90])).toMatchObject({
+      isUpInWindow: false,
+    });
     // 天色夠暗之前沒有目前的狀態
     expect(getStates({ planets } as ReturnType<typeof getOutlook>)).toEqual({
       venus: undefined,
@@ -153,6 +172,7 @@ describe("行星與現在的時刻", () => {
     const getSaturn = (time: string) => getStates(getOutlook(time, "london", null)).saturn;
     expect(getSaturn("2026-12-28T23:00:00Z")).toBe("up");
     expect(getSaturn("2026-12-28T23:30:00Z")).toBe("low");
+    expect(getSaturn("2026-12-29T00:10:00Z")).toBe("low");
     expect(getSaturn("2026-12-29T00:16:00Z")).toBe("set");
     // 天王星要天色全暗才看得到，天亮前仍在高處，但天色已經太亮
     expect(getStates(getOutlook("2027-09-15T05:00:00+08:00", "taipei", null)).uranus).toBe(
@@ -186,6 +206,14 @@ describe("行星與現在的時刻", () => {
         createForecast("2026-12-29T02:00:00Z", [76, 97, 100, 84, 6, 9]),
       ),
     ).toMatchObject({ jupiter: { min: 6, max: 100 }, venus: { min: 6, max: 84 }, saturn: null });
+    // 土星 23:05 就太低，同一個小時裡也不再列出
+    expect(
+      getClouds(
+        "2026-12-28T23:30:00Z",
+        "london",
+        createForecast("2026-12-28T23:00:00Z", Array(9).fill(50)),
+      ),
+    ).toMatchObject({ jupiter: { min: 50, max: 50 }, saturn: null });
   });
 
   test("outlook_gives_directions_after_dark", () => {

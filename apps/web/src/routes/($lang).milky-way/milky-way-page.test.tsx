@@ -53,7 +53,7 @@ test("milky_way_answer_assumes_clear_sky", () => {
 test("answer_covers_every_situation", () => {
   // 無月的七月
   expect(getAnswer("2027-07-04T18:00:00+08:00", "taipei")).toMatch(
-    /可以看銀河最亮的部分（銀河中心）的時段是 7月4日 20:1\d 到隔天 02:5\d，22:5\d 最高，在南方約 36 度高。月亮很細，不影響。/,
+    /可以看銀河最亮的部分（銀河中心）的時段是 7月4日 20:1\d 到隔天 02:5\d；它 22:5\d 最高，在南方約 36 度高。月亮很細，不影響。/,
   );
   // 凌晨還是同一晚
   expect(getAnswer("2027-07-05T01:00:00+08:00", "taipei")).toContain("7月4日 20:1");

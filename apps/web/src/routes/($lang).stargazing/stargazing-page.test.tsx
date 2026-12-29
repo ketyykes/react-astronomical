@@ -71,10 +71,10 @@ test("answer_covers_every_situation", () => {
   // 1/7 是新月，整晚沒有月亮
   const afternoon = "2027-01-07T15:00:00+08:00";
   expect(getAnswer(afternoon, Array(60).fill(20))).toMatch(
-    /^台北今晚適合觀星：1月7日 19:00 到隔天 05:4\d 雲最少，平均雲量 20%。這段時間月亮不在天上，沒有月光干擾。/,
+    /^台北今晚適合觀星：1月7日 18:1\d 到隔天 05:4\d 雲最少，平均雲量 20%。這段時間月亮不在天上，沒有月光干擾。/,
   );
   expect(getAnswer(afternoon, Array(60).fill(50))).toMatch(
-    /^台北今晚觀星要看運氣：1月7日 19:00 到隔天 05:4\d 雲最少，平均雲量 50%。/,
+    /^台北今晚觀星要看運氣：1月7日 18:1\d 到隔天 05:4\d 雲最少，平均雲量 50%。/,
   );
   const cloudy = getAnswer(afternoon, Array(60).fill(82.9));
   expect(cloudy).toMatch(
@@ -115,7 +115,7 @@ test("answer_covers_every_situation", () => {
 
   // 天色已亮、還沒日出，改說下一晚
   expect(getAnswer("2027-01-08T06:00:00+08:00", Array(60).fill(20))).toMatch(
-    /^今晚天黑的時段已經過了，先看下一晚。台北下一晚適合觀星：1月8日 19:00 到/,
+    /^今晚天黑的時段已經過了，先看下一晚。台北下一晚適合觀星：1月8日 18:1\d 到/,
   );
 
   const missing = getAnswer(afternoon, null);
@@ -123,7 +123,7 @@ test("answer_covers_every_situation", () => {
   expect(missing).not.toContain("預報更新時間");
 
   expect(getAnswer(afternoon, Array(60).fill(20), { locale: "en" })).toMatch(
-    /^Tonight is good for stargazing in Taipei\. The clearest time is January 7, 19:00 to 05:4\d the next day, with 20% cloud cover on average\. The Moon is down/,
+    /^Tonight is good for stargazing in Taipei\. The clearest time is January 7, 18:1\d to 05:4\d the next day, with 20% cloud cover on average\. The Moon is down/,
   );
 });
 

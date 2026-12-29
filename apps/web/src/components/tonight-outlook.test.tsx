@@ -103,7 +103,7 @@ test("outlook_text_before_dark", () => {
 
   expect(render({ ...TAIPEI, clouds: Array(20).fill(12) })).toEqual([
     "今晚適合觀星",
-    "19:00 到隔天 05:44 雲最少，平均雲量 12%。這段時間看得到土星、木星、火星和金星。看逐時雲量",
+    "18:07 到隔天 05:44 雲最少，平均雲量 12%。這段時間看得到土星、木星、火星和金星。看逐時雲量",
   ]);
   expect(render({ ...TAIPEI, clouds: Array(20).fill(85.4) })).toEqual([
     "今晚多半看不到",
@@ -124,16 +124,16 @@ test("outlook_text_after_dark", () => {
   expect(render(LONDON)).toEqual([
     "現在雲多，多半看不到",
     "現在雲量 76%。在天上的行星有木星（南方）和火星（東南方）；土星已經落下，金星 05:19 起。",
-    "06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
+    "接下來，06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
   ]);
   expect(render({ ...LONDON, locale: "en" })).toEqual([
     "Too cloudy to see much right now",
     "Cloud cover is 76% now. Jupiter (south) and Mars (southeast) are up. Saturn has set. Still to come: Venus from 05:19.",
-    "The clearest time is 06:00 to 06:43, with 6% cloud cover on average. See clouds hour by hour",
+    "From here on, the clearest time is 06:00 to 06:43, with 6% cloud cover on average. See clouds hour by hour",
   ]);
   expect(render({ ...LONDON, hasPlanets: false })).toEqual([
     "現在雲多，多半看不到",
-    "現在雲量 76%。06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
+    "現在雲量 76%。接下來，06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
   ]);
   // 進行中的時段
   expect(render({ ...LONDON, clouds: Array(6).fill(12) })).toEqual([
@@ -150,21 +150,47 @@ test("outlook_text_after_dark", () => {
   // 晚上看凌晨的時段
   expect(
     render({ now: "2026-12-31T20:30:00+08:00", clouds: [...Array(6).fill(60), 9, 9, 9, 9] }).at(-1),
-  ).toMatch(/^隔天凌晨 02:00 到 05:4\d 雲最少，平均雲量 9%。/);
-  // 接下來一直多雲
+  ).toMatch(/^接下來，隔天凌晨 02:00 到 05:4\d 雲最少，平均雲量 9%。/);
+  // 接下來一直多雲；現在雲還少時說清楚從幾點起
   expect(render({ ...LONDON, clouds: [40, 97, 100, 84, 88, 90] })).toEqual([
     "現在要看運氣",
     "現在雲量 40%。在天上的行星有木星（南方）和火星（東南方）；土星已經落下，金星 05:19 起。",
-    "接下來到天亮，雲量都在 84% 以上。不到 30 分鐘的放晴沒有算進去。看逐時雲量",
+    "03:00 起到天亮，雲量都在 84% 以上。看逐時雲量",
   ]);
-  // 剛天黑時現在的雲還少，和之後的分開說
-  expect(render({ now: "2026-12-29T18:20:00+08:00", clouds: [40, ...Array(12).fill(90)] })).toEqual(
-    [
-      "現在要看運氣",
-      expect.stringMatching(/^現在雲量 40%。/),
-      "接下來到天亮，雲量都在 90% 以上。看逐時雲量",
-    ],
+  expect(
+    render({ ...LONDON, clouds: [90, 97, 100, 84, 6, 6], now: "2026-12-29T02:10:00Z" }),
+  ).toEqual([
+    "現在雲多，多半看不到",
+    expect.stringMatching(/^現在雲量 90%。/),
+    "接下來，06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
+  ]);
+  expect(render({ ...LONDON, clouds: [90, 97, 100, 84, 88, 90] }).at(-1)).toBe(
+    "接下來到天亮，雲量都在 84% 以上。看逐時雲量",
   );
+  // 天亮前還有一小段放晴
+  expect(
+    render({
+      now: "2026-12-28T21:48:00-05:00",
+      city: "new-york",
+      clouds: [100, 100, 100, 100, 99, 99, 85.2, 95, 94, 34, 34],
+    }).at(-1),
+  ).toBe("接下來到天亮，雲量都在 85% 以上。不到 30 分鐘的放晴沒有算進去。看逐時雲量");
+  // 暮光裡雲還少，天黑後都是陰天（雪梨 2026-12-30 的實際預報）
+  expect(
+    render({
+      now: "2026-12-30T20:50:00+11:00",
+      city: "sydney",
+      clouds: [37, ...Array(9).fill(100)],
+    }),
+  ).toEqual([
+    "現在要看運氣",
+    expect.stringMatching(/^現在雲量 37%。/),
+    "21:00 起到天亮都是陰天，雲量 100%。看逐時雲量",
+  ]);
+  // 剛天黑，這一小時還放晴
+  expect(
+    render({ now: "2026-12-29T18:20:00+08:00", clouds: [40, ...Array(12).fill(90)] }).at(-1),
+  ).toBe("現在到 19:00 雲最少，平均雲量 40%。看逐時雲量");
   expect(render({ ...LONDON, clouds: null })).toEqual([
     "在天上的行星有木星（南方）和火星（東南方）；土星已經落下，金星 05:19 起。暫時沒有雲量預報。",
   ]);
@@ -181,13 +207,13 @@ test("outlook_text_after_dark", () => {
 test("outlook_text_after_dawn", () => {
   expect(render({ now: "2026-12-30T06:20:00+08:00", clouds: Array(4).fill(5) })).toEqual([
     "天快亮了，這一晚的觀星時段已經結束",
-    "06:38 日出，之後這裡會改說下一晚。",
+    "06:38 日出，之後這裡會改說下一晚。看逐時雲量",
   ]);
   expect(
     render({ now: "2026-12-30T06:20:00+08:00", clouds: Array(4).fill(5), locale: "en" }),
   ).toEqual([
     "It's almost dawn, so stargazing is over for this night",
-    "Sunrise is at 06:38. After that, this page moves on to the next night.",
+    "Sunrise is at 06:38. After that, this page moves on to the next night. See clouds hour by hour",
   ]);
 });
 
@@ -196,7 +222,14 @@ test("outlook_text_reads_well", () => {
     for (const city of ["taipei", "london", "singapore", "sydney"] as const) {
       for (const night of ["2026-12-28", "2027-06-21", "2027-09-15"]) {
         for (let hour = 0; hour < 24; hour += 1) {
-          for (const clouds of [Array(24).fill(10), Array(24).fill(50), Array(24).fill(95), null]) {
+          for (const clouds of [
+            Array(24).fill(10),
+            Array(24).fill(50),
+            Array(24).fill(95),
+            [20, ...Array(23).fill(95)],
+            [95, 95, 40, ...Array(21).fill(80)],
+            null,
+          ]) {
             const now = new Date(Date.parse(`${night}T00:20:00Z`) + hour * HOUR).toISOString();
             const paragraphs = render({ now, city, clouds, locale });
             const label = `${locale} ${city} ${now} ${clouds?.[0]}\n${paragraphs.join("\n")}`;
@@ -209,6 +242,12 @@ test("outlook_text_reads_well", () => {
               // 漏掉的文字會顯示鍵名，例如 planets.none
               expect(text, label).not.toMatch(/[a-z][.:][a-z]/i);
             }
+            // 說一直多雲時，現在的雲量也要符合
+            const all = paragraphs.join(" ");
+            const [, current] = /現在雲量 (\d+)%|Cloud cover is (\d+)% now/.exec(all) ?? [];
+            const [, lowest] = /接下來到天亮，雲量都在 (\d+)%/.exec(all) ?? [];
+            if (current && lowest)
+              expect(Number(current), label).toBeGreaterThanOrEqual(Number(lowest));
             // 雲量不允許或沒有預報時，不說看得到
             if (!clouds || clouds[0] >= 30) {
               expect(paragraphs.join(""), label).not.toMatch(/(?<!肉眼)看得到|You can see/);

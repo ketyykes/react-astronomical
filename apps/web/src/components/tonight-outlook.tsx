@@ -42,11 +42,12 @@ export function TonightOutlook({
   const cloudText = getCloudText(t, outlook, locale, timeZone);
   const planetsText = planets && getPlanetsText(t, outlook, planets, locale, timeZone);
   const hasForecast = verdict !== null || cloudText !== null;
+  const hasLink = hasForecast || stage === "after";
 
   let headline = verdict && stage !== "after" ? t(`verdict.${stage}.${verdict}`) : null;
   let paragraphs = [[cloudText, planetsText]];
   if (stage === "during") {
-    const current = cloud === null ? null : t("current", { cloud: Math.round(cloud) });
+    const current = cloud === null ? null : t("current", { cloud });
     // 有行星時分成現在與接下來兩段
     paragraphs = planetsText ? [[current, planetsText], [cloudText]] : [[current, cloudText]];
   } else if (stage === "after") {
@@ -66,7 +67,7 @@ export function TonightOutlook({
       {texts.map((text, index) => (
         <p key={text} className="text-lg leading-relaxed text-pretty tabular-nums">
           {text}
-          {hasForecast && index === texts.length - 1 && (
+          {hasLink && index === texts.length - 1 && (
             <>
               {locale === "en" && " "}
               <Link
@@ -86,12 +87,14 @@ export function TonightOutlook({
 /** 雲最少的時段，或是一直多雲；沒有預報或時段已過時為 null */
 function getCloudText(
   t: OutlookText,
-  { now, stage, window, minCloud, hasBriefBreak }: Outlook,
+  { now, stage, window, minCloud, cloudyFrom, hasBriefBreak }: Outlook,
   locale: Locale,
   timeZone: string,
 ): string | null {
   if (window) {
-    return t("window", {
+    // 夜裡說的是接下來，現在的雲可能更少
+    const isNext = stage === "during" && window.start > now;
+    return t(isNext ? "nextWindow" : "window", {
       window: getWindowText(t, window, now, locale, timeZone),
       cloud: Math.round(window.cloud),
     });
@@ -99,10 +102,16 @@ function getCloudText(
   if (minCloud === null) {
     return null;
   }
-  const when = stage === "before" ? "before" : "during";
-  const sentences = [
-    minCloud === 100 ? t(`overcast.${when}`) : t(`cloudy.${when}`, { cloud: Math.floor(minCloud) }),
-  ];
+
+  let when: "before" | "during" | "later" = "before";
+  if (stage === "during") {
+    when = cloudyFrom ? "later" : "during";
+  }
+  const values = {
+    cloud: Math.floor(minCloud),
+    time: cloudyFrom && formatTime(cloudyFrom, locale, timeZone),
+  };
+  const sentences = [t(`${minCloud === 100 ? "overcast" : "cloudy"}.${when}`, values)];
   if (hasBriefBreak) {
     sentences.push(t("sky:briefBreak"));
   }

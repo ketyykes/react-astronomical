@@ -56,8 +56,10 @@ export interface StargazingNight {
   window: StargazingWindow | null;
   // 還沒過去的天黑時段裡最低的雲量（%），不適合時不含太短的放晴；沒有預報時為 null
   minCloud: number | null;
-  // 不適合，但有不到 30 分鐘的放晴
-  hasBriefBreak: boolean;
+  // 不適合時，第一個 70% 以上的整點
+  cloudyFrom: Date | null;
+  // 不適合時，不到 30 分鐘而沒有算進去的放晴（最後一段）開始的時刻
+  briefBreak: Date | null;
   // 只因為離天亮不到 2 小時而不列為適合
   isTooLate: boolean;
   // 天黑時段與建議時段裡月亮在不在天上；沒有建議時段時為 null
@@ -100,7 +102,7 @@ interface NightSky extends Pick<
   moonSamples: { time: Date; isMoonUp: boolean }[];
 }
 
-// 逐時雲量是整點當下的數值，以它代表接下來的一小時；最後一小時最晚到天亮為止
+// 逐時雲量是整點當下的數值，以它代表接下來的一小時；頭尾只算天黑的部分
 interface Slot {
   start: number;
   end: number;
@@ -261,22 +263,35 @@ function getCandidates(run: Slot[], now: Date): StargazingWindow[] {
   return windows.length > 0 ? windows : [toWindow(run)];
 }
 
+const toHour = (time: number) => Math.floor(time / HOUR) * HOUR;
+
+// 天黑時段裡還沒過去的每個小時；沒有預報的雲量為 null。
+// 來源不提供過去的雲量，若把快取裡剩下的舊時段也算進去，結果會隨快取的時間而不同，也會推薦已經結束的時段
+function getRemainingHours(
+  { start, end }: { start: Date; end: Date },
+  now: Date,
+  forecast: WeatherForecast | null,
+): (Omit<Slot, "cloud"> & { cloud: number | null })[] {
+  const hours = [];
+  for (let at = toHour(start.getTime()); at < end.getTime(); at += HOUR) {
+    const hour = {
+      start: Math.max(at, start.getTime()),
+      end: Math.min(at + HOUR, end.getTime()),
+      cloud: getCloudCover(forecast, new Date(at)),
+    };
+    if (hour.end > now.getTime()) hours.push(hour);
+  }
+  return hours;
+}
+
 function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): StargazingNight {
   const { moonSamples, ...rest } = sky;
   const { dark, moonIllumination } = rest;
-  const darkEnd = dark.end.getTime();
   const hours = sky.hours.map((hour) => ({ ...hour, cloud: getCloudCover(forecast, hour.time) }));
 
-  // 只看還沒過去的時段。來源不提供過去的雲量，若把快取裡剩下的舊時段也算進去，
-  // 結果會隨快取的時間而不同，也會推薦已經結束的時段
-  const getEnd = (time: Date) => Math.min(time.getTime() + HOUR, darkEnd);
-  const remaining = hours.filter(
-    ({ time }) => time >= dark.start && time < dark.end && getEnd(time) > now.getTime(),
-  );
-  const slots = remaining.flatMap(({ time, cloud }): Slot[] =>
-    cloud === null ? [] : [{ start: time.getTime(), end: getEnd(time), cloud }],
-  );
-  const isPartial = slots.length > 0 && slots.length < remaining.length;
+  const remaining = getRemainingHours(dark, now, forecast);
+  const slots = remaining.filter((slot): slot is Slot => slot.cloud !== null);
+  const forecastEnd = slots.at(-1)?.end ?? null;
 
   const { rating, window } = rateSlots(
     slots,
@@ -284,7 +299,9 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     now,
   );
   // 判斷為不適合時一定有 70% 以上的時段；其餘都是太短的放晴
-  const countedSlots = rating === "poor" ? slots.filter(isCloudy) : slots;
+  const isPoor = rating === "poor";
+  const countedSlots = isPoor ? slots.filter(isCloudy) : slots;
+  const briefBreak = isPoor ? slots.filter((slot) => !isCloudy(slot)).at(-1) : undefined;
   const windowMoon = window && getMoonPresence(moonSamples, window);
   return {
     ...rest,
@@ -293,7 +310,8 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     rating,
     window,
     minCloud: countedSlots.length > 0 ? Math.min(...countedSlots.map(({ cloud }) => cloud)) : null,
-    hasBriefBreak: countedSlots.length < slots.length,
+    cloudyFrom: isPoor ? new Date(toHour(countedSlots[0].start)) : null,
+    briefBreak: briefBreak ? new Date(briefBreak.start) : null,
     isTooLate:
       rating === "mixed" &&
       !isLongEnough(dark, now) &&
@@ -301,7 +319,8 @@ function rateNight(sky: NightSky, now: Date, forecast: WeatherForecast | null): 
     darkMoon: getMoonPresence(moonSamples, dark),
     windowMoon,
     isMoonlit: moonIllumination > 0.5 && windowMoon !== null && windowMoon !== "none",
-    forecastEnd: isPartial ? new Date(slots[slots.length - 1].end) : null,
+    forecastEnd:
+      forecastEnd !== null && forecastEnd < dark.end.getTime() ? new Date(forecastEnd) : null,
   };
 }
 

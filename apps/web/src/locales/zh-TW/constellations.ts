@@ -106,7 +106,8 @@ export default {
     answer: "{{date}}這一晚，在{{city}}有 {{count}} 個星座升得夠高。",
     // 每個星座後面以括號附註：天色夠暗時是現在的方向，其他時候是位置最高的時刻
     easy: {
-      tonight: "最容易認的是<constellations/>。",
+      night: "最容易認的是<constellations/>。",
+      window: "雲最少的時段，最容易認的是<constellations/>。",
       now: "現在最容易認的是<constellations/>。",
       note: "（{{note}}）",
       highestAt: "{{time}} 位置最高",
@@ -192,7 +193,7 @@ export default {
     note: {
       center: "「位置最高」以星座的中心計算。",
       star: "「位置最高」以{{star}}計算。",
-      months: "月份以晚上 9 點為準，9 點時天還沒暗的話，改用天色夠暗的時刻。",
+      months: "月份以晚上 9 點為準，9 點時天還沒黑的話，改用天黑的時刻。",
       altitude: "仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度。",
     },
     chart: {

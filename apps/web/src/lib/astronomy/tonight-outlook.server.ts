@@ -33,8 +33,10 @@ export interface TonightOutlook {
   cloud: number | null;
   // 還沒過去的天黑時段裡雲最少的一段
   window: StargazingWindow | null;
-  // 天黑時段一直多雲時，雲量都在多少（%）以上
+  // 天黑時段一直多雲時，雲量都在多少（%）以上；還沒開始多雲時，附上開始的整點
   minCloud: number | null;
+  cloudyFrom: Date | null;
+  // 一直多雲，但之後有不到 30 分鐘的放晴
   hasBriefBreak: boolean;
   sunrise: Date | null;
 }
@@ -82,9 +84,12 @@ export function getTonightOutlook(
   forecast: WeatherForecast | null,
   { darkStart, darkEnd, sunrise } = getDarkSky(now, city),
 ): TonightOutlook {
-  const { rating, window, minCloud, hasBriefBreak } = getStargazingTonight(now, city, forecast);
+  const night = getStargazingTonight(now, city, forecast);
+  const { rating, window, minCloud, cloudyFrom, briefBreak } = night;
   const stage = getStage(now, darkStart, darkEnd);
-  const cloud = stage === "during" ? getCloudCover(forecast, now) : null;
+  // 先取整數再判斷，畫面上的數字才會和標準相符
+  const current = stage === "during" ? getCloudCover(forecast, now) : null;
+  const cloud = current === null ? null : Math.round(current);
   return {
     now,
     stage,
@@ -92,7 +97,8 @@ export function getTonightOutlook(
     cloud,
     window,
     minCloud: rating === "poor" ? minCloud : null,
-    hasBriefBreak,
+    cloudyFrom: cloudyFrom && cloudyFrom > now ? cloudyFrom : null,
+    hasBriefBreak: briefBreak !== null && briefBreak > now,
     sunrise,
   };
 }
@@ -110,14 +116,21 @@ function getOverlap(a: { start: Date; end: Date }, b: { start: Date; end: Date }
   );
 }
 
-function getCloudRange(start: Date, end: Date, forecast: WeatherForecast | null) {
+// 只看還沒過去的部分
+function getCloudRange(
+  { start, end }: VisiblePlanetNight,
+  now: Date,
+  forecast: WeatherForecast | null,
+) {
+  if (now >= end) return null;
+  const from = Math.max(start.getTime(), now.getTime());
   const clouds: number[] = [];
-  for (let at = Math.floor(start.getTime() / HOUR) * HOUR; at < end.getTime(); at += HOUR) {
+  for (let at = Math.floor(from / HOUR) * HOUR; at < end.getTime(); at += HOUR) {
     const cloud = getCloudCover(forecast, new Date(at));
     if (cloud === null) return null;
     clouds.push(cloud);
   }
-  return clouds.length > 0 ? { min: Math.min(...clouds), max: Math.max(...clouds) } : null;
+  return { min: Math.min(...clouds), max: Math.max(...clouds) };
 }
 
 /** 為 getPlanetNight() 的行星加上目前的狀態與雲量；看不到的行星不變 */
@@ -128,17 +141,18 @@ export function getPlanetsTonight(
   { stage, window }: TonightOutlook,
   forecast: WeatherForecast | null,
 ): (PlanetTonight | HiddenPlanetNight)[] {
+  const minOverlap = window
+    ? Math.min(MIN_OVERLAP, window.end.getTime() - window.start.getTime())
+    : 0;
   return planets.map((planet) => {
     if (!planet.isVisible) return planet;
 
     const position = stage === "during" ? getPlanetPosition(planet.id, now, city) : null;
     return {
       ...planet,
-      isUpInWindow:
-        window !== null &&
-        getOverlap(planet, window) >= Math.min(MIN_OVERLAP, getOverlap(window, window)),
+      isUpInWindow: window !== null && getOverlap(planet, window) >= minOverlap,
       current: position && { state: getState(planet, position.altitude, now), ...position },
-      clouds: getCloudRange(now > planet.start ? now : planet.start, planet.end, forecast),
+      clouds: getCloudRange(planet, now, forecast),
     };
   });
 }

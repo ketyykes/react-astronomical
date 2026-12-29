@@ -268,24 +268,35 @@ function getNextMonth(bestMonths: number[], currentMonth: number): number {
   return bestMonths.reduce((next, month) => (getWait(month) < getWait(next) ? month : next));
 }
 
-function getTonightPosition(
+// 一段時間裡升得最高的時刻與位置；startSiderealTime 是起點的地方恆星時
+function getBestPosition(
   { ra, dec }: EquatorOfDate,
-  { city, darkStart, darkEnd, darkSiderealTime }: SkyContext,
-): ConstellationVisibility["tonight"] {
-  const getPositionAt = (hoursAfterDark: number) => ({
-    bestTime: new Date(darkStart.getTime() + hoursAfterDark * HOUR),
+  { start, end }: { start: Date; end: Date },
+  startSiderealTime: number,
+  city: City,
+): { bestTime: Date } & ConstellationPosition {
+  const getPositionAt = (hoursAfterStart: number) => ({
+    bestTime: new Date(start.getTime() + hoursAfterStart * HOUR),
     ...getPosition(
-      getHourAngle(darkSiderealTime + hoursAfterDark * SIDEREAL_HOURS_PER_HOUR, ra),
+      getHourAngle(startSiderealTime + hoursAfterStart * SIDEREAL_HOURS_PER_HOUR, ra),
       dec,
       city.latitude,
     ),
   });
-  const darkHours = (darkEnd.getTime() - darkStart.getTime()) / HOUR;
-  const hoursToTransit = ((ra - darkSiderealTime + 48) % 24) / SIDEREAL_HOURS_PER_HOUR;
+  const length = (end.getTime() - start.getTime()) / HOUR;
+  const hoursToTransit = ((ra - startSiderealTime + 48) % 24) / SIDEREAL_HOURS_PER_HOUR;
 
-  // 最高點不在天黑期間時，最佳時刻必為天黑的起點或終點
-  const candidates = hoursToTransit <= darkHours ? [hoursToTransit] : [0, darkHours];
+  // 最高點不在這段時間時，最佳時刻必為起點或終點
+  const candidates = hoursToTransit <= length ? [hoursToTransit] : [0, length];
   const [best] = candidates.map(getPositionAt).sort((a, b) => b.altitude - a.altitude);
+  return best;
+}
+
+function getTonightPosition(
+  target: EquatorOfDate,
+  { city, darkStart, darkEnd, darkSiderealTime }: SkyContext,
+): ConstellationVisibility["tonight"] {
+  const best = getBestPosition(target, { start: darkStart, end: darkEnd }, darkSiderealTime, city);
   return best.altitude >= MIN_ALTITUDE ? best : null;
 }
 
@@ -336,14 +347,14 @@ function buildVisibility(
   };
 }
 
-/** 某個時刻星座中心的仰角與方位角 */
-export function getConstellationPosition(
+/** 一段時間裡，星座中心升得最高的時刻與當時的仰角、方位角；起訖相同時就是那一刻的位置 */
+export function getHighestPosition(
   constellation: Constellation,
-  date: Date,
+  period: { start: Date; end: Date },
   city: City,
-): ConstellationPosition {
-  const { ra, dec } = createEquatorConverter(MakeTime(date))(constellation);
-  return getPosition(getHourAngle(getLocalSiderealTime(date, city), ra), dec, city.latitude);
+): { bestTime: Date } & ConstellationPosition {
+  const target = createEquatorConverter(MakeTime(period.start))(constellation);
+  return getBestPosition(target, period, getLocalSiderealTime(period.start, city), city);
 }
 
 /** 單一星座在該城市的可見時間 */

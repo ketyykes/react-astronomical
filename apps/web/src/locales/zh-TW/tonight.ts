@@ -12,14 +12,19 @@ export default {
   current: "現在雲量 {{cloud}}%。",
   // {{window}} 用 sky 的 nightWindows；進行中的時段用 until
   window: "{{window}} 雲最少，平均雲量 {{cloud}}%。",
+  // 天色夠暗之後，還沒開始的時段
+  nextWindow: "接下來，{{window}} 雲最少，平均雲量 {{cloud}}%。",
   until: { sameDay: "現在到 {{end}}", overnight: "現在到隔天 {{end}}" },
+  // later 用在現在的雲還少的時候
   cloudy: {
     before: "天黑後的雲量都在 {{cloud}}% 以上。",
     during: "接下來到天亮，雲量都在 {{cloud}}% 以上。",
+    later: "{{time}} 起到天亮，雲量都在 {{cloud}}% 以上。",
   },
   overcast: {
     before: "天黑後都是陰天，雲量 100%。",
     during: "接下來到天亮都是陰天，雲量 100%。",
+    later: "{{time}} 起到天亮都是陰天，雲量 100%。",
   },
   sunrise: "{{time}} 日出，之後這裡會改說下一晚。",
   noForecast: "暫時沒有雲量預報。",
