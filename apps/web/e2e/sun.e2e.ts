@@ -4,6 +4,17 @@ const getSlider = (page: Page) => page.getByRole("slider", { name: "選擇日期
 const getField = (page: Page) => page.getByLabel(/^查哪一天/);
 const getAnswer = (page: Page) => page.getByTestId("sun-answer");
 
+/** 開啟 3 月 31 日再移到 1 月 1 日；hydrate 之前按鍵不會有反應，因此重試到日期改變 */
+async function openNewYear(page: Page) {
+  await page.goto("/sun?date=2027-03-31");
+  const slider = getSlider(page);
+  await slider.focus();
+  await expect(async () => {
+    await slider.press("Home");
+    await expect(slider).toHaveAttribute("aria-valuetext", "2027年1月1日", { timeout: 500 });
+  }).toPass();
+}
+
 test("sun_answer_is_in_the_first_screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/sun");
@@ -25,7 +36,7 @@ test("sun_answer_is_in_the_first_screen", async ({ page }) => {
 });
 
 test("sun_page_changes_date_and_city", async ({ page, browser, baseURL }) => {
-  await page.goto("/sun?date=2027-01-01");
+  await openNewYear(page);
   await expect(getAnswer(page)).toContainText(/日出 ?06:39.*日落 ?17:15/);
   await expect(getAnswer(page)).not.toContainText("還有");
 
@@ -81,14 +92,8 @@ test("sun_page_changes_date_and_city", async ({ page, browser, baseURL }) => {
 });
 
 test("year_chart_works_with_keyboard", async ({ page }) => {
-  await page.goto("/sun?date=2027-03-31");
+  await openNewYear(page);
   const slider = getSlider(page);
-  await slider.focus();
-  // hydrate 之前按鍵不會有反應，因此重試到日期改變
-  await expect(async () => {
-    await slider.press("Home");
-    await expect(slider).toHaveAttribute("aria-valuetext", "2027年1月1日", { timeout: 500 });
-  }).toPass();
   await expect(getAnswer(page)).toContainText("06:39");
 
   await slider.press("ArrowRight");
