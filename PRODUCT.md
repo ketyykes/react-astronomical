@@ -48,7 +48,6 @@ web
 
 - 每一項資料的來源登錄在 `apps/web/src/lib/agent/resources/` 的 `sources`。主要有 Astronomy Engine（天文計算）、HYG 與 d3-celestial（恆星與星座）、Launch Library 2（發射）、NOAA 太空天氣預報中心（極光）、MET Norway（雲量）、NASA JPL（小行星、探測器與行星位置）、Where the ISS at?（太空站軌道）、IMO（流星雨）；系外行星取自 NASA Exoplanet Archive。
 - 沒有使用者評價、流量數據、媒體報導或合作單位，不可編造。
-- 沒有隱私權說明頁。公開 API 的流量限制不記錄或儲存 IP，但部署平台的呼叫紀錄是開啟的，畫面上不可宣稱網站不記錄訪客資料。
 
 ## Product Principles
 
