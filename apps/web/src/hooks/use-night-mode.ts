@@ -1,5 +1,8 @@
 import { useTheme } from "next-themes";
 
+/** 夜視模式的瀏覽器介面顏色，與 globals.css 夜視的 --background 相同 */
+export const NIGHT_THEME_COLOR = "rgb(14 0 0)";
+
 // 切到夜視前的主題選項，關閉夜視後清除
 const PREVIOUS_THEME_KEY = "theme-before-night";
 

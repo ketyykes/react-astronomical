@@ -614,3 +614,46 @@ test("theme_controls_are_easy_to_tap", async ({ page }) => {
   }
   expect(icons.size).toBe(3);
 });
+
+test("night_mode_colors_browser_chrome", async ({ page }) => {
+  const hydrationErrors = collectHydrationErrors(page);
+  // 記錄每一次繪製前宣告的顏色
+  await page.addInitScript(() => {
+    const colors: (string | undefined)[] = [];
+    Object.assign(window, { paintedColors: colors });
+    const record = () => {
+      colors.push(document.querySelector<HTMLMetaElement>("meta[name=theme-color]")?.content);
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+  const themeColor = page.locator("meta[name=theme-color]");
+
+  await page.goto("/");
+  await openThemeMenu(page);
+  await expect(themeColor).toHaveCount(0);
+  await page.getByRole("menuitemradio", { name: "夜視（紅光）" }).click();
+  await expect(themeColor).toHaveCount(1);
+  const { declared, painted, background } = await themeColor.evaluate((meta) => {
+    const declared = meta.getAttribute("content")!;
+    const sample = document.body.appendChild(document.createElement("span"));
+    sample.style.color = declared;
+    const painted = getComputedStyle(sample).color;
+    sample.remove();
+    return { declared, painted, background: getComputedStyle(document.body).backgroundColor };
+  });
+  expect(painted).toBe(background);
+
+  await page.reload();
+  // 能開啟選單代表 hydration 已完成
+  await openThemeMenu(page);
+  const colors = await page.evaluate(
+    () => (window as unknown as { paintedColors: string[] }).paintedColors,
+  );
+  expect([...new Set(colors)]).toEqual([declared]);
+  await expect(themeColor).toHaveCount(1);
+
+  await page.getByRole("menuitemradio", { name: "亮色" }).click();
+  await expect(themeColor).toHaveCount(0);
+  expect(hydrationErrors).toEqual([]);
+});

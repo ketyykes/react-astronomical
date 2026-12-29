@@ -10,7 +10,7 @@ import { EyeIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useNightMode } from "@/hooks/use-night-mode";
+import { NIGHT_THEME_COLOR, useNightMode } from "@/hooks/use-night-mode";
 
 const THEMES = ["light", "dark", "system", "night"] as const;
 
@@ -21,6 +21,8 @@ export function ThemeToggle() {
 
   return (
     <DropdownMenu>
+      {/* 由 React 放進 head；載入時沿用 root.tsx 行內腳本先加入的那一個 */}
+      {theme === "night" && <meta name="theme-color" content={NIGHT_THEME_COLOR} />}
       <DropdownMenuTrigger
         render={
           <Button variant="ghost" size="icon" aria-label={t("theme.label")} className="size-11" />
