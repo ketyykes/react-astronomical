@@ -23,6 +23,15 @@ export function CityPicker({ cityId, resetParam }: { cityId: CityId; resetParam?
     }
   }, [cityId]);
 
+  function changeCity(value: string) {
+    // 其他控制項剛改變網址、畫面還沒跟上時，表單裡的隱藏欄位是舊的，因此以目前的網址為準
+    const params = new URLSearchParams(window.location.search);
+    if (resetParam) params.delete(resetParam);
+    params.set("city", value);
+    // 指定目前的頁面，網址的 # 才不會留下來，換城市後又捲到那裡
+    void submit(params, { action: window.location.pathname, preventScrollReset: true });
+  }
+
   return (
     <Form method="get" className="flex flex-wrap items-center gap-3">
       {otherParams.map(([name, value]) => (
@@ -37,7 +46,7 @@ export function CityPicker({ cityId, resetParam }: { cityId: CityId; resetParam?
           id="city"
           name="city"
           defaultValue={cityId}
-          onChange={(event) => submit(event.currentTarget.form, { preventScrollReset: true })}
+          onChange={(event) => changeCity(event.currentTarget.value)}
           className="h-11 min-w-40 appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {CITIES.map(({ id }) => (

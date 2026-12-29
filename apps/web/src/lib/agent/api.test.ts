@@ -43,10 +43,10 @@ describe("公開 API", () => {
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=300");
     expect(meta.generatedAt).toBe(NOW.toISOString());
     expect(data.city).toMatchObject({ id: "tokyo", name: "Tokyo", timeZone: "Asia/Tokyo" });
-    // 東京 12 月 27 日約 16:33 日落、隔天約 06:49 日出（UTC+9）
+    // 東京 12 月 27 日日落、隔天 06:49:48 日出（UTC+9），四捨五入到分
     expect(data.night).toBe("2026-12-27");
-    expect(data.sunset).toMatch(/^2026-12-27T16:3\d:\d\d\+09:00$/);
-    expect(data.sunrise).toMatch(/^2026-12-28T06:4\d:\d\d\+09:00$/);
+    expect(data.sunset).toMatch(/^2026-12-27T16:3\d:00\+09:00$/);
+    expect(data.sunrise).toBe("2026-12-28T06:50:00+09:00");
 
     // 網址結尾多一個斜線時結果相同
     expect((await loader(createArgs("tonight/"))).status).toBe(200);

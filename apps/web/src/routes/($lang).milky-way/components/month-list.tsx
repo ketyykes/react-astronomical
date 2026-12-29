@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
-import { addDays, getBestNights, type MilkyWayNight } from "@/lib/astronomy/milky-way";
+import { getBestNights, type MilkyWayNight } from "@/lib/astronomy/milky-way";
+import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
 import { formatMonth } from "@/lib/format-time";
 

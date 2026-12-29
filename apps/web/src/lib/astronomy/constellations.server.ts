@@ -22,6 +22,7 @@ import {
   getHorizontalPosition,
   getLatestNoon,
   getNightStart,
+  toMinute,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -202,7 +203,8 @@ function getSkyContext(now: Date, city: City): SkyContext {
   const searchDarkness = (direction: 1 | -1) =>
     // 清單內的城市全年都會降到該仰角，不會是 null
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SUN_ALTITUDE)!;
-  const darkStart = searchDarkness(-1);
+  // 用取整後的時刻計算位置，最佳時刻才不會偏掉
+  const darkStart = toMinute(searchDarkness(-1))!;
 
   return {
     city,
@@ -210,10 +212,10 @@ function getSkyContext(now: Date, city: City): SkyContext {
     monthlySiderealTimes: Array.from({ length: 12 }, (_, month) =>
       getLocalSiderealTime(getEveningTime(year, month, city, observer), city),
     ),
-    darkStart: darkStart.date,
-    darkEnd: searchDarkness(1).date,
-    darkSiderealTime: getLocalSiderealTime(darkStart.date, city),
-    toEquatorOfDate: createEquatorConverter(darkStart),
+    darkStart,
+    darkEnd: toMinute(searchDarkness(1))!,
+    darkSiderealTime: getLocalSiderealTime(darkStart, city),
+    toEquatorOfDate: createEquatorConverter(MakeTime(darkStart)),
   };
 }
 

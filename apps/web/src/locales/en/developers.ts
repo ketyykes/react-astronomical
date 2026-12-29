@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "For developers and AI | Astronomy API, Markdown and MCP",
     description:
-      "Free astronomy data with no API key: tonight's sky, eclipses, meteor showers, Moon phases, planets, ISS passes, asteroids, the aurora, stargazing conditions, rocket launches, deep space probes, Mars, space history and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
+      "Free astronomy data with no API key: tonight's sky, sunrise and sunset, eclipses, meteor showers, Moon phases, planets, ISS passes, asteroids, the aurora, stargazing conditions, rocket launches, deep space probes, Mars, space history and constellations. Copy ready-made examples for the JSON API, Markdown, MCP and calendar subscription.",
   },
   title: "For developers and AI",
   intro:
@@ -30,6 +30,7 @@ export default {
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
       moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
+      sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       planets:
         "When and where to see each of the seven planets tonight, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them.",
       "solar-system":
@@ -67,7 +68,7 @@ export default {
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For solar-system it is the date of the planet positions: up to 2100-12-31, defaulting to today in the city. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {

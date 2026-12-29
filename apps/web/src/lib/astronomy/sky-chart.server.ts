@@ -19,6 +19,7 @@ import {
   getNightStart,
   type NakedEyePlanet,
   PLANETS,
+  toMinute,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 
@@ -134,7 +135,7 @@ function getChartTime(now: Date, city: City, observer: Observer): { time: Date; 
     1,
     EVENING_CHART_SUN_ALTITUDE,
   )!;
-  return { time: evening.date, isLive: false };
+  return { time: toMinute(evening)!, isLive: false };
 }
 
 // 取到小數一位以縮小 HTML；無條件捨去可確保不會因進位而超出圓周

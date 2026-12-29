@@ -10,6 +10,10 @@ export default {
     title: "Is tonight good for stargazing?",
     tagline: "Clouds, dark hours and moonlight, hour by hour.",
   },
+  sun: {
+    title: "Sunrise and sunset",
+    tagline: "Times for any day, when it gets dark, and the Sun's path across the sky.",
+  },
   constellations: {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",

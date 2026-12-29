@@ -1,5 +1,7 @@
 import type { MoonPhaseName } from "@/lib/astronomy/tonight.server";
-import { getWallClock } from "@/lib/format-time";
+import { addDays } from "@/lib/calendar-date";
+import { getWallClock, roundToMinute } from "@/lib/format-time";
+import { createOffsetReader } from "@/lib/utc-offset";
 
 /** 觀測地點；時區用來決定一晚從哪一刻的正午開始 */
 export interface Place {
@@ -173,52 +175,16 @@ function getMoonPhase(time: number): MilkyWayNight["moon"] {
   return { phaseAngle, phase: getPhaseName(phaseAngle, illumination), illumination };
 }
 
-// 相鄰兩次檢查時差的間隔。清單中的時區在這段時間內最多調整一次
-const OFFSET_BLOCK = 32 * DAY;
-
-/** 各時刻的時差（毫秒）。查詢時區很慢，因此只查每段的頭尾，不同時才二分找出調整的時刻 */
-function createOffsetReader(timeZone: string) {
-  const read = (time: number) => getWallClock(time, timeZone) - time;
-  const edges = new Map<number, number>();
-  const changes = new Map<number, number>();
-
-  function readEdge(block: number): number {
-    const known = edges.get(block);
-    if (known !== undefined) return known;
-    const offset = read(block * OFFSET_BLOCK);
-    edges.set(block, offset);
-    return offset;
-  }
-
-  function findChange(block: number, before: number): number {
-    const known = changes.get(block);
-    if (known !== undefined) return known;
-    let low = block * OFFSET_BLOCK;
-    let high = low + OFFSET_BLOCK;
-    while (high - low > MINUTE) {
-      const middle = Math.floor((low + high) / 2 / 1000) * 1000;
-      if (read(middle) === before) low = middle;
-      else high = middle;
-    }
-    changes.set(block, high);
-    return high;
-  }
-
-  return (time: number): number => {
-    const block = Math.floor(time / OFFSET_BLOCK);
-    const before = readEdge(block);
-    const after = readEdge(block + 1);
-    if (before === after || time < findChange(block, before)) return before;
-    return after;
-  };
-}
-
 function intersect({ start, end }: Interval, other: Interval): Interval[] {
   const overlap = { start: Math.max(start, other.start), end: Math.min(end, other.end) };
   return overlap.start < overlap.end ? [overlap] : [];
 }
 
 const getLength = ({ start, end }: Interval) => end - start;
+const roundInterval = ({ start, end }: Interval): Interval => ({
+  start: roundToMinute(start),
+  end: roundToMinute(end),
+});
 const isLongEnough = (interval: Interval) => getLength(interval) >= MIN_WINDOW;
 
 /** 逐晚計算；同一個地點的時差與月亮位置會重複使用，因此整年共用一個 */
@@ -373,7 +339,11 @@ function createNightReader({ latitude, longitude, timeZone }: Place) {
             -cosDeclination * sin(hourAngle),
             sinDeclination * cosLatitude - cosDeclination * sinLatitude * cos(hourAngle),
           ) / DEGREE;
-        return { time, altitude: Math.asin(height) / DEGREE, azimuth: (azimuth + 360) % 360 };
+        return {
+          time: roundToMinute(time),
+          altitude: Math.asin(height) / DEGREE,
+          azimuth: (azimuth + 360) % 360,
+        };
       };
       return intervals
         .flatMap(({ start, end }) => {
@@ -388,7 +358,8 @@ function createNightReader({ latitude, longitude, timeZone }: Place) {
     const darkCore = dark ? coreUp.flatMap((interval) => intersect(interval, dark)) : [];
     const windows = darkCore
       .flatMap((interval) => (moon.illumination < MOON_LIMIT ? [interval] : getMoonless(interval)))
-      .filter(isLongEnough);
+      .filter(isLongEnough)
+      .map(roundInterval);
 
     let reason: HiddenReason | null = null;
     if (windows.length === 0) {
@@ -403,9 +374,9 @@ function createNightReader({ latitude, longitude, timeZone }: Place) {
       noon,
       nextNoon,
       sunDown: getSunBelow(SUNSET_ALTITUDE, lowest, sunLongitude),
-      dark,
-      coreUp,
-      darkCore,
+      dark: dark && roundInterval(dark),
+      coreUp: coreUp.map(roundInterval),
+      darkCore: darkCore.map(roundInterval),
       windows,
       minutes: Math.round(windows.reduce((sum, window) => sum + getLength(window), 0) / MINUTE),
       best: reason === "moon" ? getBest(darkCore) : getBest(windows),
@@ -417,11 +388,6 @@ function createNightReader({ latitude, longitude, timeZone }: Place) {
 
 const toDay = (date: string) => Date.parse(date) / DAY;
 const toDate = (day: number) => new Date(day * DAY).toISOString().slice(0, 10);
-
-/** YYYY-MM-DD 加減天數 */
-export function addDays(date: string, days: number): string {
-  return toDate(toDay(date) + days);
-}
 
 /** 日出前還算前一晚，日出後就是即將到來的這一晚 */
 export function getTonightDate(now: Date, place: Place): string {

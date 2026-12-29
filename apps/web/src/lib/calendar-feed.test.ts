@@ -120,8 +120,8 @@ describe("行事曆訂閱", () => {
     const opposition = events.get("mars-opposition-2027-02-19-taipei@skywell")!;
     const [oppositionBegin, oppositionEnd] = getTimes(opposition);
     expect(oppositionEnd - oppositionBegin).toBe(3 * 3_600_000);
-    // 台北 2 月 19 日約 18:31 開始看得到火星
-    expect(new Date(oppositionBegin).toISOString()).toMatch(/^2027-02-19T10:31/);
+    // 台北 2 月 19 日 18:31:32 起看得到火星，四捨五入到分
+    expect(new Date(oppositionBegin).toISOString()).toBe("2027-02-19T10:32:00.000Z");
     expect(opposition).toContain("2月19日 23:44（台北時間）");
     expect(opposition).toContain("URL:https://example.com/mars?city=taipei\r\n");
 
@@ -147,8 +147,8 @@ describe("行事曆訂閱", () => {
     // 倫敦只有約 1.6 小時看得到，不到 3 小時
     const opposition = events.get("mars-opposition-2033-06-28-london@skywell")!;
     expect(opposition).toContain("DTSTART:20330627T2318");
-    expect(opposition).toContain("DTEND:20330628T0051");
-    expect(opposition).toContain("00:18 到 01:51 看得到火星");
+    expect(opposition).toContain("DTEND:20330628T0052");
+    expect(opposition).toContain("00:18 到 01:52 看得到火星");
   });
 
   test("calendar_includes_planet_events", () => {
@@ -180,7 +180,7 @@ describe("行事曆訂閱", () => {
     expect(opposition).toContain("DTEND:20270211T1324");
     expect(opposition).toContain("SUMMARY:木星衝\r\n");
     expect(opposition).toContain("2月11日 08:17（台北時間）");
-    expect(opposition).toContain("18:24 到 05:48 看得到木星");
+    expect(opposition).toContain("18:24 到 05:49 看得到木星");
 
     const en = build("en");
     expect(en.get(conjunctionId)).toContain("SUMMARY:Venus and Saturn close together\r\n");
@@ -200,7 +200,7 @@ describe("行事曆訂閱", () => {
     // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
     expect(body).not.toContain("METHOD:");
     // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
-    expect(stamps).toEqual(new Set(["DTSTAMP:20261228T000000Z"]));
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261229T000000Z"]));
   });
 
   test("feed_is_reused_within_a_day", () => {

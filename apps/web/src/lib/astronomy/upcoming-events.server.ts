@@ -19,7 +19,7 @@ import {
   type PlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
 import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
-import { DARK_SKY_SUN_ALTITUDE, getLatestNoon } from "@/lib/astronomy/tonight.server";
+import { DARK_SKY_SUN_ALTITUDE, getLatestNoon, toMinute } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getBestTime } from "@/lib/eclipse-format";
 import { getLocalDate } from "@/lib/format-time";
@@ -149,7 +149,7 @@ function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const search = (direction: 1 | -1, from: Date) =>
     // 天亮逐日變晚的季節，下一次天亮可能在 24 小時又幾分鐘後，因此找 2 天
-    SearchAltitude(Body.Sun, observer, direction, from, 2, DARK_SKY_SUN_ALTITUDE)?.date;
+    toMinute(SearchAltitude(Body.Sun, observer, direction, from, 2, DARK_SKY_SUN_ALTITUDE));
 
   const end = search(1, time);
   const begin = end && search(-1, getLatestNoon(end, city));

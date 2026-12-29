@@ -89,21 +89,21 @@ const LONDON = {
 test("outlook_text_before_dark", () => {
   expect(render(TAIPEI)).toEqual([
     "今晚要看運氣",
-    "隔天凌晨 04:00 到 05:44 雲最少，平均雲量 62%。這段時間在天上的行星有木星、火星和金星。看逐時雲量",
+    "隔天凌晨 04:00 到 05:45 雲最少，平均雲量 62%。這段時間在天上的行星有木星、火星和金星。看逐時雲量",
   ]);
   expect(render({ ...TAIPEI, locale: "en" })).toEqual([
     "Tonight is hit or miss",
-    "The clearest time is 04:00 to 05:44 the next morning, with 62% cloud cover on average. Jupiter, Mars, and Venus will be up then. See clouds hour by hour",
+    "The clearest time is 04:00 to 05:45 the next morning, with 62% cloud cover on average. Jupiter, Mars, and Venus will be up then. See clouds hour by hour",
   ]);
   // 星座頁不提行星
   expect(render({ ...TAIPEI, hasPlanets: false })).toEqual([
     "今晚要看運氣",
-    "隔天凌晨 04:00 到 05:44 雲最少，平均雲量 62%。看逐時雲量",
+    "隔天凌晨 04:00 到 05:45 雲最少，平均雲量 62%。看逐時雲量",
   ]);
 
   expect(render({ ...TAIPEI, clouds: Array(20).fill(12) })).toEqual([
     "今晚適合觀星",
-    "18:07 到隔天 05:44 雲最少，平均雲量 12%。這段時間看得到土星、木星、火星和金星。看逐時雲量",
+    "18:07 到隔天 05:45 雲最少，平均雲量 12%。這段時間看得到土星、木星、火星和金星。看逐時雲量",
   ]);
   expect(render({ ...TAIPEI, clouds: Array(20).fill(85.4) })).toEqual([
     "今晚多半看不到",

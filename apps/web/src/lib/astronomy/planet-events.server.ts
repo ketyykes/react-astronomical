@@ -17,6 +17,7 @@ import {
   type NakedEyePlanet,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { roundToMinute } from "@/lib/format-time";
 
 // 以下三種 Record 是 planet-events-data.json 的內容，與觀測地點無關。
 // time 為 UTC 的 ISO 字串（到秒），角度單位為度
@@ -112,7 +113,8 @@ function getTwilightView(
   if (best.altitude < MIN_PLANET_ALTITUDE) {
     return { isVisible: false, reason: best.altitude < 0 ? "belowHorizon" : "tooLow" };
   }
-  return { isVisible: true, ...best };
+  const bestTime = new Date(roundToMinute(best.bestTime.getTime()));
+  return { isVisible: true, ...best, bestTime };
 }
 
 function getLocalEvent(record: PlanetEventRecord, city: City): PlanetEvent {

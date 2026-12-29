@@ -11,9 +11,9 @@ import { KM_PER_AU } from "@/lib/astronomy/constants";
 import {
   getPlanetOrbit,
   getPlanetPositions,
-  isSelectableDate,
   SOLAR_SYSTEM_PLANETS,
 } from "@/lib/astronomy/solar-system";
+import { isSelectableDate } from "@/lib/calendar-date";
 
 const DAY = 86_400_000;
 const START = Date.parse("1900-01-01T12:00:00Z");

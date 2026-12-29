@@ -1,9 +1,10 @@
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
+import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
 import { getLatestNoon, getTonight } from "@/lib/astronomy/tonight.server";
-import { resolveCity } from "@/lib/cities";
+import { CITIES, resolveCity } from "@/lib/cities";
 
 const MINUTE = 60_000;
 const taipei = resolveCity("taipei");
@@ -96,6 +97,35 @@ describe("日月時刻與月相", () => {
     expect(moon.phase).toBe("full");
     expect(moon.illumination).toBeGreaterThan(0.99);
   });
+});
+
+test("tonight_times_are_whole_minutes", () => {
+  // 17:13:34 與隔天 06:38:01，四捨五入到分，與美國海軍天文台相同
+  const { sunset, sunrise } = getTonight(new Date("2026-12-29T20:00:00+08:00"), taipei);
+  expect(sunset).toEqual(new Date("2026-12-29T17:14:00+08:00"));
+  expect(sunrise).toEqual(new Date("2026-12-30T06:38:00+08:00"));
+
+  for (const city of CITIES) {
+    for (const date of ["2027-01-15", "2027-04-10", "2027-07-20", "2027-10-05"]) {
+      const now = new Date(`${date}T12:00:00Z`);
+      const { moon, planets: _, ...sun } = getTonight(now, city);
+      const night = getPlanetNight(now, city);
+      const times = [
+        ...Object.values(sun),
+        moon.moonrise,
+        moon.moonset,
+        night.sunset,
+        night.darkStart,
+        night.darkEnd,
+        ...night.planets.flatMap((planet) =>
+          planet.isVisible ? [planet.start, planet.end, planet.bestTime] : [],
+        ),
+      ];
+      for (const time of times) {
+        expect(time === null || time.getTime() % MINUTE === 0, `${city.id} ${date}`).toBe(true);
+      }
+    }
+  }
 });
 
 describe("今晚可見的行星", () => {

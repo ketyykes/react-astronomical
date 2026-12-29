@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 
+const MINUTE = 60_000;
 const DAY = 86_400_000;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -17,6 +18,14 @@ export function getFormatter(
     formatters.set(key, formatter);
   }
   return formatter;
+}
+
+/**
+ * 把時刻（毫秒）四捨五入到分，與天文年曆的慣例相同；秒數會隨大氣折射改變，沒有意義。
+ * 要在格式化之前處理，否則 23:59:40 會寫成前一天的 00:00
+ */
+export function roundToMinute(time: number): number {
+  return Math.round(time / MINUTE) * MINUTE;
 }
 
 /** 該時刻在指定時區的時鐘讀數，以 UTC 毫秒表示，方便計算 */

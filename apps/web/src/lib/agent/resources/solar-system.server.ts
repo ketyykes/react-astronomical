@@ -2,13 +2,8 @@ import z from "zod";
 
 import { commonInput, defineResource, round, timeSchema } from "@/lib/agent/define-resource.server";
 import { KM_PER_AU } from "@/lib/astronomy/constants";
-import {
-  FIRST_DATE,
-  getExtremes,
-  getPlanetPositions,
-  isSelectableDate,
-  LAST_DATE,
-} from "@/lib/astronomy/solar-system";
+import { getExtremes, getPlanetPositions } from "@/lib/astronomy/solar-system";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 import resources from "@/locales/all.server";

@@ -24,6 +24,7 @@ export default {
       stargazing: { name: "Stargazing forecast", note: "Clouds tonight and the next two nights" },
       planets: { name: "Planets", note: "Which ones are up tonight, and when" },
       moon: { name: "Moon", note: "Phase today and a monthly calendar" },
+      sun: { name: "Sunrise and sunset", note: "Times for any day, and when it gets dark" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },
       iss: { name: "Space station", note: "When it passes over you" },
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },

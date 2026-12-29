@@ -98,9 +98,14 @@ describe("行星當夜可見時段", () => {
       const start = planet.start.getTime();
       const end = planet.end.getTime();
       const bestTime = planet.bestTime.getTime();
-      // 時段內的取樣全部符合條件，時段外全部不符；容許 1 秒的搜尋誤差
-      expect(visible, planet.id).toEqual(
-        samples.filter(({ time }) => time >= start - 1000 && time <= end + 1000),
+      // 時段內的取樣全部符合條件，時段外全部不符；起訖四捨五入到分，前後半分鐘的取樣不比較
+      const isNearEdge = ({ time }: { time: number }) =>
+        Math.min(Math.abs(time - start), Math.abs(time - end)) <= MINUTE / 2 + 1000;
+      expect(
+        visible.filter((sample) => !isNearEdge(sample)),
+        planet.id,
+      ).toEqual(
+        samples.filter((sample) => sample.time > start && sample.time < end && !isNearEdge(sample)),
       );
       expect(end - start, planet.id).toBeGreaterThanOrEqual(5 * MINUTE);
       expect(bestTime).toBeGreaterThanOrEqual(start);

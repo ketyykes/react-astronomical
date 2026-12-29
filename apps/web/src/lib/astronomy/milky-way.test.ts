@@ -9,11 +9,11 @@ import {
 } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
+import { addDays } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate, toLocalIso } from "@/lib/format-time";
 
 import {
-  addDays,
   findNextNight,
   getBestNights,
   getMilkyWayNight,

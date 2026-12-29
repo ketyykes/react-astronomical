@@ -227,7 +227,8 @@ describe("行星大事的當地可見性", () => {
         expect(event.view.isVisible, label).toBe(highest >= 10);
         if (event.view.isVisible) {
           expect(event.view.altitude, label).toBeCloseTo(highest, 1);
-          expect(getAltitude(Body.Sun, event.view.bestTime, city)).toBeCloseTo(-6, 1);
+          // 時刻四捨五入到分，太陽半分鐘最多移動 0.13 度
+          expect(Math.abs(getAltitude(Body.Sun, event.view.bestTime, city) + 6)).toBeLessThan(0.13);
         }
       }
     },

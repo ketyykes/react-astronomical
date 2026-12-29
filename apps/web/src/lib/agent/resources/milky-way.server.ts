@@ -11,7 +11,6 @@ import {
   timeSchema,
 } from "@/lib/agent/define-resource.server";
 import {
-  addDays,
   findNextNight,
   getMilkyWayNight,
   getTonightDate,
@@ -20,6 +19,7 @@ import {
   type MilkyWayNight,
   YEAR_NIGHTS,
 } from "@/lib/astronomy/milky-way";
+import { addDays } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import resources from "@/locales/all.server";

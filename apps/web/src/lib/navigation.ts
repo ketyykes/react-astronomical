@@ -10,6 +10,7 @@ export const NAV_CATEGORIES = [
       { path: "/stargazing", key: "stargazing" },
       { path: "/planets", key: "planets" },
       { path: "/moon", key: "moon" },
+      { path: "/sun", key: "sun" },
       { path: "/constellations", key: "constellations" },
       { path: "/iss", key: "iss" },
       { path: "/milky-way", key: "milkyWay" },

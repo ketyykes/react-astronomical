@@ -11,6 +11,7 @@ import {
   getHorizontalPosition,
   getLatestNoon,
   getNightStart,
+  toMinute,
 } from "@/lib/astronomy/tonight.server";
 import type { City, CityId } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -111,7 +112,7 @@ interface Slot {
 
 function getDarkPeriod(nightStart: Date, observer: Observer) {
   const search = (direction: 1 | -1) =>
-    SearchAltitude(Body.Sun, observer, direction, nightStart, 1, STARGAZING_SUN_ALTITUDE)?.date;
+    toMinute(SearchAltitude(Body.Sun, observer, direction, nightStart, 1, STARGAZING_SUN_ALTITUDE));
   const start = search(-1);
   const end = search(1);
   if (start && end) {
@@ -119,7 +120,7 @@ function getDarkPeriod(nightStart: Date, observer: Observer) {
   }
 
   // 太陽時角 12 時最低
-  const lowest = SearchHourAngle(Body.Sun, observer, 12, nightStart).time.date.getTime();
+  const lowest = toMinute(SearchHourAngle(Body.Sun, observer, 12, nightStart).time)!.getTime();
   return {
     dark: { start: new Date(lowest - MIN_WINDOW), end: new Date(lowest + MIN_WINDOW) },
     hasDarkness: false,
