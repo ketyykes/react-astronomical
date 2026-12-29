@@ -45,7 +45,7 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   await expect(answer).toContainText(/^(今天|明天)/);
 
   // 網路慢時，按了元旦馬上按後一天，也是從元旦往後
-  await page.route(/\.data\?/, async (route) => {
+  await page.route(/\.data/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
@@ -53,7 +53,22 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   await page.getByRole("button", { name: "後一天" }).click();
   await expect(page).toHaveURL(/\?date=\d{4}-01-02$/);
   await expect(answer).toContainText(/^\d{4}年1月2日/);
-  await page.unroute(/\.data\?/);
+  // 按了「下一次」馬上按後一天，是從下一次往後
+  await page.getByRole("link", { name: "下一次" }).click();
+  const nextDate = await getField(page).inputValue();
+  await page.getByRole("button", { name: "後一天" }).click();
+  const dayAfter = new Date(Date.parse(nextDate) + 86_400_000).toISOString().slice(0, 10);
+  await expect(page).toHaveURL(new RegExp(`\\?date=${dayAfter}$`));
+  expect(nextDate).not.toMatch(/-01-02$/);
+  await page.unroute(/\.data/);
+
+  // 在新分頁開啟元旦時，這一頁的日期不變
+  const [popup] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page.getByRole("link", { name: /^\d{4} 元旦$/ }).click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await popup.close();
+  await expect(getField(page)).toHaveValue(dayAfter);
 
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });

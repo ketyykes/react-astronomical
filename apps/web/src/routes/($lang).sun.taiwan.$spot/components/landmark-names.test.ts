@@ -7,7 +7,13 @@ import { getSkylineFigure } from "@/lib/sun-spots/skyline.server";
 import { formatSpotTime } from "@/lib/sun-spots/spot-format";
 import resources from "@/locales/all.server";
 
-import { type Box, getNameBox, getTimeBoxes, placeLandmarkNames } from "./landmark-names";
+import {
+  type Box,
+  getHiddenPoints,
+  getNameBox,
+  getTimeBoxes,
+  placeLandmarkNames,
+} from "./landmark-names";
 
 /** 某個地點某一天圖上的文字 */
 function getFigure(spot: (typeof SPOTS)[number], date: string, locale: Locale) {
@@ -27,7 +33,7 @@ function getFigure(spot: (typeof SPOTS)[number], date: string, locale: Locale) {
 const isOverlapping = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-test("names_never_cover_times_or_each_other", () => {
+test("names_never_cover_times_paths_or_each_other", () => {
   let nearSun = 0;
   let named = 0;
   for (const spot of SPOTS) {
@@ -48,6 +54,16 @@ test("names_never_cover_times_or_each_other", () => {
             expect(box.right, message).toBeLessThanOrEqual(width);
             for (const other of [...times, ...boxes.slice(index + 1)]) {
               expect(isOverlapping(box, other), message).toBe(false);
+            }
+            // 太陽被擋住時走過的虛線也不穿過山名
+            const scale = width / figure.width;
+            for (const { x, y } of getHiddenPoints(figure)) {
+              const isInside =
+                x * scale > box.left &&
+                x * scale < box.right &&
+                y * scale > box.top &&
+                y * scale < box.bottom;
+              expect(isInside, message).toBe(false);
             }
           }
         }

@@ -63,6 +63,11 @@ export function getSpotList(now: Date, param: string | null) {
     now,
     // 網址指定的日期
     date,
+    // 下一次日出的日期，沒有指定日期時日期欄位使用
+    nextDate: getNextDate(
+      SPOTS.filter(({ kind }) => kind === "sunrise"),
+      now,
+    ),
     // 今天或之後的第一個元旦
     newYear: today === newYear ? newYear : `${Number(today.slice(0, 4)) + 1}-01-01`,
     sunrise: getGroup("sunrise", now, date),

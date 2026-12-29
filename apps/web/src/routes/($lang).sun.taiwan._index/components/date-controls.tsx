@@ -35,10 +35,10 @@ export function DateControls({
         onChange={setDate}
       />
       <div className="flex flex-wrap gap-2 print:hidden">
-        <DateLink date={null} isCurrent={date === null} onClick={() => select(nextDate)}>
+        <DateLink date={null} isCurrent={date === null} onSelect={() => select(nextDate)}>
           {t("controls.current")}
         </DateLink>
-        <DateLink date={newYear} isCurrent={date === newYear} onClick={() => select(newYear)}>
+        <DateLink date={newYear} isCurrent={date === newYear} onSelect={() => select(newYear)}>
           {t("controls.newYear", { year: newYear.slice(0, 4) })}
         </DateLink>
       </div>
@@ -49,12 +49,12 @@ export function DateControls({
 function DateLink({
   date,
   isCurrent,
-  onClick,
+  onSelect,
   children,
 }: {
   date: string | null;
   isCurrent: boolean;
-  onClick: () => void;
+  onSelect: () => void;
   children: ReactNode;
 }) {
   const [searchParams] = useSearchParams();
@@ -66,7 +66,10 @@ function DateLink({
     <Link
       to={{ search: params.toString() }}
       preventScrollReset
-      onClick={onClick}
+      // 在新分頁或新視窗開啟時，這一頁的日期不變
+      onClick={(event) => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) onSelect();
+      }}
       aria-current={isCurrent ? "date" : undefined}
       className="flex h-11 items-center border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2 aria-[current=date]:border-foreground aria-[current=date]:font-bold"
     >

@@ -107,7 +107,7 @@ export default {
     sunrise: {
       label: "The Sun appears",
       blocked:
-        "Without the mountains, sunrise would be at {{flat}}. But the skyline in front is {{altitude}}° high, so it takes another {{minutes}} minutes for the Sun to appear.",
+        "Over a flat horizon at sea level, sunrise would be at {{flat}}. But the skyline in front is {{altitude}}° high, so it takes another {{minutes}} minutes for the Sun to appear.",
       high: "At {{elevation}} m above sea level you can see farther, so the Sun appears {{minutes}} minutes earlier than over a flat horizon.",
       similar: "This is within 4 minutes of sunrise over a flat horizon.",
       light:
@@ -156,7 +156,7 @@ export default {
       note: "Where mountains or an island are in front, a different spot can change the time by several minutes.",
       nearby: {
         wuling:
-          "The two ends of the parking lot next to it are far apart in time. On New Year's Day 2027, the Sun appears at about 7:11 from the southwest corner, but not until about 7:36 from the northeast corner.",
+          "The two ends of the parking lot next to it are far apart in time. On New Year's Day 2027, the Sun appears at about 7:13 from the southwest corner, but not until about 7:32 from the northeast corner.",
         waiao:
           "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day 2027, the Sun appears there at 6:37.",
       },
@@ -169,7 +169,7 @@ export default {
     first: {
       question: "Where in Taiwan is the first sunrise of the year?",
       answer:
-        "<museum>According to the Taipei Astronomical Museum</museum>, the first sunrise of 2027 is at 6:28 on Maxishan in Hualien, 3,443 m high and hard to reach. Hongtoushan on Orchid Island follows at 6:29. The first on low ground on the main island is Longpan Park in Kenting, at 6:33. High mountains come out about a minute earlier on this page, because it includes the extra bending of light when you look down from a height.",
+        "<museum>According to the Taipei Astronomical Museum</museum>, the first sunrise of 2027 is at 6:28 on Maxishan in Hualien, 3,443 m high and hard to reach. Hongtoushan on Orchid Island follows at 6:29. The first on low ground on the main island is Longpan Park in Kenting, at 6:33. This page also includes the extra bending of light when you look down from a height, so Yushan comes out at 6:27. Maxishan would be about a minute earlier this way, too.",
     },
     news: {
       question: "Why are these times later than the ones in the news?",

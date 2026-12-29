@@ -74,7 +74,7 @@ test("spot_explains_the_delay", () => {
   expect(alishan.title).toBe("阿里山 2027年1月1日 幾點看得到日出？");
   expect(alishan.answer).toMatch(/^看得到太陽 07:05 東南方 11[78] 度，玉山南峰旁邊 /);
   expect(alishan.answer).toContain(
-    "沒有山的話 06:39 就會日出，但前方的天際線有 5 度高，要再等 26 分鐘，太陽才會露出來。",
+    "平坦的地平線 06:39 就會日出，但前方的天際線有 5 度高，要再等 26 分鐘，太陽才會露出來。",
   );
   expect(alishan.answer).toContain("天空從 06:14 左右開始亮");
 
@@ -85,6 +85,10 @@ test("spot_explains_the_delay", () => {
     "這裡海拔 3,952 公尺，看得比較遠，比平坦的地平線早 11 分鐘看到太陽。",
   );
 
+  // 元旦的太陽離這兩座山 2.6 度，也算在旁邊
+  expect(render("waiao", { date: NEW_YEAR }).answer).toContain("東南方 116 度，龜山島旁邊");
+  expect(render("sun-moon-lake", { date: NEW_YEAR }).answer).toContain("度，水社大山旁邊");
+
   const gaomei = render("gaomei", { date: NEW_YEAR });
   expect(gaomei.title).toBe("高美濕地 2027年1月1日 幾點日落？");
   expect(gaomei.answer).toMatch(/^太陽落下 17:19 西南方 245 度 和平坦的地平線幾乎同時日落/);
@@ -93,7 +97,7 @@ test("spot_explains_the_delay", () => {
   const english = render("alishan", { date: NEW_YEAR, locale: "en" });
   expect(english.title).toBe("When does the Sun appear at Alishan on January 1, 2027?");
   expect(english.answer).toMatch(
-    /^The Sun appears 07:05 southeast, 11[78]°, next to Yushan South Peak Without the mountains, sunrise would be at 06:39\./,
+    /^The Sun appears 07:05 southeast, 11[78]°, next to Yushan South Peak Over a flat horizon at sea level, sunrise would be at 06:39\./,
   );
 });
 
@@ -210,7 +214,8 @@ test("links_keep_the_selected_date", () => {
 test("place_warns_about_nearby_spots", () => {
   const { html, toText } = render("wuling", { date: NEW_YEAR });
   expect(toText(html)).toContain(
-    "旁邊的停車場，兩端差很多：以 2027 年元旦來說，西南角大約 7:11 就看得到太陽，東北角要到 7:36 左右。",
+    "旁邊的停車場，兩端差很多：以 2027 年元旦來說，西南角大約 7:13 就看得到太陽，東北角要到 7:32 左右。",
   );
+  expect(toText(render("waiao", { date: NEW_YEAR }).html)).toContain("那裡 6:37 就看得到太陽。");
   expect(toText(render("yushan").html)).toContain("換個位置，時刻就可能差好幾分鐘。");
 });

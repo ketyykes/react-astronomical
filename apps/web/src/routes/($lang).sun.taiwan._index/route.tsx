@@ -43,7 +43,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function SunSpots({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["sun-spots", "sun"]);
-  const { now, date, newYear, sunrise, sunset } = loaderData;
+  const { now, date, nextDate, newYear, sunrise, sunset } = loaderData;
   const today = useToday(now, TAIWAN_TIME_ZONE);
 
   return (
@@ -56,7 +56,7 @@ export default function SunSpots({ loaderData }: Route.ComponentProps) {
               {t("title")}
             </h1>
           </div>
-          <DateControls date={date} nextDate={sunrise.date} newYear={newYear} />
+          <DateControls date={date} nextDate={nextDate} newYear={newYear} />
         </div>
         <SpotsAnswer sunrise={sunrise} today={today} />
       </div>

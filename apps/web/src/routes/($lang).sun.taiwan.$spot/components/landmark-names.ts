@@ -36,12 +36,12 @@ interface FigureTexts {
   flat: string;
 }
 
-/** 估計文字的寬度（px），寧可高估：中文字是正方形，數字與大寫字母約 0.6、其他約 0.55 */
+/** 估計文字的寬度（px），寧可高估：中文字是正方形，數字與大寫字母約 0.6、其他約 0.58 */
 function getTextWidth(text: string, size: number): number {
   let width = 0;
   for (const character of text) {
     if (character > "\u2e7f") width += 1;
-    else width += /[\dA-Z]/.test(character) ? 0.6 : 0.55;
+    else width += /[\dA-Z]/.test(character) ? 0.6 : 0.58;
   }
   return width * size;
 }
@@ -94,6 +94,17 @@ const isOverlapping = (a: Box, b: Box) =>
   a.top < b.bottom + GAP &&
   b.top < a.bottom + GAP;
 
+/** 虛線經過的位置（圖的單位），每一段再分成 4 份，才不會從兩點之間穿過文字 */
+export function getHiddenPoints({ hidden }: Pick<SkylineFigure, "hidden">): FigurePoint[] {
+  return (hidden ?? []).flatMap((point, index, points) => {
+    const next = points[index + 1] ?? point;
+    return [0, 1, 2, 3].map((step) => ({
+      x: point.x + ((next.x - point.x) * step) / 4,
+      y: point.y + ((next.y - point.y) * step) / 4,
+    }));
+  });
+}
+
 /** 山名是不是整個在山的剪影裡；超出去會和天空的顏色混在一起 */
 function isOnTerrain({ outline, width: units }: SkylineFigure, box: Box, width: number): boolean {
   const scale = width / units;
@@ -114,7 +125,8 @@ export function placeLandmarkNames(
   landmarks: { id: LandmarkId; name: string; x: number; y: number }[],
   nearSun: LandmarkId | null,
 ): LandmarkName[] {
-  const { hidden, height } = figure;
+  const { height } = figure;
+  const hiddenPoints = getHiddenPoints(figure);
   const placed: LandmarkName[] = [];
 
   const isFree = (candidate: LandmarkName) =>
@@ -123,7 +135,7 @@ export function placeLandmarkNames(
       const box = getNameBox(candidate, figure, width);
       const obstacles = [
         ...getTimeBoxes(figure, texts, width),
-        ...(hidden ?? []).map(({ x, y }) => ({
+        ...hiddenPoints.map(({ x, y }) => ({
           left: x * scale,
           right: x * scale,
           top: y * scale,

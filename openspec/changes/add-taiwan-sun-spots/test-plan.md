@@ -26,20 +26,20 @@
 
 ### Requirement: 地點專頁
 
-| Test name                               | Scenario                             | Assertion                                                       | Why first                | Tier |
-| --------------------------------------- | ------------------------------------ | --------------------------------------------------------------- | ------------------------ | ---- |
-| `spot_explains_the_delay`               | 阿里山的元旦、海邊的地點、日落的地點 | 三種說法的文字與數字，中英文                                    | 頁面的核心               | unit |
-| `spot_defaults_to_the_next_time`        | 沒有指定日期                         | 12/29 16:00 是明天；05:00 是今天                                | 結論要跟著時間           | unit |
-| `skyline_shows_where_the_sun_appears`   | 阿里山的元旦                         | 圖上的太陽落在天際線上、玉山南峰的標示在旁邊；替代文字完整      | 圖與文字要一致           | unit |
-| `skyline_is_described_in_text`          | 阿里山的元旦、海邊的地點             | 替代文字有時刻、方向、仰角與山名；沒被擋住時不提虛線            | 圖上的資訊要有文字       | unit |
-| `skyline_of_the_sea_has_nothing_hidden` | 海邊的地點、日落的地點               | 沒有被擋住的路徑；日落往右下走                                  | 兩種方向容易畫反         | unit |
-| `spot_lists_the_whole_year`             | 阿里山的元旦                         | 36 筆時刻，1 月 1 日和答案相同                                  | 常查的時刻表             | unit |
-| `links_keep_the_selected_date`          | 換地點                               | 前後一個地點、麵包屑與所有地點都帶著日期；沒有選擇時不帶        | 換了地點就變成明天       | unit |
-| `place_warns_about_nearby_spots`        | 阿里山的元旦                         | 武嶺寫出停車場兩端的差別，其他地點是一般的說明                  | 照著時刻去會錯過         | unit |
-| `names_never_cover_times_or_each_other` | 太陽從山旁邊出來                     | 每個地點每 5 天、中英文、288 到 640px，山名不碰到時刻與其他山名 | 只看一兩天看不出來       | unit |
-| `skyline_texts_do_not_overlap`          | 太陽從山旁邊出來                     | 在瀏覽器裡量五個出過問題的日子                                  | 文字寬度要以實際字型為準 | e2e  |
-| `unknown_spot_is_not_found`             | 不存在的地點                         | 404                                                             | 網址可能打錯             | e2e  |
-| `spot_page_works`                       | 阿里山的元旦                         | 由列表進入、換日期、上一個與下一個地點                          | 主要操作                 | e2e  |
+| Test name                                     | Scenario                             | Assertion                                                             | Why first                | Tier |
+| --------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- | ------------------------ | ---- |
+| `spot_explains_the_delay`                     | 阿里山的元旦、海邊的地點、日落的地點 | 三種說法的文字與數字，中英文                                          | 頁面的核心               | unit |
+| `spot_defaults_to_the_next_time`              | 沒有指定日期                         | 12/29 16:00 是明天；05:00 是今天                                      | 結論要跟著時間           | unit |
+| `skyline_shows_where_the_sun_appears`         | 阿里山的元旦                         | 圖上的太陽落在天際線上、玉山南峰的標示在旁邊；替代文字完整            | 圖與文字要一致           | unit |
+| `skyline_is_described_in_text`                | 阿里山的元旦、海邊的地點             | 替代文字有時刻、方向、仰角與山名；沒被擋住時不提虛線                  | 圖上的資訊要有文字       | unit |
+| `skyline_of_the_sea_has_nothing_hidden`       | 海邊的地點、日落的地點               | 沒有被擋住的路徑；日落往右下走                                        | 兩種方向容易畫反         | unit |
+| `spot_lists_the_whole_year`                   | 阿里山的元旦                         | 36 筆時刻，1 月 1 日和答案相同                                        | 常查的時刻表             | unit |
+| `links_keep_the_selected_date`                | 換地點                               | 前後一個地點、麵包屑與所有地點都帶著日期；沒有選擇時不帶              | 換了地點就變成明天       | unit |
+| `place_warns_about_nearby_spots`              | 阿里山的元旦                         | 武嶺寫出停車場兩端的差別，其他地點是一般的說明                        | 照著時刻去會錯過         | unit |
+| `names_never_cover_times_paths_or_each_other` | 太陽從山旁邊出來                     | 每個地點每 5 天、中英文、288 到 640px，山名不碰到時刻、虛線與其他山名 | 只看一兩天看不出來       | unit |
+| `skyline_texts_do_not_overlap`                | 太陽從山旁邊出來                     | 在瀏覽器裡量五個出過問題的日子                                        | 文字寬度要以實際字型為準 | e2e  |
+| `unknown_spot_is_not_found`                   | 不存在的地點                         | 404                                                                   | 網址可能打錯             | e2e  |
+| `spot_page_works`                             | 阿里山的元旦                         | 由列表進入、換日期、上一個與下一個地點                                | 主要操作                 | e2e  |
 
 ### Requirement: 那時候的雲量
 
