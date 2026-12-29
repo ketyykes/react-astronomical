@@ -1,7 +1,7 @@
 import z from "zod";
 
 import { CONTACT_USER_AGENT, createCachedLoader, fetchSource } from "@/lib/cached-source";
-import type { City, CityId } from "@/lib/cities";
+import type { City } from "@/lib/cities";
 
 const WEATHER_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact";
 const HOUR = 3_600_000;
@@ -10,6 +10,8 @@ const HOUR = 3_600_000;
 const MIN_CACHE_TTL_MS = 3 * HOUR;
 /** 天氣只是次要資訊的頁面最多等這麼久，取得預報時傳入 maxWaitMs */
 export const QUICK_WAIT_MS = 1000;
+
+type Place = Pick<City, "latitude" | "longitude">;
 
 export interface WeatherForecast {
   // 來源更新預報的時刻
@@ -59,11 +61,14 @@ function parseForecast(body: unknown): WeatherForecast {
   return { updatedAt: new Date(meta.updated_at), clouds };
 }
 
-async function fetchForecast({ latitude, longitude }: City, now: Date) {
+// 來源的條款要求座標最多 4 位小數，超過時可能拒絕
+const toCoordinate = (degrees: number) => Number(degrees.toFixed(4));
+
+async function fetchForecast({ latitude, longitude }: Place, now: Date) {
   // 測試以 WEATHER_API_URL 指向假伺服器；Workers 未設定時使用正式來源
   const baseUrl = process.env.WEATHER_API_URL ?? WEATHER_URL;
   const response = await fetchSource(
-    `${baseUrl}?lat=${latitude}&lon=${longitude}`,
+    `${baseUrl}?lat=${toCoordinate(latitude)}&lon=${toCoordinate(longitude)}`,
     MIN_CACHE_TTL_MS,
     CONTACT_USER_AGENT,
   );
@@ -78,26 +83,27 @@ async function fetchForecast({ latitude, longitude }: City, now: Date) {
   };
 }
 
-function createCityLoader(city: City) {
+function createPlaceLoader(place: Place) {
   return createCachedLoader(
-    (now) => fetchForecast(city, now),
+    (now) => fetchForecast(place, now),
     ({ ttlMs }) => ttlMs,
   );
 }
 
 // 測試以此建立互不影響的快取；其他地方一律使用 getForecast
 export function createForecastLoader() {
-  const loaders = new Map<CityId, ReturnType<typeof createCityLoader>>();
+  const loaders = new Map<string, ReturnType<typeof createPlaceLoader>>();
 
   return async (
-    city: City,
+    place: Place,
     now = new Date(),
     maxWaitMs?: number,
   ): Promise<WeatherForecast | null> => {
-    let load = loaders.get(city.id);
+    const key = `${place.latitude},${place.longitude}`;
+    let load = loaders.get(key);
     if (!load) {
-      load = createCityLoader(city);
-      loaders.set(city.id, load);
+      load = createPlaceLoader(place);
+      loaders.set(key, load);
     }
     return (await load(now, maxWaitMs))?.forecast ?? null;
   };

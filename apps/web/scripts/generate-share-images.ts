@@ -195,6 +195,23 @@ const FIGURES: Record<PagePath, Figure> = {
       return chart.outerHTML;
     },
   },
+  "/sun/taiwan": {
+    // 元旦的阿里山，由玉山主峰到太陽出現的地方
+    source: "/sun/taiwan/alishan?date=2027-01-01",
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("main figure svg")!;
+      const { height } = (chart as SVGSVGElement).viewBox.baseVal;
+      chart.querySelectorAll("circle").forEach((sun) => sun.setAttribute("r", "4"));
+      // 沒有山名，不留標示山頂的短線
+      chart.querySelectorAll("line").forEach((line) => line.remove());
+      // 圖比分享圖的欄位扁，上方多留一些天空
+      chart.setAttribute("viewBox", `28 ${height - 152} 140 152`);
+      chart.setAttribute("preserveAspectRatio", "xMidYMax slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      return chart.outerHTML;
+    },
+  },
   "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {

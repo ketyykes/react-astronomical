@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import type { ShouldRevalidateFunctionArgs } from "react-router";
+import { Link, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { DateField } from "@/components/date-field";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
@@ -12,6 +13,7 @@ import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate, getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/sky";
@@ -67,6 +69,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Sun({ loaderData: { city, now } }: Route.ComponentProps) {
   const { t } = useTranslation(["sun", "cities"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   // 每分鐘更新；開著頁面過了當地午夜，「今天」也跟著換
   const elapsedMs = useElapsedMs(now, MINUTE);
   const current = now.getTime() + elapsedMs;
@@ -114,6 +117,14 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
             onChange={setDate}
           />
           <SunAnswer day={day} city={city} now={currentTime} />
+          {city.timeZone === TAIWAN_TIME_ZONE && (
+            <Link
+              to={getCityPath(`/sun/taiwan${currentTime === null ? `?date=${date}` : ""}`)}
+              className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            >
+              {t("spots")}
+            </Link>
+          )}
         </div>
         <SunPathFigure day={day} extremes={year.extremes} city={city} now={currentTime} />
       </div>

@@ -45,6 +45,10 @@ test("current_page_includes_its_subpages", () => {
     ["/eclipses", "/eclipses"],
     ["/eclipses/total-solar-eclipse-2027-08-02", "/eclipses"],
     ["/calendar/2027", "/calendar"],
+    // 子頁也在選單裡時，不算上一層
+    ["/sun", "/sun"],
+    ["/sun/taiwan", "/sun/taiwan"],
+    ["/sun/taiwan/alishan", "/sun/taiwan"],
     // 名稱開頭相同但不是子頁
     ["/moon-landings", "/moon-landings"],
     ["/widgets", undefined],

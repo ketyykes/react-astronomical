@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { getStargazing } from "@/lib/astronomy/stargazing.server";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import { createForecastLoader, getCloudCover, QUICK_WAIT_MS } from "@/lib/weather.server";
 
 const HOUR = 3_600_000;
@@ -235,10 +236,17 @@ describe("天氣預報", () => {
     }
   });
 
-  test("coordinates_have_at_most_four_decimals", () => {
-    for (const { latitude, longitude } of CITIES) {
-      // 來源會以 403 拒絕五位以上的小數
-      expect(`${latitude},${longitude}`).toMatch(/^-?\d+(\.\d{1,4})?,-?\d+(\.\d{1,4})?$/);
+  test("requests_have_at_most_four_decimals", async () => {
+    fetchMock.mockImplementation(async () => createResponse(createForecast(START, 10)));
+    const load = createForecastLoader();
+    // 看日出日落的地點有五位小數，來源的條款說可能以 403 拒絕
+    for (const place of [...CITIES, ...SUN_SPOTS]) {
+      await load(place, START);
+    }
+
+    expect(fetchMock).toHaveBeenCalledTimes(CITIES.length + SUN_SPOTS.length);
+    for (const [url] of fetchMock.mock.calls) {
+      expect(url).toMatch(/\?lat=-?\d+(\.\d{1,4})?&lon=-?\d+(\.\d{1,4})?$/);
     }
   });
 });

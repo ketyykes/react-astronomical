@@ -3,6 +3,7 @@ import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
 import { CALENDAR_YEARS } from "@/lib/astronomy/year-events";
+import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import type resources from "@/locales";
 
 /**
@@ -13,6 +14,7 @@ export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
   { path: "/stargazing", namespace: "stargazing" },
   { path: "/sun", namespace: "sun" },
+  { path: "/sun/taiwan", namespace: "sun-spots" },
   { path: "/constellations", namespace: "constellations" },
   { path: "/milky-way", namespace: "milky-way" },
   // 會轉到現在的年份；sitemap 改列每一年的頁面
@@ -46,7 +48,7 @@ export const PUBLIC_PAGES = [
   namespace: keyof (typeof resources)[Locale];
 }[];
 
-/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象、每個星座、每一次日月食與每一場流星雨的專頁，sitemap 由此產生 */
+/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象、每個星座、每一次日月食、每一場流星雨與看日出日落的地點的專頁，sitemap 由此產生 */
 export function getSitePaths(): string[] {
   return [
     ...PUBLIC_PAGES.map(({ path }) => path).filter((path) => path !== "/calendar"),
@@ -54,5 +56,6 @@ export function getSitePaths(): string[] {
     ...CONSTELLATION_IDS.map((id) => `/constellations/${id}`),
     ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
     ...METEOR_SHOWERS.map(({ id }) => `/meteor-showers/${id}`),
+    ...SUN_SPOTS.map(({ id }) => `/sun/taiwan/${id}`),
   ];
 }

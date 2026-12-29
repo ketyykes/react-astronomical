@@ -16,6 +16,7 @@ import { planets } from "@/lib/agent/resources/planets.server";
 import { probes } from "@/lib/agent/resources/probes.server";
 import { solarSystem } from "@/lib/agent/resources/solar-system.server";
 import { stargazing } from "@/lib/agent/resources/stargazing.server";
+import { sunSpots } from "@/lib/agent/resources/sun-spots.server";
 import { sun } from "@/lib/agent/resources/sun.server";
 import { tonight } from "@/lib/agent/resources/tonight.server";
 
@@ -27,6 +28,7 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   meteorShowers,
   moon,
   sun,
+  sunSpots,
   planets,
   solarSystem,
   asteroids,

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
+import { SUN_SPOTS } from "../src/lib/sun-spots/sun-spots";
 import { WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
@@ -22,9 +23,31 @@ const TOOL_NAMES = [
   "get_solar_system",
   "get_space_history",
   "get_stargazing_forecast",
+  "get_sun_spots",
   "get_sun_times",
   "get_tonight_sky",
 ];
+
+interface LocationParameter {
+  parameter: string;
+  ids: string[];
+  default?: string;
+}
+
+const CITY: LocationParameter = {
+  parameter: "city",
+  ids: CITIES.map(({ id }) => id),
+  default: "taipei",
+};
+// 不以城市選擇地點的工具；看日出日落的地點省略時列出全部，沒有預設值
+const LOCATIONS: Record<string, LocationParameter> = {
+  get_aurora_forecast: {
+    parameter: "place",
+    ids: AURORA_PLACES.map(({ id }) => id),
+    default: "yellowknife",
+  },
+  get_sun_spots: { parameter: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
+};
 
 /** 記錄 WebMCP 才需要的下載：工具描述與註冊模組 */
 function trackDownloads(page: Page) {
@@ -146,18 +169,15 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
     expect(title, name).toBeTruthy();
     expect(description, name).toBeTruthy();
     expect(annotations, name).toEqual({ effectHint: "none", readOnlyHint: true });
-    const location =
-      name === "get_aurora_forecast"
-        ? { name: "place", ids: AURORA_PLACES.map(({ id }) => id), defaultId: "yellowknife" }
-        : { name: "city", ids: CITIES.map(({ id }) => id), defaultId: "taipei" };
+    const { parameter, ids, ...defaults } = LOCATIONS[name] ?? CITY;
     expect(inputSchema, name).toMatchObject({
       type: "object",
       properties: {
-        [location.name]: {
+        [parameter]: {
           type: "string",
           description: expect.stringMatching(/./),
-          enum: location.ids,
-          default: location.defaultId,
+          enum: ids,
+          ...defaults,
         },
       },
       required: name === "get_birthday_sky" ? ["date"] : [],

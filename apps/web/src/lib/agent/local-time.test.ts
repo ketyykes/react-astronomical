@@ -78,10 +78,13 @@ describe("API 的時刻", () => {
   });
 
   test("times_use_city_offset", async () => {
+    // 這兩個以地點選擇，沒有 city 參數
+    const locations: Record<string, Record<string, string>> = {
+      aurora: { place: "fairbanks" },
+      "sun-spots": { spot: "alishan" },
+    };
     for (const { slug, example } of AGENT_RESOURCES) {
-      // 極光以地點選擇，沒有 city 參數
-      const location: Record<string, string> =
-        slug === "aurora" ? { place: "fairbanks" } : { city: "new-york" };
+      const location = locations[slug] ?? { city: "new-york" };
       const search = `?${new URLSearchParams({ ...location, ...example })}`;
       const response = await load(slug, search);
       expect(response.status, slug).toBe(200);

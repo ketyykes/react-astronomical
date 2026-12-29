@@ -11,6 +11,7 @@ export const NAV_CATEGORIES = [
       { path: "/planets", key: "planets" },
       { path: "/moon", key: "moon" },
       { path: "/sun", key: "sun" },
+      { path: "/sun/taiwan", key: "sunSpots" },
       { path: "/constellations", key: "constellations" },
       { path: "/iss", key: "iss" },
       { path: "/milky-way", key: "milkyWay" },
@@ -63,7 +64,8 @@ export type NavPath = NavCategory["pages"][number]["path"];
 
 /** 目前網址（不含語系前綴）屬於哪個頁面，子頁也算；首頁沒有子頁。不在分類裡時為 undefined */
 export function getCurrentPage(pathname: string): NavPath | undefined {
-  return NAV_CATEGORIES.flatMap<NavPath>(({ pages }) => pages.map(({ path }) => path)).find(
-    (path) => pathname === path || (path !== "/" && pathname.startsWith(`${path}/`)),
-  );
+  // 子頁（例如 /sun/taiwan）排在上層頁面後面，取最後一個符合的
+  return NAV_CATEGORIES.flatMap<NavPath>(({ pages }) => pages.map(({ path }) => path))
+    .filter((path) => pathname === path || (path !== "/" && pathname.startsWith(`${path}/`)))
+    .at(-1);
 }
