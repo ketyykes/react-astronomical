@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
+import { SUN_SPOTS } from "../src/lib/sun-spots/sun-spots";
 import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
@@ -57,12 +58,17 @@ test("mcp_lists_read_only_tools", async () => {
       expect(title, name).toBeTruthy();
       expect(description, name).toBeTruthy();
       expect(annotations?.readOnlyHint, name).toBe(true);
-      // 除了生日的日期，參數都有預設值或可省略，並列出可用的城市或極光地點
+      // 除了生日的日期，參數都有預設值或可省略，並列出可用的城市或地點
       expect(inputSchema.required ?? [], name).toEqual(name === "get_birthday_sky" ? ["date"] : []);
       if (name === "get_aurora_forecast") {
         expect(inputSchema.properties?.place, name).toMatchObject({
           enum: AURORA_PLACES.map(({ id }) => id),
           default: "yellowknife",
+        });
+      } else if (name === "get_sun_spots") {
+        // 省略時列出全部，沒有預設值
+        expect(inputSchema.properties?.spot, name).toMatchObject({
+          enum: SUN_SPOTS.map(({ id }) => id),
         });
       } else {
         expect(inputSchema.properties?.city, name).toMatchObject({

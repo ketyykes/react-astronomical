@@ -8,6 +8,7 @@ const PAGES = [
   "/planets",
   "/moon",
   "/sun",
+  "/sun/taiwan",
   "/constellations",
   "/iss",
   "/milky-way",
