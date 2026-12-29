@@ -21,7 +21,7 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED: write tests `planet_cloud_range_covers_its_window`, `planet_list_shows_cloud_and_state`, `planets_page_answers_tonight`
+- [ ] 3.1 RED: write tests `planet_cloud_range_covers_its_window`, `planet_list_shows_cloud_and_state`, `planets_page_answers_tonight`, `planets_follow_selected_city`
 - [ ] 3.2 GREEN: `/planets` 的結論、首段與清單
 - [ ] 3.3 RED: write tests `night_highlights_are_still_up`, `constellation_list_groups_by_visibility`
 - [ ] 3.4 GREEN: `/constellations` 的結論、首段與推薦的星座
