@@ -98,8 +98,8 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
 });
 
 test("pass_list_shows_cloud_forecast", async ({ page, request }) => {
-  // 假來源的逐時預報涵蓋 60 小時
-  const forecastEnd = Date.now() + 59 * 3_600_000;
+  // 假來源的逐時預報從取得時的整點起涵蓋 60 小時
+  const forecastEnd = Date.now() + 60 * 3_600_000;
   const rows = page.getByRole("table", { name: "未來 7 天的過境" }).locator("tbody tr");
   let checked = 0;
   for (const city of CITIES) {
@@ -109,10 +109,12 @@ test("pass_list_shows_cloud_forecast", async ({ page, request }) => {
     await page.goto(`/iss?city=${city.id}`);
     await expect(rows).toHaveCount(passes.length);
     for (const [index, { peak }] of passes.entries()) {
-      const isForecast = Date.parse(peak.time) < forecastEnd;
+      const remaining = forecastEnd - Date.parse(peak.time);
+      // 預報結束的前後可能有也可能沒有，要看是幾分取得的
+      if (Math.abs(remaining) < 1.5 * 3_600_000) continue;
       // 第二格是最高點
       await expect(rows.nth(index).getByRole("cell").nth(1)).toContainText(
-        isForecast ? /雲量 \d+%/ : "尚無預報",
+        remaining > 0 ? /雲量 \d+%/ : "尚無預報",
       );
     }
     await expect(page.getByRole("link", { name: "MET Norway" })).toBeVisible();
