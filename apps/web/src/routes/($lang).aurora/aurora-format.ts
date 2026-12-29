@@ -145,7 +145,8 @@ export function getActivityText(
   }
   const { start, end, stormScale } = forecast.peak;
   const values = getValues(forecast.peak);
-  if (Math.max(latestValues?.kp ?? 0, warningValues?.kp ?? 0) > values.kp) {
+  const highest = Math.max(latestValues?.kp ?? 0, warningValues?.kp ?? 0);
+  if (highest > values.kp && getActivity(highest) !== "quiet") {
     // 三天預報一天只更新兩次，還沒算進上面寫的活動
     sentences.push(t("kp.peakBehind", values));
   } else if (getActivity(values.kp) === "quiet") {

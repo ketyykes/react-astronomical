@@ -8,6 +8,7 @@ import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { HighestKp } from "@/lib/aurora/nights.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
 import { getNeededKp, getOvalDistance, getReach, isDim } from "@/lib/aurora/reach";
+import type { Nowcast } from "@/lib/aurora/space-weather.server";
 
 import { formatDay, formatMonthPart, getPeriodText, joinSentences } from "../aurora-format";
 import type { LocalDarkNight, LocalNight } from "../local-nights.server";
@@ -16,8 +17,8 @@ import { OFFICIAL_PAGES } from "./official-pages";
 type AuroraText = TFunction<["aurora"]>;
 
 const KM_PER_DEGREE = 111;
-// 月亮被照亮這麼多時，月光會蓋過比較暗的極光
-const BRIGHT_MOON = 0.5;
+// 接近滿月時，月光才會蓋過比較暗的極光
+const BRIGHT_MOON = 0.75;
 
 const SOURCE_LINKS = {
   map: <SourceLink href={OFFICIAL_PAGES.map} />,
@@ -28,12 +29,14 @@ const SOURCE_LINKS = {
 export function AuroraAnswer({
   place,
   night,
+  nowcast,
   seasonStart,
   hasKpForecast,
   hasData,
 }: {
   place: AuroraPlace;
   night: LocalNight;
+  nowcast: Nowcast | null;
   // 夜裡開始夠暗的日子（MM-DD），整年都有時為 null
   seasonStart: string | null;
   hasKpForecast: boolean;
@@ -53,7 +56,11 @@ export function AuroraAnswer({
       <p className="text-2xl leading-snug font-bold">
         {t(`answer.headline.${isDark ? night.chance : "none"}`)}
       </p>
-      {isDark && <p>{joinSentences(getReasons(t, night, place, hasKpForecast, locale), locale)}</p>}
+      {isDark && (
+        <p>
+          {joinSentences(getReasons(t, night, place, { nowcast, hasKpForecast }, locale), locale)}
+        </p>
+      )}
       {!isDark && seasonStart && (
         <p>
           {t("answer.season", {
@@ -79,14 +86,14 @@ function getReasons(
   t: AuroraText,
   night: LocalDarkNight,
   place: AuroraPlace,
-  hasKpForecast: boolean,
+  { nowcast, hasKpForecast }: { nowcast: Nowcast | null; hasKpForecast: boolean },
   locale: Locale,
 ): string[] {
   const { chance, best, kp, cloud, moon } = night;
   const sentences = [getNightText(t, night, locale)];
   if (chance === "slim" && best) {
     sentences.push(
-      t("answer.best.slim", { kp: getKpText(t, best.kp) }),
+      t("answer.best.slim", { kp: getKpText(t, best.kp, nowcast) }),
       getReachText(t, best.kp, place),
     );
     return sentences;
@@ -94,7 +101,7 @@ function getReasons(
   if (!best) {
     // 還不能判斷：Kp 或雲量的預報還沒涵蓋整晚
     if (hasKpForecast && kp?.isPartial) {
-      sentences.push(t("answer.partialKp", { kp: getKpText(t, kp) }));
+      sentences.push(t("answer.partialKp", { kp: getKpText(t, kp, nowcast) }));
     }
     if (cloud?.isPartial) sentences.push(t("answer.partialClouds", { cloud: cloud.average }));
     return sentences;
@@ -102,7 +109,7 @@ function getReasons(
 
   const conditions = {
     window: getPeriodText(t, best),
-    kp: getKpText(t, best.kp),
+    kp: getKpText(t, best.kp, nowcast),
     cloud: best.cloud,
   };
   const key = best.isWholeNight ? "whole" : "part";
@@ -115,7 +122,7 @@ function getReasons(
     getReachText(t, best.kp, place),
   );
   if (isDim(toDisplayKp(best.kp))) sentences.push(t("answer.dim"));
-  sentences.push(getMoonText(t, moon));
+  sentences.push(getMoonText(t, moon.illumination, best.moon));
   if (best.cloud === null) sentences.push(t("answer.unknownClouds"));
   return sentences;
 }
@@ -131,8 +138,16 @@ function getNightText(t: AuroraText, night: LocalDarkNight, locale: Locale): str
   });
 }
 
-function getKpText(t: AuroraText, kp: HighestKp): string {
-  return t(`answer.kp.${kp.source}`, { kp: toDisplayKp(kp) });
+/** 最高的 Kp 與它的來源；預警只代表可能達到，因此附上現在的數字 */
+function getKpText(t: AuroraText, highest: HighestKp, nowcast: Nowcast | null): string {
+  const kp = toDisplayKp(highest);
+  if (highest.source === "warning" && nowcast) {
+    return t("answer.kp.warningNow", {
+      kp,
+      now: getDisplayKp(nowcast.kp, nowcast.stormScale),
+    });
+  }
+  return t(`answer.kp.${highest.source}`, { kp });
 }
 
 /** 極光帶離所選地點多遠，看得到時在哪裡 */
@@ -140,6 +155,7 @@ function getReachText(t: AuroraText, highest: HighestKp, place: AuroraPlace): st
   const kp = toDisplayKp(highest);
   const distance = getOvalDistance(place, kp);
   return t(`answer.reach.${getReach(place, kp)}`, {
+    kp,
     place: t(`places.${place.id}`),
     // 極光帶的位置只是平均，取到百公里
     km: Math.max(Math.round((distance * KM_PER_DEGREE) / 100), 1) * 100,
@@ -148,7 +164,12 @@ function getReachText(t: AuroraText, highest: HighestKp, place: AuroraPlace): st
   });
 }
 
-function getMoonText(t: AuroraText, { illumination, visibility }: LocalDarkNight["moon"]): string {
+/** 最有機會的時段裡有沒有月光 */
+function getMoonText(
+  t: AuroraText,
+  illumination: number,
+  visibility: "all" | "part" | "none",
+): string {
   if (visibility === "none") return t("answer.moon.none");
   const percent = Math.round(illumination * 100);
   return t(`answer.moon.${visibility}${illumination >= BRIGHT_MOON ? "Bright" : ""}`, { percent });

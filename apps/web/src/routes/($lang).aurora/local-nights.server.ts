@@ -1,11 +1,14 @@
 import type { AuroraForecast } from "@/lib/aurora/aurora-forecast.server";
-import type { AuroraNight, BestStretch } from "@/lib/aurora/nights.server";
+import { getDisplayKp } from "@/lib/aurora/display-kp";
+import type { AuroraChance, AuroraNight, BestStretch } from "@/lib/aurora/nights.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
 import { formatTime, getLocalDate, getWallClock } from "@/lib/format-time";
 
 const HOUR = 3_600_000;
-// 快天亮時，剩這麼短就改回答下一晚
+// 快天亮時，剩這麼短就看下一晚是不是更值得回答
 const MIN_REMAINING_MS = 2 * HOUR;
+// 由低到高，都看不到時不分高低
+const CHANCES: AuroraChance[] = ["slim", "low", "fair", "good"];
 
 /** 當地時間（HH:MM）的起訖，以及它們是不是在這一晚的隔天 */
 export interface LocalPeriod {
@@ -44,6 +47,22 @@ export interface LocalNights {
   nights: LocalNight[];
   // 頁面開頭回答的那一晚，是 nights 的第幾個
   tonight: number;
+}
+
+/** 這一晚的機會與 Kp 是不是都比不上另一晚；一樣好時算比不上 */
+function isNoBetter(night: DarkNight, other: DarkNight): boolean {
+  const getRank = ({ chance, best }: DarkNight) =>
+    CHANCES.indexOf(chance) * 10 + (best ? getDisplayKp(best.kp.max, best.kp.stormScale) : 0);
+  return getRank(night) <= getRank(other);
+}
+
+/** 頁面開頭回答哪一晚：正在進行的夜晚快結束時，除非剩下的時段比較好，不然回答下一晚 */
+function getTonightIndex([first, second]: AuroraNight[], now: Date): 0 | 1 {
+  if (first.darkness !== "night" || second.darkness === "none" || first.start > now) {
+    return 0;
+  }
+  const isAlmostOver = first.end.getTime() - now.getTime() < MIN_REMAINING_MS;
+  return isAlmostOver && isNoBetter(first, second) ? 1 : 0;
 }
 
 /**
@@ -114,10 +133,7 @@ export function getLocalNights(
     };
   };
 
-  const [first, second] = nights;
-  const isAlmostOver =
-    first.darkness === "night" && first.end.getTime() - now.getTime() < MIN_REMAINING_MS;
-
+  const [first] = nights;
   return {
     offset,
     offsetChange: getOffsetChange(),
@@ -125,6 +141,6 @@ export function getLocalNights(
     isDarkNow: first.darkness === "allDay" || isInProgress(first),
     probability: map && { time: format(map.forecastAt), ...map.places[place.id] },
     nights: nights.map(toLocalNight),
-    tonight: isAlmostOver && second.darkness !== "none" ? 1 : 0,
+    tonight: getTonightIndex(nights, now),
   };
 }

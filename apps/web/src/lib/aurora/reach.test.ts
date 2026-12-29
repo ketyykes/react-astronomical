@@ -52,6 +52,17 @@ describe("離極光帶多遠", () => {
     }
   });
 
+  test("scandinavian_places_share_the_same_offset", () => {
+    // 斯堪地那維亞北部的修正地磁緯度比地理緯度低 2 到 3 度，彼此相差不到半度
+    const places = AURORA_PLACES.filter(({ country }) =>
+      ["norway", "sweden", "finland"].includes(country),
+    );
+    expect(places).toHaveLength(7);
+    for (const { id, latitude, geomagneticLatitude } of places) {
+      expect(Math.abs(latitude - geomagneticLatitude - 2.5), id).toBeLessThan(0.3);
+    }
+  });
+
   test("needed_kp_matches_official_tables", () => {
     // 澳洲氣象局：Kp 3 時看得到的北界是塔斯馬尼亞南部（https://sws.bom.gov.au/Aurora/1/1）
     expect(getNeeded("hobart")).toEqual([3, 5, 7]);

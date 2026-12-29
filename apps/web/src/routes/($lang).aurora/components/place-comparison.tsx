@@ -110,7 +110,7 @@ function PlaceRow({
       <td className={CELL_CLASS}>{best.cloud}%</td>
       <td className={CELL_CLASS}>
         <span className="whitespace-nowrap">
-          {getNeededKp(place, "fair")}／{getNeededKp(place, "good")}
+          {getNeededKp(place, "fair")} / {getNeededKp(place, "good")}
         </span>
       </td>
     </tr>

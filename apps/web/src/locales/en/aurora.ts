@@ -22,13 +22,14 @@ export default {
     },
     night: {
       coming: "The night of {{date}} is dark from {{period}}, local time.",
-      now: "It is night there now, and dark until {{end}} local time.",
+      now: "It is already dark there, until {{end}} local time.",
       allDay: "It is dark there all day.",
     },
     kp: {
       forecast: "Kp up to {{kp}}",
       nowcast: "Kp already at {{kp}}",
-      warning: "a NOAA warning for Kp {{kp}}",
+      warning: "a NOAA warning that Kp may reach {{kp}}",
+      warningNow: "a NOAA warning that Kp may reach {{kp}} (now {{now}})",
     },
     best: {
       whole: "Chances are much the same all night: {{kp}}, with {{cloud}}% cloud on average.",
@@ -42,23 +43,22 @@ export default {
       },
     },
     reach: {
-      overhead: "That brings the auroral oval over {{place}}.",
-      near: "That leaves the edge of the auroral oval about {{km}} km from {{place}}, so an aurora may show up low in the {{direction}}.",
+      overhead: "At Kp {{kp}}, the auroral oval reaches over {{place}}.",
+      near: "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, so an aurora may show up low in the {{direction}}.",
       distant:
-        "That leaves the edge of the auroral oval about {{km}} km from {{place}}, so only a bright aurora would show up low in the {{direction}}.",
+        "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, so only a bright aurora would show up low in the {{direction}}.",
       beyond:
-        "That leaves the edge of the auroral oval about {{km}} km from {{place}}, which is too far. It takes at least Kp {{needed}} for an aurora to show up low in the {{direction}}.",
+        "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, which is too far. It takes at least Kp {{needed}} for an aurora to show up low in the {{direction}}.",
     },
     poleward: { north: "north", south: "south" },
     dim: "At Kp 2 or below, though, the aurora is usually dim and not very active.",
     moon: {
-      none: "There is no moonlight.",
-      all: "The Moon is {{percent}}% lit and up all night.",
-      part: "The Moon is {{percent}}% lit and up part of the night.",
-      allBright:
-        "The Moon is {{percent}}% lit and up all night, which will wash out a faint aurora.",
+      none: "There is no moonlight then.",
+      all: "The Moon is up then, {{percent}}% lit.",
+      part: "The Moon is up for part of that time, {{percent}}% lit.",
+      allBright: "The Moon is up then, {{percent}}% lit, and may wash out a faint aurora.",
       partBright:
-        "The Moon is {{percent}}% lit and up part of the night, which will wash out a faint aurora.",
+        "The Moon is up for part of that time, {{percent}}% lit, and may wash out a faint aurora.",
     },
     unknownClouds:
       "The cloud forecast is unavailable right now, so clouds are not taken into account. Check the local forecast before you head out.",
@@ -177,7 +177,7 @@ export default {
     season: "Season",
     best: "Best months",
     cloud: "Clouds",
-    kp: "Some／good chance",
+    kp: "Some / good chance",
     allYear: "All year",
   },
   kp: {

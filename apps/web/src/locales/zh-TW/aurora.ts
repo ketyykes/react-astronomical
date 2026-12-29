@@ -23,7 +23,7 @@ export default {
     // 哪一晚、天黑到幾點
     night: {
       coming: "當地 {{date}}晚上，{{period}} 天黑。",
-      now: "當地現在是晚上，天黑到 {{end}}。",
+      now: "當地天已經黑了，到 {{end}} 為止。",
       allDay: "當地整天的天色都夠暗。",
     },
     // Kp 從哪裡來
@@ -31,6 +31,7 @@ export default {
       forecast: "最高 Kp {{kp}}",
       nowcast: "現在的 Kp 已經到 {{kp}}",
       warning: "NOAA 預警 Kp 可能達到 {{kp}}",
+      warningNow: "NOAA 預警 Kp 可能達到 {{kp}}（現在是 {{now}}）",
     },
     // 機會最好的一段，後面接極光帶的位置
     best: {
@@ -44,22 +45,23 @@ export default {
         part: "{{window}} 本來最有機會（{{kp}}），但那時的平均雲量是 {{cloud}}%。",
       },
     },
+    // Kp 達到這個數字時，極光帶在哪裡
     reach: {
-      overhead: "極光帶會延伸到{{place}}上空。",
-      near: "極光帶的邊緣離{{place}}大約還有 {{km}} 公里，極光可能出現在{{direction}}方天邊。",
+      overhead: "Kp {{kp}} 時，極光帶會延伸到{{place}}上空。",
+      near: "Kp {{kp}} 時，極光帶的邊緣離{{place}}大約還有 {{km}} 公里，極光可能出現在{{direction}}方天邊。",
       distant:
-        "極光帶的邊緣離{{place}}大約還有 {{km}} 公里，很亮的時候才會出現在{{direction}}方天邊。",
+        "Kp {{kp}} 時，極光帶的邊緣離{{place}}大約還有 {{km}} 公里，很亮的時候才會出現在{{direction}}方天邊。",
       beyond:
-        "極光帶的邊緣離{{place}}大約還有 {{km}} 公里，太遠了。至少要 Kp {{needed}}，才可能在{{direction}}方天邊看到。",
+        "Kp {{kp}} 時，極光帶的邊緣離{{place}}大約還有 {{km}} 公里，太遠了。至少要 Kp {{needed}}，才可能在{{direction}}方天邊看到。",
     },
     poleward: { north: "北", south: "南" },
     dim: "不過 Kp 2 以下的極光通常很暗，也不太活動。",
     moon: {
       none: "沒有月光。",
-      all: "月亮亮 {{percent}}%，一直在天上。",
-      part: "月亮亮 {{percent}}%，部分時間在天上。",
-      allBright: "月亮亮 {{percent}}%，一直在天上，會蓋過比較暗的極光。",
-      partBright: "月亮亮 {{percent}}%，部分時間在天上，會蓋過比較暗的極光。",
+      all: "月亮在天上，月面被照亮 {{percent}}%。",
+      part: "部分時間有月亮，月面被照亮 {{percent}}%。",
+      allBright: "月亮在天上，月面被照亮 {{percent}}%，可能蓋過比較暗的極光。",
+      partBright: "部分時間有月亮，月面被照亮 {{percent}}%，可能蓋過比較暗的極光。",
     },
     unknownClouds: "現在取不到雲量預報，這個結論沒有算進雲，出門前請看當地的天氣預報。",
     partialKp: "Kp 預報還沒涵蓋整晚，目前只知道{{kp}}。",
@@ -141,11 +143,11 @@ export default {
     cloud: "平均雲量",
     cloudNone: "還沒有預報",
     moon: "月亮",
-    moonAll: "亮 {{percent}}%，一直在天上",
-    moonPart: "亮 {{percent}}%，部分時間在天上",
+    moonAll: "照亮 {{percent}}%，一直在天上",
+    moonPart: "照亮 {{percent}}%，部分時間在天上",
     moonNone: "不在天上",
     rules:
-      "天黑以太陽低於地平線 12 度為準，已經過去的時段不算。機會是每個小時的 Kp 和雲量一起比出來的：雲量 30% 以下算晴朗，70% 以上算被雲擋住，和<stargazing>觀星天氣</stargazing>的標準相同。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
+      "天黑以太陽低於地平線 12 度為準，已經過去的時段不算。機會是每個小時的 Kp 和雲量一起比出來的：雲量不到 30% 算晴朗，70% 以上算被雲擋住，和<stargazing>觀星天氣</stargazing>的標準相同。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
   },
   months: {
     title: "{{place}}幾月去最好",

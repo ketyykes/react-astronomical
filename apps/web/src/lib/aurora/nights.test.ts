@@ -292,8 +292,8 @@ test("chance_follows_the_auroral_oval", () => {
 });
 
 test("best_stretch_compares_kp_and_clouds_hour_by_hour", () => {
-  // 班夫 2026-12-29 晚上約 18:01 天黑、隔天 07:23 天亮（UTC-7）；
-  // 先是 Kp 5 但全陰，隔天 05:00（12 時 UTC）放晴時 Kp 只剩 1.67
+  // 班夫 2026-12-29 晚上約 19:05 天黑、隔天 08:24 天亮（全年 UTC-6）；
+  // 先是 Kp 5 但全陰，隔天 06:00（12 時 UTC）放晴時 Kp 只剩 1.67
   const banff = resolveAuroraPlace("banff");
   const now = new Date("2026-12-30T00:00:00Z");
   const kp = createKp([
@@ -328,18 +328,30 @@ test("best_stretch_compares_kp_and_clouds_hour_by_hour", () => {
     },
   });
 
-  // 逐時的雲量沒有準到一小時，放晴不到兩小時不說很有機會，前後有空隙的時段一起算
-  const shortBreak = [...Array(9).fill(100), 50, 5, 50, ...Array(48).fill(100)] as number[];
-  expect(getTonight(YELLOWKNIFE, 4, { now, clouds: shortBreak })).toMatchObject({
+  // 逐時的預報沒有準到一小時，好的時段不到兩小時就不說很有機會，但寫的仍是那一段
+  const getBreak = (clouds: number[]) =>
+    getTonight(YELLOWKNIFE, 4, {
+      now,
+      clouds: [...Array(9).fill(100), ...clouds, ...Array(60).fill(100)] as number[],
+    });
+  expect(getBreak([50, 5, 50])).toMatchObject({
     chance: "fair",
     best: {
-      start: new Date("2026-12-30T09:00:00Z"),
-      end: new Date("2026-12-30T12:00:00Z"),
-      cloud: 35,
+      start: new Date("2026-12-30T10:00:00Z"),
+      end: new Date("2026-12-30T11:00:00Z"),
+      cloud: 5,
     },
   });
-  const twoHours = [...Array(9).fill(100), 5, 5, ...Array(49).fill(100)] as number[];
-  expect(getTonight(YELLOWKNIFE, 4, { now, clouds: twoHours }).chance).toBe("good");
+  expect(getBreak([5, 5]).chance).toBe("good");
+  // 傍晚的磁暴只剩一小時多，之後整晚都很暗：不能寫成整晚差不多
+  const fading = createKp([
+    ["2026-12-30T00:00:00", 5, "G1"],
+    ...["03", "06", "09", "12"].map((hour): [string, number] => [`2026-12-30T${hour}:00:00`, 1]),
+  ]);
+  expect(getTonight(YELLOWKNIFE, fading, { now: new Date("2026-12-30T01:42:00Z") })).toMatchObject({
+    chance: "fair",
+    best: { isWholeNight: false, end: new Date("2026-12-30T03:00:00Z"), kp: { max: 5 } },
+  });
 
   // 整晚都一樣時不必挑時段
   const steady = getTonight(YELLOWKNIFE, 3);
@@ -353,24 +365,26 @@ test("clouds_override_the_aurora", () => {
   // 整晚都在 70% 以上時會被雲擋住
   expect(getTonight(YELLOWKNIFE, 4, { clouds: [80, 95] })).toMatchObject({
     chance: "cloudy",
+    best: { isWholeNight: true },
     cloud: { average: expect.closeTo(88, -1), isPartial: false },
   });
-  // 只和預警重疊不到兩小時，說明原本最有機會的時段時不單獨挑出來
-  const warning = {
-    kp: 5,
-    stormScale: "G1" as const,
-    from: new Date("2026-12-29T20:00:00Z"),
-    until: new Date("2026-12-30T01:30:00Z"),
-  };
-  expect(getTonight(YELLOWKNIFE, 2, { clouds: [90], warnings: [warning] })).toMatchObject({
+  // 磁暴只在前半夜，後半夜也是陰天：說明整晚都有雲，不單獨挑前半夜
+  const now = new Date("2026-12-30T00:00:00Z");
+  const evening = createKp([
+    ["2026-12-30T00:00:00", 5, "G1"],
+    ["2026-12-30T03:00:00", 5, "G1"],
+    ["2026-12-30T06:00:00", 1],
+    ["2026-12-30T09:00:00", 1],
+    ["2026-12-30T12:00:00", 1],
+  ]);
+  expect(getTonight(YELLOWKNIFE, evening, { now, clouds: [90] })).toMatchObject({
     chance: "cloudy",
     best: { isWholeNight: true, kp: { max: 5 }, cloud: 90 },
   });
-  // 雲有空隙或沒有預報時，最多只說有機會
-  expect(getTonight(YELLOWKNIFE, 4, { clouds: [50] })).toMatchObject({
-    chance: "fair",
-    best: { cloud: 50 },
-  });
+
+  // 不到 30% 才算晴朗，70% 起算被擋住；有空隙或沒有預報時，最多只說有機會
+  const getChance = (cloud: number) => getTonight(YELLOWKNIFE, 4, { clouds: [cloud] }).chance;
+  expect([29, 30, 69, 70].map(getChance)).toEqual(["good", "fair", "fair", "cloudy"]);
   expect(getTonight(YELLOWKNIFE, 4, { weather: null })).toMatchObject({
     chance: "fair",
     best: { isWholeNight: true, cloud: null },
@@ -404,6 +418,10 @@ test("chance_needs_enough_of_a_forecast", () => {
     cloud: { average: 100, isPartial: true },
   });
   expect(getPartial([100], 9).chance).toBe("cloudy");
+  // Kp 也沒有涵蓋整晚時，雲量仍以整晚計算：14 個半小時裡只知道 6 個半小時
+  expect(getTonight(YELLOWKNIFE, most, { now, weather: createWeather(now, [100], 7) }).chance).toBe(
+    "unknown",
+  );
   // 已知的時段裡有放晴的
   expect(getPartial([10], 5)).toMatchObject({
     chance: "good",
@@ -425,11 +443,12 @@ test("chance_uses_active_warnings", () => {
   const warn = (from: string, until: string) => ({
     warnings: [{ kp: 5, stormScale: "G1" as const, from: new Date(from), until: new Date(until) }],
   });
-  // 只在有效期間內以預警判斷
-  expect(
-    getTonight(YELLOWKNIFE, 2, warn("2026-12-29T20:00:00Z", "2026-12-30T06:00:00Z")),
-  ).toMatchObject({
-    chance: "good",
+  const evening = warn("2026-12-29T20:00:00Z", "2026-12-30T06:00:00Z");
+  // 預警只代表可能達到：離極光帶遠的地方由機會很小變成有機會，但不會只因為預警就說很有機會
+  const banff = resolveAuroraPlace("banff");
+  expect(getTonight(banff, 2).chance).toBe("slim");
+  expect(getTonight(banff, 2, evening)).toMatchObject({
+    chance: "fair",
     kp: { max: 5, stormScale: "G1", isPartial: false, source: "warning" },
     best: {
       isWholeNight: false,
@@ -437,6 +456,10 @@ test("chance_uses_active_warnings", () => {
       kp: { max: 5, source: "warning" },
     },
   });
+  expect(getTonight(YELLOWKNIFE, 2, evening).chance).toBe("fair");
+  // 預報本身就夠高時，預警不會讓機會變低
+  expect(getTonight(YELLOWKNIFE, 3, evening).chance).toBe("good");
+
   // 天黑前就結束；天黑大約在 00:22（UTC），只重疊幾分鐘也不算
   const forecastOnly = { max: 2, stormScale: null, source: "forecast", isPartial: false };
   for (const until of ["2026-12-29T23:00:00Z", "2026-12-30T00:30:00Z"]) {
@@ -448,9 +471,22 @@ test("chance_uses_active_warnings", () => {
     getTonight(YELLOWKNIFE, 2, warn("2026-12-30T17:00:00Z", "2026-12-31T06:00:00Z")).kp,
   ).toEqual(forecastOnly);
   // 預報已經比預警高
-  expect(
-    getTonight(YELLOWKNIFE, 6, warn("2026-12-29T20:00:00Z", "2026-12-30T06:00:00Z")).kp,
-  ).toEqual({ max: 6, stormScale: "G2", source: "forecast", isPartial: false });
+  expect(getTonight(YELLOWKNIFE, 6, evening).kp).toEqual({
+    max: 6,
+    stormScale: "G2",
+    source: "forecast",
+    isPartial: false,
+  });
+
+  // 目前的 3 小時已經累積一小時以上時，實際的推估比預警可靠
+  const time = new Date("2026-12-30T07:10:00Z");
+  const calm = { time, kp: 1.67, stormScale: null };
+  const current = { ...warn("2026-12-30T00:00:00Z", "2026-12-30T09:00:00Z"), now: time };
+  expect(getTonight(banff, 2, { ...current, nowcast: { ...calm, peak: calm } })).toMatchObject({
+    chance: "slim",
+    kp: { max: 2, source: "forecast" },
+  });
+  expect(getTonight(banff, 2, current).chance).toBe("fair");
 });
 
 test("live_estimate_counts_for_the_current_period", () => {

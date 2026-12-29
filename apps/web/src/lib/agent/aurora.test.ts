@@ -156,15 +156,15 @@ test("aurora_api_matches_the_page", async () => {
     darkness: "night",
     darkStart: expect.stringMatching(/^2026-12-27T1[56]:.*\+01:00$/),
     darkEnd: expect.stringMatching(/^2026-12-28T0[678]:.*\+01:00$/),
-    // 還有效的預警比三天預報高；取不到雲量時最多是有機會
-    kp: { max: 4, stormScale: null, isPartial: false, source: "warning" },
+    // 即時推估比還有效的 Kp 4 預警可靠；取不到雲量時最多是有機會
+    kp: { max: 1.33, stormScale: null, isPartial: false, source: "forecast" },
     chance: "fair",
     best: {
       start: "2026-12-28T06:44:00+01:00",
       end: data.nights[0].darkEnd,
-      kp: 4,
+      kp: 1.33,
       stormScale: null,
-      source: "warning",
+      source: "forecast",
       cloudPercent: null,
     },
     clouds: null,

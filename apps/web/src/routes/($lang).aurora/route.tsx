@@ -115,6 +115,7 @@ export default function Aurora({ loaderData }: Route.ComponentProps) {
     <AuroraAnswer
       place={place}
       night={local.nights[local.tonight]}
+      nowcast={nowcast}
       seasonStart={climate.season?.start ?? null}
       hasKpForecast={kp !== null}
       hasData={hasData}
