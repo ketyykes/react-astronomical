@@ -557,3 +557,60 @@ test("mobile_menu_toggles_night_mode", async ({ page }) => {
     await expect(trigger).toBeFocused();
   }
 });
+
+test("theme_controls_are_easy_to_tap", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const banner = page.getByRole("banner");
+
+  for (const [path, language, label] of [
+    ["/", "English", "切換主題"],
+    ["/en", "中文", "Change theme"],
+  ] as const) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const toggle = banner.getByRole("button", { name: label });
+    const menu = page.getByRole("menu");
+    const openMenu = async () => {
+      await toggle.click();
+      // 等展開的縮放動畫結束
+      await menu.evaluate((element) =>
+        Promise.all(element.getAnimations().map(({ finished }) => finished)),
+      );
+    };
+    for (const control of [banner.getByRole("link", { name: language }), toggle]) {
+      expect((await control.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
+    }
+    // 頁首仍是一列
+    expect((await banner.boundingBox())!.height, path).toBeLessThan(80);
+
+    await openMenu();
+    const options = menu.getByRole("menuitemradio");
+    await expect(options).toHaveCount(4);
+    for (const option of await options.all()) {
+      const text = await option.innerText();
+      expect((await option.boundingBox())!.height, text).toBeGreaterThanOrEqual(44);
+      await expect(option, text).toHaveCSS("font-size", "16px");
+    }
+    const overflow = await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return scrollWidth - clientWidth;
+    });
+    expect(overflow, path).toBeLessThanOrEqual(0);
+
+    // 等同把瀏覽器的預設字級從 16px 調成 24px，選單仍在畫面內
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await page.addStyleTag({ content: "html { font-size: 24px }" });
+    await openMenu();
+    await expect(menu, path).toBeInViewport({ ratio: 1 });
+  }
+
+  // 亮色、暗色與夜視各有自己的圖示
+  const icons = new Set<string>();
+  for (const theme of ["light", "dark", "night"]) {
+    await page.locator("html").evaluate((html, theme) => html.setAttribute("class", theme), theme);
+    const icon = banner.locator("button[aria-haspopup=menu] svg:visible");
+    await expect(icon, theme).toHaveCount(1);
+    icons.add(await icon.innerHTML());
+  }
+  expect(icons.size).toBe(3);
+});

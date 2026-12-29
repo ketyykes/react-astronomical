@@ -34,8 +34,8 @@ export function SiteHeader() {
           </span>
         </Link>
         <MainNav />
-        {/* 負邊距抵銷圖示按鈕的內距，讓圖示對齊內容右緣 */}
-        <div className="-mr-2 ml-auto flex items-center gap-1">
+        {/* 負邊距抵銷圖示按鈕的內距，讓圖示對齊內容右緣；寬螢幕沒有漢堡按鈕，最右邊是較小的主題圖示 */}
+        <div className="-mr-3 ml-auto flex items-center gap-1 lg:-mr-3.5">
           {/* 沒有 JavaScript 時選單打不開，改連到頁尾的索引 */}
           <a
             href={`#${ALL_PAGES_ID}`}

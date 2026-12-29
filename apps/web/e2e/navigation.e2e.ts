@@ -334,9 +334,9 @@ test("navigation_fits_enlarged_text", async ({ page }) => {
     await page.addStyleTag({ content: "html { font-size: 24px }" });
     await expectNoOverflow(page, path);
     const menu = await openMobileMenu(page, name);
-    for (const link of await menu.getByRole("link").all()) {
-      const overflow = await link.evaluate((item) => item.scrollWidth - item.clientWidth);
-      expect(overflow, await link.innerText()).toBeLessThanOrEqual(0);
+    for (const item of await menu.locator("a, button").all()) {
+      const overflow = await item.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(overflow, await item.innerText()).toBeLessThanOrEqual(0);
     }
   }
 });
