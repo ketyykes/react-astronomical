@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-sun-times. Update Purpose after archive.
+回答任何一天、任何一個觀測城市的日出與日落時刻，並附曙暮光、黃金時刻、藍調時刻、太陽的方位與高度，以及一整年的變化。
 
 ## Requirements
 
