@@ -19,11 +19,11 @@ export default {
   until: { sameDay: "now until {{end}}", overnight: "now until {{end}} tomorrow" },
   cloudy: {
     before: "Cloud cover is forecast to stay at or above {{cloud}}% after dark.",
-    during: "Cloud cover is forecast to stay at or above {{cloud}}% until dawn.",
+    during: "From here until dawn, cloud cover is forecast to stay at or above {{cloud}}%.",
   },
   overcast: {
     before: "The sky is forecast to stay fully overcast after dark.",
-    during: "The sky is forecast to stay fully overcast until dawn.",
+    during: "From here until dawn, the sky is forecast to stay fully overcast.",
   },
   sunrise: "Sunrise is at {{time}}. After that, this page moves on to the next night.",
   noForecast: "There is no cloud forecast right now.",

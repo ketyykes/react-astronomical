@@ -15,11 +15,11 @@ export default {
   until: { sameDay: "現在到 {{end}}", overnight: "現在到隔天 {{end}}" },
   cloudy: {
     before: "天黑後的雲量都在 {{cloud}}% 以上。",
-    during: "天亮前的雲量都在 {{cloud}}% 以上。",
+    during: "接下來到天亮，雲量都在 {{cloud}}% 以上。",
   },
   overcast: {
     before: "天黑後都是陰天，雲量 100%。",
-    during: "天亮前都是陰天，雲量 100%。",
+    during: "接下來到天亮都是陰天，雲量 100%。",
   },
   sunrise: "{{time}} 日出，之後這裡會改說下一晚。",
   noForecast: "暫時沒有雲量預報。",
