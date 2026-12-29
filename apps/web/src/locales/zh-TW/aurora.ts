@@ -32,6 +32,7 @@ export default {
       nowcast: "現在的 Kp 已經到 {{kp}}",
       warning: "NOAA 預警 Kp 可能達到 {{kp}}",
       warningNow: "NOAA 預警 Kp 可能達到 {{kp}}（現在是 {{now}}）",
+      warningReached: "NOAA 的 Kp {{kp}} 預警還有效（現在是 {{now}}）",
     },
     // 機會最好的一段，後面接極光帶的位置
     best: {
@@ -42,6 +43,7 @@ export default {
       slim: "這一晚的預報：{{kp}}。",
       cloudy: {
         whole: "整晚都有雲，平均雲量 {{cloud}}%；{{kp}}。",
+        known: "目前知道的時段都有雲，平均雲量 {{cloud}}%；{{kp}}。",
         part: "{{window}} 本來最有機會（{{kp}}），但那時的平均雲量是 {{cloud}}%。",
       },
     },
@@ -66,6 +68,7 @@ export default {
     unknownClouds: "現在取不到雲量預報，這個結論沒有算進雲，出門前請看當地的天氣預報。",
     partialKp: "Kp 預報還沒涵蓋整晚，目前只知道{{kp}}。",
     partialClouds: "雲量預報還沒涵蓋整晚，有預報的時段平均 {{cloud}}%。",
+    futureClouds: "雲量預報還沒到這一晚。",
     kpMeaning: "Kp 是全球地磁活動的強度，從 0 到 9，愈高愈容易看到極光。",
     season: "{{place}}要到 {{start}}，夜裡才會夠暗。",
     missingKp:
@@ -147,7 +150,7 @@ export default {
     moonPart: "照亮 {{percent}}%，部分時間在天上",
     moonNone: "不在天上",
     rules:
-      "天黑以太陽低於地平線 12 度為準，已經過去的時段不算。機會是每個小時的 Kp 和雲量一起比出來的：雲量不到 30% 算晴朗，70% 以上算被雲擋住，和<stargazing>觀星天氣</stargazing>的標準相同。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
+      "天黑以太陽低於地平線 12 度為準，已經過去的時段不算。機會是每個小時的 Kp 和雲量一起比出來的：雲量不到 30% 算晴朗，70% 以上算被雲擋住，和<stargazing>觀星天氣</stargazing>的標準相同。好的時段不到 2 小時，或只有 NOAA 的預警支持時，最多寫有機會。月亮愈亮，愈難看見暗的極光，哪幾天沒有月光可以查<moon>月相</moon>。",
   },
   months: {
     title: "{{place}}幾月去最好",
@@ -197,6 +200,8 @@ export default {
     warning: "NOAA 有一則生效中的預警：{{until}}以前，Kp 可能達到 {{kp}}。",
     warningStorm:
       "NOAA 有一則生效中的預警：{{until}}以前，Kp 可能達到 {{kp}}，也就是{{storm}}（{{scale}}）。",
+    // 現在的 Kp 已經到了預警的數字
+    warningReached: "NOAA 的 Kp {{kp}} 預警到 {{until}}都還有效。",
     until: "{{date}} {{time}}（台灣時間）",
     warningsMissing: "NOAA 的預警現在取不到。",
     peak: "三天預報裡最高是 Kp {{kp}}，在 {{when}}。",

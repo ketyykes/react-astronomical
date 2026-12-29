@@ -30,6 +30,7 @@ export default {
       nowcast: "Kp already at {{kp}}",
       warning: "a NOAA warning that Kp may reach {{kp}}",
       warningNow: "a NOAA warning that Kp may reach {{kp}} (now {{now}})",
+      warningReached: "a NOAA warning for Kp {{kp}} still in effect (now {{now}})",
     },
     best: {
       whole: "Chances are much the same all night: {{kp}}, with {{cloud}}% cloud on average.",
@@ -39,6 +40,8 @@ export default {
       slim: "The forecast for the night: {{kp}}.",
       cloudy: {
         whole: "It is cloudy all night, with {{cloud}}% cloud on average, and {{kp}}.",
+        known:
+          "All the hours forecast so far are cloudy, with {{cloud}}% cloud on average, and {{kp}}.",
         part: "The best stretch would be {{window}} ({{kp}}), but cloud cover averages {{cloud}}% then.",
       },
     },
@@ -65,6 +68,7 @@ export default {
     partialKp: "The Kp forecast does not cover the whole night yet. All we know so far is {{kp}}.",
     partialClouds:
       "The cloud forecast does not cover the whole night yet. So far it averages {{cloud}}%.",
+    futureClouds: "The cloud forecast does not reach this night yet.",
     kpMeaning:
       "Kp measures geomagnetic activity worldwide on a scale from 0 to 9. The higher it is, the easier it gets to see an aurora.",
     season: "Nights in {{place}} get dark enough again in {{start}}.",
@@ -151,7 +155,7 @@ export default {
     moonPart: "{{percent}}% lit, up part of the time",
     moonNone: "Below the horizon",
     rules:
-      "Dark means the Sun is at least 12 degrees below the horizon, and hours already past are left out. The chances compare Kp with cloud cover hour by hour. As on the <stargazing>stargazing weather</stargazing> page, below 30% counts as clear and 70% or more as hidden by clouds. The brighter the Moon, the harder it is to see a faint aurora. See the <moon>Moon calendar</moon> for nights without moonlight.",
+      "Dark means the Sun is at least 12 degrees below the horizon, and hours already past are left out. The chances compare Kp with cloud cover hour by hour. As on the <stargazing>stargazing weather</stargazing> page, below 30% counts as clear and 70% or more as hidden by clouds. If the good hours last less than 2 hours, or only a NOAA warning supports them, we call it some chance at most. The brighter the Moon, the harder it is to see a faint aurora. See the <moon>Moon calendar</moon> for nights without moonlight.",
   },
   months: {
     title: "Best months for {{place}}",
@@ -196,6 +200,7 @@ export default {
     warning: "A NOAA warning is in effect: Kp may reach {{kp}} before {{until}}.",
     warningStorm:
       "A NOAA warning is in effect: Kp may reach {{kp}}, rated {{scale}} ({{storm}}), before {{until}}.",
+    warningReached: "NOAA's warning for Kp {{kp}} stays in effect until {{until}}.",
     until: "{{time}} UTC on {{date}}",
     warningsMissing: "NOAA's warnings are unavailable right now.",
     peak: "The forecast for the next three days peaks at Kp {{kp}} on {{when}}.",

@@ -163,7 +163,7 @@ export const aurora = defineResource({
           chance: z
             .enum(["good", "fair", "low", "slim", "cloudy", "unknown", "none"])
             .describe(
-              "This site's judgment from Kp and cloud cover compared hour by hour: good (oval overhead, Kp 3 or more, clear), fair, low (faint, or only if bright and low in the sky), slim (oval too far away), cloudy (hidden by clouds), unknown (not enough of a forecast) or none (never dark)",
+              "This site's judgment from Kp and cloud cover compared hour by hour: good (oval overhead, Kp 3 or more and clear for at least 2 hours, not on the strength of a warning alone), fair, low (faint, or only if bright and low in the sky), slim (oval too far away), cloudy (hidden by clouds), unknown (Kp or clouds forecast for less than half of the dark period) or none (never dark)",
             ),
           best: z
             .object({

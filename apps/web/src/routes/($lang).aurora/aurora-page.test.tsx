@@ -232,6 +232,18 @@ describe("極光頁", () => {
       "The best stretch is 03:00 to 08:23: a NOAA warning that Kp may reach 5 (now 2), with 10% cloud on average. At Kp 5, the auroral oval reaches over Banff.",
     );
     expect(render({ ...warned, warnings: [] })).toContain("機會很小。||");
+    // 現在已經到了預警的數字，就不說可能達到
+    const reached = {
+      ...warned,
+      nowcast: createNowcast(5.33, 5.33),
+      warnings: [createWarning(4, "2026-12-28T04:00:00Z", "2026-12-28T15:00:00Z")],
+    };
+    const text = render({ ...reached, now: new Date("2026-12-28T08:40:00Z") });
+    expect(text).toContain("NOAA 的 Kp 4 預警到 12月28日 23:00（台灣時間）都還有效。");
+    expect(text).not.toContain("可能達到 4");
+    expect(
+      render({ ...reached, placeId: "queenstown", now: new Date("2026-12-28T08:40:00Z") }),
+    ).toContain("NOAA 的 Kp 4 預警還有效（現在是 5）");
   });
 
   test("answer_mentions_moonlight_in_the_best_hours", () => {
@@ -244,6 +256,10 @@ describe("極光頁", () => {
     );
     // 半月不會蓋過極光
     expect(getText([0])).toMatch(/部分時間有月亮，月面被照亮 \d{2}%。\|/);
+    // 傍晚只有前幾個小時放晴，那時月亮都在天上
+    expect(getText([...Array(6).fill(0), ...Array(54).fill(100)] as number[])).toMatch(
+      /18:4\d 到 24:00|18:4\d 到隔天 00:00 最有機會：.*?月亮在天上，月面被照亮 \d{2}%。\|/,
+    );
   });
 
   test("answer_moves_on_before_dawn", () => {
@@ -259,10 +275,19 @@ describe("極光頁", () => {
     expect(almostOver).toMatch(/當地 12月28日晚上，18:2\d 到隔天 08:5\d 天黑。/);
     expect(almostOver).toMatch(/12月27日\|.*?進行中\|/);
 
-    // 剩下的時段比下一晚好，先說現在
-    const storm = createPeriods([7, ...Array(27).fill(1)], "2026-12-28T12:00:00Z");
+    // 剩下的時段比下一晚好，先說現在：Kp 7 又晴朗，下一晚只有 Kp 3
+    const storm = createPeriods([7, ...Array(27).fill(3)], "2026-12-28T12:00:00Z");
     expect(getText("2026-12-28T13:10:00Z", { periods: storm })).toMatch(
       /有機會看到。\|\|當地天已經黑了，到 08:57 為止。整晚的機會差不多：最高 Kp 7/,
+    );
+    // 只剩半小時不到，或剩下的時段看不到時，都說下一晚
+    const next = /當地 12月28日晚上，18:2\d 到隔天 08:5\d 天黑。/;
+    expect(getText("2026-12-28T14:30:00Z", { periods: storm })).toMatch(next);
+    const clouds = [...Array(3).fill(100), ...Array(57).fill(10)] as number[];
+    expect(getText("2026-12-28T13:10:00Z", { periods: storm, clouds })).toMatch(next);
+    const calm = createPeriods([2, ...Array(27).fill(1)], "2026-12-28T12:00:00Z");
+    expect(getText("2026-12-28T13:10:00Z", { placeId: "banff", periods: calm })).toMatch(
+      /機會很小。\|\|當地 12月28日晚上，/,
     );
     // 夏末的夜只有一個多小時，還沒開始時不能跳過
     const summer = "2027-08-12T06:50:00Z";
@@ -295,6 +320,14 @@ describe("極光頁", () => {
     });
     expect(partialClouds).toContain("雲量預報還沒涵蓋整晚，有預報的時段平均 100%。");
     expect(partialClouds).toMatch(/還不能判斷\|.*?平均雲量\|\|100%\| 預報還沒涵蓋整晚\|/);
+    // 知道一半以上，又都是陰天
+    const knownClouds = render({ periods: createSteadyKp(4), weatherHours: 5, clouds: [100] });
+    expect(knownClouds).toContain("大概會被雲擋住。||");
+    expect(knownClouds).toContain("目前知道的時段都有雲，平均雲量 100%；最高 Kp 4。");
+    // 逐時預報還沒到第三晚
+    expect(render({ periods: createSteadyKp(4), weatherHours: 30 })).toMatch(
+      /12月29日\|.*?還不能判斷\|.*?平均雲量\|\|還沒有預報\|/,
+    );
     // 只有三天預報取不到時，仍列出即時推估與預警
     const withoutForecast = render({
       periods: null,

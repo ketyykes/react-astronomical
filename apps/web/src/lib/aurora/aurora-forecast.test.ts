@@ -103,8 +103,8 @@ test("aurora_sources_fail_independently", async () => {
   ]);
   expect(complete.weatherUpdatedAt).toEqual(new Date("2026-12-28T05:00:00Z"));
   expect(complete.nights[0]).toMatchObject({
-    // 特羅姆瑟天亮前的最後一段；這 3 小時已經累積 2 小時多的推估，比 Kp 4 的預警可靠
-    kp: { max: 1.33, isPartial: false, source: "forecast" },
+    // 特羅姆瑟天亮前的最後一段大多在下一個 3 小時，Kp 4 的預警還有效
+    kp: { max: 4, isPartial: false, source: "warning" },
     chance: "fair",
     best: { isWholeNight: true, cloud: expect.any(Number) },
     cloud: { average: expect.any(Number), isPartial: false },
@@ -132,8 +132,8 @@ test("aurora_sources_fail_independently", async () => {
         label,
       ).toEqual(complete.nights.map(({ date }) => date));
       if (name === "kp") {
-        // 只有目前的 3 小時知道 Kp
-        expect(forecast.nights[0], label).toMatchObject({ kp: { source: "nowcast" } });
+        // 只剩預警涵蓋的時段知道 Kp
+        expect(forecast.nights[0], label).toMatchObject({ kp: { source: "warning" } });
         expect(forecast.nights[1], label).toMatchObject({ kp: null, chance: "unknown" });
       }
     }

@@ -133,9 +133,11 @@ export function getActivityText(
       date: formatDate(warning.until, locale, timeZone),
       time: formatTime(warning.until, locale, timeZone),
     });
-    sentences.push(
-      t(warningValues.scale ? "kp.warningStorm" : "kp.warning", { ...warningValues, until }),
-    );
+    let key: "warning" | "warningStorm" | "warningReached" = "warning";
+    if (warningValues.scale) key = "warningStorm";
+    // 已經到了，就不說可能達到
+    if (latestValues && latestValues.kp >= warningValues.kp) key = "warningReached";
+    sentences.push(t(`kp.${key}`, { ...warningValues, until }));
   } else if (warnings === null) {
     sentences.push(t("kp.warningsMissing"));
   }

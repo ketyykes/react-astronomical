@@ -328,7 +328,7 @@ test("best_stretch_compares_kp_and_clouds_hour_by_hour", () => {
     },
   });
 
-  // 逐時的預報沒有準到一小時，好的時段不到兩小時就不說很有機會，但寫的仍是那一段
+  // 逐時的預報沒有準到一小時，好的時段不到兩小時就不說很有機會；前後 Kp 也夠高、雲只有空隙的時段一起算
   const getBreak = (clouds: number[]) =>
     getTonight(YELLOWKNIFE, 4, {
       now,
@@ -337,12 +337,16 @@ test("best_stretch_compares_kp_and_clouds_hour_by_hour", () => {
   expect(getBreak([50, 5, 50])).toMatchObject({
     chance: "fair",
     best: {
-      start: new Date("2026-12-30T10:00:00Z"),
-      end: new Date("2026-12-30T11:00:00Z"),
-      cloud: 5,
+      start: new Date("2026-12-30T09:00:00Z"),
+      end: new Date("2026-12-30T12:00:00Z"),
+      cloud: 35,
     },
   });
   expect(getBreak([5, 5]).chance).toBe("good");
+  // 一樣長時取最早的一段
+  expect(getBreak([5, 5, 100, 5, 5]).best).toMatchObject({
+    start: new Date("2026-12-30T09:00:00Z"),
+  });
   // 傍晚的磁暴只剩一小時多，之後整晚都很暗：不能寫成整晚差不多
   const fading = createKp([
     ["2026-12-30T00:00:00", 5, "G1"],
@@ -352,6 +356,13 @@ test("best_stretch_compares_kp_and_clouds_hour_by_hour", () => {
     chance: "fair",
     best: { isWholeNight: false, end: new Date("2026-12-30T03:00:00Z"), kp: { max: 5 } },
   });
+  // 開頭不到半小時的併入下一個小時，以下一個小時的雲量為準
+  expect(
+    getTonight(YELLOWKNIFE, 4, {
+      now: new Date("2026-12-30T01:42:00Z"),
+      clouds: [100, ...Array(59).fill(5)] as number[],
+    }).best,
+  ).toMatchObject({ isWholeNight: true, cloud: 5 });
 
   // 整晚都一樣時不必挑時段
   const steady = getTonight(YELLOWKNIFE, 3);
@@ -409,24 +420,48 @@ test("chance_needs_enough_of_a_forecast", () => {
     kp: { isPartial: true },
   });
 
-  // 雲量只知道前幾小時，而且都是陰天：不能說有機會，也不能說整晚被擋住
-  const getPartial = (clouds: number[], hours: number) =>
-    getTonight(YELLOWKNIFE, 4, { now, weather: createWeather(now, clouds, hours) });
-  expect(getPartial([100], 5)).toMatchObject({
+  // 雲量只知道前幾小時：不管已知的是晴是陰，都不能當成整晚
+  const getPartial = (clouds: number[], hours: number, kp: Parameters<typeof getTonight>[1] = 4) =>
+    getTonight(YELLOWKNIFE, kp, { now, weather: createWeather(now, clouds, hours) });
+  for (const cloud of [100, 10]) {
+    expect(getPartial([cloud], 5), `${cloud}%`).toMatchObject({
+      chance: "unknown",
+      best: null,
+      cloud: { average: cloud, isPartial: true },
+    });
+  }
+  // 逐時預報還沒到這一晚，和完全取不到雲量不同
+  const later = { updatedAt: now, clouds: new Map([[now.getTime() - 24 * HOUR, 10]]) };
+  expect(getTonight(YELLOWKNIFE, 4, { now, weather: later })).toMatchObject({
     chance: "unknown",
-    best: null,
-    cloud: { average: 100, isPartial: true },
+    cloud: null,
   });
-  expect(getPartial([100], 9).chance).toBe("cloudy");
+  // 離極光帶太遠時，不必等雲量
+  expect(getTonight(QUEENSTOWN, 2, { now: SUMMER, weather: later }).chance).toBe("slim");
+
+  // 知道的超過一半、又都是陰天：說明都有雲，寫整晚最高的 Kp
+  expect(getPartial([100], 9)).toMatchObject({
+    chance: "cloudy",
+    best: { isWholeNight: true, kp: { max: 4 }, cloud: 100 },
+    cloud: { isPartial: true },
+  });
   // Kp 也沒有涵蓋整晚時，雲量仍以整晚計算：14 個半小時裡只知道 6 個半小時
-  expect(getTonight(YELLOWKNIFE, most, { now, weather: createWeather(now, [100], 7) }).chance).toBe(
-    "unknown",
-  );
-  // 已知的時段裡有放晴的
-  expect(getPartial([10], 5)).toMatchObject({
-    chance: "good",
-    best: { isWholeNight: false, end: new Date("2026-12-30T05:00:00Z") },
-  });
+  expect(getPartial([100], 7, most).chance).toBe("unknown");
+  // 班夫前半夜太平靜、之後才有磁暴，但那時的雲量還不知道：不能說哪一段最有機會
+  const rising = createKp([
+    ["2026-12-30T00:00:00", 1],
+    ["2026-12-30T03:00:00", 3],
+    ["2026-12-30T06:00:00", 1],
+    ["2026-12-30T09:00:00", 5, "G1"],
+    ["2026-12-30T12:00:00", 5, "G1"],
+  ]);
+  const evening = [...Array(3).fill(20), ...Array(3).fill(90), ...Array(3).fill(20)] as number[];
+  expect(
+    getTonight(resolveAuroraPlace("banff"), rising, {
+      now,
+      weather: createWeather(now, evening, 9),
+    }).chance,
+  ).toBe("unknown");
 });
 
 test("chance_is_none_without_darkness", () => {
@@ -456,7 +491,15 @@ test("chance_uses_active_warnings", () => {
       kp: { max: 5, source: "warning" },
     },
   });
-  expect(getTonight(YELLOWKNIFE, 2, evening).chance).toBe("fair");
+  // 極光帶就在頭頂的地方，預警結束後雖然也是有機會，但很暗，不能接成同一段
+  expect(getTonight(YELLOWKNIFE, 2, evening)).toMatchObject({
+    chance: "fair",
+    best: {
+      isWholeNight: false,
+      end: new Date("2026-12-30T06:00:00Z"),
+      kp: { max: 5, source: "warning" },
+    },
+  });
   // 預報本身就夠高時，預警不會讓機會變低
   expect(getTonight(YELLOWKNIFE, 3, evening).chance).toBe("good");
 
@@ -487,6 +530,20 @@ test("chance_uses_active_warnings", () => {
     kp: { max: 2, source: "forecast" },
   });
   expect(getTonight(banff, 2, current).chance).toBe("fair");
+  // 下一個 3 小時還沒有推估，預警仍然有效；快換時段時也一樣
+  const long = warn("2026-12-30T00:00:00Z", "2026-12-30T12:00:00Z");
+  for (const minute of ["10", "50"]) {
+    const night = getTonight(banff, 2, {
+      ...long,
+      now: new Date(`2026-12-30T08:${minute}:00Z`),
+      nowcast: { ...calm, peak: calm },
+    });
+    expect(night.best?.end, minute).toEqual(new Date("2026-12-30T12:00:00Z"));
+    expect(night.best?.kp.source, minute).toBe("warning");
+  }
+  // 剛換到新的 3 小時，推估還沒累積起來，仍要看預警
+  const early = { ...current, now: new Date("2026-12-30T06:20:00Z") };
+  expect(getTonight(banff, 2, { ...early, nowcast: { ...calm, peak: calm } }).chance).toBe("fair");
 });
 
 test("live_estimate_counts_for_the_current_period", () => {
@@ -510,6 +567,42 @@ test("live_estimate_counts_for_the_current_period", () => {
   expect(
     getTonight(YELLOWKNIFE, 2, { now: new Date("2026-12-30T08:50:00Z"), nowcast }),
   ).toMatchObject({ chance: "fair", kp: { max: 5.33, source: "nowcast" } });
+});
+
+test("best_stretch_knows_its_moonlight", () => {
+  // 只有最好的一段裡月亮在不在天上；和逐分鐘的仰角比對
+  const seen = new Set<string>();
+  for (let day = 0; day < 28; day += 2) {
+    for (const hour of [2, 6, 10]) {
+      const now = new Date(Date.UTC(2027, 0, 5 + day, 0));
+      const clouds = Array.from({ length: 48 }, (_, index) =>
+        index >= hour && index < hour + 3 ? 0 : 100,
+      );
+      const { best } = getTonight(YELLOWKNIFE, 4, { now, clouds });
+      const { start, end, moon } = best!;
+      const altitudes = Array.from({ length: 60 }, (_, index) => {
+        const time = start.getTime() + ((end.getTime() - start.getTime()) * (index + 0.5)) / 60;
+        return getAltitude(Body.Moon, new Date(time), YELLOWKNIFE);
+      });
+      // 月出月落以月面上緣計算，接近地平線的不比較
+      if (altitudes.some((altitude) => Math.abs(altitude) < 1)) continue;
+      const up = altitudes.filter((altitude) => altitude > 0).length;
+      let expected = "part";
+      if (up === 60) expected = "all";
+      if (up === 0) expected = "none";
+      expect(moon, now.toISOString()).toBe(expected);
+      seen.add(moon);
+    }
+  }
+  expect(seen.has("all") && seen.has("none")).toBe(true);
+
+  // 阿爾塔 2027-03-24 的長夜裡，月亮只有兩小時在天上
+  const alta = resolveAuroraPlace("alta");
+  const now = new Date("2027-03-24T12:00:00Z");
+  expect(getTonight(alta, 4, { now })).toMatchObject({
+    moon: { visibility: "part" },
+    best: { isWholeNight: true, moon: "part" },
+  });
 });
 
 test("nights_include_clouds", () => {

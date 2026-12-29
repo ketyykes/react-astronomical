@@ -4,20 +4,21 @@
 
 ### Requirement: 今晚的結論
 
-| Test name                                                                                         | Scenario                                   | Assertion                                                              | Why first                | Tier |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------ | ---- |
-| `chance_follows_the_auroral_oval`                                                                 | 極光帶在頭頂、地磁平靜、離極光帶太遠       | 黃刀鎮 Kp 3 與 1、皇后鎮 Kp 2、5、7 的等級與距離                       | 結論的核心               | unit |
-| `best_stretch_compares_kp_and_clouds_hour_by_hour`                                                | Kp 高的時候多雲、只有一段放晴              | Kp 5 時全陰、放晴時 Kp 剩 1.67 是被雲擋住；放晴不到 2 小時不寫很有機會 | 分開判斷會太樂觀         | unit |
-| `answer_treats_warnings_as_possible`                                                              | 生效中的預警、預警有效但實際平靜           | 班夫只有預警時寫有機會，附上現在的 Kp；沒有預警時機會很小              | 預警不等於會發生         | unit |
-| `answer_mentions_moonlight_in_the_best_hours`                                                     | 極光帶在頭頂                               | 月落之後才放晴時寫沒有月光；半月不寫會蓋過極光                         | 月光要對時間             | unit |
-| `clouds_override_the_aurora`                                                                      | 整晚多雲                                   | Kp 4 但每小時都 70% 以上是被雲擋住；沒有雲量時最多有機會               | 雲後面看不到             | unit |
-| `chance_needs_enough_of_a_forecast`                                                               | 預報只涵蓋一小部分                         | Kp 或雲量涵蓋不到一半時不下結論                                        | 第三晚常見               | unit |
-| `live_estimate_counts_for_the_current_period`                                                     | 生效中的預警                               | 即時推估只用在目前的 3 小時                                            | 不能套用到整晚           | unit |
-| `answer_names_the_best_hours`、`answer_moves_on_before_dawn`、`answer_explains_missing_forecasts` | 只有一段放晴、預報只涵蓋一小部分、永晝     | 第一個畫面的時段、改答下一晚、取不到資料的說明                         | 第一個畫面               | unit |
-| `dim_aurora_lowers_the_chance`                                                                    | 地磁平靜                                   | 同樣距離時 Kp 2 以下少一級，Kp 愈高機會不會變少                        | 太暗時不能寫有機會       | unit |
-| `chance_is_none_without_darkness`                                                                 | 永晝                                       | 特羅姆瑟 6 月是看不到，沒有 Kp 與雲量                                  | 最容易誤導               | unit |
-| `chance_uses_active_warnings`                                                                     | 生效中的預警                               | 預報 2、預警 5 時用 5；預警在天黑前結束則不用                          | 三天預報跟不上突然的變化 | unit |
-| `first_screen_answers_tonight`                                                                    | 極光帶在頭頂、地磁平靜、離極光帶太遠、永晝 | 標題、結論與理由的文字，中英文；第一段寫台灣看不到                     | 第一個畫面               | unit |
+| Test name                                                                                         | Scenario                                   | Assertion                                                              | Why first                  | Tier |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------- | -------------------------- | ---- |
+| `chance_follows_the_auroral_oval`                                                                 | 極光帶在頭頂、地磁平靜、離極光帶太遠       | 黃刀鎮 Kp 3 與 1、皇后鎮 Kp 2、5、7 的等級與距離                       | 結論的核心                 | unit |
+| `best_stretch_compares_kp_and_clouds_hour_by_hour`                                                | Kp 高的時候多雲、只有一段放晴              | Kp 5 時全陰、放晴時 Kp 剩 1.67 是被雲擋住；放晴不到 2 小時不寫很有機會 | 分開判斷會太樂觀           | unit |
+| `answer_treats_warnings_as_possible`                                                              | 生效中的預警、預警有效但實際平靜           | 班夫只有預警時寫有機會，附上現在的 Kp；沒有預警時機會很小              | 預警不等於會發生           | unit |
+| `best_stretch_knows_its_moonlight`                                                                | 極光帶在頭頂                               | 最好的一段裡月亮在不在天上，和逐分鐘的仰角相同                         | 長夜裡月亮可能只出現兩小時 | unit |
+| `answer_mentions_moonlight_in_the_best_hours`                                                     | 極光帶在頭頂                               | 月落之後才放晴時寫沒有月光；半月不寫會蓋過極光                         | 月光要對時間               | unit |
+| `clouds_override_the_aurora`                                                                      | 整晚多雲                                   | Kp 4 但每小時都 70% 以上是被雲擋住；沒有雲量時最多有機會               | 雲後面看不到               | unit |
+| `chance_needs_enough_of_a_forecast`                                                               | 預報只涵蓋一小部分                         | Kp 或雲量涵蓋不到一半時不下結論                                        | 第三晚常見                 | unit |
+| `live_estimate_counts_for_the_current_period`                                                     | 生效中的預警                               | 即時推估只用在目前的 3 小時                                            | 不能套用到整晚             | unit |
+| `answer_names_the_best_hours`、`answer_moves_on_before_dawn`、`answer_explains_missing_forecasts` | 只有一段放晴、預報只涵蓋一小部分、永晝     | 第一個畫面的時段、改答下一晚、取不到資料的說明                         | 第一個畫面                 | unit |
+| `dim_aurora_lowers_the_chance`                                                                    | 地磁平靜                                   | 同樣距離時 Kp 2 以下少一級，Kp 愈高機會不會變少                        | 太暗時不能寫有機會         | unit |
+| `chance_is_none_without_darkness`                                                                 | 永晝                                       | 特羅姆瑟 6 月是看不到，沒有 Kp 與雲量                                  | 最容易誤導                 | unit |
+| `chance_uses_active_warnings`                                                                     | 生效中的預警                               | 預報 2、預警 5 時用 5；預警在天黑前結束則不用                          | 三天預報跟不上突然的變化   | unit |
+| `first_screen_answers_tonight`                                                                    | 極光帶在頭頂、地磁平靜、離極光帶太遠、永晝 | 標題、結論與理由的文字，中英文；第一段寫台灣看不到                     | 第一個畫面                 | unit |
 
 ### Requirement: 幾月去最好
 

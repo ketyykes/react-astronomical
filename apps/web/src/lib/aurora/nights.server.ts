@@ -12,7 +12,7 @@ import { getHorizontalPosition } from "@/lib/astronomy/tonight.server";
 import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { KpPeriod, StormScale } from "@/lib/aurora/kp-forecast.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
-import { type ClearSkyChance, getClearSkyChance } from "@/lib/aurora/reach";
+import { type ClearSkyChance, getClearSkyChance, isDim } from "@/lib/aurora/reach";
 import type { KpWarning, Nowcast } from "@/lib/aurora/space-weather.server";
 import { getLocalDate } from "@/lib/format-time";
 import { getCloudCover, type WeatherForecast } from "@/lib/weather.server";
@@ -49,20 +49,24 @@ export type AuroraChance = ClearSkyChance | "cloudy" | "unknown";
 export interface BestStretch {
   start: Date;
   end: Date;
+  // 這段時間的好壞（SlotRank），用來和另一晚比較；機會很小或被雲擋住時為 0
+  rank: number;
   // 整個天黑時段（已經過去的不算）都一樣，不必挑時間
   isWholeNight: boolean;
   kp: HighestKp;
   // 平均雲量（%），沒有預報時為 null
   cloud: number | null;
   // 這段時間月亮在地平線上的情形
-  moon: NightMoon["visibility"];
+  moon: MoonPresence;
 }
+
+/** 天黑時段內月亮在地平線上的情形：整段、一部分、完全沒有 */
+export type MoonPresence = "all" | "part" | "none";
 
 export interface NightMoon {
   // 夜晚中間時刻被照亮的比例，0 至 1
   illumination: number;
-  // 天黑時段內月亮在地平線上的情形：整段、一部分、完全沒有
-  visibility: "all" | "part" | "none";
+  visibility: MoonPresence;
 }
 
 interface NightConditions {
@@ -107,19 +111,24 @@ function getDarkness(noon: Date, nextNoon: Date, observer: Observer): Darkness {
   return start && end ? { type: "night", start, end } : { type: "none" };
 }
 
-/** 天黑時段裡大約一小時的一段；沒有預報時 kp、clearChance 或 cloud 為 null */
+/** 天黑時段裡大約一小時的一段；沒有預報時 kp、clearRank 或 cloud 為 null */
 interface Slot {
   start: number;
   end: number;
   // 最高的 Kp
   kp: KpValue | null;
-  // 天空晴朗時的機會
-  clearChance: ClearSkyChance | null;
+  // 天空晴朗時的好壞
+  clearRank: SlotRank | null;
   cloud: number | null;
 }
 
-// 由高到低
-const LEVELS: ClearSkyChance[] = ["good", "fair", "low", "slim"];
+/**
+ * 一段時間的好壞：5 很有機會；4 有機會，Kp 3 以上；3 有機會，但很暗；2 機會不大，要很亮；1 機會不大，又很暗；
+ * 0 看不到。同樣是有機會，磁暴的一小時和平靜的一整晚要分開
+ */
+type SlotRank = 0 | 1 | 2 | 3 | 4 | 5;
+
+const CLOUDED_GOOD_RANK = 4;
 
 /** 某個時刻可能的 Kp：三天預報、即時推估與當時有效的預警 */
 function getKpValues(
@@ -135,11 +144,11 @@ function getKpValues(
   }
   // 推估代表目前的 3 小時；時段快結束時，至少再算一小時
   const periodStart = Math.floor(now.getTime() / KP_PERIOD) * KP_PERIOD;
-  const isCurrent = time < Math.max(periodStart + KP_PERIOD, now.getTime() + HOUR);
-  if (nowcast && isCurrent) {
+  const periodEnd = periodStart + KP_PERIOD;
+  if (nowcast && time < Math.max(periodEnd, now.getTime() + HOUR)) {
     values.push({ kp: nowcast.kp, stormScale: nowcast.stormScale, source: "nowcast" });
-    // 已經累積一小時以上的推估是實際的情形，比預警可靠
-    if (now.getTime() - periodStart >= HOUR) return values;
+    // 目前的 3 小時已經累積一小時以上時，推估是實際的情形，比預警可靠
+    if (time < periodEnd && now.getTime() - periodStart >= HOUR) return values;
   }
   for (const { kp, stormScale, from, until } of warnings) {
     if (from.getTime() <= time && time < until.getTime()) {
@@ -149,13 +158,17 @@ function getKpValues(
   return values;
 }
 
-/** 天空晴朗時的機會；預警只代表可能達到，不會只因為預警就說很有機會 */
-function getClearChance(
+/** 天空晴朗時的好壞；預警只代表可能達到，不會只因為預警就說很有機會 */
+function getClearRank(
   { kp, stormScale, source }: KpValue,
   place: Pick<AuroraPlace, "geomagneticLatitude">,
-): ClearSkyChance {
-  const chance = getClearSkyChance(place, getDisplayKp(kp, stormScale));
-  return source === "warning" && chance === "good" ? "fair" : chance;
+): SlotRank {
+  const value = getDisplayKp(kp, stormScale);
+  const chance = getClearSkyChance(place, value);
+  if (chance === "slim") return 0;
+  if (chance === "good") return source === "warning" ? CLOUDED_GOOD_RANK : 5;
+  if (chance === "fair") return isDim(value) ? 3 : 4;
+  return isDim(value) ? 1 : 2;
 }
 
 /** 以整點把 from 到 to 切成一段一段；頭尾不到半小時的併入相鄰的一段，各段取中間時刻的資料 */
@@ -177,12 +190,12 @@ function getSlots(
     const start = bounds[index];
     const middle = (start + end) / 2;
     const values = getKpValues(middle, periods, now, sources);
-    const chances = values.map((value) => getClearChance(value, place));
+    const ranks = values.map((value) => getClearRank(value, place));
     return {
       start,
       end,
       kp: values.length > 0 ? values.reduce((a, b) => (b.kp > a.kp ? b : a)) : null,
-      clearChance: LEVELS.find((level) => chances.includes(level)) ?? null,
+      clearRank: ranks.length > 0 ? (Math.max(...ranks) as SlotRank) : null,
       cloud: getCloudCover(sources.weather ?? null, new Date(middle)),
     };
   });
@@ -190,17 +203,22 @@ function getSlots(
 
 const getDuration = (slots: Slot[]) => slots.reduce((sum, { start, end }) => sum + end - start, 0);
 
-/** 連續符合條件的時段裡最長的一段，一樣長時取最早的；都不符合時是空陣列 */
-function getLongestRun(slots: Slot[], matches: (slot: Slot) => boolean): Slot[] {
-  let longest: Slot[] = [];
-  let current: Slot[] = [];
-  for (const slot of slots) {
-    current = matches(slot) ? [...current, slot] : [];
-    if (getDuration(current) > getDuration(longest)) {
-      longest = current;
-    }
+/** 連續符合條件的時段，由早到晚 */
+function getRuns(slots: Slot[], matches: (slot: Slot) => boolean): Slot[][] {
+  const runs: Slot[][] = [];
+  for (const [index, slot] of slots.entries()) {
+    if (!matches(slot)) continue;
+    if (index > 0 && matches(slots[index - 1])) runs.at(-1)!.push(slot);
+    else runs.push([slot]);
   }
-  return longest;
+  return runs;
+}
+
+/** 最長的一段，一樣長時取最早的 */
+function getLongestRun(slots: Slot[], matches: (slot: Slot) => boolean): Slot[] {
+  return getRuns(slots, matches).reduce((longest, run) =>
+    getDuration(run) > getDuration(longest) ? run : longest,
+  );
 }
 
 function getHighestKp(slots: Slot[]): HighestKp | null {
@@ -218,117 +236,140 @@ function getAverageCloud(slots: Slot[]): number | null {
   return Math.round(total / getDuration(known));
 }
 
-/** 機會最好的一段；都太遠而看不到時為 null */
-function getBestRun(
+const CHANCES: AuroraChance[] = ["slim", "low", "low", "fair", "fair", "good"];
+
+/** 逐段比對 Kp 與雲量，回傳結論、它根據的時段與那段時間的好壞；hasWeather 是有沒有取到雲量預報 */
+function judge(
   slots: Slot[],
-  getChance: (slot: Slot) => AuroraChance | null,
-): { chance: Exclude<ClearSkyChance, "slim">; stretch: Slot[] } | null {
-  for (const chance of ["good", "fair", "low"] as const) {
-    const stretch = getLongestRun(slots, (slot) => getChance(slot) === chance);
-    if (stretch.length > 0) return { chance, stretch };
-  }
-  return null;
-}
-
-/** 逐段比對 Kp 與雲量，回傳結論與它根據的時段 */
-function judge(slots: Slot[]): { chance: AuroraChance; stretch: Slot[] } {
-  const unknown = { chance: "unknown" as const, stretch: [] };
+  hasWeather: boolean,
+): { chance: AuroraChance; stretch: Slot[]; rank: SlotRank } {
+  const unknown = { chance: "unknown" as const, stretch: [], rank: 0 as const };
   // 預報涵蓋不到一半時，不能當成整晚都這樣
-  const isMostlyKnown = (known: Slot[]) => getDuration(known) >= getDuration(slots) / 2;
-  const known = slots.filter(({ clearChance }) => clearChance);
-  if (known.length === 0 || !isMostlyKnown(known)) {
+  const isMostlyKnown = (known: Slot[]) =>
+    known.length > 0 && getDuration(known) >= getDuration(slots) / 2;
+  if (!isMostlyKnown(slots.filter(({ clearRank }) => clearRank !== null))) {
     return unknown;
   }
-  // 離極光帶太遠時，有沒有雲都看不到
-  if (known.every(({ clearChance }) => clearChance === "slim")) {
-    return { chance: "slim", stretch: known };
+  const highest = Math.max(...slots.map(({ clearRank }) => clearRank ?? 0));
+  if (highest === 0) {
+    // 離極光帶太遠，有沒有雲都看不到
+    return { chance: "slim", stretch: slots, rank: 0 };
   }
-
   const covered = slots.filter(({ cloud }) => cloud !== null);
-  const best = getBestRun(slots, ({ clearChance, cloud }) => {
-    // 只有一部分時段有雲量預報時，不猜其他時段
-    if (!clearChance || (covered.length > 0 && cloud === null)) return null;
-    if (cloud !== null && cloud >= CLOUDY_CLOUD_COVER) return "cloudy";
-    // 雲有空隙，或不知道有沒有雲時，最多只說有機會
-    const isClear = cloud !== null && cloud < CLEAR_CLOUD_COVER;
-    return clearChance === "good" && !isClear ? "fair" : clearChance;
-  });
-  if (best) {
-    const isTooShort = best.chance === "good" && getDuration(best.stretch) < MIN_GOOD_MS;
-    return isTooShort ? { ...best, chance: "fair" } : best;
-  }
-
-  // 看得到的時段都被雲擋住
-  if (!isMostlyKnown(covered)) {
+  if (hasWeather && !isMostlyKnown(covered)) {
     return unknown;
   }
-  if (covered.every(({ cloud }) => cloud! >= CLOUDY_CLOUD_COVER)) {
-    return { chance: "cloudy", stretch: covered };
+
+  const ranks = new Map(slots.map((slot) => [slot, getRank(slot, hasWeather)]));
+  const rank = Math.max(...ranks.values()) as SlotRank;
+  if (rank > 0) {
+    const stretch = getLongestRun(slots, (slot) => ranks.get(slot) === rank);
+    if (rank < 5 || getDuration(stretch) >= MIN_GOOD_MS) {
+      return { chance: CHANCES[rank], stretch, rank };
+    }
+    // 太短時不說很有機會，前後 Kp 也夠高的時段一起算
+    const lively = getRuns(slots, (slot) => ranks.get(slot)! >= CLOUDED_GOOD_RANK);
+    return { chance: "fair", stretch: lively.find((run) => run.includes(stretch[0]))!, rank };
   }
-  const hidden = getBestRun(slots, ({ clearChance, cloud }) =>
-    cloud === null ? null : clearChance,
+
+  // 知道的時段都有雲
+  if (covered.every(({ cloud }) => cloud! >= CLOUDY_CLOUD_COVER)) {
+    return { chance: "cloudy", stretch: slots, rank: 0 };
+  }
+  // 看得到的時段都被雲擋住。更好的時段還沒有雲量預報時，不能說哪一段最有機會
+  const hidden = Math.max(...covered.map(({ clearRank }) => clearRank ?? 0));
+  if (hidden < highest) {
+    return unknown;
+  }
+  const stretch = getLongestRun(
+    slots,
+    ({ clearRank, cloud }) => cloud !== null && clearRank === hidden,
   );
-  return hidden ? { chance: "cloudy", stretch: hidden.stretch } : unknown;
+  return { chance: "cloudy", stretch, rank: 0 };
 }
 
-/** 月亮在這段時間是不是都在天上，看開頭、中間與最後一小時 */
-function getMoonVisibility(slots: Slot[], observer: Observer): NightMoon["visibility"] {
-  const isUp = [slots[0], slots[Math.floor(slots.length / 2)], slots.at(-1)!].map(
-    ({ start, end }) => {
-      const middle = new Date((start + end) / 2);
-      return getHorizontalPosition(Body.Moon, middle, observer).altitude > 0;
-    },
-  );
-  if (isUp.every(Boolean)) return "all";
-  return isUp.some(Boolean) ? "part" : "none";
+/** 加上雲量之後的好壞 */
+function getRank({ clearRank, cloud }: Slot, hasWeather: boolean): SlotRank {
+  if (!clearRank || (hasWeather && cloud === null)) return 0;
+  if (cloud !== null && cloud >= CLOUDY_CLOUD_COVER) return 0;
+  // 雲有空隙，或不知道有沒有雲時，最多只說有機會
+  const isClear = cloud !== null && cloud < CLEAR_CLOUD_COVER;
+  return clearRank === 5 && !isClear ? CLOUDED_GOOD_RANK : clearRank;
 }
 
-/** 天黑時段（已經過去的不算）的結論、最好的一段、最高的 Kp 與平均雲量 */
+/** 整個天黑時段裡，月亮在地平線上的起訖 */
+function getMoonIntervals(start: Date, end: Date, observer: Observer): [number, number][] {
+  const limitDays = (end.getTime() - start.getTime()) / DAY;
+  const search = (direction: 1 | -1) =>
+    SearchRiseSet(Body.Moon, observer, direction, start, limitDays)?.date.getTime();
+  const [from, to] = [start.getTime(), end.getTime()];
+  const rise = search(1);
+  const set = search(-1);
+  if (rise !== undefined && set !== undefined) {
+    return rise < set
+      ? [[rise, set]]
+      : [
+          [from, set],
+          [rise, to],
+        ];
+  }
+  if (rise !== undefined) return [[rise, to]];
+  if (set !== undefined) return [[from, set]];
+  // 月出月落以月面上緣計算，起訖時月亮可能剛好在地平線附近，因此看中間時刻
+  const middle = new Date((from + to) / 2);
+  return getHorizontalPosition(Body.Moon, middle, observer).altitude > 0 ? [[from, to]] : [];
+}
+
+function getMoonPresence(intervals: [number, number][], start: number, end: number): MoonPresence {
+  const up = intervals.reduce(
+    (sum, [from, to]) => sum + Math.max(Math.min(to, end) - Math.max(from, start), 0),
+    0,
+  );
+  if (up === 0) return "none";
+  return up >= end - start ? "all" : "part";
+}
+
+/** 天黑時段（已經過去的不算）的結論、最好的一段、最高的 Kp 與平均雲量，以及整晚的月光 */
 function getConditions(
   { start, end }: { start: Date; end: Date },
-  place: Pick<AuroraPlace, "geomagneticLatitude">,
   observer: Observer,
+  place: Pick<AuroraPlace, "geomagneticLatitude">,
   periods: KpPeriod[],
   now: Date,
   sources: NightSources,
-): Omit<NightConditions, "moon"> {
+): NightConditions {
   const from = Math.max(start.getTime(), now.getTime());
   const slots = getSlots(from, end.getTime(), place, periods, now, sources);
-  const { chance, stretch } = judge(slots);
+  const { chance, stretch, rank } = judge(slots, Boolean(sources.weather));
   const kp = getHighestKp(slots);
   const average = getAverageCloud(slots);
+  const moon = getMoonIntervals(start, end, observer);
+  const middle = new Date((start.getTime() + end.getTime()) / 2);
+
+  let best: BestStretch | null = null;
+  if (stretch.length > 0) {
+    const [first, last] = [stretch[0].start, stretch.at(-1)!.end];
+    best = {
+      start: new Date(first),
+      end: new Date(last),
+      rank,
+      isWholeNight: stretch.length === slots.length,
+      kp: getHighestKp(stretch)!,
+      cloud: getAverageCloud(stretch),
+      moon: getMoonPresence(moon, first, last),
+    };
+  }
   return {
     chance,
-    best:
-      stretch.length > 0
-        ? {
-            start: new Date(stretch[0].start),
-            end: new Date(stretch.at(-1)!.end),
-            isWholeNight: stretch.length === slots.length,
-            kp: getHighestKp(stretch)!,
-            cloud: getAverageCloud(stretch),
-            moon: getMoonVisibility(stretch, observer),
-          }
-        : null,
+    best,
     kp: kp && { ...kp, isPartial: slots.some((slot) => !slot.kp) },
     cloud:
       average === null ? null : { average, isPartial: slots.some(({ cloud }) => cloud === null) },
+    moon: {
+      illumination: Illumination(Body.Moon, middle).phase_fraction,
+      visibility: getMoonPresence(moon, start.getTime(), end.getTime()),
+    },
   };
-}
-
-function getNightMoon(start: Date, end: Date, observer: Observer): NightMoon {
-  const limitDays = (end.getTime() - start.getTime()) / DAY;
-  const hasCrossing = [1, -1].some((direction) =>
-    SearchRiseSet(Body.Moon, observer, direction, start, limitDays),
-  );
-  const middle = new Date((start.getTime() + end.getTime()) / 2);
-  let visibility: NightMoon["visibility"] = "part";
-  if (!hasCrossing) {
-    // 月出月落以月面上緣計算，起訖時月亮可能剛好在地平線附近，因此看中間時刻
-    const { altitude } = getHorizontalPosition(Body.Moon, middle, observer);
-    visibility = altitude > 0 ? "all" : "none";
-  }
-  return { illumination: Illumination(Body.Moon, middle).phase_fraction, visibility };
 }
 
 /** 接下來三晚的觀賞條件與機會，正在進行的夜晚算第一晚；沒有 Kp 預報時 periods 為 null */
@@ -361,10 +402,7 @@ export function getAuroraNights(
     if (end <= now) {
       continue;
     }
-    const conditions: NightConditions = {
-      ...getConditions({ start, end }, place, observer, periods ?? [], now, sources),
-      moon: getNightMoon(start, end, observer),
-    };
+    const conditions = getConditions({ start, end }, observer, place, periods ?? [], now, sources);
     if (type === "allDay") {
       nights.push({ date, darkness: type, ...conditions });
     } else {

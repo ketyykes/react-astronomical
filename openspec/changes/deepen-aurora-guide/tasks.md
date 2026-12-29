@@ -41,3 +41,9 @@
 - [x] 5.1 RED: write tests `answer_treats_warnings_as_possible`, `answer_mentions_moonlight_in_the_best_hours`, `scandinavian_places_share_the_same_offset`，並補上雲量界線、短暫磁暴、快天亮的邊緣情形
 - [x] 5.2 GREEN: 挑最好的一段、預警最多是有機會、雲量涵蓋以整晚計算、月光只看最好的時段
 - [x] 5.3 用語：月面照亮、天已經黑了、每一級 Kp 的極光帶位置
+
+## 6. 第三輪審查後的修正
+
+- [x] 6.1 RED: write tests `best_stretch_knows_its_moonlight`, `display_kp_agrees_with_storm_scale`，並補上預警只到前半夜、涵蓋不到一半、快天亮與已達到預警的情形
+- [x] 6.2 GREEN: 時段改以明確的等級比較；月光由月出月落推算；推估只取代目前 3 小時的預警
+- [x] 6.3 VERIFY: 6,000 組隨機的 Kp、雲量、預警與時刻，結論、時段與數字沒有互相矛盾

@@ -103,7 +103,11 @@ function getReasons(
     if (hasKpForecast && kp?.isPartial) {
       sentences.push(t("answer.partialKp", { kp: getKpText(t, kp, nowcast) }));
     }
-    if (cloud?.isPartial) sentences.push(t("answer.partialClouds", { cloud: cloud.average }));
+    if (cloud?.isPartial) {
+      sentences.push(t("answer.partialClouds", { cloud: cloud.average }));
+    } else if (!cloud) {
+      sentences.push(t("answer.futureClouds"));
+    }
     return sentences;
   }
 
@@ -114,7 +118,12 @@ function getReasons(
   };
   const key = best.isWholeNight ? "whole" : "part";
   if (chance === "cloudy") {
-    sentences.push(t(`answer.best.cloudy.${key}`, conditions), getReachText(t, best.kp, place));
+    // 雲量預報還沒涵蓋整晚時，只能說知道的時段都有雲
+    const cloudyKey = best.isWholeNight && cloud?.isPartial ? "known" : key;
+    sentences.push(
+      t(`answer.best.cloudy.${cloudyKey}`, conditions),
+      getReachText(t, best.kp, place),
+    );
     return sentences;
   }
   sentences.push(
@@ -142,10 +151,8 @@ function getNightText(t: AuroraText, night: LocalDarkNight, locale: Locale): str
 function getKpText(t: AuroraText, highest: HighestKp, nowcast: Nowcast | null): string {
   const kp = toDisplayKp(highest);
   if (highest.source === "warning" && nowcast) {
-    return t("answer.kp.warningNow", {
-      kp,
-      now: getDisplayKp(nowcast.kp, nowcast.stormScale),
-    });
+    const now = getDisplayKp(nowcast.kp, nowcast.stormScale);
+    return t(now < kp ? "answer.kp.warningNow" : "answer.kp.warningReached", { kp, now });
   }
   return t(`answer.kp.${highest.source}`, { kp });
 }
