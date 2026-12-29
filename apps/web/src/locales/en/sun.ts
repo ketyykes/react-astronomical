@@ -38,6 +38,7 @@ export default {
     eveningWithoutDarkness:
       "In the evening, golden hour is from {{golden}} to {{blue}}, followed by blue hour until {{civil}}. It gets dark at {{dusk}}, but never fully dark that night.",
   },
+  spots: "Where to watch sunrise and sunset in Taiwan",
   duration: {
     both: "{{hours}} h {{minutes}} min",
     hours: "{{hours}} h",
@@ -156,7 +157,7 @@ export default {
     definition: {
       question: "Why does the Sun come up later than the time shown?",
       answer:
-        "Most likely a mountain or a building is in the way. Sunrise and sunset are <usno>when the top edge of the Sun is on the horizon</usno>, assuming a flat horizon with nothing blocking the view. The higher you stand, the farther you can see, and the earlier the Sun appears. The air also bends light, so at the moment of sunrise <hko>the center of the Sun is still about 0.8° below the horizon</hko>.",
+        "Most likely a mountain or a building is in the way. Sunrise and sunset are <usno>when the top edge of the Sun is on the horizon</usno>, assuming a flat horizon with nothing blocking the view. For places in Taiwan such as Alishan, see <spots>times that take the mountains into account</spots>. The higher you stand, the farther you can see, and the earlier the Sun appears. The air also bends light, so at the moment of sunrise <hko>the center of the Sun is still about 0.8° below the horizon</hko>.",
     },
     golden: {
       question: "When are golden hour and blue hour?",

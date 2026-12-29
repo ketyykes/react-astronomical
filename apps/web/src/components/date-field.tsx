@@ -14,8 +14,8 @@ interface DateFieldLabels {
   date: string;
   previous: string;
   next: string;
-  // 回到今天或今晚
-  current: string;
+  // 回到今天或今晚；沒有 current 時不需要
+  current?: string;
   submit: string;
 }
 
@@ -34,8 +34,8 @@ export function DateField({
   // 可以選的範圍
   first: string;
   last: string;
-  // 今天或今晚的日期
-  current: string;
+  // 今天或今晚的日期；沒有時不顯示回到今天的按鈕
+  current?: string;
   labels: DateFieldLabels;
   onChange: (date: string) => void;
   // 輸入到一半、還不是可用的日期時呼叫
@@ -115,14 +115,16 @@ export function DateField({
             <ChevronRight aria-hidden />
           </Button>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => onChange(current)}
-          aria-current={date === current ? "date" : undefined}
-          className={`${BUTTON_CLASS} px-4 max-[22.4rem]:w-full aria-[current=date]:border-foreground aria-[current=date]:font-bold`}
-        >
-          {labels.current}
-        </Button>
+        {current !== undefined && (
+          <Button
+            variant="outline"
+            onClick={() => onChange(current)}
+            aria-current={date === current ? "date" : undefined}
+            className={`${BUTTON_CLASS} px-4 max-[22.4rem]:w-full aria-[current=date]:border-foreground aria-[current=date]:font-bold`}
+          >
+            {labels.current}
+          </Button>
+        )}
         <noscript>
           <button
             type="submit"

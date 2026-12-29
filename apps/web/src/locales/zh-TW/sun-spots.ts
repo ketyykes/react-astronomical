@@ -1,0 +1,191 @@
+import type { LandmarkId, SunSpotId } from "@/lib/sun-spots/sun-spots";
+
+export default {
+  meta: {
+    title: "台灣看日出日落的地點：幾點真的看得到太陽",
+    description:
+      "阿里山、合歡山、日月潭、墾丁、高美濕地等 23 個地點，算進前方的山，列出任何一天看得到太陽的時刻與方向，也可以查元旦。",
+  },
+  name: "看日出日落的地點",
+  title: "台灣看日出、日落的地點",
+  spots: {
+    alishan: { name: "阿里山", place: "祝山觀日平台" },
+    hehuanshan: { name: "合歡山", place: "主峰山頂" },
+    wuling: { name: "武嶺", place: "停車場旁" },
+    yushan: { name: "玉山", place: "主峰山頂" },
+    taipingshan: { name: "太平山", place: "太平山莊旁的觀景台" },
+    "sun-moon-lake": { name: "日月潭", place: "朝霧碼頭" },
+    erliao: { name: "二寮", place: "二寮觀日亭" },
+    datunshan: { name: "大屯山", place: "助航站觀景台" },
+    sandiaojiao: { name: "三貂角", place: "燈塔旁" },
+    waiao: { name: "外澳", place: "沙灘" },
+    qixingtan: { name: "七星潭", place: "海邊" },
+    sanxiantai: { name: "三仙台", place: "遊憩區海邊" },
+    taimali: { name: "太麻里", place: "千禧曙光紀念園區" },
+    longpan: { name: "龍磐公園", place: "墾丁的草原邊緣" },
+    ludao: { name: "綠島", place: "朝日溫泉" },
+    lanyu: { name: "蘭嶼", place: "東清灣" },
+    tamsui: { name: "淡水", place: "漁人碼頭情人橋" },
+    gaomei: { name: "高美濕地", place: "木棧道入口" },
+    eryanping: { name: "二延平步道", place: "阿里山公路旁的觀景台" },
+    anping: { name: "安平", place: "觀夕平台" },
+    sizihwan: { name: "西子灣", place: "沙灘" },
+    guanshan: { name: "關山", place: "恆春的山坡上" },
+    penghu: { name: "澎湖", place: "觀音亭的西瀛虹橋" },
+  } satisfies Record<SunSpotId, { name: string; place: string }>,
+  landmarks: {
+    yushan: "玉山主峰",
+    "yushan-south": "玉山南峰",
+    "yushan-north": "玉山北峰",
+    jundashan: "郡大山",
+    mabolasishan: "馬博拉斯山",
+    "qilai-north": "奇萊北峰",
+    "hehuan-east": "合歡東峰",
+    shuishedashan: "水社大山",
+    dajianshan: "大尖山",
+    ganzhuowanshan: "干卓萬山",
+    beinanzhushan: "卑南主山",
+    chuyunshan: "出雲山",
+    guanshan: "關山",
+    qixingshan: "七星山",
+    guishandao: "龜山島",
+    ludao: "綠島",
+    lanyu: "蘭嶼",
+  } satisfies Record<LandmarkId, string>,
+  controls: {
+    label: "選擇日期",
+    date: "查哪一天",
+    previous: "前一天",
+    next: "後一天",
+    current: "下一次",
+    submit: "查詢",
+    newYear: "{{year}} 元旦",
+  },
+  // 選擇的日子；date 前面的空格是因為緊接在地名後面
+  when: {
+    today: "今天",
+    tomorrow: "明天",
+    date: " {{date}}",
+    withDate: "{{when}}（{{date}}）",
+  },
+  list: {
+    // 高山是海拔 1,000 公尺以上
+    answer: "{{when}}最早看得到日出的，高山是{{high}}，{{highTime}}；平地是{{low}}，{{lowTime}}。",
+    example:
+      "這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 {{time}} 才看得到太陽，比平坦的地平線晚 {{minutes}} 分鐘。",
+    sunrise: { title: "看日出", note: "{{date}}看得到太陽的時刻，由早到晚，都是台灣時間。" },
+    sunset: { title: "看日落", note: "{{date}}最後看得到太陽的時刻，由早到晚，都是台灣時間。" },
+    late: "被擋住，晚 {{minutes}} 分鐘",
+    early: "被擋住，早 {{minutes}} 分鐘",
+    highEarly: "站得高，早 {{minutes}} 分鐘",
+    highLate: "站得高，晚 {{minutes}} 分鐘",
+    similar: "和平地差不多",
+  },
+  direction: "{{direction}}方 {{azimuth}} 度",
+  spot: {
+    meta: {
+      sunrise: {
+        title: "{{name}}日出時間：今天幾點看得到太陽",
+        description:
+          "從{{name}}的{{place}}看日出，算進前方的山，查任何一天幾點看得到太陽、從哪個方向出來，附一整年的時刻表與元旦日出。",
+      },
+      sunset: {
+        title: "{{name}}日落時間：今天幾點日落",
+        description:
+          "從{{name}}的{{place}}看日落，查任何一天太陽幾點落下、從哪個方向落下，附一整年的時刻表。",
+      },
+    },
+    title: {
+      sunrise: "{{name}}{{when}}<wbr/>幾點看得到日出？",
+      sunset: "{{name}}{{when}}<wbr/>幾點日落？",
+    },
+    sunrise: {
+      label: "看得到太陽",
+      blocked:
+        "沒有山的話 {{flat}} 就會日出，但前方的天際線有 {{altitude}} 度高，要再等 {{minutes}} 分鐘，太陽才會露出來。",
+      high: "這裡海拔 {{elevation}} 公尺，看得比較遠，比平坦的地平線早 {{minutes}} 分鐘看到太陽。",
+      similar: "和平坦的地平線幾乎同時日出，差不到 4 分鐘。",
+      light: "天空從 {{time}} 左右開始亮，想看天色變化，要在那之前到。",
+    },
+    sunset: {
+      label: "太陽落下",
+      blocked:
+        "平坦的地平線要到 {{flat}} 才日落，但前方的天際線有 {{altitude}} 度高，太陽早 {{minutes}} 分鐘就看不到了。",
+      high: "這裡海拔 {{elevation}} 公尺，看得比較遠，比平坦的地平線晚 {{minutes}} 分鐘日落。",
+      similar: "和平坦的地平線幾乎同時日落，差不到 4 分鐘。",
+      light: "{{golden}} 起光線轉黃，日落後到 {{time}} 天色都還亮著。",
+    },
+    near: "{{direction}}方 {{azimuth}} 度，{{landmark}}旁邊",
+    clouds: {
+      clear: "預報那時候的雲量是 {{cover}}%，看得到太陽的機會很大。",
+      mixed: "預報那時候的雲量是 {{cover}}%，看不看得到要碰運氣。",
+      cloudy: "預報那時候的雲量是 {{cover}}%，可能看不到太陽。",
+      highClear: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，看得到太陽的機會很大。",
+      highMixed: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，看不看得到要碰運氣。",
+      highCloudy: "預報那時候 2,000 公尺以上的雲量是 {{cover}}%，可能看不到太陽。",
+      below: "2,000 公尺以下的雲量是 {{below}}%，這些雲可能在腳下，變成雲海。",
+      pending: "雲量預報要到大約兩天前才有。",
+    },
+    skyline: {
+      label: "從{{place}}看過去的天際線。{{sun}}{{landmarks}}",
+      sunrise: "太陽 {{time}} 從{{direction}}方 {{azimuth}} 度、仰角 {{altitude}} 度的地方出現。",
+      sunset: "太陽 {{time}} 在{{direction}}方 {{azimuth}} 度、仰角 {{altitude}} 度的地方消失。",
+      landmarks: "圖上標出{{names}}。",
+      caption: "從{{place}}看過去的天際線，下方是方位。",
+      hidden: "虛線是太陽被山擋住的那一段。",
+      after: "太陽露出來之後，每 15 分鐘畫一個。",
+      before: "太陽落下之前，每 15 分鐘畫一個。",
+      flat: "平坦的地平線 {{time}}",
+    },
+    year: {
+      sunrise: "{{name}} {{year}} 年的日出時刻",
+      sunset: "{{name}} {{year}} 年的日落時刻",
+      note: "看得到太陽的時刻，每個月列出三天。同一天在不同年份，多半只差 1 分鐘以內。",
+      month: "月份",
+      day: "{{day}} 日",
+    },
+    place: {
+      title: "計算用的位置",
+      text: "{{place}}，海拔 {{elevation}} 公尺，北緯 {{latitude}} 度、東經 {{longitude}} 度。",
+      note: "山區的稜線離得近，換個位置，時刻就可能差好幾分鐘。",
+      all: "看所有地點",
+    },
+    adjacent: { label: "其他地點", previous: "上一個", next: "下一個" },
+  },
+  faq: {
+    title: "常見問題",
+    first: {
+      question: "元旦在台灣哪裡最早看到日出？",
+      answer:
+        "<museum>依臺北天文館的計算</museum>，2027 年元旦全台灣最早的是花蓮的馬西山，海拔 3,443 公尺，6:28 日出，但不容易抵達。離島是蘭嶼，6:29。本島的平地是墾丁的龍磐公園，6:33。",
+    },
+    news: {
+      question: "為什麼這裡的時刻比新聞寫的晚？",
+      answer:
+        "新聞引用的日出，多半是太陽碰到平坦地平線的時刻，沒有算進前方的山。以 2027 年元旦的阿里山為例，<news>新聞寫 6:31</news>；但東邊有玉山擋著，<railway>林業鐵路預估祝山 7:05 才看得到太陽</railway>，和這裡算出的 7:04 差 1 分鐘。",
+    },
+    arrive: {
+      question: "要提早多久到？",
+      answer:
+        "天空在平坦地平線的日出前 23 到 26 分鐘就會亮起來，也就是「第一道曙光」。想看天色變化，要在那之前到。前方有高山的地點，天亮之後還要等很久，例如日月潭的元旦，天亮後將近一個半小時才看得到太陽。",
+    },
+    safety: {
+      question: "可以直接看剛升起的太陽嗎？",
+      answer:
+        "不要盯著看，尤其不要用沒有裝太陽濾鏡的望遠鏡、長鏡頭或觀景窗看太陽，<nasa>會立刻造成嚴重的眼睛傷害</nasa>。",
+    },
+  },
+  sources: {
+    title: "資料來源與限制",
+    terrain:
+      "天際線由 <dem>Copernicus DEM</dem> 的 30 公尺高程資料算出，計入地球曲率與大氣折射。以<railway>林業鐵路公布的祝山全年時刻表</railway>核對，一半以上相差 1 分鐘以內，最多差 6 分鐘。",
+    places:
+      "地點的位置來自 <osm>OpenStreetMap</osm> 的貢獻者，山峰的位置來自 <wikidata>Wikidata</wikidata>。",
+    clouds:
+      "雲量預報來自<met>挪威氣象局（MET Norway）</met>，是一大片天空的平均，看不出遠方海面上有沒有雲。",
+    limits:
+      "沒有算進 200 公尺內的樹與建築，也沒有考慮天氣、路況與開放時間，出發前請再看當地的公告。",
+    notice:
+      "高程資料的授權聲明：Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 負責 Copernicus 計畫的機構，不對這些資料的使用負任何責任。",
+  },
+};

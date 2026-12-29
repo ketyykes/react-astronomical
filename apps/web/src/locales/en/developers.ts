@@ -31,6 +31,8 @@ export default {
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
       moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
       sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
+      "sun-spots":
+        "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather. Use spot for a single place; there is no city parameter.",
       planets:
         "When and where to see each of the seven planets tonight, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them.",
       "solar-system":
@@ -63,18 +65,19 @@ export default {
       city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes, Mars, asteroids and space history list the same things for every city, but times are still given in local time for it.",
       place:
         "Aurora destination, yellowknife by default. The other codes are fairbanks, reykjavik, tromso, abisko, rovaniemi, queenstown and hobart. Times are given in local time for it.",
+      spot: "Sunrise or sunset spot, such as alishan, sun-moon-lake or gaomei. Leave it out for every place; the codes are in the id field of the response.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {
     title: "Response format",
     success:
-      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (for the aurora, the selected place's) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (the selected place's for the aurora, and Taiwan time for sun-spots) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
     error:
       "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches, the space station, the aurora, asteroids or clouds has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches, passes, auroras, asteroids or clouds. The aurora has three sources: if only some of them fail you still get 200, with <code>null</code> for what is missing.",
     example: "A 400 error",

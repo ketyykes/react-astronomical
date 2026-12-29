@@ -25,6 +25,7 @@ export default {
       planets: { name: "Planets", note: "Which ones are up tonight, and when" },
       moon: { name: "Moon", note: "Phase today and a monthly calendar" },
       sun: { name: "Sunrise and sunset", note: "Times for any day, and when it gets dark" },
+      sunSpots: { name: "Sunrise spots", note: "When the Sun appears at places in Taiwan" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },
       iss: { name: "Space station", note: "When it passes over you" },
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },

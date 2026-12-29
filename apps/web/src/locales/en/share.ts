@@ -14,6 +14,10 @@ export default {
     title: "Sunrise and sunset",
     tagline: "Times for any day, when it gets dark, and the Sun's path across the sky.",
   },
+  "sun-taiwan": {
+    title: "Sunrise and sunset spots in Taiwan",
+    tagline: "When the Sun really appears, with the mountains in front taken into account.",
+  },
   constellations: {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",

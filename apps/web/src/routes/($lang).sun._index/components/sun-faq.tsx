@@ -6,6 +6,7 @@ const QUESTIONS = {
   firstLight: { museum: "https://health.tvbs.com.tw/nutrition/367859" },
   definition: {
     usno: USNO_DEFINITIONS,
+    spots: "/sun/taiwan",
     hko: "https://www.hko.gov.hk/tc/education/astronomy-and-time/astronomy/00493-effect-of-atmospheric-refraction-on-the-times-of-sunrise-and-sunset.html",
   },
   golden: {

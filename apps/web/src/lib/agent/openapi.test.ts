@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { AURORA_PLACES } from "@/lib/aurora/places";
 import { CITIES } from "@/lib/cities";
+import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import { loader } from "@/routes/openapi[.]json";
 
 const ORIGIN = "https://example.com";
@@ -13,6 +14,7 @@ const ENDPOINTS = {
   "meteor-showers": "get_meteor_showers",
   moon: "get_moon",
   sun: "get_sun_times",
+  "sun-spots": "get_sun_spots",
   planets: "get_planets",
   "solar-system": "get_solar_system",
   asteroids: "get_asteroid_approaches",
@@ -26,6 +28,23 @@ const ENDPOINTS = {
   constellations: "get_constellations",
   "milky-way": "get_milky_way",
   stargazing: "get_stargazing_forecast",
+};
+
+interface LocationParameter {
+  name: string;
+  ids: string[];
+  default?: string;
+}
+
+const CITY: LocationParameter = {
+  name: "city",
+  ids: CITIES.map(({ id }) => id),
+  default: "taipei",
+};
+// 不以城市選擇地點的資源；看日出日落的地點省略時列出全部，沒有預設值
+const LOCATIONS: Record<string, LocationParameter> = {
+  aurora: { name: "place", ids: AURORA_PLACES.map(({ id }) => id), default: "yellowknife" },
+  "sun-spots": { name: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
 };
 
 test("openapi_lists_all_resources", async () => {
@@ -58,16 +77,13 @@ test("openapi_lists_all_resources", async () => {
     expect(get.description, slug).toBeTruthy();
 
     // 除了生日的日期，參數都有預設值或可省略，並列出可用的值
-    const location =
-      slug === "aurora"
-        ? { name: "place", ids: AURORA_PLACES.map(({ id }) => id), defaultId: "yellowknife" }
-        : { name: "city", ids: CITIES.map(({ id }) => id), defaultId: "taipei" };
+    const { name, ids, ...defaults } = LOCATIONS[slug] ?? CITY;
     expect(get.parameters, slug).toContainEqual({
-      name: location.name,
+      name,
       in: "query",
       required: false,
       description: expect.stringMatching(/./),
-      schema: { type: "string", enum: location.ids, default: location.defaultId },
+      schema: { type: "string", enum: ids, ...defaults },
     });
     for (const parameter of get.parameters) {
       const required = slug === "birthday" && parameter.name === "date";

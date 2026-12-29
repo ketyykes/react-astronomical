@@ -3,6 +3,7 @@ import { addDays } from "@/lib/calendar-date";
 import { getLocalDate, roundToMinute } from "@/lib/format-time";
 
 import horizonData from "./horizon-data.json";
+import { TAIWAN_TIME_ZONE } from "./spot-format";
 import {
   HORIZON_COUNT,
   HORIZON_START,
@@ -13,8 +14,6 @@ import {
   type SunSpotId,
   type SunSpotKind,
 } from "./sun-spots";
-
-export const TAIWAN_TIME_ZONE = "Asia/Taipei";
 
 const MINUTE = 60_000;
 const DEGREE = Math.PI / 180;
