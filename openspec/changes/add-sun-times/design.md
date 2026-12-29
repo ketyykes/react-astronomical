@@ -72,6 +72,16 @@
 
 **Rationale**: 南半球的季節相反，日期不會誤解。
 
+### Decision: 城市選單以目前的網址送出
+
+**Choice**: 有 JavaScript 時，城市選單讀取 `window.location` 的參數再加上城市，不使用表單裡的隱藏欄位。
+
+**Rationale**: 選日期會改變網址，但畫面晚一點才更新；這段時間內換城市，會送出舊的日期。瀏覽器測試在高負載時重現了這個問題。沒有 JavaScript 時仍使用隱藏欄位。
+
+**Alternatives considered**:
+
+- 等畫面更新才允許換城市：使用者會覺得沒有反應
+
 ### Decision: 日期控制項與時差查詢改為共用
 
 **Choice**: `/milky-way` 的日期控制項移到 `components/date-controls.tsx`，時差查詢移到 `lib/utc-offset.ts`，兩頁共用。
@@ -90,4 +100,4 @@
 
 ## Deferred Findings
 
-（無）
+- 銀河頁剛選好日期就立刻換城市時，日期會退回舊的（日出日落頁已處理）。屬於既有行為，留待之後一起調整。
