@@ -1,0 +1,94 @@
+# Test Plan: clarify-tonight-visibility
+
+## stargazing-forecast
+
+### Requirement: 觀星判斷
+
+| Test name                                | Scenario             | Assertion                                                                                        | Why first        | Tier |
+| ---------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ | ---------------- | ---- |
+| `two_clear_hours`                        | 雲少的夜晚           | 連續 2 小時低於 30% → 適合，時段與平均不變                                                       | 既有行為不可改變 | unit |
+| `window_excludes_cloudy_hours`           | 介於中間             | 98、68、55% → 時段從 68% 那一小時開始、平均不含 98%；連續低於 70% 達 2 小時的取平均最低的 2 小時 | 這次修正的核心   | unit |
+| `short_clear_stretch_is_reported`        | 只有短暫放晴         | 100、84、6%（最後一段 43 分鐘）→ 看運氣，時段 43 分鐘、平均 6%                                   | 倫敦的實際案例   | unit |
+| `last_minutes_before_dawn_do_not_count`  | 天亮前只剩幾分鐘放晴 | 85% 以上，最後 14 分鐘 34% → 不適合，最低雲量是 85%                                              | 紐約的實際案例   | unit |
+| `overcast_night_is_poor`                 | 整晚多雲             | 全部 70% 以上 → 不適合，沒有時段                                                                 | 邊界             | unit |
+| `night_rating_mentions_moonlight`        | 月光明亮             | 既有測試維持通過                                                                                 | 既有行為         | unit |
+| `night_without_darkness_uses_lowest_sun` | 整晚不會天黑         | 既有測試維持通過                                                                                 | 既有行為         | unit |
+
+### Requirement: 今晚的結論
+
+| Test name                               | Scenario                               | Assertion                                                                             | Why first            | Tier |
+| --------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- | -------------------- | ---- |
+| `outlook_before_dark_follows_rating`    | 白天造訪而今晚要看運氣、今晚整晚陰天   | 三種等級 → 對應的結論、時段與雲量；不適合時沒有時段                                   | 最常見的造訪時間     | unit |
+| `outlook_after_dark_uses_current_cloud` | 天色夠暗後雲多、天色夠暗後雲少         | 29、30、69、70% 的邊界 → 看得到、看運氣、看運氣、多半看不到；仍附上接下來雲最少的時段 | 夜裡的答案           | unit |
+| `outlook_is_over_after_dawn`            | 天快亮                                 | 天色夠暗的時段結束後、日出前 → 已結束，沒有任何「看得到」                             | 交接的時刻最容易出錯 | unit |
+| `outlook_text_reads_well`               | 白天造訪而今晚要看運氣、天色夠暗後雲多 | 0 到 5 顆行星、三個階段、四種雲量的組合，中英文都沒有空括號、連續標點或未代入的變數   | 組合多，容易漏       | unit |
+| `three_pages_share_one_conclusion`      | 三頁一致                               | 同一城市的三頁開頭文字相同，並連到 `/stargazing`                                      | 防止各寫各的         | e2e  |
+| `pages_make_no_claim_without_weather`   | 沒有天氣資料                           | 三頁沒有結論，仍有在天上的行星或星座，狀態 200                                        | 來源常會失效         | e2e  |
+
+## tonight-sky
+
+### Requirement: 今晚可見的行星
+
+| Test name                            | Scenario           | Assertion                                                                                          | Why first      | Tier |
+| ------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------- | -------------- | ---- |
+| `lists_planets_visible_from_taipei`  | 列出符合條件的行星 | 既有測試維持通過                                                                                   | 既有行為       | unit |
+| `excludes_planets_below_ten_degrees` | 排除看不到的行星   | 既有測試維持通過                                                                                   | 既有行為       | unit |
+| `outlook_splits_planets_by_state`    | 天色夠暗後的狀態   | 倫敦 2026-12-29 02:48 → 木星、火星在天上，土星已落下，金星 05:19 起                                | 這次回報的錯誤 | unit |
+| `planet_table_shows_window_or_state` | 天色夠暗後的狀態   | 找一個天色夠暗與一個還是白天的城市：表格分別列出狀態與時段；標題與說明不說「看得到」；320px 不溢出 | 畫面           | e2e  |
+
+### Requirement: 可直接引用的文字摘要
+
+| Test name                                  | Scenario                   | Assertion                                                        | Why first      | Tier |
+| ------------------------------------------ | -------------------------- | ---------------------------------------------------------------- | -------------- | ---- |
+| `outlook_names_planets_in_clearest_window` | 白天造訪                   | 台北 2026-12-29 11:00、04:00 起放晴 → 木星、火星、金星，不含土星 | 這次回報的錯誤 | unit |
+| `outlook_gives_directions_after_dark`      | 半夜造訪                   | 倫敦 2026-12-29 02:48 → 木星在南方、火星在東南方                 | 夜裡的答案     | unit |
+| `home_html_contains_tonight_summary`       | 不執行 JavaScript 也有答案 | HTML 有城市、日落、全黑、月相與在天上的行星，中英文皆是          | 改寫既有測試   | e2e  |
+| `sky_chart_has_accessible_name`            | 星圖有替代文字             | 既有測試維持通過                                                 | 既有行為       | e2e  |
+
+## planet-guide
+
+### Requirement: 今晚的行星
+
+| Test name                                   | Scenario                   | Assertion                                                                 | Why first      | Tier |
+| ------------------------------------------- | -------------------------- | ------------------------------------------------------------------------- | -------------- | ---- |
+| `planet_nights_match_tonight`               | 與首頁一致                 | 既有測試維持通過，並比對時段與狀態                                        | 防止兩頁不一致 | unit |
+| `opposition_night_is_all_night`             | 衝的當晚整夜可見           | 台北 2027-02-11 的木星為整夜                                              | 既有行為       | unit |
+| `hidden_planet_has_reason_without_darkness` | 整夜看不到                 | 既有測試維持通過                                                          | 既有行為       | unit |
+| `planet_cloud_range_covers_its_window`      | 在天上時是陰天             | 時段內 77–100% → 77、100；預報少一小時 → 不提供                           | 數字要對       | unit |
+| `planet_list_shows_cloud_and_state`         | 在天上時是陰天、與首頁一致 | 清單的雲量與 API 的逐時雲量相符；天色夠暗的城市有狀態，且與首頁的表格相同 | 畫面           | e2e  |
+
+### Requirement: 行星頁
+
+| Test name                            | Scenario       | Assertion                                                    | Why first    | Tier |
+| ------------------------------------ | -------------- | ------------------------------------------------------------ | ------------ | ---- |
+| `planets_page_answers_tonight`       | 開頭直接回答   | 沒有 JavaScript 也有結論、行星與時段；首段不提天王星與海王星 | 改寫既有測試 | e2e  |
+| `planets_follow_selected_city`       | 切換城市       | 換城市後結論與清單改為該城市                                 | 擴充既有測試 | e2e  |
+| `planet_faq_has_answers_and_sources` | 常見問題附來源 | 既有測試維持通過                                             | 既有行為     | e2e  |
+
+## constellation-guide
+
+### Requirement: 星座列表頁
+
+| Test name                                 | Scenario   | Assertion                                                                   | Why first    | Tier |
+| ----------------------------------------- | ---------- | --------------------------------------------------------------------------- | ------------ | ---- |
+| `constellation_list_groups_by_visibility` | 今晚看得到 | 開頭是結論，接著數量與容易認的；第一組標題是「今晚在天上的星座」            | 改寫既有測試 | e2e  |
+| `night_highlights_are_still_up`           | 半夜造訪   | 台北半夜 → 推薦的星座現在都在 25 度以上，不含天鵝座；不足三個時只列出符合的 | 夜裡的答案   | unit |
+| `constellation_filter_matches_names`      | 依名稱篩選 | 既有測試維持通過                                                            | 既有行為     | e2e  |
+
+## milky-way-guide
+
+### Requirement: 今晚的答案
+
+| Test name                            | Scenario               | Assertion                                                | Why first | Tier |
+| ------------------------------------ | ---------------------- | -------------------------------------------------------- | --------- | ---- |
+| `milky_way_answer_assumes_clear_sky` | 看得到                 | 可以看的夜晚，中英文第一句都以雲少為前提，並連到觀星預報 | 用詞      | unit |
+| `milky_way_page_answers_tonight`     | 季節不對、月光、高緯度 | 既有測試維持通過                                         | 既有行為  | e2e  |
+
+---
+
+## Checklist
+
+- [x] Every requirement has at least one matching test
+- [x] Every Scenario (####) has at least one matching test
+- [x] Every row has a Tier value (unit | integration | e2e)
+- [x] Test names use imperative form (avoid `test_1`, `it_works`)
