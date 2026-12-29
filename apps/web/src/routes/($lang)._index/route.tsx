@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
+import { NightModeButton } from "@/components/night-mode-button";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
@@ -120,6 +121,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           <CityPicker cityId={city.id} />
           <TonightSummary tonight={tonight} city={city} />
           {clouds && <CloudLine clouds={clouds} city={city} />}
+          {chart.isLive && <NightModeButton />}
           <p>
             <Trans
               t={t}

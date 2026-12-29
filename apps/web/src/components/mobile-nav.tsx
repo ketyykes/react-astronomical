@@ -14,6 +14,7 @@ import { useLocation } from "react-router";
 import { NAV_CATEGORIES } from "@/lib/navigation";
 
 import { NavLinks } from "./nav-links";
+import { NightModeButton } from "./night-mode-button";
 
 // 與 Tailwind 的 lg 相同，改為顯示 MainNav 的寬度
 const WIDE_SCREEN = "(width >= 64rem)";
@@ -57,6 +58,10 @@ export function MobileNav() {
             <XIcon className="size-5" />
           </SheetClose>
         </div>
+        <NightModeButton
+          onToggle={() => setIsOpen(false)}
+          className="mx-5 mb-4 justify-start font-bold"
+        />
         <nav aria-label={t("nav.label")} className="space-y-4 px-5 pb-6">
           {NAV_CATEGORIES.map((category) => (
             <section key={category.key}>

@@ -7,15 +7,16 @@ import {
   DropdownMenuTrigger,
 } from "@react-astronomical/ui/components/dropdown-menu";
 import { MoonIcon, SunIcon } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+
+import { useNightMode } from "@/hooks/use-night-mode";
 
 const THEMES = ["light", "dark", "system", "night"] as const;
 
 export function ThemeToggle() {
   const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { theme, changeTheme } = useNightMode();
   const id = useId();
 
   return (
@@ -28,7 +29,7 @@ export function ThemeToggle() {
         <MoonIcon className="hidden dark:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+        <DropdownMenuRadioGroup value={theme} onValueChange={changeTheme}>
           {THEMES.map((value) => (
             <DropdownMenuRadioItem
               key={value}
