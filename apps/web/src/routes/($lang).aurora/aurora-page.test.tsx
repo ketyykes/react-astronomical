@@ -343,11 +343,9 @@ describe("極光頁", () => {
     for (const { id, country } of AURORA_PLACES) {
       expect(text, id).toMatch(new RegExp(`${places[id]}\\|+ \\|${countries[country]}\\|`));
     }
-    // 期間、最好的月份，以及有機會、很有機會需要的 Kp
-    expect(text).toMatch(
-      /黃刀鎮\|+ \|加拿大\|+8 月中到 4 月底\|+12 月到 3 月 \|雲量約 53%\|+0\|+3\|/,
-    );
-    expect(text).toMatch(/荷巴特\|+ \|澳洲\|+整年\|+2 月到 10 月 \|雲量約 \d{2}%\|+5\|+7\|/);
+    // 最好的月份、看得到的期間、雲量，以及有機會、很有機會需要的 Kp
+    expect(text).toMatch(/黃刀鎮\|+ \|加拿大\|+12 月到 3 月 \|8 月中到 4 月底\|+53%\|+0／3\|/);
+    expect(text).toMatch(/荷巴特\|+ \|澳洲\|+2 月到 10 月 \|整年\|+\d{2}%\|+5／7\|/);
 
     // 地點只用在極光頁，不放進全站共用的城市
     const cityIds: string[] = CITIES.map(({ id }) => id);

@@ -355,6 +355,17 @@ test("clouds_override_the_aurora", () => {
     chance: "cloudy",
     cloud: { average: expect.closeTo(88, -1), isPartial: false },
   });
+  // 只和預警重疊不到兩小時，說明原本最有機會的時段時不單獨挑出來
+  const warning = {
+    kp: 5,
+    stormScale: "G1" as const,
+    from: new Date("2026-12-29T20:00:00Z"),
+    until: new Date("2026-12-30T01:30:00Z"),
+  };
+  expect(getTonight(YELLOWKNIFE, 2, { clouds: [90], warnings: [warning] })).toMatchObject({
+    chance: "cloudy",
+    best: { isWholeNight: true, kp: { max: 5 }, cloud: 90 },
+  });
   // 雲有空隙或沒有預報時，最多只說有機會
   expect(getTonight(YELLOWKNIFE, 4, { clouds: [50] })).toMatchObject({
     chance: "fair",

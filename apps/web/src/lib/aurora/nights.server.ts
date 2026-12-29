@@ -194,7 +194,22 @@ function getAverageCloud(slots: Slot[]): number | null {
   return Math.round(total / getDuration(known));
 }
 
-const LEVELS: ClearSkyChance[] = ["good", "fair", "low", "slim"];
+/** 機會最好的一段。很有機會要夠長才算，不夠長時和有機會的時段一起算；都看不到時為 null */
+function getBestStretch(
+  slots: Slot[],
+  getChance: (slot: Slot) => AuroraChance | null,
+): { chance: Exclude<ClearSkyChance, "slim">; stretch: Slot[] } | null {
+  const good = getLongestRun(slots, (slot) => getChance(slot) === "good");
+  if (getDuration(good) >= Math.min(MIN_GOOD_MS, getDuration(slots))) {
+    return { chance: "good", stretch: good };
+  }
+  const fair = getLongestRun(slots, (slot) => ["good", "fair"].includes(getChance(slot) ?? ""));
+  if (fair.length > 0) {
+    return { chance: "fair", stretch: fair };
+  }
+  const low = getLongestRun(slots, (slot) => getChance(slot) === "low");
+  return low.length > 0 ? { chance: "low", stretch: low } : null;
+}
 
 /** 逐段比對 Kp 與雲量，回傳結論與它根據的時段 */
 function judge(
@@ -215,27 +230,17 @@ function judge(
   }
 
   const hasClouds = slots.some(({ cloud }) => cloud !== null);
-  const getChance = (slot: Slot): AuroraChance | null => {
+  const best = getBestStretch(slots, (slot) => {
     const chance = getClearChance(slot);
     // 只有一部分時段有雲量預報時，不猜其他時段
     if (!chance || (hasClouds && slot.cloud === null)) return null;
-    if (chance === "slim") return chance;
     if (slot.cloud !== null && slot.cloud >= CLOUDY_CLOUD_COVER) return "cloudy";
     // 雲有空隙，或不知道有沒有雲時，最多只說有機會
     const isClear = slot.cloud !== null && slot.cloud < CLEAR_CLOUD_COVER;
     return chance === "good" && !isClear ? "fair" : chance;
-  };
-  const good = getLongestRun(slots, (slot) => getChance(slot) === "good");
-  if (getDuration(good) >= Math.min(MIN_GOOD_MS, getDuration(slots))) {
-    return { chance: "good", stretch: good };
-  }
-  const fair = getLongestRun(slots, (slot) => ["good", "fair"].includes(getChance(slot) ?? ""));
-  if (fair.length > 0) {
-    return { chance: "fair", stretch: fair };
-  }
-  const low = getLongestRun(slots, (slot) => getChance(slot) === "low");
-  if (low.length > 0) {
-    return { chance: "low", stretch: low };
+  });
+  if (best) {
+    return best;
   }
 
   // 已知的時段都被雲擋住；大部分時段還沒有雲量預報時，不能當成整晚都這樣
@@ -243,11 +248,9 @@ function judge(
   if (covered.length === 0 || getDuration(covered) < getDuration(visible) / 2) {
     return unknown;
   }
-  const highest = LEVELS.find((level) => covered.some((slot) => getClearChance(slot) === level));
-  const stretch = getLongestRun(
-    slots,
-    (slot) => slot.cloud !== null && getClearChance(slot) === highest,
-  );
+  const { stretch } = getBestStretch(slots, (slot) =>
+    slot.cloud === null ? null : getClearChance(slot),
+  )!;
   return { chance: "cloudy", stretch };
 }
 
