@@ -1,4 +1,5 @@
 import { buttonVariants } from "@react-astronomical/ui/components/button";
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { Link, useLocation } from "react-router";
 
 import { useLocale } from "@/hooks/use-locale";
@@ -25,7 +26,7 @@ export function LanguageSwitcher() {
       }}
       lang={next.locale}
       hrefLang={next.locale}
-      className={buttonVariants({ variant: "ghost" })}
+      className={cn(buttonVariants({ variant: "ghost" }), "h-11")}
     >
       {next.label}
     </Link>

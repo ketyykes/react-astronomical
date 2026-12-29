@@ -14,7 +14,7 @@ export const QUICK_WAIT_MS = 1000;
 export interface WeatherForecast {
   // 來源更新預報的時刻
   updatedAt: Date;
-  // 總雲量（%），以整點的毫秒時間為鍵，只有逐時資料
+  // 總雲量（%），以整點的毫秒時間為鍵，只有逐時資料；取整數，畫面上的數字才會和判斷標準相符
   clouds: Map<number, number>;
 }
 
@@ -50,7 +50,7 @@ function parseForecast(body: unknown): WeatherForecast {
       cloud >= 0 &&
       cloud <= 100
     ) {
-      clouds.set(time, cloud);
+      clouds.set(time, Math.round(cloud));
     }
   }
   if (clouds.size === 0) {

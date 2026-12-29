@@ -2,6 +2,8 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { resolveCity } from "../src/lib/cities";
 import { getTodaysHistory } from "../src/lib/history/history.server";
+import { findCity } from "./fixtures/find-city";
+import { getOutlook } from "./fixtures/outlook";
 import { NO_SOURCES_WEB_URL } from "./fixtures/servers";
 
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
@@ -52,32 +54,60 @@ test("home_html_contains_tonight_summary", async ({ request }) => {
   expect(zhTW).toMatch(
     /月相是(新月|眉月|上弦月|盈凸月|滿月|虧凸月|下弦月|殘月)，月面有 \d+% 被照亮。/,
   );
-  expect(zhTW).toMatch(/今晚(看得到[^<]*星|沒有容易看到的行星)。/);
+  // 先說結論，再說有哪些行星；天快亮時改說時段已經結束
+  expect(getOutlook(zhTW)[0]).toMatch(/^(今晚|現在).+$|^天快亮了/);
+  expect(getOutlook(zhTW).join("")).toMatch(
+    /行星有.*星|看得到.*星|沒有肉眼看得到的行星|日出，之後/,
+  );
 
   const en = await getHtml(request, "/en");
   expect(en).toMatch(/<p[^>]*>[^<]*the Sun sets in Taipei at \d{2}:\d{2}[^<]*<\/p>/);
   expect(en).toMatch(/The Moon is in its [a-z ]+ phase, \d+% lit\./);
-  expect(en).toMatch(/(You can see [^<]+ tonight|No planets are easy to see tonight)\./);
+  expect(getOutlook(en).join(" ")).toMatch(
+    /You can see|will be up| (is|are) up|No naked-eye planets|After that, this page moves on/,
+  );
 });
 
 test("home_shows_cloud_forecast", async ({ request }) => {
-  const response = await request.get("/api/v1/stargazing?city=tokyo");
-  const [tonight] = (await response.json()).data.nights;
   const html = await getHtml(request, "/?city=tokyo");
-  const line = /<p data-testid="cloud-line"[^>]*>(.*?)<\/p>/s.exec(html)?.[1];
+  const [headline, ...details] = getOutlook(html);
 
-  // 假來源讓東京整晚陰天；天亮前今晚已經過了，不顯示
-  if (tonight.isOver) {
-    expect(line).toBeUndefined();
+  // 假來源讓東京整晚陰天
+  if (headline.startsWith("天快亮了")) {
+    expect(details).toEqual([expect.stringMatching(/^\d{2}:\d{2} 日出/)]);
   } else {
-    expect(line).toMatch(/今晚不適合觀星[^<]*雲量都在 (<!-- -->)?8\d% 以上/);
-    expect(line).toContain('href="/stargazing?city=tokyo"');
+    expect(headline).toMatch(/^(今晚|現在雲多，)多半看不到$/);
+    expect(details.join("")).toMatch(/(天黑後的雲量都在|現在雲量) [89]\d%/);
+    expect(details.join("")).not.toMatch(/(?<!肉眼)看得到/);
+    expect(html).toContain('href="/stargazing?city=tokyo"');
   }
 
-  // 沒有天氣資料時不顯示，其他內容照常
+  // 沒有天氣資料時不下結論，其他內容照常
   const withoutWeather = await getHtml(request, `${NO_SOURCES_WEB_URL}/`);
-  expect(withoutWeather).not.toContain("cloud-line");
+  expect(getOutlook(withoutWeather).join("")).toMatch(/暫時沒有雲量預報。|日出，之後/);
+  expect(getOutlook(withoutWeather).join("")).not.toMatch(/多半|運氣|適合觀星/);
   expect(withoutWeather).toMatch(/<p[^>]*>[^<]*台北 \d{2}:\d{2} 日落，[^<]*<\/p>/);
+});
+
+test("planet_table_shows_window_or_state", async ({ page, request }) => {
+  for (const [sky, status] of [
+    ["dark", /現在在天上|已經太低|已經落下|\d{2}:\d{2} 起/],
+    ["bright", /\d{2}:\d{2}–\d{2}:\d{2}/],
+  ] as const) {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(`/?city=${await findCity(request, sky)}`);
+    // 沒有算進雲量，因此不說看得到
+    const section = page.getByRole("region", { name: "今晚在天上的行星" });
+    await expect(section).toContainText("沒有算進雲量");
+    const names = section.getByRole("rowheader");
+    for (const name of await names.all()) {
+      await expect(name).toHaveText(status);
+    }
+    if ((await names.count()) === 0) {
+      await expect(section).toContainText("沒有行星升到仰角 10 度以上");
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
 });
 
 test("sky_chart_has_accessible_name", async ({ page }) => {

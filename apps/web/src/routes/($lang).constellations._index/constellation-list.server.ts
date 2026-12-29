@@ -5,8 +5,11 @@ import {
   type ConstellationPosition,
   CONSTELLATIONS,
   type ConstellationVisibility,
+  getConstellation,
   getConstellationVisibilities,
+  getHighestPosition,
 } from "@/lib/astronomy/constellations.server";
+import type { TonightOutlook } from "@/lib/astronomy/tonight-outlook.server";
 import { getNightStart } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { isCrossingMeridian } from "@/lib/constellation-format";
@@ -15,6 +18,7 @@ import { getStarName } from "@/locales/star-names.server";
 
 import { getGlyphs } from "./constellation-glyphs.server";
 
+type OutlookPeriod = Pick<TonightOutlook, "stage" | "verdict" | "window">;
 type Season = "spring" | "summer" | "autumn" | "winter";
 type NightPeriod = "dusk" | "evening" | "late" | "dawn";
 
@@ -31,6 +35,14 @@ export interface HiddenItem extends ListItem {
   // 看得到的恆星中最亮的一顆與總數；整個看不到時為 null
   star: { name: string; count: number } | null;
 }
+
+export interface Highlight extends ConstellationPosition {
+  id: IauConstellationId;
+  bestTime: Date;
+}
+
+/** 推薦的依據：現在、雲最少的時段，或整晚 */
+export type HighlightPeriod = "now" | "window" | "night";
 
 // 形狀明顯、亮星多，不熟星座的人也認得出來的；越前面越容易認
 const EASY_IDS: IauConstellationId[] = [
@@ -109,12 +121,31 @@ function getLaterGroups(items: LaterItem[], currentMonth: number, { latitude }: 
     .sort((a, b) => getWait(a.items[0].month) - getWait(b.items[0].month));
 }
 
-// 優先挑半夜之前最高的，不夠時才用後半夜的
-function getHighlights(items: TonightItem[], nightStart: Date): TonightItem[] {
-  const easyItems = EASY_IDS.flatMap(
-    (id) => items.find((item) => item.id === id && item.altitude >= HIGHLIGHT_ALTITUDE) ?? [],
-  );
-  const isEarly = ({ bestTime }: TonightItem) =>
+// 天色夠暗後看現在，但多半看不到時改看之後雲最少的時段；沒有建議的時段時看整晚
+function getHighlightPeriod({ stage, verdict, window }: OutlookPeriod): HighlightPeriod {
+  if (stage === "during" && !(verdict === "cloudy" && window)) return "now";
+  return window ? "window" : "night";
+}
+
+function getHighlights(
+  items: TonightItem[],
+  nightStart: Date,
+  now: Date,
+  city: City,
+  outlook: OutlookPeriod,
+): Highlight[] {
+  const isNow = getHighlightPeriod(outlook) === "now";
+  const period = isNow ? { start: now, end: now } : outlook.window;
+  const easyItems = EASY_IDS.flatMap((id): Highlight[] => {
+    const item = items.find((candidate) => candidate.id === id);
+    if (!item) return [];
+    const best = period ? getHighestPosition(getConstellation(id)!, period, city) : item;
+    const { bestTime, altitude, azimuth } = best;
+    return altitude >= HIGHLIGHT_ALTITUDE ? [{ id, bestTime, altitude, azimuth }] : [];
+  });
+
+  // 優先挑半夜之前最高的，不夠時才用後半夜的
+  const isEarly = ({ bestTime }: Highlight) =>
     bestTime.getTime() - nightStart.getTime() <= EARLY_HOURS * HOUR;
   return [...easyItems.filter(isEarly), ...easyItems.filter((item) => !isEarly(item))].slice(
     0,
@@ -134,8 +165,13 @@ function getVisibleStar(
   return { name: getStarName(star, id, locale), count: visibleStarIds.length };
 }
 
-/** 全部 88 個星座，依所選城市分成今晚看得到、其他季節看得到、只看得到一部分與看不到 */
-export function getConstellationList(now: Date, city: City, locale: Locale) {
+/** 全部 88 個星座，依所選城市分成今晚在天上、其他季節看得到、只看得到一部分與看不到 */
+export function getConstellationList(
+  now: Date,
+  city: City,
+  locale: Locale,
+  outlook: OutlookPeriod,
+) {
   const glyphs = getGlyphs();
   const nightStart = getNightStart(now, city);
   const currentMonth = Number(getLocalDate(now, city.timeZone).slice(5, 7));
@@ -164,7 +200,8 @@ export function getConstellationList(now: Date, city: City, locale: Locale) {
   return {
     nightStart,
     tonightCount: tonight.length,
-    highlights: getHighlights(tonight, nightStart).map(({ id, bestTime }) => ({ id, bestTime })),
+    highlightPeriod: getHighlightPeriod(outlook),
+    highlights: getHighlights(tonight, nightStart, now, city, outlook),
     tonight: getTonightGroups(tonight, nightStart, city),
     later: getLaterGroups(later, currentMonth, city),
     partial: outOfReach.filter(({ star }) => star),

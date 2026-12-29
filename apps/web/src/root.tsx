@@ -20,6 +20,7 @@ import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
 import { WebMcp } from "./components/web-mcp";
 import { useLocale } from "./hooks/use-locale";
+import { NIGHT_THEME_COLOR } from "./hooks/use-night-mode";
 import { i18nextMiddleware } from "./i18n/middleware";
 
 export const middleware: Route.MiddlewareFunction[] = [i18nextMiddleware];
@@ -38,8 +39,9 @@ export const links: Route.LinksFunction = () => [
 ];
 
 // next-themes 的行內腳本在 body 內，瀏覽器可能先畫出亮色的空白頁，因此提前到 head 套用主題。
-// "theme" 與 "system" 要與 next-themes 的 storageKey、defaultTheme 同步
-const THEME_SCRIPT = `try{const t=localStorage.getItem("theme")||"system",c=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t,d=document.documentElement;d.classList.add(c);if(c!=="night")d.style.colorScheme=c}catch{}`;
+// "theme" 與 "system" 要與 next-themes 的 storageKey、defaultTheme 同步。
+// 夜視時一併宣告瀏覽器介面的顏色，之後由 ThemeToggle 接手
+const THEME_SCRIPT = `try{const t=localStorage.getItem("theme")||"system",c=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t,d=document.documentElement;d.classList.add(c);if(c!=="night")d.style.colorScheme=c;else{const m=document.createElement("meta");m.name="theme-color";m.content="${NIGHT_THEME_COLOR}";document.head.append(m)}}catch{}`;
 
 /** 網站來源供各頁的 meta 組絕對網址 */
 export function loader({ request }: Route.LoaderArgs) {

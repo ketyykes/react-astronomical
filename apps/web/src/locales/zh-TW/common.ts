@@ -18,7 +18,7 @@ export default {
     },
     // 選單裡的簡短名稱與說明
     pages: {
-      home: { name: "今晚的星空", note: "此刻的星圖、日落與天黑時刻" },
+      home: { name: "今晚的星空", note: "此刻的星圖、日落與全黑時刻" },
       stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
       moon: { name: "月相", note: "今天的月亮與每月月曆" },
@@ -84,6 +84,8 @@ export default {
     system: "跟隨系統",
     night: "夜視（紅光）",
     nightNote: "紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度",
+    enterNight: "切到夜視（紅光）",
+    leaveNight: "關閉夜視",
   },
   liveView: {
     unsupported: "你的瀏覽器無法顯示即時畫面（需要 WebGL 2），上面是同一個畫面的靜態圖。",

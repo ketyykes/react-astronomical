@@ -215,8 +215,8 @@ createServer((request, response) => {
   }
   if (request.url?.startsWith("/weather")) {
     const { url } = request;
-    // 紐約與洛杉磯的回應很慢，超過網站願意等待的時間
-    const delay = /lat=(40\.71|34\.05)&/.test(url) ? 8000 : 0;
+    // 洛杉磯的回應很慢，超過網站願意等待的時間；它排在城市清單最後，findCity 不會選到
+    const delay = url.includes("lat=34.05") ? 8000 : 0;
     setTimeout(() => {
       response.end(JSON.stringify(createWeather(new Date(), url.includes("lat=35.68"))));
     }, delay);

@@ -10,6 +10,7 @@ import {
   CLEAR_CLOUD_COVER,
   CLOUDY_CLOUD_COVER,
   getStargazing,
+  MIN_BREAK_MINUTES,
   STARGAZING_SUN_ALTITUDE,
 } from "@/lib/astronomy/stargazing.server";
 import { type City, resolveCity } from "@/lib/cities";
@@ -70,10 +71,10 @@ test("answer_covers_every_situation", () => {
   // 1/7 是新月，整晚沒有月亮
   const afternoon = "2027-01-07T15:00:00+08:00";
   expect(getAnswer(afternoon, Array(60).fill(20))).toMatch(
-    /^台北今晚適合觀星：1月7日 19:00 到隔天 05:4\d 雲最少，平均雲量 20%。這段時間月亮不在天上，沒有月光干擾。/,
+    /^台北今晚適合觀星：1月7日 18:1\d 到隔天 05:4\d 雲最少，平均雲量 20%。這段時間月亮不在天上，沒有月光干擾。/,
   );
   expect(getAnswer(afternoon, Array(60).fill(50))).toMatch(
-    /^台北今晚觀星要看運氣：1月7日 19:00 到隔天 05:4\d 雲最少，平均雲量 50%。/,
+    /^台北今晚觀星要看運氣：1月7日 18:1\d 到隔天 05:4\d 雲最少，平均雲量 50%。/,
   );
   const cloudy = getAnswer(afternoon, Array(60).fill(82.9));
   expect(cloudy).toMatch(
@@ -114,7 +115,7 @@ test("answer_covers_every_situation", () => {
 
   // 天色已亮、還沒日出，改說下一晚
   expect(getAnswer("2027-01-08T06:00:00+08:00", Array(60).fill(20))).toMatch(
-    /^今晚天黑的時段已經過了，先看下一晚。台北下一晚適合觀星：1月8日 19:00 到/,
+    /^今晚天黑的時段已經過了，先看下一晚。台北下一晚適合觀星：1月8日 18:1\d 到/,
   );
 
   const missing = getAnswer(afternoon, null);
@@ -122,8 +123,32 @@ test("answer_covers_every_situation", () => {
   expect(missing).not.toContain("預報更新時間");
 
   expect(getAnswer(afternoon, Array(60).fill(20), { locale: "en" })).toMatch(
-    /^Tonight is good for stargazing in Taipei\. The clearest time is January 7, 19:00 to 05:4\d the next day, with 20% cloud cover on average\. The Moon is down/,
+    /^Tonight is good for stargazing in Taipei\. The clearest time is January 7, 18:1\d to 05:4\d the next day, with 20% cloud cover on average\. The Moon is down/,
   );
+});
+
+test("brief_break_is_explained", () => {
+  // 紐約 2026-12-28 的實際預報：只有天亮前 14 分鐘不到 70%
+  const clouds = [100, 100, 100, 100, 99, 99, 85.2, 95, 94, 34, ...Array(50).fill(90)];
+  const options = { from: "2026-12-28T21:00:00-05:00", city: resolveCity("new-york") as City };
+  const now = "2026-12-28T21:48:00-05:00";
+
+  expect(getAnswer(now, clouds, options)).toMatch(
+    /^紐約今晚不適合觀星：.* 天黑，預報雲量都在 85% 以上。不到 30 分鐘的放晴沒有算進去。/,
+  );
+  expect(getAnswer(now, clouds, { ...options, locale: "en" })).toMatch(
+    /at or above 85% while it is dark \(.*\)\. Breaks shorter than 30 minutes /,
+  );
+  const [tonight, next] = getNights(render(now, clouds, options));
+  expect(tonight).toContain("都在 85% 以上");
+  expect(tonight).toContain("不到 30 分鐘的放晴沒有算進去。");
+  expect(next).not.toContain("不到 30 分鐘");
+});
+
+test("chart_highlights_hours_in_the_window", () => {
+  // 18:12 天黑、05:47 天亮，整晚放晴：18 點到 5 點的 12 條都算在時段裡
+  const [tonight] = getNights(render("2027-01-07T15:00:00+08:00", Array(60).fill(20)));
+  expect(tonight.match(/class="fill-primary"/g)).toHaveLength(12);
 });
 
 test("night_without_darkness_is_explained", () => {
@@ -160,7 +185,10 @@ test("rules_match_thresholds", () => {
   for (const locale of ["zh-TW", "en"] as const) {
     const { rules, faq } = resources[locale].stargazing;
     expect(rules.good).toContain(`${CLEAR_CLOUD_COVER}%`);
-    expect(rules.poor).toContain(`${CLOUDY_CLOUD_COVER}%`);
+    for (const rule of [rules.mixed, rules.poor]) {
+      expect(rule).toContain(`${CLOUDY_CLOUD_COVER}%`);
+      expect(rule).toContain(String(MIN_BREAK_MINUTES));
+    }
     expect(rules.cloud).toContain(String(-STARGAZING_SUN_ALTITUDE));
     expect(faq.cloud.answer).toContain(`${CLEAR_CLOUD_COVER}%`);
   }

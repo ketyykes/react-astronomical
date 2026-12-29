@@ -88,6 +88,8 @@ export default {
     system: "System",
     night: "Night vision (red)",
     nightNote: "Red light is gentler on dark-adapted eyes; dim your screen too",
+    enterNight: "Switch to night vision (red)",
+    leaveNight: "Turn off night vision",
   },
   liveView: {
     unsupported:

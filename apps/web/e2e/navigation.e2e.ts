@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { expectSection } from "./fixtures/navigation";
 
@@ -90,6 +90,63 @@ test("category_opens_with_mouse_and_keyboard", async ({ page }) => {
   await eclipses.click();
   await expect(page).toHaveURL("/eclipses");
   await expect(page.getByRole("link", { name: names[1] })).toHaveCount(0);
+});
+
+test.describe(() => {
+  test.use({ hasTouch: true });
+
+  test("click_after_hover_keeps_menu_open", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const events = getMenu(page).getByRole("button", { name: "天象" });
+    const worlds = getMenu(page).getByRole("button", { name: "星球" });
+    const expectOpen = (category: Locator, isOpen: boolean, message: string) =>
+      expect(category, message).toHaveAttribute("aria-expanded", `${isOpen}`);
+    // 展開時元件會暫時攔截指標事件，用 hover() 移到另一類會逾時，因此直接移動滑鼠
+    const moveTo = async (category: Locator) => {
+      const { x, y, width, height } = (await category.boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2, { steps: 12 });
+      await expectOpen(category, true, "滑過");
+    };
+    const click = async () => {
+      await page.mouse.down();
+      await page.mouse.up();
+    };
+
+    // 元件在滑過展開 0.5 秒之後，才會把點擊當成要關閉
+    for (const delay of [100, 800]) {
+      for (const path of [[events], [events, worlds]]) {
+        for (const category of path) {
+          await moveTo(category);
+          await page.waitForTimeout(delay);
+        }
+        const category = path.at(-1)!;
+        const message = `停 ${delay} 毫秒，經過 ${path.length} 類`;
+        await click();
+        await expectOpen(category, true, `${message}，點第一次`);
+        await click();
+        await expectOpen(category, false, `${message}，點第二次`);
+        await page.mouse.move(5, 700, { steps: 5 });
+      }
+    }
+
+    // 鍵盤與觸控每次都切換，滑鼠停在分類上時也一樣
+    for (const category of [events, worlds]) {
+      await moveTo(events);
+      await page.waitForTimeout(800);
+      await category.press("Enter");
+      await expectOpen(category, category === worlds, "滑鼠停在「天象」時按鍵盤");
+      await page.keyboard.press("Escape");
+      await page.mouse.move(5, 700, { steps: 5 });
+    }
+    for (const isOpen of [true, false, true, false]) {
+      await events.press("Enter");
+      await expectOpen(events, isOpen, "鍵盤");
+    }
+    for (const isOpen of [true, false, true, false]) {
+      await events.tap();
+      await expectOpen(events, isOpen, "觸控");
+    }
+  });
 });
 
 test("navigation_marks_current_section", async ({ page }) => {
@@ -277,9 +334,9 @@ test("navigation_fits_enlarged_text", async ({ page }) => {
     await page.addStyleTag({ content: "html { font-size: 24px }" });
     await expectNoOverflow(page, path);
     const menu = await openMobileMenu(page, name);
-    for (const link of await menu.getByRole("link").all()) {
-      const overflow = await link.evaluate((item) => item.scrollWidth - item.clientWidth);
-      expect(overflow, await link.innerText()).toBeLessThanOrEqual(0);
+    for (const item of await menu.locator("a, button").all()) {
+      const overflow = await item.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(overflow, await item.innerText()).toBeLessThanOrEqual(0);
     }
   }
 });

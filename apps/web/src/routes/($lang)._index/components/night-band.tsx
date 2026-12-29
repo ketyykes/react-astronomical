@@ -1,5 +1,5 @@
 import { useLocale } from "@/hooks/use-locale";
-import type { Tonight } from "@/lib/astronomy/tonight.server";
+import type { NightTimes } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
@@ -19,7 +19,7 @@ interface Segment {
   color: string;
 }
 
-function getSegments(sunset: number, sunrise: number, tonight: Tonight): Segment[] {
+function getSegments(sunset: number, sunrise: number, tonight: NightTimes): Segment[] {
   // 整夜沒有全黑時，前後各三分之一夜畫成暮光，中間停在最深的暮光
   const third = (sunrise - sunset) / 3;
   const duskEnd = tonight.duskEnd?.getTime() ?? sunset + third;
@@ -44,7 +44,7 @@ function getSegments(sunset: number, sunrise: number, tonight: Tonight): Segment
 }
 
 // 月亮在地平線上的區間；月落可能早於月出，此時前後各有一段
-function getMoonIntervals({ moonrise, moonset }: Tonight["moon"], start: number, end: number) {
+function getMoonIntervals({ moonrise, moonset }: NightTimes["moon"], start: number, end: number) {
   const rise = moonrise?.getTime();
   const set = moonset?.getTime();
   let intervals: [number, number][] = [];
@@ -61,7 +61,7 @@ function getMoonIntervals({ moonrise, moonset }: Tonight["moon"], start: number,
 }
 
 /** 從日落前到日出後的橫向時間帶；只是輔助，實際時刻在旁邊的清單 */
-export function NightBand({ tonight, city }: { tonight: Tonight; city: City }) {
+export function NightBand({ tonight, city }: { tonight: NightTimes; city: City }) {
   const { locale } = useLocale();
   if (!tonight.sunset || !tonight.sunrise) {
     return null;

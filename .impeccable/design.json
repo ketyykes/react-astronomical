@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T00:11:11Z",
+  "generatedAt": "2026-12-29T04:29:54Z",
   "title": "Design System: 觀天 Skywell",
   "extensions": {
     "colorMeta": {
@@ -597,7 +597,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "內容區塊的標題。"
+        "purpose": "內容區塊的標題，以及首頁、行星與星座頁開頭的一句話結論。"
       },
       "title": {
         "displayName": "Title",
@@ -691,7 +691,7 @@
       "refersTo": "button-ghost",
       "description": "頁首的語言與主題切換。",
       "html": "<button class=\"ds-ghost\">English</button>",
-      "css": ".ds-ghost{height:32px;padding:0 10px;border:1px solid transparent;background:transparent;color:var(--foreground);font:500 12px/1.333 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-ghost:hover{background:var(--muted)}.ds-ghost:active{transform:translateY(1px)}.ds-ghost:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
+      "css": ".ds-ghost{height:44px;padding:0 10px;border:1px solid transparent;background:transparent;color:var(--foreground);font:500 12px/1.333 B612,\"Noto Sans TC\",sans-serif;cursor:pointer}.ds-ghost:hover{background:var(--muted)}.ds-ghost:active{transform:translateY(1px)}.ds-ghost:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 1px color-mix(in oklab,var(--ring) 50%,transparent)}"
     },
     {
       "name": "滑桿",
@@ -738,7 +738,7 @@
     "rules": [
       {
         "name": "The 只剩紅色 Rule",
-        "body": "夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0：先換成 `-night` 的紅色，再蓋上一層相乘的純紅圖層，圖片與畫布也不例外。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在圖層之上而漏光，使用前要另外處理。",
+        "body": "夜視模式下，畫面上任何一個像素的綠色與藍色都必須是 0：先換成 `-night` 的紅色，再蓋上一層相乘的純紅圖層，圖片與畫布也不例外。用 `<dialog>` 的 `showModal` 或 popover 開啟的內容會疊在圖層之上而漏光，使用前要另外處理。頁面同時以 `theme-color` 宣告夜視的底色，支援的瀏覽器會把網址列也變暗。",
         "section": "colors"
       },
       {
@@ -770,6 +770,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "72947c3de7cfdb919c6432397799ee1e5b6601be2a691624ed05074dbdff7fca"
+    "digest": "ffb509762a4d8c5f2a15322b47e79af49fe44dc04e99616f53a5352ea322f45c"
   }
 }

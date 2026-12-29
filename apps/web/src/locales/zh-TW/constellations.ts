@@ -103,9 +103,18 @@ export default {
     slightlyBeyond: "比{{city}}再往{{direction}}一點",
   },
   list: {
-    answer:
-      "{{date}}這一晚，在{{city}}看得到 {{count}} 個星座。最容易認的是<first>{{firstName}}</first>（{{firstTime}} 位置最高）、<second>{{secondName}}</second>（{{secondTime}}）和<third>{{thirdName}}</third>（{{thirdTime}}）。",
-    scope: "下面先列今晚看得到的，再依季節列出其他的，全部共 88 個。",
+    answer: "{{date}}這一晚，在{{city}}有 {{count}} 個星座升得夠高。",
+    // 每個星座後面以括號附註：night 是位置最高的時刻，now 是方向，window 可能很長，時刻與方向都寫
+    easy: {
+      night: "最容易認的是<constellations/>。",
+      window: "雲最少的時段，最容易認的是<constellations/>。",
+      now: "現在最容易認的是<constellations/>。",
+      note: "（{{note}}）",
+      highestAt: "{{time}} 位置最高",
+      direction: { now: "{{direction}}方", window: "{{time}} 在{{direction}}方" },
+      overhead: { now: "頭頂附近", window: "{{time}} 在頭頂附近" },
+    },
+    scope: "下面先列今晚在天上的，再依季節列出其他的，全部共 88 個。",
     milkyWay: "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>。",
     filter: {
       label: "找星座",
@@ -116,8 +125,8 @@ export default {
         "找不到符合「{{query}}」的星座。可以輸入中文、英文、拉丁文名稱或縮寫，例如「獵戶」或「Ori」。",
     },
     tonight: {
-      title: "今晚看得到的星座",
-      note: "依今晚位置最高的時刻排列，時刻是{{city}}當地時間，後面是那時的方向與仰角。「看得到」是指星座中心在天色夠暗時升到仰角 10 度以上；手臂伸直，一個拳頭約 10 度。",
+      title: "今晚在天上的星座",
+      note: "依今晚位置最高的時刻排列，時刻是{{city}}當地時間，後面是那時的方向與仰角。「在天上」是指星座中心在天黑後升到仰角 10 度以上，沒有算進雲量；手臂伸直，一個拳頭約 10 度。",
       dusk: "天一暗就最高",
       evening: "前半夜最高",
       late: "後半夜最高",
@@ -184,7 +193,7 @@ export default {
     note: {
       center: "「位置最高」以星座的中心計算。",
       star: "「位置最高」以{{star}}計算。",
-      months: "月份以晚上 9 點為準，9 點時天還沒暗的話，改用天色夠暗的時刻。",
+      months: "月份以晚上 9 點為準，9 點時天還沒黑的話，改用天黑的時刻。",
       altitude: "仰角是離地平線的高度：手臂伸直，一個拳頭約 10 度。",
     },
     chart: {

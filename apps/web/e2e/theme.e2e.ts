@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { findCity } from "./fixtures/find-city";
+
 const TOKEN_PAIRS = [
   ["--foreground", "--background"],
   ["--foreground", "--card"],
@@ -79,6 +81,12 @@ async function readMaxChannels(page: Page) {
     }
     return max;
   }, screenshot.toString("base64"));
+}
+
+async function expectOnlyRed(page: Page, label: string) {
+  const { red, green, blue } = await readMaxChannels(page);
+  expect(Math.max(green, blue), label).toBeLessThanOrEqual(2);
+  expect(red, label).toBeGreaterThanOrEqual(200);
 }
 
 /** 以截圖的實際像素計算畫面內每段文字的對比：區域內最常見的顏色是背景，差距最大的是文字 */
@@ -210,37 +218,33 @@ test("night_mode_shows_only_red", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 640 });
   await setNightMode(page);
 
-  const expectOnlyRed = async (label: string) => {
-    const { red, green, blue } = await readMaxChannels(page);
-    expect(Math.max(green, blue), label).toBeLessThanOrEqual(2);
-    expect(red, label).toBeGreaterThanOrEqual(200);
-  };
-
   for (const path of ["/", "/wormhole", "/time-dilation", "/iss"]) {
     await page.goto(path);
     if (path === "/wormhole") {
       await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 });
     }
-    await expectOnlyRed(path);
+    await expectOnlyRed(page, path);
 
     await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
-    await expectOnlyRed(`${path} 頁尾`);
+    await expectOnlyRed(page, `${path} 頁尾`);
   }
 
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "跳至主要內容" })).toBeFocused();
-  await expectOnlyRed("跳至主要內容");
+  await expectOnlyRed(page, "跳至主要內容");
 
   await openThemeMenu(page);
-  await expectOnlyRed("主題選單");
+  await expectOnlyRed(page, "主題選單");
 });
 
 test.describe(() => {
   // 筆畫細的小字會因反鋸齒而量到偏低的對比，因此以兩倍解析度截圖
   test.use({ deviceScaleFactor: 2 });
 
-  test("night_mode_text_is_readable", async ({ page }) => {
+  test("night_mode_text_is_readable", async ({ page, request }) => {
+    // 天色夠暗的首頁才有夜視按鈕
+    const home = `/?city=${await findCity(request, "dark")}`;
     await setNightMode(page);
 
     const expectReadable = async (label: string) => {
@@ -253,7 +257,7 @@ test.describe(() => {
       return kinds;
     };
 
-    for (const path of ["/", "/iss"]) {
+    for (const path of [home, "/iss"]) {
       await page.goto(path);
       await expectReadable(path);
     }
@@ -413,5 +417,243 @@ test("night_mode_survives_reload_without_flash", async ({ page }) => {
   await openThemeMenu(page);
   await expectNoFlash();
 
+  expect(hydrationErrors).toEqual([]);
+});
+
+test("home_offers_night_mode_after_dark", async ({ page, request }) => {
+  const darkCity = await findCity(request, "dark");
+  const brightCity = await findCity(request, "bright");
+  const main = page.getByRole("main");
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const [path, enterName, leaveName] of [
+    ["/", "切到夜視（紅光）", "關閉夜視"],
+    ["/en", "Switch to night vision (red)", "Turn off night vision"],
+  ] as const) {
+    const enter = main.getByRole("button", { name: enterName });
+    const leave = main.getByRole("button", { name: leaveName });
+
+    await page.goto(`${path}?city=${brightCity}`);
+    await expect(main.getByRole("img", { name: /星圖|Star chart/ })).toBeAttached();
+    await expect(enter).toHaveCount(0);
+
+    await page.goto(`${path}?city=${darkCity}`, { waitUntil: "networkidle" });
+    await expect(enter, path).toBeInViewport({ ratio: 1 });
+    expect((await enter.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
+    await expect(leave).toHaveCount(0);
+
+    await enter.click();
+    await expect(leave, path).toBeInViewport({ ratio: 1 });
+    await expect(enter).toHaveCount(0);
+    await expectOnlyRed(page, path);
+    await leave.click();
+    await expect(enter).toBeVisible();
+  }
+});
+
+test("leaving_night_mode_restores_theme", async ({ page, request }) => {
+  // 要重新載入很多次
+  test.slow();
+  const hydrationErrors = collectHydrationErrors(page);
+  const html = page.locator("html");
+  const enter = page.getByRole("main").getByRole("button", { name: "切到夜視（紅光）" });
+  const leave = page.getByRole("main").getByRole("button", { name: "關閉夜視" });
+  const selectTheme = async (name: string) => {
+    await openThemeMenu(page);
+    await page.getByRole("menuitemradio", { name }).click();
+    // 選了之後選單不會自動關閉
+    await page.keyboard.press("Escape");
+  };
+  const expectTheme = async (name: string, applied: string) => {
+    await expect(html).toHaveClass(applied);
+    await openThemeMenu(page);
+    await expect(page.getByRole("menuitemradio", { name })).toBeChecked();
+    await page.keyboard.press("Escape");
+  };
+
+  // 作業系統是暗色，亮色與跟隨系統才分得出來
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`/?city=${await findCity(request, "dark")}`);
+  for (const [name, applied, isFromMenu] of [
+    ["亮色", "light", false],
+    ["暗色", "dark", false],
+    ["跟隨系統", "dark", false],
+    ["亮色", "light", true],
+  ] as const) {
+    await selectTheme(name);
+    if (isFromMenu) await selectTheme("夜視（紅光）");
+    else await enter.click();
+    await expect(html).toHaveClass("night");
+    await page.reload({ waitUntil: "networkidle" });
+    await leave.click();
+    await expectTheme(name, applied);
+    // 原本的選項只在夜視期間記著
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["theme"]);
+  }
+
+  // 沒有記錄可用
+  await page.evaluate(() => localStorage.setItem("theme", "night"));
+  await page.reload({ waitUntil: "networkidle" });
+  await leave.click();
+  await expectTheme("跟隨系統", "dark");
+
+  // 瀏覽器不允許使用儲存空間
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("denied", "SecurityError");
+      },
+    });
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await enter.click();
+  await expect(html).toHaveClass("night");
+  await leave.click();
+  await expectTheme("跟隨系統", "dark");
+
+  expect(hydrationErrors).toEqual([]);
+});
+
+test("night_button_hidden_without_script", async ({ browser, baseURL, request }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`/?city=${await findCity(request, "dark")}`);
+
+  // 伺服器輸出了按鈕，但是不顯示
+  const button = page.getByRole("main").locator("button", { hasText: "切到夜視（紅光）" });
+  await expect(button).toHaveCount(1);
+  await expect(button).toBeHidden();
+  await context.close();
+});
+
+test("mobile_menu_toggles_night_mode", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, name, enterName, leaveName] of [
+    ["/mars", "選單", "切到夜視（紅光）", "關閉夜視"],
+    ["/en/lab", "Menu", "Switch to night vision (red)", "Turn off night vision"],
+  ] as const) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const html = page.locator("html");
+    const trigger = page.getByRole("button", { name });
+    const menu = page.getByRole("dialog", { name });
+    // 緊接在標題列的關閉按鈕之後，也就是第一個項目
+    const toggle = menu.locator("a, button").nth(1);
+
+    await trigger.click();
+    await expect(toggle).toHaveAccessibleName(enterName);
+    expect((await toggle.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
+    await toggle.click();
+    await expect(html).toHaveClass("night");
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expectOnlyRed(page, path);
+
+    await trigger.click();
+    await expect(toggle).toHaveAccessibleName(leaveName);
+    await expectOnlyRed(page, `${path} 選單`);
+    await toggle.click();
+    await expect(html).not.toHaveClass("night");
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test("theme_controls_are_easy_to_tap", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const banner = page.getByRole("banner");
+
+  for (const [path, language, label] of [
+    ["/", "English", "切換主題"],
+    ["/en", "中文", "Change theme"],
+  ] as const) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const toggle = banner.getByRole("button", { name: label });
+    const menu = page.getByRole("menu");
+    const openMenu = async () => {
+      await toggle.click();
+      // 等展開的縮放動畫結束
+      await menu.evaluate((element) =>
+        Promise.all(element.getAnimations().map(({ finished }) => finished)),
+      );
+    };
+    for (const control of [banner.getByRole("link", { name: language }), toggle]) {
+      expect((await control.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
+    }
+    // 頁首仍是一列
+    expect((await banner.boundingBox())!.height, path).toBeLessThan(80);
+
+    await openMenu();
+    const options = menu.getByRole("menuitemradio");
+    await expect(options).toHaveCount(4);
+    for (const option of await options.all()) {
+      const text = await option.innerText();
+      expect((await option.boundingBox())!.height, text).toBeGreaterThanOrEqual(44);
+      await expect(option, text).toHaveCSS("font-size", "16px");
+    }
+    const overflow = await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return scrollWidth - clientWidth;
+    });
+    expect(overflow, path).toBeLessThanOrEqual(0);
+
+    // 等同把瀏覽器的預設字級從 16px 調成 24px，選單仍在畫面內
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await page.addStyleTag({ content: "html { font-size: 24px }" });
+    await openMenu();
+    await expect(menu, path).toBeInViewport({ ratio: 1 });
+  }
+
+  // 亮色、暗色與夜視各有自己的圖示
+  const icons = new Set<string>();
+  for (const theme of ["light", "dark", "night"]) {
+    await page.locator("html").evaluate((html, theme) => html.setAttribute("class", theme), theme);
+    const icon = banner.locator("button[aria-haspopup=menu] svg:visible");
+    await expect(icon, theme).toHaveCount(1);
+    icons.add(await icon.innerHTML());
+  }
+  expect(icons.size).toBe(3);
+});
+
+test("night_mode_colors_browser_chrome", async ({ page }) => {
+  const hydrationErrors = collectHydrationErrors(page);
+  // 記錄每一次繪製前宣告的顏色
+  await page.addInitScript(() => {
+    const colors: (string | undefined)[] = [];
+    Object.assign(window, { paintedColors: colors });
+    const record = () => {
+      colors.push(document.querySelector<HTMLMetaElement>("meta[name=theme-color]")?.content);
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+  const themeColor = page.locator("meta[name=theme-color]");
+
+  await page.goto("/");
+  await openThemeMenu(page);
+  await expect(themeColor).toHaveCount(0);
+  await page.getByRole("menuitemradio", { name: "夜視（紅光）" }).click();
+  await expect(themeColor).toHaveCount(1);
+  const { declared, painted, background } = await themeColor.evaluate((meta) => {
+    const declared = meta.getAttribute("content")!;
+    const sample = document.body.appendChild(document.createElement("span"));
+    sample.style.color = declared;
+    const painted = getComputedStyle(sample).color;
+    sample.remove();
+    return { declared, painted, background: getComputedStyle(document.body).backgroundColor };
+  });
+  expect(painted).toBe(background);
+
+  await page.reload();
+  // 能開啟選單代表 hydration 已完成
+  await openThemeMenu(page);
+  const colors = await page.evaluate(
+    () => (window as unknown as { paintedColors: string[] }).paintedColors,
+  );
+  expect([...new Set(colors)]).toEqual([declared]);
+  await expect(themeColor).toHaveCount(1);
+
+  await page.getByRole("menuitemradio", { name: "亮色" }).click();
+  await expect(themeColor).toHaveCount(0);
   expect(hydrationErrors).toEqual([]);
 });

@@ -45,6 +45,7 @@ export default {
     overnight: "{{start}} to {{end}} the next day",
     early: "{{start}} to {{end}} the next morning",
   },
+  briefBreak: "Breaks shorter than 30 minutes aren't counted.",
   constellations: {
     and: "Andromeda",
     aqr: "Aquarius",

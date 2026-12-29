@@ -26,19 +26,19 @@ function load(url: string) {
 
 test("warm_up_does_not_request_weather", async () => {
   // 啟動階段不能連外，請求一定失敗，還會留下錯誤紀錄
-  expect((await load(WARM_UP_ORIGIN)).clouds).toBeNull();
+  expect((await load(WARM_UP_ORIGIN)).outlook).toMatchObject({ verdict: null, window: null });
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test("slow_weather_still_shows_old_clouds", async () => {
   fetchMock.mockResolvedValueOnce(Response.json(createWeather(NOW)));
   const first = await load("https://example.com/");
-  expect(first.clouds?.rating).toBe("good");
+  expect(first.outlook.window?.cloud).toBeLessThan(30);
 
   // 三個多小時後快取過期，來源卻卡住
   vi.setSystemTime(NOW.getTime() + 3.5 * 3_600_000);
   fetchMock.mockImplementation(() => new Promise(() => {}));
   const slow = load("https://example.com/");
   await vi.advanceTimersByTimeAsync(QUICK_WAIT_MS);
-  expect((await slow).clouds?.rating).toBe("good");
+  expect((await slow).outlook.window?.cloud).toBeLessThan(30);
 });

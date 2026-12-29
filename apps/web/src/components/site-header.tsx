@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 
@@ -12,13 +13,14 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   const { t } = useTranslation();
-  const { locale, toLocalizedPath } = useLocale();
+  const { locale } = useLocale();
+  const getCityPath = useCityPath();
 
   return (
     <header className="border-b print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:px-6">
         <Link
-          to={toLocalizedPath("/")}
+          to={getCityPath("/")}
           className="my-4 flex items-center gap-3 outline-offset-4 outline-ring focus-visible:outline-2"
         >
           <WellMark />
@@ -32,8 +34,8 @@ export function SiteHeader() {
           </span>
         </Link>
         <MainNav />
-        {/* 負邊距抵銷圖示按鈕的內距，讓圖示對齊內容右緣 */}
-        <div className="-mr-2 ml-auto flex items-center gap-1">
+        {/* 負邊距抵銷圖示按鈕的內距，讓圖示對齊內容右緣；寬螢幕沒有漢堡按鈕，最右邊是較小的主題圖示 */}
+        <div className="-mr-3 ml-auto flex items-center gap-1 lg:-mr-3.5">
           {/* 沒有 JavaScript 時選單打不開，改連到頁尾的索引 */}
           <a
             href={`#${ALL_PAGES_ID}`}

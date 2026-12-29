@@ -103,9 +103,18 @@ export default {
   },
   list: {
     answer:
-      "On the night of {{date}}, you can see {{count}} constellations from {{city}}. The easiest to spot are <first>{{firstName}}</first> (highest at {{firstTime}}), <second>{{secondName}}</second> ({{secondTime}}) and <third>{{thirdName}}</third> ({{thirdTime}}).",
+      "On the night of {{date}}, {{count}} constellations climb at least 10° above the horizon in {{city}}.",
+    easy: {
+      night: "The easiest to spot are <constellations/>.",
+      window: "The easiest to spot during the clearest time: <constellations/>.",
+      now: "The easiest to spot right now: <constellations/>.",
+      note: " ({{note}})",
+      highestAt: "highest at {{time}}",
+      direction: { now: "{{direction}}", window: "{{direction}} at {{time}}" },
+      overhead: { now: "overhead", window: "overhead at {{time}}" },
+    },
     scope:
-      "The list starts with the ones you can see tonight, then goes through the other seasons. All 88 are here.",
+      "The list starts with the ones that are up tonight, then goes through the other seasons. All 88 are here.",
     milkyWay: "Looking for the Milky Way? See <milkyWay>which nights and what time</milkyWay>.",
     filter: {
       label: "Find a constellation",
@@ -116,8 +125,8 @@ export default {
         "No constellation matches “{{query}}”. Try an English, Latin or Chinese name, or an abbreviation such as Ori.",
     },
     tonight: {
-      title: "Visible tonight",
-      note: "In order of when each one is highest tonight, in {{city}} time, with its direction and height at that moment. “Visible” means the center of the constellation climbs at least 10° above the horizon while the sky is dark. A fist at arm's length covers about 10°.",
+      title: "Up tonight",
+      note: "In order of when each one is highest tonight, in {{city}} time, with its direction and height at that moment. “Up” means the center of the constellation climbs at least 10° above the horizon after dark; clouds are not taken into account. A fist at arm's length covers about 10°.",
       dusk: "Highest at nightfall",
       evening: "Highest before midnight",
       late: "Highest after midnight",
@@ -188,8 +197,7 @@ export default {
     note: {
       center: "“Highest” refers to the center of the constellation.",
       star: "“Highest” refers to {{star}}.",
-      months:
-        "Months are based on 9 p.m., or on the time the sky gets dark enough if that is later.",
+      months: "Months are based on 9 p.m., or on the time it gets dark if that is later.",
       altitude: "A fist at arm's length covers about 10° of sky.",
     },
     chart: {

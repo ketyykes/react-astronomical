@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { findCity } from "./fixtures/find-city";
+import { getOutlook } from "./fixtures/outlook";
+
 const PLANETS = ["水星", "金星", "火星", "木星", "土星", "天王星", "海王星"];
 const NAKED_EYE_PLANETS = PLANETS.slice(0, 5);
 
@@ -37,18 +40,84 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
     }
   }
 
-  const answer = page.getByText(/^\d+月\d+日這一晚，在台北用肉眼看/);
+  // 開頭先說結論，再說明有哪些行星
+  expect(getOutlook((await response!.text()).toString())[0]).toMatch(/^(今晚|現在|天快亮了).+/);
+  const answer = page.getByText(/^\d+月\d+日這一晚，(台北的天空有|在台北用肉眼看不到)/);
+  // 需要雙筒望遠鏡的只列在清單
+  await expect(answer).not.toContainText(/天王星|海王星/);
   const count = Object.values(visible).flat().length;
   if (count === 0) {
     await expect(answer).toContainText("看不到任何一顆行星");
   } else {
-    await expect(answer).toContainText(`看得到 ${count} 顆行星：`);
+    await expect(answer).toContainText(`有 ${count} 顆肉眼可見的行星：`);
     for (const [period, names] of Object.entries(visible)) {
       const group = (await answer.textContent())!.match(`${period}有([^，。]+)`)?.[1] ?? "";
       expect(group.match(/[水金火木土]星/g) ?? [], period).toEqual(names);
     }
   }
   await context.close();
+});
+
+interface Hour {
+  time: string;
+  cloudPercent: number | null;
+}
+
+test("planet_list_shows_cloud_and_state", async ({ page, request }) => {
+  for (const sky of ["bright", "dark"] as const) {
+    const city = await findCity(request, sky);
+    const { data } = await (await request.get(`/api/v1/stargazing?city=${city}`)).json();
+    const hours: Hour[] = data.nights[0].hours;
+
+    // 首頁表格的行星與狀態
+    await page.goto(`/?city=${city}`);
+    const table = page.getByRole("region", { name: "今晚在天上的行星" });
+    const homeRows = await table.getByRole("rowheader").allTextContents();
+
+    await page.goto(`/planets?city=${city}`);
+    const now = Date.now();
+    for (const [index, name] of PLANETS.entries()) {
+      const item = getPlanetItems(page).nth(index);
+      const label = `${city} ${name}`;
+      if ((await item.locator("time").count()) === 0) continue;
+
+      const [start, end] = await item
+        .locator("time")
+        .evaluateAll((elements) => elements.map((el) => Date.parse(el.getAttribute("datetime")!)));
+      const text = (await item.textContent())!;
+      const range = /雲量 (\d+)(?:–(\d+))?%/.exec(text);
+      if (end < now) {
+        expect(range, label).toBeNull();
+      } else {
+        expect(range, label).not.toBeNull();
+      }
+      // 逐時資料由日落後的整點起，第一小時可能不在裡面，因此只檢查範圍包含得住
+      const known = hours.flatMap(({ time, cloudPercent }) => {
+        const at = Date.parse(time);
+        return at + 3_600_000 > Math.max(start, now) && at < end && cloudPercent !== null
+          ? [cloudPercent]
+          : [];
+      });
+      if (range && known.length > 0) {
+        expect(Number(range[1]), label).toBeLessThanOrEqual(Math.min(...known));
+        expect(Number(range[2] ?? range[1]), label).toBeGreaterThanOrEqual(Math.max(...known));
+      }
+      const state = item.getByTestId("planet-state");
+      if (sky === "bright") {
+        await expect(state, label).toHaveCount(0);
+        continue;
+      }
+      await expect(state, label).toHaveText(
+        /^現在(在.+方|幾乎在頭頂)|^(已經太低|已經落下|天色已經太亮|\d{2}:\d{2} 起)$/,
+      );
+      const homeRow = homeRows.find((row) => row.startsWith(name));
+      if (homeRow?.includes("現在在天上")) {
+        await expect(state, label).toContainText(/^現在/);
+      } else if (homeRow) {
+        expect(homeRow, label).toContain(await state.textContent());
+      }
+    }
+  }
 });
 
 /** 時間軸只標出時與分；由清單中的時刻往前（日落）或往後（日出）找最近的那一刻 */
@@ -123,7 +192,11 @@ test("planets_follow_selected_city", async ({ page }) => {
     await expect(page).toHaveURL("/planets?city=tokyo", { timeout: 1000 });
   }).toPass();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^東京/);
-  await expect(page.getByText(/^\d+月\d+日這一晚，在東京用肉眼看/)).toBeVisible();
+  await expect(
+    page.getByText(/^\d+月\d+日這一晚，(東京的天空有|在東京用肉眼看不到)/),
+  ).toBeVisible();
+  // 假來源讓東京整晚陰天，結論也跟著換
+  await expect(page.getByTestId("outlook")).toContainText(/多半看不到|天快亮了/);
   expect(await items.allTextContents()).not.toEqual(taipeiTexts);
 
   // 所有時刻都以東京當地時間顯示
