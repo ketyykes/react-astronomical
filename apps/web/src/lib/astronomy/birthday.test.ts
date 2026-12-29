@@ -90,6 +90,12 @@ describe("出生那晚的星空", () => {
     expect(getBirthdaySky("1995-12-21", london, now).isTwilightAllNight).toBe(false);
   });
 
+  test("birth_night_skips_brief_planets", () => {
+    // 另外計算：水星那晚在天色夠暗後，只有 3.71 分鐘還在 10 度以上
+    const { planets } = getBirthdaySky("1995-01-14", taipei, now);
+    expect(planets.map(({ id }) => id)).not.toContain("mercury");
+  });
+
   test("birth_sun_constellation_uses_real_boundaries", () => {
     const getConstellation = (date: string) => getBirthdaySky(date, taipei, now).sunConstellation;
 

@@ -59,7 +59,7 @@ export default {
   },
   planets: {
     title: "Planets in the sky tonight",
-    note: "The best time is when the planet is highest while the sky is dark enough to see it. For magnitude, lower numbers are brighter. Below each name is when the planet is up, or its current state once the sky is dark enough; clouds are not taken into account.",
+    note: "The best time is when the planet is highest while the sky is dark enough to see it. For magnitude, lower numbers are brighter. Below each name is when the planet is up, or its current state once the sky is dark enough; clouds are not taken into account. Planets at least 10° up for less than 5 minutes are not listed.",
     name: "Planet",
     bestTime: "Best time",
     direction: "Direction",

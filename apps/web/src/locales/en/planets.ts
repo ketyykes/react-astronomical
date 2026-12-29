@@ -108,7 +108,7 @@ export default {
   },
   events: {
     title: "Planet events in the next 12 months",
-    note: "At opposition, an outer planet is directly opposite the Sun. At greatest elongation, Mercury or Venus appears farthest from the Sun. In a conjunction, two planets appear close together. Dates are the best day to look from {{city}}; for events you can't see, they are the local date of the event itself.",
+    note: "At opposition, an outer planet is directly opposite the Sun. At greatest elongation, Mercury or Venus appears farthest from the Sun. In a conjunction, two planets appear close together. Elongations and conjunctions only need to be 10° up at dusk or dawn, so some can be seen for just a few minutes. Dates are the best day to look from {{city}}; for events you can't see, they are the local date of the event itself.",
     names: {
       opposition: "{{planet}} at opposition",
       elongation: {
@@ -185,7 +185,7 @@ export default {
     engine:
       "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
     rules:
-      "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible, but this limit does not apply to elongations or conjunctions. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
+      "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
     weather:
       "The conclusion at the top and the cloud cover for each planet are based on the forecast from <met>MET Norway</met>, licensed under <license>CC BY 4.0</license>. The <stargazing>stargazing forecast</stargazing> explains how nights are rated.",
     limits:

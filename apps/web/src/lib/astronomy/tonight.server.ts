@@ -137,7 +137,7 @@ export function getBestPosition(body: Body, darkStart: Date, darkEnd: Date, obse
 }
 
 // 包含最佳時刻的那一段。黃昏與黎明各有一段時只取較高的一段；
-// 仰角門檻為 10 度，支援的城市在 2026 至 2040 年間不會出現兩段
+// 仰角門檻為 10 度，支援的城市在 1900 至 2040 年間不會出現兩段
 export function getPlanetWindow(
   body: Body,
   bestTime: Date,

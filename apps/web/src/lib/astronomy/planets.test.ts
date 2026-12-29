@@ -25,6 +25,8 @@ const NIGHTS = ["taipei", "singapore", "sydney", "london", "new-york"].flatMap((
     // 台北的金星在 5 分鐘門檻的兩側
     "2027-11-08",
     "2027-11-09",
+    // 新加坡的木星最高 11.2 度，卻只有 4.74 分鐘
+    "2029-10-07",
   ].map((date) => [cityId, date] as const),
 );
 

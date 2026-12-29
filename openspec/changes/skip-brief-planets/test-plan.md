@@ -10,6 +10,7 @@
 | `excludes_planets_below_ten_degrees` | 排除看不到的行星             | 既有測試維持通過                                                                | 既有行為                       | unit |
 | `outlook_splits_planets_by_state`    | 天色夠暗後的狀態、時段剛結束 | 既有測試維持通過                                                                | 既有行為                       | unit |
 | `brief_planets_are_hidden`           | 只在天上幾分鐘的行星         | 台北 2027-11-08 的金星（4.66 分鐘）不在 `getTonight()`，11-09 的（5.84 分鐘）在 | 門檻的兩側，數值由獨立計算取得 | unit |
+| `birth_night_skips_brief_planets`    | 只在天上幾分鐘的行星         | 台北 1995-01-14 的水星（3.71 分鐘）不在生日星空的清單                           | 生日星空使用同一個標準         | unit |
 
 ## planet-guide
 
