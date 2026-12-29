@@ -46,10 +46,9 @@ export function TonightOutlook({
   let headline = verdict && stage !== "after" ? t(`verdict.${stage}.${verdict}`) : null;
   let paragraphs = [[cloudText, planetsText]];
   if (stage === "during") {
-    paragraphs = [
-      [cloud === null ? null : t("current", { cloud: Math.round(cloud) }), planetsText],
-      [cloudText],
-    ];
+    const current = cloud === null ? null : t("current", { cloud: Math.round(cloud) });
+    // 有行星時分成現在與接下來兩段
+    paragraphs = planetsText ? [[current, planetsText], [cloudText]] : [[current, cloudText]];
   } else if (stage === "after") {
     headline = t("verdict.after");
     paragraphs = [[sunrise && t("sunrise", { time: formatTime(sunrise, locale, timeZone) })]];

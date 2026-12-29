@@ -131,6 +131,10 @@ test("outlook_text_after_dark", () => {
     "Cloud cover is 76% now. Jupiter (south) and Mars (southeast) are up. Saturn has set. Still to come: Venus from 05:19.",
     "The clearest time is 06:00 to 06:43, with 6% cloud cover on average. See clouds hour by hour",
   ]);
+  expect(render({ ...LONDON, hasPlanets: false })).toEqual([
+    "現在雲多，多半看不到",
+    "現在雲量 76%。06:00 到 06:43 雲最少，平均雲量 6%。看逐時雲量",
+  ]);
   // 進行中的時段
   expect(render({ ...LONDON, clouds: Array(6).fill(12) })).toEqual([
     "現在雲少，適合觀星",

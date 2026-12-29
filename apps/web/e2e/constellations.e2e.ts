@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
+import { getOutlook } from "./fixtures/outlook";
+
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
   const response = await request.get(path);
@@ -84,14 +86,17 @@ test("constellation_list_groups_by_visibility", async ({ page, request, baseURL 
   );
   expect(links.size).toBe(88);
   expect(html).toContain(`<link rel="canonical" href="${baseURL}/constellations"/>`);
+  // 先說結論，再說數量與容易認的；不提行星
+  expect(getOutlook(html)[0]).toMatch(/^(今晚|現在|天快亮了).+/);
+  expect(getOutlook(html).join("")).not.toContain("行星");
   const [, count] =
-    /\d{1,2}月\d{1,2}日這一晚，在台北看得到 (\d+) 個星座。最容易認的是[^。]+座[^。]*。/.exec(
+    /\d{1,2}月\d{1,2}日這一晚，在台北有 (\d+) 個星座升得夠高。(?:現在)?最容易認的是[^。]+座[^。]*。/.exec(
       getText(html),
     )!;
 
   await page.goto("/constellations?city=taipei");
   const tonight = page.getByRole("region").first();
-  await expect(tonight).toHaveAccessibleName("今晚看得到的星座");
+  await expect(tonight).toHaveAccessibleName("今晚在天上的星座");
   const rows = tonight.getByRole("listitem");
   await expect(rows).toHaveCount(Number(count));
 

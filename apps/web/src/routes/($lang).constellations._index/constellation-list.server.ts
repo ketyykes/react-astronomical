@@ -5,6 +5,8 @@ import {
   type ConstellationPosition,
   CONSTELLATIONS,
   type ConstellationVisibility,
+  getConstellation,
+  getConstellationPosition,
   getConstellationVisibilities,
 } from "@/lib/astronomy/constellations.server";
 import { getNightStart } from "@/lib/astronomy/tonight.server";
@@ -30,6 +32,13 @@ export interface HiddenItem extends ListItem {
   altitude: number;
   // 看得到的恆星中最亮的一顆與總數；整個看不到時為 null
   star: { name: string; count: number } | null;
+}
+
+export interface Highlight {
+  id: IauConstellationId;
+  bestTime: Date;
+  // 天色夠暗時，現在的位置
+  current: ConstellationPosition | null;
 }
 
 // 形狀明顯、亮星多，不熟星座的人也認得出來的；越前面越容易認
@@ -109,17 +118,33 @@ function getLaterGroups(items: LaterItem[], currentMonth: number, { latitude }: 
     .sort((a, b) => getWait(a.items[0].month) - getWait(b.items[0].month));
 }
 
-// 優先挑半夜之前最高的，不夠時才用後半夜的
-function getHighlights(items: TonightItem[], nightStart: Date): TonightItem[] {
+function getHighlights(
+  items: TonightItem[],
+  nightStart: Date,
+  now: Date,
+  city: City,
+  isDark: boolean,
+): Highlight[] {
   const easyItems = EASY_IDS.flatMap(
     (id) => items.find((item) => item.id === id && item.altitude >= HIGHLIGHT_ALTITUDE) ?? [],
   );
+  if (isDark) {
+    return easyItems
+      .map(({ id, bestTime }) => ({
+        id,
+        bestTime,
+        current: getConstellationPosition(getConstellation(id)!, now, city),
+      }))
+      .filter(({ current }) => current.altitude >= HIGHLIGHT_ALTITUDE)
+      .slice(0, HIGHLIGHT_COUNT);
+  }
+
+  // 優先挑半夜之前最高的，不夠時才用後半夜的
   const isEarly = ({ bestTime }: TonightItem) =>
     bestTime.getTime() - nightStart.getTime() <= EARLY_HOURS * HOUR;
-  return [...easyItems.filter(isEarly), ...easyItems.filter((item) => !isEarly(item))].slice(
-    0,
-    HIGHLIGHT_COUNT,
-  );
+  return [...easyItems.filter(isEarly), ...easyItems.filter((item) => !isEarly(item))]
+    .slice(0, HIGHLIGHT_COUNT)
+    .map(({ id, bestTime }) => ({ id, bestTime, current: null }));
 }
 
 function getVisibleStar(
@@ -134,8 +159,11 @@ function getVisibleStar(
   return { name: getStarName(star, id, locale), count: visibleStarIds.length };
 }
 
-/** 全部 88 個星座，依所選城市分成今晚看得到、其他季節看得到、只看得到一部分與看不到 */
-export function getConstellationList(now: Date, city: City, locale: Locale) {
+/**
+ * 全部 88 個星座，依所選城市分成今晚在天上、其他季節看得到、只看得到一部分與看不到。
+ * isDark 為天色已經夠暗，此時只推薦還在天上的
+ */
+export function getConstellationList(now: Date, city: City, locale: Locale, isDark: boolean) {
   const glyphs = getGlyphs();
   const nightStart = getNightStart(now, city);
   const currentMonth = Number(getLocalDate(now, city.timeZone).slice(5, 7));
@@ -164,7 +192,7 @@ export function getConstellationList(now: Date, city: City, locale: Locale) {
   return {
     nightStart,
     tonightCount: tonight.length,
-    highlights: getHighlights(tonight, nightStart).map(({ id, bestTime }) => ({ id, bestTime })),
+    highlights: getHighlights(tonight, nightStart, now, city, isDark),
     tonight: getTonightGroups(tonight, nightStart, city),
     later: getLaterGroups(later, currentMonth, city),
     partial: outOfReach.filter(({ star }) => star),

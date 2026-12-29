@@ -160,6 +160,34 @@ describe("行星與現在的時刻", () => {
     );
   });
 
+  test("planet_cloud_range_covers_its_window", () => {
+    const getClouds = (time: string, city: CityId, forecast: WeatherForecast | null) =>
+      Object.fromEntries(
+        getOutlook(time, city, forecast).planets.flatMap((planet) =>
+          planet.isVisible ? [[planet.id, planet.clouds]] : [],
+        ),
+      );
+    // 土星在天上的時段是 17:38 到 23:13，金星是 03:55 到 06:13
+    const clouds = [80, 77, 100, 100, 100, 100, 98, 100, 100, 100, 98, 68, 55, 42];
+    const from = "2026-12-29T17:00:00+08:00";
+    const afternoon = "2026-12-29T11:00:00+08:00";
+    expect(getClouds(afternoon, "taipei", createForecast(from, clouds))).toMatchObject({
+      saturn: { min: 77, max: 100 },
+      venus: { min: 42, max: 98 },
+    });
+    // 少了開頭那一小時，或沒有預報
+    expect(getClouds(afternoon, "taipei", TAIPEI_CLOUDS).saturn).toBeNull();
+    expect(getClouds(afternoon, "taipei", null).venus).toBeNull();
+    // 夜裡只看還沒過去的部分；已經結束的沒有
+    expect(
+      getClouds(
+        "2026-12-29T02:48:00Z",
+        "london",
+        createForecast("2026-12-29T02:00:00Z", [76, 97, 100, 84, 6, 9]),
+      ),
+    ).toMatchObject({ jupiter: { min: 6, max: 100 }, venus: { min: 6, max: 84 }, saturn: null });
+  });
+
   test("outlook_gives_directions_after_dark", () => {
     const { planets } = getOutlook("2026-12-29T02:48:00Z", "london", LONDON_CLOUDS);
     const getDirection = (id: string) => {

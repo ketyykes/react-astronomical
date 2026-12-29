@@ -15,6 +15,7 @@ describe("星座列表", () => {
           now,
           city,
           "zh-TW",
+          false,
         );
         const tonightItems = tonight.flatMap(({ items }) => items);
         const label = `${city.id} ${month + 1}`;
@@ -34,12 +35,34 @@ describe("星座列表", () => {
     }
   });
 
+  test("night_highlights_are_still_up", () => {
+    const getHighlights = (time: string, cityId: string) =>
+      getConstellationList(new Date(time), resolveCity(cityId), "zh-TW", true).highlights;
+
+    // 台北 12 月底半夜，天鵝座早已落下
+    const midnight = getHighlights("2026-12-29T00:30:00+08:00", "taipei");
+    expect(midnight.map(({ id }) => id)).toEqual(["ori", "uma", "leo"]);
+    for (const city of CITIES) {
+      for (let hour = 0; hour < 24; hour += 3) {
+        const highlights = getHighlights(
+          new Date(Date.UTC(2027, 5, 21, hour)).toISOString(),
+          city.id,
+        );
+        expect(highlights.length).toBeLessThanOrEqual(3);
+        for (const { id, current } of highlights) {
+          expect(current!.altitude, `${city.id} ${hour} ${id}`).toBeGreaterThanOrEqual(25);
+        }
+      }
+    }
+  });
+
   test("seasons_follow_hemisphere", () => {
     const getSeasons = (cityId: string) =>
       getConstellationList(
         new Date("2026-12-28T04:00:00Z"),
         resolveCity(cityId),
         "zh-TW",
+        false,
       ).later.map(({ firstMonth, season }) => [firstMonth, season]);
     expect(getSeasons("taipei")).toEqual([
       [6, "summer"],

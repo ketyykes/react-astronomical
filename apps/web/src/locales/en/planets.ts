@@ -40,9 +40,9 @@ export default {
   },
   answer: {
     visible_one:
-      "On the night of {{date}}, you can see {{count}} planet from {{city}} with the naked eye: {{groups}}.",
+      "On the night of {{date}}, {{count}} naked-eye planet is up over {{city}}: {{groups}}.",
     visible_other:
-      "On the night of {{date}}, you can see {{count}} planets from {{city}} with the naked eye: {{groups}}.",
+      "On the night of {{date}}, {{count}} naked-eye planets are up over {{city}}: {{groups}}.",
     none: "On the night of {{date}}, you can't see any planets from {{city}} with the naked eye. The list below explains why.",
     groups: {
       evening: "{{planets}} in the evening",
@@ -52,9 +52,6 @@ export default {
     },
     since: "{{planet}} (from {{start}})",
     during: "{{planet}} ({{start}} to {{end}})",
-    brightest: "The brightest is {{planet}}, highest at {{time}} on {{date}}, {{position}}.",
-    only: "It is highest at {{time}} on {{date}}, {{position}}.",
-    faint: "Away from light pollution, you can also find {{planets}} with binoculars.",
   },
   map: "See where the planets are in the solar system now",
   exoplanets: "See every known exoplanet",
@@ -65,7 +62,7 @@ export default {
     skyWithoutDarkness:
       "The Sun sets at {{sunset}} on {{sunsetDate}} and rises at {{sunrise}} on {{sunriseDate}}. The sky never gets fully dark in between.",
     label:
-      "Timeline of tonight's planets from {{city}}, from sunset to sunrise, showing when you can see {{planets}}. The list below gives the exact times.",
+      "Timeline of tonight's planets from {{city}}, from sunset to sunrise, showing when each of these is up: {{planets}}. The list below gives the exact times.",
     sunset: "Sunset {{time}}",
     sunrise: "Sunrise {{time}}",
     now: "Now {{time}}",
@@ -81,7 +78,7 @@ export default {
   },
   list: {
     title: "How to find each planet tonight",
-    note: "Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight.",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up.",
     telescope:
       "None of the five naked-eye planets needs a telescope. A small one adds Saturn's rings, Jupiter's four largest moons, and the phases of Venus, which look like those of the Moon.",
     periods: {
@@ -91,18 +88,20 @@ export default {
       morning: "Early morning",
     },
     hidden: "Not visible tonight",
-    when: "Visible from <start>{{start}}</start> to <end>{{end}}</end>, highest at <best>{{best}}</best>, {{position}}.",
+    now: "Now {{position}}",
+    when: "Up from <start>{{start}}</start> to <end>{{end}}</end>, highest at <best>{{best}}</best>, {{position}}.",
     reasons: {
       nearSun: "Too close to the Sun and lost in its glare.",
       noDarkness:
         "The sky never gets fully dark at this time of year, so a planet this faint is lost.",
-      belowHorizon: "Below the horizon while the sky is dark.",
-      tooLow: "Less than 10° above the horizon while the sky is dark.",
+      belowHorizon: "Below the horizon while the sky is dark enough.",
+      tooLow: "Less than 10° above the horizon while the sky is dark enough.",
     },
     magnitude: "Magnitude",
     magnitudeValue: "{{magnitude}}",
     constellation: "Constellation",
     equipment: "Use",
+    cloud: "Cloud",
     equipments: { nakedEye: "naked eye", binoculars: "binoculars or a telescope" },
   },
   events: {
