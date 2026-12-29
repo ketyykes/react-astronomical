@@ -184,7 +184,7 @@ export default {
     places:
       "地點的位置來自 <osm>OpenStreetMap</osm> 的貢獻者，山峰的位置來自 <wikidata>Wikidata</wikidata>。",
     clouds:
-      "雲量預報來自<met>挪威氣象局（MET Norway）</met>，是一大片天空的平均，看不出遠方海面上有沒有雲，也分不出雲在山頂的上面還是下面。",
+      "雲量預報來自<met>挪威氣象局（MET Norway）</met>（CC BY 4.0），是一大片天空的平均，看不出遠方海面上有沒有雲，也分不出雲在山頂的上面還是下面。",
     limits:
       "沒有算進 200 公尺內的樹與建築，也沒有考慮天氣、路況與開放時間，出發前請再看當地的公告。",
     notice:

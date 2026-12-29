@@ -1,0 +1,79 @@
+import { ChevronDown } from "lucide-react";
+import { type ReactNode, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Form, useSearchParams, useSubmit } from "react-router";
+
+/**
+ * 下拉選單：GET 表單把選擇寫進網址的 name 參數並保留其他查詢參數，沒有 JavaScript 時用按鈕送出。
+ * resetParam 是只對目前的選擇有意義的查詢參數，換選項時清除。children 是 option 或 optgroup
+ */
+export function QuerySelect({
+  name,
+  value,
+  label,
+  resetParam,
+  children,
+}: {
+  name: string;
+  value: string;
+  label: string;
+  resetParam?: string;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation("common");
+  const submit = useSubmit();
+  const [searchParams] = useSearchParams();
+  const otherParams = [...searchParams].filter(([key]) => key !== name && key !== resetParam);
+  const selectRef = useRef<HTMLSelectElement>(null);
+
+  // 上一頁、下一頁時讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
+  useEffect(() => {
+    if (selectRef.current) {
+      selectRef.current.value = value;
+    }
+  }, [value]);
+
+  function change(selected: string) {
+    // 其他控制項剛改變網址、畫面還沒跟上時，表單裡的隱藏欄位是舊的，因此以目前的網址為準
+    const params = new URLSearchParams(window.location.search);
+    if (resetParam) params.delete(resetParam);
+    params.set(name, selected);
+    // 指定目前的頁面，網址的 # 才不會留下來，換選項後又捲到那裡
+    void submit(params, { action: window.location.pathname, preventScrollReset: true });
+  }
+
+  return (
+    <Form method="get" className="flex flex-wrap items-center gap-3">
+      {otherParams.map(([key, other]) => (
+        <input key={`${key}=${other}`} type="hidden" name={key} value={other} />
+      ))}
+      <label htmlFor={name} className="text-muted-foreground">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          ref={selectRef}
+          id={name}
+          name={name}
+          defaultValue={value}
+          onChange={(event) => change(event.currentTarget.value)}
+          className="h-11 min-w-40 appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 [&_:is(option,optgroup)]:bg-background [&_:is(option,optgroup)]:text-foreground"
+        >
+          {children}
+        </select>
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+      </div>
+      <noscript>
+        <button
+          type="submit"
+          className="h-11 rounded-sm border border-input px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          {t("cityPicker.submit")}
+        </button>
+      </noscript>
+    </Form>
+  );
+}

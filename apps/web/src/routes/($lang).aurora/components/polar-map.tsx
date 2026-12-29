@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type { ProbabilityArea } from "@/lib/aurora/aurora-map.server";
+import { placeNames } from "@/lib/aurora/place-names";
 import { AURORA_PLACES, type AuroraPlaceId } from "@/lib/aurora/places";
 import {
   type Hemisphere,
@@ -32,18 +33,15 @@ function getLevelColor(level: number) {
   return `color-mix(in oklab, var(--aurora-high) ${ratio * 100}%, var(--aurora-low))`;
 }
 
-// 名稱放在標記的哪一側：斯堪地那維亞的三個地點靠得很近，要錯開；南半球的靠近地圖右緣，放左側。
-// dy 以字級為單位
-const LABELS: Record<AuroraPlaceId, { side: "left" | "right"; dy: number }> = {
-  yellowknife: { side: "right", dy: 0 },
-  fairbanks: { side: "right", dy: 0 },
-  reykjavik: { side: "left", dy: 0.5 },
-  tromso: { side: "right", dy: -0.4 },
-  abisko: { side: "left", dy: -0.2 },
-  rovaniemi: { side: "right", dy: 0.5 },
-  queenstown: { side: "left", dy: 0 },
-  hobart: { side: "left", dy: 0 },
-};
+// 斯堪地那維亞的 7 個地點擠在一起，全部寫上名稱會互相遮住，因此只寫所選的地點，以及這幾個放得下的；其他只有標記
+const LANDMARKS: AuroraPlaceId[] = [
+  "yellowknife",
+  "fairbanks",
+  "reykjavik",
+  "tromso",
+  "queenstown",
+  "hobart",
+];
 
 /** 以極點為中心的極光機率地圖；time 是機率對應的時刻，只用在替代文字 */
 export function PolarMap({
@@ -69,6 +67,15 @@ export function PolarMap({
     time,
     places: new Intl.ListFormat(locale).format(places.map((place) => t(`places.${place.id}`))),
   });
+  // 取整後，各瀏覽器與伺服器的三角函數末位不同也不會造成 hydration 不一致
+  const points = places.map((place) => {
+    const { x, y } = projectToPolarMap(place, hemisphere);
+    return { id: place.id, x: Math.round(x), y: Math.round(y) };
+  });
+  const names = placeNames(
+    points.map((point) => ({ ...point, name: t(`places.${point.id}`) })),
+    [placeId, ...LANDMARKS.filter((id) => id !== placeId)],
+  );
   const highest = areas.at(-1)?.minProbability;
   const summary = highest ? t("map.highest", { percent: highest }) : t("map.low");
 
@@ -119,13 +126,12 @@ export function PolarMap({
         />
         {/* 字級是地圖座標的單位，依地圖寬度調整後，實際看到的大小才會相近 */}
         <g className="text-[42px] @min-[26rem]:text-[29px] @min-[34rem]:text-[24px]">
-          {places.map((place) => (
-            <PlaceMarker
-              key={place.id}
-              place={place}
-              hemisphere={hemisphere}
-              isSelected={place.id === placeId}
-            />
+          {points.map((point) => (
+            <PlaceMarker key={point.id} {...point} isSelected={point.id === placeId} />
+          ))}
+          {/* 名稱最後畫，才不會被旁邊的標記蓋住 */}
+          {names.map((name) => (
+            <PlaceName key={name.id} {...name} isSelected={name.id === placeId} />
           ))}
         </g>
       </svg>
@@ -133,23 +139,9 @@ export function PolarMap({
   );
 }
 
-function PlaceMarker({
-  place,
-  hemisphere,
-  isSelected,
-}: {
-  place: (typeof AURORA_PLACES)[number];
-  hemisphere: Hemisphere;
-  isSelected: boolean;
-}) {
-  const { t } = useTranslation("aurora");
-  // 取整後，各瀏覽器與伺服器的三角函數末位不同也不會造成 hydration 不一致
-  const { x, y } = projectToPolarMap(place, hemisphere);
-  const { side, dy } = LABELS[place.id];
-  const isLeft = side === "left";
-
+function PlaceMarker({ x, y, isSelected }: { x: number; y: number; isSelected: boolean }) {
   return (
-    <g transform={`translate(${Math.round(x)} ${Math.round(y)})`}>
+    <g transform={`translate(${x} ${y})`}>
       {isSelected && (
         <g className="fill-none">
           <circle r="0.55em" strokeWidth="0.3em" className="stroke-background" />
@@ -161,9 +153,24 @@ function PlaceMarker({
         strokeWidth="0.1em"
         className="fill-foreground stroke-background [paint-order:stroke]"
       />
+    </g>
+  );
+}
+
+function PlaceName({
+  name,
+  x,
+  y,
+  side,
+  isSelected,
+}: ReturnType<typeof placeNames>[number] & { isSelected: boolean }) {
+  const isLeft = side === "left";
+
+  return (
+    <g transform={`translate(${x} ${y})`}>
       <text
         x={isLeft ? "-0.75em" : "0.75em"}
-        dy={`${dy + 0.35}em`}
+        dy="0.35em"
         textAnchor={isLeft ? "end" : "start"}
         strokeWidth="0.25em"
         strokeLinejoin="round"
@@ -172,7 +179,7 @@ function PlaceMarker({
           isSelected && "font-bold",
         )}
       >
-        {t(`places.${place.id}`)}
+        {name}
       </text>
     </g>
   );

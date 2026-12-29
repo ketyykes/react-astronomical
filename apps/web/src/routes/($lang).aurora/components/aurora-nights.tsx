@@ -1,21 +1,25 @@
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { NightKp, NightMoon } from "@/lib/aurora/nights.server";
-import { AURORA_PLACES, type AuroraPlace } from "@/lib/aurora/places";
+import type { AuroraPlace } from "@/lib/aurora/places";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, getFormatter } from "@/lib/format-time";
 
-import { formatDay, getDisplayKp } from "../aurora-format";
-import type { LocalNight, LocalNights, LocalOffset } from "../local-nights.server";
+import { formatDay, getDisplayKp, getPeriodText } from "../aurora-format";
+import type { LocalDarkNight, LocalNight, LocalNights, LocalOffset } from "../local-nights.server";
 
 type AuroraText = TFunction<["aurora"]>;
 
-/** 所選地點接下來三晚的天黑時段、Kp 與月光，以及模型目前的機率 */
+const LINK_CLASS =
+  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
+/** 所選地點接下來三晚看得到的機會、天黑時段、Kp、雲量與月光，以及模型目前的機率 */
 export function AuroraNights({
   local,
   place,
@@ -27,6 +31,7 @@ export function AuroraNights({
 }) {
   const { t } = useTranslation("aurora");
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const { offset, offsetChange, nights } = local;
   const placeName = t(`places.${place.id}`);
   const direction = offset.fromTaipei < 0 ? "behind" : "ahead";
@@ -52,21 +57,27 @@ export function AuroraNights({
           : t(`nights.note.${direction}`, offsetValues)
       }
     >
-      <PlaceNavigation placeId={place.id} />
-      <Chance local={local} place={place} />
+      <Probability local={local} place={place} />
       {nights.every(({ darkness }) => darkness === "none") ? (
-        <p className="mt-6 border-t border-foreground pt-4 leading-relaxed text-pretty">
+        <p className="border-t border-foreground pt-4 leading-relaxed text-pretty not-first:mt-6">
           {t("nights.allNone")}
         </p>
       ) : (
         <>
-          <ol className="mt-6 border-t border-foreground">
+          <ol className="border-t border-foreground not-first:mt-6">
             {nights.map((night) => (
               <NightRow key={night.date} night={night} hasKpForecast={hasKpForecast} />
             ))}
           </ol>
           <p className="mt-4 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
-            {t("nights.rules")}
+            <Trans
+              t={t}
+              i18nKey="nights.rules"
+              components={{
+                stargazing: <Link to={getCityPath("/stargazing")} className={LINK_CLASS} />,
+                moon: <Link to={getCityPath("/moon")} className={LINK_CLASS} />,
+              }}
+            />
           </p>
         </>
       )}
@@ -74,40 +85,8 @@ export function AuroraNights({
   );
 }
 
-/** 以連結選擇地點，網址可分享，沒有 JavaScript 也能用 */
-function PlaceNavigation({ placeId }: { placeId: AuroraPlace["id"] }) {
-  const { t } = useTranslation("aurora");
-  const [searchParams] = useSearchParams();
-
-  function getLink(id: string) {
-    const params = new URLSearchParams(searchParams);
-    params.set("place", id);
-    // 地圖改為顯示新地點所在的半球
-    params.delete("hemisphere");
-    return { search: params.toString() };
-  }
-
-  return (
-    <nav aria-label={t("nights.picker")}>
-      <ul className="-mx-2 flex flex-wrap">
-        {AURORA_PLACES.map(({ id }) => (
-          <li key={id}>
-            <Link
-              to={getLink(id)}
-              preventScrollReset
-              aria-current={id === placeId ? "true" : undefined}
-              className="flex h-11 min-w-11 items-center justify-center px-2 text-muted-foreground underline decoration-border underline-offset-8 -outline-offset-2 outline-ring hover:text-foreground focus-visible:outline-2 aria-current:font-bold aria-current:text-foreground aria-current:decoration-primary aria-current:decoration-2"
-            >
-              {t(`places.${id}`)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-function Chance({
+/** 模型算出的機率，只代表大約一小時後 */
+function Probability({
   local: { chance, isDarkNow },
   place,
 }: {
@@ -135,7 +114,7 @@ function Chance({
   }
 
   return (
-    <p className="mt-4 max-w-prose leading-relaxed text-pretty tabular-nums">
+    <p className="max-w-prose leading-relaxed text-pretty tabular-nums">
       {sentences.join(locale === "en" ? " " : "")}
     </p>
   );
@@ -165,18 +144,22 @@ function NightRow({ night, hasKpForecast }: { night: LocalNight; hasKpForecast: 
       {night.darkness === "none" ? (
         <p>{t("nights.none")}</p>
       ) : (
-        <dl className="grid grid-cols-[2fr_3fr] gap-4 sm:grid-cols-[2fr_1fr_2fr]">
-          <Fact label={t("nights.dark")} className="max-sm:col-span-2">
-            {getDarkText(t, night)}
-          </Fact>
-          <Fact label={t("nights.kp")}>
-            {getKpText(t, night.kp, hasKpForecast)}
-            {night.kp?.isPartial && (
-              <span className="block text-sm text-muted-foreground">{t("nights.kpPartial")}</span>
-            )}
-          </Fact>
-          <Fact label={t("nights.moon")}>{getMoonText(t, night.moon)}</Fact>
-        </dl>
+        <div>
+          <p className="font-bold">{t(`nights.chances.${night.chance}`)}</p>
+          <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-[3fr_2fr]">
+            <Fact label={t("nights.dark")}>{getDarkText(t, night)}</Fact>
+            <Fact label={t("nights.kp")} note={getKpNote(t, night.kp)}>
+              {getKpText(t, night.kp, hasKpForecast)}
+            </Fact>
+            <Fact
+              label={t("nights.cloud")}
+              note={night.clouds.isPartial ? t("nights.partial") : null}
+            >
+              {getCloudText(t, night.clouds)}
+            </Fact>
+            <Fact label={t("nights.moon")}>{getMoonText(t, night.moon)}</Fact>
+          </dl>
+        </div>
       )}
     </li>
   );
@@ -184,39 +167,55 @@ function NightRow({ night, hasKpForecast }: { night: LocalNight; hasKpForecast: 
 
 function Fact({
   label,
-  className,
+  note = null,
   children,
 }: {
   label: string;
-  className?: string;
+  // 數值下方的小字
+  note?: string | null;
   children: ReactNode;
 }) {
   return (
-    <div className={className}>
+    <div>
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-pretty tabular-nums">{children}</dd>
+      <dd className="mt-1 text-pretty tabular-nums">
+        {children}
+        {note && <span className="block text-sm text-muted-foreground"> {note}</span>}
+      </dd>
     </div>
   );
 }
 
-function getDarkText(t: AuroraText, night: Exclude<LocalNight, { darkness: "none" }>): string {
+function getDarkText(t: AuroraText, night: LocalDarkNight): string {
   if (night.darkness === "allDay") {
     return t("nights.allDay");
   }
   if (night.isInProgress) {
     return t("nights.until", { end: night.end });
   }
-  const { start, end } = night;
-  // 夏末可能過了午夜才天黑，起訖都在隔天
-  if (night.startsNextDay) {
-    return t("nights.rangeAfterMidnight", { start, end });
+  return getPeriodText(t, night);
+}
+
+/** 最高的 Kp 不是來自三天預報，或預報還沒涵蓋整晚 */
+function getKpNote(t: AuroraText, kp: NightKp | null): string | null {
+  if (kp?.source === "warning") return t("nights.kpWarning");
+  if (kp?.source === "nowcast") return t("nights.kpNowcast");
+  return kp?.isPartial ? t("nights.partial") : null;
+}
+
+function getCloudText(t: AuroraText, { window, minCloud }: LocalDarkNight["clouds"]): string {
+  if (window) {
+    return t("nights.cloudLeast", { window: getPeriodText(t, window), cloud: window.cloud });
   }
-  return t(night.endsNextDay ? "nights.rangeNextDay" : "nights.range", { start, end });
+  if (minCloud === null) return t("nights.cloudNone");
+  return minCloud === 100
+    ? t("nights.cloudFull")
+    : t("nights.cloudAbove", { cloud: Math.floor(minCloud) });
 }
 
 function getKpText(t: AuroraText, kp: NightKp | null, hasKpForecast: boolean): string {
   if (!kp) {
-    return t(hasKpForecast ? "nights.kpNone" : "nights.kpMissing");
+    return t(hasKpForecast ? "nights.kpNone" : "nights.missing");
   }
   const value = getDisplayKp(kp.max, kp.stormScale);
   return kp.stormScale ? t("nights.kpStorm", { kp: value, scale: kp.stormScale }) : String(value);

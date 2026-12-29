@@ -22,6 +22,7 @@ export interface Nowcast extends KpEstimate {
 /** NOAA 預期 Kp 會達到某一級的預警 */
 export interface KpWarning {
   kp: number;
+  stormScale: StormScale | null;
   from: Date;
   until: Date;
 }
@@ -98,6 +99,7 @@ export function parseWarnings(body: unknown): KpWarning[] {
         ? null
         : {
             kp,
+            stormScale: getStormScale(kp),
             from: parseTime(/^Valid From: (.+)$/m.exec(message)?.[1]),
             until: parseTime(/^(?:Valid To|Now Valid Until): (.+)$/m.exec(message)?.[1]),
           },

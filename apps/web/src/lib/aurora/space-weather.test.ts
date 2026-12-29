@@ -121,8 +121,18 @@ describe("NOAA 的預警", () => {
     ]);
 
     expect(getActiveWarnings(warnings, NOW)).toEqual([
-      { kp: 5, from: new Date("2026-12-29T06:50:00Z"), until: new Date("2026-12-29T15:00:00Z") },
-      { kp: 4, from: new Date("2026-12-28T13:32:00Z"), until: new Date("2026-12-29T21:00:00Z") },
+      {
+        kp: 5,
+        stormScale: "G1",
+        from: new Date("2026-12-29T06:50:00Z"),
+        until: new Date("2026-12-29T15:00:00Z"),
+      },
+      {
+        kp: 4,
+        stormScale: null,
+        from: new Date("2026-12-28T13:32:00Z"),
+        until: new Date("2026-12-29T21:00:00Z"),
+      },
     ]);
     // 過了有效時間就沒有
     expect(getActiveWarnings(warnings, new Date("2026-12-30T00:00:00Z"))).toEqual([]);

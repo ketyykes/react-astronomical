@@ -1,15 +1,21 @@
 import { FaqSection } from "@/components/faq-section";
 
-const SCALES = "https://www.spaceweather.gov/noaa-scales-explanation";
-const TIPS = "https://www.spaceweather.gov/content/tips-viewing-aurora";
+import { SOURCE_PAGES } from "./official-pages";
+
+const { scales, tips, limit, power } = SOURCE_PAGES;
 
 const QUESTIONS = {
-  taiwan: { scale: SCALES, may: "https://www.thenewslens.com/article/202590" },
-  kp: { tips: TIPS, scale: SCALES, low: TIPS },
-  when: {
-    equinox: "https://www.ncei.noaa.gov/news/chasing-northern-lights",
-    midnight: TIPS,
+  taiwan: { scale: scales, may: "https://www.thenewslens.com/article/202590" },
+  where: {
+    power,
+    bom: "https://media.bom.gov.au/social/blog/216/aurora-australis-coming-soon-to-a-night-sky-near-you",
   },
+  stay: {
+    fairbanks: "https://www.explorefairbanks.com/explore-the-area/aurora-season/",
+    nwt: "https://spectacularnwt.com/story/the-northern-lights-by-the-numbers/",
+  },
+  kp: { tips, scale: scales, limit },
+  when: { midnight: tips },
   color: {
     eye: "https://www.spaceweather.gov/content/aurora-tutorial",
     height: "https://science.nasa.gov/sun/auroras/",

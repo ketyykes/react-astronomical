@@ -305,7 +305,7 @@ test("chance_is_none_without_darkness", () => {
 
 test("chance_uses_active_warnings", () => {
   const warn = (from: string, until: string) => ({
-    warnings: [{ kp: 5, from: new Date(from), until: new Date(until) }],
+    warnings: [{ kp: 5, stormScale: "G1" as const, from: new Date(from), until: new Date(until) }],
   });
   // 有效期間和天黑的時段重疊
   expect(

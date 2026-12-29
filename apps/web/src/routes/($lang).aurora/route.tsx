@@ -1,9 +1,15 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getAuroraForecast } from "@/lib/aurora/aurora-forecast.server";
+import { getPlaceClimate, STORM_DAYS } from "@/lib/aurora/climate.server";
 import { getCoastline } from "@/lib/aurora/coastline";
-import { type AuroraPlace, resolveAuroraPlace } from "@/lib/aurora/places";
+import {
+  AURORA_PLACES,
+  type AuroraPlace,
+  type AuroraPlaceId,
+  resolveAuroraPlace,
+} from "@/lib/aurora/places";
 import type { Hemisphere } from "@/lib/aurora/polar-map";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -16,7 +22,10 @@ import { AuroraFigure } from "./components/aurora-figure";
 import { AuroraNights } from "./components/aurora-nights";
 import { AuroraSources } from "./components/aurora-sources";
 import { KpChart } from "./components/kp-chart";
+import { MonthGuide } from "./components/month-guide";
 import { OutlookTable } from "./components/outlook-table";
+import { type ClimateSummary, PlaceComparison } from "./components/place-comparison";
+import { PlacePicker } from "./components/place-picker";
 import { getDarkArea } from "./dark-area.server";
 import { getLocalNights } from "./local-nights.server";
 
@@ -30,11 +39,24 @@ function resolveHemisphere(value: string | null, place: AuroraPlace): Hemisphere
   return place.latitude > 0 ? "north" : "south";
 }
 
+/** 比較表只需要每個地點的期間與雲最少的月份 */
+function getClimateSummaries(): Record<AuroraPlaceId, ClimateSummary> {
+  return Object.fromEntries(
+    AURORA_PLACES.map(({ id }) => {
+      const { season, clearest } = getPlaceClimate(id);
+      return [id, { season, clearest }];
+    }),
+  ) as Record<AuroraPlaceId, ClimateSummary>;
+}
+
 export async function loader({ url }: Route.LoaderArgs) {
   const place = resolveAuroraPlace(url.searchParams.get("place"));
   const hemisphere = resolveHemisphere(url.searchParams.get("hemisphere"), place);
   const now = new Date();
-  const { kp, map, outlook, nights } = await getAuroraForecast(now, place);
+  const { kp, nowcast, warnings, map, outlook, weatherUpdatedAt, nights } = await getAuroraForecast(
+    now,
+    place,
+  );
 
   return {
     place,
@@ -45,6 +67,8 @@ export async function loader({ url }: Route.LoaderArgs) {
       ...kp,
       periods: kp.periods.filter(({ end }) => now.getTime() - end.getTime() < 2 * DAY),
     },
+    nowcast,
+    warnings,
     // 海岸線與天黑的範圍在伺服器算好，瀏覽器不必下載世界地圖
     map: map && {
       observedAt: map.observedAt,
@@ -54,7 +78,11 @@ export async function loader({ url }: Route.LoaderArgs) {
       darkArea: getDarkArea(now, hemisphere),
     },
     outlook,
+    weatherUpdatedAt,
     local: getLocalNights({ nights, map }, place, now),
+    climate: getPlaceClimate(place.id),
+    climates: getClimateSummaries(),
+    stormYears: STORM_DAYS.years,
   };
 }
 
@@ -79,31 +107,49 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Aurora({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("aurora");
-  const { place, hemisphere, now, kp, map, outlook, local } = loaderData;
+  const { place, hemisphere, now, kp, nowcast, warnings, map, outlook, local, climate } =
+    loaderData;
   // 全部取不到時，開頭的答案已經說明，不再逐區重複
   const hasData = Boolean(kp ?? map ?? outlook);
+  const answer = (
+    <AuroraAnswer
+      place={place}
+      night={local.nights[0]}
+      seasonStart={climate.season?.start ?? null}
+      hasData={hasData}
+    />
+  );
 
   return (
     <div className="space-y-12 lg:space-y-16">
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
-            {t("name")}
+          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+            <Trans
+              t={t}
+              i18nKey="title"
+              values={{ place: t(`places.${place.id}`) }}
+              components={{ wbr: <wbr /> }}
+            />
           </h1>
-          {hasData && <AuroraAnswer kp={kp} />}
+          <p className="max-w-prose leading-relaxed text-pretty">{t("intro")}</p>
+          <PlacePicker placeId={place.id} />
+          {hasData && answer}
         </div>
         {/* 沒有地圖可畫時，由答案補上右欄 */}
-        {hasData ? (
-          <AuroraFigure map={map} hemisphere={hemisphere} placeId={place.id} />
-        ) : (
-          <AuroraAnswer kp={null} isAllMissing />
-        )}
+        {hasData ? <AuroraFigure map={map} hemisphere={hemisphere} placeId={place.id} /> : answer}
       </div>
       <AuroraNights local={local} place={place} hasKpForecast={kp !== null} />
-      {kp && <KpChart kp={kp} now={now} />}
+      <MonthGuide place={place} climate={climate} stormYears={loaderData.stormYears} />
+      <PlaceComparison climates={loaderData.climates} placeId={place.id} />
+      {kp && <KpChart kp={kp} nowcast={nowcast} warnings={warnings} now={now} />}
       {hasData && <OutlookTable outlook={outlook} />}
       <AuroraFaq />
-      <AuroraSources kpUpdatedAt={kp?.updatedAt} mapObservedAt={map?.observedAt} />
+      <AuroraSources
+        kpUpdatedAt={kp?.updatedAt}
+        mapObservedAt={map?.observedAt}
+        cloudsUpdatedAt={loaderData.weatherUpdatedAt}
+      />
     </div>
   );
 }

@@ -2,16 +2,19 @@ import i18next from "i18next";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
 import type { AuroraForecast } from "@/lib/aurora/aurora-forecast.server";
 import { parseAuroraMap } from "@/lib/aurora/aurora-map.server";
+import { getPlaceClimate, STORM_DAYS } from "@/lib/aurora/climate.server";
 import { getCurrentKp, getPeakKp, type KpPeriod } from "@/lib/aurora/kp-forecast.server";
 import { getAuroraNights } from "@/lib/aurora/nights.server";
 import { parseOutlook } from "@/lib/aurora/outlook.server";
-import { type AuroraPlaceId, resolveAuroraPlace } from "@/lib/aurora/places";
+import { AURORA_PLACES, type AuroraPlaceId, resolveAuroraPlace } from "@/lib/aurora/places";
+import { CITIES } from "@/lib/cities";
+import type { WeatherForecast } from "@/lib/weather.server";
 import resources from "@/locales/all.server";
 
 import { createAuroraMap, createOutlook } from "../../../e2e/fixtures/aurora-sources";
@@ -47,6 +50,9 @@ function render({
   placeId = "yellowknife",
   locale = "zh-TW",
   periods = createPeriods([2, 3]),
+  nowcast = null,
+  warnings = [],
+  clouds = [10],
   map = null,
   outlook = null,
 }: {
@@ -54,11 +60,20 @@ function render({
   placeId?: AuroraPlaceId;
   locale?: Locale;
   periods?: KpPeriod[] | null;
+  nowcast?: AuroraForecast["nowcast"];
+  warnings?: AuroraForecast["warnings"];
+  // 從現在起依序重複的逐時雲量；null 代表取不到
+  clouds?: number[] | null;
   map?: AuroraForecast["map"];
   outlook?: AuroraForecast["outlook"];
 }): string {
   const place = resolveAuroraPlace(placeId);
-  const nights = getAuroraNights(now, place, periods);
+  const weather = clouds && createWeather(now, clouds);
+  const nights = getAuroraNights(now, place, periods, {
+    nowcast,
+    warnings: warnings ?? [],
+    weather,
+  });
   const loaderData = {
     place,
     hemisphere: "north",
@@ -69,30 +84,125 @@ function render({
       current: getCurrentKp(periods, now),
       peak: getPeakKp(periods, now, periods.at(-1)!.end),
     },
+    nowcast,
+    warnings,
     map: map && { ...map, areas: map.areas.north, coastline: "", darkArea: "" },
     outlook,
+    weatherUpdatedAt: weather?.updatedAt ?? null,
     local: getLocalNights({ nights, map }, place, now),
+    climate: getPlaceClimate(placeId),
+    climates: Object.fromEntries(AURORA_PLACES.map(({ id }) => [id, getPlaceClimate(id)])),
+    stormYears: STORM_DAYS.years,
   };
   const i18n = i18next.createInstance();
   void i18n
     .use(initReactI18next)
     .init({ resources, lng: locale, interpolation: { escapeValue: false }, initAsync: false });
 
+  const path = locale === "en" ? "/en/aurora" : "/aurora";
+  const props = { loaderData } as unknown as ComponentProps<typeof Aurora>;
+  const router = createMemoryRouter([{ path, element: <Aurora {...props} /> }], {
+    initialEntries: [path],
+  });
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[locale === "en" ? "/en/aurora" : "/aurora"]}>
-        <Aurora {...({ loaderData } as unknown as ComponentProps<typeof Aurora>)} />
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </I18nextProvider>,
   );
-  return html.replace(/<svg.*?<\/svg>/gs, "[svg]").replace(/<[^>]+>/g, "|");
+  return html
+    .replace(/<svg.*?<\/svg>/gs, "[svg]")
+    .replace(/<[^>]+>/g, "|")
+    .replaceAll("\u00a0", " ");
 }
 
+/** 逐時雲量，涵蓋從 now 起的 60 小時 */
+function createWeather(now: Date, clouds: number[]): WeatherForecast {
+  const start = Math.floor(now.getTime() / HOUR) * HOUR;
+  return {
+    updatedAt: now,
+    clouds: new Map(
+      Array.from({ length: 60 }, (_, index) => [
+        start + index * HOUR,
+        clouds[index % clouds.length],
+      ]),
+    ),
+  };
+}
+
+/** 每 3 小時都是同樣的 Kp，涵蓋三晚 */
+const createSteadyKp = (kp: number, start?: string) => createPeriods(Array(28).fill(kp), start);
+
 describe("極光頁", () => {
-  test("answer_describes_activity_and_peak", () => {
+  test("first_screen_answers_tonight", () => {
+    // 黃刀鎮當地凌晨 1 點，極光帶在頭頂；雲量 10%
+    const good = render({ periods: createSteadyKp(3) });
+    expect(good).toContain("黃刀鎮今晚|看得到極光嗎？");
+    expect(good).toContain("台灣看不到極光，要到高緯度的地方。");
+    expect(good).toContain(
+      "很有機會看到。||天黑時段預報的最高 Kp 是 3，極光帶會延伸到黃刀鎮上空。01:00 到 08:57（當地時間）雲最少，平均雲量 10%。",
+    );
+    // 平靜時很暗
+    expect(render({ periods: createSteadyKp(1) })).toContain(
+      "有機會看到。||天黑時段預報的最高 Kp 是 1，極光帶會延伸到黃刀鎮上空。不過 Kp 2 以下的極光通常很暗，也不太活動。",
+    );
+    expect(render({ periods: createSteadyKp(4), clouds: [100] })).toContain(
+      "大概會被雲擋住。||天黑時段預報的最高 Kp 是 4，極光帶會延伸到黃刀鎮上空。整個天黑時段都是陰天，雲量 100%。",
+    );
+    expect(render({ periods: createSteadyKp(4), clouds: null })).toContain(
+      "現在沒有足夠的雲量預報，這個結論沒有算進雲",
+    );
+
+    // 皇后鎮：Kp 2 時太遠，Kp 5 時很亮才在天邊；不提雲
+    const far = render({ placeId: "queenstown", periods: createSteadyKp(2) });
+    expect(far).toContain(
+      "機會很小。||天黑時段預報的最高 Kp 是 2，極光帶的邊緣離皇后鎮大約還有 1000 公里，太遠了。至少要 Kp 4，才可能在南方天邊看到。|",
+    );
+    expect(render({ placeId: "queenstown", periods: createSteadyKp(5) })).toContain(
+      "機會不大。||天黑時段預報的最高 Kp 是 5，極光帶的邊緣離皇后鎮大約還有 400 公里，很亮的時候才會出現在南方天邊。",
+    );
+
+    // 永晝
+    const summer = render({ now: new Date("2026-06-20T12:00:00Z"), placeId: "tromso" });
+    expect(summer).toContain("看不到，整晚天色都不夠暗。||特羅姆瑟要到 9 月初，夜裡才會夠暗。");
+
+    expect(render({ periods: createSteadyKp(3), locale: "en" })).toContain(
+      "There is a good chance.||The highest Kp forecast for the dark hours is 3. That brings the auroral oval over Yellowknife. The clearest hours, local time, are 01:00 to 08:57, with 10% cloud on average.",
+    );
+  });
+
+  test("activity_mentions_recent_peak_and_warning", () => {
     expect(render({ periods: createPeriods([2, 1.33, 3.33]) })).toContain(
       "目前地磁活動平靜，Kp 2。接下來三天最高是 Kp 3，在 12月28日 20:00 到 23:00（台灣時間）。",
     );
+    // 每分鐘的推估比三天預報即時；剛換時段時變小，因此也寫過去 6 小時最高
+    const time = new Date("2026-12-28T06:58:00Z");
+    const nowcast = {
+      time,
+      kp: 0.67,
+      stormScale: null,
+      peak: { time, kp: 4, stormScale: null },
+    };
+    const warning = {
+      kp: 5,
+      stormScale: "G1" as const,
+      from: new Date("2026-12-28T04:00:00Z"),
+      until: new Date("2026-12-28T15:00:00Z"),
+    };
+    expect(render({ periods: createPeriods([2, 3.33]), nowcast, warnings: [warning] })).toContain(
+      "目前地磁活動平靜，Kp 1。過去 6 小時最高到 Kp 4。NOAA 有一則生效中的預警：12月28日 23:00（台灣時間）以前，Kp 可能達到 5，也就是輕微磁暴（G1）。接下來三天最高是 Kp 3，",
+    );
+    expect(
+      render({ periods: createPeriods([2, 3.33]), nowcast, warnings: [warning], locale: "en" }),
+    ).toContain(
+      "Geomagnetic activity is quiet right now, at Kp 1. It reached Kp 4 in the past 6 hours. A NOAA warning is in effect: Kp may reach 5, rated G1 (minor geomagnetic storm), before 15:00 UTC on December 28.",
+    );
+    // 預警也算進今晚的結論；還沒生效的不寫在這裡
+    expect(render({ warnings: [warning] })).toContain("NOAA 預警，天黑時段的 Kp 可能達到 5");
+    expect(
+      render({ warnings: [{ ...warning, from: new Date("2026-12-28T10:00:00Z") }] }),
+    ).not.toContain("生效中的預警");
+    expect(render({ warnings: null })).toContain("NOAA 的預警現在取不到。");
+
     // 9-（8.67）屬於 G4，不能寫成 Kp 9，也不能和之後的 G5 當成一樣
     expect(render({ periods: createPeriods([8.67, 9]) })).toContain(
       "目前正在發生嚴重磁暴（G4），Kp 8。接下來三天最高是 Kp 9，達到極端磁暴（G5）",
@@ -108,13 +218,52 @@ describe("極光頁", () => {
     expect(render({ periods: createPeriods([6.33, 2]) })).toContain(
       "目前正在發生中等磁暴（G2），Kp 6。接下來三天最高也是 Kp 6。",
     );
-    expect(render({ periods: createPeriods([4, 5]), locale: "en" })).toContain(
-      "Geomagnetic activity is elevated right now, at Kp 4. The forecast for the next three days peaks at Kp 5, rated G1 (minor geomagnetic storm), on December 28 from 09:00 to 12:00 UTC.",
-    );
     // 有缺口時只說明預報
     const gap = render({ periods: createPeriods([3], "2026-12-28T15:00:00Z") });
     expect(gap).toContain("接下來三天最高是 Kp 3，在 12月28日 23:00 到隔天 02:00（台灣時間）。");
     expect(gap).not.toContain("目前地磁");
+  });
+
+  test("months_name_the_clearest_ones", () => {
+    const yellowknife = render({});
+    expect(yellowknife).toContain(
+      "8 月中到 4 月底，夜裡至少有 2 小時天黑，看得到極光。雲最少的是 2、3 月，夜間平均雲量大約 50%。",
+    );
+    expect(yellowknife).toContain("1932 到 2025 年的紀錄|裡，3、4 月和 9、10 月大約每四天就有一天");
+    expect(render({ placeId: "hobart" })).toMatch(
+      /整年夜裡都會天黑，6 月的夜最長。每個月的雲都差不多，夜間平均雲量大約 \d{2}%。/,
+    );
+    expect(render({ locale: "en" })).toContain(
+      "From mid-August to late April, nights have at least 2 hours of darkness. Nights are clearest in February and March, with about 50% cloud on average.",
+    );
+  });
+
+  test("place_table_lists_every_place", () => {
+    const text = render({ placeId: "tromso" });
+    expect(text).toContain("18 個熱門地點比較");
+    const { places, countries } = resources["zh-TW"].aurora;
+    for (const { id, country } of AURORA_PLACES) {
+      expect(text, id).toMatch(new RegExp(`${places[id]}\\|+ \\|${countries[country]}\\|`));
+    }
+    // 期間、雲最少的月份、可能在天邊與到頭頂的 Kp
+    expect(text).toMatch(/黃刀鎮\|+ \|加拿大\|+8 月中到 4 月底\|+2、3 月 \|約 50%\|+0\|+0\|/);
+    expect(text).toMatch(/荷巴特\|+ \|澳洲\|+整年\|+都差不多 \|約 \d{2}%\|+3\|+7\|/);
+
+    // 地點只用在極光頁，不放進全站共用的城市
+    const cityIds: string[] = CITIES.map(({ id }) => id);
+    expect(AURORA_PLACES.filter(({ id }) => cityIds.includes(id))).toEqual([]);
+  });
+
+  test("aurora_faq_answers_first", () => {
+    const text = render({});
+    for (const [question, answer] of [
+      ["台灣看得到極光嗎？", "台灣看不到極光。"],
+      ["去哪裡最容易看到極光？", "北美內陸比較有利"],
+      ["要待幾晚才看得到？", "至少三晚。"],
+      ["晚上幾點看最好？", "當地晚上 10 點到凌晨 2 點最好"],
+    ]) {
+      expect(text).toContain(`${question}||${answer}`);
+    }
   });
 
   test("nights_explain_darkness", () => {
@@ -143,24 +292,28 @@ describe("極光頁", () => {
     } as const;
     expect(render(late)).toMatch(/8月24日\|.*?隔天 00:\d{2} 到 0[34]:\d{2}\|/);
     expect(render({ ...late, locale: "en" })).toMatch(
-      /Aug 24\|.*?Next day, 00:\d{2} to 0[34]:\d{2}\|/,
+      /Aug 24\|.*?00:\d{2} to 0[34]:\d{2} the next day\|/,
     );
   });
 
   test("local_nights_report_polar_night_and_daylight", () => {
     const place = resolveAuroraPlace("tromso");
-    const moon = { illumination: 0.5, visibility: "all" } as const;
-    const local = getLocalNights(
-      { nights: [{ date: "2026-12-28", darkness: "allDay", kp: null, moon }], map: null },
-      place,
-      NOW,
-    );
+    const conditions = {
+      kp: null,
+      clouds: { rating: "unknown", window: null, minCloud: null, isPartial: false },
+      moon: { illumination: 0.5, visibility: "all" },
+      reach: null,
+      distance: null,
+      chance: "unknown",
+    } as const;
+    const night = { date: "2026-12-28", darkness: "allDay", ...conditions } as const;
+    const local = getLocalNights({ nights: [night], map: null }, place, NOW);
     expect(local).toMatchObject({
       offset: { fromTaipei: -7, fromUtc: 1 },
       offsetChange: null,
       isDarkNow: true,
     });
-    expect(local.nights).toEqual([{ date: "2026-12-28", darkness: "allDay", kp: null, moon }]);
+    expect(local.nights).toEqual([night]);
 
     // 荷巴特的傍晚，天還沒黑
     const text = render({ placeId: "hobart", map: parseAuroraMap(createAuroraMap(NOW)) });
@@ -205,7 +358,7 @@ describe("極光頁", () => {
 
     const withoutMap = render({ outlook });
     expect(withoutMap).toContain("極光機率地圖暫時取不到");
-    expect(withoutMap).toContain("每 3 小時的 Kp 指數");
+    expect(withoutMap).toContain("現在的地磁活動");
     expect(withoutMap).toContain(
       "NOAA 在 12月21日預估，到 1月16日為止最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
     );
@@ -215,7 +368,8 @@ describe("極光頁", () => {
     expect(withoutKp).toContain("現在暫時取不到 Kp 預報");
     expect(withoutKp).toContain("暫時取不到|");
     expect(withoutKp).toContain("模型算出黃刀鎮上空");
-    expect(withoutKp).not.toContain("每 3 小時的 Kp 指數");
+    expect(withoutKp).not.toContain("現在的地磁活動");
+    expect(withoutKp).toContain("還不能判斷。");
 
     const withoutOutlook = render({ map });
     expect(withoutOutlook).toContain("展望暫時取不到");

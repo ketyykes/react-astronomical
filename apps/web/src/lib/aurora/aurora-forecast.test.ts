@@ -99,7 +99,7 @@ test("aurora_sources_fail_independently", async () => {
   expect(complete.nowcast).toMatchObject({ kp: 1.33, peak: { kp: 4 } });
   // 只有還沒結束的預警
   expect(complete.warnings).toEqual([
-    { kp: 4, from: minutesLater(-180), until: minutesLater(360) },
+    { kp: 4, stormScale: null, from: minutesLater(-180), until: minutesLater(360) },
   ]);
   expect(complete.weatherUpdatedAt).toEqual(new Date("2026-12-28T05:00:00Z"));
   expect(complete.nights[0]).toMatchObject({

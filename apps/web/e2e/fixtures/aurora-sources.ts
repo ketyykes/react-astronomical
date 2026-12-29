@@ -94,7 +94,7 @@ export function createNowcast(now: Date) {
   const periods = createKpForecast(now);
   return Array.from({ length: 360 }, (_, index) => {
     const time = new Date(Math.floor(now.getTime() / 60_000) * 60_000 - (359 - index) * 60_000);
-    const period = periods.findLast(({ time_tag }) => new Date(`${time_tag}Z`) <= time)!;
+    const period = periods.filter(({ time_tag }) => new Date(`${time_tag}Z`) <= time).at(-1)!;
     const estimated_kp = index === 239 ? 4 : period.kp;
     return {
       time_tag: time.toISOString().slice(0, 19),

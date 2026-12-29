@@ -16,7 +16,7 @@ import { getHorizontalPosition } from "@/lib/astronomy/tonight.server";
 import { getPeakKp, type KpPeriod, type StormScale } from "@/lib/aurora/kp-forecast.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
 import { type AuroraReach, getOvalDistance, getReach } from "@/lib/aurora/reach";
-import { getStormScale, type KpWarning, type Nowcast } from "@/lib/aurora/space-weather.server";
+import type { KpWarning, Nowcast } from "@/lib/aurora/space-weather.server";
 import { getLocalDate } from "@/lib/format-time";
 import { getCloudCover, type WeatherForecast } from "@/lib/weather.server";
 
@@ -140,7 +140,7 @@ function getNightKp(
       kp = {
         ...kp,
         max: warning.kp,
-        stormScale: getStormScale(warning.kp),
+        stormScale: warning.stormScale,
         source: "warning",
       };
     }
