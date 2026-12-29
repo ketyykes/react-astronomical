@@ -6,7 +6,7 @@ import { Form, useSearchParams } from "react-router";
 
 import { RangeSlider } from "@/components/range-slider";
 import { useLocale } from "@/hooks/use-locale";
-import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/astronomy/solar-system";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { formatFullDate, getFormatter } from "@/lib/format-time";
 
 import { getNoon, toDate, toDay } from "../solar-system-date";

@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useSearchWriter } from "@/hooks/use-search-writer";
-import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/astronomy/solar-system";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 
 import { toDate, toDay } from "./solar-system-date";
 

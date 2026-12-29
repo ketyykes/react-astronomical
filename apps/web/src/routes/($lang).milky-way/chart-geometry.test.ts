@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
-import { addDays, getMilkyWayNights } from "@/lib/astronomy/milky-way";
+import { getMilkyWayNights } from "@/lib/astronomy/milky-way";
+import { addDays } from "@/lib/calendar-date";
 import { CITIES } from "@/lib/cities";
 
 import { getChartLabels } from "./chart-geometry";

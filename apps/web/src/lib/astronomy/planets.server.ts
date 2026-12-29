@@ -20,8 +20,10 @@ import {
   MIN_PLANET_ALTITUDE,
   MIN_PLANET_DURATION,
   type NakedEyePlanet,
+  toMinute,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { roundToMinute } from "@/lib/format-time";
 
 export type PlanetId = NakedEyePlanet | "uranus" | "neptune";
 
@@ -113,6 +115,8 @@ interface DarkPeriod {
   end: Date | null;
 }
 
+const round = (date: Date) => new Date(roundToMinute(date.getTime()));
+
 function getDarkPeriod(nightStart: Date, observer: Observer, sunAltitude: number): DarkPeriod {
   const search = (direction: 1 | -1) =>
     SearchAltitude(Body.Sun, observer, direction, nightStart, 1, sunAltitude)?.date ?? null;
@@ -173,10 +177,11 @@ function getPlanet(
     id,
     equipment,
     isVisible: true,
-    start,
-    end,
+    start: round(start),
+    end: round(end),
     period: getPeriod(start, end, dark.start, dark.end),
     ...best,
+    bestTime: round(best.bestTime),
     magnitude: Illumination(body, best.bestTime).mag,
     constellation: Constellation(ra, dec).symbol.toLowerCase(),
   };
@@ -209,24 +214,24 @@ export function getDarkSky(
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
   const { start, end } = getDarkPeriod(nightStart, observer, DARK_SKY_SUN_ALTITUDE);
-  const sunrise = SearchRiseSet(Body.Sun, observer, 1, nightStart, 1)?.date ?? null;
-  return { darkStart: start, darkEnd: end, sunrise };
+  const sunrise = toMinute(SearchRiseSet(Body.Sun, observer, 1, nightStart, 1));
+  return { darkStart: start && round(start), darkEnd: end && round(end), sunrise };
 }
 
 export function getPlanetNight(now: Date, city: City): PlanetNight {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
   const searchSun = (direction: 1 | -1) =>
-    SearchRiseSet(Body.Sun, observer, direction, nightStart, 1)?.date ?? null;
+    toMinute(SearchRiseSet(Body.Sun, observer, direction, nightStart, 1));
   const dark = getDarkPeriod(nightStart, observer, DARK_SKY_SUN_ALTITUDE);
   const fullDark = getDarkPeriod(nightStart, observer, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE);
 
   return {
     sunset: searchSun(-1),
-    darkStart: dark.start,
-    darkEnd: dark.end,
-    duskEnd: fullDark.start,
-    dawnStart: fullDark.end,
+    darkStart: dark.start && round(dark.start),
+    darkEnd: dark.end && round(dark.end),
+    duskEnd: fullDark.start && round(fullDark.start),
+    dawnStart: fullDark.end && round(fullDark.end),
     sunrise: searchSun(1),
     planets: Object.values(PLANET_CONFIGS).map((planet) => {
       const planetDark = planet.sunAltitude === DARK_SKY_SUN_ALTITUDE ? dark : fullDark;

@@ -22,6 +22,7 @@ import {
   getHorizontalPosition,
   getLatestNoon,
   getNightStart,
+  toMinute,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -210,8 +211,8 @@ function getSkyContext(now: Date, city: City): SkyContext {
     monthlySiderealTimes: Array.from({ length: 12 }, (_, month) =>
       getLocalSiderealTime(getEveningTime(year, month, city, observer), city),
     ),
-    darkStart: darkStart.date,
-    darkEnd: searchDarkness(1).date,
+    darkStart: toMinute(darkStart)!,
+    darkEnd: toMinute(searchDarkness(1))!,
     darkSiderealTime: getLocalSiderealTime(darkStart.date, city),
     toEquatorOfDate: createEquatorConverter(darkStart),
   };

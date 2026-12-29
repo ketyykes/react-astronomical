@@ -327,13 +327,17 @@ describe("可見時間", () => {
             continue;
           }
           visibleCount += 1;
-          expect(tonight.bestTime.getTime()).toBeGreaterThanOrEqual(start);
-          expect(tonight.bestTime.getTime()).toBeLessThanOrEqual(end);
+          // 天黑的起訖四捨五入到分，最多差半分鐘
+          expect(tonight.bestTime.getTime()).toBeGreaterThanOrEqual(start - MINUTE / 2);
+          expect(tonight.bestTime.getTime()).toBeLessThanOrEqual(end + MINUTE / 2);
           const sun = getHorizontalPosition(Body.Sun, tonight.bestTime, observer);
-          expect(sun.altitude).toBeLessThan(-11.99);
+          expect(sun.altitude).toBeLessThan(-11.85);
           expect(tonight.altitude).toBeGreaterThanOrEqual(10);
           expect(tonight.altitude, `${cityId} ${id}`).toBeGreaterThan(highest - 0.05);
-          expect(tonight.altitude).toBeCloseTo(getAltitude(target, tonight.bestTime, city), 1);
+          // 半分鐘最多移動 0.13 度
+          expect(
+            Math.abs(tonight.altitude - getAltitude(target, tonight.bestTime, city)),
+          ).toBeLessThan(0.13);
         }
         expect(visibleCount).toBeGreaterThan(20);
       }

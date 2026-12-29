@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  addDays,
   findNextNight,
   getMilkyWayNight,
   getMilkyWayNights,
   getTonightDate,
 } from "../src/lib/astronomy/milky-way";
+import { addDays } from "../src/lib/calendar-date";
 import { resolveCity } from "../src/lib/cities";
 import { formatTime } from "../src/lib/format-time";
 

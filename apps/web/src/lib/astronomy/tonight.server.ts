@@ -1,4 +1,5 @@
 import {
+  type AstroTime,
   Body,
   Equator,
   Horizon,
@@ -11,7 +12,7 @@ import {
 } from "astronomy-engine";
 
 import type { City } from "@/lib/cities";
-import { getWallClock } from "@/lib/format-time";
+import { getWallClock, roundToMinute } from "@/lib/format-time";
 
 export type MoonPhaseName =
   | "new"
@@ -82,6 +83,11 @@ export const INTERMEDIATE_PHASES: MoonPhaseName[] = [
   "waningGibbous",
   "waningCrescent",
 ];
+
+/** 天文事件的時刻，四捨五入到分；沒有發生時為 null */
+export function toMinute(event: AstroTime | null): Date | null {
+  return event && new Date(roundToMinute(event.date.getTime()));
+}
 
 // 城市當地最近一次已過的正午
 export function getLatestNoon(now: Date, city: City): Date {
@@ -173,14 +179,19 @@ export function getVisiblePlanets(nightStart: Date, observer: Observer): Visible
       const { start, end } = getPlanetWindow(body, best.bestTime, darkStart, darkEnd, observer);
       if (end.getTime() - start.getTime() < MIN_PLANET_DURATION) continue;
     }
-    planets.push({ id, ...best, magnitude: Illumination(body, best.bestTime).mag });
+    planets.push({
+      id,
+      ...best,
+      bestTime: new Date(roundToMinute(best.bestTime.getTime())),
+      magnitude: Illumination(body, best.bestTime).mag,
+    });
   }
   return planets.sort((a, b) => a.bestTime.getTime() - b.bestTime.getTime());
 }
 
 function getMoon(now: Date, nightStart: Date, observer: Observer): NightTimes["moon"] {
   const searchRiseSet = (direction: 1 | -1) =>
-    SearchRiseSet(Body.Moon, observer, direction, nightStart, 1)?.date ?? null;
+    toMinute(SearchRiseSet(Body.Moon, observer, direction, nightStart, 1));
   return {
     phase: getMoonPhaseName(now),
     illumination: Illumination(Body.Moon, now).phase_fraction,
@@ -200,10 +211,18 @@ export function getTonight(now: Date, city: City): Tonight {
   const nightStart = getNightStart(now, city);
 
   const searchSun = (direction: 1 | -1) =>
-    SearchRiseSet(Body.Sun, observer, direction, nightStart, 1)?.date ?? null;
+    toMinute(SearchRiseSet(Body.Sun, observer, direction, nightStart, 1));
   const searchTwilight = (direction: 1 | -1) =>
-    SearchAltitude(Body.Sun, observer, direction, nightStart, 1, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE)
-      ?.date ?? null;
+    toMinute(
+      SearchAltitude(
+        Body.Sun,
+        observer,
+        direction,
+        nightStart,
+        1,
+        ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE,
+      ),
+    );
 
   return {
     sunset: searchSun(-1),
