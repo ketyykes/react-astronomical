@@ -138,6 +138,8 @@ export default {
       noDarkness: "Not visible from {{city}}, as the sky never gets fully dark",
       belowHorizon: "Not visible from {{city}}, below the horizon once the sky is dark",
       tooLow: "Not visible from {{city}}, less than 10° up once the sky is dark",
+      tooBrief:
+        "Not visible from {{city}}, at least 10° up for less than 5 minutes once it is dark",
     },
     season: {
       north: {

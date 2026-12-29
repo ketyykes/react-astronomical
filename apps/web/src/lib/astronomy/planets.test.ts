@@ -16,9 +16,16 @@ const BODIES: Record<PlanetId, Body> = {
   neptune: Body.Neptune,
 };
 const NIGHTS = ["taipei", "singapore", "sydney", "london", "new-york"].flatMap((cityId) =>
-  ["2026-12-28", "2027-02-11", "2027-04-20", "2027-06-21", "2027-08-25", "2027-11-08"].map(
-    (date) => [cityId, date] as const,
-  ),
+  [
+    "2026-12-28",
+    "2027-02-11",
+    "2027-04-20",
+    "2027-06-21",
+    "2027-08-25",
+    // 台北的金星在 5 分鐘門檻的兩側
+    "2027-11-08",
+    "2027-11-09",
+  ].map((date) => [cityId, date] as const),
 );
 
 function getAltitude(body: Body, date: Date, city: City) {
@@ -81,7 +88,8 @@ describe("行星當夜可見時段", () => {
       const samples = sampleDarkSky(planet.id, sunset!, sunrise!, city);
       const visible = samples.filter(({ altitude }) => altitude >= 10);
       if (!planet.isVisible) {
-        expect(visible, planet.id).toEqual([]);
+        // 不到 5 分鐘的時段最多取樣到一次
+        expect(visible.length, planet.id).toBeLessThanOrEqual(planet.reason === "tooBrief" ? 1 : 0);
         continue;
       }
 
@@ -92,7 +100,7 @@ describe("行星當夜可見時段", () => {
       expect(visible, planet.id).toEqual(
         samples.filter(({ time }) => time >= start - 1000 && time <= end + 1000),
       );
-      expect(start).toBeLessThan(end);
+      expect(end - start, planet.id).toBeGreaterThanOrEqual(5 * MINUTE);
       expect(bestTime).toBeGreaterThanOrEqual(start);
       expect(bestTime).toBeLessThanOrEqual(end);
       expect(planet.altitude).toBeGreaterThanOrEqual(
@@ -107,9 +115,6 @@ describe("行星當夜可見時段", () => {
       }
       if (coverage > 0.8) {
         expect(planet.period, planet.id).toBe("allNight");
-      } else if (visible.length === 0) {
-        // 時段短於取樣間隔，沒有取樣可供判斷
-        continue;
       } else if (
         visible[0] !== samples[0] &&
         visible.at(-1) !== samples.at(-1) &&
@@ -180,6 +185,8 @@ describe("看不到的原因", () => {
     // 水星離太陽約 19 度，天黑前已落下
     ["london", "2027-10-09", "mercury", "belowHorizon"],
     ["london", "2027-04-27", "neptune", "belowHorizon"],
+    // 金星在天色夠暗後只有 4 分多鐘還在 10 度以上
+    ["taipei", "2027-11-08", "venus", "tooBrief"],
   ] as const)("hidden_planet_has_reason %s %s %s %s", (cityId, date, id, reason) => {
     const city = resolveCity(cityId);
     const night = getPlanetNight(new Date(`${date}T12:00:00Z`), city);

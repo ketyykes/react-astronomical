@@ -78,7 +78,7 @@ export default {
   },
   list: {
     title: "How to find each planet tonight",
-    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
     telescope:
       "None of the five naked-eye planets needs a telescope. A small one adds Saturn's rings, Jupiter's four largest moons, and the phases of Venus, which look like those of the Moon.",
     periods: {
@@ -96,6 +96,8 @@ export default {
         "The sky never gets fully dark at this time of year, so a planet this faint is lost.",
       belowHorizon: "Below the horizon while the sky is dark enough.",
       tooLow: "Less than 10° above the horizon while the sky is dark enough.",
+      tooBrief:
+        "At least 10° above the horizon for less than 5 minutes while the sky is dark enough.",
     },
     magnitude: "Magnitude",
     magnitudeValue: "{{magnitude}}",
@@ -147,6 +149,8 @@ export default {
       noDarkness: "Not visible from {{city}}: the sky never gets fully dark at this time of year.",
       belowHorizon: "Not visible from {{city}}: below the horizon once the sky is dark enough.",
       tooLow: "Not visible from {{city}}: less than 10° up once the sky is dark enough.",
+      tooBrief:
+        "Not visible from {{city}}: at least 10° up for less than 5 minutes once the sky is dark enough.",
     },
     hiddenSummary_one: "{{count}} event you can't see from {{city}}",
     hiddenSummary_other: "{{count}} events you can't see from {{city}}",
@@ -173,7 +177,7 @@ export default {
     parade: {
       question: "What is a planet parade, and when is the next one?",
       answer:
-        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, for only a few minutes before dawn. Planets that appear at different times of the same night do not count.",
+        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, when all five are at least 10° up for only 2 to 5 minutes before dawn. Planets that appear at different times of the same night do not count.",
     },
   },
   sources: {
@@ -181,7 +185,7 @@ export default {
     engine:
       "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
     rules:
-      "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
+      "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible, but this limit does not apply to elongations or conjunctions. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
     weather:
       "The conclusion at the top and the cloud cover for each planet are based on the forecast from <met>MET Norway</met>, licensed under <license>CC BY 4.0</license>. The <stargazing>stargazing forecast</stargazing> explains how nights are rated.",
     limits:

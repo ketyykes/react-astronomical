@@ -60,7 +60,7 @@ export default {
     direction: "方位",
     altitude: "仰角",
     magnitude: "亮度",
-    empty: "今晚天色夠暗的期間，沒有行星升到仰角 10 度以上。",
+    empty: "今晚天色夠暗的期間，沒有行星在仰角 10 度以上停留滿 5 分鐘。",
     guide: "看每顆行星幾點在天上",
     map: "看行星現在在太陽系的哪裡",
   },

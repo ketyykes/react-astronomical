@@ -129,6 +129,7 @@ export default {
       noDarkness: "{{city}}看不到，整夜天色都不會全暗",
       belowHorizon: "{{city}}看不到，天色夠暗時在地平線下",
       tooLow: "{{city}}看不到，天色夠暗時仰角不到 10 度",
+      tooBrief: "{{city}}看不到，天色夠暗時仰角 10 度以上不到 5 分鐘",
     },
     season: {
       north: {

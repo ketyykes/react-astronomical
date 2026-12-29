@@ -65,7 +65,7 @@ export default {
     direction: "Direction",
     altitude: "Altitude",
     magnitude: "Magnitude",
-    empty: "No planet climbs above 10° while the sky is dark enough tonight.",
+    empty: "No planet stays above 10° for 5 minutes while the sky is dark enough tonight.",
     guide: "See when each planet is up",
     map: "See where the planets are in the solar system now",
   },
