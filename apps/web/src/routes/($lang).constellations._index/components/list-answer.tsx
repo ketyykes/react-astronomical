@@ -55,7 +55,7 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
   );
 }
 
-/** 容易認的星座，附上那時的方向；沒有建議的時段時，改附整晚位置最高的時刻 */
+/** 容易認的星座：現在的附上方向，雲最少的時段附上時刻與方向，其他時候附上整晚位置最高的時刻 */
 function HighlightLinks({
   list: { highlights, highlightPeriod },
   city,
@@ -69,14 +69,13 @@ function HighlightLinks({
 
   function getNote(index: number): string {
     const { bestTime, altitude, azimuth } = highlights[index];
+    const time = formatTime(bestTime, locale, city.timeZone);
     if (highlightPeriod === "night") {
-      const time = formatTime(bestTime, locale, city.timeZone);
       return index === 0 ? t("list.easy.highestAt", { time }) : time;
     }
-    if (altitude >= OVERHEAD_ALTITUDE) {
-      return t("list.easy.overhead");
-    }
-    return t("list.easy.direction", {
+    const place = altitude >= OVERHEAD_ALTITUDE ? "overhead" : "direction";
+    return t(`list.easy.${place}.${highlightPeriod}`, {
+      time,
       direction: t(`common:directions.${getDirectionKey(azimuth)}`),
     });
   }

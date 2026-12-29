@@ -104,15 +104,15 @@ export default {
   },
   list: {
     answer: "{{date}}這一晚，在{{city}}有 {{count}} 個星座升得夠高。",
-    // 每個星座後面以括號附註：night 是位置最高的時刻，window 與 now 是那時的方向
+    // 每個星座後面以括號附註：night 是位置最高的時刻，now 是方向，window 可能很長，時刻與方向都寫
     easy: {
       night: "最容易認的是<constellations/>。",
       window: "雲最少的時段，最容易認的是<constellations/>。",
       now: "現在最容易認的是<constellations/>。",
       note: "（{{note}}）",
       highestAt: "{{time}} 位置最高",
-      direction: "{{direction}}方",
-      overhead: "頭頂附近",
+      direction: { now: "{{direction}}方", window: "{{time}} 在{{direction}}方" },
+      overhead: { now: "頭頂附近", window: "{{time}} 在頭頂附近" },
     },
     scope: "下面先列今晚在天上的，再依季節列出其他的，全部共 88 個。",
     milkyWay: "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>。",

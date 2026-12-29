@@ -49,13 +49,14 @@ test("highlight_text_matches_its_period", () => {
   expect(render(noon, { stage: "before", verdict: null, window: null })).toMatch(
     /^12月29日這一晚，在台北有 61 個星座升得夠高。最容易認的是獵戶座（23:0\d 位置最高）、仙后座（18:2\d）和天鵝座（18:0\d）。$/,
   );
-  // 雲最少的時段與現在：附上方向
+  // 雲最少的時段可能很長，方向要連時刻一起寫
   expect(render(noon, { stage: "before", verdict: "mixed", window })).toMatch(
-    /升得夠高。雲最少的時段，最容易認的是大熊座（北方）、獅子座（頭頂附近）和雙子座（西方）。$/,
+    /升得夠高。雲最少的時段，最容易認的是大熊座（04:\d\d 在北方）、獅子座（04:\d\d 在頭頂附近）和雙子座（04:00 在西方）。$/,
   );
   expect(render(noon, { stage: "before", verdict: "mixed", window }, "en")).toMatch(
-    /The easiest to spot during the clearest time: Ursa Major \(north\), Leo \(overhead\), and Gemini \(west\)\.$/,
+    /The easiest to spot during the clearest time: Ursa Major \(north at 04:\d\d\), Leo \(overhead at 04:\d\d\), and Gemini \(west at 04:00\)\.$/,
   );
+  // 現在的只需要方向
   expect(
     render("2026-12-30T00:30:00+08:00", { stage: "during", verdict: "clear", window: null }),
   ).toMatch(/升得夠高。現在最容易認的是獵戶座（西南方）、大熊座（東北方）和獅子座（東方）。$/);

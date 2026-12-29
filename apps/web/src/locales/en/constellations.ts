@@ -110,8 +110,8 @@ export default {
       now: "The easiest to spot right now: <constellations/>.",
       note: " ({{note}})",
       highestAt: "highest at {{time}}",
-      direction: "{{direction}}",
-      overhead: "overhead",
+      direction: { now: "{{direction}}", window: "{{direction}} at {{time}}" },
+      overhead: { now: "overhead", window: "overhead at {{time}}" },
     },
     scope:
       "The list starts with the ones that are up tonight, then goes through the other seasons. All 88 are here.",

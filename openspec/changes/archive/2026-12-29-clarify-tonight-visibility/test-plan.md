@@ -81,7 +81,7 @@
 | `night_highlights_are_still_up`               | 半夜造訪                               | 台北半夜 → 推薦的星座現在都在 25 度以上，不含天鵝座；不足三個時只列出符合的                      | 夜裡的答案       | unit |
 | `highlights_fit_the_clearest_window`          | 推薦的星座配合雲最少的時段             | 台北 04:00 到 05:44 → 大熊座、獅子座、雙子座，時刻都在這段時間裡；整晚放晴時和沒有建議時段時相同 | 推薦要和結論一致 | unit |
 | `cloudy_night_highlights_wait_for_the_window` | 推薦的星座配合雲最少的時段、半夜造訪   | 現在多半看不到、凌晨 4 點起雲較少 → 推薦那段時間的；要看運氣時仍說現在的                         | 推薦要和結論一致 | unit |
-| `highlight_text_matches_its_period`           | 今晚看得到、推薦的星座配合雲最少的時段 | 沒有建議時段時附最高的時刻；雲最少的時段與現在附方向，中英文皆是                                 | 說法要對應依據   | unit |
+| `highlight_text_matches_its_period`           | 今晚看得到、推薦的星座配合雲最少的時段 | 沒有建議時段時附最高的時刻；雲最少的時段附時刻與方向，現在附方向，中英文皆是                     | 說法要對應依據   | unit |
 | `constellation_filter_matches_names`          | 依名稱篩選                             | 既有測試維持通過                                                                                 | 既有行為         | e2e  |
 
 ## milky-way-guide
