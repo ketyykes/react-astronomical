@@ -42,6 +42,22 @@ test("english_brand_links_to_english_home", async ({ page }) => {
   ).toHaveAttribute("href", "/en");
 });
 
+test("brand_link_keeps_city", async ({ page }) => {
+  const banner = page.getByRole("banner");
+  for (const [path, name, home] of [
+    ["/planets", /^觀天/, "/"],
+    ["/en/planets?city=tokyo", "Skywell", "/en?city=tokyo"],
+    ["/planets?city=tokyo", /^觀天/, "/?city=tokyo"],
+  ] as const) {
+    await page.goto(path);
+    await expect(banner.getByRole("link", { name }), path).toHaveAttribute("href", home);
+  }
+
+  await banner.getByRole("link", { name: /^觀天/ }).click();
+  await expect(page).toHaveURL("/?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("東京");
+});
+
 test("not_found_page_keeps_shell", async ({ page }) => {
   const response = await page.goto("/not/a/page");
 
