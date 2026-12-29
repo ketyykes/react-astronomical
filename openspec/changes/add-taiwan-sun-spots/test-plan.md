@@ -6,7 +6,7 @@
 
 | Test name                              | Scenario             | Assertion                                                     | Why first                | Tier |
 | -------------------------------------- | -------------------- | ------------------------------------------------------------- | ------------------------ | ---- |
-| `sighting_matches_alishan_timetable`   | 和祝山的時刻表相符   | 72 筆的中位數差小於 1.5 分鐘，最多小於 6 分鐘                 | 唯一有官方全年數字的地點 | unit |
+| `sighting_matches_alishan_timetable`   | 和祝山的時刻表相符   | 72 筆的中位數差小於 1.5 分鐘，最多 6 分鐘                 | 唯一有官方全年數字的地點 | unit |
 | `sighting_matches_museum_at_the_coast` | 前方是海             | 三仙台、太麻里、龍磐公園、三貂角和天文館相差 1 分鐘內         | 沒有遮擋時要和官方相同   | unit |
 | `horizon_matches_known_peaks`          | 稜線和山峰的位置相符 | 四座山的仰角和天際線相差不到 0.3 度                           | 獨立於太陽的核對         | unit |
 | `summit_sees_the_sun_earlier`          | 站得高看得早         | 玉山比海平面早 5 分鐘以上，另以 Astronomy Engine 計算俯角核對 | 折射與曲率的方向容易寫反 | unit |

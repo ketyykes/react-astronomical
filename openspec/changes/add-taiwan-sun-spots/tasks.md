@@ -2,11 +2,11 @@
 
 ## 1. 天際線與時刻
 
-- [ ] 1.1 產生資料：`scripts/generate-sun-horizons.ts`、地點與山峰清單、`horizon-data.json`
-- [ ] 1.2 RED: write tests `horizon_matches_known_peaks`, `sighting_matches_alishan_timetable`, `sighting_matches_museum_at_the_coast`, `summit_sees_the_sun_earlier`
-- [ ] 1.3 GREEN: `lib/sun-spots/`
-- [ ] 1.4 RED: write tests `layered_forecast_is_parsed`, `clouds_below_the_summit_are_not_in_the_way`, `clouds_only_for_forecast_days`
-- [ ] 1.5 GREEN: 分層雲量與判斷
+- [x] 1.1 產生資料：`scripts/generate-sun-horizons.ts`、地點與山峰清單、`horizon-data.json`
+- [x] 1.2 RED: write tests `horizon_matches_known_peaks`, `sighting_matches_alishan_timetable`, `sighting_matches_museum_at_the_coast`, `summit_sees_the_sun_earlier`
+- [x] 1.3 GREEN: `lib/sun-spots/`
+- [x] 1.4 RED: write tests `layered_forecast_is_parsed`, `clouds_below_the_summit_are_not_in_the_way`, `clouds_only_for_forecast_days`
+- [x] 1.5 GREEN: 分層雲量與判斷
 
 ## 2. 頁面
 
