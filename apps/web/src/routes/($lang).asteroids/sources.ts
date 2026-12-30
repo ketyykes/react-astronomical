@@ -22,6 +22,9 @@ export const SOURCES = {
     "https://www.esa.int/Space_Safety/Planetary_Defence/Ramses_ESA_s_mission_to_asteroid_Apophis",
   ramsesAssembly:
     "https://www.esa.int/Space_Safety/Planetary_Defence/First_switch_on_for_ESA-JAXA_Ramses_asteroid_mission",
+  yr4Nasa:
+    "https://science.nasa.gov/blogs/planetary-defense/2026/03/05/new-nasa-asteroid-observations-eliminate-chance-of-2032-lunar-impact/",
+  yr4Esa: "https://www.esa.int/articles/asteroid-2024-yr4-will-not-impact-the-moon",
   osirisApex: "https://science.nasa.gov/mission/osiris-apex/",
 } as const;
 

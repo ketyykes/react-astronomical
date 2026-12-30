@@ -2,12 +2,15 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FutureMissions } from "@/components/future-missions";
 import { LandingExplorer } from "@/components/globe/landing-explorer";
 import { LandingList } from "@/components/globe/landing-list";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getLandingPage } from "@/lib/landings/landing-page.server";
+import { getFutureMissions } from "@/lib/missions/future-missions";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/future-missions";
 import "@/locales/texts/landings";
 import "@/locales/texts/moon";
 import "@/locales/texts/moon-landings";
@@ -21,7 +24,11 @@ const DEFAULT_SITE = "apollo-11";
 
 export function loader({ params }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  return getLandingPage("moon", locale, new Date());
+  const now = new Date();
+  return {
+    ...getLandingPage("moon", locale, now),
+    future: getFutureMissions("moon", now),
+  };
 }
 
 // 選取任務只改變查詢參數，資料都已經在手上，不必等伺服器
@@ -69,6 +76,7 @@ export default function MoonLandings({ loaderData }: Route.ComponentProps) {
         <MoonLandingsAnswer missions={missions} dataDate={dataDate} />
       </LandingExplorer>
       <LandingList title={t("list")} missions={missions} selectedId={selected.id} />
+      <FutureMissions topic="moon" ids={loaderData.future} />
       <MoonLandingsFaq />
       <MoonLandingsSources dataDate={dataDate} />
     </div>

@@ -11,6 +11,7 @@ import developers from "./developers";
 import eclipses from "./eclipses";
 import events from "./events";
 import exoplanets from "./exoplanets";
+import futureMissions from "./future-missions";
 import gravity from "./gravity";
 import history from "./history";
 import home from "./home";
@@ -58,6 +59,7 @@ export default {
   eclipses,
   events,
   exoplanets,
+  "future-missions": futureMissions,
   gravity,
   history,
   home,

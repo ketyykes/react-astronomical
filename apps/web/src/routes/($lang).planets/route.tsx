@@ -12,6 +12,7 @@ import { getTonightDate } from "@/lib/astronomy/moon.server";
 import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
+import { getRetrogrades } from "@/lib/astronomy/retrogrades.server";
 import {
   getPlanetsTonight,
   getPlanetsWithoutState,
@@ -37,7 +38,10 @@ import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
+import { Retrogrades } from "./components/retrogrades";
 
+// 水星一年逆行三、四次，列出約一年
+const MERCURY_RETROGRADES = 4;
 const LINK_CLASS =
   "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
@@ -60,6 +64,7 @@ export async function loader({ url }: Route.LoaderArgs) {
       planets: getPlanetsWithoutState(night.planets),
       approaches: getNextApproaches(now, city),
       events: getUpcomingPlanetEvents(now, city),
+      retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
     };
   }
 
@@ -81,6 +86,7 @@ export async function loader({ url }: Route.LoaderArgs) {
     planets: getPlanetsTonight(now, city, night.planets, outlook, forecast),
     approaches: getNextApproaches(now, city),
     events,
+    retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
   };
 }
 
@@ -106,7 +112,8 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Planets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["planets", "cities"]);
   const { locale } = useLocale();
-  const { city, now, tonight, date, night, outlook, planets, approaches, events } = loaderData;
+  const { city, now, tonight, date, night, outlook, planets, approaches, events, retrogrades } =
+    loaderData;
   const getCityPath = useCityPath();
   const [selected, setDate] = useDateParam(date, tonight);
 
@@ -166,6 +173,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
       <PlanetList planets={planets} isTonight={outlook !== null} city={city} />
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
+      <Retrogrades retrogrades={retrogrades} now={now} city={city} />
       <PlanetFaq />
       <PlanetSources />
     </div>

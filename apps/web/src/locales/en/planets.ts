@@ -177,6 +177,16 @@ export default {
     warning:
       "Never point a telescope or binoculars near the Sun to look for a planet. The moment the Sun enters the view, it causes <safety>instant, severe eye injury</safety>. For planets at dawn or dusk, put the telescope away before sunrise, or wait until the Sun has fully set.",
   },
+  retrograde: {
+    title: "When is Mercury retrograde?",
+    note: "Dates are local to {{city}}. For the other planets, the current or next period is listed.",
+    now: "Mercury is retrograde now, until {{end}}.",
+    next: "Mercury is next retrograde from {{start}} to {{end}}.",
+    explain:
+      "Mercury does not really go backward: <earthsky>retrograde motion is an illusion seen from Earth</earthsky>. Mercury circles the Sun faster than we do, and each time it overtakes us on the inside it seems to move the other way against the stars for a while. That is an ordinary event that happens three or four times a year, and Mercury is mostly close to the Sun at these times and hard to see. For the outer planets, such as Mars and Jupiter, it is the other way round: they go retrograde when Earth overtakes them, just as a car you overtake seems to slide back.",
+    range: "{{start}} to {{end}}",
+    ongoing: "{{start}} to {{end}} (retrograde now)",
+  },
   faq: {
     title: "Common questions",
     venusOrJupiter: {
@@ -203,7 +213,7 @@ export default {
   sources: {
     title: "Sources and limits",
     engine:
-      "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool.",
+      "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool. Retrograde periods are calculated in advance in the same way, as the time a planet moves from east to west along the ecliptic as seen from the center of Earth.",
     rules:
       "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
     weather:

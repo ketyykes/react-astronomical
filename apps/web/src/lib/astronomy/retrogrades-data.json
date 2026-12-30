@@ -1,0 +1,417 @@
+[
+  {
+    "planet": "uranus",
+    "start": "2025-09-06T04:42Z",
+    "end": "2026-02-04T02:18Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2025-11-11T16:45Z",
+    "end": "2026-03-11T03:27Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2026-02-26T06:48Z",
+    "end": "2026-03-20T19:35Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2026-06-29T17:38Z",
+    "end": "2026-07-23T22:57Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2026-07-07T11:21Z",
+    "end": "2026-12-12T22:14Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2026-07-26T19:58Z",
+    "end": "2026-12-10T23:23Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2026-09-10T18:41Z",
+    "end": "2027-02-08T12:23Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2026-10-03T07:10Z",
+    "end": "2026-11-14T00:21Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2026-10-24T07:15Z",
+    "end": "2026-11-13T15:53Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2026-12-13T00:59Z",
+    "end": "2027-04-13T02:14Z"
+  },
+  {
+    "planet": "mars",
+    "start": "2027-01-10T13:01Z",
+    "end": "2027-04-01T14:11Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2027-02-09T17:36Z",
+    "end": "2027-03-03T12:36Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2027-06-10T18:20Z",
+    "end": "2027-07-04T19:41Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2027-07-09T22:50Z",
+    "end": "2027-12-15T09:43Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2027-08-09T17:53Z",
+    "end": "2027-12-24T02:50Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2027-09-15T09:15Z",
+    "end": "2028-02-12T23:40Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2027-10-07T14:40Z",
+    "end": "2027-10-28T14:11Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2028-01-12T08:49Z",
+    "end": "2028-05-13T19:58Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2028-01-24T11:04Z",
+    "end": "2028-02-14T12:40Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2028-05-10T23:02Z",
+    "end": "2028-06-22T22:14Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2028-05-21T08:40Z",
+    "end": "2028-06-14T06:07Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2028-07-11T13:18Z",
+    "end": "2028-12-16T20:56Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2028-08-22T22:17Z",
+    "end": "2029-01-05T12:32Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2028-09-19T00:06Z",
+    "end": "2029-02-16T10:50Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2028-09-19T16:31Z",
+    "end": "2028-10-11T10:30Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2029-01-07T07:57Z",
+    "end": "2029-01-27T18:38Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2029-02-10T13:09Z",
+    "end": "2029-06-13T21:08Z"
+  },
+  {
+    "planet": "mars",
+    "start": "2029-02-14T08:14Z",
+    "end": "2029-05-05T18:58Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2029-05-01T23:11Z",
+    "end": "2029-05-25T19:16Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2029-07-14T02:13Z",
+    "end": "2029-12-19T08:19Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2029-09-02T12:15Z",
+    "end": "2029-09-25T02:03Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2029-09-06T08:33Z",
+    "end": "2030-01-19T03:51Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2029-09-23T16:17Z",
+    "end": "2030-02-20T23:23Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2029-12-16T23:49Z",
+    "end": "2030-01-26T21:34Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2029-12-22T05:50Z",
+    "end": "2030-01-11T05:45Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2030-03-13T14:37Z",
+    "end": "2030-07-15T01:26Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2030-04-13T02:28Z",
+    "end": "2030-05-06T20:19Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2030-07-16T16:53Z",
+    "end": "2030-12-21T20:59Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2030-08-16T01:23Z",
+    "end": "2030-09-08T09:23Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2030-09-20T21:38Z",
+    "end": "2031-02-02T02:21Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2030-09-28T08:22Z",
+    "end": "2031-02-25T11:38Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2030-12-06T02:45Z",
+    "end": "2030-12-25T21:18Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2031-03-26T00:48Z",
+    "end": "2031-04-18T11:15Z"
+  },
+  {
+    "planet": "mars",
+    "start": "2031-03-29T00:36Z",
+    "end": "2031-06-13T11:52Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2031-04-15T12:08Z",
+    "end": "2031-08-16T04:57Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2031-07-19T06:42Z",
+    "end": "2031-12-24T08:07Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2031-07-20T17:11Z",
+    "end": "2031-09-01T17:56Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2031-07-29T06:48Z",
+    "end": "2031-08-22T04:26Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2031-10-03T02:25Z",
+    "end": "2032-03-01T01:32Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2031-10-05T10:52Z",
+    "end": "2032-02-16T07:12Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2031-11-19T21:13Z",
+    "end": "2031-12-09T16:26Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2032-03-07T16:24Z",
+    "end": "2032-03-30T14:30Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2032-05-19T14:47Z",
+    "end": "2032-09-17T19:56Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2032-07-10T02:29Z",
+    "end": "2032-08-03T06:58Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2032-07-20T20:34Z",
+    "end": "2032-12-25T21:14Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2032-10-06T19:58Z",
+    "end": "2033-03-05T14:59Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2032-10-18T22:17Z",
+    "end": "2033-03-01T16:06Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2032-11-02T11:56Z",
+    "end": "2032-11-22T14:01Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2033-02-18T21:18Z",
+    "end": "2033-03-13T02:59Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2033-02-27T15:42Z",
+    "end": "2033-04-10T15:31Z"
+  },
+  {
+    "planet": "mars",
+    "start": "2033-05-26T23:48Z",
+    "end": "2033-08-01T14:22Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2033-06-21T10:14Z",
+    "end": "2033-07-15T14:14Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2033-06-25T21:53Z",
+    "end": "2033-10-23T07:20Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2033-07-23T10:33Z",
+    "end": "2033-12-28T07:53Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2033-10-11T15:47Z",
+    "end": "2034-03-10T06:39Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2033-10-16T22:05Z",
+    "end": "2033-11-06T12:39Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2033-11-02T06:56Z",
+    "end": "2034-03-16T02:32Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2034-02-02T11:21Z",
+    "end": "2034-02-23T22:57Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2034-06-02T05:17Z",
+    "end": "2034-06-26T05:30Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2034-07-25T22:55Z",
+    "end": "2034-12-30T20:19Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2034-08-03T03:39Z",
+    "end": "2034-11-29T02:26Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2034-09-30T03:00Z",
+    "end": "2034-10-21T10:24Z"
+  },
+  {
+    "planet": "venus",
+    "start": "2034-09-30T19:37Z",
+    "end": "2034-11-11T13:58Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2034-10-16T10:32Z",
+    "end": "2035-03-14T21:30Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2034-11-16T12:01Z",
+    "end": "2035-03-30T13:00Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2035-01-17T06:44Z",
+    "end": "2035-02-07T01:24Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2035-05-13T18:45Z",
+    "end": "2035-06-06T14:47Z"
+  },
+  {
+    "planet": "neptune",
+    "start": "2035-07-28T12:44Z",
+    "end": "2036-01-02T06:49Z"
+  },
+  {
+    "planet": "mars",
+    "start": "2035-08-15T10:09Z",
+    "end": "2035-10-15T08:34Z"
+  },
+  {
+    "planet": "jupiter",
+    "start": "2035-09-09T14:19Z",
+    "end": "2036-01-05T04:01Z"
+  },
+  {
+    "planet": "mercury",
+    "start": "2035-09-13T02:24Z",
+    "end": "2035-10-05T04:56Z"
+  },
+  {
+    "planet": "uranus",
+    "start": "2035-10-21T07:55Z",
+    "end": "2036-03-18T15:18Z"
+  },
+  {
+    "planet": "saturn",
+    "start": "2035-11-30T11:16Z",
+    "end": "2036-04-12T22:36Z"
+  }
+]

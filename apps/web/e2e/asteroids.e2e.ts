@@ -99,7 +99,7 @@ test("asteroid_page_answers_directly", async ({ browser, page, request, baseURL 
     "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2014%20BP",
   );
   const faq = plain.getByRole("region", { name: "常見問題" });
-  await expect(faq.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(faq.getByRole("heading", { level: 3 })).toHaveCount(5);
   for (const answer of await faq.locator("h3 + p").all()) {
     await expect(answer.locator('a[href^="https://"]').first()).toBeVisible();
   }

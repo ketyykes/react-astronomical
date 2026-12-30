@@ -78,6 +78,16 @@ export default {
     speedValue: "{{value}} km/s",
     showInChart: "Show {{name}} on the chart",
   },
+  large: {
+    title: "Which large asteroids come close by 2036?",
+    note: "Known asteroids roughly 140 meters wide or more that come within 2.6 lunar distances of Earth from 2027 to 2036. Dates are in UTC. Where the orbit is uncertain, the date is marked “around” and the distance is a range. Queried from JPL on {{date}}.",
+    next: "The first is 1999 AN10, closest at 07:10 UTC on August 7, 2027. It passes about as far away as the Moon and will not hit Earth. That is daytime in Taiwan, but it can be seen from there the same evening. According to <horizons>JPL's ephemeris</horizons>, from Taipei it is 25° up in the east-northeast at 20:00 and almost overhead at midnight, at magnitude 8 to 9. That is too faint for the naked eye, so use binoculars. It moves fast, about the width of a full Moon in 5 minutes, so you need a chart that shows its position at each time.",
+    distance: "{{value}} lunar distances at its closest",
+    size: "{{size}} wide",
+    about: "about {{size}} m",
+    around: "around {{date}}",
+    apophis: "Apophis",
+  },
   apophis: {
     title: "Will Apophis hit Earth in 2029?",
     note: "Apophis is asteroid number 99942. It was discovered in 2004.",
@@ -127,6 +137,11 @@ export default {
       answer:
         "Yes, but most are small and harmless. <facts>A 10-meter asteroid hits about once a decade, and a 140-meter one about every 20,000 years</facts>. According to NASA, <overview>no known asteroid larger than 140 meters has a significant chance of hitting Earth in the next 100 years</overview>. Those that can't be ruled out completely are listed in <sentry>JPL's impact risk table</sentry>.",
     },
+    yr4: {
+      question: "Will 2024 YR4 hit Earth or the Moon?",
+      answer:
+        "Neither. When it was found, it was the most worrying asteroid discovered in 20 years. <esa>An Earth impact was soon ruled out, but a 4% chance of hitting the Moon on December 22, 2032, remained</esa>. In March 2026, <nasa>NASA ruled that out too, using observations from the Webb telescope</nasa>.",
+    },
     danger: {
       question: "How big does an asteroid have to be to be dangerous?",
       answer:
@@ -151,6 +166,6 @@ export default {
     limits:
       "Newly discovered asteroids have few observations, so their times and distances may change, and new ones are added all the time. The ranges shown are 3 standard deviations. Asteroids with very uncertain orbits may be missing from this list. For any that could hit Earth, see <sentry>JPL's impact risk table</sentry>.",
     time: "JPL gives times in TDB, which runs about 69 seconds ahead of UTC. We convert them, so ours can differ from JPL's pages by about a minute.",
-    size: "Sizes are estimated from brightness, <size>assuming the surface reflects 5% to 25% of sunlight</size>. They are not measurements.",
+    size: "For the 60-day list, sizes are estimated from brightness, <size>assuming the surface reflects 5% to 25% of sunlight</size>. They are not measurements.",
   },
 } satisfies typeof zhTW;

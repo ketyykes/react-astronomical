@@ -8,6 +8,7 @@ const QUESTIONS = {
     overview: SOURCES.planetaryDefense,
     sentry: SOURCES.sentry,
   },
+  yr4: { nasa: SOURCES.yr4Nasa, esa: SOURCES.yr4Esa },
   danger: {
     facts: SOURCES.asteroidFacts,
     burn: SOURCES.fastFacts,
