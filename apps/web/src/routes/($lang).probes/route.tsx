@@ -1,9 +1,12 @@
 import { useTranslation } from "react-i18next";
 
+import { FutureMissions } from "@/components/future-missions";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getProbeStatuses } from "@/lib/astronomy/probes.server";
+import { getFutureMissions } from "@/lib/missions/future-missions";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
+import "@/locales/texts/future-missions";
 import "@/locales/texts/probes";
 
 import type { Route } from "./+types/route";
@@ -17,7 +20,7 @@ import { SunOdometer } from "./components/sun-odometer";
 
 export function loader() {
   const now = new Date();
-  return { now, probes: getProbeStatuses(now) };
+  return { now, probes: getProbeStatuses(now), future: getFutureMissions("probes", now) };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -59,6 +62,7 @@ export default function Probes({ loaderData }: Route.ComponentProps) {
       <ProbeMap probes={probes} />
       <ProbeList probes={probes} now={now} />
       <MessageTimeline probe={voyager1} />
+      <FutureMissions topic="probes" ids={loaderData.future} />
       <ProbeFaq />
       <ProbeSources />
     </div>

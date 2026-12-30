@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
+import { FutureMissions } from "@/components/future-missions";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import {
   getLaunchWindows,
@@ -10,9 +11,11 @@ import {
   getOrbitSamples,
 } from "@/lib/astronomy/mars.server";
 import { resolveCity } from "@/lib/cities";
+import { getFutureMissions } from "@/lib/missions/future-missions";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
+import "@/locales/texts/future-missions";
 import "@/locales/texts/mars";
 import "@/locales/texts/mars-landings";
 import "@/locales/texts/sky";
@@ -58,6 +61,7 @@ export function loader({ url }: Route.LoaderArgs) {
     viewing: getMarsViewing(now, status, oppositions[0]),
     nights: getMarsNights(now, oppositions[0].time, city),
     oppositions,
+    future: getFutureMissions("mars", now),
     recentWindow: windows.find(({ date }) => date <= now),
     launchWindows: upcomingWindows.slice(0, WINDOW_COUNT),
     orbit: {
@@ -124,6 +128,7 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
       />
       <OppositionTable oppositions={oppositions} />
       <MarsMissions />
+      <FutureMissions topic="mars" ids={loaderData.future} />
       <LaunchWindows windows={launchWindows} recentWindow={recentWindow} />
       <MarsCalculator />
       <MarsClock now={orbit.now} />
