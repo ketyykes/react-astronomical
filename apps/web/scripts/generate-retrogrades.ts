@@ -1,4 +1,5 @@
 // 重新產生 2026–2035 年的行星逆行期間 src/lib/astronomy/retrogrades-data.json
+// 2034 年底起金星沒有下一次、2035 年 10 月起整個區塊不顯示，在那之前要把下面的年份往後延
 // 在儲存庫任一位置執行：node apps/web/scripts/generate-retrogrades.ts，再以 vp check --fix 整理資料檔的格式
 import { writeFileSync } from "node:fs";
 

@@ -80,7 +80,7 @@ export default {
   },
   large: {
     title: "Which large asteroids come close by 2036?",
-    note: "Known asteroids roughly 140 meters wide or more that come within 2.6 lunar distances of Earth from 2027 to 2036. Dates are in UTC; where the uncertainty is large, a range is given. Queried from JPL on {{date}}.",
+    note: "Known asteroids roughly 140 meters wide or more that come within 2.6 lunar distances of Earth from 2027 to 2036. Dates are in UTC. Where the orbit is uncertain, the date is marked “around” and the distance is a range. Queried from JPL on {{date}}.",
     next: "The first is 1999 AN10, closest at 07:10 UTC on August 7, 2027. It passes about as far away as the Moon and will not hit Earth. That is daytime in Taiwan, but it can be seen from there the same evening. According to <horizons>JPL's ephemeris</horizons>, from Taipei it is 25° up in the east-northeast at 20:00 and almost overhead at midnight, at magnitude 8 to 9. That is too faint for the naked eye, so use binoculars. It moves fast, about the width of a full Moon in 5 minutes, so you need a chart that shows its position at each time.",
     distance: "{{value}} lunar distances at its closest",
     size: "{{size}} wide",

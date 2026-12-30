@@ -192,7 +192,7 @@ export const FUTURE_MISSIONS = [
     id: "lucy",
     order: "2027-08",
     topics: ["probes"],
-    until: "2027-09-14",
+    until: "2027-09-15",
     sourceUrl: "https://science.nasa.gov/mission/lucy/",
   },
   {

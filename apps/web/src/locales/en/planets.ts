@@ -183,7 +183,7 @@ export default {
     now: "Mercury is retrograde now, until {{end}}.",
     next: "Mercury is next retrograde from {{start}} to {{end}}.",
     explain:
-      "Mercury does not really go backward. It circles the Sun faster than Earth, and each time it overtakes us on the inside, <earthsky>it seems to move the other way against the stars for a while. This is an illusion caused by our point of view</earthsky>, just as a car you overtake seems to slide back. For astronomers it is an ordinary event that happens three or four times a year. Mercury is mostly close to the Sun at these times and hard to see.",
+      "Mercury does not really go backward: <earthsky>retrograde motion is an illusion seen from Earth</earthsky>. Mercury circles the Sun faster than we do, and each time it overtakes us on the inside it seems to move the other way against the stars for a while. That is an ordinary event that happens three or four times a year, and Mercury is mostly close to the Sun at these times and hard to see. For the outer planets, such as Mars and Jupiter, it is the other way round: they go retrograde when Earth overtakes them, just as a car you overtake seems to slide back.",
     range: "{{start}} to {{end}}",
     ongoing: "{{start}} to {{end}} (retrograde now)",
   },

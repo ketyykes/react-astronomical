@@ -36,7 +36,7 @@ function render(time: string, cityId: CityId = "taipei", locale: Locale = "zh-TW
 test("planets_page_explains_retrograde", () => {
   const taipei = render("2026-12-30T12:00:00+08:00");
   expect(taipei).toContain("下一次水星逆行是 2027年2月10日到 3月3日。");
-  expect(taipei).toContain("水星並沒有真的倒退");
+  expect(taipei).toContain("水星並沒有真的倒退，逆行是從地球看出去的錯覺");
   expect(taipei).toContain("木星2026年12月13日到 2027年4月13日（正在逆行）");
   expect(taipei).toContain("火星2027年1月10日到 4月1日");
 
