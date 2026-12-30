@@ -28,13 +28,19 @@ export function SiteFooter() {
         <h2 id={`${ALL_PAGES_ID}-title`} className="sr-only">
           {t("nav.allPages")}
         </h2>
+        <a
+          href="#top"
+          className="col-span-full justify-self-start py-1.5 underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("footer.backToTop")}
+        </a>
         {NAV_CATEGORIES.map((category) => (
           <section key={category.key}>
             <h3 className="text-muted-foreground">{t(`nav.categories.${category.key}`)}</h3>
             <NavLinks
               category={category}
               className="mt-2"
-              linkClassName="inline-block py-1.5 decoration-border underline-offset-4 outline-ring hover:underline focus-visible:outline-2 aria-[current=page]:underline aria-[current=page]:decoration-primary"
+              linkClassName="inline-block py-1.5 decoration-input underline-offset-4 outline-ring hover:underline focus-visible:outline-2 aria-[current=page]:underline aria-[current=page]:decoration-primary"
             />
           </section>
         ))}
@@ -49,7 +55,7 @@ export function SiteFooter() {
                 <Link
                   key={page}
                   to={getCityPath(`/${page}`)}
-                  className="underline decoration-border underline-offset-4 hover:decoration-current"
+                  className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
                   {t(`footer.${page}`)}
                 </Link>
@@ -64,7 +70,7 @@ export function SiteFooter() {
                   <a
                     href={url}
                     rel="noreferrer"
-                    className="underline decoration-border underline-offset-4 hover:decoration-current"
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   >
                     {t(`footer.${key}Source`)}
                   </a>

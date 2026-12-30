@@ -25,7 +25,7 @@ export function NextLaunchFacts({ launch }: { launch: Launch }) {
       </dl>
       {missionDescription && (
         <details className="mt-6">
-          <summary className="w-fit cursor-pointer underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
+          <summary className="w-fit cursor-pointer underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
             {t("facts.description")}
           </summary>
           <p

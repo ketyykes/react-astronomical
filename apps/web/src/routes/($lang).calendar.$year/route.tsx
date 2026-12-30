@@ -109,7 +109,7 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
         </p>
         <Link
           to={getCityPath(`/moon/${year}`)}
-          className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 print:hidden"
+          className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 print:hidden"
         >
           {t("year.fullMoons", { year })}
         </Link>

@@ -14,7 +14,7 @@ import {
 } from "@/lib/missions/future-missions";
 
 const LINK_CLASS =
-  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 const TOPIC_PATHS = { moon: "/moon-landings", mars: "/mars", probes: "/probes" } as const;
 const TOPICS = Object.keys(TOPIC_PATHS) as (keyof typeof TOPIC_PATHS)[];
 const SAMPLE_RETURN_URL = "https://science.nasa.gov/mission/mars-sample-return/";

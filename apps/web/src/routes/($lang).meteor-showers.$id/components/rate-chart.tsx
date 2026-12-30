@@ -68,7 +68,7 @@ export function RateChart({ details, city }: { details: ShowerDetails; city: Cit
         </p>
       )}
       <details className="mt-4 border-t pt-4">
-        <summary className="w-fit cursor-pointer py-1 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
+        <summary className="w-fit cursor-pointer py-1 underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
           {t("detail.chart.details")}
         </summary>
         <RateTable hours={hours} city={city} />

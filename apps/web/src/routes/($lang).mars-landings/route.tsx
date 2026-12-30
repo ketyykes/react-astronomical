@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LandingExplorer } from "@/components/globe/landing-explorer";
 import { LandingList } from "@/components/globe/landing-list";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
@@ -9,7 +8,6 @@ import { getLandingPage } from "@/lib/landings/landing-page.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/landings";
-import "@/locales/texts/mars";
 import "@/locales/texts/mars-landings";
 
 import type { Route } from "./+types/route";
@@ -31,7 +29,7 @@ export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFuncti
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  const { common, mars, "mars-landings": landings } = resources[locale];
+  const { common, "mars-landings": landings } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/mars-landings";
 
@@ -43,14 +41,13 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: landings.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: mars.name, path: "/mars" },
       { name: landings.name, path },
     ]),
   });
 }
 
 export default function MarsLandings({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["mars-landings", "mars"]);
+  const { t } = useTranslation("mars-landings");
   const [searchParams] = useSearchParams();
   const { missions, sun, dataDate } = loaderData;
   const requested = searchParams.get("site");
@@ -61,7 +58,6 @@ export default function MarsLandings({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <LandingExplorer body="mars" missions={missions} selected={selected} sun={sun}>
         <div className="space-y-3">
-          <Breadcrumbs parent={{ path: "/mars", name: t("mars:name") }} current={t("name")} />
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>

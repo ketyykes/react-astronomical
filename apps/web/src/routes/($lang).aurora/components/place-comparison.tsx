@@ -88,7 +88,7 @@ function PlaceRow({
           aria-current={isSelected ? "true" : undefined}
           className="group block py-2 outline-ring focus-visible:outline-2"
         >
-          <span className="font-bold underline decoration-border underline-offset-4 group-hover:decoration-current group-aria-[current=true]:decoration-primary group-aria-[current=true]:decoration-2">
+          <span className="font-bold underline decoration-input underline-offset-4 group-hover:decoration-current group-aria-[current=true]:decoration-primary group-aria-[current=true]:decoration-2">
             {t(`places.${place.id}`)}
           </span>{" "}
           <span className="block text-sm text-muted-foreground">

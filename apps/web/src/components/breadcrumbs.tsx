@@ -20,13 +20,17 @@ export function Breadcrumbs({
         <li>
           <Link
             to={getCityPath(parent.path)}
-            className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            className="inline-block py-1.5 underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {parent.name}
           </Link>
         </li>
-        <li aria-hidden>/</li>
-        <li aria-current="page">{current}</li>
+        <li aria-hidden className="py-1.5">
+          /
+        </li>
+        <li aria-current="page" className="py-1.5">
+          {current}
+        </li>
       </ol>
     </nav>
   );

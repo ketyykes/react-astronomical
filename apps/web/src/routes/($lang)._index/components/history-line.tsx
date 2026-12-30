@@ -7,7 +7,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { formatDate } from "@/lib/format-time";
 
 const LINK_STYLE =
-  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 /** 太空史上的今天，只佔一行；今天沒有大事時是下一則 */
 export function HistoryLine({

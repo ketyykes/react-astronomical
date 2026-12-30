@@ -19,7 +19,7 @@ export function ExperimentLinks() {
         </h2>
         <Link
           to={getCityPath("/lab")}
-          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("experiments.all")}
         </Link>
@@ -32,7 +32,7 @@ export function ExperimentLinks() {
             <h3 className="mt-3 font-bold sm:max-lg:text-lg">
               <Link
                 to={getCityPath(path)}
-                className="underline decoration-border underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
               >
                 {t(`lab:experiments.${id}.name`)}
               </Link>

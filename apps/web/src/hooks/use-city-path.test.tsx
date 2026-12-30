@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, test } from "vite-plus/test";
 
 import { useCityPath } from "@/hooks/use-city-path";
@@ -10,9 +10,11 @@ function CityPath({ path }: { path: string }) {
 
 function getPath(path: string, url: string): string {
   return renderToStaticMarkup(
-    <MemoryRouter initialEntries={[url]}>
-      <CityPath path={path} />
-    </MemoryRouter>,
+    <RouterProvider
+      router={createMemoryRouter([{ path: "*", element: <CityPath path={path} /> }], {
+        initialEntries: [url],
+      })}
+    />,
   ).replaceAll("&amp;", "&");
 }
 

@@ -50,7 +50,7 @@ export function CityTable({
                 <Link
                   to={{ search: `?city=${id}` }}
                   aria-current={id === currentId ? "true" : undefined}
-                  className="block py-3 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  className="block py-3 underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
                   {t(`cities:${id}`)}
                 </Link>

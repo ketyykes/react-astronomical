@@ -255,5 +255,5 @@ test("asteroid_resource_matches_page", async ({ page, request, baseURL }) => {
   await page.goto("/solar-system");
   await page.getByRole("link", { name: "看接下來會接近地球的小行星" }).click();
   await expect(page).toHaveURL("/asteroids");
-  await expectSection(page, "星球", "近地小行星");
+  await expectSection(page, "太陽系內外", "近地小行星");
 });

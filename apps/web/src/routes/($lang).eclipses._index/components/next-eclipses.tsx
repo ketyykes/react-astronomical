@@ -11,7 +11,7 @@ import { formatFullDate, formatTime } from "@/lib/format-time";
 import type { NextLunarEclipse, NextSolarEclipse, NextTotalEclipse } from "../city-eclipses.server";
 
 const LINK_STYLE =
-  "font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 /** 開頭的答案：所選城市下一次看得到的日食與月食，以及全球下一次日全食，每句都可單獨引用 */
 export function NextEclipses({

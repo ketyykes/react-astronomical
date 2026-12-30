@@ -86,7 +86,7 @@ export function HistoryYear({
               {getMonthName(index, "long")}
             </h3>
             {/* 連結的樣式寫在這裡而不是每一個連結上，整頁可少幾 KB */}
-            <ol className="mt-2 border-t border-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
+            <ol className="mt-2 border-t border-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
               {events.map((event) => (
                 <EventRow
                   key={event.id}

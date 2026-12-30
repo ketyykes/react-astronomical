@@ -99,7 +99,7 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
             constellations: (
               <Link
                 to={getCityPath("/constellations")}
-                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
           }}
@@ -108,7 +108,7 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
       <p>
         <Link
           to={getCityPath("/asteroids")}
-          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("asteroids")}
         </Link>
@@ -116,7 +116,7 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
       <p>
         <Link
           to={getCityPath("/exoplanets")}
-          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("planets:exoplanets")}
         </Link>

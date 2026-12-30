@@ -1,12 +1,15 @@
 import { useSearchParams } from "react-router";
 
 import { useLocale } from "@/hooks/use-locale";
+import { useHasCity, useRememberedCity } from "@/hooks/use-remembered-city";
 
-/** 取得將路徑轉為目前語系的函式，網址有指定觀測城市時一併帶過去；其他查詢參數是各頁專屬的，不帶 */
+/** 取得將路徑轉為目前語系的函式，一併帶著網址裡的觀測城市，網址沒有時，沒有城市的頁面帶上次選的，有城市的頁面顯示的就是預設城市；其他查詢參數是各頁專屬的，不帶 */
 export function useCityPath() {
   const { toLocalizedPath } = useLocale();
   const [searchParams] = useSearchParams();
-  const city = searchParams.get("city");
+  const rememberedCity = useRememberedCity();
+  const hasCity = useHasCity();
+  const city = searchParams.get("city") ?? (hasCity ? null : rememberedCity);
 
   return (path: string) => {
     const localizedPath = toLocalizedPath(path);

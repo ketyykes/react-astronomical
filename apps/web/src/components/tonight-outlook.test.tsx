@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vite-plus/test";
 
 import { TonightOutlook } from "@/components/tonight-outlook";
@@ -65,9 +65,23 @@ function render({
 
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={I18N[locale]}>
-      <MemoryRouter initialEntries={[locale === "en" ? "/en" : "/"]}>
-        <TonightOutlook outlook={outlook} planets={hasPlanets ? planets : undefined} city={city} />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter(
+          [
+            {
+              path: "*",
+              element: (
+                <TonightOutlook
+                  outlook={outlook}
+                  planets={hasPlanets ? planets : undefined}
+                  city={city}
+                />
+              ),
+            },
+          ],
+          { initialEntries: [locale === "en" ? "/en" : "/"] },
+        )}
+      />
     </I18nextProvider>,
   );
   return [...html.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, text]) =>

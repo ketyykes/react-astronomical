@@ -13,7 +13,7 @@ export default {
     categories: {
       tonight: "今晚觀星",
       events: "天象",
-      worlds: "星球",
+      worlds: "太陽系內外",
       missions: "太空任務",
       lab: "宇宙實驗室",
     },
@@ -55,6 +55,9 @@ export default {
   cityPicker: {
     label: "觀測城市",
     submit: "更新",
+    taiwan: "台灣",
+    overseas: "其他地方",
+    unknown: "網址裡的城市不在清單上，先顯示{{city}}。",
   },
   copy: {
     idle: "複製",
@@ -62,6 +65,7 @@ export default {
     failed: "複製失敗",
   },
   breadcrumbs: "麵包屑",
+  relatedPages: "接著看",
   // 句子裡的方位；星圖標示的縮寫在 sky.ts
   directions: {
     n: "北",
@@ -74,6 +78,7 @@ export default {
     nw: "西北",
   },
   footer: {
+    backToTop: "回到頁首",
     developers: "給開發者與 AI",
     widgets: "網站小工具",
     catalog: "星表",
@@ -104,7 +109,8 @@ export default {
     title: "發生錯誤",
     unexpected: "發生未預期的錯誤。",
     busy: "網站暫時忙不過來，請等幾秒再試一次。",
-    notFound: "找不到你要的頁面。",
+    notFoundTitle: "找不到這一頁",
+    notFound: "網址可能打錯了，或頁面已經移走。",
     pageTitle: "發生錯誤｜觀天",
     notFoundPageTitle: "找不到頁面｜觀天",
     reload: "重新整理",

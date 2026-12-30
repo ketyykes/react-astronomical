@@ -60,12 +60,16 @@ export default {
   cityPicker: {
     label: "Observing city",
     submit: "Update",
+    taiwan: "Taiwan",
+    overseas: "Elsewhere",
+    unknown: "The city in this address is not on the list, so {{city}} is shown.",
   },
   copy: {
     idle: "Copy",
     copied: "Copied",
     failed: "Copy failed",
   },
+  relatedPages: "See next",
   breadcrumbs: "Breadcrumbs",
   directions: {
     n: "north",
@@ -78,6 +82,7 @@ export default {
     nw: "northwest",
   },
   footer: {
+    backToTop: "Back to top",
     developers: "For developers and AI",
     widgets: "Website widgets",
     catalog: "Star catalog",
@@ -109,7 +114,8 @@ export default {
     title: "Oops!",
     unexpected: "An unexpected error occurred.",
     busy: "The site is busy right now. Please wait a few seconds and try again.",
-    notFound: "The requested page could not be found.",
+    notFoundTitle: "Page not found",
+    notFound: "The address may be mistyped, or the page may have moved.",
     pageTitle: "Something went wrong | Skywell",
     notFoundPageTitle: "Page not found | Skywell",
     reload: "Reload",

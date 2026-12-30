@@ -43,6 +43,18 @@ export function getHistoryOn(monthDay: string, year: number) {
   return { ...today, next: { ...next, days: getDaysBetween(today.date, next.date) } };
 }
 
+/** 某一天之前最近有大事的一天；date 是 YYYY-MM-DD */
+export function getPreviousHistory(date: string): HistoryDay & { days: number } {
+  const year = Number(date.slice(0, 4));
+  const previousInYear = HISTORY_EVENTS.map((event) => event.date.slice(5))
+    .filter((day) => day < date.slice(5) && (day !== "02-29" || isLeapYear(year)))
+    .at(-1);
+  const previous = previousInYear
+    ? getDay(previousInYear, year)
+    : getDay(HISTORY_EVENTS.at(-1)!.date.slice(5), year - 1);
+  return { ...previous, days: getDaysBetween(previous.date, date) };
+}
+
 /** 所選城市今天的大事與下一則 */
 export function getTodaysHistory(now: Date, city: City) {
   const today = getLocalDate(now, city.timeZone);

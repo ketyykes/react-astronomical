@@ -82,7 +82,7 @@ export function RelatedLinks({ id, city }: { id: IauConstellationId; city: City 
           <li key={path} className="border-b py-3">
             <Link
               to={getCityPath(path)}
-              className="font-bold underline decoration-border underline-offset-4 outline-ring first-letter:uppercase hover:decoration-current focus-visible:outline-2"
+              className="font-bold underline decoration-input underline-offset-4 outline-ring first-letter:uppercase hover:decoration-current focus-visible:outline-2"
             >
               {title}
             </Link>

@@ -13,7 +13,7 @@ import { addMonths, getMonthDates } from "../month";
 import { formatDuration } from "../sun-format";
 
 const LINK_CLASS =
-  "flex h-11 items-center gap-1 border border-input px-3 outline-none not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
+  "flex h-11 items-center gap-1 border border-input px-3 outline-ring not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /** 選擇的日期所在月份，每一天的日出、日落與白天長度 */
 export function MonthTable({ date, city }: { date: string; city: City }) {

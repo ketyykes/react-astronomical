@@ -70,7 +70,7 @@ function CentralAnswer({
           event: slug ? (
             <Link
               to={getCityPath(`/eclipses/${slug}`)}
-              className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              className="font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
             />
           ) : (
             <b />

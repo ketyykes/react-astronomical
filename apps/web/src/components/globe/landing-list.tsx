@@ -60,7 +60,7 @@ export function LandingList({
                     aria-current={id === selectedId ? "true" : undefined}
                     className="group block pt-3 pb-0.5 font-bold outline-ring focus-visible:outline-2"
                   >
-                    <span className="underline decoration-border underline-offset-4 group-hover:decoration-current group-aria-current:decoration-primary group-aria-current:decoration-2">
+                    <span className="underline decoration-input underline-offset-4 group-hover:decoration-current group-aria-current:decoration-primary group-aria-current:decoration-2">
                       {name}
                     </span>
                   </Link>{" "}

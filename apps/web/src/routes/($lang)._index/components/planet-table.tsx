@@ -90,7 +90,7 @@ export function PlanetTable({ planets, city }: { planets: PlanetTonight[]; city:
           <Link
             key={path}
             to={getCityPath(path)}
-            className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t(path === "/planets" ? "planets.guide" : "planets.map")}
           </Link>

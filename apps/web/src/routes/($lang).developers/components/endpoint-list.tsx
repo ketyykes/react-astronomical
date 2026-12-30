@@ -47,7 +47,7 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
               <p>
                 <a
                   href={`/api/v1/${slug}?${new URLSearchParams({ ...example, lang: locale })}`}
-                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
                   <code className="font-bold">/api/v1/{slug}</code>
                 </a>
@@ -64,7 +64,7 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
                   {t("endpoints.page")}
                   <Link
                     to={getCityPath(path)}
-                    className="text-foreground underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="text-foreground underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   >
                     {t(`common:nav.pages.${page.key}.name`)}
                   </Link>

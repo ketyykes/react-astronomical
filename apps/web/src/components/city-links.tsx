@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useLocale } from "@/hooks/use-locale";
+import { rememberCity } from "@/hooks/use-remembered-city";
 import type { CityId } from "@/lib/cities";
 
 /** 城市名稱的清單，點選後切換觀測城市 */
@@ -21,7 +22,8 @@ export function CityLinks({ ids }: { ids: CityId[] }) {
       <Link
         key={id}
         to={{ search: `?city=${id}` }}
-        className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        onClick={() => rememberCity(id)}
+        className="font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
       >
         {value}
       </Link>

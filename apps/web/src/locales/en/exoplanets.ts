@@ -174,6 +174,11 @@ export default {
       answer:
         "Mostly by watching for stars that dim at regular intervals. A planet passing in front of its star blocks a little of the light. This is called the <transit>transit method</transit>, and about three quarters of the planets in the archive were found this way. About a fifth were found with the <wobble>radial velocity method</wobble>: the planet tugs on its star, and the star's light shifts as it wobbles. Very few have been photographed directly.",
     },
+    candidates: {
+      question: "What is the difference between a candidate and a confirmed planet?",
+      answer:
+        "A candidate is a signal that looks like a planet but has not been proven, and some turn out to be something else. Only after further observations with other telescopes <nasa>does it count as confirmed</nasa>. Thousands of candidates are still waiting, which is why the totals you see on different sites vary so much. This page lists confirmed planets only.",
+    },
     second: {
       question: "Is there a second Earth?",
       answer:

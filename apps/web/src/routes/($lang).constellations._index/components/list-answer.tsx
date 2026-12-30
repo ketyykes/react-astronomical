@@ -45,13 +45,13 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
             milkyWay: (
               <Link
                 to={getCityPath("/milky-way")}
-                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
             objects: (
               <a
                 href="#tonight-objects"
-                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
           }}
@@ -97,7 +97,7 @@ function HighlightLinks({
         <span key={highlight.id}>
           <Link
             to={getCityPath(`/constellations/${highlight.id}`)}
-            className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            className="font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t(`names.${highlight.id}`)}
           </Link>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T07:50:00Z",
+  "generatedAt": "2026-12-30T08:08:03Z",
   "title": "Design System: 觀天 Skywell",
   "extensions": {
     "colorMeta": {
@@ -124,6 +124,21 @@
           "oklch(0.95 0.007 238)"
         ]
       },
+      "input": {
+        "role": "neutral",
+        "displayName": "控制線",
+        "canonical": "oklch(0.63 0.04 245)",
+        "tonalRamp": [
+          "oklch(0.15 0.018 245)",
+          "oklch(0.26 0.028 245)",
+          "oklch(0.38 0.036 245)",
+          "oklch(0.49 0.040 245)",
+          "oklch(0.61 0.040 245)",
+          "oklch(0.72 0.034 245)",
+          "oklch(0.84 0.024 245)",
+          "oklch(0.95 0.012 245)"
+        ]
+      },
       "ring": {
         "role": "neutral",
         "displayName": "ring",
@@ -172,7 +187,7 @@
       "constellation": {
         "role": "tertiary",
         "displayName": "星座線",
-        "canonical": "oklch(0.62 0.06 245)",
+        "canonical": "oklch(0.61 0.06 245)",
         "tonalRamp": [
           "oklch(0.15 0.027 245)",
           "oklch(0.26 0.042 245)",
@@ -332,6 +347,21 @@
           "oklch(0.72 0.038 260)",
           "oklch(0.84 0.027 260)",
           "oklch(0.95 0.013 260)"
+        ]
+      },
+      "input-dark": {
+        "role": "neutral",
+        "displayName": "控制線（暗色）",
+        "canonical": "oklch(0.52 0.045 255)",
+        "tonalRamp": [
+          "oklch(0.15 0.020 255)",
+          "oklch(0.26 0.032 255)",
+          "oklch(0.38 0.041 255)",
+          "oklch(0.49 0.045 255)",
+          "oklch(0.61 0.045 255)",
+          "oklch(0.72 0.038 255)",
+          "oklch(0.84 0.027 255)",
+          "oklch(0.95 0.013 255)"
         ]
       },
       "ring-dark": {
@@ -559,6 +589,21 @@
           "rgb(255 0 0)"
         ]
       },
+      "input-night": {
+        "role": "neutral",
+        "displayName": "控制線（夜視）",
+        "canonical": "rgb(195 0 0)",
+        "tonalRamp": [
+          "rgb(14 0 0)",
+          "rgb(46 0 0)",
+          "rgb(80 0 0)",
+          "rgb(120 0 0)",
+          "rgb(165 0 0)",
+          "rgb(190 0 0)",
+          "rgb(215 0 0)",
+          "rgb(255 0 0)"
+        ]
+      },
       "sky-night": {
         "role": "tertiary",
         "displayName": "天空（夜視）",
@@ -577,7 +622,7 @@
       "constellation-night": {
         "role": "tertiary",
         "displayName": "星座線（夜視）",
-        "canonical": "rgb(165 0 0)",
+        "canonical": "rgb(190 0 0)",
         "tonalRamp": [
           "rgb(14 0 0)",
           "rgb(46 0 0)",
@@ -770,6 +815,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "891a16e373aa83c9d4ade70c3a82e90f4bd59dfb4a79e4d59df59f7dfd6cc6c1"
+    "digest": "76aaa1494938bfe7a418c8d97f4eaafa6015c51b96a29feee1bc007f30aebc16"
   }
 }

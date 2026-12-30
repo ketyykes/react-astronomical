@@ -28,7 +28,7 @@ export function ShowerList({ showers, city }: { showers: UpcomingShower[]; city:
         <a
           href="https://www.imo.net/files/meteor-shower/cal2027.pdf"
           rel="noreferrer"
-          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           IMO 2027 Meteor Shower Calendar
         </a>

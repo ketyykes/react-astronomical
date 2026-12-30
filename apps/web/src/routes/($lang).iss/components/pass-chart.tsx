@@ -67,7 +67,7 @@ export function PassChart({
           </p>
           <Link
             to={`${getCityPath("/iss")}#${CHART_ID}`}
-            className="inline-flex h-11 items-center font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            className="inline-flex h-11 items-center font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t("chart.backToNext")}
           </Link>

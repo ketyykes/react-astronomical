@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
 
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FutureMissions } from "@/components/future-missions";
 import { LandingExplorer } from "@/components/globe/landing-explorer";
 import { LandingList } from "@/components/globe/landing-list";
@@ -12,7 +11,6 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/future-missions";
 import "@/locales/texts/landings";
-import "@/locales/texts/moon";
 import "@/locales/texts/moon-landings";
 
 import type { Route } from "./+types/route";
@@ -38,7 +36,7 @@ export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFuncti
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  const { common, moon, "moon-landings": landings } = resources[locale];
+  const { common, "moon-landings": landings } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/moon-landings";
 
@@ -50,14 +48,13 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: landings.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: moon.name, path: "/moon" },
       { name: landings.name, path },
     ]),
   });
 }
 
 export default function MoonLandings({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["moon-landings", "moon"]);
+  const { t } = useTranslation("moon-landings");
   const [searchParams] = useSearchParams();
   const { missions, sun, dataDate } = loaderData;
   const requested = searchParams.get("site");
@@ -68,7 +65,6 @@ export default function MoonLandings({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <LandingExplorer body="moon" missions={missions} selected={selected} sun={sun}>
         <div className="space-y-3">
-          <Breadcrumbs parent={{ path: "/moon", name: t("moon:name") }} current={t("name")} />
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>

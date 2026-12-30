@@ -7,6 +7,7 @@ const QUESTIONS = {
     transit: FACTS,
     wobble: "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
   },
+  candidates: { nasa: FACTS },
   second: {
     webb: "https://science.nasa.gov/missions/webb/nasa-webb-looks-at-earth-sized-habitable-zone-exoplanet-trappist-1-e/",
   },

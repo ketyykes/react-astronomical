@@ -273,8 +273,6 @@ export default {
       previous: "Previous",
       next: "Next",
     },
-    notFound: "There is no constellation at this address. Check the link for typos.",
-    backToList: "See all 88 constellations",
   },
   sources: {
     title: "Sources and limits",

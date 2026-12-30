@@ -135,19 +135,19 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
                 constellations: (
                   <Link
                     to={getCityPath("/constellations")}
-                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   />
                 ),
                 milkyWay: (
                   <Link
                     to={getCityPath("/milky-way")}
-                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   />
                 ),
                 birthday: (
                   <Link
                     to={getCityPath("/birthday")}
-                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   />
                 ),
               }}
@@ -165,7 +165,7 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
           <p className="mt-2 text-center">
             <Link
               to={getCityPath("/sky")}
-              className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
             >
               {t("chart.more")}
             </Link>

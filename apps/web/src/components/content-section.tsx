@@ -19,7 +19,7 @@ export function ContentSection({
     >
       {/* 右欄很長時，標題與說明留在畫面上 */}
       <div className="lg:sticky lg:top-8 lg:self-start">
-        <h2 id={titleId} className="text-2xl font-bold">
+        <h2 id={titleId} className="text-2xl font-bold text-balance">
           {title}
         </h2>
         {note && (

@@ -52,7 +52,7 @@ export function ScaleList({
                   to={{ search: getSearch(id), hash: "chart" }}
                   onClick={(event) => handleClick(event, index)}
                   aria-current={index === currentIndex ? "true" : undefined}
-                  className="text-lg font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 aria-[current=true]:decoration-primary aria-[current=true]:decoration-2"
+                  className="text-lg font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 aria-[current=true]:decoration-primary aria-[current=true]:decoration-2"
                 >
                   {t(`objects.${id}.name`)}
                 </Link>{" "}

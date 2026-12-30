@@ -113,9 +113,11 @@ test("markdown_skips_decorative_labels", async ({ request }) => {
 test("missing_page_markdown_is_404", async ({ request }) => {
   const headers = { Accept: "text/markdown" };
 
-  expect(await getMarkdown(await request.get("/nope", { headers }), 404)).toMatch(/^# 404$/m);
+  expect(await getMarkdown(await request.get("/nope", { headers }), 404)).toMatch(
+    /^# 找不到這一頁$/m,
+  );
   expect(await getMarkdown(await request.get("/en/eclipses/nope", { headers }), 404)).toMatch(
-    /^# 404$/m,
+    /^# Page not found$/m,
   );
 });
 

@@ -12,7 +12,7 @@ export function HourTable({ night, city }: { night: StargazingNight; city: City 
 
   return (
     <details className="mt-3">
-      <summary className="w-fit cursor-pointer py-1 text-sm underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
+      <summary className="w-fit cursor-pointer py-1 text-sm underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
         {t("hours.summary")}
       </summary>
       <table

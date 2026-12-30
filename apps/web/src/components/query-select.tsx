@@ -12,12 +12,14 @@ export function QuerySelect({
   value,
   label,
   resetParam,
+  onChoose,
   children,
 }: {
   name: string;
   value: string;
   label: string;
   resetParam?: string;
+  onChoose?: (value: string) => void;
   children: ReactNode;
 }) {
   const { t } = useTranslation("common");
@@ -28,6 +30,7 @@ export function QuerySelect({
   const selectRef = useRef<HTMLSelectElement>(null);
 
   function change(selected: string) {
+    onChoose?.(selected);
     // 其他控制項剛改變網址、畫面還沒跟上時，表單裡的隱藏欄位是舊的，因此以目前的網址為準
     const params = new URLSearchParams(window.location.search);
     if (resetParam) params.delete(resetParam);
@@ -68,7 +71,7 @@ export function QuerySelect({
           name={name}
           defaultValue={value}
           onChange={(event) => change(event.currentTarget.value)}
-          className="h-11 min-w-40 appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 [&_:is(option,optgroup)]:bg-background [&_:is(option,optgroup)]:text-foreground"
+          className="h-11 min-w-40 appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 [&_:is(option,optgroup)]:bg-background [&_:is(option,optgroup)]:text-foreground"
         >
           {children}
         </select>
@@ -80,7 +83,7 @@ export function QuerySelect({
       <noscript>
         <button
           type="submit"
-          className="h-11 rounded-sm border border-input px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="h-11 rounded-sm border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t("cityPicker.submit")}
         </button>

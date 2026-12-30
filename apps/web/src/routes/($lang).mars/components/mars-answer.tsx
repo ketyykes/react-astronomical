@@ -37,7 +37,7 @@ export function MarsAnswer({
       </p>
       <Link
         to={getCityPath("/mars-landings")}
-        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
       >
         {t("mars-landings:link")}
       </Link>

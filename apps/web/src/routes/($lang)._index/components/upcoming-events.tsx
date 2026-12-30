@@ -50,7 +50,7 @@ export function UpcomingEvents({
       <p className="mt-4">
         <Link
           to={getCityPath(`/calendar/${calendarYear}`)}
-          className="inline-block py-1 underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="inline-block py-1 underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("upcoming.wholeYear", { year: calendarYear })}
         </Link>

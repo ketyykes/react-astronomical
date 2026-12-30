@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, test } from "vite-plus/test";
 
 import { resolveCity } from "@/lib/cities";
@@ -19,9 +19,17 @@ function getRow(now: Date, name: string): string {
 
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <ShowerList showers={getUpcomingShowers(now, city)} city={city} />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter(
+          [
+            {
+              path: "*",
+              element: <ShowerList showers={getUpcomingShowers(now, city)} city={city} />,
+            },
+          ],
+          { initialEntries: ["/"] },
+        )}
+      />
     </I18nextProvider>,
   );
   return html.split("<li").find((row) => row.includes(name))!;

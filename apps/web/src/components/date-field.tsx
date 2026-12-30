@@ -6,7 +6,7 @@ import { Form, useSearchParams } from "react-router";
 
 import { addDays, isSelectableDate } from "@/lib/calendar-date";
 
-const BUTTON_CLASS = "h-11 rounded-sm text-base noscript:hidden";
+const BUTTON_CLASS = "h-11 rounded-sm text-base focus-visible:z-10 noscript:hidden";
 
 interface DateFieldLabels {
   // 整組控制項的名稱
@@ -108,7 +108,7 @@ export function DateField({
             value={draft?.date === date ? draft.value : date}
             onChange={(event) => changeDate(event.currentTarget.value)}
             onBlur={() => setDraft(null)}
-            className="-mx-px h-11 min-w-0 flex-1 rounded-none border border-input bg-background px-3 text-base outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-mx-px h-11 min-w-0 flex-1 rounded-none border border-input bg-background px-3 text-base outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
           <Button
             variant="outline"
@@ -133,7 +133,7 @@ export function DateField({
         <noscript>
           <button
             type="submit"
-            className="h-11 rounded-sm border border-input px-4 outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="h-11 rounded-sm border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {labels.submit}
           </button>

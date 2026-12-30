@@ -8,7 +8,7 @@ import { MARS_LANDINGS, MOON_LANDINGS } from "@/lib/landings/landings.server";
 import { PUBLIC_PAGES } from "@/lib/site-pages";
 
 import { HISTORY_EVENTS } from "./history-events.server";
-import { getHistoryOn, getTodaysHistory } from "./history.server";
+import { getHistoryOn, getPreviousHistory, getTodaysHistory } from "./history.server";
 
 const DAY = 86_400_000;
 
@@ -123,4 +123,12 @@ describe("todays_events_use_local_date", () => {
     expect(getIds(getHistoryOn("02-29", 2027).events)).toEqual(["reiter-returns"]);
     expect(getHistoryOn("02-29", 2027).next).toMatchObject({ date: "2027-03-02" });
   });
+});
+
+test("previous_event_skips_missing_leap_day", () => {
+  // 平年沒有 2 月 29 日；閏年有
+  expect(getPreviousHistory("2027-03-01")).toMatchObject({ date: "2027-02-22", days: 7 });
+  expect(getPreviousHistory("2028-03-01")).toMatchObject({ date: "2028-02-29", days: 1 });
+  // 1 月 1 日往前找是去年最後一則
+  expect(getPreviousHistory("2027-01-01")).toMatchObject({ date: "2026-12-25", days: 7 });
 });

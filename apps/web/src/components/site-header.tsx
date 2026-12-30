@@ -39,7 +39,7 @@ export function SiteHeader() {
           {/* 沒有 JavaScript 時選單打不開，改連到頁尾的索引 */}
           <a
             href={`#${ALL_PAGES_ID}`}
-            className="hidden px-2 text-sm whitespace-nowrap underline decoration-border underline-offset-4 noscript:block"
+            className="hidden px-2 text-sm whitespace-nowrap underline decoration-input underline-offset-4 noscript:block"
           >
             {t("nav.allPages")}
           </a>

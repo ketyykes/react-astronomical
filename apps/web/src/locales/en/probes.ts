@@ -101,6 +101,11 @@ export default {
       answer:
         "Voyager 1 has not left the solar system, but it has entered interstellar space. On August 25, 2012, it crossed the heliopause, the edge of the region shaped by the solar wind, and became the first human-made object in interstellar space. The Sun's gravity reaches much farther, out to the Oort Cloud. <nasa>NASA estimates</nasa> that Voyager 1 will need about 300 years to reach the cloud's inner edge and possibly 30,000 years to fly beyond it.",
     },
+    instruments: {
+      question: "Which Voyager instruments are still on?",
+      answer:
+        "According to <nasa>NASA's instrument status table</nasa>, Voyager 1 still runs two, the magnetometer and the plasma wave instrument, and Voyager 2 runs those plus its cosmic ray instrument, three in all (checked December 30, 2026). Most of the others were switched off to save power and extend the missions, and a few because they had degraded. On Voyager 1, for example, the cameras went off in 1990 after a last set of pictures of the solar system, and the low-energy charged particle instrument on April 17, 2026.",
+    },
     contact: {
       question: "How can we still talk to a probe that far away?",
       answer:
