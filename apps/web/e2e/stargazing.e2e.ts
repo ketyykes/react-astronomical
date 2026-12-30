@@ -134,7 +134,7 @@ test("slow_weather_does_not_delay_other_pages", async ({ request }) => {
   // 假來源在洛杉磯要 8 秒才回應
   for (const [path, contents] of [
     ["/?city=los-angeles", ["洛杉磯", "今晚時刻", "今晚在天上的行星"]],
-    ["/planets?city=los-angeles", ["洛杉磯", "七顆行星今晚怎麼找"]],
+    ["/planets?city=los-angeles", ["洛杉磯", "七顆行星怎麼找"]],
     ["/constellations?city=los-angeles", ["洛杉磯", "今晚在天上的星座"]],
     ["/iss?city=los-angeles", ["洛杉磯", "太空站現在在哪裡", "常見問題"]],
   ] as const) {

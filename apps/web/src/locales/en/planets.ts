@@ -9,10 +9,21 @@ export default {
   meta: {
     title: "Which planets can you see tonight? Times and directions by city",
     description:
-      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, and a year of oppositions, elongations and conjunctions. Choose from Taipei, Tokyo, London, New York and more.",
+      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, and a year of oppositions, elongations and conjunctions. Look up any night from 1900 to 2100 in your city.",
   },
   name: "Planets",
-  title: "Which planets can you see from {{city}} tonight?",
+  title: {
+    tonight: "Which planets can you see from {{city}} tonight?",
+    other: "Which planets can you see from {{city}} <wbr/>on {{date}}?",
+  },
+  controls: {
+    label: "Choose a date",
+    date: "Night of",
+    previous: "Previous day",
+    next: "Next day",
+    current: "Tonight",
+    submit: "Show",
+  },
   names: planetNames,
   constellations: {
     aqr,
@@ -56,13 +67,13 @@ export default {
   map: "See where the planets are in the solar system now",
   exoplanets: "See every known exoplanet",
   timeline: {
-    title: "Tonight from sunset to sunrise",
+    title: "From sunset to sunrise",
     note: "Times are local to {{city}}.",
     sky: "The Sun sets at {{sunset}} on {{sunsetDate}}, the sky is fully dark from {{duskEnd}} to {{dawnStart}}, and the Sun rises at {{sunrise}} on {{sunriseDate}}.",
     skyWithoutDarkness:
       "The Sun sets at {{sunset}} on {{sunsetDate}} and rises at {{sunrise}} on {{sunriseDate}}. The sky never gets fully dark in between.",
     label:
-      "Timeline of tonight's planets from {{city}}, from sunset to sunrise, showing when each of these is up: {{planets}}. The list below gives the exact times.",
+      "Timeline of the planets from {{city}}, from sunset to sunrise, showing when each of these is up: {{planets}}. The list below gives the exact times.",
     sunset: "Sunset {{time}}",
     sunrise: "Sunrise {{time}}",
     now: "Now {{time}}",
@@ -74,11 +85,13 @@ export default {
       twilight: "Twilight",
       dark: "Fully dark",
     },
-    hidden: "Not visible tonight: {{planets}}. The list below explains why.",
+    hidden: "Not visible this night: {{planets}}. The list below explains why.",
   },
   list: {
-    title: "How to find each planet tonight",
-    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight. Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
+    title: "How to find each planet",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight.",
+    cloudNote:
+      "Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
     telescope:
       "None of the five naked-eye planets needs a telescope. A small one adds Saturn's rings, Jupiter's four largest moons, and the phases of Venus, which look like those of the Moon.",
     periods: {
@@ -87,7 +100,7 @@ export default {
       midnight: "Middle of the night",
       morning: "Early morning",
     },
-    hidden: "Not visible tonight",
+    hidden: "Not visible this night",
     now: "Now {{position}}",
     when: "Up from <start>{{start}}</start> to <end>{{end}}</end>, highest at <best>{{best}}</best>, {{position}}.",
     reasons: {

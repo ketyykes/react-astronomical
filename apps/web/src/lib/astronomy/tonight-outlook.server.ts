@@ -133,6 +133,15 @@ function getCloudRange(
   return { min: Math.min(...clouds), max: Math.max(...clouds) };
 }
 
+/** 其他日期的行星，沒有目前的狀態與雲量 */
+export function getPlanetsWithoutState(
+  planets: PlanetNight["planets"],
+): (PlanetTonight | HiddenPlanetNight)[] {
+  return planets.map((planet) =>
+    planet.isVisible ? { ...planet, isUpInWindow: false, current: null, clouds: null } : planet,
+  );
+}
+
 /** 為 getPlanetNight() 的行星加上目前的狀態與雲量；看不到的行星不變 */
 export function getPlanetsTonight(
   now: Date,

@@ -2,13 +2,24 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
+import { DateField } from "@/components/date-field";
 import { TonightOutlook } from "@/components/tonight-outlook";
 import { useCityPath } from "@/hooks/use-city-path";
+import { useDateParam } from "@/hooks/use-date-param";
+import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getTonightDate } from "@/lib/astronomy/moon.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
-import { getPlanetsTonight, getTonightOutlook } from "@/lib/astronomy/tonight-outlook.server";
+import {
+  getPlanetsTonight,
+  getPlanetsWithoutState,
+  getTonightOutlook,
+} from "@/lib/astronomy/tonight-outlook.server";
+import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
+import { formatDate, formatFullDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
@@ -31,6 +42,24 @@ const LINK_CLASS =
 export async function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const now = new Date();
+  const tonight = getTonightDate(now, city);
+  const param = url.searchParams.get("date");
+  const date = param !== null && isSelectableDate(param) ? param : tonight;
+  if (date !== tonight) {
+    const night = getPlanetNight(getAfternoon(date, city), city);
+    return {
+      city,
+      now,
+      tonight,
+      date,
+      night,
+      // 雲量只有未來幾天的預報，其他日期不寫
+      outlook: null,
+      planets: getPlanetsWithoutState(night.planets),
+      events: getUpcomingPlanetEvents(now, city),
+    };
+  }
+
   // 先送出請求，等待期間完成天文計算
   const pendingForecast = getForecast(city, now, QUICK_WAIT_MS);
 
@@ -42,6 +71,8 @@ export async function loader({ url }: Route.LoaderArgs) {
   return {
     city,
     now,
+    tonight,
+    date,
     night,
     outlook,
     planets: getPlanetsTonight(now, city, night.planets, outlook, forecast),
@@ -70,27 +101,49 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Planets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["planets", "cities"]);
-  const { city, now, night, outlook, planets, events } = loaderData;
+  const { locale } = useLocale();
+  const { city, now, tonight, date, night, outlook, planets, events } = loaderData;
   const getCityPath = useCityPath();
+  const [selected, setDate] = useDateParam(date, tonight);
+
+  function formatTitleDate(): string {
+    const isThisYear = date.slice(0, 4) === tonight.slice(0, 4);
+    return (isThisYear ? formatDate : formatFullDate)(new Date(date), locale, "UTC");
+  }
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance break-keep wrap-anywhere sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
-              i18nKey="title"
-              values={{ city: t(`cities:${city.id}`) }}
+              i18nKey={outlook ? "title.tonight" : "title.other"}
+              values={{ city: t(`cities:${city.id}`), date: formatTitleDate() }}
               components={{ wbr: <wbr /> }}
             />
           </h1>
           <CityPicker cityId={city.id} />
+          <DateField
+            date={selected}
+            first={FIRST_DATE}
+            last={LAST_DATE}
+            current={tonight}
+            labels={{
+              group: t("controls.label"),
+              date: t("controls.date"),
+              previous: t("controls.previous"),
+              next: t("controls.next"),
+              current: t("controls.current"),
+              submit: t("controls.submit"),
+            }}
+            onChange={setDate}
+          />
         </div>
         <div>
           <div className="space-y-3">
-            <TonightOutlook outlook={outlook} planets={planets} city={city} />
-            <PlanetsAnswer night={night} now={now} city={city} />
+            {outlook && <TonightOutlook outlook={outlook} planets={planets} city={city} />}
+            <PlanetsAnswer night={night} now={now} isHeadline={!outlook} city={city} />
           </div>
           <div className="mt-3 flex flex-col items-start">
             <Link to={getCityPath("/solar-system")} className={LINK_CLASS}>
@@ -103,7 +156,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <NightTimeline night={night} now={now} city={city} />
-      <PlanetList planets={planets} city={city} />
+      <PlanetList planets={planets} isTonight={outlook !== null} city={city} />
       <PlanetEvents events={events} city={city} />
       <PlanetFaq />
       <PlanetSources />

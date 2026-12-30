@@ -8,7 +8,7 @@ const NAKED_EYE_PLANETS = PLANETS.slice(0, 5);
 
 function getPlanetItems(page: Page) {
   return page
-    .getByRole("region", { name: "七顆行星今晚怎麼找" })
+    .getByRole("region", { name: "七顆行星怎麼找" })
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { level: 3 }) });
 }
@@ -26,8 +26,8 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
   const visible = { 傍晚: [], 整夜: [], 深夜: [], 清晨: [] } as Record<string, string[]>;
   for (const [index, name] of PLANETS.entries()) {
     const text = (await items.nth(index).textContent())!;
-    const period = text.match(/傍晚|整夜|深夜|清晨|今晚看不到/)![0];
-    if (period === "今晚看不到") {
+    const period = text.match(/傍晚|整夜|深夜|清晨|這一晚看不到/)![0];
+    if (period === "這一晚看不到") {
       expect(text, name).toMatch(/太陽太近|不會全暗|地平線下|位置太低|不到 5 分鐘/);
       continue;
     }
@@ -136,7 +136,7 @@ function getNearestTime(date: number, label: string, direction: 1 | -1): number 
 
 test("timeline_bars_match_table", async ({ page }) => {
   await page.goto("/planets?city=taipei");
-  const section = page.getByRole("region", { name: "今晚從日落到日出" });
+  const section = page.getByRole("region", { name: "從日落到日出" });
   await expect(section).toHaveText(/\d+月\d+日 \d{2}:\d{2} 日落，.*天色全暗，.*\d{2}:\d{2} 日出/);
 
   const rows = section.getByTestId("timeline-row");
@@ -150,7 +150,7 @@ test("timeline_bars_match_table", async ({ page }) => {
       .evaluateAll((elements) => elements.map((el) => Date.parse(el.getAttribute("datetime")!)));
     if (times.length === 0) {
       await expect(row, name).toHaveCount(0);
-      await expect(section.getByText(/^今晚看不到/)).toContainText(name);
+      await expect(section.getByText(/^這一晚看不到/)).toContainText(name);
       continue;
     }
 
@@ -305,4 +305,24 @@ test("planet_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
     }
   }
   await context.close();
+});
+
+test("planet_date_is_shareable", async ({ page }) => {
+  await page.goto("/planets?city=tokyo");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toContainText("東京今晚");
+  const field = page.getByLabel("哪一天晚上");
+  await expect(async () => {
+    await field.fill("2027-02-19");
+    await expect(page).toHaveURL("/planets?city=tokyo&date=2027-02-19", { timeout: 1000 });
+  }).toPass();
+  await expect(title).toHaveText("東京2027年2月19日看得到哪些行星？");
+  const mars = getPlanetItems(page).nth(PLANETS.indexOf("火星"));
+  await expect(mars).toContainText("整夜");
+  await expect(mars).not.toContainText("雲量");
+  await expect(page.getByTestId("outlook")).toHaveCount(0);
+
+  await page.getByRole("form", { name: "選擇日期" }).getByRole("button", { name: "今晚" }).click();
+  await expect(page).toHaveURL("/planets?city=tokyo");
+  await expect(page.getByTestId("outlook")).toBeVisible();
 });

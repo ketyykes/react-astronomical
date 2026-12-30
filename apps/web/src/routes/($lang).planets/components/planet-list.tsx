@@ -18,15 +18,21 @@ type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellat
 
 export function PlanetList({
   planets,
+  isTonight,
   city,
 }: {
   planets: (PlanetTonight | HiddenPlanetNight)[];
+  // 只有今晚有雲量
+  isTonight: boolean;
   city: City;
 }) {
   const { t } = useTranslation(["planets", "cities"]);
+  const { locale } = useLocale();
+  const notes = [t("list.note", { city: t(`cities:${city.id}`) })];
+  if (isTonight) notes.push(t("list.cloudNote"));
 
   return (
-    <ContentSection title={t("list.title")} note={t("list.note", { city: t(`cities:${city.id}`) })}>
+    <ContentSection title={t("list.title")} note={notes.join(locale === "en" ? " " : "")}>
       <ul className="border-t border-foreground">
         {planets.map((planet) => (
           <li
