@@ -9,7 +9,7 @@ export default {
   meta: {
     title: "Which planets can you see tonight? Times and directions by city",
     description:
-      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, and a year of oppositions, elongations and conjunctions. Look up any night from 1900 to 2100 in your city.",
+      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, a year of oppositions, elongations and conjunctions, and when the next planetary alignment is. Look up any night from 1900 to 2100 in your city.",
   },
   name: "Planets",
   title: {
@@ -178,6 +178,29 @@ export default {
     warning:
       "Never point a telescope or binoculars near the Sun to look for a planet. The moment the Sun enters the view, it causes <safety>instant, severe eye injury</safety>. For planets at dawn or dusk, put the telescope away before sunrise, or wait until the Sun has fully set.",
   },
+  parades: {
+    title: "When is the next planetary alignment?",
+    note: "Calculated for {{city}} up to the end of 2035, not counting clouds. Dates before sunrise are for that morning, and their links open the night that began the evening before.",
+    next: "In {{city}}, four or more naked-eye planets are next up at once {{session}} from {{start}} to {{end}}.",
+    nextDay:
+      "In {{city}}, four or more naked-eye planets are next up at once {{session}} on {{start}}.",
+    ongoing:
+      "In {{city}}, four or more naked-eye planets are up at once {{session}} these days, through {{end}}.",
+    complete_one:
+      "The best chance to see all five together is <night>{{session}} on {{date}}</night>, for only about {{count}} minute.",
+    complete_other:
+      "The best chance to see all five together is <night>{{session}} on {{date}}</night>, for only about {{count}} minutes.",
+    neverComplete:
+      "All five are never at least 10° up at the same time in {{city}} before the end of 2035.",
+    none: "Before the end of 2035, four or more naked-eye planets are never at least 10° up at the same time in {{city}}. Now and then they share the sky lower down, where buildings and hills easily hide them.",
+    explain:
+      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not a straight line in space. From Earth, <nasa>the planets always appear along a line</nasa>. We count only the five naked-eye planets, in a dark enough sky, each at least 10° up at the same time for 5 minutes or more. Planets that appear at different times of the same night do not count. All five together is even shorter, so the list for that night shows any planet that is up for less than 5 minutes as not visible. News reports often include Uranus and Neptune, which need binoculars or a telescope, or planets right at the horizon, so they list more of them.",
+    sessions: { evening: "after sunset", morning: "before sunrise" },
+    range: "{{start}} to {{end}}",
+    segment: "{{period}}: ",
+    best_one: "Longest on {{date}}, {{from}} to {{to}} (about {{count}} minute)",
+    best_other: "Longest on {{date}}, {{from}} to {{to}} (about {{count}} minutes)",
+  },
   retrograde: {
     title: "When is Mercury retrograde?",
     note: "Dates are local to {{city}}. For the other planets, the current or next period is listed.",
@@ -204,11 +227,6 @@ export default {
       question: "Can you see Uranus and Neptune?",
       answer:
         "Yes, but you need equipment. Uranus, at about magnitude 5.7, is just visible to the naked eye only <uranus>under moonless skies free of light pollution, if you know exactly where to look</uranus>. Neptune is fainter still and <neptune>not visible to the naked eye</neptune>. <telescope>NASA recommends a telescope for Uranus and says Neptune absolutely requires one</telescope>. Away from light pollution, experienced observers who know where to look can also spot both <binoculars>through most binoculars</binoculars>, but they look like dim stars, so you need a star chart to tell them apart.",
-    },
-    parade: {
-      question: "What is a planet parade, and when is the next one?",
-      answer:
-        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, when all five are at least 10° up for only 2 to 5 minutes before dawn. That is so brief that Jupiter or Mercury is listed as not visible when you look up those nights. Planets that appear at different times of the same night do not count.",
     },
   },
   sources: {

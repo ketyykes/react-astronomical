@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getTonightDate } from "@/lib/astronomy/moon.server";
 import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
+import { getPlanetParades } from "@/lib/astronomy/planet-parades.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getRetrogrades } from "@/lib/astronomy/retrogrades.server";
 import {
@@ -36,12 +37,14 @@ import { NightTimeline } from "./components/night-timeline";
 import { PlanetEvents } from "./components/planet-events";
 import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
+import { PlanetParades } from "./components/planet-parades";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
 import { Retrogrades } from "./components/retrogrades";
 
 // 水星一年逆行三、四次，列出約一年
 const MERCURY_RETROGRADES = 4;
+const PARADE_COUNT = 4;
 const LINK_CLASS =
   "inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
@@ -65,6 +68,7 @@ export async function loader({ url }: Route.LoaderArgs) {
       approaches: getNextApproaches(now, city),
       events: getUpcomingPlanetEvents(now, city),
       retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
+      parades: getPlanetParades(now, city, PARADE_COUNT),
     };
   }
 
@@ -87,6 +91,7 @@ export async function loader({ url }: Route.LoaderArgs) {
     approaches: getNextApproaches(now, city),
     events,
     retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
+    parades: getPlanetParades(now, city, PARADE_COUNT),
   };
 }
 
@@ -112,8 +117,19 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Planets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["planets", "cities"]);
   const { locale } = useLocale();
-  const { city, now, tonight, date, night, outlook, planets, approaches, events, retrogrades } =
-    loaderData;
+  const {
+    city,
+    now,
+    tonight,
+    date,
+    night,
+    outlook,
+    planets,
+    approaches,
+    events,
+    retrogrades,
+    parades,
+  } = loaderData;
   const getCityPath = useCityPath();
   const [selected, setDate] = useDateParam(date, tonight);
 
@@ -176,6 +192,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
       <PlanetList planets={planets} isTonight={outlook !== null} nightDate={date} city={city} />
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
+      <PlanetParades parades={parades} now={now} city={city} />
       <Retrogrades retrogrades={retrogrades} now={now} city={city} />
       <PlanetFaq />
       <PlanetSources />

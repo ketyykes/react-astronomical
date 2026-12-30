@@ -303,7 +303,7 @@ test("planet_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   ]) {
     await page.goto(path);
     const questions = page.getByRole("region", { name: title }).getByRole("heading", { level: 3 });
-    await expect(questions, path).toHaveCount(4);
+    await expect(questions, path).toHaveCount(3);
     for (const question of await questions.all()) {
       await expect(question).toHaveText(/[？?]$/);
       const answer = question.locator("xpath=following-sibling::p");
@@ -332,4 +332,30 @@ test("planet_date_is_shareable", async ({ page }) => {
   await page.getByRole("form", { name: "選擇日期" }).getByRole("button", { name: "今晚" }).click();
   await expect(page).toHaveURL("/planets?city=tokyo");
   await expect(page.getByTestId("outlook")).toBeVisible();
+});
+
+test("planet_parades_link_to_the_night", async ({ page }) => {
+  await page.goto("/planets");
+  const section = page.getByRole("region", { name: "接下來什麼時候有行星連珠？" });
+  await expect(section).toContainText("台北下一次同時看得到四顆以上的肉眼行星");
+  const first = section.getByRole("link", { name: /^最久的是/ }).first();
+  const text = (await first.textContent())!;
+  const [, from, to] = /(\d\d:\d\d) 到 (\d\d:\d\d)/.exec(text)!;
+  await first.click();
+  await expect(page).toHaveURL(/\/planets\?date=\d{4}-\d\d-\d\d/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/\d+月\d+日/);
+  // 那一晚各行星的時段，最晚升起與最早落下的就是連結上的時刻
+  await expect(getPlanetItems(page).first()).toBeVisible();
+  const times = (await getPlanetItems(page).allTextContents()).join(" ");
+  expect(times).toContain(from);
+  expect(times).toContain(to);
+
+  // 倫敦這十年都沒有，直接說明，不列空的清單
+  await page.goto("/planets?city=london");
+  await expect(section).toContainText("在倫敦沒有四顆以上肉眼行星同時升到 10 度以上的時候");
+  await expect(section.getByRole("listitem")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/en/planets");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

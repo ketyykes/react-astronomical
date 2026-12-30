@@ -19,7 +19,6 @@ const QUESTIONS = {
     binoculars: "https://www.astronomy.com/astronomy-for-beginners/ice-fishing/",
     telescope: PARADE,
   },
-  parade: { line: PARADE, often: PARADE, list: PARADE },
 };
 
 export function PlanetFaq() {
