@@ -73,6 +73,33 @@ test("date_and_time_fields_change_the_sky", async ({ page }) => {
   await expect(page).toHaveURL("/sky?city=tokyo");
 });
 
+test("slow_network_keeps_the_chosen_moment", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}`, { waitUntil: "networkidle" });
+  await page.route("**/*.data*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  const title = page.getByRole("heading", { level: 1 });
+  const next = page.getByRole("button", { name: "後一天" });
+
+  await page.getByLabel("日期", { exact: true }).focus();
+  await page.keyboard.type("12252027", { delay: 260 });
+  await expect(title).toHaveText("台北2027年12月25日 21:00 的星空");
+  for (let count = 0; count < 10; count += 1) {
+    await next.click();
+    await page.waitForTimeout(120);
+  }
+  await expect(title).toHaveText("台北2028年1月4日 21:00 的星空");
+  await expect(page).toHaveURL("/sky?date=2028-01-04&time=21%3A00");
+
+  // 換城市途中再換日期，保留當地的時刻
+  await page.getByLabel("觀測城市").selectOption("london");
+  await page.waitForTimeout(100);
+  await next.click();
+  await expect(title).toHaveText("倫敦2028年1月5日 21:00 的星空");
+  await expect(page).toHaveURL(/date=2028-01-05&time=21%3A00/);
+});
+
 test("sky_can_be_played", async ({ page }) => {
   await page.goto(`/sky?${EVENING}`);
   const title = page.getByRole("heading", { level: 1 });

@@ -1,19 +1,13 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { type ShouldRevalidateFunctionArgs, useSearchParams } from "react-router";
+import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import { CityPicker } from "@/components/city-picker";
 import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { drawSky, getMoonLight } from "@/lib/astronomy/sky-frame";
-import {
-  getNoonToNoon,
-  type LocalMoment,
-  parseMoment,
-  toInstant,
-  toLocalMoment,
-} from "@/lib/astronomy/sky-time";
+import { getNoonToNoon, parseMoment } from "@/lib/astronomy/sky-time";
 import { getSkyView } from "@/lib/astronomy/sky-view";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
@@ -30,7 +24,7 @@ import { SkyAnswer } from "./components/sky-answer";
 import { SkyFaq } from "./components/sky-faq";
 import { SkySources } from "./components/sky-sources";
 import { TimeControls } from "./components/time-controls";
-import { getSkyPage, type SkyPage } from "./sky-page.server";
+import { getSkyPage } from "./sky-page.server";
 import { useSkyTime } from "./use-sky-time";
 import { useStarData } from "./use-star-data";
 
@@ -85,7 +79,6 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
   const { city, now, frame } = page;
   const skyTime = useSkyTime(page);
   const [stars, loadStars] = useStarData(skyTime.time !== page.time);
-  const [moment, setMoment] = useMoment(page, skyTime.time, skyTime.moveTo);
 
   // 沒有換時刻，或恆星資料還沒下載完時，用伺服器畫好的
   const { time, chart, view } = useMemo(() => {
@@ -128,7 +121,7 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
             />
           </h1>
           <CityPicker cityId={city.id} />
-          <MomentForm moment={moment} onChange={setMoment} />
+          <MomentForm moment={skyTime.moment} onChange={skyTime.setMoment} />
           <SkyAnswer view={view} frame={frame} time={time} city={city} />
         </div>
         <div className="space-y-6">
@@ -147,32 +140,4 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
       <SkySources />
     </div>
   );
-}
-
-/** 欄位上的日期與時刻；換到另一天時先反映在欄位，不等新的內容，連按前後一天才不會漏掉 */
-function useMoment(page: SkyPage, time: number, moveTo: (time: number) => void) {
-  const [, setSearchParams] = useSearchParams();
-  const { frame, city } = page;
-  const [pending, setPending] = useState<{ page: SkyPage; moment: LocalMoment } | null>(null);
-
-  function setMoment(moment: LocalMoment) {
-    const target = toInstant(moment, city.timeZone);
-    if (target >= frame.start && target <= frame.end) {
-      setPending(null);
-      moveTo(target);
-      return;
-    }
-    setPending({ page, moment });
-    setSearchParams(
-      (params) => {
-        params.set("date", moment.date);
-        params.set("time", moment.time);
-        return params;
-      },
-      { replace: true, preventScrollReset: true },
-    );
-  }
-
-  const moment = pending?.page === page ? pending.moment : toLocalMoment(time, city.timeZone);
-  return [moment, setMoment] as const;
 }
