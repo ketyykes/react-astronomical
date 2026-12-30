@@ -92,6 +92,9 @@ test("sky_time_is_resolved", () => {
   // 倫敦 2027 年 3 月 28 日 01:00 直接跳到 02:00
   const skipped = toInstant({ date: "2027-03-28", time: "01:30" }, "Europe/London");
   expect(toLocalMoment(skipped, "Europe/London")).toEqual({ date: "2027-03-28", time: "02:30" });
+  // 紐約 2027 年 3 月 14 日 02:00 直接跳到 03:00
+  const forward = toInstant({ date: "2027-03-14", time: "02:30" }, "America/New_York");
+  expect(toLocalMoment(forward, "America/New_York").time).toBe("03:30");
   // 10 月 31 日 01:30 有兩次，選其中一次，寫回網址時不變
   const repeated = toInstant({ date: "2027-10-31", time: "01:30" }, "Europe/London");
   expect(toLocalMoment(repeated, "Europe/London")).toEqual({ date: "2027-10-31", time: "01:30" });

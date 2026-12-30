@@ -21,6 +21,7 @@ export default {
     slider: "拖曳時間",
     play: "播放",
     pause: "暫停",
+    failed: "沒有下載到恆星資料，星圖還停在原本的時刻。請重新整理頁面。",
   },
   answer: {
     day: "太陽還在天上，看不到星星。",
@@ -31,6 +32,8 @@ export default {
     moon: { up: "月亮照亮 {{percent}}%", down: "沒有月光" },
     light: {
       dusk: "天色夠暗了，看得到行星和最亮的星星。",
+      // 天上沒有行星時
+      duskStars: "天色夠暗了，看得到最亮的星星。",
       dark: "天黑了，看得到多數的星座。",
       night: "天色全黑，最適合看星星。",
     },

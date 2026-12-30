@@ -13,9 +13,12 @@ const FIELD_CLASS =
 export function MomentForm({
   moment,
   onChange,
+  onReset,
 }: {
   moment: LocalMoment;
   onChange: (moment: LocalMoment) => void;
+  // 回到現在
+  onReset: () => void;
 }) {
   const { t } = useTranslation("sky-chart");
   const timeId = useId();
@@ -65,6 +68,10 @@ export function MomentForm({
           <Link
             to={{ search: new URLSearchParams(otherParams).toString() }}
             preventScrollReset
+            // 在新分頁或新視窗開啟時，這一頁的時刻不變
+            onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey) onReset();
+            }}
             className="flex h-11 items-center border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2"
           >
             {t("controls.now")}

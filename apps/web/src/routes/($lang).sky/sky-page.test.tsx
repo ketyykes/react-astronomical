@@ -66,6 +66,13 @@ test("sky_answers_first", () => {
   expect(evening.sides[4]).toContain("北極星 2");
   expect(evening.html).toContain('href="/constellations/ori"');
 
+  // 夏天的高緯度地區，只有日期時看天色夠暗的時候
+  expect(render("date=2027-06-21&city=london").title).toBe("倫敦 2027年6月21日 22:10 的星空");
+  expect(render("date=2027-06-21").title).toBe("台北 2027年6月21日 21:00 的星空");
+  // 沒有行星時，不說看得到行星
+  expect(render("date=2060-03-26&time=04:43&city=london").answer).toMatch(
+    /^天上沒有肉眼看得到的行星.*天色夠暗了，看得到最亮的星星。/,
+  );
   // 月亮很亮時不說最適合看星星
   expect(render("date=2027-01-22&time=20:00").answer).toBe(
     "土星和木星在天上，月亮照亮 100%。| 天色全黑，但月光會蓋過比較暗的星星。|",

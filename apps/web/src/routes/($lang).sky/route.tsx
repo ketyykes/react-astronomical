@@ -50,7 +50,9 @@ export function shouldRevalidate({
     currentUrl.pathname === nextUrl.pathname &&
     currentUrl.searchParams.get("city") === nextUrl.searchParams.get("city") &&
     current !== null &&
-    current === next;
+    current === next &&
+    // 沒有寫時刻的網址，由伺服器決定時刻
+    nextUrl.searchParams.has("time");
   return !isSameDay && defaultShouldRevalidate;
 }
 
@@ -78,7 +80,7 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
   const { locale } = useLocale();
   const { city, now, frame } = page;
   const skyTime = useSkyTime(page);
-  const [stars, loadStars] = useStarData(skyTime.time !== page.time);
+  const { stars, load: loadStars, hasFailed } = useStarData(skyTime.time !== page.time);
 
   // 沒有換時刻，或恆星資料還沒下載完時，用伺服器畫好的
   const { time, chart, view } = useMemo(() => {
@@ -121,11 +123,27 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
             />
           </h1>
           <CityPicker cityId={city.id} />
-          <MomentForm moment={skyTime.moment} onChange={skyTime.setMoment} />
-          <SkyAnswer view={view} frame={frame} time={time} city={city} />
+          <MomentForm
+            moment={skyTime.moment}
+            onChange={skyTime.setMoment}
+            onReset={skyTime.reset}
+          />
+          <SkyAnswer
+            view={view}
+            frame={frame}
+            time={time}
+            city={city}
+            isSettled={skyTime.isSettled}
+          />
         </div>
         <div className="space-y-6">
-          <TimeControls frame={frame} skyTime={skyTime} city={city} onPrepare={loadStars} />
+          <TimeControls
+            frame={frame}
+            skyTime={skyTime}
+            city={city}
+            onPrepare={loadStars}
+            hasFailed={hasFailed}
+          />
           <Chart
             chart={chart}
             moon={moon}
