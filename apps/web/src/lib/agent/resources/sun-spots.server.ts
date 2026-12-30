@@ -2,6 +2,7 @@ import z from "zod";
 
 import { commonInput, defineResource, round, timeSchema } from "@/lib/agent/define-resource.server";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
+import { getSpotNotices } from "@/lib/sun-spots/notices";
 import { getNextDate, getSighting, SPOTS } from "@/lib/sun-spots/sightings.server";
 import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import resources from "@/locales/all.server";
@@ -58,6 +59,17 @@ export const sunSpots = defineResource({
           .string()
           .nullable()
           .describe("Mountain or island right next to the Sun at that time"),
+        notices: z
+          .array(
+            z.object({
+              text: z.string(),
+              access: z.enum(["open", "limited", "closed"]),
+              url: z.url(),
+            }),
+          )
+          .describe(
+            "Known closures, traffic rules and opening hours on that date, checked on 2026-12-30 and not exhaustive. closed means the whole place is shut; limited means a permit is needed or it is not open at that hour. Never recommend a closed or limited place",
+          ),
       }),
     ),
   }),
@@ -99,6 +111,11 @@ export const sunSpots = defineResource({
           skylineAltitudeDegrees: round(sighting.altitude, 1),
           flatHorizonTime: toIso(sighting.flatTime),
           landmark: sighting.landmark && texts.landmarks[sighting.landmark],
+          notices: getSpotNotices(spot.id, sighting.date).map(({ id, access, source }) => ({
+            text: texts.notices[id].text.replaceAll(/<\/?official>/g, ""),
+            access,
+            url: source,
+          })),
         };
       }),
     };

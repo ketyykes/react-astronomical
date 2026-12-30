@@ -142,7 +142,11 @@ test("spot_lists_the_whole_year", () => {
 test("spot_shows_the_cloud_forecast", () => {
   const forecast: WeatherForecast = {
     updatedAt: new Date(AFTERNOON),
-    clouds: new Map([[Date.parse(NEW_YEAR_HOUR), 90]]),
+    // 日月潭 07:38 看得到太陽，最近的整點是 8 點
+    clouds: new Map([
+      [Date.parse(NEW_YEAR_HOUR), 90],
+      [Date.parse(NEW_YEAR_HOUR) + 3_600_000, 90],
+    ]),
   };
   const getAnswer = (id: SunSpotId, options = {}) =>
     render(id, { date: NEW_YEAR, forecast, ...options }).answer;
@@ -228,4 +232,22 @@ test("year_table_moves_to_next_year_in_december", () => {
   expect(getYear("2026-12-05T12:00:00+08:00")).toBe(2027);
   // 自己選的日期列那一年
   expect(getYear(AFTERNOON, "2020-12-15")).toBe(2020);
+});
+
+test("spot_warns_about_closures", () => {
+  const closed = render("sandiaojiao", { date: NEW_YEAR });
+  expect(closed.toText(closed.html)).toContain(
+    "從 2026 年 12 月 23 日封閉，預計到 2027 年 8 月 1 日",
+  );
+  expect(closed.html).toMatch(
+    /href="https:\/\/www\.motcmpb\.gov\.tw[^>]*>從 2026 年 12 月 23 日封閉/,
+  );
+  expect(render("sandiaojiao", { date: "2027-08-02" }).html).not.toContain("spot-notices");
+  expect(render("alishan", { date: "2027-01-02" }).html).not.toContain("spot-notices");
+  // 平日、元旦與除夕的開園時間不同
+  const getHours = (date: string) =>
+    render("taipingshan", { date }).html.match(/data-testid="spot-notices".*?<\/ul>/)?.[0];
+  expect(getHours("2026-12-31")).toContain("平日 6 點");
+  expect(getHours("2027-01-01")).not.toContain("平日 6 點");
+  expect(getHours("2027-02-05")).toContain("除夕全天休園");
 });

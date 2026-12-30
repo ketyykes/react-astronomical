@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -52,7 +53,7 @@ function getDelayKey(kind: SunSpotKind, delay: number) {
 }
 
 function SpotRow({
-  item: { id, time, azimuth, delay, skyline },
+  item: { id, time, azimuth, delay, skyline, clouds, access, notices },
   kind,
   date,
 }: {
@@ -67,7 +68,7 @@ function SpotRow({
   return (
     <Link
       to={getCityPath(getSpotPath(date, id))}
-      className="group grid grid-cols-[4rem_1fr_5rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2 sm:grid-cols-[5rem_1fr_7.5rem] sm:gap-x-4"
+      className="group grid grid-cols-[4rem_1fr_5rem] max-[20rem]:grid-cols-1 items-center gap-x-3 py-3 outline-ring focus-visible:outline-2 sm:grid-cols-[5rem_1fr_7.5rem] sm:gap-x-4"
     >
       <time
         dateTime={new Date(time).toISOString()}
@@ -82,8 +83,18 @@ function SpotRow({
         <span className="text-sm text-muted-foreground">{t(`spots.${id}.place`)}</span>{" "}
         <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm tabular-nums">
           <span>{formatBearing(azimuth, t)}</span>{" "}
-          <span>{t(`list.${getDelayKey(kind, delay)}`, { minutes: Math.abs(delay) })}</span>
+          <span>{t(`list.${getDelayKey(kind, delay)}`, { minutes: Math.abs(delay) })}</span>{" "}
+          {clouds && access !== "closed" && (
+            <span className={clouds.rating === "clear" ? "font-bold" : undefined}>
+              {t("list.cloud", { cover: clouds.cover })}
+            </span>
+          )}
         </span>
+        {notices.length > 0 && (
+          <span className={cn("mt-0.5 block text-sm", access === "closed" && "font-bold")}>
+            {notices.map((notice) => t(`notices.${notice}.short`)).join(t("list.noticeSeparator"))}
+          </span>
+        )}
       </span>{" "}
       <MiniSkyline path={skyline} />
     </Link>
@@ -93,7 +104,12 @@ function SpotRow({
 /** 那裡看過去的天際線，太陽露出一半；文字已經寫出時刻、方向與遮擋，因此只是裝飾 */
 function MiniSkyline({ path }: { path: string }) {
   return (
-    <svg viewBox="0 0 120 44" aria-hidden data-md-skip className="block w-full bg-sky">
+    <svg
+      viewBox="0 0 120 44"
+      aria-hidden
+      data-md-skip
+      className="block w-full bg-sky max-[20rem]:hidden"
+    >
       <circle cx="60" cy="21" r="4.5" className="fill-moon" />
       <SkylineTerrain path={path} />
     </svg>

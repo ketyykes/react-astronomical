@@ -11,6 +11,7 @@ import { useToday } from "@/hooks/use-today";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { getSpotAccess } from "@/lib/sun-spots/notices";
 import { getSpot } from "@/lib/sun-spots/sightings.server";
 import { formatWhen, getSpotPath, TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
@@ -22,6 +23,7 @@ import "@/locales/texts/sun-spots";
 import type { Route } from "./+types/route";
 import { SkylineFigure } from "./components/skyline-figure";
 import { SpotAnswer } from "./components/spot-answer";
+import { SpotNotices } from "./components/spot-notices";
 import { SpotPlace } from "./components/spot-place";
 import { YearTable } from "./components/year-table";
 import { getSpotDetails, needsForecast } from "./spot-details.server";
@@ -72,6 +74,7 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
   const today = useToday(now, TAIWAN_TIME_ZONE);
   const [selected, setDate] = useDateParam(date, nextDate);
   const name = t(`spots.${id}.name`);
+  const isClosed = getSpotAccess(details.notices) === "closed";
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -106,7 +109,10 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
             }}
             onChange={setDate}
           />
+          {/* 整個封閉時先說不能去，時刻在後 */}
+          {isClosed && <SpotNotices notices={details.notices} />}
           <SpotAnswer details={details} />
+          {!isClosed && <SpotNotices notices={details.notices} />}
         </div>
         <SkylineFigure details={details} />
       </div>

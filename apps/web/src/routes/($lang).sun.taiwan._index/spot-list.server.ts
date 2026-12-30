@@ -1,6 +1,18 @@
 import { isSelectableDate } from "@/lib/calendar-date";
 import { getLocalDate } from "@/lib/format-time";
 import {
+  getSightingClouds,
+  isForecastPending,
+  mayHaveForecast,
+  type SightingClouds,
+} from "@/lib/sun-spots/clouds.server";
+import {
+  getSpotAccess,
+  getSpotNotices,
+  type SpotAccess,
+  type SpotNoticeId,
+} from "@/lib/sun-spots/notices";
+import {
   getNextDate,
   getSighting,
   type Sighting,
@@ -10,7 +22,10 @@ import {
 import { getDelay, getMiniSkyline } from "@/lib/sun-spots/skyline.server";
 import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import type { SunSpotId, SunSpotKind } from "@/lib/sun-spots/sun-spots";
+import { getForecast, type WeatherForecast } from "@/lib/weather.server";
 
+// 一次要等十幾份預報，來源慢時先列出時刻
+const FORECAST_WAIT_MS = 2000;
 // 海拔這麼高以上算在山上（公尺）
 const HIGHLAND = 1000;
 
@@ -23,6 +38,10 @@ export interface SpotItem {
   isHighland: boolean;
   // 縮圖裡天際線以下的範圍
   skyline: string;
+  // 看得到太陽那時候的雲量；沒有預報時為 null
+  clouds: SightingClouds | null;
+  access: SpotAccess;
+  notices: SpotNoticeId[];
 }
 
 export interface SpotGroup {
@@ -30,9 +49,22 @@ export interface SpotGroup {
   date: string;
   // 由早到晚
   items: SpotItem[];
+  // 來源最早一筆更新預報的時刻；完全沒有預報時為 null
+  cloudsUpdatedAt: Date | null;
+  // 日子還早，之後才會有預報
+  isForecastPending: boolean;
 }
 
-function getItem({ spot, sighting }: { spot: Spot; sighting: Sighting }): SpotItem {
+function getItem({
+  spot,
+  sighting,
+  forecast,
+}: {
+  spot: Spot;
+  sighting: Sighting;
+  forecast: WeatherForecast | null;
+}): SpotItem {
+  const notices = getSpotNotices(spot.id, sighting.date);
   return {
     id: spot.id,
     time: sighting.time,
@@ -40,25 +72,58 @@ function getItem({ spot, sighting }: { spot: Spot; sighting: Sighting }): SpotIt
     delay: getDelay(spot, sighting),
     isHighland: spot.elevation >= HIGHLAND,
     skyline: getMiniSkyline(spot, sighting),
+    clouds: getSightingClouds(sighting.time, forecast),
+    access: getSpotAccess(notices),
+    notices: notices.map(({ id }) => id),
   };
 }
 
-function getGroup(kind: SunSpotKind, now: Date, date: string | null): SpotGroup {
+type LoadForecast = (spot: Spot, now: Date) => Promise<WeatherForecast | null>;
+
+async function getGroup(
+  kind: SunSpotKind,
+  now: Date,
+  date: string | null,
+  loadForecast: LoadForecast,
+): Promise<SpotGroup> {
   const spots = SPOTS.filter((spot) => spot.kind === kind);
   const groupDate = date ?? getNextDate(spots, now);
+  const entries = await Promise.all(
+    spots.map(async (spot) => {
+      const sighting = getSighting(spot, groupDate);
+      const forecast = mayHaveForecast(sighting.time, now) ? await loadForecast(spot, now) : null;
+      return { spot, sighting, forecast };
+    }),
+  );
   // 以沒有取整的時刻排，同一分鐘的先後才會正確
-  const items = spots
-    .map((spot) => ({ spot, sighting: getSighting(spot, groupDate) }))
-    .sort((a, b) => a.sighting.exactTime - b.sighting.exactTime)
-    .map(getItem);
-  return { kind, date: groupDate, items };
+  entries.sort((a, b) => a.sighting.exactTime - b.sighting.exactTime);
+  const items = entries.map(getItem);
+  const updates = entries.flatMap(({ forecast }, index) =>
+    forecast && items[index].clouds ? forecast.updatedAt.getTime() : [],
+  );
+  return {
+    kind,
+    date: groupDate,
+    items,
+    cloudsUpdatedAt: updates.length > 0 ? new Date(Math.min(...updates)) : null,
+    isForecastPending: updates.length === 0 && isForecastPending(items[0].time, now),
+  };
 }
 
 /** 每個地點在選擇的日子看得到太陽的時刻；沒有選擇或日期無效時，日出與日落各自用下一次 */
-export function getSpotList(now: Date, param: string | null) {
+export async function getSpotList(
+  now: Date,
+  param: string | null,
+  loadForecast: LoadForecast = (spot, now) => getForecast(spot, now, FORECAST_WAIT_MS),
+) {
   const date = param !== null && isSelectableDate(param) ? param : null;
   const today = getLocalDate(now, TAIWAN_TIME_ZONE);
   const newYear = `${today.slice(0, 4)}-01-01`;
+  const [sunrise, sunset] = await Promise.all([
+    getGroup("sunrise", now, date, loadForecast),
+    // 日落只有 7 個地點，雲量在各自的專頁；少取幾份，伺服器時間才夠
+    getGroup("sunset", now, date, async () => null),
+  ]);
   return {
     now,
     // 網址指定的日期
@@ -70,7 +135,7 @@ export function getSpotList(now: Date, param: string | null) {
     ),
     // 今天或之後的第一個元旦
     newYear: today === newYear ? newYear : `${Number(today.slice(0, 4)) + 1}-01-01`,
-    sunrise: getGroup("sunrise", now, date),
-    sunset: getGroup("sunset", now, date),
+    sunrise,
+    sunset,
   };
 }

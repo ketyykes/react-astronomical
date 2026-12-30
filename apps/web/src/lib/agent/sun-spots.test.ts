@@ -40,6 +40,7 @@ test("sun_spots_api_matches_the_page", async () => {
     skylineAltitudeDegrees: 4.9,
     flatHorizonTime: "2027-01-01T06:39:00+08:00",
     landmark: "玉山南峰",
+    notices: [expect.objectContaining({ access: "open" })],
   });
   const gaomei = data.spots.find(({ id }: { id: string }) => id === "gaomei");
   expect(gaomei).toMatchObject({
@@ -66,4 +67,13 @@ test("sun_spots_api_rejects_invalid_input", async () => {
   for (const search of ["?date=2027-02-30", "?date=2101-01-01", "?spot=atlantis", "?city=taipei"]) {
     expect((await load(search)).status, search).toBe(400);
   }
+});
+
+test("sun_spots_api_marks_closed_places", async () => {
+  const getNotices = async (date: string) =>
+    (await loadData(`?spot=sandiaojiao&date=${date}`)).data.spots[0].notices;
+  expect(await getNotices("2027-01-01")).toEqual([
+    expect.objectContaining({ access: "closed", text: expect.stringContaining("封閉") }),
+  ]);
+  expect(await getNotices("2027-08-02")).toEqual([]);
 });
