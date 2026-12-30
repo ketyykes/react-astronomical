@@ -85,11 +85,11 @@ export default {
   accelerated: {
     title: "How far could you get in a lifetime by accelerating all the way?",
     answer:
-      "On paper, as far as the Andromeda Galaxy. Suppose the ship speeds up for the first half and slows down for the second, always as strongly as Earth’s gravity, so it feels like standing on the ground. The closer it gets to the speed of light, the slower time passes on board, so although the Andromeda Galaxy is more than 90 times farther than the center of the Milky Way, it adds only about 9 years on board. These are one-way trips that stop at the destination.",
+      "On paper, far enough to reach the Andromeda Galaxy, and beyond. Suppose the ship speeds up for the first half and slows down for the second, always as strongly as Earth's gravity, so it feels like standing on the ground. The closer it gets to the speed of light, the slower time passes on board, so although the Andromeda Galaxy is more than 90 times farther than the center of the Milky Way, it adds only about 9 years on board. These are one-way trips that stop at the destination.",
     traveler: "{{years}} on board",
     earth: "{{years}} on Earth",
     limit:
-      "This is only <rocket>the limit relativity allows</rocket>, not something we can build. Even with a perfectly efficient engine, taking 1 kg to a place 30,000 light-years away and stopping there would need about 950,000 tonnes of fuel.",
+      "This is only <rocket>what the equations of relativity give</rocket>, not something we can build. Even with a perfectly efficient engine, taking 1 kg to a place 30,000 light-years away and stopping there would need about 950,000 tonnes of fuel.",
   },
   satellites: {
     title: "Satellite navigation corrects for it every day",

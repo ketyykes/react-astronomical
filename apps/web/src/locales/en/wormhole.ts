@@ -11,7 +11,7 @@ export default {
   definition:
     "A wormhole is a tunnel through spacetime that connects two different places. They can be extremely far apart, or even in different universes. General relativity allows wormholes, but there is no observational evidence that they exist.",
   intro:
-    "The view below is not a photo. It was drawn by using general relativity to calculate how light bends near a wormhole.",
+    "This view is not a photo. It was drawn by using general relativity to calculate how light bends near a wormhole.",
   view: {
     alt: "Simulated view of a wormhole: a round mouth in the middle of a dark blue starry sky shows an orange-red nebula on the other side, while starlight and the Milky Way bend into arcs around it",
     caption:

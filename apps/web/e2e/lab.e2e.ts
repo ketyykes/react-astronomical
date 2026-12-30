@@ -79,13 +79,16 @@ test("experiments_link_to_next", async ({ page }) => {
 
 test("main_action_is_in_first_view", async ({ page }) => {
   for (const [width, height] of [
-    [390, 844],
+    // 扣掉瀏覽器工具列後的常見手機高度
+    [390, 664],
     [1280, 800],
   ]) {
     await page.setViewportSize({ width, height });
     for (const [path, name] of [
       ["/wormhole", "穿越蟲洞"],
+      ["/en/wormhole", "Travel through"],
       ["/black-hole", "暫停旋轉"],
+      ["/en/black-hole", "Pause"],
     ]) {
       await page.goto(path);
       const button = page.getByRole("button", { name });

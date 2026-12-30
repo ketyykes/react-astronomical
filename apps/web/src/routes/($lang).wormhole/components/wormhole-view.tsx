@@ -134,7 +134,10 @@ export function WormholeView() {
         hint={t("view.hint")}
         action={
           // 最小寬度容得下最長的文字，切換成「暫停」時按鈕才不會移動
-          <Button onClick={toggleTravel} className="h-11 min-w-44 gap-2 rounded-sm px-4 text-base">
+          <Button
+            onClick={toggleTravel}
+            className="h-11 max-w-full min-w-44 gap-2 rounded-sm px-4 text-base"
+          >
             {isTraveling ? <Pause aria-hidden /> : <Play aria-hidden />}
             {getTravelLabel()}
           </Button>
