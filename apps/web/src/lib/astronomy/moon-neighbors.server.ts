@@ -1,0 +1,206 @@
+import approachData from "@/lib/astronomy/moon-approaches.json";
+import { getMoonNight } from "@/lib/astronomy/moon.server";
+import type { NamedStarId } from "@/lib/astronomy/sky-chart.server";
+import {
+  getBodyPosition,
+  getStarPosition,
+  PLANETS,
+  type SkyFrame,
+} from "@/lib/astronomy/sky-frame";
+import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
+import { type SkyDirection, toUnitVector, type Vector3 } from "@/lib/astronomy/sky-geometry";
+import { getNoonToNoon, toLocalMoment } from "@/lib/astronomy/sky-time";
+import starData from "@/lib/astronomy/star-data.json";
+import {
+  DARK_SKY_SUN_ALTITUDE,
+  MIN_PLANET_ALTITUDE,
+  type NakedEyePlanet,
+} from "@/lib/astronomy/tonight.server";
+import { addDays } from "@/lib/calendar-date";
+import type { City, CityId } from "@/lib/cities";
+
+/** 從月亮看去，在哪一邊；以當時抬頭看到的上下左右為準 */
+export const MOON_SIDES = [
+  "above",
+  "aboveRight",
+  "right",
+  "belowRight",
+  "below",
+  "belowLeft",
+  "left",
+  "aboveLeft",
+] as const;
+export type MoonSide = (typeof MOON_SIDES)[number];
+
+/** 月亮旁邊的行星或亮星；兩者都看得到的時候，最靠近的那一刻 */
+export type MoonNeighbor = {
+  time: Date;
+  // 從那個城市看，和月亮中心相距幾度
+  separation: number;
+  side: MoonSide;
+  // 會被月亮遮住一段時間（月掩星）；這時 time 在遮住的期間裡
+  isHidden: boolean;
+} & ({ kind: "planet"; id: NakedEyePlanet } | { kind: "star"; id: NeighborStar });
+
+export interface MoonApproach extends Pick<
+  MoonNeighbor,
+  "time" | "separation" | "side" | "isHidden"
+> {
+  planet: NakedEyePlanet;
+  // 那一晚開始的日期（YYYY-MM-DD，城市當地），時刻可能在隔天凌晨
+  date: string;
+}
+
+// 黃道附近的亮星，月亮才會靠近
+type NeighborStar = Extract<NamedStarId, "aldebaran" | "pollux" | "regulus" | "spica" | "antares">;
+const STARS = starData.namedStars.flatMap(([id, ra, dec]) =>
+  ["aldebaran", "pollux", "regulus", "spica", "antares"].includes(id as string)
+    ? [{ id: id as NeighborStar, ra: ra as number, dec: dec as number }]
+    : [],
+);
+
+/** 伸直手臂，一個拳頭大約 10 度；再遠就不覺得在旁邊 */
+export const MAX_NEIGHBOR_SEPARATION = 10;
+/** 清單只列比較近的 */
+export const MAX_APPROACH_SEPARATION = 8;
+// 月亮很亮，低一點也看得到
+const MIN_MOON_ALTITUDE = 5;
+// 從地面看和從地心看，最多差 1 度
+const MAX_PARALLAX = 1;
+// 月亮半徑最小 0.245 度，最大 0.28 度；比最小的還近就一定被遮住
+const MIN_MOON_RADIUS = 0.245;
+// 月亮在正午到午夜之間大約移動的角度，最多 8 度
+const MAX_HALF_DAY_MOTION = 8;
+const MINUTE = 60_000;
+// 逐步縮小：前後各找一格，直到 1 分鐘
+const SEARCH_STEPS = [30 * MINUTE, 5 * MINUTE, MINUTE];
+const DEGREE = Math.PI / 180;
+
+/** 兩個向量的夾角（度）；角度很小時，用外積比用餘弦準 */
+function getAngle(a: Vector3, b: Vector3): number {
+  const cross = Math.hypot(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+  return Math.atan2(cross, a.x * b.x + a.y * b.y + a.z * b.z) / DEGREE;
+}
+
+const getSeparation = (from: SkyDirection, to: SkyDirection) =>
+  getAngle(toUnitVector(from.azimuth, from.altitude), toUnitVector(to.azimuth, to.altitude));
+
+function getSide(moon: SkyDirection, other: SkyDirection): MoonSide {
+  const right =
+    (((other.azimuth - moon.azimuth + 540) % 360) - 180) * Math.cos(moon.altitude * DEGREE);
+  const angle = Math.atan2(right, other.altitude - moon.altitude) / DEGREE;
+  return MOON_SIDES[(Math.round(angle / 45) + 8) % 8];
+}
+
+interface Target {
+  item:
+    | Pick<Extract<MoonNeighbor, { kind: "planet" }>, "kind" | "id">
+    | { kind: "star"; id: NeighborStar };
+  // 半夜時的方向（J2000 赤道座標）
+  vector: Vector3;
+  getPosition: (time: number) => SkyDirection;
+}
+
+function getTargets(frame: SkyFrame): Target[] {
+  const planets = PLANETS.map((id): Target => ({
+    item: { kind: "planet", id },
+    vector: frame.bodies[id][1],
+    getPosition: (time) => getBodyPosition(frame, id, time),
+  }));
+  const stars = STARS.map(({ id, ra, dec }): Target => ({
+    item: { kind: "star", id },
+    vector: toUnitVector(ra, dec),
+    getPosition: (time) => getStarPosition(frame, ra, dec, time),
+  }));
+  return [...planets, ...stars];
+}
+
+/** 某一天晚上（日落到隔天日出）月亮旁邊的行星與亮星，由近到遠；整晚看不到月亮時沒有 */
+export function getMoonNeighbors(date: string, city: City): MoonNeighbor[] {
+  const { start, end } = getNoonToNoon({ date, time: "12:00" }, city.timeZone);
+  const frame = createSkyFrame(start, end, city);
+  const midnightMoon = frame.bodies.moon[2];
+  const targets = getTargets(frame).filter(
+    ({ vector }) =>
+      getAngle(midnightMoon, vector) < MAX_NEIGHBOR_SEPARATION + MAX_PARALLAX + MAX_HALF_DAY_MOTION,
+  );
+  if (targets.length === 0) return [];
+
+  /** 月亮的位置；天還沒黑或月亮太低時為 null */
+  function getMoon(time: number): SkyDirection | null {
+    if (getBodyPosition(frame, "sun", time).altitude >= DARK_SKY_SUN_ALTITUDE) return null;
+    const moon = getBodyPosition(frame, "moon", time);
+    return moon.altitude < MIN_MOON_ALTITUDE ? null : moon;
+  }
+
+  const [roughStep, ...fineSteps] = SEARCH_STEPS;
+  const roughTimes: { time: number; moon: SkyDirection }[] = [];
+  for (let time = start; time <= end; time += roughStep) {
+    const moon = getMoon(time);
+    if (moon) roughTimes.push({ time, moon });
+  }
+
+  const neighbors = targets.flatMap(({ item, getPosition }): MoonNeighbor[] => {
+    let best: { time: number; separation: number; side: MoonSide } | null = null;
+    function check(time: number, moon: SkyDirection | null) {
+      const other = moon && getPosition(time);
+      if (!moon || !other || other.altitude < MIN_PLANET_ALTITUDE) return;
+      const separation = getSeparation(moon, other);
+      if (!best || separation < best.separation) {
+        best = { time, separation, side: getSide(moon, other) };
+      }
+    }
+
+    for (const { time, moon } of roughTimes) check(time, moon);
+    let range = roughStep;
+    for (const step of fineSteps) {
+      const center = (best as { time: number } | null)?.time;
+      if (center === undefined) return [];
+      for (let offset = step - range; offset < range; offset += step) {
+        const time = center + offset;
+        if (offset !== 0) check(time, getMoon(time));
+      }
+      range = step;
+    }
+    const { time, separation, side } = best!;
+    if (separation > MAX_NEIGHBOR_SEPARATION) return [];
+    const isHidden = separation < MIN_MOON_RADIUS;
+    return [{ ...item, time: new Date(time), separation, side, isHidden }];
+  });
+  if (neighbors.length === 0 || getMoonNight(date, city).visibility.kind === "none") return [];
+  return neighbors.sort((a, b) => a.separation - b.separation);
+}
+
+/** 各城市的每一次，依序是 PLANETS 的第幾個、1970 年起的分鐘數、角距、MOON_SIDES 的第幾個 */
+export type ApproachRecord = [number, number, number, number];
+
+const records = approachData as unknown as Record<CityId, ApproachRecord[]>;
+
+/** 時刻所在的那一晚（正午到隔天正午）開始的日期 */
+function getNightDate(time: number, { timeZone }: City): string {
+  const moment = toLocalMoment(time, timeZone);
+  return moment.time < "12:00" ? addDays(moment.date, -1) : moment.date;
+}
+
+/** 2026 到 2035 年，from 到 to 之間月亮靠近行星、而且在那個城市看得到的每一次，依時間排列 */
+export function getMoonApproaches(
+  from: Date,
+  to: Date,
+  city: City,
+  maxSeparation = MAX_APPROACH_SEPARATION,
+): MoonApproach[] {
+  return records[city.id].flatMap(([planet, minute, separation, side]): MoonApproach[] => {
+    const time = minute * MINUTE;
+    if (time < from.getTime() || time > to.getTime() || separation > maxSeparation) return [];
+    return [
+      {
+        planet: PLANETS[planet],
+        date: getNightDate(time, city),
+        time: new Date(time),
+        separation,
+        side: MOON_SIDES[side],
+        isHidden: separation < MIN_MOON_RADIUS,
+      },
+    ];
+  });
+}
