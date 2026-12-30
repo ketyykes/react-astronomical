@@ -185,7 +185,7 @@ export default {
     nextDay:
       "In {{city}}, four or more naked-eye planets are next up at once {{session}} on {{start}}.",
     ongoing:
-      "In {{city}}, four or more naked-eye planets are up at once {{session}} these days, until {{end}}.",
+      "In {{city}}, four or more naked-eye planets are up at once {{session}} these days, through {{end}}.",
     complete_one:
       "The best chance to see all five together is <night>{{session}} on {{date}}</night>, for only about {{count}} minute.",
     complete_other:

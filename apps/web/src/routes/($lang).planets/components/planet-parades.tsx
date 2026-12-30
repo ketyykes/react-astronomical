@@ -58,7 +58,8 @@ export function PlanetParades({
   const cityName = t(`cities:${city.id}`);
 
   function getNextText({ session, start, end }: ParadeRecord): string {
-    const isOngoing = start <= getLocalDate(now, city.timeZone);
+    // 只有一天的，當天仍寫那一天
+    const isOngoing = start !== end && start <= getLocalDate(now, city.timeZone);
     let key: "ongoing" | "nextDay" | "next" = start === end ? "nextDay" : "next";
     if (isOngoing) key = "ongoing";
     const isShort = locale === "zh-TW" && start.slice(0, 4) === end.slice(0, 4);

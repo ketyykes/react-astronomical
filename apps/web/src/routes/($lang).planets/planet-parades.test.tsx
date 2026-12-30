@@ -70,6 +70,10 @@ test("ongoing_parade_says_until_when", () => {
   );
   expect(ongoing).not.toContain("台北下一次");
   expect(render("taipei", "en", "2028-07-01T10:00:00+08:00").text).toContain(
-    "In Taipei, four or more naked-eye planets are up at once before sunrise these days, until July 6, 2028.",
+    "In Taipei, four or more naked-eye planets are up at once before sunrise these days, through July 6, 2028.",
+  );
+  // 只有一天的，當天凌晨仍寫那一天
+  expect(render("kaohsiung", "zh-TW", "2033-04-02T02:00:00+08:00").text).toContain(
+    "是 2033年4月2日的清晨。",
   );
 });

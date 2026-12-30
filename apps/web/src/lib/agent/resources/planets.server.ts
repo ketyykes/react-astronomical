@@ -23,6 +23,7 @@ import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
+import { roundToMinute } from "@/lib/format-time";
 import resources from "@/locales/all.server";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
@@ -199,6 +200,8 @@ function toEvent(event: UpcomingPlanetEvent, lang: Locale): z.input<typeof event
 }
 
 const ALIGNMENT_COUNT = 4;
+/** 和各行星的時段一樣取整到分 */
+const toRoundedIso = (time: string) => new Date(roundToMinute(Date.parse(time))).toISOString();
 
 export const planets = defineResource({
   slug: "planets",
@@ -303,15 +306,15 @@ export const planets = defineResource({
           start,
           end,
           planets,
-          longestStart: best.start,
-          longestEnd: best.end,
+          longestStart: toRoundedIso(best.start),
+          longestEnd: toRoundedIso(best.end),
         })),
       ),
       allFivePlanets: complete && {
         session: complete.session,
         date: complete.date,
-        start: complete.start,
-        end: complete.end,
+        start: toRoundedIso(complete.start),
+        end: toRoundedIso(complete.end),
       },
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };
