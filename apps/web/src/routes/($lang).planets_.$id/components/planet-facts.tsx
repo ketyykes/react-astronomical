@@ -9,20 +9,10 @@ import { formatNumber } from "@/lib/format-number";
 // 滿月的平均視直徑（角秒）
 const MOON_DIAMETER_ARCSEC = 1865;
 const EARTH_RADIUS_KM = 6378.1;
-// 赤道半徑，和伺服器計算視直徑用的相同
-const RADII_KM: Record<TelescopePlanet, number> = {
-  mercury: 2440.5,
-  venus: 6051.8,
-  jupiter: 71_492,
-  saturn: 60_268,
-  uranus: 25_559,
-  neptune: 24_764,
-};
-
 /** 距離、大小、自轉與公轉 */
 export function PlanetFacts({
   id,
-  facts: { distanceKm, lightMinutes, diameter },
+  facts: { radiusKm, distanceKm, lightMinutes, diameter },
   isTonight,
 }: {
   id: TelescopePlanet;
@@ -32,11 +22,11 @@ export function PlanetFacts({
   const { t } = useTranslation("planet-pages");
   const { locale } = useLocale();
   const minutes = Math.round(lightMinutes);
-  const ratio = RADII_KM[id] / EARTH_RADIUS_KM;
+  const ratio = radiusKm / EARTH_RADIUS_KM;
 
   return (
     <ContentSection title={t(isTonight ? "facts.title.now" : "facts.title.other")}>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-x-6 gap-y-5">
         <Fact label={t("facts.distance")}>
           {t("facts.distanceValue", {
             hundredMillionKm: formatNumber(distanceKm / 1e8, locale, 2),

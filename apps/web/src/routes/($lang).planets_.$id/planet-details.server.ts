@@ -1,5 +1,3 @@
-import { EquatorFromVector, GeoVector, Body } from "astronomy-engine";
-
 import type { Locale } from "@/i18n/config";
 import { type FinderChart, getFinderChart } from "@/lib/astronomy/constellation-chart.server";
 import { CONSTELLATIONS } from "@/lib/astronomy/constellations.server";
@@ -7,9 +5,11 @@ import { MOON_SIDES, type MoonSide } from "@/lib/astronomy/moon-neighbors.server
 import { getNextHighlights, type PlanetHighlight } from "@/lib/astronomy/planet-events.server";
 import { getNextSeason } from "@/lib/astronomy/planet-seasons.server";
 import { getSinglePlanetNight, type VisiblePlanetNight } from "@/lib/astronomy/planets.server";
+import { getNightDate } from "@/lib/astronomy/sky-time";
 import { CLEAR_CLOUD_COVER, CLOUDY_CLOUD_COVER } from "@/lib/astronomy/stargazing.server";
 import {
   getJupiterMoons,
+  getSkyPosition,
   getTelescopeView,
   type JupiterMoonId,
   type MoonState,
@@ -30,18 +30,18 @@ import type { WeatherForecast } from "@/lib/weather.server";
 import resources from "@/locales/all.server";
 import { getStarName } from "@/locales/star-names.server";
 
+import { JUPITER_FIELD_RADII } from "./jupiter-field";
+
 /** 離太陽由近到遠；火星的頁面是 /mars，只用在前後連結 */
 const ORDER = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"] as const;
 export const HIGHLIGHT_COUNT = 5;
 const DEGREE = Math.PI / 180;
 
-/** 木星的圖從中心到邊緣是幾個木星半徑；木衛四最遠約 26 個 */
-const JUPITER_FIELD_RADII = 28;
 const FINDER_RADIUS_DEGREES = 12;
 // 說明位置用的星要亮到容易找
 const GUIDE_STAR_MAGNITUDE = 4.5;
-// 離圖中央太近時分不出方向
-const MIN_GUIDE_DISTANCE = 4;
+// 不到 1 度時分不出方向
+const MIN_GUIDE_DEGREES = 1;
 
 /** 圖上的位置，圓心 (0, 0) 為行星、半徑 100 為圖的邊緣；x 向右、y 向下 */
 export interface MoonPoint {
@@ -70,7 +70,12 @@ export interface Figure extends TelescopeView {
 }
 
 export type Highlight = PlanetHighlight &
-  Pick<TelescopeView, "diameter" | "axisTilt" | "magnitude">;
+  Pick<TelescopeView, "diameter" | "axisTilt" | "magnitude"> & {
+    // 這一次所在的那一晚開始的日期
+    night: string;
+    // 那一晚最高的仰角（度），看不到時為 null
+    altitude: number | null;
+  };
 
 export function isTelescopePlanet(id: string): id is TelescopePlanet {
   return (PLANET_PAGE_IDS as readonly string[]).includes(id);
@@ -90,14 +95,13 @@ function getMoonPoints(time: Date, { diameter, celestialNorthAngle }: TelescopeV
 }
 
 function getFinder(
-  body: Body,
+  id: TelescopePlanet,
   time: Date,
   { celestialNorthAngle }: TelescopeView,
   locale: Locale,
 ): Finder {
-  const { ra, dec } = EquatorFromVector(GeoVector(body, time, true));
   const chart = getFinderChart(
-    { rightAscension: ra * 15, declination: dec },
+    getSkyPosition(id, time),
     celestialNorthAngle,
     FINDER_RADIUS_DEGREES,
   );
@@ -110,9 +114,13 @@ function getFinder(
   });
   const [nearest] = starNames
     .filter(({ magnitude }) => magnitude <= GUIDE_STAR_MAGNITUDE)
-    .map((star) => ({ ...star, distance: Math.hypot(star.x, star.y) }))
-    .filter(({ distance }) => distance >= MIN_GUIDE_DISTANCE)
-    .sort((a, b) => a.distance - b.distance);
+    .map((star) => ({
+      ...star,
+      // 圖很小，投影造成的誤差不到 1%
+      degrees: (Math.hypot(star.x, star.y) / 100) * FINDER_RADIUS_DEGREES,
+    }))
+    .filter(({ degrees }) => degrees >= MIN_GUIDE_DEGREES)
+    .sort((a, b) => a.degrees - b.degrees);
   const { radiusDegrees, stars, lines, constellations } = chart;
   return {
     radiusDegrees,
@@ -132,8 +140,7 @@ function getFinder(
       ? {
           name: nearest.name,
           magnitude: nearest.magnitude,
-          // 圖很小，投影造成的誤差不到 1%
-          degrees: (nearest.distance / 100) * FINDER_RADIUS_DEGREES,
+          degrees: nearest.degrees,
           // 由星指向行星
           side: getSide(Math.atan2(-nearest.x, nearest.y) / DEGREE),
         }
@@ -146,12 +153,30 @@ function getSide(angle: number): MoonSide {
   return MOON_SIDES[(Math.round(angle / 45) + 8) % 8];
 }
 
-export type CloudLevel = "clear" | "mixed" | "cloudy" | "unknown";
+export type CloudLevel = "clear" | "partly" | "mixed" | "cloudy" | "unknown";
 
-/** 在天上的時段裡，整段雲少才說看得到，整段雲多才說多半看不到 */
-function getCloudLevel({ clouds }: PlanetTonight): CloudLevel {
+/** 在天上的時段裡雲最少的一段；和行星頁用同一段，兩頁的說法才會一致 */
+function getClearWindow(
+  { start, end, isUpInWindow }: PlanetTonight,
+  outlook: TonightOutlook | null,
+): { start: Date; end: Date; cloud: number } | null {
+  if (!isUpInWindow || !outlook?.window) return null;
+  const { window } = outlook;
+  return {
+    start: start > window.start ? start : window.start,
+    end: end < window.end ? end : window.end,
+    cloud: window.cloud,
+  };
+}
+
+/** 整段雲少才說看得到，其中一段雲少時寫出是哪一段，整段雲多才說多半看不到 */
+function getCloudLevel(
+  { clouds }: PlanetTonight,
+  clearWindow: ReturnType<typeof getClearWindow>,
+): CloudLevel {
   if (!clouds) return "unknown";
   if (clouds.max < CLEAR_CLOUD_COVER) return "clear";
+  if (clearWindow && clearWindow.cloud < CLEAR_CLOUD_COVER) return "partly";
   return clouds.min >= CLOUDY_CLOUD_COVER ? "cloudy" : "mixed";
 }
 
@@ -165,7 +190,6 @@ function getFigure(
 ): Figure {
   const view = getTelescopeView(id, time, city);
   const hasFinder = id === "uranus" || id === "neptune";
-  const body = id === "uranus" ? Body.Uranus : Body.Neptune;
   return {
     ...view,
     time,
@@ -173,7 +197,7 @@ function getFigure(
     constellation,
     sunSide: getSide(view.sunAngle),
     moons: id === "jupiter" ? getMoonPoints(time, view) : null,
-    finder: hasFinder ? getFinder(body, time, view, locale) : null,
+    finder: hasFinder ? getFinder(id, time, view, locale) : null,
   };
 }
 
@@ -194,20 +218,26 @@ export function getPlanetDetails(
   const [planet] = outlook
     ? getPlanetsTonight(now, city, [single], outlook, forecast)
     : getPlanetsWithoutState([single]);
+  const clearWindow = planet.isVisible ? getClearWindow(planet, outlook) : null;
   const next = planet.isVisible ? null : getNextSeason(id, night, city);
 
   const index = ORDER.indexOf(id);
   return {
     id,
     planet,
-    cloudLevel: planet.isVisible ? getCloudLevel(planet) : null,
+    clearWindow,
+    cloudLevel: planet.isVisible ? getCloudLevel(planet, clearWindow) : null,
     next,
     figure: getNightFigure(),
     // 今晚的頁面寫現在的距離
     facts: getTelescopeView(id, planet.isVisible && !outlook ? planet.bestTime : evening, city),
     highlights: getNextHighlights(id, now, city, HIGHLIGHT_COUNT).map((event): Highlight => {
       const { diameter, axisTilt, magnitude } = getTelescopeView(id, event.time, city);
-      return { ...event, diameter, axisTilt, magnitude };
+      // 看不看得到以點進去的那一晚為準
+      const eventNight = getNightDate(event.date.getTime(), city.timeZone);
+      const view = getSinglePlanetNight(id, getAfternoon(eventNight, city), city);
+      const altitude = view.isVisible ? view.altitude : null;
+      return { ...event, diameter, axisTilt, magnitude, night: eventNight, altitude };
     }),
     inner: ORDER[index - 1] ?? null,
     outer: ORDER[index + 1] ?? null,

@@ -1,3 +1,4 @@
+import { Horizon, Observer } from "astronomy-engine";
 import i18next from "i18next";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,10 +7,17 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
+import { MOON_SIDES } from "@/lib/astronomy/moon-neighbors.server";
+import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
+import { getJupiterMoons, getSkyPosition } from "@/lib/astronomy/telescope-view.server";
+import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { CITIES, resolveCity } from "@/lib/cities";
 import { PLANET_PAGE_IDS } from "@/lib/planet-path";
 import { getSitePaths } from "@/lib/site-pages";
 import resources from "@/locales/all.server";
 
+import { JUPITER_FIELD_RADII } from "./jupiter-field";
+import { getPlanetDetails } from "./planet-details.server";
 import PlanetDetail, { loader } from "./route";
 
 const fetchWeather = vi.fn<() => Promise<Response>>();
@@ -122,6 +130,12 @@ test("verdict_follows_the_time_and_clouds", async () => {
   expect(await render("jupiter", "city=taichung")).toMatch(/多半被雲遮住/);
   stubCloud((time) => (time.getUTCHours() % 2 ? 90 : 5));
   expect(await render("jupiter", "city=hualien")).toMatch(/要看雲/);
+
+  // 前半夜放晴、後半夜多雲：和行星頁一樣說看得到，並寫出雲最少的時段
+  stubCloud((time) => (time < new Date("2027-01-01T02:00:00+08:00") ? 5 : 80));
+  expect(await render("jupiter", "city=penghu")).toMatch(
+    /嗎？ 看得到。21:\d\d 到隔天 06:\d\d 在天上，其中 21:\d\d 到隔天 02:00 雲最少。/,
+  );
 });
 
 test("verdict_changes_through_the_night", async () => {
@@ -131,13 +145,21 @@ test("verdict_changes_through_the_night", async () => {
     return render("jupiter", "city=tainan");
   };
   // 天黑了還沒升起、正在天上
-  expect(await at("2026-12-31T19:00:00+08:00")).toMatch(/嗎？ 再等一下，/);
+  expect(await at("2026-12-31T19:00:00+08:00")).toMatch(
+    /嗎？ 還沒到時候。21:\d\d 到隔天 06:\d\d 在天上/,
+  );
   const up = await at("2027-01-01T01:00:00+08:00");
   expect(up).toMatch(
     /嗎？ 現在就在天上，沒有算進雲量。 現在在[^。]*方、仰角約 \d+ 度，06:\d\d 以後就/,
   );
   // 木星 1 月 1 日清晨的時段過了，還沒日出
-  expect(await at("2027-01-01T06:35:00+08:00")).toMatch(/這一晚的時段過了/);
+  expect(await at("2027-01-01T06:35:00+08:00")).toMatch(/這一晚的時段過了.*看下一晚/);
+
+  // 金星要等到清晨：午夜前寫隔天，過了午夜就是當天
+  vi.setSystemTime(new Date("2026-12-31T19:00:00+08:00"));
+  expect(await render("venus", "city=tainan")).toMatch(/還沒到時候。隔天凌晨 0\d:\d\d 到 06:\d\d/);
+  vi.setSystemTime(new Date("2027-01-01T01:00:00+08:00"));
+  expect(await render("venus", "city=tainan")).toMatch(/還沒到時候。0\d:\d\d 到 06:\d\d 在天上/);
 });
 
 test("hidden_planet_links_to_the_next_night", async () => {
@@ -149,9 +171,10 @@ test("hidden_planet_links_to_the_next_night", async () => {
   const other = await render("mercury", `date=${next}`);
   expect(other).toMatch(/水星 ?嗎？ 看得到。/);
 
-  // 資料範圍以外看不到時，沒有下一次也沒有圖
+  // 資料範圍以外看不到時，沒有下一次也沒有圖；2049 年 7 月 20 日木星在太陽旁邊
   const beyond = await renderHtml("jupiter", "date=2049-07-20");
-  if (beyond.includes("看不到。")) expect(beyond).not.toContain("<figure");
+  expect(beyond).toContain("看不到。");
+  expect(beyond).not.toContain("<figure");
 });
 
 test("other_dates_do_not_mention_clouds", async () => {
@@ -188,4 +211,98 @@ test("highlights_and_neighbours", async () => {
   expect(await renderHtml("neptune")).not.toContain("外側一顆");
   // 只有水星和金星提醒不要對著太陽找
   expect(await renderHtml("venus")).toContain(resources["zh-TW"].planets.events.warning.slice(-6));
+});
+
+test("faint_planets_say_what_you_need", async () => {
+  expect(await render("uranus")).toMatch(/嗎？ 用雙筒望遠鏡看得到。/);
+  expect(await render("neptune")).toMatch(/嗎？ 用望遠鏡看得到。/);
+  expect(await render("neptune", "", "en")).toMatch(/tonight\? Yes, with a telescope\./);
+});
+
+test("highlights_agree_with_the_night_they_link_to", () => {
+  const now = new Date();
+  for (const city of CITIES) {
+    for (const id of PLANET_PAGE_IDS) {
+      const context = { now, night: "2026-12-31", outlook: null, forecast: null };
+      for (const { night, altitude } of getPlanetDetails(id, context, city, "zh-TW").highlights) {
+        const planet = getSinglePlanetNight(id, getAfternoon(night, city), city);
+        expect(altitude, `${id} ${city.id} ${night}`).toBe(
+          planet.isVisible ? planet.altitude : null,
+        );
+      }
+    }
+  }
+});
+
+test("jupiter_moons_are_drawn_as_seen_from_the_city", () => {
+  // 位置最高時木星在正南（台北）或正北（雪梨）：台北看東邊在左，雪梨看東邊在右、上下也相反
+  for (const [cityId, sign] of [
+    ["taipei", -1],
+    ["sydney", 1],
+  ] as const) {
+    const city = resolveCity(cityId);
+    const context = { now: new Date(), night: "2027-03-10", outlook: null, forecast: null };
+    const { figure } = getPlanetDetails("jupiter", context, city, "zh-TW");
+    for (const { id, x, y } of figure!.moons!) {
+      const { east, north } = getJupiterMoons(figure!.time).find((moon) => moon.id === id)!;
+      const scale = 100 / (JUPITER_FIELD_RADII * (figure!.diameter / 2));
+      expect(Math.abs(x - sign * east * scale), `${cityId} ${id}`).toBeLessThan(3);
+      expect(Math.abs(y - sign * north * scale), `${cityId} ${id}`).toBeLessThan(3);
+    }
+  }
+});
+
+test("finder_points_from_the_star_to_the_planet", async () => {
+  // 2027 年 1 月 10 日台北，天王星在昴宿六的東南方；由兩者的方位與仰角另外核對方向
+  const city = resolveCity("taipei");
+  const context = { now: new Date(), night: "2027-01-10", outlook: null, forecast: null };
+  const { figure } = getPlanetDetails("uranus", context, city, "zh-TW");
+  const { guide } = figure!.finder!;
+  expect(guide!.name).toBe("昴宿六");
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const uranus = getSkyPosition("uranus", figure!.time);
+  const star = Horizon(figure!.time, observer, 56.871 / 15, 24.105);
+  const planet = Horizon(figure!.time, observer, uranus.rightAscension / 15, uranus.declination);
+  const degree = Math.PI / 180;
+  const right = (planet.azimuth - star.azimuth) * Math.cos(star.altitude * degree);
+  const up = planet.altitude - star.altitude;
+  const index = (Math.round(Math.atan2(right, up) / degree / 45) + 8) % 8;
+  expect(guide!.side).toBe(MOON_SIDES[index]);
+  const [from, to] = [star.altitude * degree, planet.altitude * degree];
+  const turn = (planet.azimuth - star.azimuth) * degree;
+  const separation = Math.acos(
+    Math.sin(from) * Math.sin(to) + Math.cos(from) * Math.cos(to) * Math.cos(turn),
+  );
+  expect(guide!.degrees).toBeCloseTo(separation / degree, 0);
+
+  // 附近沒有夠亮的星時也要有文字
+  expect(await render("uranus", "date=2051-10-24")).toMatch(
+    /天王星在哪幾顆星之間 ：天王星在[^。]+座，附近沒有/,
+  );
+  // 太近時不寫「約 0 度」
+  for (const date of ["2016-06-24", "2038-12-13"]) {
+    expect(await render("neptune", `date=${date}`)).not.toContain("約 0 度");
+  }
+});
+
+test("drawings_face_the_right_way", async () => {
+  const { figure } = (await load("venus", "date=2027-01-03")).details;
+  // 亮面畫在右側，再轉到太陽的方向
+  expect(await renderHtml("venus", "date=2027-01-03")).toContain(
+    `rotate(${figure!.sunAngle - 90})`,
+  );
+  // 2027 年南面對著地球，環靠近我們的半圈在本體的上半部
+  expect(figure!.time.getUTCFullYear()).toBe(2027);
+  expect((await load("saturn")).details.figure!.axisTilt).toBeLessThan(0);
+  expect(await renderHtml("saturn")).toMatch(
+    /<clipPath[^>]*><path d="M-38 0A38 [\d.]+ 0 0 1 38 0Z"/,
+  );
+});
+
+test("every_constellation_a_planet_passes_has_a_name", async () => {
+  // 盾牌座、巨爵座與長蛇座很少經過
+  expect(await render("venus", "city=sydney&date=2014-01-27")).toContain("在盾牌座");
+  for (const { constellations } of [resources["zh-TW"].planets, resources.en.planets]) {
+    expect(Object.keys(constellations)).toEqual(expect.arrayContaining(["sct", "crt", "hya"]));
+  }
 });

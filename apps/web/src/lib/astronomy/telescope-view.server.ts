@@ -1,5 +1,6 @@
 import {
   Body,
+  EquatorFromVector,
   GeoVector,
   HelioVector,
   Illumination,
@@ -34,6 +35,8 @@ export interface JupiterMoon {
 
 /** 從城市看出去的樣子。角度從正上方（天頂的方向）順時針算，單位為度 */
 export interface TelescopeView {
+  // 赤道半徑
+  radiusKm: number;
   distanceKm: number;
   lightMinutes: number;
   magnitude: number;
@@ -142,6 +145,12 @@ function createScreen(direction: Vector3, date: Date, city: City) {
   };
 }
 
+/** 從地心看，行星在天上的位置（度，J2000） */
+export function getSkyPosition(planet: TelescopePlanet, date: Date) {
+  const { ra, dec } = EquatorFromVector(GeoVector(BODIES[planet].body, date, true));
+  return { rightAscension: ra * 15, declination: dec };
+}
+
 /** 那個時刻從城市看，行星在望遠鏡裡的大小、盈虧與方向 */
 export function getTelescopeView(planet: TelescopePlanet, date: Date, city: City): TelescopeView {
   const { body, radiusKm } = BODIES[planet];
@@ -151,6 +160,7 @@ export function getTelescopeView(planet: TelescopePlanet, date: Date, city: City
   const getAngle = createScreen(direction, date, city);
 
   return {
+    radiusKm,
     distanceKm,
     lightMinutes: lightSeconds / 60,
     magnitude: mag,

@@ -38,27 +38,33 @@ export default {
     other: "Can you see {{planet}} from {{city}} on {{date}}?",
   },
   verdict: {
+    can: {
+      nakedEye: "Yes",
+      uranus: "Yes, with binoculars",
+      neptune: "Yes, with a telescope",
+    },
     before: {
-      clear: "Yes. It’s up {{window}}, and little cloud is forecast.",
+      clear: "{{can}}. It’s up {{window}}, and little cloud is forecast.",
+      partly: "{{can}}. It’s up {{window}}, with the least cloud {{best}}.",
       mixed: "It’s up {{window}}, but whether you see it depends on the clouds.",
       cloudy: "It’s up {{window}}, but will probably be behind cloud.",
-      unknown: "Yes. It’s up {{window}}. Clouds are not taken into account.",
+      unknown: "{{can}}. It’s up {{window}}. Clouds are not taken into account.",
     },
     now: {
-      clear: "Yes. It’s up right now and there’s little cloud.",
+      clear: "{{can}}. It’s up right now and there’s little cloud.",
       mixed: "It’s up right now, but whether you see it depends on the clouds.",
       cloudy: "It’s up right now, but it’s cloudy, so you probably won’t see it.",
       unknown: "It’s up right now. Clouds are not taken into account.",
     },
     later: {
-      clear: "Not yet. You can see it from {{start}} to {{end}}, and little cloud is forecast.",
-      mixed:
-        "Not yet. It’s up from {{start}} to {{end}}, but whether you see it depends on the clouds.",
-      cloudy: "It’s up from {{start}} to {{end}}, but will probably be behind cloud.",
-      unknown: "Not yet. It’s up from {{start}} to {{end}}. Clouds are not taken into account.",
+      clear: "Not yet. It’s up {{window}}, and little cloud is forecast.",
+      partly: "Not yet. It’s up {{window}}, with the least cloud {{best}}.",
+      mixed: "Not yet. It’s up {{window}}, but whether you see it depends on the clouds.",
+      cloudy: "Not yet. It’s up {{window}}, but will probably be behind cloud.",
+      unknown: "Not yet. It’s up {{window}}. Clouds are not taken into account.",
     },
     over: "It’s over for this night. It was up {{window}}.",
-    other: "Yes. It’s up {{window}}.",
+    other: "{{can}}. It’s up {{window}}.",
     hidden: "No. {{reason}}",
   },
   detail: {
@@ -77,8 +83,10 @@ export default {
         "You can’t see it with the naked eye. You need binoculars or a telescope, and a star chart.",
     },
     cloud: "The cloud forecast for that time is {{range}}.",
+    clearLater: "The least cloud is forecast {{best}}.",
   },
   sky: "See the whole sky at that time",
+  nextNight: "See the next night",
   figure: {
     titles: {
       mercury: "Mercury through a telescope",
@@ -92,7 +100,7 @@ export default {
     time: "{{date}}, {{time}}, as seen from {{city}}, with the side toward the top of the sky up.",
     scale: {
       disc: "The full circle is {{arcsec}} arcseconds wide.",
-      moons: "The full circle is 28 Jupiters wide.",
+      moons: "The full circle is {{times}} Jupiters wide.",
       saturn: "The planet and rings are to scale.",
       finder: "The full circle is about {{degrees}}° wide and shows stars to about magnitude 5.",
     },
@@ -111,24 +119,28 @@ export default {
       wide: "The rings are wide open at {{tilt}}°. The most they can open is about 27°.",
     },
     sides: {
-      above: "top",
-      aboveRight: "upper right",
-      right: "right",
-      belowRight: "lower right",
-      below: "bottom",
-      belowLeft: "lower left",
-      left: "left",
-      aboveLeft: "upper left",
+      above: "up",
+      aboveRight: "the upper right",
+      right: "the right",
+      belowRight: "the lower right",
+      below: "down",
+      belowLeft: "the lower left",
+      left: "the left",
+      aboveLeft: "the upper left",
     },
     phase: {
-      crescent: "It’s {{percent}}% lit, a thin crescent, with the bright side facing {{side}}.",
+      crescent: "It’s {{percent}}% lit, a crescent, with the bright side facing {{side}}.",
+      thin: "It’s {{percent}}% lit, a little thinner than a half Moon, with the bright side facing {{side}}.",
       half: "It’s {{percent}}% lit, like a half Moon, with the bright side facing {{side}}.",
       gibbous:
         "It’s {{percent}}% lit, a little rounder than a half Moon, with the bright side facing {{side}}.",
+      nearlyFull: "It’s {{percent}}% lit, not quite round, with the bright side facing {{side}}.",
       full: "It’s {{percent}}% lit and looks almost round.",
     },
-    finder:
-      "{{planet}} is in {{constellation}}, about {{degrees}}° from {{star}} (magnitude {{magnitude}}), toward the {{side}}.",
+    finder: {
+      near: "{{planet}} is in {{constellation}}. Find {{star}} (magnitude {{magnitude}}); {{planet}} is about {{degrees}}° {{side}}.",
+      none: "{{planet}} is in {{constellation}}, with no bright, easy star nearby, so you need a more detailed chart.",
+    },
     label:
       "Diagram: {{title}}, {{date}}, {{time}}, as seen from {{city}}. The text below describes it.",
   },
@@ -177,7 +189,7 @@ export default {
       nakedEye:
         "Not visible. It’s <nasa>the only planet in the solar system you can’t see with the naked eye</nasa>.",
       binoculars:
-        "At about magnitude 7.8, it <guide>can be found</guide> under a dark sky, but many stars around it are just as faint, so you need a more detailed chart to tell them apart.",
+        "At about magnitude 7.8 to 8, it <guide>can be found</guide> under a dark sky, but many stars around it are just as faint, so you need a more detailed chart to tell them apart.",
       telescope:
         "NASA says it <parade>absolutely requires a telescope</parade>. The disc is only a little over 2 arcseconds across and still looks almost like a point.",
     },
@@ -189,10 +201,17 @@ export default {
     },
     elongation: {
       title: "When is it easiest to find?",
-      note: "At greatest elongation {{planet}} looks farthest from the Sun, and it’s easiest to find within a week or two of that date. Eastern elongations are in the evening, western ones in the morning.",
+      note: {
+        mercury:
+          "At greatest elongation Mercury looks farthest from the Sun, and it’s easiest to find within a week or two of that date. Eastern elongations are in the evening, western ones in the morning.",
+        venus:
+          "At greatest elongation Venus looks farthest from the Sun. Venus is so bright that it’s easy to find for months either side, so you don’t have to wait for that day. Eastern elongations are in the evening, western ones in the morning.",
+      },
     },
     local:
       "Altitude is the highest you’ll see it from {{city}}; it needs to reach 10° to count as visible. Select a date to see that night.",
+    morning:
+      "Morning dates are the morning itself; the link opens the night that began the evening before.",
     date: "Date",
     magnitude: "Magnitude",
     diameter: "Apparent size",
@@ -242,7 +261,7 @@ export default {
       hard: {
         question: "Why have so few people seen Mercury?",
         answer:
-          "Because it’s the planet closest to the Sun. Seen from Earth, Mercury is <guide>at most 20° to 28° from the Sun</guide>, so it sets soon after dusk or rises just before daylight. You have the best chance around greatest elongation, with a clear view to the west or east.",
+          "Because it’s the planet closest to the Sun. Seen from Earth, Mercury is never more than about 18° to 28° from the Sun, so it sets soon after dusk or rises just before daylight. You have the best chance around greatest elongation, with a clear view to the west or east.",
       },
       hot: {
         question: "Is Mercury the hottest planet?",
@@ -306,7 +325,6 @@ export default {
       },
     },
   },
-  adjacent: { label: "Other planets", previous: "Next planet inward", next: "Next planet outward" },
   sources: {
     title: "Sources and limits",
     engine:

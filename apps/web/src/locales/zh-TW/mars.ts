@@ -190,7 +190,6 @@ export default {
         "到了火星通常不能馬上回來，要等兩顆行星再次排到適合的位置。<wait>回程的窗口</wait>大約在抵達一年後才會打開，加上來回的飛行時間，整趟任務<total>大約要三年</total>。",
     },
   },
-  adjacent: { label: "其他行星", previous: "內側一顆", next: "外側一顆" },
   sources: {
     title: "資料來源",
     positions:

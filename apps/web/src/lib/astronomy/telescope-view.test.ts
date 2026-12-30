@@ -1,10 +1,15 @@
-import { Body, Equator, HourAngle, Observer } from "astronomy-engine";
+import { Body, Equator, Horizon, HourAngle, Observer } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
 import { resolveCity } from "@/lib/cities";
 
 import horizons from "./telescope-view-horizons.json";
-import { getJupiterMoons, getTelescopeView, type MoonState } from "./telescope-view.server";
+import {
+  getJupiterMoons,
+  getSkyPosition,
+  getTelescopeView,
+  type MoonState,
+} from "./telescope-view.server";
 
 const DEGREE = Math.PI / 180;
 const JUPITER_FLATTENING = 0.06487;
@@ -37,17 +42,31 @@ test("jupiter_moons_match_horizons", () => {
   expect(compared).toBeGreaterThan(70);
 });
 
-test("moon_is_eclipsed_before_it_goes_behind_jupiter", () => {
-  // 衝以前影子在西側，衝以後在東側；木衛四進出影子時離木星較遠
-  const states = new Set(
-    Array.from(
-      { length: 24 * 40 },
-      (_, hour) =>
-        getJupiterMoons(new Date(Date.UTC(2027, 3, 20, hour))).find(({ id }) => id === "ganymede")!
-          .state,
-    ),
-  );
-  expect(states).toEqual(new Set(["clear", "transit", "hidden", "eclipsed"]));
+test("moon_in_the_shadow_is_eclipsed", () => {
+  // Horizons 在這個時刻把木衛一標為 u（在影子裡、沒被木星擋住）
+  const getState = (time: string) =>
+    getJupiterMoons(new Date(time)).find(({ id }) => id === "io")!.state;
+  expect(getState("2027-12-21T05:52:00Z")).toBe("eclipsed");
+  // 半圈以後在向陽的那一側，沒有影子
+  expect(getState("2027-12-22T03:06:00Z")).not.toBe("eclipsed");
+});
+
+test("positions_and_brightness_match_horizons", () => {
+  for (const id of ["mercury", "venus", "jupiter", "saturn", "uranus", "neptune"] as const) {
+    for (const [time, ra, dec, magnitude] of horizons.positions[id] as [
+      string,
+      number,
+      number,
+      number,
+    ][]) {
+      const position = getSkyPosition(id, new Date(time));
+      // 小於 0.02 度
+      expect(getDifference(position.rightAscension, ra), `${id} ${time}`).toBeLessThan(0.02);
+      expect(Math.abs(position.declination - dec), `${id} ${time}`).toBeLessThan(0.02);
+      const view = getTelescopeView(id, new Date(time), TAIPEI);
+      expect(Math.abs(view.magnitude - magnitude), `${id} ${time}`).toBeLessThan(0.25);
+    }
+  }
 });
 
 test("disc_matches_horizons", () => {
@@ -108,9 +127,27 @@ test("celestial_north_matches_the_parallactic_angle", () => {
 });
 
 test("bright_side_faces_the_sun", () => {
-  // 傍晚在西邊的金星，太陽在下方；清晨在東邊的也是
-  const morning = getTelescopeView("venus", new Date("2027-01-15T22:00:00Z"), TAIPEI);
-  expect(getDifference(morning.sunAngle, 180)).toBeLessThan(75);
-  const evening = getTelescopeView("venus", new Date("2028-02-15T10:40:00Z"), TAIPEI);
-  expect(getDifference(evening.sunAngle, 180)).toBeLessThan(75);
+  // 由兩者的方位與仰角另外算出太陽在行星的哪一邊，從正上方順時針
+  const getHorizon = (body: Body, time: Date, observer: Observer) => {
+    const { ra, dec } = Equator(body, time, observer, true, true);
+    return Horizon(time, observer, ra, dec);
+  };
+  for (const id of ["taipei", "sydney", "london"] as const) {
+    const city = resolveCity(id);
+    const observer = new Observer(city.latitude, city.longitude, 0);
+    for (const iso of ["2027-01-15T22:00:00Z", "2028-02-15T10:40:00Z", "2028-02-15T18:00:00Z"]) {
+      const time = new Date(iso);
+      const venus = getHorizon(Body.Venus, time, observer);
+      const sun = getHorizon(Body.Sun, time, observer);
+      const turn = (sun.azimuth - venus.azimuth) * DEGREE;
+      const [from, to] = [venus.altitude * DEGREE, sun.altitude * DEGREE];
+      const angle =
+        Math.atan2(
+          Math.sin(turn) * Math.cos(to),
+          Math.cos(from) * Math.sin(to) - Math.sin(from) * Math.cos(to) * Math.cos(turn),
+        ) / DEGREE;
+      const { sunAngle } = getTelescopeView("venus", time, city);
+      expect(getDifference(sunAngle, angle), `${id} ${iso}`).toBeLessThan(1);
+    }
+  }
 });

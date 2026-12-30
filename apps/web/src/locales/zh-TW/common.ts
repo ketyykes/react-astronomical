@@ -118,4 +118,6 @@ export default {
     backHome: "回首頁",
   },
   loading: "載入中…",
+  // 行星專頁結尾的前後連結
+  adjacentPlanets: { label: "其他行星", previous: "內側一顆", next: "外側一顆" },
 };

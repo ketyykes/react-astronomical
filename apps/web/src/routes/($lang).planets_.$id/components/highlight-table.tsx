@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
-import { getNightDate } from "@/lib/astronomy/sky-time";
 import type { TelescopePlanet } from "@/lib/astronomy/telescope-view.server";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
@@ -33,10 +32,13 @@ export function HighlightTable({
   const planet = t(`planets:names.${id}`);
   const note = [
     isInner
-      ? t("highlights.elongation.note", { planet })
+      ? t(`highlights.elongation.note.${id}`)
       : t("highlights.opposition.note", { planet, days: SYNODIC_DAYS[id] }),
     t("highlights.local", { city: t(`cities:${city.id}`) }),
-  ].join(locale === "en" ? " " : "");
+    isInner && t("highlights.morning"),
+  ]
+    .filter((sentence) => typeof sentence === "string")
+    .join(locale === "en" ? " " : "");
   const title = t(`highlights.${kind}.title`);
   const dateFormatter = getFormatter(locale, {
     timeZone: city.timeZone,
@@ -84,7 +86,6 @@ export function HighlightTable({
           </thead>
           <tbody>
             {highlights.map((event) => {
-              const night = getNightDate(event.date.getTime(), city.timeZone);
               const columns = getColumns(event);
               return (
                 <tr
@@ -93,7 +94,7 @@ export function HighlightTable({
                 >
                   <th scope="row" className="font-bold whitespace-nowrap">
                     <Link
-                      to={getCityPath(`/planets/${id}?date=${night}`)}
+                      to={getCityPath(`/planets/${id}?date=${event.night}`)}
                       className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                     >
                       <time dateTime={event.date.toISOString()}>
@@ -103,8 +104,8 @@ export function HighlightTable({
                   </th>
                   <td>{columns[0]}</td>
                   <td>{columns[1]}</td>
-                  <td className={event.view.isVisible ? undefined : "text-muted-foreground"}>
-                    {event.view.isVisible ? degrees(event.view.altitude) : t("highlights.hidden")}
+                  <td className={event.altitude === null ? "text-muted-foreground" : undefined}>
+                    {event.altitude === null ? t("highlights.hidden") : degrees(event.altitude)}
                   </td>
                 </tr>
               );

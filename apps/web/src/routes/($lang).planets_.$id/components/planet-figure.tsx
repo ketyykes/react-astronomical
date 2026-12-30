@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime } from "@/lib/format-time";
 import type resources from "@/locales";
 
+import { JUPITER_FIELD_RADII } from "../jupiter-field";
 import type { Figure } from "../planet-details.server";
 import { FinderDrawing } from "./finder-drawing";
 import { JupiterDrawing } from "./jupiter-drawing";
@@ -54,7 +55,7 @@ export function PlanetFigure({
     if (figure.finder) {
       return t("figure.scale.finder", { degrees: figure.finder.radiusDegrees * 2 });
     }
-    if (figure.moons) return t("figure.scale.moons");
+    if (figure.moons) return t("figure.scale.moons", { times: JUPITER_FIELD_RADII });
     if (id === "saturn") return t("figure.scale.saturn");
     return t("figure.scale.disc", { arcsec: getFieldArcsec(id as "mercury" | "venus") });
   }
@@ -102,13 +103,16 @@ function getFigureText(
   const separator = locale === "en" ? " " : "";
   if (figure.finder) {
     const { guide } = figure.finder;
-    if (!guide) return "";
-    return t("figure.finder", {
+    const values = {
       planet: t(`planets:names.${id}`),
       constellation: t(`planets:constellations.${figure.constellation as ConstellationKey}`),
+    };
+    if (!guide) return t("figure.finder.none", values);
+    return t("figure.finder.near", {
+      ...values,
       star: guide.name,
       magnitude: formatNumber(guide.magnitude, locale, 1),
-      side: t(`figure.sides.${guide.side}`),
+      side: t(`sky:moonSides.${guide.side}`),
       degrees: Math.round(guide.degrees),
     });
   }
@@ -127,10 +131,12 @@ function getFigureText(
   });
 }
 
-function getPhaseShape(percent: number): "crescent" | "half" | "gibbous" | "full" {
-  if (percent < 40) return "crescent";
-  if (percent <= 60) return "half";
-  return percent < 95 ? "gibbous" : "full";
+function getPhaseShape(percent: number) {
+  if (percent < 25) return "crescent";
+  if (percent < 45) return "thin";
+  if (percent <= 55) return "half";
+  if (percent <= 75) return "gibbous";
+  return percent < 95 ? "nearlyFull" : "full";
 }
 
 /** 照圖上的順序列出看得到的衛星，再說明其他幾顆在哪裡 */

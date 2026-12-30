@@ -4,10 +4,10 @@ import { PLANET_DISCS } from "@/components/planet-glyph";
 import { PlacedTexts } from "@/components/sky-chart/chart-labels";
 import { type ChartLabel, placeLabels } from "@/components/sky-chart/place-labels";
 
+import { JUPITER_FIELD_RADII } from "../jupiter-field";
 import type { Figure, MoonPoint } from "../planet-details.server";
 
-// 圖的半徑是 28 個木星半徑
-const RADIUS = 100 / 28;
+const RADIUS = 100 / JUPITER_FIELD_RADII;
 // 極半徑和赤道半徑的比
 const POLAR_RATIO = 0.935;
 

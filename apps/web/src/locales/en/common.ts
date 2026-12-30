@@ -123,4 +123,10 @@ export default {
     backHome: "Back to home",
   },
   loading: "Loading...",
+  // 行星專頁結尾的前後連結
+  adjacentPlanets: {
+    label: "Other planets",
+    previous: "Next planet inward",
+    next: "Next planet outward",
+  },
 } satisfies typeof zhTW;

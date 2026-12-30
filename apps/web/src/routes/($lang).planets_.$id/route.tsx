@@ -85,7 +85,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 }
 
 export default function PlanetDetail({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["planet-pages", "planets", "cities"]);
+  const { t } = useTranslation(["planet-pages", "planets", "cities", "common"]);
   const { locale } = useLocale();
   const { city, now, tonight, date, outlook, details } = loaderData;
   const { id, inner, outer } = details;
@@ -139,9 +139,9 @@ export default function PlanetDetail({ loaderData }: Route.ComponentProps) {
       <PlanetFacts id={id} facts={details.facts} isTonight={outlook !== null} />
       <PlanetQuestions id={id} />
       <AdjacentLinks
-        label={t("adjacent.label")}
-        previous={getAdjacent(inner, t("adjacent.previous"))}
-        next={getAdjacent(outer, t("adjacent.next"))}
+        label={t("common:adjacentPlanets.label")}
+        previous={getAdjacent(inner, t("common:adjacentPlanets.previous"))}
+        next={getAdjacent(outer, t("common:adjacentPlanets.next"))}
       />
       <PlanetSources id={id} isTonight={outlook !== null} />
     </div>

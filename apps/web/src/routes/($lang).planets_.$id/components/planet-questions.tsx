@@ -11,7 +11,8 @@ const JUPITER_FACTS = "https://science.nasa.gov/jupiter/jupiter-facts/";
 // 各題的來源，順序就是頁面上的順序
 const QUESTIONS: Record<TelescopePlanet, Record<string, Record<string, string>>> = {
   mercury: {
-    hard: { guide: "https://www.skyatnightmagazine.com/advice/skills/observing-mercury" },
+    // 角度由本站計算，和「接下來哪幾天最好找」的表格一致
+    hard: {},
     hot: { nasa: "https://science.nasa.gov/mercury/facts/", venus: VENUS_FACTS },
   },
   venus: {

@@ -42,7 +42,10 @@ export default {
     tau,
     vir,
     cet: "鯨魚座",
+    crt: "巨爵座",
     crv: "烏鴉座",
+    hya: "長蛇座",
+    sct: "盾牌座",
     sex: "六分儀座",
   },
   position: {

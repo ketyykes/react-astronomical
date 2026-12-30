@@ -92,7 +92,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 }
 
 export default function Mars({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["mars", "sky"]);
+  const { t } = useTranslation(["mars", "sky", "common"]);
   const { city, status, viewing, nights, oppositions, recentWindow, launchWindows, orbit } =
     loaderData;
   const [nextOpposition] = oppositions;
@@ -132,15 +132,15 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
       <MarsClock now={orbit.now} />
       <MarsFaq />
       <AdjacentLinks
-        label={t("adjacent.label")}
+        label={t("common:adjacentPlanets.label")}
         previous={{
           path: getPlanetPath("venus"),
-          label: t("adjacent.previous"),
+          label: t("common:adjacentPlanets.previous"),
           name: t("sky:planets.venus"),
         }}
         next={{
           path: getPlanetPath("jupiter"),
-          label: t("adjacent.next"),
+          label: t("common:adjacentPlanets.next"),
           name: t("sky:planets.jupiter"),
         }}
       />

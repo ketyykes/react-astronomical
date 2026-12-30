@@ -37,31 +37,35 @@ export default {
     other: "{{date}}在{{city}}<wbr/>看得到{{planet}}嗎？",
   },
   verdict: {
-    // 還沒開始的時段；window 用 sky 的 nightWindows
+    // 接在句首；天王星與海王星不用器材看不到
+    can: { nakedEye: "看得到", uranus: "用雙筒望遠鏡看得到", neptune: "用望遠鏡看得到" },
+    // 天黑以前；window 與 best 用 sky 的 nightWindows，best 是雲最少的一段
     before: {
-      clear: "看得到。{{window}} 在天上，預報雲不多。",
+      clear: "{{can}}。{{window}} 在天上，預報雲不多。",
+      partly: "{{can}}。{{window}} 在天上，其中 {{best}} 雲最少。",
       mixed: "{{window}} 在天上，看不看得到要看雲。",
       cloudy: "{{window}} 在天上，但多半被雲遮住。",
-      unknown: "看得到。{{window}} 在天上，沒有算進雲量。",
+      unknown: "{{can}}。{{window}} 在天上，沒有算進雲量。",
     },
     // 正在天上
     now: {
-      clear: "看得到，現在就在天上，雲不多。",
+      clear: "{{can}}，現在就在天上，雲不多。",
       mixed: "現在就在天上，看不看得到要看雲。",
       cloudy: "現在就在天上，但雲很多，多半看不到。",
       unknown: "現在就在天上，沒有算進雲量。",
     },
     // 天已經黑了，但還沒升得夠高
     later: {
-      clear: "再等一下，{{start}} 到 {{end}} 看得到，預報雲不多。",
-      mixed: "再等一下，{{start}} 到 {{end}} 在天上，看不看得到要看雲。",
-      cloudy: "{{start}} 到 {{end}} 在天上，但多半被雲遮住。",
-      unknown: "再等一下，{{start}} 到 {{end}} 在天上，沒有算進雲量。",
+      clear: "還沒到時候。{{window}} 在天上，預報雲不多。",
+      partly: "還沒到時候。{{window}} 在天上，其中 {{best}} 雲最少。",
+      mixed: "還沒到時候。{{window}} 在天上，看不看得到要看雲。",
+      cloudy: "還沒到時候。{{window}} 在天上，但多半被雲遮住。",
+      unknown: "還沒到時候。{{window}} 在天上，沒有算進雲量。",
     },
     // window 用 sky 的 windows，含日期
     over: "這一晚的時段過了，{{window}} 在天上。",
     // 其他日期
-    other: "看得到。{{window}} 在天上。",
+    other: "{{can}}。{{window}} 在天上。",
     hidden: "看不到。{{reason}}",
   },
   detail: {
@@ -77,8 +81,10 @@ export default {
       neptune: "肉眼看不到，要用雙筒望遠鏡或天文望遠鏡，對照星圖找。",
     },
     cloud: "這段時間的雲量預報是 {{range}}。",
+    clearLater: "接下來 {{best}} 雲最少。",
   },
   sky: "看這時候的整片星空",
+  nextNight: "看下一晚",
   figure: {
     titles: {
       mercury: "望遠鏡裡的水星",
@@ -93,7 +99,7 @@ export default {
     time: "{{date}} {{time}}，從{{city}}看出去的方向，上面是頭頂那一側。",
     scale: {
       disc: "整個圓的寬度是 {{arcsec}} 角秒。",
-      moons: "整個圓的寬度是木星的 28 倍。",
+      moons: "整個圓的寬度是木星的 {{times}} 倍。",
       saturn: "行星和環的大小照比例畫。",
       finder: "整個圓的寬度約 {{degrees}} 度，畫到約 5 等的星。",
     },
@@ -123,12 +129,16 @@ export default {
     },
     phase: {
       crescent: "照亮 {{percent}}%，像彎彎的月牙，亮的一側朝{{side}}。",
+      thin: "照亮 {{percent}}%，比半個月亮再瘦一點，亮的一側朝{{side}}。",
       half: "照亮 {{percent}}%，像半個月亮，亮的一側朝{{side}}。",
       gibbous: "照亮 {{percent}}%，比半個月亮再圓一點，亮的一側朝{{side}}。",
+      nearlyFull: "照亮 {{percent}}%，快要是圓的，亮的一側朝{{side}}。",
       full: "照亮 {{percent}}%，看起來幾乎是圓的。",
     },
-    finder:
-      "{{planet}}在{{constellation}}，從{{star}}（{{magnitude}} 等）往{{side}}約 {{degrees}} 度。",
+    finder: {
+      near: "{{planet}}在{{constellation}}，從{{star}}（{{magnitude}} 等）往{{side}}約 {{degrees}} 度。",
+      none: "{{planet}}在{{constellation}}，附近沒有夠亮、容易認的星，要用更詳細的星圖找。",
+    },
     label: "{{title}}的示意圖，{{date}} {{time}}從{{city}}看出去的方向。內容寫在圖的下方。",
   },
   tools: {
@@ -168,7 +178,7 @@ export default {
     neptune: {
       nakedEye: "看不到，它是<nasa>太陽系裡唯一肉眼看不到的行星</nasa>。",
       binoculars:
-        "約 7.8 等，在沒有光害的地方<guide>找得到</guide>，但旁邊有很多一樣暗的星，要更詳細的星圖才分得出來。",
+        "約 7.8 到 8 等，在沒有光害的地方<guide>找得到</guide>，但旁邊有很多一樣暗的星，要更詳細的星圖才分得出來。",
       telescope:
         "NASA 的說法是<parade>一定要用天文望遠鏡</parade>。圓面只有 2 角秒多，看起來幾乎還是一個點。",
     },
@@ -180,9 +190,15 @@ export default {
     },
     elongation: {
       title: "接下來哪幾天最好找？",
-      note: "「大距」是{{planet}}看起來離太陽最遠的時候，前後一兩週最好找。東大距在傍晚看，西大距在清晨看。",
+      note: {
+        mercury:
+          "「大距」是水星看起來離太陽最遠的時候，前後一兩週最好找。東大距在傍晚看，西大距在清晨看。",
+        venus:
+          "「大距」是金星看起來離太陽最遠的時候。金星很亮，前後幾個月都好找，不必非等那一天。東大距在傍晚看，西大距在清晨看。",
+      },
     },
     local: "仰角是在{{city}}看到的最高位置，10 度以上才算看得到；點日期看那一晚。",
+    morning: "清晨的日期是當天早上，連結會打開前一天開始的那一晚。",
     date: "日期",
     magnitude: "亮度",
     diameter: "視直徑",
@@ -232,7 +248,7 @@ export default {
       hard: {
         question: "為什麼很少人看過水星？",
         answer:
-          "因為它離太陽最近。從地球看過去，水星離太陽<guide>最遠也只有 20 到 28 度</guide>，天色一暗就快落下，或是剛升起來天就亮了。大距前後、西邊或東邊沒有遮擋的時候最容易看到。",
+          "因為它離太陽最近。從地球看過去，水星離太陽最遠也只有 18 到 28 度左右，天色一暗就快落下，或是剛升起來天就亮了。大距前後、西邊或東邊沒有遮擋的時候最容易看到。",
       },
       hot: {
         question: "水星是最熱的行星嗎？",
@@ -296,7 +312,6 @@ export default {
       },
     },
   },
-  adjacent: { label: "其他行星", previous: "內側一顆", next: "外側一顆" },
   sources: {
     title: "資料來源與限制",
     engine:

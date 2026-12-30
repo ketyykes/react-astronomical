@@ -8,7 +8,7 @@ import type { PlanetTonight, TonightOutlook } from "@/lib/astronomy/tonight-outl
 import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
-import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
+import { formatDate, formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 import { getNightWindow } from "@/lib/night-window";
 import { getPositionText } from "@/lib/planet-text";
 import type resources from "@/locales";
@@ -22,7 +22,7 @@ const LINK_CLASS =
 
 /** 第一句話回答看不看得到，接著寫幾點、在哪裡；看不到時寫原因與下一次 */
 export function PlanetAnswer({
-  details: { id, planet, cloudLevel, next, figure },
+  details: { id, planet, clearWindow, cloudLevel, next, figure },
   outlook,
   night,
   now,
@@ -85,26 +85,41 @@ export function PlanetAnswer({
 
   const formatMoment = (date: Date) => formatTime(date, locale, timeZone);
 
+  // 今晚以造訪當天為準，過了午夜才不會把當天說成隔天
+  function formatWindow(window: { start: Date; end: Date }): string {
+    const from = outlook ? getLocalDate(now, timeZone) : night;
+    const { kind, values } = getNightWindow(window, from, locale, timeZone);
+    return t(`sky:nightWindows.${kind}`, values);
+  }
+
   function getVerdict({ start, end, current }: PlanetTonight): string {
-    const { kind, values } = getNightWindow({ start, end }, night, locale, timeZone);
-    const window = t(`sky:nightWindows.${kind}`, values);
-    if (!outlook) return t("verdict.other", { window });
-    if (now >= end) return t("verdict.over", { window: t(`sky:windows.${kind}`, values) });
+    const can = t(`verdict.can.${needsTool(id) ? id : "nakedEye"}`);
+    const window = formatWindow({ start, end });
+    if (!outlook) return t("verdict.other", { can, window });
+    if (now >= end) {
+      const { kind, values } = getNightWindow({ start, end }, night, locale, timeZone);
+      return t("verdict.over", { window: t(`sky:windows.${kind}`, values) });
+    }
     if (current?.state === "up") {
-      return t(`verdict.now.${outlook.verdict ?? "unknown"}`);
+      return t(`verdict.now.${outlook.verdict ?? "unknown"}`, { can });
     }
-    const level = cloudLevel ?? "unknown";
-    if (current) {
-      return t(`verdict.later.${level}`, { start: formatMoment(start), end: formatMoment(end) });
-    }
-    return t(`verdict.before.${level}`, { window });
+    const stage = current ? "later" : "before";
+    return t(`verdict.${stage}.${cloudLevel ?? "unknown"}`, {
+      can,
+      window,
+      best: clearWindow && formatWindow(clearWindow),
+    });
   }
 
   const { current, clouds, bestTime, magnitude, constellation, end } = planet;
   const isUp = current?.state === "up";
+  const isOver = outlook !== null && now >= end;
   const sentences = [
     isUp &&
-      t("detail.now", { position: getPositionText(tPlanets, current), end: formatMoment(end) }),
+      t("detail.now", {
+        position: getPositionText(tPlanets, current),
+        end: formatMoment(end),
+      }),
     // 時段過了就不再說最高的時刻
     (!outlook || bestTime > now) &&
       t("detail.best", {
@@ -117,6 +132,11 @@ export function PlanetAnswer({
     }),
     t(`detail.hints.${id}`),
     clouds && !isUp && t("detail.cloud", { range: formatRange(clouds) }),
+    // 現在雲多，但晚一點有一段雲少
+    isUp &&
+      clearWindow &&
+      clearWindow.start > now &&
+      t("detail.clearLater", { best: formatWindow(clearWindow) }),
   ].filter((sentence) => typeof sentence === "string");
 
   return (
@@ -127,14 +147,29 @@ export function PlanetAnswer({
       <p className="max-w-prose text-lg leading-relaxed text-pretty tabular-nums">
         {sentences.join(separator)}
       </p>
-      <Link
-        to={getCityPath(getSkyPath())}
-        className={`inline-flex min-h-11 items-center ${LINK_CLASS}`}
-      >
-        {t("sky")}
-      </Link>
+      <div className="flex flex-wrap gap-x-6">
+        <Link
+          to={getCityPath(getSkyPath())}
+          className={`inline-flex min-h-11 items-center ${LINK_CLASS}`}
+        >
+          {t("sky")}
+        </Link>
+        {isOver && (
+          <Link
+            to={getCityPath(`/planets/${id}?date=${addDays(night, 1)}`)}
+            className={`inline-flex min-h-11 items-center ${LINK_CLASS}`}
+          >
+            {t("nextNight")}
+          </Link>
+        )}
+      </div>
     </div>
   );
+}
+
+// 肉眼看不到，或很難看到
+function needsTool(id: PlanetDetails["id"]): id is "uranus" | "neptune" {
+  return id === "uranus" || id === "neptune";
 }
 
 function formatRange({ min, max }: { min: number; max: number }): string {

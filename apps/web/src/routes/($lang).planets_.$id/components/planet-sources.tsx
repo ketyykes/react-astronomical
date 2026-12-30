@@ -32,7 +32,7 @@ export function PlanetSources({ id, isTonight }: { id: TelescopePlanet; isTonigh
               horizons: <SourceLink href="https://ssd.jpl.nasa.gov/horizons/" />,
             }}
           />
-          {id === "jupiter" && t("sources.moons")}
+          {id === "jupiter" && ` ${t("sources.moons")}`}
         </p>
         {hasFinder && (
           <p>
