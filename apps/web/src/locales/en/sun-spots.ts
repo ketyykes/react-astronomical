@@ -128,6 +128,7 @@ export default {
         "The forecast is {{cover}}% cloud at that time, so you have a good chance of seeing the Sun.",
       mixed: "The forecast is {{cover}}% cloud at that time, so it is down to luck.",
       cloudy: "The forecast is {{cover}}% cloud at that time, so you may not see the Sun.",
+      updated: "This cloud forecast was updated on {{date}} at {{time}}.",
       pending: "The cloud forecast is only available about two days ahead.",
     },
     skyline: {
@@ -160,6 +161,8 @@ export default {
         waiao:
           "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day 2027, the Sun appears there at 6:37.",
       },
+      train:
+        "Many people take the narrow-gauge train up to Zhushan for sunrise. Its departure follows the sunrise and changes daily; <train>the railway announces the next morning's times at about 4:30 pm</train>. Book ahead, as weekends fill up quickly.",
       all: "See all the places",
     },
     adjacent: { label: "Other places", previous: "Previous", next: "Next" },

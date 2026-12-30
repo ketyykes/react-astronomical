@@ -28,6 +28,11 @@ export function roundToMinute(time: number): number {
   return Math.round(time / MINUTE) * MINUTE;
 }
 
+/** 換成整分的時刻，用來顯示；要算長度時用原本的時刻 */
+export function toWholeMinute(time: string | number | Date): Date {
+  return new Date(roundToMinute(new Date(time).getTime()));
+}
+
 /** 該時刻在指定時區的時鐘讀數，以 UTC 毫秒表示，方便計算 */
 export function getWallClock(time: number, timeZone: string): number {
   const parts = getFormatter("en-US", {

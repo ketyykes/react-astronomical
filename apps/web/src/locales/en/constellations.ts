@@ -143,10 +143,10 @@ export default {
       seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
     },
     hidden: {
-      title: "Hidden or incomplete from {{city}}",
-      note: "Seen from {{city}}, the center of these constellations never climbs to 10° above the horizon. Open one to find out where you can see it.",
+      title: "Very low or out of sight from {{city}}",
+      note: "Seen from {{city}}, the center of these constellations never climbs to 10° above the horizon, so buildings, hills and haze easily hide them. Open one to find out where you can see it well.",
       partial: "Only partly visible",
-      none: "Not visible",
+      none: "Too low, or never rises",
       star: "{{star}} is visible",
       stars: "{{count}} stars visible, including {{star}}",
       low: "center reaches {{height}}",
@@ -177,12 +177,14 @@ export default {
       none: "You can't see {{name}} tonight ({{date}}). The next good month is {{month}}.",
     },
     hidden: {
-      low: "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
+      low: "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:
-        "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
+        "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
       belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
       latitude: "You need to be {{place}} to see it well.",
       cities: "Cities on this site where you can see it: <cities/>.",
+      cruxInTaiwan:
+        "In Taiwan the best chance is from <spots>Kenting</spots> or Lanyu, with open sea to the south: all four main stars rise, the highest to about 11° and the lowest to about 5°. It is highest, due south, around 1 am in mid-March, 11 pm in mid-April and 9 pm in mid-May. The southern horizon has to be free of cloud and haze.",
     },
     partial: {
       low: "You can't see all of {{name}} from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
@@ -224,6 +226,8 @@ export default {
       note: "From brightest to faintest. Brightness is apparent magnitude: the lower the number, the brighter the star. A light-year (ly) is how far light travels in one year, and distances are approximate.",
       // 中文星名的由來，只有中文版顯示
       names: "",
+      betelgeuse:
+        "The table uses the HYG catalog. The distance to Betelgeuse is not settled, and recent studies put it farther away, from <near>about 550</near> to <far>about 720 light-years</far>.",
       unknown: "Stars marked “—” are too far away for a reliable distance.",
       name: "Name",
       designation: "Label",

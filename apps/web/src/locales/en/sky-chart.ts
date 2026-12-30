@@ -50,7 +50,7 @@ export default {
   },
   around: {
     title: "Where to look",
-    note: "The numbers are altitudes, or how high above the horizon each one is; a fist at arm's length covers about 10°. Anything too low is left out, and clouds, light pollution and obstacles are not included.",
+    note: "The numbers are altitudes, or how high above the horizon each one is; a fist at arm's length covers about 10°. For constellations it is the position of the name on the chart, which can differ by several degrees from the center used on the constellation pages. Anything too low is left out, and clouds, light pollution and obstacles are not included.",
     sides: {
       overhead: "Overhead",
       e: "East",

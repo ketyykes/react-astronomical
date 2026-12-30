@@ -14,14 +14,15 @@ export const carriesTaiwanSatellite = ({ mission }: Pick<Launch, "mission">) =>
  */
 export type TaiwanSatellite =
   | { kind: "scheduled" | "launching" | "launched"; launch: Launch }
-  | { kind: "unlisted" };
+  | { kind: "unlisted" | "unknown" };
 
 /** 福衛八號第二顆的發射狀況 */
 export function getTaiwanSatellite(schedule: LaunchSchedule | null, now: Date): TaiwanSatellite {
   const launch = [...(schedule?.upcoming ?? []), ...(schedule?.recent ?? [])].find(
     carriesTaiwanSatellite,
   );
-  if (!launch) return { kind: "unlisted" };
+  // 清單沒有載入時，不能說清單裡沒有
+  if (!launch) return { kind: schedule ? "unlisted" : "unknown" };
   if (hasResult(launch)) return { kind: "launched", launch };
   const isPast =
     launch.precision === "SEC" || launch.precision === "MIN" ? launch.net <= now : false;

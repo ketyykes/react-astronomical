@@ -43,18 +43,24 @@ describe("月食", () => {
   test("hidden_totality_is_described_as_partial", () => {
     // 東京的月亮在全食開始前落下
     const { details, highlight } = getTexts("tokyo", "2029-12-21", eclipse2029);
-    expect(details).toBe("凌晨 05:54 到 06:46 看得到月偏食，全食時月亮在地平線下");
-    expect(highlight).toBe("凌晨 05:54 到 06:46 看得到月偏食；全食的時候，月亮在地平線下。");
+    expect(details).toBe("凌晨 05:55 到 06:47 看得到月偏食，全食時月亮在地平線下");
+    expect(highlight).toBe("凌晨 05:55 到 06:47 看得到月偏食；全食的時候，月亮在地平線下。");
+  });
+
+  test("penumbral_maximum_below_horizon_is_explained", () => {
+    // 台北 06:21 月落，食甚在 07:13
+    const { details } = getTexts("taipei", "2027-02-21", "penumbral-lunar-eclipse-2027-02-20");
+    expect(details).toBe("看不出來：變化很小，而且 07:13 食甚時月亮在地平線下");
   });
 
   test("moonset_during_totality_is_not_called_maximum", () => {
     const { details, highlight } = getTexts("taipei", "2029-12-21", eclipse2029);
-    const course = "凌晨 04:54 到 06:35 看得到，06:14 起全食，月亮 06:35 落下時還沒到食甚";
+    const course = "凌晨 04:55 到 06:36 看得到，06:14 起全食，月亮 06:36 落下時還沒到食甚";
     expect(details).toBe(course);
     expect(highlight).toBe(`整個月面會變成暗紅色，用肉眼就能看。${course}。`);
 
     const newYork = getTexts("new-york", "2026-03-03", "total-lunar-eclipse-2026-03-03", "en");
-    expect(newYork.details).toContain("totality starts at 06:03");
+    expect(newYork.details).toContain("totality starts at 06:04");
     expect(newYork.details).toContain("sets at 06:27 before maximum eclipse");
     expect(newYork.highlight).not.toContain("deepest at");
   });
@@ -72,7 +78,7 @@ describe("月食", () => {
       "2028-01-11",
       "partial-lunar-eclipse-2028-01-12",
     );
-    expect(details).toBe("22:43 到 23:42 看得到，但只有邊緣一小角變暗，不容易察覺");
+    expect(details).toBe("22:44 到 23:42 看得到，但只有邊緣一小角變暗，不容易察覺");
     expect(highlight).toContain("不容易察覺");
     expect(highlight).not.toContain("用肉眼就能看");
     // 遮住 33% 的照常說明

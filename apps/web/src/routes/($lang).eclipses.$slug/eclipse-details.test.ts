@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse, getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { getBestTime } from "@/lib/eclipse-format";
 
 import { getEclipseDetails } from "./eclipse-details.server";
 
@@ -36,13 +37,19 @@ describe("日月食專頁資料", () => {
     ]);
   });
 
-  test("phases_show_global_peak_when_not_visible", () => {
+  test("phases_show_global_times_when_not_visible", () => {
     const { view, phases } = getDetails("total-solar-eclipse-2027-08-02", "taipei");
 
     expect(view).toBeNull();
-    expect(phases).toEqual([
-      { id: "peak", time: new Date("2027-08-02T10:06:35Z"), altitude: null, isBest: false },
+    // 全球的起訖，和 timeanddate 與中央氣象署（15:30 到 20:43）公布的相同
+    expect(phases.map(({ id, time }) => [id, time.toISOString().slice(11, 16)])).toEqual([
+      ["partialBegin", "07:30"],
+      ["totalBegin", "08:23"],
+      ["peak", "10:07"],
+      ["totalEnd", "11:50"],
+      ["partialEnd", "12:43"],
     ]);
+    expect(phases.every(({ altitude, isBest }) => altitude === null && !isBest)).toBe(true);
   });
 
   test("elsewhere_picks_one_city_per_time_zone", () => {
@@ -86,7 +93,7 @@ describe("日月食專頁資料", () => {
       for (const city of CITIES) {
         const { view } = getEclipseDetails(eclipse, city);
         if (!view) continue;
-        const best = view.best.getTime();
+        const best = getBestTime(eclipse, city.id).getTime();
         if (!coverages.has(best)) {
           const { frames, peakIndex } = getEclipseSimulation(eclipse, city)!;
           coverages.set(best, frames[peakIndex].coverage);

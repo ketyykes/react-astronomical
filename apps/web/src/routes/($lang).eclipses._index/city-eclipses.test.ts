@@ -113,3 +113,11 @@ describe("未來的日食與月食", () => {
     expect(getFirst("2030-06-01T09:30:00Z")).toBe("partial-lunar-eclipse-2030-06-15");
   });
 });
+
+test("hidden_eclipse_keeps_its_date_near_midnight", () => {
+  const { years } = getUpcomingYears(from, resolveCity("taipei"), false);
+  const eclipse = years
+    .flatMap(({ eclipses }) => eclipses)
+    .find(({ slug }) => slug === "annular-solar-eclipse-2027-02-06");
+  expect(eclipse?.time.getTime()).toBeLessThan(Date.parse("2027-02-07T00:00:00+08:00"));
+});

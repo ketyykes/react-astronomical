@@ -258,7 +258,7 @@ export default {
     kp: {
       question: "What is the Kp index, and how high does it have to be?",
       answer:
-        "Kp is a worldwide measure of geomagnetic activity, from 0 to 9. The higher it is, <tips>the brighter the aurora usually gets and the farther it moves from the poles</tips>. <scale>5 and above is a geomagnetic storm</scale>. How much you need depends on the place. In Yellowknife you may see a dim aurora even at Kp 1 or 2, while in Hobart <limit>it takes at least Kp 3 to see one low in the sky</limit>.",
+        "Kp is a worldwide measure of geomagnetic activity, from 0 to 9. The higher it is, <tips>the brighter the aurora usually gets and the farther it moves from the poles</tips>. <scale>5 and above is a geomagnetic storm</scale>. How much you need depends on the place. In Yellowknife you may see a dim aurora even at Kp 1 or 2, while in Hobart <limit>it takes at least Kp 3 to see one low in the sky</limit>; our table says 5, a safer figure.",
     },
     when: {
       question: "What time of night is best?",
@@ -275,7 +275,7 @@ export default {
     title: "Sources and limits",
     noaa: "Compiled by this site from public data of the NOAA Space Weather Prediction Center. This is not an official forecast. For the official pages, see the <forecast>3-day Kp forecast</forecast>, the <now>live Kp estimate</now>, the <warnings>warnings</warnings>, the <map>aurora probability map</map> and the <outlook>27-day outlook</outlook>.",
     method:
-      "The chances are this site's own judgment. According to NOAA, <tips>the equatorward edge of the auroral oval is at about 66 degrees geomagnetic latitude at Kp 0 and moves about 2 degrees toward the equator with each step of Kp</tips>. We count an aurora within 7 degrees of that edge as possibly visible low in the sky, which agrees with <limit>the table of Australia's Bureau of Meteorology</limit>. Auroras at Kp 2 or below are usually dim, so they count for one level less. Geomagnetic latitudes are calculated with <aacgm>AACGM-v2</aacgm>.",
+      "The chances are this site's own judgment. According to NOAA, <tips>the equatorward edge of the auroral oval is at about 66 degrees geomagnetic latitude at Kp 0 and moves about 2 degrees toward the equator with each step of Kp</tips>. We count an aurora within 7 degrees of that edge as possibly visible low in the sky, which is close to, but more cautious than, <limit>the table of Australia's Bureau of Meteorology</limit>. Auroras at Kp 2 or below are usually dim, so they count for one level less. Geomagnetic latitudes are calculated with <aacgm>AACGM-v2</aacgm>.",
     clouds:
       "Hourly cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). Monthly averages at night are from <power>NASA POWER</power> for 2001 to 2025, and storm days are counted from the last 30 years of <gfz>the Kp index of GFZ in Germany</gfz> (CC BY 4.0).",
     updatedKp:

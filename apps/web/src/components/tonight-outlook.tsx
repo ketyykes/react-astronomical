@@ -15,7 +15,7 @@ import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
-import { formatTime, getLocalDate } from "@/lib/format-time";
+import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 import { getNakedEyePlanets } from "@/lib/naked-eye-planets";
 import { getNightWindow } from "@/lib/night-window";
 
@@ -37,7 +37,7 @@ export function TonightOutlook({
   const { t } = useTranslation(["tonight", "sky", "common"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  const { stage, verdict, cloud, sunrise } = outlook;
+  const { stage, verdict, cloud, sunrise, updatedAt } = outlook;
 
   const cloudText = getCloudText(t, outlook, locale, timeZone);
   const planetsText = planets && getPlanetsText(t, outlook, planets, locale, timeZone);
@@ -80,6 +80,14 @@ export function TonightOutlook({
           )}
         </p>
       ))}
+      {hasForecast && stage !== "after" && updatedAt && (
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {t("updated", {
+            date: formatDate(updatedAt, locale, timeZone),
+            time: formatTime(updatedAt, locale, timeZone),
+          })}
+        </p>
+      )}
     </div>
   );
 }

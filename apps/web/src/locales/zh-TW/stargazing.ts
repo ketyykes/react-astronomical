@@ -71,6 +71,7 @@ export default {
     noData: "沒有資料",
     dark: "天黑",
     twilight: "還有餘光",
+    dawn: "天快亮了",
     moonUp: "在天上",
     moonDown: "不在天上",
   },

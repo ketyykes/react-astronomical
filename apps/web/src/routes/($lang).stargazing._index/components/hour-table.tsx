@@ -10,6 +10,14 @@ export function HourTable({ night, city }: { night: StargazingNight; city: City 
   const { t } = useTranslation("stargazing");
   const { locale } = useLocale();
 
+  // 整夜不會全暗的季節，以中間為界分成傍晚與清晨
+  const lastDark = night.hours.map(({ isDark }) => isDark).lastIndexOf(true);
+  const morning = lastDark === -1 ? night.hours.length / 2 : lastDark;
+  function getSkyText(isDark: boolean, index: number): string {
+    if (isDark) return t("hours.dark");
+    return t(index > morning ? "hours.dawn" : "hours.twilight");
+  }
+
   return (
     <details className="mt-3">
       <summary className="w-fit cursor-pointer py-1 text-sm underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2">
@@ -28,13 +36,13 @@ export function HourTable({ night, city }: { night: StargazingNight; city: City 
           </tr>
         </thead>
         <tbody>
-          {night.hours.map(({ time, cloud, isDark, isMoonUp }) => (
+          {night.hours.map(({ time, cloud, isDark, isMoonUp }, index) => (
             <tr key={time.toISOString()} className="border-b *:py-1.5 *:not-last:pr-2">
               <th scope="row" className="font-normal">
                 {formatTime(time, locale, city.timeZone)}
               </th>
               <td>{cloud === null ? t("hours.noData") : `${Math.round(cloud)}%`}</td>
-              <td>{t(isDark ? "hours.dark" : "hours.twilight")}</td>
+              <td>{getSkyText(isDark, index)}</td>
               <td>{t(isMoonUp ? "hours.moonUp" : "hours.moonDown")}</td>
             </tr>
           ))}

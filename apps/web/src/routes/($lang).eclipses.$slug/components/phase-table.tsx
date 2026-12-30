@@ -39,6 +39,14 @@ export function PhaseTable({
       const name = t(`detail.phases.${type}${id === "rise" ? "Rise" : "Set"}`);
       return type === "solar" && isBest ? `${name}${t("detail.phases.deepest")}` : name;
     }
+    if (!isVisible && type === "solar" && id !== "peak") {
+      // 全環食的路徑兩端都是環食，中段才是全食
+      const name =
+        id === "totalBegin" || id === "totalEnd"
+          ? `${id}.${kind === "total" ? "total" : "annular"}`
+          : id;
+      return t(`detail.phases.global.${name}` as "detail.phases.global.partialBegin");
+    }
     if (kind === "annular" && (id === "totalBegin" || id === "totalEnd")) {
       return t(`detail.ring.${id}`);
     }

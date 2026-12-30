@@ -43,11 +43,11 @@ test("taiwan_satellite_follows_the_schedule", () => {
     expect(getStatus([starlink, launching]), net).toEqual({ kind: "launching", launch: launching });
   }
 
-  // 發射超過三天、來源沒有列出，或沒有任何資料
+  // 發射超過三天、來源沒有列出；沒有任何資料時不能說清單裡沒有
   const old = createLaunch(name, "2027-02-05T18:00:00Z", "Success");
   expect(getStatus([starlink, old])).toEqual({ kind: "unlisted" });
   expect(getStatus([starlink])).toEqual({ kind: "unlisted" });
-  expect(getTaiwanSatellite(null, NOW)).toEqual({ kind: "unlisted" });
+  expect(getTaiwanSatellite(null, NOW)).toEqual({ kind: "unknown" });
   // 編號不同的共乘任務不算
   const other = createLaunch("Transporter 190", "2027-02-20T00:00:00Z");
   expect(getStatus([other])).toEqual({ kind: "unlisted" });

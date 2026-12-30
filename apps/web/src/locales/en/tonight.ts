@@ -32,6 +32,7 @@ export default {
   sunrise: "Sunrise is at {{time}}. After that, this page moves on to the next night.",
   noForecast: "There is no cloud forecast right now.",
   details: "See clouds hour by hour",
+  updated: "Cloud forecast updated {{date}}, {{time}}.",
   planets: {
     inWindow: {
       clear: "You can see {{planets}} then.",

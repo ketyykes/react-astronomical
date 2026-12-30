@@ -10,6 +10,7 @@ import { YearNavigation } from "@/components/year-navigation";
 import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
+import { getSolarTerms } from "@/lib/astronomy/solar-terms.server";
 import { parseCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
@@ -25,6 +26,7 @@ import "@/locales/texts/planets";
 import type { Route } from "./+types/route";
 import { Highlights } from "./components/highlights";
 import { MonthList } from "./components/month-list";
+import { SolarTerms } from "./components/solar-terms";
 import { getSummaryTexts, TEXT_NAMESPACES } from "./event-text";
 import { getYearCalendar } from "./year-calendar.server";
 
@@ -47,6 +49,7 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
 
   return {
     ...calendar,
+    terms: getSolarTerms(year),
     year,
     city,
     // 英文句子之間需要空格，中文不用
@@ -84,7 +87,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 
 export default function YearCalendar({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["calendar", "cities"]);
-  const { year, city, summary, highlights, months, page } = loaderData;
+  const { year, city, summary, highlights, months, terms, page } = loaderData;
   const getCityPath = useCityPath();
   const previousYear = parseCalendarYear(String(year - 1));
   const nextYear = parseCalendarYear(String(year + 1));
@@ -117,6 +120,7 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
       <Highlights year={year} events={highlights} city={city} />
       <MonthList months={months} city={city} />
       <div className="space-y-12 lg:space-y-16 print:hidden">
+        <SolarTerms year={year} terms={terms} city={city} />
         <ContentSection
           title={t("subscribe.title", { city: t(`cities:${city.id}`) })}
           note={t("subscribe.note", { year })}

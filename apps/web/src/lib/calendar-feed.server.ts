@@ -7,14 +7,14 @@ import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
 import { formatNumber } from "@/lib/format-number";
-import { formatDate, formatTime } from "@/lib/format-time";
+import { formatDate, formatTime, toWholeMinute } from "@/lib/format-time";
 import resources from "@/locales/all.server";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 // 事件內容最後修訂的時間（DTSTAMP）；文案或演算法改變時更新
-const FEED_REVISED = "20261229T000000Z";
+const FEED_REVISED = "20261230T000000Z";
 // 滿月與衝在行事曆上最多佔開始看得到後的這段時間，不必占滿整夜
 const WHOLE_NIGHT_EVENT_DURATION = 3 * HOUR;
 // 流星雨每年的觀賞時段相隔 365 天多，多留幾天才不會在這次結束後、下次納入前出現缺口
@@ -144,7 +144,7 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   }
 
   let key: "solar" | "lunar" | "lunarHidden" = type;
-  if (type === "lunar" && Date.parse(event.eclipse.peak) !== event.time.getTime()) {
+  if (type === "lunar" && toWholeMinute(event.eclipse.peak).getTime() !== event.time.getTime()) {
     key = "lunarHidden";
   }
   return {

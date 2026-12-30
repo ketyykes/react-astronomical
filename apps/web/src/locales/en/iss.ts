@@ -145,6 +145,11 @@ export default {
       answer:
         "As of December 30, 2026, there are 7 people, <nasa>the crew of Expedition 75, which lasts until spring 2027</nasa>: Pyotr Dubrov, Anna Kikina and Sergey Teteryatnikov from Russia, Anil Menon, Jessica Watkins and Luke Delaney from the United States, and Joshua Kutryk from Canada. Astronauts went outside three times, on December 24, 27 and 29, to <blog>replace a failed cooling pump</blog>.",
     },
+    tiangong: {
+      question: "Can you see China's Tiangong space station too?",
+      answer:
+        "Yes. China's Tiangong station <space>is visible to the naked eye</space> as well. It looks much like the International Space Station, a steady light moving across the sky, but it is smaller and usually fainter. This page covers only the International Space Station, so if the time and direction do not match, you may have seen Tiangong.",
+    },
     plane: {
       question: "How do you tell the space station from a plane?",
       answer:

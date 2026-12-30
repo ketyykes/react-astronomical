@@ -3,7 +3,7 @@ export default {
   meta: {
     title: "整年天象：日食、月食、流星雨日期",
     description:
-      "依月份列出一整年的日食、月食、流星雨、滿月、行星衝與相合、春分夏至秋分冬至。2026 到 2035 年各有一頁，這個網址會連到最近的一年。",
+      "依月份列出一整年的日食、月食、流星雨、新月與滿月、行星衝與相合，以及二十四節氣。2026 到 2035 年各有一頁，這個網址會連到最近的一年。",
   },
   year: {
     title: "{{year}} 年天象",
@@ -11,7 +11,7 @@ export default {
     meta: {
       title: "{{year}} 年天象：日食、月食、流星雨日期",
       description:
-        "{{summary}}查 {{year}} 年每個月的流星雨、滿月、行星衝與相合、春分夏至秋分冬至是哪一天，以及台北、香港、東京、紐約等城市幾點看得到。",
+        "{{summary}}查 {{year}} 年每個月的流星雨、新月與滿月、行星衝與相合、二十四節氣是哪一天，以及台北、香港、東京、紐約等城市幾點看得到。",
     },
   },
   navigation: {
@@ -75,6 +75,36 @@ export default {
       "「衝」是行星來到太陽的正對面，整夜看得到；「大距」是水星或金星看起來離太陽最遠，比較容易找到。",
     safety: "看日食要戴符合 ISO 12312-2 標準的日食眼鏡，一般太陽眼鏡不行。",
   },
+  solarTerms: {
+    title: "{{year}} 年二十四節氣",
+    note: "時刻是{{city}}當地時間。太陽在黃道上每走 15 度就是一個節氣，日期每年差不到兩天。由本站計算，和中央氣象署的日曆資料表最多差 1 分鐘。",
+    names: {
+      minorCold: "小寒",
+      majorCold: "大寒",
+      startOfSpring: "立春",
+      rainWater: "雨水",
+      awakeningOfInsects: "驚蟄",
+      springEquinox: "春分",
+      clearAndBright: "清明",
+      grainRain: "穀雨",
+      startOfSummer: "立夏",
+      grainBuds: "小滿",
+      grainInEar: "芒種",
+      summerSolstice: "夏至",
+      minorHeat: "小暑",
+      majorHeat: "大暑",
+      startOfAutumn: "立秋",
+      endOfHeat: "處暑",
+      whiteDew: "白露",
+      autumnEquinox: "秋分",
+      coldDew: "寒露",
+      frostDescent: "霜降",
+      startOfWinter: "立冬",
+      minorSnow: "小雪",
+      majorSnow: "大雪",
+      winterSolstice: "冬至",
+    },
+  },
   period: {
     evening: "{{begin}} 到 {{end}}",
     overnight: "{{begin}} 到隔天 {{end}}",
@@ -99,6 +129,7 @@ export default {
     septemberEquinox: "秋分",
     decemberSolstice: "冬至",
   },
+  newMoon: "新月",
   details: {
     solarTotal: "{{city}}看得到日全食，{{time}} 太陽完全被遮住",
     solarAnnular: "{{city}}看得到日環食，{{time}} 太陽剩下一圈光環",
@@ -109,11 +140,13 @@ export default {
     lunarSlight: "{{period}} 看得到，但只有邊緣一小角變暗，不容易察覺",
     lunarMoonset: "{{period}} 看得到，{{totalBegin}} 起全食，月亮 {{moonset}} 落下時還沒到食甚",
     lunarPenumbral: "{{time}} 最明顯，但肉眼幾乎看不出來",
+    lunarPenumbralHidden: "看不出來：變化很小，而且 {{peak}} 食甚時月亮在地平線下",
     // 沒有中心線的日偏食，只在南北極附近看得到
     eclipsePolar: "{{city}}看不到，主要在高緯度地區看得到",
     greatest: "{{text}}，時間最長的地方在{{region}}",
     meteorShower: "{{period}} 最適合看，暗空每小時約 {{rate}} 顆，{{moon}}",
     fullMoon: "{{time}} 最圓，當天晚上整夜可見",
+    newMoon: "前後幾晚幾乎沒有月光，適合看暗的星星",
     fullMoonEarly: "凌晨 {{time}} 最圓，前一天晚上到這天清晨整夜可見",
     // 上午最圓，前後兩晚看起來差不多
     fullMoonMorning: "{{time}} 最圓，前一晚和當晚都很圓",

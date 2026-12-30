@@ -24,7 +24,7 @@ import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon, toMinute } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
 import { getBestTime } from "@/lib/eclipse-format";
-import { getLocalDate } from "@/lib/format-time";
+import { getLocalDate, toWholeMinute } from "@/lib/format-time";
 
 interface BaseEvent {
   // 最精彩的時刻
@@ -98,9 +98,9 @@ function getEclipseEvents(city: City): SkyEvent[] {
       {
         type: eclipse.type === "solar" ? "solarEclipse" : "lunarEclipse",
         id: eclipse.slug,
-        time: getBestTime(eclipse, city.id),
-        begin: new Date(view.visibleBegin),
-        end: new Date(view.visibleEnd),
+        time: toWholeMinute(getBestTime(eclipse, city.id)),
+        begin: toWholeMinute(view.visibleBegin),
+        end: toWholeMinute(view.visibleEnd),
         path: `/eclipses/${eclipse.slug}`,
         eclipse,
       },

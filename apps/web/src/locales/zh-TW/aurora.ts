@@ -255,7 +255,7 @@ export default {
     kp: {
       question: "Kp 指數是什麼？要多少才看得到？",
       answer:
-        "Kp 是全球地磁活動的指標，從 0 到 9。數字愈大，<tips>極光通常愈亮，也愈往低緯度移動</tips>，<scale>5 以上是磁暴</scale>。需要多少要看地點：在黃刀鎮，Kp 1 或 2 也可能看到，只是比較暗；在荷巴特，<limit>至少要 Kp 3 才可能在天邊看到</limit>。",
+        "Kp 是全球地磁活動的指標，從 0 到 9。數字愈大，<tips>極光通常愈亮，也愈往低緯度移動</tips>，<scale>5 以上是磁暴</scale>。需要多少要看地點：在黃刀鎮，Kp 1 或 2 也可能看到，只是比較暗；在荷巴特，<limit>至少要 Kp 3 才可能在天邊看到</limit>；本站的表寫 5，是比較有把握的值。",
     },
     when: {
       question: "晚上幾點看最好？",
@@ -272,7 +272,7 @@ export default {
     title: "資料來源與限制",
     noaa: "本站整理自 NOAA 太空天氣預報中心的公開資料，不是官方預報。官方頁面有 <forecast>Kp 三天預報</forecast>、<now>即時的 Kp 推估</now>、<warnings>預警</warnings>、<map>極光機率</map>與 <outlook>27 天展望</outlook>。",
     method:
-      "看不看得到是本站的判斷。NOAA 說 <tips>Kp 0 時極光帶靠赤道的邊緣大約在地磁緯度 66 度，Kp 每升一級往赤道移大約 2 度</tips>；離邊緣 7 度以內可能在天邊看到，和<limit>澳洲氣象局的對照表</limit>相符。Kp 2 以下的極光通常很暗，機會少算一級。各地的地磁緯度以 <aacgm>AACGM-v2</aacgm> 計算。",
+      "看不看得到是本站的判斷。NOAA 說 <tips>Kp 0 時極光帶靠赤道的邊緣大約在地磁緯度 66 度，Kp 每升一級往赤道移大約 2 度</tips>；離邊緣 7 度以內可能在天邊看到，和<limit>澳洲氣象局的對照表</limit>大致相近，本站較保守。Kp 2 以下的極光通常很暗，機會少算一級。各地的地磁緯度以 <aacgm>AACGM-v2</aacgm> 計算。",
     clouds:
       "逐時雲量來自<met>挪威氣象局（MET Norway）</met>（CC BY 4.0），每月的夜間平均雲量是 <power>NASA POWER</power> 2001 到 2025 年的統計，磁暴日數以<gfz>德國 GFZ 的 Kp 指數</gfz>（CC BY 4.0）最近 30 年的紀錄計算。",
     updatedKp: "Kp 預報在 {{date}} {{time}}（台灣時間）取得，頁面上依 NOAA 的分級寫成整數。",

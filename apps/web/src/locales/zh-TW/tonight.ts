@@ -29,6 +29,7 @@ export default {
   sunrise: "{{time}} 日出，之後這裡會改說下一晚。",
   noForecast: "暫時沒有雲量預報。",
   details: "看逐時雲量",
+  updated: "雲量是 {{date}} {{time}} 更新的預報。",
   planets: {
     // 天色夠暗之前
     inWindow: {

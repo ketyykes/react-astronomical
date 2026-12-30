@@ -11,6 +11,7 @@ import {
 } from "@/lib/astronomy/meteor-showers.server";
 import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { getMoonYear } from "@/lib/astronomy/moon-year.server";
+import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   getPlanetEvents,
   getViewingDate,
@@ -19,7 +20,7 @@ import {
 import { CITIES, type City, type CityId } from "@/lib/cities";
 import { type EclipseType, getBestTime, getFullSeconds } from "@/lib/eclipse-format";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
-import { getLocalDate } from "@/lib/format-time";
+import { getLocalDate, toWholeMinute } from "@/lib/format-time";
 import { getRegionCode } from "@/lib/world/region";
 
 interface BaseEvent {
@@ -45,6 +46,9 @@ export type EclipseEvent = BaseEvent & {
         // 看得到的時段中遮得最多的時刻
         time: Date;
         end: Date;
+        // 月食食甚時月亮在地平線下；peak 是全球的食甚
+        isPeakHidden: boolean;
+        peak: Date;
         // 看得到的全食或環食長度，沒有時為 0
         fullSeconds: number;
         // 月全食的全食階段都在地平線下
@@ -72,6 +76,7 @@ export type YearEvent =
       // 這一年離地球最近的滿月，看起來比最小的滿月寬多少百分比；其他滿月為 null
       widerPercent: number | null;
     })
+  | (BaseEvent & { type: "newMoon" })
   | (BaseEvent & PlanetEvent)
   // begin 是看得到時最靠近的一刻
   | (BaseEvent & { type: "moonApproach" } & Pick<MoonApproach, "planet" | "separation" | "side">)
@@ -109,11 +114,15 @@ function getLocalView(eclipse: Eclipse, city: City): EclipseEvent["local"] {
 
   return {
     ...getLocalEclipse(eclipse, city.id),
-    time: getBestTime(eclipse, city.id),
-    end: new Date(view.visibleEnd),
+    time: toWholeMinute(getBestTime(eclipse, city.id)),
+    end: toWholeMinute(view.visibleEnd),
+    isPeakHidden:
+      eclipse.type === "lunar" &&
+      (eclipse.peak < view.visibleBegin || eclipse.peak > view.visibleEnd),
+    peak: toWholeMinute(eclipse.peak),
     fullSeconds,
     isTotalityHidden: eclipse.type === "lunar" && eclipse.kind === "total" && fullSeconds === 0,
-    totalBeginBeforeMoonset: setsDuringTotality ? new Date(contacts.totalBegin!) : null,
+    totalBeginBeforeMoonset: setsDuringTotality ? toWholeMinute(contacts.totalBegin!) : null,
   };
 }
 
@@ -127,7 +136,8 @@ function getEclipseEvent(eclipse: Eclipse, city: City): Omit<EclipseEvent, "date
   return {
     type: "eclipse",
     id: eclipse.slug,
-    begin: new Date(view?.visibleBegin ?? eclipse.peak),
+    // 當地看不到的只寫日期，不取整分，才不會變成隔天
+    begin: view ? toWholeMinute(view.visibleBegin) : new Date(eclipse.peak),
     path: `/eclipses/${eclipse.slug}`,
     // type 與 kind 的組合來自同一筆資料，展開後 TypeScript 無法保留兩者的對應
     eclipse: { type: eclipse.type, kind: eclipse.kind } as EclipseType,
@@ -168,6 +178,22 @@ function getFullMoonEvents(year: number, city: City) {
   }));
 }
 
+function getNewMoonEvents(from: Date, to: Date, { timeZone }: City) {
+  const events = [];
+  for (const { name, time } of getQuarters(from)) {
+    if (time > to) break;
+    if (name !== "new") continue;
+    const date = getLocalDate(time, timeZone);
+    events.push({
+      type: "newMoon" as const,
+      id: `new-moon-${date}`,
+      begin: time,
+      path: `/moon?date=${date}`,
+    });
+  }
+  return events;
+}
+
 function getPlanetYearEvents(from: Date, to: Date, city: City) {
   return [...getPlanetEvents(from, to, city)].map((event) => {
     const planets = event.type === "conjunction" ? event.planets : [event.planet];
@@ -204,7 +230,7 @@ function getSeasonEvents(year: number, { timeZone }: City) {
   return seasons.map(([season, { date }]) => ({
     type: "season" as const,
     id: `${season}-${year}`,
-    begin: date,
+    begin: toWholeMinute(date),
     // 四季來自地球在軌道上的位置，連到當天的太陽系俯瞰圖
     path: `/solar-system?date=${getLocalDate(date, timeZone)}`,
     season,
@@ -220,6 +246,7 @@ export function getYearEvents(year: number, city: City): YearEvent[] {
     ...getEclipses(from, to).map((eclipse) => getEclipseEvent(eclipse, city)),
     ...getShowerEvents(year, city),
     ...getFullMoonEvents(year, city),
+    ...getNewMoonEvents(from, to, city),
     ...getPlanetYearEvents(from, to, city),
     ...getMoonApproachEvents(from, to, city),
     ...getSeasonEvents(year, city),

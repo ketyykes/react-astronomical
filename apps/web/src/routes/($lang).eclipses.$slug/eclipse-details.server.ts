@@ -12,7 +12,9 @@ import {
   getVisibility,
   isPeakHidden,
 } from "@/lib/eclipse-format";
+import { getGlobalContacts } from "@/lib/eclipse-map/besselian";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
+import { toWholeMinute } from "@/lib/format-time";
 
 const MAX_ELSEWHERE_CITIES = 5;
 
@@ -75,7 +77,7 @@ export type EclipseFacts =
 
 function getSummary({ type, kind, slug, peak }: Eclipse): EclipseSummary {
   // type 與 kind 的組合來自同一筆資料，展開後 TypeScript 無法保留兩者的對應
-  return { ...({ type, kind } as EclipseType), slug, peak: new Date(peak) };
+  return { ...({ type, kind } as EclipseType), slug, peak: toWholeMinute(peak) };
 }
 
 // 仰角與方位角（度）；仰角含大氣折射，與資料檔判斷日出日落的方式一致
@@ -102,12 +104,12 @@ function getView(eclipse: Eclipse, city: City): EclipseView | null {
   }
 
   const { visibleBegin, visibleEnd } = cityView;
-  const best = getBestTime(eclipse, city.id);
+  const best = toWholeMinute(getBestTime(eclipse, city.id));
   const common = {
     visibility,
-    begin: new Date(visibleBegin),
+    begin: toWholeMinute(visibleBegin),
     best,
-    end: new Date(visibleEnd),
+    end: toWholeMinute(visibleEnd),
     ...getPosition(eclipse.type, best, city),
   };
 
@@ -134,6 +136,20 @@ function getView(eclipse: Eclipse, city: City): EclipseView | null {
   };
 }
 
+/** 當地看不到的日食列出全球的起訖，看直播時可以對照 */
+function getGlobalTimes({ slug, kind }: Eclipse): Partial<Record<Contact, string>> {
+  const map = findEclipseMap(slug);
+  if (!map) return {};
+  const { partial, central } = getGlobalContacts(map.elements, kind !== "partial");
+  const toIso = (time: number) => new Date(time).toISOString();
+  return {
+    partialBegin: toIso(partial.begin),
+    totalBegin: central ? toIso(central.begin) : undefined,
+    totalEnd: central ? toIso(central.end) : undefined,
+    partialEnd: toIso(partial.end),
+  };
+}
+
 function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): EclipsePhase[] {
   const times: Partial<Record<EclipsePhase["id"], string>> = {};
   if (eclipse.type === "lunar") {
@@ -145,6 +161,8 @@ function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): Ecli
       times.totalBegin = solarView.totalBegin;
       times.totalEnd = solarView.totalEnd;
       times.partialEnd = solarView.end;
+    } else {
+      Object.assign(times, getGlobalTimes(eclipse));
     }
     // 當地食甚在地平線下時，改由日出或日落那一列說明
     if (!solarView || !isPeakHidden(solarView)) {
@@ -161,7 +179,7 @@ function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): Ecli
   return Object.entries(times)
     .filter((entry): entry is [EclipsePhase["id"], string] => entry[1] !== undefined)
     .map(([id, iso]) => {
-      const time = new Date(iso);
+      const time = toWholeMinute(iso);
       return {
         id,
         time,
@@ -181,7 +199,7 @@ function getCityVisibilities(eclipse: Eclipse): CityVisibility[] {
       visibility,
       obscuration:
         eclipse.type === "solar" ? (eclipse.cities[id]?.obscuration ?? 0) : eclipse.obscuration,
-      time: visibility === "none" ? null : getBestTime(eclipse, id),
+      time: visibility === "none" ? null : toWholeMinute(getBestTime(eclipse, id)),
     };
   });
 }

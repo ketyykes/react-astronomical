@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Astronomy calendar: eclipses, meteor showers and full moons by year",
     description:
-      "A month-by-month list of the year's eclipses, meteor showers, full moons, oppositions, conjunctions, equinoxes and solstices. There is a page for every year from 2026 to 2035; this address leads to the current one.",
+      "A month-by-month list of the year's eclipses, meteor showers, new and full moons, oppositions, conjunctions and the 24 solar terms. There is a page for every year from 2026 to 2035; this address leads to the current one.",
   },
   year: {
     title: "{{year}} astronomy calendar",
@@ -12,7 +12,7 @@ export default {
     meta: {
       title: "{{year}} astronomy calendar: eclipses, meteor showers and full moons",
       description:
-        "{{summary}} See the dates of every meteor shower, full moon, opposition, conjunction, equinox and solstice in {{year}}, with local viewing times for Taipei, Tokyo, London, New York and more.",
+        "{{summary}} See the dates of every meteor shower, new and full moon, opposition, conjunction and solar term in {{year}}, with local viewing times for Taipei, Tokyo, London, New York and more.",
     },
   },
   navigation: {
@@ -84,6 +84,36 @@ export default {
     safety:
       "Watch a solar eclipse only through eclipse glasses that meet ISO 12312-2; ordinary sunglasses are not safe.",
   },
+  solarTerms: {
+    title: "The 24 solar terms of {{year}}",
+    note: "Local time in {{city}}. The traditional East Asian calendar marks a term each time the Sun moves 15° along the ecliptic, so the dates shift by less than two days from year to year. Calculated by this site; within 1 minute of Taiwan's Central Weather Administration.",
+    names: {
+      minorCold: "Minor Cold",
+      majorCold: "Major Cold",
+      startOfSpring: "Start of Spring",
+      rainWater: "Rain Water",
+      awakeningOfInsects: "Awakening of Insects",
+      springEquinox: "Spring Equinox",
+      clearAndBright: "Clear and Bright",
+      grainRain: "Grain Rain",
+      startOfSummer: "Start of Summer",
+      grainBuds: "Grain Buds",
+      grainInEar: "Grain in Ear",
+      summerSolstice: "Summer Solstice",
+      minorHeat: "Minor Heat",
+      majorHeat: "Major Heat",
+      startOfAutumn: "Start of Autumn",
+      endOfHeat: "End of Heat",
+      whiteDew: "White Dew",
+      autumnEquinox: "Autumn Equinox",
+      coldDew: "Cold Dew",
+      frostDescent: "Frost Descent",
+      startOfWinter: "Start of Winter",
+      minorSnow: "Minor Snow",
+      majorSnow: "Major Snow",
+      winterSolstice: "Winter Solstice",
+    },
+  },
   period: {
     evening: "{{begin}} to {{end}}",
     overnight: "{{begin}} to {{end}} the next day",
@@ -106,6 +136,7 @@ export default {
     septemberEquinox: "September equinox",
     decemberSolstice: "December solstice",
   },
+  newMoon: "New moon",
   details: {
     solarTotal: "Total from {{city}}, with the Sun completely covered at {{time}}",
     solarAnnular: "Annular from {{city}}, with a ring of sunlight at {{time}}",
@@ -120,10 +151,13 @@ export default {
     lunarMoonset:
       "Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse",
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
+    lunarPenumbralHidden:
+      "Nothing to see: the change is slight, and the Moon is below the horizon at maximum, {{peak}}",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
     greatest: "{{text}}; longest: {{region}}",
     meteorShower: "Best from {{period}}, about {{rate}} per hour in a dark sky, {{moon}}",
     fullMoon: "Fullest at {{time}}, visible all that night",
+    newMoon: "Dark skies for a few nights either side",
     fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",
     fullMoonMorning: "Fullest at {{time}}; looks full the night before and that night",
     largestFullMoon: "{{text}}; the largest of {{year}}, about {{distance}} km from Earth",

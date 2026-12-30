@@ -140,6 +140,11 @@ export default {
       answer:
         "到 2026 年 12 月 30 日，有 7 個人，<nasa>是第 75 遠征隊，任務到 2027 年春天</nasa>：俄羅斯的 Pyotr Dubrov、Anna Kikina 和 Sergey Teteryatnikov，美國的 Anil Menon、Jessica Watkins 和 Luke Delaney，以及加拿大的 Joshua Kutryk。12 月 24、27 和 29 日，太空人三次到太空站外，<blog>換好了故障的冷卻泵</blog>。",
     },
+    tiangong: {
+      question: "天宮太空站也看得到嗎？",
+      answer:
+        "看得到。中國的天宮太空站<space>肉眼也看得到</space>，看起來和國際太空站很像，也是不會閃爍、穩定移動的亮點，只是比較小，通常也比較暗。這一頁只算國際太空站，所以如果看到的時刻和方向都對不上，有可能就是天宮。",
+    },
     plane: {
       question: "怎麼分辨太空站和飛機？",
       answer:

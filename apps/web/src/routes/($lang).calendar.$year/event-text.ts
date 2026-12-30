@@ -163,7 +163,10 @@ function getEclipseDetails(event: EclipseEvent, options: TextOptions): string {
     );
   }
   if (local.kind === "penumbral") {
-    return t("calendar:details.lunarPenumbral", values);
+    return t(`calendar:details.${local.isPeakHidden ? "lunarPenumbralHidden" : "lunarPenumbral"}`, {
+      ...values,
+      peak: getMoment(local.peak, event, options),
+    });
   }
   return t(`calendar:details.${getLunarKey(local)}`, values);
 }
@@ -312,6 +315,8 @@ export function getEventName(event: YearEvent, t: CalendarText): string {
       return t("events:upcoming.meteorShower", { name: t(`meteors:names.${event.shower}`) });
     case "fullMoon":
       return t("events:fullMoon");
+    case "newMoon":
+      return t("calendar:newMoon");
     case "opposition":
       return t("events:opposition", { planet: t(`planets:names.${event.planet}`) });
     case "moonApproach":
@@ -341,6 +346,8 @@ export function getEventDetails(event: YearEvent, options: TextOptions): string 
       return getShowerDetails(event, options);
     case "fullMoon":
       return getFullMoonDetails(event, options);
+    case "newMoon":
+      return t("calendar:details.newMoon");
     case "opposition":
       return getOppositionDetails(event, options);
     case "moonApproach":

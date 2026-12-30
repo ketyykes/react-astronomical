@@ -200,7 +200,7 @@ describe("行事曆訂閱", () => {
     // METHOD 屬於會議邀請（iTIP），訂閱用的行事曆不需要
     expect(body).not.toContain("METHOD:");
     // 沒有 METHOD 時，DTSTAMP 是事件最後修訂的時間，不是發生的時間
-    expect(stamps).toEqual(new Set(["DTSTAMP:20261229T000000Z"]));
+    expect(stamps).toEqual(new Set(["DTSTAMP:20261230T000000Z"]));
   });
 
   test("feed_is_reused_within_a_day", () => {

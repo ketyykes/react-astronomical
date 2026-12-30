@@ -108,6 +108,11 @@ export default {
       answer:
         "It is not safe to look at a solar eclipse with the naked eye, except during the few minutes of a total eclipse when the Sun is completely covered. For partial and annular eclipses, and every other phase of a total one, wear eclipse glasses that meet the ISO 12312-2 standard; ordinary sunglasses and photographic film do not block the light that damages your retina. Never look through a telescope, binoculars or a camera while wearing eclipse glasses, because those need a solar filter on the front of the lens. See <nasa>NASA's eclipse safety guide</nasa> for details.",
     },
+    bloodMoon: {
+      question: "Why does the Moon turn red in a total lunar eclipse?",
+      answer:
+        "Because the light that reaches the Moon has first passed through Earth's atmosphere. When the Moon is fully inside Earth's shadow no sunlight falls on it directly, but the air bends some light into the shadow. The blue part is scattered away on the way, <nasa>leaving mostly orange and red</nasa>, just as at sunrise and sunset. That is all a “blood moon” in the news means. The more dust and cloud in the air, the darker and redder the Moon. A lunar eclipse is safe to watch with the naked eye.",
+    },
     kinds: {
       question: "What is the difference between total, annular and partial solar eclipses?",
       answer:
@@ -376,6 +381,19 @@ export default {
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
     phases: {
       title: "Times of each phase",
+      // 當地看不到時，全球最早與最晚看得到的時刻
+      global: {
+        partialBegin: "First place to see the partial eclipse begin",
+        totalBegin: {
+          total: "First place to see totality begin",
+          annular: "First place to see the ring begin",
+        },
+        totalEnd: {
+          total: "Last place to see totality end",
+          annular: "Last place to see the ring end",
+        },
+        partialEnd: "Last place to see the partial eclipse end",
+      },
       note: "Times are local to {{city}}. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
       noteAnnular:
         "Times are local to {{city}}. The Sun appears as a ring between “Ring starts” and “Ring ends”. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",

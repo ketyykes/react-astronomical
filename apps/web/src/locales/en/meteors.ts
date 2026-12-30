@@ -75,6 +75,11 @@ export default {
       answer:
         "You do not need a telescope to watch a meteor shower; your eyes are the best tool. Meteors can appear anywhere in the sky, and a telescope shows too small a patch. Find an open spot away from street lights, lie back and give your eyes 20 to 30 minutes to adapt without looking at your phone.",
     },
+    fireball: {
+      question: "I just saw something bright and slow. Was it a meteor?",
+      answer:
+        "Think about how long it lasted. Even a brilliant fireball <monash>is usually gone within seconds</monash>. If you had time to get your phone out while it crossed much of the sky and broke into pieces, it was most likely a satellite or rocket stage falling back into the atmosphere. A steady light that never breaks up may be the <iss>International Space Station</iss>, and a neat line of lights is a batch of newly launched <iss>Starlink satellites</iss>.",
+    },
     zhr: {
       question: "What is ZHR?",
       answer:
@@ -161,6 +166,13 @@ export default {
       fast: "very fast",
       parent: "Parent body",
       radiant: "Radiant location",
+    },
+    // 只適用某一年的預測，鍵是流星雨與極大的年份
+    predictions: {
+      "quadrantids-2027":
+        "Numbers may be a little higher than usual in 2027: a model cited in <imo>the International Meteor Organization's calendar</imo> has the stream shifted slightly towards the Sun, which might raise activity, though it gives no figure. This is a prediction and may not come true.",
+      "perseids-2027":
+        "Numbers may be 10 to 20 percent higher than usual in 2027: calculations cited in <imo>the International Meteor Organization's calendar</imo> show Jupiter's gravity has shifted this part of the stream closer to Earth's orbit, and 2028 may be stronger still. This is a prediction and may not come true.",
     },
     intros: {
       quadrantids:

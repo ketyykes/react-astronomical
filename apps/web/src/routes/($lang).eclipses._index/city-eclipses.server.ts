@@ -17,7 +17,7 @@ import {
 } from "@/lib/eclipse-format";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 import { getLongestPlace } from "@/lib/eclipse-map/eclipse-regions";
-import { getFormatter } from "@/lib/format-time";
+import { getFormatter, toWholeMinute } from "@/lib/format-time";
 
 interface NextEclipse {
   slug: string;
@@ -80,10 +80,10 @@ function getNextSolar(now: Date, cityId: CityId): NextSolarEclipse | null {
     kind: view.kind,
     globalKind: eclipse.kind,
     detail,
-    time: getBestTime(eclipse, cityId),
+    time: toWholeMinute(getBestTime(eclipse, cityId)),
     obscuration: view.obscuration,
-    visibleBegin: new Date(view.visibleBegin),
-    visibleEnd: new Date(view.visibleEnd),
+    visibleBegin: toWholeMinute(view.visibleBegin),
+    visibleEnd: toWholeMinute(view.visibleEnd),
     fullSeconds: getFullSeconds(view, view),
   };
 }
@@ -118,10 +118,10 @@ function getNextLunar(now: Date, cityId: CityId): NextLunarEclipse | null {
     slug: eclipse.slug,
     kind,
     detail,
-    time: getBestTime(eclipse, cityId),
+    time: toWholeMinute(getBestTime(eclipse, cityId)),
     obscuration: getVisibleLunarObscuration(eclipse, cityId),
-    visibleBegin: new Date(visibleBegin),
-    visibleEnd: new Date(visibleEnd),
+    visibleBegin: toWholeMinute(visibleBegin),
+    visibleEnd: toWholeMinute(visibleEnd),
     fullSeconds,
   };
 }
@@ -167,7 +167,9 @@ export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean) {
       if (visibleOnly) continue;
     }
 
-    const time = getBestTime(eclipse, city.id);
+    // 看不到的只列日期，不取整分：2027 年 2 月日環食在台灣是 23:59:33，取整後會變成隔天
+    const bestTime = getBestTime(eclipse, city.id);
+    const time = visibility === "none" ? bestTime : toWholeMinute(bestTime);
     const year = yearFormatter.format(time);
     if (years.at(-1)?.year !== year) {
       years.push({ year, eclipses: [] });
