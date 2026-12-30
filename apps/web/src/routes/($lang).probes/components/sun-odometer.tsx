@@ -21,7 +21,7 @@ export function SunOdometer({ probe, now }: { probe: ProbeStatus; now: Date }) {
         {t("odometer.title")}
       </h2>
       {/* 14 個字元約 7.9em，字級隨視窗縮放以維持一行 */}
-      <p className="mt-4 -ml-[0.04em] text-[clamp(2rem,11vw,8.5rem)] leading-none whitespace-nowrap">
+      <p className="mt-4 -ml-[0.04em] text-[min(11vw,8.5rem)] leading-none whitespace-nowrap">
         <LiveDistance
           km={sunDistanceKm}
           rateKmS={sunRateKmS}

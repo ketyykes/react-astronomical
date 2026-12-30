@@ -213,7 +213,7 @@ test("home_lists_same_experiments_as_lab", async ({ page }) => {
 
 test("home_links_to_space_maps", async ({ page, request }) => {
   await page.goto("/en?city=tokyo");
-  const section = page.getByRole("region", { name: "Maps of space" });
+  const section = page.getByRole("region", { name: "Worlds" });
   const items = section.getByRole("listitem");
   await expect(items).toHaveCount(4);
 

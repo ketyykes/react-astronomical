@@ -9,6 +9,7 @@ import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
 const TOOL_NAMES = [
   "get_asteroid_approaches",
+  "get_exoplanets",
   "get_aurora_forecast",
   "get_birthday_sky",
   "get_constellations",
@@ -17,6 +18,7 @@ const TOOL_NAMES = [
   "get_full_moons",
   "get_iss_passes",
   "get_mars",
+  "get_landing_sites",
   "get_meteor_showers",
   "get_milky_way",
   "get_moon",

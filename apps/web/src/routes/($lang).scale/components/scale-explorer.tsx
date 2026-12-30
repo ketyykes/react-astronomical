@@ -82,7 +82,7 @@ export function ScaleExplorer({
       id="chart"
       data-md-skip
       aria-labelledby={titleId}
-      className="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_18rem]"
+      className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[1fr_18rem]"
     >
       <h2 id={titleId} className="sr-only">
         {t("explorer.title")}

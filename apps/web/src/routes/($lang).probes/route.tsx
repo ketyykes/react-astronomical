@@ -51,7 +51,7 @@ export default function Probes({ loaderData }: Route.ComponentProps) {
   return (
     <div className="space-y-12 lg:space-y-16">
       <div className="space-y-10 lg:pt-8">
-        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>

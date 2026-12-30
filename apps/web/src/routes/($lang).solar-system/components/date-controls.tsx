@@ -46,7 +46,7 @@ export function DateControls({ selection }: { selection: SelectedDay }) {
       <h2 id={titleId} className="sr-only">
         {t("controls.label")}
       </h2>
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <time
           dateTime={date}
           className="text-2xl font-bold whitespace-nowrap max-[22.4rem]:text-xl sm:text-3xl"

@@ -25,10 +25,10 @@ export default {
   },
   experiments: { all: "About each experiment" },
   maps: {
-    title: "Maps of space",
+    title: "Worlds",
     moon: "Moon landing sites",
     mars: "Mars landing sites",
-    solarSystem: "The solar system now",
+    solarSystem: "Solar system map",
     exoplanets: "Exoplanets",
   },
   chart: {

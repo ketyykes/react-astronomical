@@ -29,7 +29,7 @@ export function DestinationList({
               replace
               preventScrollReset
               aria-current={trip === id ? "true" : undefined}
-              className="group flex min-h-11 items-center justify-between gap-4 py-2 outline-ring hover:bg-secondary focus-visible:outline-2"
+              className="group flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-2 outline-ring hover:bg-secondary focus-visible:outline-2"
             >
               <span className="flex items-center gap-3 group-aria-[current=true]:font-bold">
                 <span

@@ -130,7 +130,7 @@ export function OrbitExplorer({
 
   return (
     <section aria-labelledby={titleId} className="space-y-6 border-t pt-8">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
         <div>
           <h2 id={titleId} className="text-2xl font-bold">
             {t("orbit.title")}

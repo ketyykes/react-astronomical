@@ -39,6 +39,17 @@
   unicode-range: U+0041-005A, U+0061-007A;
 }
 
+/* 瀏覽器字級放大到手機放不下時，讓表格的長字換行，不必左右捲動 */
+@media (width < 22.4rem) {
+  main table {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  main table * {
+    white-space: normal;
+  }
+}
+
 /* 列印時主題色一律是亮色（見 globals.css），底色再改為白底黑字 */
 @media print {
   @page {
