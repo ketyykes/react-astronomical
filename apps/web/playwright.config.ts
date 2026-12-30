@@ -49,6 +49,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // 開發伺服器第一次開啟某一頁時才編譯，預設的 5 秒在機器忙碌時不夠
+  expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: WEB_URL,
