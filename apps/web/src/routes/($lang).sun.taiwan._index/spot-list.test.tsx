@@ -82,7 +82,7 @@ test("list_answers_who_sees_it_first", async () => {
 
   const sunrise = getText("spots-sunrise");
   expect(sunrise).toMatch(
-    /^06:27 玉山 主峰山頂 東南方 114 度 站得高，早 11 分鐘 3 月底前是雪季，要有裝備才能申請 06:32 蘭嶼 /,
+    /^06:27 玉山 主峰山頂 東南方 114 度 站得高，早 11 分鐘 要先申請才能上山；3 月底前要有雪攀裝備 06:32 蘭嶼 /,
   );
   expect(sunrise).toMatch(/07:05 阿里山 祝山觀日平台 東南方 11[78] 度 被擋住，晚 26 分鐘/);
   expect(sunrise).toMatch(/07:38 日月潭 朝霧碼頭 東南方 12\d 度 被擋住，晚 59 分鐘$/);
@@ -178,7 +178,18 @@ test("list_shows_where_the_sky_is_clearest", async () => {
   expect(clear.getText("spots-sunrise")).toMatch(/07:05 阿里山 [^:]*雲量 0%/);
 
   const cloudy = await render(now, { date: NEW_YEAR, forecasts: createForecasts({ taimali: 78 }) });
-  expect(cloudy.getText("spots-answer")).toContain("各地都是陰天，雲最少的是太麻里（78%）");
+  expect(cloudy.getText("spots-answer")).toContain(
+    "多數地點是陰天，雲最少的是太麻里（78%），可能看不到太陽。",
+  );
+
+  const overcast = await render(now, { date: NEW_YEAR, forecasts: createForecasts({}) });
+  expect(overcast.getText("spots-answer")).toContain("有預報的地點都是陰天，可能看不到太陽。");
+
+  // 太陽已經出來的不推薦；綠島的朝日溫泉清晨不開放
+  const morning = await render("2027-01-01T07:00:00+08:00", {
+    forecasts: createForecasts({ longpan: 0, ludao: 0, wuling: 20 }),
+  });
+  expect(morning.getText("spots-answer")).toContain("那時候雲最少的是武嶺（20%），");
 
   // 太早還沒有預報、來源失效、過去的日子
   const far = await render(now, { date: "2027-01-10", forecasts: createForecasts({}) });
@@ -193,13 +204,18 @@ test("list_marks_closed_and_restricted_spots", async () => {
     forecasts: createForecasts({}, 5),
   });
   const sunrise = getText("spots-sunrise");
-  expect(sunrise).toMatch(/三貂角 燈塔旁 [^:]*封閉到 2027 年 8 月 1 日/);
+  expect(sunrise).toMatch(/三貂角 燈塔旁 [^:]*封閉，預計到 2027 年 8 月 1 日/);
   expect(sunrise).not.toMatch(/三貂角 燈塔旁 [^:]*雲量/);
-  expect(sunrise).toMatch(/武嶺 [^:]*結冰或積雪時，清晨不能上山；假日 0 到 8 時高乘載管制/);
+  expect(sunrise).toMatch(
+    /武嶺 [^:]*結冰或積雪時，清晨可能封路；1 月 1 到 4 日可能降雪；假日 0 到 8 時高乘載管制/,
+  );
   expect(sunrise).toMatch(/太平山 [^:]*元旦凌晨 3 點開園/);
+
+  expect(sunrise).toMatch(/綠島 [^:]*朝日溫泉清晨不開放/);
+  expect(sunrise).toMatch(/阿里山 [^;]*觀日列車首班凌晨 2:50/);
 
   // 過期後不再顯示
   const later = (await render("2027-08-02T12:00:00+08:00")).getText("spots-sunrise");
-  expect(later).not.toContain("封閉到 2027 年 8 月 1 日");
+  expect(later).not.toContain("封閉，預計到");
   expect(later).not.toContain("結冰或積雪時");
 });

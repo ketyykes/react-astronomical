@@ -55,33 +55,57 @@ export default {
   } satisfies Record<LandmarkId, string>,
   // 封閉、管制與開放時間；short 列在清單，text 寫在專頁
   notices: {
+    alishanTrain: {
+      short: "觀日列車首班凌晨 2:50",
+      text: "元旦的祝山觀日列車<official>去程首班凌晨 2:50 從阿里山車站發車，回程首班 7:15</official>。網路訂票到 12 月 31 日中午 12 點，當天下午 1 到 5 點在阿里山車站現場購票，剩下的車票元旦凌晨 2:20 起開賣。",
+    },
+    longpanNewYear: {
+      short: "元旦清晨可能有交通管制",
+      text: "元旦清晨有路跑和看日出的車潮，<official>台 26 線鵝鑾鼻到風吹砂路段可能管制</official>，出發前先查恆春警分局的公告。",
+    },
     sandiaojiaoClosed: {
-      short: "封閉到 2027 年 8 月 1 日",
-      text: "三貂角燈塔園區<source>從 2026 年 12 月 23 日封閉到 2027 年 8 月 1 日</source>，包括停車場、廣場與極東觀景台步道，這段期間不能進去。",
+      short: "封閉，預計到 2027 年 8 月 1 日",
+      text: "三貂角燈塔園區<official>從 2026 年 12 月 23 日封閉，預計到 2027 年 8 月 1 日</official>，包括停車場、廣場與極東觀景台步道，這段期間不能進去。",
     },
     hehuanSnow: {
-      short: "結冰或積雪時，清晨不能上山",
-      text: "2027 年 3 月 1 日以前，路面結冰或積雪時，<source>下午 5 點到隔天早上 7 點封路</source>，日出前上不了山。會不會封路，每天下午 3 點前公布。",
+      short: "結冰或積雪時，清晨可能封路",
+      text: "2027 年 3 月 1 日以前，路面結冰或積雪時，<official>通常下午 5 點封路到隔天早上 7 點</official>，時間會調整，日出前可能上不了山；開放後也可能要加掛雪鏈。會不會封路，每天下午 3 點前公布。",
+    },
+    hehuanNewYear: {
+      short: "1 月 1 到 4 日可能降雪",
+      text: "公路局預告 <official>2027 年 1 月 1 日到 4 日，台 14 甲線高處可能降雪或結冰</official>，夜間可能封路，或只准加掛雪鏈的車通行。",
     },
     hehuanCarpool: {
       short: "假日 0 到 8 時高乘載管制",
-      text: "台 14 甲線翠峰到大禹嶺，<source>每個週六、日和連假的 0 到 8 時有高乘載管制</source>，自行開車要湊足人數才能通過。",
+      text: "台 14 甲線翠峰到大禹嶺，<official>每個週六、日和連假的 0 到 8 時原則上有高乘載管制</official>，自行開車要湊足人數才能通過。",
+    },
+    yushanPermit: {
+      short: "要先申請才能上山",
+      text: "玉山主峰<official>要先申請入園</official>才能上山，不能臨時前往。",
     },
     yushanSnow: {
-      short: "3 月底前是雪季，要有裝備才能申請",
-      text: "玉山主峰要先申請才能上山。2027 年 1 月 1 日到 3 月 31 日是雪季，<source>只受理有雪地經驗、帶齊雪攀裝備的隊伍</source>，單日往返暫停申請。",
+      short: "3 月底前要有雪攀裝備",
+      text: "2027 年 1 月 1 日到 3 月 31 日是雪季，<official>只受理有雪地經驗、帶齊雪攀裝備的隊伍</official>，單日往返暫停申請。",
     },
     taipingshanNewYear: {
       short: "元旦凌晨 3 點開園",
-      text: "2027 年元旦<source>提早到凌晨 3 點開園</source>。",
+      text: "2027 年元旦<official>提早到凌晨 3 點開園</official>。",
+    },
+    taipingshanClosed: {
+      short: "除夕休園",
+      text: "太平山園區<official>除夕全天休園</official>。",
     },
     taipingshanHours: {
-      short: "平日 6 點、假日 4 點開園",
-      text: "太平山園區<source>平日 6 點、例假日 4 點開園</source>，除夕全天休園。平日想看日出，要前一晚住在園區裡。",
+      short: "平日 6 點、假日與暑假 4 點開園",
+      text: "太平山園區<official>平日 6 點、例假日與暑假 4 點開園</official>。開園沒多久就日出的日子，要前一晚住在園區裡才來得及。",
+    },
+    ludaoHours: {
+      short: "朝日溫泉清晨不開放",
+      text: "朝日溫泉<official>從 2026 年 12 月起下午 4 點才開園</official>，清晨不能進去。開放時間隨季節調整，出發前先查東管處的公告。",
     },
     sanxiantaiBridge: {
       short: "八拱橋封閉，岸邊看得到",
-      text: "<source>八拱橋整修封閉到 2027 年底</source>，不能走到島上；這裡的時刻是從岸邊的遊憩區看，不受影響。",
+      text: "<official>八拱橋整修封閉到 2027 年底</official>，不能走到島上；這裡的時刻是從岸邊的遊憩區看，不受影響。",
     },
   } satisfies Record<SpotNoticeId, { short: string; text: string }>,
   controls: {
@@ -119,8 +143,9 @@ export default {
       item: "{{name}}（{{cover}}%）",
       separator: "、",
       clear: "那時候雲最少的是{{names}}，看得到太陽的機會很大。",
-      mixed: "各地的雲都不少，最少的是{{names}}，看不看得到要碰運氣。",
-      cloudy: "各地都是陰天，雲最少的是{{names}}，可能都看不到太陽。",
+      mixed: "多數地點雲不少，最少的是{{names}}，看不看得到要碰運氣。",
+      overcast: "有預報的地點都是陰天，可能看不到太陽。",
+      cloudy: "多數地點是陰天，雲最少的是{{names}}，可能看不到太陽。",
     },
   },
   direction: "{{direction}}方 {{azimuth}} 度",

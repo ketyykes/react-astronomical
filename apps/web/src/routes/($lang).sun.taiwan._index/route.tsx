@@ -58,7 +58,7 @@ export default function SunSpots({ loaderData }: Route.ComponentProps) {
           </div>
           <DateControls date={date} nextDate={nextDate} newYear={newYear} />
         </div>
-        <SpotsAnswer sunrise={sunrise} today={today} />
+        <SpotsAnswer sunrise={sunrise} today={today} now={now} />
       </div>
       <SpotGroupList group={sunrise} today={today} selectedDate={date} />
       <SpotGroupList group={sunset} today={today} selectedDate={date} />
