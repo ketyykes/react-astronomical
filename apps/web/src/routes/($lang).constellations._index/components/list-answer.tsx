@@ -48,6 +48,12 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
                 className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
+            objects: (
+              <a
+                href="#tonight-objects"
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
           }}
         />
       </p>

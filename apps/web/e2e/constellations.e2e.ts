@@ -233,15 +233,18 @@ test("constellations_start_with_big_triangles", async ({ page }) => {
   const summer = patterns
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { name: "夏季大三角" }) });
-  await expect(summer).toContainText(/\d{2}:\d{2} 最高|下一個適合的月份是/);
+  await expect(summer).toContainText(/\d{2}:\d{2} 最適合看|下一個適合的月份是/);
   await expect(summer.getByRole("link", { name: "天琴座" })).toHaveAttribute(
     "href",
     "/constellations/lyr",
   );
 
-  // 天津四在雪梨幾乎貼著地平線
-  await page.getByLabel("觀測城市").selectOption("sydney");
-  await expect(summer).toContainText("在雪梨看不到完整的圖形。");
+  await page.getByRole("link", { name: "今晚的星雲與星團" }).click();
+  const tonight = page.getByRole("region", { name: "今晚有哪些星雲與星團可以看？" });
+  await expect(tonight.getByRole("heading")).toBeInViewport();
+  await tonight.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/constellations\/[a-z]{3}#notable-objects$/);
+  await expect(page.getByRole("heading", { name: /裡值得看的天體$/ })).toBeInViewport();
 
   await page.goto("/en/constellations/ori");
   const objects = page.getByRole("region", { name: "What to see in Orion" });

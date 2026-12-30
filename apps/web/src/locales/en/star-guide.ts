@@ -3,10 +3,10 @@ import type zhTW from "../zh-TW/star-guide";
 export default {
   patterns: {
     title: "Start with the big triangles",
-    note: "Times and directions are for {{city}} tonight, not counting clouds. The triangles are made of very bright stars that show even in a city.",
+    note: "Times and directions are for {{city}} tonight and months are for 9 pm, not counting clouds. The triangles are made of bright stars; those of the Great Square are fainter.",
     stars: "Its stars",
-    tonight: "Highest at {{time}}, {{direction}}, {{altitude}}° up.",
-    tonightOverhead: "Highest at {{time}}, almost overhead.",
+    tonight: "Best at {{time}}, {{direction}}, about {{altitude}}° up.",
+    tonightOverhead: "Best at {{time}}, almost overhead.",
     later: "Not visible tonight. The next good month is {{month}}.",
     hidden: "The whole pattern is never visible from {{city}}.",
     names: {
@@ -20,17 +20,19 @@ export default {
   },
   objects: {
     title: "What to see in {{name}}",
-    note: "Nebulae, clusters and galaxies are faint, so go somewhere without light pollution or moonlight. Through a telescope most look gray, not colorful as in photos.",
+    note: "Most nebulae, clusters and galaxies are faint, so go somewhere without light pollution or moonlight. Through a telescope most look gray, not colorful as in photos.",
     distance: "About {{distance}} light-years away.",
     source: "NASA’s page",
     view: {
       eye: "Visible to the eye from a dark place.",
-      binoculars: "Use binoculars.",
+      binoculars: "Best with binoculars.",
       telescope: "You need a telescope.",
     },
     tonight: {
-      title: "What can I see through binoculars or a telescope tonight?",
-      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} tonight, easiest first, up to 6. They are faint, so go somewhere without light pollution or moonlight.",
+      title: "Which nebulae and clusters can I see tonight?",
+      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} tonight, easiest first: two each for the eye, binoculars and a telescope. Most are faint, so go somewhere without light pollution or moonlight.",
+      highest: "Highest at {{time}}, {{direction}}, about {{altitude}}° up.",
+      highestOverhead: "Highest at {{time}}, almost overhead.",
     },
     items: {
       "andromeda-galaxy": {
@@ -43,7 +45,7 @@ export default {
       },
       pleiades: {
         name: "Pleiades (M45, the Seven Sisters)",
-        text: "Like a very small dipper, sometimes visible even from a city.",
+        text: "Like a very small dipper, sometimes visible even from a city without too much light pollution.",
       },
       beehive: {
         name: "Beehive Cluster (M44)",
@@ -79,7 +81,7 @@ export default {
       },
       "hercules-cluster": {
         name: "Hercules Cluster (M13)",
-        text: "One of the brightest globular clusters for the Northern Hemisphere, a ball of several hundred thousand stars.",
+        text: "One of the brightest globular clusters for the Northern Hemisphere, a ball of more than 100,000 stars.",
       },
       "lagoon-nebula": {
         name: "Lagoon Nebula (M8)",

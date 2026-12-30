@@ -101,6 +101,8 @@ const MIN_ALTITUDE = 10;
 const BEST_HOUR_ANGLE = 2;
 
 const HOUR = 3_600_000;
+// 找圖形最適合看的時刻時，每次前進的時間
+const PATTERN_STEP = HOUR / 12;
 const SIDEREAL_HOURS_PER_HOUR = 1.002_737_91;
 const DEGREE = Math.PI / 180;
 
@@ -379,7 +381,7 @@ interface SkyTarget {
 
 export type TargetVisibility = Pick<ConstellationVisibility, "nextMonth" | "tonight">;
 
-/** 星座以外的目標今晚的最高位置，以及下一個適合的月份；永遠升不到 10 度時兩者都是 null */
+/** 星座以外的目標今晚的最高位置，以及下一個適合的月份（以晚上 9 點為準）；看不到時是 null */
 export function getTargetVisibilities(
   targets: SkyTarget[],
   now: Date,
@@ -388,28 +390,59 @@ export function getTargetVisibilities(
   const context = getSkyContext(now, city);
   return targets.map(({ parts = [], ...target }) => {
     const center = context.toEquatorOfDate(target);
-    // 中心通過正南或正北時，圖形的每一顆星也要夠高
-    const isReachable = [center, ...parts.map(context.toEquatorOfDate)].every(
-      ({ ra, dec }) =>
-        getPosition(getHourAngle(center.ra, ra), dec, city.latitude).altitude >= MIN_ALTITUDE,
-    );
-    if (!isReachable) return { nextMonth: null, tonight: null };
-
+    if (parts.length > 0) {
+      return getPatternVisibility(center, parts.map(context.toEquatorOfDate), context);
+    }
+    if (getMaxAltitude(center.dec, city.latitude) < MIN_ALTITUDE) {
+      return { nextMonth: null, tonight: null };
+    }
     const { bestMonths } = getBestMonths(center, context);
-    const tonight = getTonightPosition(center, context);
-    // 中心夠高時，圖形的一角仍可能還沒升起
-    const isComplete =
-      tonight !== null &&
-      parts.every(
-        (part) =>
-          getHighestPosition(part, { start: tonight.bestTime, end: tonight.bestTime }, city)
-            .altitude >= MIN_ALTITUDE,
-      );
     return {
       nextMonth: getNextMonth(bestMonths, context.currentMonth),
-      tonight: isComplete ? tonight : null,
+      tonight: getTonightPosition(center, context),
     };
   });
+}
+
+/** 圖形的每一顆星都高於 10 度才算看得到；取最低的那顆星最高的時刻，位置是圖形中心的 */
+function getPatternVisibility(
+  center: EquatorOfDate,
+  parts: EquatorOfDate[],
+  context: SkyContext,
+): TargetVisibility {
+  const { city, currentMonth, monthlySiderealTimes, darkStart, darkEnd, darkSiderealTime } =
+    context;
+  const getLowest = (siderealTime: number) =>
+    Math.min(
+      ...parts.map(
+        ({ ra, dec }) => getPosition(getHourAngle(siderealTime, ra), dec, city.latitude).altitude,
+      ),
+    );
+  const completeMonths = monthlySiderealTimes.flatMap((siderealTime, index) =>
+    getLowest(siderealTime) >= MIN_ALTITUDE ? [index + 1] : [],
+  );
+  // 優先挑圖形接近最高點的月份；那時不完整的話，只要每顆星都夠高就算
+  const highMonths = getBestMonths(center, context).bestMonths.filter((month) =>
+    completeMonths.includes(month),
+  );
+  const months = highMonths.length > 0 ? highMonths : completeMonths;
+  const count = Math.floor((darkEnd.getTime() - darkStart.getTime()) / PATTERN_STEP);
+  const [best] = Array.from({ length: count + 1 }, (_, index) => {
+    const hours = (index * PATTERN_STEP) / HOUR;
+    const siderealTime = darkSiderealTime + hours * SIDEREAL_HOURS_PER_HOUR;
+    return { hours, siderealTime, lowest: getLowest(siderealTime) };
+  }).sort((a, b) => b.lowest - a.lowest);
+
+  return {
+    nextMonth: months.length > 0 ? getNextMonth(months, currentMonth) : null,
+    tonight:
+      best.lowest >= MIN_ALTITUDE
+        ? {
+            bestTime: new Date(darkStart.getTime() + best.hours * HOUR),
+            ...getPosition(getHourAngle(best.siderealTime, center.ra), center.dec, city.latitude),
+          }
+        : null,
+  };
 }
 
 /** 單一星座在該城市的可見時間 */

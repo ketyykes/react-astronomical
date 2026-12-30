@@ -2,10 +2,10 @@
 export default {
   patterns: {
     title: "先從大三角開始認",
-    note: "時刻與方向以{{city}}今晚為準，沒有算進雲量。大三角都由很亮的星組成，市區也看得到。",
+    note: "時刻與方向以{{city}}今晚為準，月份以晚上 9 點為準，沒有算進雲量。大三角由亮星組成，秋季四邊形的星比較暗。",
     stars: "組成的星",
-    tonight: "{{time}} 最高，{{direction}}方，仰角 {{altitude}} 度。",
-    tonightOverhead: "{{time}} 最高，幾乎在頭頂。",
+    tonight: "{{time}} 最適合看，在{{direction}}方，仰角約 {{altitude}} 度。",
+    tonightOverhead: "{{time}} 最適合看，幾乎在頭頂。",
     later: "今晚看不到，下一個適合的月份是 {{month}}。",
     hidden: "在{{city}}看不到完整的圖形。",
     names: {
@@ -19,17 +19,19 @@ export default {
   },
   objects: {
     title: "{{name}}裡值得看的天體",
-    note: "星雲、星團與星系都很暗，要到沒有光害、沒有月光的地方看。望遠鏡裡多半是灰白色，不會像照片那麼鮮豔。",
+    note: "星雲、星團與星系多半很暗，最好到沒有光害、沒有月光的地方看。望遠鏡裡多半是灰白色，不會像照片那麼鮮豔。",
     distance: "距離約 {{distance}} 光年。",
     source: "NASA 的介紹",
     view: {
       eye: "夠暗的地方肉眼就看得到。",
-      binoculars: "用雙筒望遠鏡看。",
+      binoculars: "建議用雙筒望遠鏡。",
       telescope: "要用天文望遠鏡。",
     },
     tonight: {
-      title: "今晚用望遠鏡看什麼？",
-      note: "今晚在{{city}}升到仰角 30 度以上的星雲、星團與星系，由容易到難，最多 6 個。它們都很暗，要到沒有光害、沒有月光的地方看。",
+      title: "今晚有哪些星雲與星團可以看？",
+      note: "今晚在{{city}}升到仰角 30 度以上的星雲、星團與星系，由容易到難，肉眼、雙筒望遠鏡與天文望遠鏡各列兩個。多半很暗，最好到沒有光害、沒有月光的地方看。",
+      highest: "{{time}} 最高，在{{direction}}方，仰角約 {{altitude}} 度。",
+      highestOverhead: "{{time}} 最高，幾乎在頭頂。",
     },
     items: {
       "andromeda-galaxy": {
@@ -43,7 +45,7 @@ export default {
       },
       beehive: {
         name: "鬼宿星團（M44，蜂巢星團）",
-        text: "肉眼看是一團模糊的光，雙筒望遠鏡裡散成二十幾顆星。",
+        text: "肉眼看是一團模糊的光，雙筒望遠鏡裡散成大約二十顆星。",
       },
       "double-cluster": {
         name: "英仙座雙星團（NGC 869、884）",
@@ -75,7 +77,7 @@ export default {
       },
       "hercules-cluster": {
         name: "武仙座球狀星團（M13）",
-        text: "北半球最亮的球狀星團之一，由幾十萬顆恆星聚成一球。",
+        text: "北半球最亮的球狀星團之一，由十萬顆以上的恆星聚成一球。",
       },
       "lagoon-nebula": {
         name: "礁湖星雲（M8）",
@@ -88,7 +90,7 @@ export default {
       "wild-duck": { name: "野鴨星團（M11）", text: "雙筒望遠鏡裡是一小片三角形的光。" },
       m35: {
         name: "雙子座疏散星團（M35）",
-        text: "在雙子的腳邊，夠暗的地方肉眼看得到一團模糊的光。",
+        text: "在雙子的腳邊，非常暗的地方肉眼看得到一團模糊的光。",
       },
       "bodes-galaxy": {
         name: "波德星系（M81）",

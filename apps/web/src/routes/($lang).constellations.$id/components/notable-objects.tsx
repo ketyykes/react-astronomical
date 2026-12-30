@@ -18,33 +18,37 @@ export function NotableObjects({ id: constellation }: { id: IauConstellationId }
   if (objects.length === 0) return null;
 
   return (
-    <ContentSection
-      title={t("objects.title", { name: t(`constellations:names.${constellation}`) })}
-      note={t("objects.note")}
-    >
-      <ul className="border-t border-foreground">
-        {objects.map(({ id, view, distanceLightYears, sourceUrl }) => {
-          const distance =
-            distanceLightYears >= LARGE_NUMBER
-              ? formatLargeNumber(distanceLightYears, locale, 3)
-              : formatNumber(distanceLightYears, locale);
-          return (
-            <li key={id} className="border-b py-3 leading-relaxed text-pretty">
-              <h3 className="font-bold">{t(`objects.items.${id}.name`)}</h3>
-              <p>
-                {t(`objects.items.${id}.text`)} {t(`objects.view.${view}`)}
-              </p>
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {t("objects.distance", { distance })}{" "}
-                <SourceLink href={sourceUrl}>
-                  {t("objects.source")}
-                  <span className="sr-only">{t(`objects.items.${id}.name`)}</span>
-                </SourceLink>
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </ContentSection>
+    <div id="notable-objects">
+      <ContentSection
+        title={t("objects.title", { name: t(`constellations:names.${constellation}`) })}
+        note={t("objects.note")}
+      >
+        <ul className="border-t border-foreground">
+          {objects.map(({ id, view, distanceLightYears, sourceUrl }) => {
+            const distance =
+              distanceLightYears >= LARGE_NUMBER
+                ? formatLargeNumber(distanceLightYears, locale, 3)
+                : formatNumber(distanceLightYears, locale);
+            return (
+              <li key={id} className="border-b py-3 leading-relaxed text-pretty">
+                <h3 className="font-bold">{t(`objects.items.${id}.name`)}</h3>
+                <p>
+                  {t(`objects.items.${id}.text`)}
+                  {locale === "en" && " "}
+                  {t(`objects.view.${view}`)}
+                </p>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {t("objects.distance", { distance })}{" "}
+                  <SourceLink href={sourceUrl}>
+                    {t("objects.source")}
+                    <span className="sr-only">{t(`objects.items.${id}.name`)}</span>
+                  </SourceLink>
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </ContentSection>
+    </div>
   );
 }
