@@ -8,7 +8,7 @@ import {
   timeSchema,
 } from "@/lib/agent/define-resource.server";
 import { loadSpotNights } from "@/lib/stargazing-spots/spot-nights.server";
-import { SPOTS_CHECKED_ON, STARGAZING_SPOTS } from "@/lib/stargazing-spots/spots";
+import { type AlertSpotId, SPOTS_CHECKED_ON, STARGAZING_SPOTS } from "@/lib/stargazing-spots/spots";
 import resources from "@/locales/all.server";
 
 const spotIdSchema = z.enum(STARGAZING_SPOTS.map(({ id }) => id));
@@ -27,7 +27,7 @@ export const stargazingSpots = defineResource({
     bestSpot: spotIdSchema
       .nullable()
       .describe(
-        "Best place for the first night listed, among those you can enter freely at night; null if none is good or worth a try, or without a forecast",
+        "Best place for the first night listed, among those normally open at night; null if none is good or worth a try, or without a forecast",
       ),
     accessCheckedOn: z.iso.date().describe("When opening hours and closures were last checked"),
     spots: z.array(
@@ -41,7 +41,7 @@ export const stargazingSpots = defineResource({
         access: z
           .enum(["open", "limited"])
           .describe(
-            "open: can be entered freely at night; limited: requires an overnight stay, opens only on certain nights, or night access is unconfirmed",
+            "open: normally open at night, but weather can still close roads; limited: requires an overnight stay, opens only on certain nights, night access is unconfirmed, or the road often closes at night in the current season",
           ),
         notice: z.string().describe("Closures, opening hours and safety"),
         officialUrl: z.url(),
@@ -79,21 +79,23 @@ export const stargazingSpots = defineResource({
   ],
   async load({ spot: id, lang }) {
     const { spots, best } = await loadSpotNights(new Date());
-    const texts = resources[lang]["stargazing-spots"].spots;
+    const { spots: texts, alerts } = resources[lang]["stargazing-spots"];
     return {
       bestSpot: best?.id ?? null,
       accessCheckedOn: SPOTS_CHECKED_ON,
       spots: spots
         .filter(({ spot }) => id === undefined || spot.id === id)
-        .map(({ spot, nights }) => ({
+        .map(({ spot, access, hasAlert, nights }) => ({
           id: spot.id,
           name: texts[spot.id].name,
           area: texts[spot.id].place,
           latitude: spot.latitude,
           longitude: spot.longitude,
           elevationMeters: spot.elevation,
-          access: spot.access,
-          notice: texts[spot.id].notice,
+          access,
+          notice: hasAlert
+            ? `${texts[spot.id].notice} ${alerts[spot.id as AlertSpotId]}`
+            : texts[spot.id].notice,
           officialUrl: spot.noticeUrl,
           nights: nights.map(({ date, rating, window, isMoonlit }) => ({
             date,

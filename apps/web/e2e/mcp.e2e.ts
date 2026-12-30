@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
+import { STARGAZING_SPOTS } from "../src/lib/stargazing-spots/spots";
 import { SUN_SPOTS } from "../src/lib/sun-spots/sun-spots";
 import { NO_SOURCES_WEB_URL, WEB_URL } from "./fixtures/servers";
 
@@ -26,6 +27,7 @@ const TOOL_NAMES = [
   "get_solar_system",
   "get_space_history",
   "get_stargazing_forecast",
+  "get_stargazing_spots",
   "get_sun_spots",
   "get_sun_times",
   "get_tonight_sky",
@@ -71,6 +73,10 @@ test("mcp_lists_read_only_tools", async () => {
         // 省略時列出全部，沒有預設值
         expect(inputSchema.properties?.spot, name).toMatchObject({
           enum: SUN_SPOTS.map(({ id }) => id),
+        });
+      } else if (name === "get_stargazing_spots") {
+        expect(inputSchema.properties?.spot, name).toMatchObject({
+          enum: STARGAZING_SPOTS.map(({ id }) => id),
         });
       } else {
         expect(inputSchema.properties?.city, name).toMatchObject({

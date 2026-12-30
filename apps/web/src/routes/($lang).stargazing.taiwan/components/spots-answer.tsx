@@ -7,9 +7,11 @@ import { getNightWindow } from "@/lib/night-window";
 import type { SpotNights, SpotPick } from "@/lib/stargazing-spots/spot-nights.server";
 import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
+import { getSpotNotice } from "../spot-notice";
+
 /** 開頭的答案：今晚去哪裡、什麼時段；都不適合時改說接下來哪一晚最有機會 */
 export function SpotsAnswer({
-  nights: { startsTonight, updatedAt, spots, best, later },
+  nights: { startsTonight, updatedAt, spots, best, later, limited },
 }: {
   nights: SpotNights;
 }) {
@@ -33,9 +35,9 @@ export function SpotsAnswer({
   }
 
   // 預報可能沒有涵蓋第一晚
-  const hasForecast = spots.some(
-    ({ spot, nights }) => spot.access === "open" && nights[0].rating !== "unknown",
-  );
+  const openSpots = spots.filter(({ access }) => access === "open");
+  const missingCount = openSpots.filter(({ nights }) => nights[0].rating === "unknown").length;
+  const hasForecast = missingCount < openSpots.length;
   const sentences = startsTonight ? [] : [t("answer.over")];
   if (!hasForecast) {
     sentences.push(t("answer.unknown"));
@@ -46,16 +48,22 @@ export function SpotsAnswer({
         ...describe(best),
       }),
     );
-    const others = spots.filter(
-      ({ spot, nights }) =>
-        spot.access === "open" && spot.id !== best.id && nights[0].rating === "good",
+    const others = openSpots.filter(
+      ({ spot, nights }) => spot.id !== best.id && nights[0].rating === "good",
     );
     if (others.length > 0) {
       sentences.push(t("answer.others", { count: others.length }));
     }
     sentences.push(getMoonText(tStargazing, best.night));
   } else {
-    sentences.push(t("answer.poor", { when }));
+    sentences.push(
+      missingCount > 0
+        ? t("answer.poorPartial", { when, count: missingCount })
+        : t("answer.poor", { when }),
+    );
+    if (limited) {
+      sentences.push(t("answer.limited", { when, name: t(`spots.${limited.id}.name`) }));
+    }
     if (later) {
       sentences.push(
         t(
@@ -64,7 +72,10 @@ export function SpotsAnswer({
         ),
       );
     } else {
-      sentences.push(t("answer.laterNone"));
+      const isAllPoor = openSpots.every(({ nights }) =>
+        nights.slice(1).every(({ rating }) => rating === "poor"),
+      );
+      sentences.push(t(isAllPoor ? "answer.laterNone" : "answer.laterUnknown"));
     }
   }
 
@@ -77,7 +88,11 @@ export function SpotsAnswer({
         <p className="leading-relaxed text-pretty">
           {t("answer.notice", {
             name: t(`spots.${pick.id}.name`),
-            notice: t(`spots.${pick.id}.notice`),
+            notice: getSpotNotice(
+              t,
+              spots.find(({ spot }) => spot.id === pick.id)!,
+              locale,
+            ),
           })}
         </p>
       )}
