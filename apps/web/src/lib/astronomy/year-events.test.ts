@@ -109,7 +109,9 @@ describe("整年天象", () => {
 
   test("solar_eclipse_duration_covers_whole_path", () => {
     const getEclipse = (date: string) =>
-      getEvents(Number(date.slice(0, 4)), "london").find(({ id }) => id.endsWith(date));
+      getEvents(Number(date.slice(0, 4)), "london").find(
+        ({ type, id }) => type === "eclipse" && id.endsWith(date),
+      );
 
     // 這兩次日環食在路徑一端最久，比食甚地點（22 秒與 47 秒）長
     expect(getEclipse("2032-05-09")).toMatchObject({ durationSeconds: 42, region: "indian-ocean" });

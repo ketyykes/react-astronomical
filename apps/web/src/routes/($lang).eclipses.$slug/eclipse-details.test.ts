@@ -37,13 +37,19 @@ describe("日月食專頁資料", () => {
     ]);
   });
 
-  test("phases_show_global_peak_when_not_visible", () => {
+  test("phases_show_global_times_when_not_visible", () => {
     const { view, phases } = getDetails("total-solar-eclipse-2027-08-02", "taipei");
 
     expect(view).toBeNull();
-    expect(phases).toEqual([
-      { id: "peak", time: new Date("2027-08-02T10:07:00Z"), altitude: null, isBest: false },
+    // 全球的起訖，和 timeanddate 與中央氣象署（15:30 到 20:43）公布的相同
+    expect(phases.map(({ id, time }) => [id, time.toISOString().slice(11, 16)])).toEqual([
+      ["partialBegin", "07:30"],
+      ["totalBegin", "08:23"],
+      ["peak", "10:07"],
+      ["totalEnd", "11:50"],
+      ["partialEnd", "12:43"],
     ]);
+    expect(phases.every(({ altitude, isBest }) => altitude === null && !isBest)).toBe(true);
   });
 
   test("elsewhere_picks_one_city_per_time_zone", () => {

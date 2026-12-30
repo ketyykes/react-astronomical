@@ -757,21 +757,6 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     },
   },
   {
-    id: "tianhe",
-    date: "2021-04-29",
-    source: `${WIKIPEDIA}/Tianhe_core_module`,
-    text: {
-      "zh-TW": {
-        title: "天和核心艙升空，中國開始建造太空站",
-        description: "天和是天宮太空站的第一個艙段，可供三名太空人居住。",
-      },
-      en: {
-        title: "China launches the first module of its space station",
-        description: "Tianhe, the core of the Tiangong station, has living quarters for three.",
-      },
-    },
-  },
-  {
     id: "taylor-wang",
     date: "1985-04-29",
     source: `${WIKIPEDIA}/Taylor_Wang`,
@@ -785,6 +770,21 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
         title: "Taylor Wang becomes the first person of Chinese origin in space",
         description:
           "Raised in Taiwan, the physicist flew on the space shuttle Challenger to study how drops of liquid behave in weightlessness. His instrument failed at first, and he repaired it in orbit.",
+      },
+    },
+  },
+  {
+    id: "tianhe",
+    date: "2021-04-29",
+    source: `${WIKIPEDIA}/Tianhe_core_module`,
+    text: {
+      "zh-TW": {
+        title: "天和核心艙升空，中國開始建造太空站",
+        description: "天和是天宮太空站的第一個艙段，可供三名太空人居住。",
+      },
+      en: {
+        title: "China launches the first module of its space station",
+        description: "Tianhe, the core of the Tiangong station, has living quarters for three.",
       },
     },
   },
