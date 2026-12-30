@@ -21,6 +21,7 @@ import type {
   ElsewhereSight,
 } from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
+import { SafetyLink } from "./safety-link";
 
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
 export function EclipseAnswer({
@@ -48,7 +49,19 @@ export function EclipseAnswer({
       <EclipseGlyph {...type} obscuration={obscuration} className="mt-1 size-14 sm:size-28" />
       <div className="max-w-prose space-y-3">
         {view ? (
-          <VisibleAnswer eclipse={eclipse} view={view} city={city} />
+          <>
+            <VisibleAnswer eclipse={eclipse} view={view} city={city} />
+            {type.type === "solar" && (
+              <SafetyLink
+                i18nKey={
+                  type.kind === "total"
+                    ? "detail.solarSafety.reminderTotal"
+                    : "detail.solarSafety.reminder"
+                }
+                className="font-bold"
+              />
+            )}
+          </>
         ) : (
           <NotVisibleAnswer eclipse={eclipse} elsewhere={elsewhere} facts={facts} city={city} />
         )}

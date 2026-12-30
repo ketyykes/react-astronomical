@@ -15,10 +15,13 @@ import type { UpcomingEclipse, UpcomingYear } from "../city-eclipses.server";
 
 export function EclipseList({
   years,
+  hiddenCount,
   city,
   visibleOnly,
 }: {
   years: UpcomingYear[];
+  // 看不到或難以察覺的次數
+  hiddenCount: number;
   city: City;
   visibleOnly: boolean;
 }) {
@@ -27,9 +30,14 @@ export function EclipseList({
   return (
     <ContentSection title={t("list.title")} note={t("list.note", { city: t(`cities:${city.id}`) })}>
       <VisibilityFilter visibleOnly={visibleOnly} />
+      {visibleOnly && hiddenCount > 0 && (
+        <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
+          {t("list.hidden", { city: t(`cities:${city.id}`), count: hiddenCount })}
+        </p>
+      )}
       <div className="mt-6 space-y-8">
         {years.map(({ year, eclipses }) => (
-          <div key={year} className="grid gap-x-6 sm:grid-cols-[4rem_1fr]">
+          <div key={year} className="grid grid-cols-1 gap-x-6 sm:grid-cols-[4rem_1fr]">
             <h3 className="py-3 text-xl tabular-nums">{year}</h3>
             <ol className="border-t border-foreground">
               {eclipses.map((eclipse) => (
@@ -49,14 +57,14 @@ export function EclipseList({
 function VisibilityFilter({ visibleOnly }: { visibleOnly: boolean }) {
   const { t } = useTranslation("eclipses");
   const [searchParams] = useSearchParams();
-  const allParams = new URLSearchParams(searchParams);
-  allParams.delete("visible");
-  const visibleParams = new URLSearchParams(allParams);
-  visibleParams.set("visible", "1");
+  const visibleParams = new URLSearchParams(searchParams);
+  visibleParams.delete("visible");
+  const allParams = new URLSearchParams(visibleParams);
+  allParams.set("visible", "all");
 
   const options = [
-    { label: t("list.showAll"), params: allParams, isCurrent: !visibleOnly },
     { label: t("list.showVisible"), params: visibleParams, isCurrent: visibleOnly },
+    { label: t("list.showAll"), params: allParams, isCurrent: !visibleOnly },
   ];
 
   return (
@@ -87,7 +95,7 @@ function EclipseRow({ eclipse, city }: { eclipse: UpcomingEclipse; city: City })
     <Link
       to={getCityPath(`/eclipses/${slug}`)}
       className={cn(
-        "group grid grid-cols-[1.5rem_4.5rem_1fr_1rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2",
+        "group grid grid-cols-[1.5rem_4.5rem_minmax(0,1fr)_1rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2",
         !isVisible && "text-muted-foreground",
       )}
     >
@@ -95,7 +103,7 @@ function EclipseRow({ eclipse, city }: { eclipse: UpcomingEclipse; city: City })
       <time dateTime={time.toISOString()} className="whitespace-nowrap tabular-nums">
         {formatDate(time, locale, city.timeZone, "short")}
       </time>{" "}
-      <span className="grid gap-x-3 sm:grid-cols-[6rem_1fr] sm:[&:lang(en)]:grid-cols-1 xl:[&:lang(en)]:grid-cols-[12rem_1fr]">
+      <span className="grid gap-x-3 wrap-anywhere sm:grid-cols-[6rem_1fr] sm:[&:lang(en)]:grid-cols-1 xl:[&:lang(en)]:grid-cols-[12rem_1fr]">
         <span
           className={cn(
             "underline decoration-transparent underline-offset-4 group-hover:decoration-current first-letter:uppercase",

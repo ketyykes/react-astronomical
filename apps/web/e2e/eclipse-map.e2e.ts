@@ -161,3 +161,30 @@ test("map_result_is_visible_after_tapping_on_phone", async ({ page }) => {
   }).toPass();
   await expect(result).toBeInViewport({ ratio: 1 });
 });
+
+test("map_starts_at_the_city_maximum", async ({ page }) => {
+  // 倫敦在世界時 09:00 遮得最多，比全球食甚早一個多小時
+  await page.goto(`${TOTAL}?city=london`);
+  const map = getMap(page);
+  await expect(map.getByRole("status")).toContainText("倫敦");
+  const best = await map
+    .getByRole("row", { name: /^遮最多/ })
+    .getByRole("cell")
+    .first()
+    .innerText();
+  await expect(map.locator("dl dd").filter({ hasText: best }).first()).toBeVisible();
+
+  // 按播放仍從頭開始
+  await expect(async () => {
+    await map.getByRole("button", { name: "播放" }).click();
+    await expect(map.getByRole("button", { name: "暫停" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+});
+
+test("hidden_place_has_no_times", async ({ page }) => {
+  await page.goto(TOTAL);
+  const map = getMap(page);
+  await expect(map.getByRole("status")).toContainText("看不到");
+  await expect(map.getByRole("table")).toHaveCount(0);
+  await expect(map).not.toContainText("–");
+});

@@ -154,15 +154,17 @@ export function getNextTotalEclipse(now: Date, locale: Locale): NextTotalEclipse
   return null;
 }
 
-/** 未來 10 年的日食與月食（含進行中），依所選城市的當地年份分組 */
-export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean): UpcomingYear[] {
+/** 未來 10 年的日食與月食（含進行中），依所選城市的當地年份分組；hiddenCount 是看不到或難以察覺的次數 */
+export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean) {
   const yearFormatter = getFormatter("en", { timeZone: city.timeZone, year: "numeric" });
   const years: UpcomingYear[] = [];
+  let hiddenCount = 0;
 
   for (const eclipse of getUpcomingEclipses(now, city.id)) {
     const visibility = getVisibility(eclipse, city.id);
-    if (visibleOnly && (visibility === "none" || visibility === "faint")) {
-      continue;
+    if (visibility === "none" || visibility === "faint") {
+      hiddenCount += 1;
+      if (visibleOnly) continue;
     }
 
     const time = getBestTime(eclipse, city.id);
@@ -176,5 +178,5 @@ export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean): U
     const type = { type: eclipse.type, kind: eclipse.kind } as EclipseType;
     years.at(-1)?.eclipses.push({ ...type, slug: eclipse.slug, time, obscuration, visibility });
   }
-  return years;
+  return { years, hiddenCount };
 }

@@ -10,9 +10,7 @@ import { formatTime } from "@/lib/format-time";
 import type { EclipseView } from "../eclipse-details.server";
 import { getPlaceName } from "../eclipse-text";
 
-const EMPTY = "–";
-
-/** 標記所在地點看到的情形；欄位固定，移動標記時版面不會跳動 */
+/** 標記所在地點看到的情形 */
 export function PlaceView({
   elements,
   place,
@@ -33,13 +31,14 @@ export function PlaceView({
   const view = local.kind === "none" ? null : local;
 
   // 全食或環食階段中太陽在地平線上的秒數
-  const fullSeconds =
+  let fullSeconds =
     view?.totalBegin && view.totalEnd
       ? (Math.min(view.totalEnd, view.visibleEnd) - Math.max(view.totalBegin, view.visibleBegin)) /
         1000
       : 0;
 
-  // 所選城市沿用頁面上方的時刻，避免四捨五入後差一分鐘
+  // 所選城市沿用頁面上方的時刻與長度，避免四捨五入後差一點
+  if (isCity && cityView) fullSeconds = cityView.fullSeconds;
   const times =
     isCity && cityView
       ? cityView
@@ -84,43 +83,48 @@ export function PlaceView({
         <p className="text-lg leading-relaxed font-bold text-pretty">{getResult()}</p>
         <p className="text-sm text-muted-foreground">{getCut()}</p>
       </div>
-      <table className="w-full table-fixed text-left tabular-nums">
-        <caption className="sr-only">{t("detail.map.view.caption")}</caption>
-        <thead className="text-sm text-muted-foreground">
-          <tr className="border-b">
-            <td className="w-1/4" />
-            <th scope="col" className="py-2 font-normal">
-              {t("detail.map.universalTime")}
-            </th>
-            <th scope="col" className="py-2 font-normal">
-              {t("detail.phases.cityTime", { city: cityName })}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {(["begin", "best", "end"] as const).map((key) => (
-            <tr key={key} className="border-b">
-              <th scope="row" className="py-2 text-sm font-normal text-muted-foreground">
-                {t(`detail.map.view.${key}`)}
-              </th>
-              <td className="py-2">{times ? formatTime(times[key], locale, "UTC") : EMPTY}</td>
-              <td className="py-2">
-                {times ? formatTime(times[key], locale, city.timeZone) : EMPTY}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <dl className="grid grid-cols-2 gap-x-4 tabular-nums">
-        <div>
-          <dt className="text-sm text-muted-foreground">{t("detail.simulation.coverage.solar")}</dt>
-          <dd className="mt-1 text-lg">{view ? `${getPercent(view.obscuration)}%` : EMPTY}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">{t("detail.map.view.altitude")}</dt>
-          <dd className="mt-1 text-lg">{view ? `${Math.round(view.altitude)}°` : EMPTY}</dd>
-        </div>
-      </dl>
+      {/* 看不到時只寫原因 */}
+      {view && times && (
+        <>
+          <table className="w-full table-fixed text-left tabular-nums">
+            <caption className="sr-only">{t("detail.map.view.caption")}</caption>
+            <thead className="text-sm text-muted-foreground">
+              <tr className="border-b">
+                <td className="w-1/4" />
+                <th scope="col" className="py-2 font-normal">
+                  {t("detail.map.universalTime")}
+                </th>
+                <th scope="col" className="py-2 font-normal">
+                  {t("detail.phases.cityTime", { city: cityName })}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(["begin", "best", "end"] as const).map((key) => (
+                <tr key={key} className="border-b">
+                  <th scope="row" className="py-2 text-sm font-normal text-muted-foreground">
+                    {t(`detail.map.view.${key}`)}
+                  </th>
+                  <td className="py-2">{formatTime(times[key], locale, "UTC")}</td>
+                  <td className="py-2">{formatTime(times[key], locale, city.timeZone)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl className="grid grid-cols-2 gap-x-4 tabular-nums">
+            <div>
+              <dt className="text-sm text-muted-foreground">
+                {t("detail.simulation.coverage.solar")}
+              </dt>
+              <dd className="mt-1 text-lg">{getPercent(view.obscuration)}%</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">{t("detail.map.view.altitude")}</dt>
+              <dd className="mt-1 text-lg">{Math.round(view.altitude)}°</dd>
+            </div>
+          </dl>
+        </>
+      )}
     </div>
   );
 }
