@@ -42,6 +42,8 @@ export default {
     title: "The whole year",
     note: "All dates are in Universal Time (UTC), and when a date differs from the one usually given, the description says so. The list covers milestones in space exploration and major discoveries, not every launch.",
     months: "Months",
+    count_one: "{{count}} event",
+    count_other: "{{count}} events",
     today: "Today",
     selected: "This day",
     nearest: "Nearest",

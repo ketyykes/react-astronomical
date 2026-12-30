@@ -62,7 +62,7 @@ export function EclipseAnswer({
         {view ? (
           <>
             <VisibleAnswer eclipse={eclipse} view={view} city={city} />
-            {type.type === "solar" && (
+            {type.type === "solar" && !isPast && (
               <SafetyLink
                 i18nKey={
                   type.kind === "total"

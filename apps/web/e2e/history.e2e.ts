@@ -32,9 +32,9 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   await expect(year.getByRole("heading", { level: 3 })).toHaveText(
     Array.from({ length: 12 }, (_, index) => `${index + 1}月`),
   );
-  await expect(year.getByRole("listitem").filter({ has: page.locator("time") })).toHaveCount(
-    HISTORY_EVENTS.length,
-  );
+  // 只展開有標示的那個月，其他月份收合，內容仍在網頁裡
+  await expect(year.locator("li:has(time)")).toHaveCount(HISTORY_EVENTS.length);
+  await expect(year.locator("details[open]")).toHaveCount(1);
   await expect(year).toContainText("世界時");
   // 今天或下一則標示出來
   await expect(page.locator(`[id="${events[0].id}"]`)).toContainText(
@@ -42,6 +42,7 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   );
 
   const landing = page.locator("#apollo-11-landing");
+  await year.getByRole("heading", { level: 3, name: "7月", exact: true }).click();
   await expect(landing.locator("time")).toHaveText("7月20日 1969");
   await expect(landing.getByRole("link", { name: "維基百科" })).toHaveAttribute(
     "href",

@@ -1,5 +1,6 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useId, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -26,7 +27,17 @@ function groupByMonth(events: HistoryListItem[]): HistoryListItem[][] {
   );
 }
 
-/** 依月份列出整年的大事；月份連結黏在畫面上方，桌面則在左欄 */
+/** 展開某個錨點所在的月份並捲過去；較舊的瀏覽器不會自動展開 */
+function revealAnchor(hash: string) {
+  const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+  const month = target && target.closest("details");
+  if (!month) return;
+  const wasOpen = month.open;
+  month.open = true;
+  if (!wasOpen) target.scrollIntoView();
+}
+
+/** 依月份列出整年的大事，只展開有標示的那個月；月份連結黏在畫面上方，桌面則在左欄 */
 export function HistoryYear({
   list,
   marked,
@@ -40,6 +51,30 @@ export function HistoryYear({
   const { locale } = useLocale();
   const titleId = useId();
   const months = useMemo(() => groupByMonth(JSON.parse(list)), [list]);
+  // 錨點在收合的月份裡時要展開；列印時全部展開，印完再收回
+  useEffect(() => {
+    const reveal = () => revealAnchor(window.location.hash);
+    let closed: HTMLDetailsElement[] = [];
+    const openAll = () => {
+      closed = [
+        ...document.querySelectorAll<HTMLDetailsElement>("details[data-month]:not([open])"),
+      ];
+      for (const month of closed) month.open = true;
+    };
+    const restore = () => {
+      for (const month of closed) month.open = false;
+    };
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    window.addEventListener("beforeprint", openAll);
+    window.addEventListener("afterprint", restore);
+    return () => {
+      window.removeEventListener("hashchange", reveal);
+      window.removeEventListener("beforeprint", openAll);
+      window.removeEventListener("afterprint", restore);
+    };
+  }, []);
+
   const getMonthName = (index: number, month: "long" | "short") =>
     getFormatter(locale, { timeZone: "UTC", month }).format(Date.UTC(2000, index));
 
@@ -67,6 +102,8 @@ export function HistoryYear({
               <li key={index}>
                 <a
                   href={`#month-${index + 1}`}
+                  // 網址已經是這個月時不會觸發 hashchange
+                  onClick={() => revealAnchor(`#month-${index + 1}`)}
                   className="flex h-11 min-w-11 items-center px-3 text-sm whitespace-nowrap text-muted-foreground tabular-nums underline-offset-4 -outline-offset-2 outline-ring hover:text-foreground hover:underline focus-visible:outline-2"
                 >
                   {getMonthName(index, "short")}
@@ -76,17 +113,31 @@ export function HistoryYear({
           </ul>
         </div>
       </nav>
-      <div className="mt-8 space-y-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 print:mt-4 print:columns-2 print:gap-x-6 print:space-y-4">
+      <div className="mt-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 print:mt-4 print:columns-2 print:gap-x-6 print:space-y-4">
         {months.map((events, index) => (
-          <div key={index}>
-            <h3
+          <details
+            key={index}
+            data-month
+            // 網址帶錨點時，瀏覽器會在 hydrate 之前先展開
+            suppressHydrationWarning
+            open={events.some(({ id }) => marked.ids.includes(id))}
+            className="group border-b open:pb-6 last:border-b-0 print:border-b-0"
+          >
+            <summary
               id={`month-${index + 1}`}
-              className="scroll-mt-16 text-xl lg:scroll-mt-8 print:break-after-avoid"
+              className="flex min-h-14 cursor-pointer scroll-mt-12 list-none items-center gap-x-3 outline-ring focus-visible:outline-2 lg:scroll-mt-4 print:min-h-0 print:break-after-avoid [&::-webkit-details-marker]:hidden"
             >
-              {getMonthName(index, "long")}
-            </h3>
+              <h3 className="text-xl">{getMonthName(index, "long")}</h3>{" "}
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {t("list.count", { count: events.length })}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="ml-auto size-5 group-open:rotate-180 print:hidden"
+              />
+            </summary>
             {/* 連結的樣式寫在這裡而不是每一個連結上，整頁可少幾 KB */}
-            <ol className="mt-2 border-t border-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
+            <ol className="border-t border-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
               {events.map((event) => (
                 <EventRow
                   key={event.id}
@@ -95,7 +146,7 @@ export function HistoryYear({
                 />
               ))}
             </ol>
-          </div>
+          </details>
         ))}
       </div>
     </section>

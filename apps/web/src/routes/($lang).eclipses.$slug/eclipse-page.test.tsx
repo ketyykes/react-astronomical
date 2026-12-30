@@ -129,5 +129,6 @@ test("past_eclipse_says_so_and_points_to_the_next", () => {
   expect(during).not.toContain("這一次已經過了");
   const after = render(TOTAL, "london", "zh-TW", new Date("2027-08-03T00:00:00Z")).text;
   expect(after).toContain("這一次已經過了，下面是當時的情形。");
+  expect(after).not.toContain("要戴日食眼鏡");
   expect(after).toMatch(/倫敦下一次看得到的日食是 2028年1月26日/);
 });
