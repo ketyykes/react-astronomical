@@ -33,6 +33,7 @@ import regions from "./regions";
 import scale from "./scale";
 import share from "./share";
 import sky from "./sky";
+import skyChart from "./sky-chart";
 import solarSystem from "./solar-system";
 import stargazing from "./stargazing";
 import sun from "./sun";
@@ -78,6 +79,7 @@ export default {
   scale,
   share,
   sky,
+  "sky-chart": skyChart,
   "solar-system": solarSystem,
   stargazing,
   sun,

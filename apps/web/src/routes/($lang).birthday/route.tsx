@@ -153,8 +153,7 @@ function BirthChart({ sky, city }: { sky: BirthdaySky; city: City }) {
   return (
     <SkyChartFigure
       chart={sky.chart}
-      // 星圖只用到月相，不需要月出月落
-      moon={{ ...sky.moon, moonrise: null, moonset: null }}
+      moon={sky.moon}
       city={city}
       label={t("chart.label", { city: t(`cities:${city.id}`), ...moment })}
       caption={t("chart.caption", moment)}

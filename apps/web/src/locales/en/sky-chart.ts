@@ -1,0 +1,87 @@
+import type zhTW from "../zh-TW/sky-chart";
+
+export default {
+  meta: {
+    title: "The night sky at any time | Star chart by date and time",
+    description:
+      "Choose a city, date and time to see which planets, bright stars and constellations are up and whether the Moon is in the sky. Drag the time to watch the sky turn, for any moment from 1900 to 2100.",
+  },
+  name: "The sky at any time",
+  title: {
+    now: "The sky over {{city}} <wbr/>right now",
+    at: "The sky over {{city}} <wbr/>on {{date}} <wbr/>at {{time}}",
+  },
+  controls: {
+    label: "Choose a date",
+    date: "Date",
+    previous: "Previous day",
+    next: "Next day",
+    timeLabel: "Choose a time",
+    time: "Time",
+    submit: "Show",
+    now: "Now",
+    slider: "Drag the time",
+    play: "Play",
+    pause: "Pause",
+  },
+  answer: {
+    day: "The Sun is still up, so no stars are visible.",
+    bright: "The sky is still too bright for stars.",
+    planets_one: "{{planets}} is up, {{moon}}.",
+    planets_other: "{{planets}} are up, {{moon}}.",
+    noPlanets: "No naked-eye planets are up, {{moon}}.",
+    moon: { up: "with the Moon {{percent}}% lit", down: "with no moonlight" },
+    light: {
+      dusk: "It is dark enough for planets and the brightest stars.",
+      dark: "It is dark, and most constellations are visible.",
+      night: "The sky is fully dark, the best time for stars.",
+    },
+    low_one: "{{planets}} is close to the horizon and hard to see.",
+    low_other: "{{planets}} are close to the horizon and hard to see.",
+    later: "It gets dark enough at {{time}}, so drag the time forward.",
+    earlier: "This night is already over, so drag the time back.",
+  },
+  around: {
+    title: "Where to look",
+    note: "The numbers are altitudes, or how high above the horizon each one is; a fist at arm's length covers about 10°. Anything too low is left out, and clouds, light pollution and obstacles are not included.",
+    sides: {
+      overhead: "Overhead",
+      e: "East",
+      s: "South",
+      w: "West",
+      n: "North",
+    },
+    item: "{{name}} {{altitude}}°",
+    empty: "Nothing that stands out",
+    bright: "The list appears once the sky is dark enough.",
+  },
+  chart: {
+    label: "Star chart for {{city}} on {{date}} at {{time}}",
+    moment: "The sky on {{date}} at {{time}}.",
+  },
+  faq: {
+    title: "Common questions",
+    daily: {
+      question: "Why does a star rise 4 minutes earlier every day?",
+      answer:
+        "Because Earth moves around the Sun while it spins. One full spin brings a star back to the same place in <sidereal>23 hours 56 minutes 4 seconds</sidereal>, but the Sun takes 24 hours. So at the same time each night the sky has turned a little further than the night before, adding up to 2 hours a month. A constellation that rises at midnight now will be up in the early evening in two or three months.",
+    },
+    mirror: {
+      question: "Why are east and west swapped compared with a map?",
+      answer:
+        "Because you look down at a map but up at a star chart, so left and right are reversed. To use it, turn the chart so that the direction you are facing is at the bottom: facing south, south is at the bottom, east is on your left and west is on your right.",
+    },
+    fewer: {
+      question: "Why do I see fewer stars than on the chart?",
+      answer:
+        "The chart shows stars down to magnitude 4.5, which you can only see away from city lights once your eyes have adapted. <bortle>In a city center many constellations are missing stars and the faint ones disappear completely</bortle>, and moonlight or thin cloud hides even more. Start with the brightest planets and stars, then use them to find the constellations.",
+    },
+  },
+  sources: {
+    title: "Sources and limits",
+    stars:
+      "Stars and constellation lines come from <celestial>d3-celestial</celestial>, and the positions of the Sun, Moon and planets from <engine>Astronomy Engine</engine>. When you drag the time, your browser works out the sky from Earth's rotation; the result is within 0.02° of a direct calculation.",
+    limits:
+      "Refraction, the motion of the stars themselves, terrain and weather are not included. For clouds tonight, check the <stargazing>stargazing forecast</stargazing>; for the best time to see each planet tonight, check <planets>planets</planets>.",
+  },
+} satisfies typeof zhTW;

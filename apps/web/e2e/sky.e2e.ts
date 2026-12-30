@@ -1,0 +1,128 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const EVENING = "date=2027-01-01&time=21%3A00";
+
+/** 把滑桿移動幾分鐘 */
+async function drag(page: Page, minutes: number) {
+  const slider = page.getByRole("slider", { name: "拖曳時間" });
+  await slider.evaluate((element, offset) => {
+    const input = element as HTMLInputElement;
+    const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+    set!.call(input, String(input.valueAsNumber + offset * 60_000));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }, minutes);
+}
+
+const readChart = (page: Page) =>
+  page
+    .getByRole("img", { name: /的星圖$/ })
+    .locator("path")
+    .first()
+    .getAttribute("d");
+
+test("slider_turns_the_sky", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}`);
+  const title = page.getByRole("heading", { level: 1 });
+  const answer = page.getByTestId("sky-answer");
+  await expect(answer).toContainText("土星在天上，沒有月光。");
+  const before = await readChart(page);
+
+  // 恆星資料與換頁資料都不必重新向伺服器要
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/sky.data")) requests.push(request.url());
+  });
+  await expect(async () => {
+    await drag(page, 0);
+    await page.getByRole("slider", { name: "拖曳時間" }).focus();
+    await drag(page, 300);
+    await expect(title).toHaveText("台北2027年1月2日 02:00 的星空", { timeout: 1000 });
+  }).toPass();
+  await expect(answer).toContainText("木星和火星在天上，月亮照亮 31%。");
+  await expect(page).toHaveURL("/sky?date=2027-01-02&time=02%3A00");
+  expect(await readChart(page)).not.toBe(before);
+  expect(requests).toEqual([]);
+
+  // 重新整理後由伺服器計算，內容相同
+  const [chart, around] = [
+    await readChart(page),
+    await page.getByRole("region", { name: "朝哪邊看" }).innerText(),
+  ];
+  await page.reload();
+  expect(await readChart(page)).toBe(chart);
+  expect(await page.getByRole("region", { name: "朝哪邊看" }).innerText()).toBe(around);
+});
+
+test("date_and_time_fields_change_the_sky", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}&city=tokyo`);
+  const title = page.getByRole("heading", { level: 1 });
+  const time = page.getByLabel("時刻", { exact: true });
+  await expect(async () => {
+    await time.fill("19:30");
+    await expect(title).toHaveText("東京2027年1月1日 19:30 的星空", { timeout: 1000 });
+  }).toPass();
+
+  // 換到另一天要向伺服器取得新的內容
+  await page.getByRole("button", { name: "後一天" }).click();
+  await page.getByRole("button", { name: "後一天" }).click();
+  await expect(title).toHaveText("東京2027年1月3日 19:30 的星空");
+  await expect(page).toHaveURL(/date=2027-01-03&time=19%3A30/);
+  await expect(page).toHaveURL(/city=tokyo/);
+
+  await page.getByRole("link", { name: "現在" }).click();
+  await expect(page).toHaveURL("/sky?city=tokyo");
+});
+
+test("sky_can_be_played", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}`);
+  const title = page.getByRole("heading", { level: 1 });
+  const play = page.getByRole("button", { name: "播放" });
+  const pause = page.getByRole("button", { name: "暫停" });
+  await expect(async () => {
+    await play.click();
+    await expect(pause).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(title).toContainText(/2[2-9]:|2[23]:|00:|01:/);
+  await pause.click();
+  const stopped = await title.innerText();
+  await page.waitForTimeout(600);
+  expect(await title.innerText()).toBe(stopped);
+  // 停下來才寫進網址
+  await expect(page).toHaveURL(/time=(2[1-3]|0\d)%3A\d\d/);
+});
+
+test("sky_page_works_without_script", async ({ browser, baseURL, request }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`/sky?${EVENING}`);
+  await expect(page.getByTestId("sky-answer")).toContainText("土星在天上");
+  await expect(page.getByRole("img", { name: "台北 2027年1月1日 21:00 的星圖" })).toBeVisible();
+  await expect(page.getByRole("slider")).toBeHidden();
+  await expect(page.getByRole("region", { name: "朝哪邊看" })).toContainText("天狼星 30°");
+
+  await page.getByLabel("時刻", { exact: true }).fill("23:00");
+  await page.getByRole("form", { name: "選擇時刻" }).getByRole("button", { name: "查詢" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北2027年1月1日 23:00 的星空");
+  await context.close();
+
+  const english = await (await request.get(`/en/sky?${EVENING}&city=london`)).text();
+  expect(english).toContain(`<link rel="canonical" href="${baseURL}/en/sky"/>`);
+});
+
+test("sky_page_fits_small_screens", async ({ playwright, baseURL }) => {
+  for (const [width, fontSize] of [
+    [320, 16],
+    [360, 24],
+  ]) {
+    const browser = await playwright.chromium.launch({
+      args: [`--blink-settings=defaultFontSize=${fontSize}`],
+    });
+    const page = await browser.newPage({ baseURL, viewport: { width, height: 740 } });
+    for (const path of [`/sky?${EVENING}`, `/en/sky?${EVENING}&city=los-angeles`]) {
+      await page.goto(path);
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, `${path} ${width} ${fontSize}`).toBeLessThanOrEqual(width);
+    }
+    await browser.close();
+  }
+});
