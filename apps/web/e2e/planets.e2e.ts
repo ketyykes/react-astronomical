@@ -359,3 +359,33 @@ test("planet_parades_link_to_the_night", async ({ page }) => {
   await page.goto("/en/planets");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test("planet_seasons_link_to_the_first_night", async ({ page }) => {
+  await page.goto("/planets?city=taipei");
+  const section = page.getByRole("region", { name: "接下來一年，哪顆行星什麼時候看得到？" });
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(NAKED_EYE_PLANETS);
+  await expect(section.getByTestId("season-row")).toHaveCount(5);
+
+  // 水星一年有好幾段，一定有還沒開始的；開始那一晚看得到水星，前一晚看不到
+  const link = section.getByRole("listitem").filter({ hasText: "水星" }).getByRole("link").first();
+  await link.click();
+  await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
+  const mercury = getPlanetItems(page).first();
+  await expect(mercury).toContainText("位置最高");
+  await page
+    .getByRole("button", { name: "前一天" })
+    .or(page.getByRole("link", { name: "前一天" }))
+    .first()
+    .click();
+  await expect(mercury).toContainText("這一晚看不到");
+  // 看不到時寫出下一次，連回剛才那一晚
+  await expect(mercury).toContainText(/下一次看得到是 .+起的午夜[前後]/);
+});
+
+test("planet_seasons_fit_small_screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/en/planets?city=sydney");
+  await page.getByRole("region", { name: "When can you see each planet" }).scrollIntoViewIfNeeded();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBe(320);
+});

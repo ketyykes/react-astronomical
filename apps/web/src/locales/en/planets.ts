@@ -115,12 +115,34 @@ export default {
       tooBrief:
         "At least 10° above the horizon for less than 5 minutes while the sky is dark enough.",
     },
+    next: {
+      beforeMidnight: "Next visible before midnight from <night>{{date}}</night>.",
+      afterMidnight: "Next visible after midnight from <night>{{date}}</night>.",
+    },
     magnitude: "Magnitude",
     magnitudeValue: "{{magnitude}}",
     constellation: "Constellation",
     equipment: "Use",
     cloud: "Cloud",
     equipments: { nakedEye: "naked eye", binoculars: "binoculars or a telescope" },
+  },
+  seasons: {
+    title: "When can you see each planet over the next year?",
+    note: "Calculated for {{city}} up to {{end}}, by the same rule as the list above: at least 10° up for 5 minutes or more in a dark enough sky, not counting clouds. Dates after midnight are for that morning, and their links open the night that began the evening before.",
+    label:
+      "Planet timeline for {{city}} over the next year. The horizontal axis is the months; bars show when each of the five naked-eye planets can be seen before and after midnight. The exact dates are listed below.",
+    sessions: { beforeMidnight: "Before midnight", afterMidnight: "After midnight" },
+    legend: {
+      beforeMidnight: "Upper: visible before midnight",
+      afterMidnight: "Lower: visible after midnight",
+    },
+    whole: "all year",
+    until: "until {{end}}",
+    since: "from <night>{{start}}</night>",
+    range: "<night>{{start}}</night> to {{end}}",
+    separator: ";",
+    never: "not visible",
+    none: "Not visible all year: it never gets 10° up while the sky is dark enough.",
   },
   approaches: {
     title: "When the Moon passes the planets",

@@ -1,15 +1,19 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { PlanetGlyph } from "@/components/planet-glyph";
 import { PlanetStateText } from "@/components/planet-state-text";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
-import type { HiddenPlanetNight } from "@/lib/astronomy/planets.server";
+import type { NextSeason, NextSeasons } from "@/lib/astronomy/planet-seasons.server";
+import type { HiddenPlanetNight, PlanetId } from "@/lib/astronomy/planets.server";
 import type { PlanetTonight } from "@/lib/astronomy/tonight-outlook.server";
+import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
-import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
+import { formatDate, formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
 import { getPlanetGroup, getPositionText } from "../planet-text";
@@ -18,11 +22,14 @@ type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellat
 
 export function PlanetList({
   planets,
+  nextSeasons,
   isTonight,
   nightDate,
   city,
 }: {
   planets: (PlanetTonight | HiddenPlanetNight)[];
+  // 看不到的肉眼行星，下一次看得到的那一晚
+  nextSeasons: NextSeasons;
   // 那一晚開始的日期
   nightDate: string;
   // 只有今晚有雲量
@@ -47,7 +54,11 @@ export function PlanetList({
               {planet.isVisible ? (
                 <VisiblePlanet planet={planet} nightDate={nightDate} city={city} />
               ) : (
-                <HiddenPlanet planet={planet} />
+                <HiddenPlanet
+                  planet={planet}
+                  next={(nextSeasons as Partial<Record<PlanetId, NextSeason>>)[planet.id]}
+                  nightDate={nightDate}
+                />
               )}
             </div>
           </li>
@@ -147,8 +158,25 @@ function formatCloudRange(clouds: { min: number; max: number }): string {
   return min === max ? `${min}%` : `${min}–${max}%`;
 }
 
-function HiddenPlanet({ planet: { id, reason } }: { planet: HiddenPlanetNight }) {
+function HiddenPlanet({
+  planet: { id, reason },
+  next,
+  nightDate,
+}: {
+  planet: HiddenPlanetNight;
+  next: NextSeason | undefined;
+  nightDate: string;
+}) {
   const { t } = useTranslation("planets");
+  const { locale } = useLocale();
+  const getCityPath = useCityPath();
+
+  function getNextDate({ night, session }: NextSeason): string {
+    // 午夜後的日期是當天早上；一年內的不寫年份
+    const date = session === "afterMidnight" ? addDays(night, 1) : night;
+    const format = date < addDays(nightDate, 365) ? formatDate : formatFullDate;
+    return format(new Date(date), locale, "UTC");
+  }
 
   return (
     <div className="text-muted-foreground">
@@ -156,7 +184,27 @@ function HiddenPlanet({ planet: { id, reason } }: { planet: HiddenPlanetNight })
         <h3 className="text-lg font-bold">{t(`names.${id}`)}</h3>{" "}
         <span className="text-sm">{t("list.hidden")}</span>
       </div>
-      <p className="mt-1 leading-relaxed text-pretty">{t(`list.reasons.${reason}`)}</p>
+      <p className="mt-1 leading-relaxed text-pretty">
+        {t(`list.reasons.${reason}`)}
+        {next && (
+          <>
+            {locale === "en" && " "}
+            <Trans
+              t={t}
+              i18nKey={`list.next.${next.session}`}
+              values={{ date: getNextDate(next) }}
+              components={{
+                night: (
+                  <Link
+                    to={getCityPath(`/planets?date=${next.night}`)}
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  />
+                ),
+              }}
+            />
+          </>
+        )}
+      </p>
     </div>
   );
 }

@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { moon } from "@/lib/agent/resources/moon.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
+import { getPlanetSeasons } from "@/lib/astronomy/planet-seasons.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { addDays } from "@/lib/calendar-date";
 import { CITIES, resolveCity } from "@/lib/cities";
 import { toLocalIso } from "@/lib/format-time";
 import { action, loader } from "@/routes/api.v1.$";
@@ -82,6 +84,15 @@ describe("公開 API", () => {
     });
 
     expect(data.planets).toHaveLength(7);
+    // 午夜後的日期是當天早上
+    const seasons = getPlanetSeasons("2026-12-27", city).planets;
+    const saturn = data.visibleSeasons.filter(
+      (item: { planet: string }) => item.planet === "saturn",
+    );
+    expect(saturn.map((item: { start: string }) => item.start)).toEqual([
+      ...seasons[4].beforeMidnight.map(({ first }) => first),
+      ...seasons[4].afterMidnight.map(({ first }) => addDays(first, 1)),
+    ]);
     expect(data.planets).toMatchObject(
       night.planets.map((planet) => {
         const { id, equipment, isVisible } = planet;
