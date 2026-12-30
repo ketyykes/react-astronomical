@@ -120,15 +120,15 @@ export default {
   },
   noon: {
     title: "How high is the noon Sun?",
-    note: "Noon here is when the Sun is highest. Clocks show one time for a whole time zone and the Earth's speed around the Sun varies, so it rarely falls at exactly 12:00. Between the tropics the Sun passes overhead on two days a year and shadows all but vanish: the zero shadow days.",
+    note: "Noon here is when the Sun is highest. Clocks show one time for a whole time zone, and some places move them forward an hour in summer. The Earth's axis is tilted and its speed around the Sun varies too, so noon is usually not at 12:00. Between the tropics the Sun passes overhead on two days a year and shadows all but vanish: the zero shadow days. The days around them are nearly the same.",
     summary:
-      "The Sun is highest at {{time}}, {{altitude}}° up. A 1\u2011metre pole casts a shadow {{shadow}} long, pointing {{direction}}.",
+      "The Sun is highest at {{time}}, {{altitude}}° up. A 1\u2011meter pole casts a shadow {{shadow}} long, pointing {{direction}}.",
     overhead:
-      "At {{time}} the Sun is almost straight overhead, {{altitude}}° up. A 1\u2011metre pole casts a shadow {{shadow}}.",
-    length: "{{centimeters}} cm",
-    none: "shorter than 1 cm",
-    shortest: "Shortest shadow in {{year}}",
-    longest: "Longest shadow in {{year}}",
+      "At {{time}} the Sun is almost straight overhead, {{altitude}}° up. A 1\u2011meter pole casts a shadow {{shadow}}.",
+    length: "{{centimeters}}\u00a0cm",
+    none: "shorter than 1\u00a0cm",
+    shortest: "Shortest noon shadow in {{year}}",
+    longest: "Longest noon shadow in {{year}}",
     altitude: "Sun {{altitude}}° up",
   },
   year: {
@@ -191,7 +191,7 @@ export default {
   sources: {
     title: "Sources and limits",
     engine:
-      "Times are calculated by this site with astronomical formulas and checked against <engine>Astronomy Engine</engine>, the <usno>U.S. Naval Observatory</usno> and the Taipei Astronomical Museum's <almanac>2027 almanac</almanac>. Calculated for the museum's own location, 99% of the 3,000 or so times in the almanac match to the minute and the rest differ by one. Each city here is a single point downtown, so times can differ by about a minute from the almanac and from Taiwan's <cwa>Central Weather Administration</cwa>. The days the Sun passes over Hong Kong match those published by the <hko>Hong Kong Observatory</hko>.",
+      "Times are calculated by this site with astronomical formulas and checked against <engine>Astronomy Engine</engine>, the <usno>U.S. Naval Observatory</usno> and the Taipei Astronomical Museum's <almanac>2027 almanac</almanac>. Calculated for the museum's own location, 99% of the 3,000 or so times in the almanac match to the minute and the rest differ by one. Each city here is a single point downtown, so times can differ by about a minute from the almanac and from Taiwan's <cwa>Central Weather Administration</cwa>. The days the Sun passes over Hong Kong were also checked against those the <hko>Hong Kong Observatory</hko> published for 2025 to 2028; they can differ by a day because the exact location is different.",
     limits:
       "Mountains, buildings and elevation are not taken into account. The bending of light also changes with the weather, so <accuracy>even with a clear horizon the actual time can be off by a minute or more</accuracy>.",
     links:

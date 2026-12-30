@@ -305,10 +305,11 @@ export function getSunYear(year: number, place: Place & Pick<City, "timeZone">):
 export function getNoonExtremes(year: number, place: Place) {
   const first = Date.UTC(year, 0, 1) / DAY;
   const count = Date.UTC(year + 1, 0, 1) / DAY - first;
+  const readSun = createSunReader();
   // 正午的太陽離天頂幾度；在天頂的北邊時是負值
   const days = Array.from({ length: count }, (_, index) => {
-    const { noon } = createDaySolver(first + index, place);
-    return { day: first + index, distance: place.latitude - getSun(noon).declination };
+    const { noon } = createDaySolver(first + index, place, readSun);
+    return { day: first + index, distance: place.latitude - readSun(noon).declination };
   });
   const getNearer = (a: (typeof days)[number], b: (typeof days)[number]) =>
     Math.abs(b.distance) < Math.abs(a.distance) ? b : a;

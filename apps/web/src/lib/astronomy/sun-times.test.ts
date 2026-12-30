@@ -327,9 +327,13 @@ describe("正午的影子", () => {
     expect(format(noons.lowest, city.timeZone)).toBe(lowest);
   });
 
-  test("overhead_dates_match_hong_kong_observatory", () => {
-    // 香港天文台的太陽周年路徑圖：2025 年 6 月 3 日與 7 月 9 日最接近天頂
-    const { highest } = getNoonExtremes(2025, resolveCity("hong-kong"));
-    expect(highest.map(({ date }) => date)).toEqual(["2025-06-03", "2025-07-09"]);
+  // 香港天文台每年的太陽周年路徑圖：最接近香港天頂的兩天。
+  // 以天文台的位置計算；2028 年 6 月 2 日與 3 日幾乎一樣近，用市區的位置會是 3 日
+  test.each([
+    [2025, "2025-06-03", "2025-07-09"],
+    [2028, "2028-06-02", "2028-07-09"],
+  ])("overhead_dates_match_hong_kong_observatory %i", (year, ...expected) => {
+    const observatory = { latitude: 22.302, longitude: 114.174 };
+    expect(getNoonExtremes(year, observatory).highest.map(({ date }) => date)).toEqual(expected);
   });
 });

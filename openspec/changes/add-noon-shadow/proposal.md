@@ -5,7 +5,7 @@
 ## What Changes
 
 - 日出日落頁新增「正午的太陽有多高？」：當天正午的時刻與仰角、1 公尺高的竿子影子多長、指向哪邊，以及這一年影子最短與最長的日子。
-- 說明正午為什麼很少剛好是 12:00，以及「立竿無影」。
+- 說明正午為什麼多半不是 12:00，以及「立竿無影」。
 - 公開 API 與 MCP 的 `sun` 加上 `solarNoonShadowRatio` 與 `shortestNoonShadowDates`。
 
 ## Capabilities
