@@ -80,7 +80,7 @@ export default {
   mars: { title: "Mars", tagline: "How far away it is, and when to set off." },
   "mars-landings": {
     title: "Mars landing sites",
-    tagline: "Where every soft landing came down, and which still work.",
+    tagline: "Where every soft landing came down, and how it turned out.",
   },
   lab: {
     title: "Lab",

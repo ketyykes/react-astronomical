@@ -111,7 +111,7 @@ export default {
     name: "Apollo 17",
     place: "Taurus–Littrow valley",
     summary:
-      "The last time people walked on the Moon so far. Gene Cernan and geologist Harrison Schmitt stayed three days, went outside three times and brought back 110 kg of samples.",
+      "As of 2026, the last time people walked on the Moon. Gene Cernan and geologist Harrison Schmitt stayed three days, went outside three times and brought back 110 kg of samples.",
     status: "The lower half of the lander, the car and the science instruments are still there.",
   },
   "luna-21": {
@@ -199,7 +199,7 @@ export default {
     name: "Athena (IM-2)",
     place: "Mons Mouton, near the south pole",
     summary:
-      "The closest soft landing to the south pole so far. It was meant to drill for water ice.",
+      "As of 2026, the closest soft landing to the south pole. It was meant to drill for water ice.",
     status:
       "It ended up on its side in a crater about 20 m wide, with too little sunlight to recharge, and ran out of power in less than a day.",
   },

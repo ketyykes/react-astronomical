@@ -92,7 +92,7 @@ export default {
     title: "Will Apophis hit Earth in 2029?",
     note: "Apophis is asteroid number 99942. It was discovered in 2004.",
     answer:
-      "No. Apophis will pass about 32,000 km above the ground on April 13, 2029, closer than geostationary satellites, and then move away again.",
+      "No. On April 13, 2029, Apophis passes about 32,000 km above the ground, closer than geostationary satellites, and then moves away again.",
     figure:
       "Scale drawing: at its closest, Apophis is 38,000 km from the center of the Earth, just inside the ring of geostationary satellites at 42,000 km. The Moon is 384,000 km away.",
     labels: {

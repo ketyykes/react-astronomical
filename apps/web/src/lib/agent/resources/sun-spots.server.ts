@@ -61,7 +61,7 @@ export const sunSpots = defineResource({
         officialUrl: z
           .url()
           .describe(
-            "Page of the managing authority; check it for closures, permits and opening hours",
+            "Page of the managing authority or a government tourism site; check it for closures, permits and opening hours",
           ),
       }),
     ),

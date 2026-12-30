@@ -138,7 +138,7 @@ export default {
     crew: {
       question: "現在太空站上有誰？",
       answer:
-        "太空人每隔幾個月輪替一次。現在是哪些人，請看 <nasa>NASA 的遠征隊清單</nasa>（英文），點最上面的那一隊就有名單。",
+        "太空人每隔幾個月輪替一次。現在是哪些人，請看 <nasa>NASA 的遠征隊清單</nasa>（英文），點目前的那一隊就有名單。",
     },
     tiangong: {
       question: "天宮太空站也看得到嗎？",

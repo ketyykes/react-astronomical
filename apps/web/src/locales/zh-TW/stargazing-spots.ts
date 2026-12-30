@@ -83,8 +83,9 @@ export default {
     good: "{{when}}雲最少的是{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
     others_one: "另外還有 {{count}} 個地點的雲也不多。",
     others_other: "另外還有 {{count}} 個地點的雲也不多。",
-    mixed:
-      "{{when}}各地的雲都不少，最少的是{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
+    mixed: "{{when}}要看運氣，雲最少的是{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
+    missing_one: "另外 {{count}} 個地點沒有預報。",
+    missing_other: "另外 {{count}} 個地點沒有預報。",
     poor: "{{when}}每個地點的雲都太多，不適合觀星。",
     poorPartial_one: "{{when}}有預報的地點雲都太多，不適合觀星；另外 {{count}} 個地點沒有預報。",
     poorPartial_other: "{{when}}有預報的地點雲都太多，不適合觀星；另外 {{count}} 個地點沒有預報。",
@@ -100,9 +101,9 @@ export default {
   },
   list: {
     title: "各地點的雲量",
-    note: "第一晚雲最少的排在前面，雲量差不多時海拔高的在前。每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。",
+    note: "第一晚雲最少的排在前面，雲量相同時海拔高的在前；雲少的時間太短的排在後面。每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。",
     tonight: "今晚",
-    ratings: { good: "雲少", mixed: "雲不少", poor: "雲太多", unknown: "沒有預報" },
+    ratings: { good: "雲少", mixed: "有些雲", poor: "雲太多", unknown: "沒有預報" },
     cloud: "雲量 {{cloud}}%",
     cloudAbove: "雲量 {{cloud}}% 以上",
     elevation: "海拔 {{elevation}} 公尺",

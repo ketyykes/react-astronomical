@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Moon landing sites: where every soft landing came down",
     description:
-      "Turn a globe of the Moon to see every soft landing: the six Apollo missions, Chang'e, Chandrayaan-3, SLIM and the private landers, with dates, coordinates, what each one did and its status. Plus: are the flags still there, and can a telescope show the landers?",
+      "Turn a globe of the Moon to see every soft landing: the six Apollo missions, Chang'e, Chandrayaan-3, SLIM and the private landers, with dates, coordinates, what each one did and how it turned out. Plus: are the flags still there, and can a telescope show the landers?",
   },
   name: "Moon landing sites",
   title: "Moon landing sites",

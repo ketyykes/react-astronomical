@@ -20,7 +20,7 @@ export default {
     tagline: "看各地今晚的機會，也看幾月去最好。",
   },
   moon: { title: "月相", tagline: "今晚的月亮長什麼樣，下次滿月是哪一天。" },
-  "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，現在怎麼樣了。" },
+  "moon-landings": { title: "月球登陸地點", tagline: "每一次軟著陸在哪裡，結果如何。" },
   planets: { title: "今晚的行星", tagline: "看得到哪幾顆、幾點看、往哪個方向找。" },
   "solar-system": { title: "太陽系俯瞰圖", tagline: "八顆行星現在在哪裡，哪一顆離地球最近。" },
   asteroids: {
@@ -36,7 +36,7 @@ export default {
   probes: { title: "深空探測器", tagline: "飛得最遠的五艘太空船，現在到哪裡了。" },
   history: { title: "太空史上的今天", tagline: "今天是哪一次登月、發射或發現的週年？" },
   mars: { title: "火星", tagline: "現在離我們多遠，什麼時候適合出發。" },
-  "mars-landings": { title: "火星登陸地點", tagline: "每一次軟著陸在哪裡，哪些還在運作。" },
+  "mars-landings": { title: "火星登陸地點", tagline: "每一次軟著陸在哪裡，結果如何。" },
   lab: { title: "宇宙實驗室", tagline: "沒辦法親身體驗的事，用物理公式算給你看。" },
   "black-hole": { title: "黑洞", tagline: "連光都逃不出來，還會把光彎成這樣。" },
   wormhole: { title: "蟲洞", tagline: "如果眼前有一個蟲洞，看起來會是這樣。" },

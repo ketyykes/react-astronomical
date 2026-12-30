@@ -114,12 +114,12 @@ test("tonight_picks_the_clearest_spot", () => {
       ),
     ).clearest?.id,
   ).toBe("xiaofengkou");
-  // 只差幾個百分點視為相同
+  // 只差幾個百分點也以雲少的為準，寫「最少」才不會錯
   const similar = getSpotNights(
     NOW,
     withSpots({ qingtiangang: createForecast(() => 11), tataka: createForecast(() => 14) }),
   );
-  expect(similar.clearest?.id).toBe("tataka");
+  expect(similar.clearest?.id).toBe("qingtiangang");
 });
 
 test("missing_forecasts_are_listed", () => {

@@ -83,7 +83,9 @@ export default {
     others_one: "{{count}} other spot has little cloud as well.",
     others_other: "{{count}} other spots have little cloud as well.",
     mixed:
-      "There is a fair amount of cloud everywhere {{when}}. The least is at {{name}} ({{place}}): {{window}}, with {{cloud}}% cloud cover on average.",
+      "It is a gamble {{when}}. The least cloud is at {{name}} ({{place}}): {{window}}, with {{cloud}}% cloud cover on average.",
+    missing_one: "{{count}} other spot has no forecast.",
+    missing_other: "{{count}} other spots have no forecast.",
     poor: "Every spot has too much cloud for stargazing {{when}}.",
     poorPartial_one:
       "Every spot with a forecast has too much cloud for stargazing {{when}}. {{count}} other spot has no forecast.",
@@ -104,7 +106,7 @@ export default {
   },
   list: {
     title: "Cloud cover at each spot",
-    note: "Spots with the least cloud on the first night come first; with similar cloud cover, higher ones do. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning.",
+    note: "Spots with the least cloud on the first night come first; with the same cloud cover, higher ones do. Spots where the sky clears only briefly are listed after the others. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning.",
     tonight: "Tonight",
     ratings: {
       good: "Little cloud",

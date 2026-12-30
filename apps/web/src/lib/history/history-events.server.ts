@@ -1956,13 +1956,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     text: {
       "zh-TW": {
         title: "福衛八號首顆衛星「齊柏林」升空",
-        description:
-          "衛星以紀錄片導演齊柏林命名，從美國加州發射。福衛八號預計共有八顆衛星。發射時台灣是 11 月 29 日。",
+        description: "衛星以紀錄片導演齊柏林命名，從美國加州發射。發射時台灣是 11 月 29 日。",
       },
       en: {
         title: "The first FORMOSAT-8 satellite launches",
         description:
-          "Taiwan named it after Chi Po-lin, who filmed the island from the air. Eight satellites are planned. It was November 29 in Taiwan when it left California.",
+          "Taiwan named it after Chi Po-lin, who filmed the island from the air. It was November 29 in Taiwan when it left California.",
       },
     },
   },

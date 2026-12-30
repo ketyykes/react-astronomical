@@ -53,6 +53,9 @@ export function SpotsAnswer({
     if (others.length > 0) {
       sentences.push(t("answer.others", { count: others.length }));
     }
+    if (missingCount > 0) {
+      sentences.push(t("answer.missing", { count: missingCount }));
+    }
     sentences.push(getMoonText(tStargazing, clearest.night));
   } else {
     sentences.push(

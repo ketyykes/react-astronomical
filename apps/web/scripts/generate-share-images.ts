@@ -99,9 +99,15 @@ const FIGURES: Record<PagePath, Figure> = {
     },
   },
   "/stargazing/taiwan": {
-    // 雲量每天不同，只放前六個地點的名稱與所在地
+    // 雲量與排列每天不同，固定放六個地點的名稱與所在地
     render: () => {
-      const items = [...document.querySelectorAll('[data-testid="spots-open"] li')].slice(0, 6);
+      const names =
+        /^(合歡山|小風口|塔塔加|小笠原山|龍磐公園|擎天崗|拉拉山|Xiaofengkou|Tataka|Ogasawara Mountain|Longpan Park|Qingtiangang|Lalashan)$/;
+      const items = [...document.querySelectorAll('[data-testid="spots"] li')].filter((item) =>
+        names.test(item.querySelector("h3")!.textContent!),
+      );
+      if (items.length !== 6) throw new Error(`Expected 6 spots, found ${items.length}`);
+      items.sort((a, b) => a.textContent!.localeCompare(b.textContent!));
       const rows = items.map((item) => {
         const name = item.querySelector("h3")!.textContent;
         const place = item.querySelector("h3 + p span")!.textContent;

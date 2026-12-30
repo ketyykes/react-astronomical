@@ -143,7 +143,7 @@ export default {
     crew: {
       question: "Who is on the space station now?",
       answer:
-        "Crews change every few months. To see who is on board now, open the first entry in <nasa>NASA's list of expeditions</nasa>.",
+        "Crews change every few months. To see who is on board now, open the current one in <nasa>NASA's list of expeditions</nasa>.",
     },
     tiangong: {
       question: "Can you see China's Tiangong space station too?",

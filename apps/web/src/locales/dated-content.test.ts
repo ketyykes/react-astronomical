@@ -10,7 +10,7 @@ const PATTERNS = [
   /第 ?\d+ 遠征隊|Expedition \d/,
   /阿提米絲[三四]號|Artemis (III|IV)\b/,
   /\bMMX\b|福衛八號|FS-8B|Transporter-\d/,
-  /checked on (January|December) \d/,
+  /checked on (January|December) \d|you can go straight to|best choice|crew of|closed (from|for|until)/,
 ];
 
 test("fast_changing_content_is_left_to_official_pages", () => {

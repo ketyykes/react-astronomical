@@ -1,6 +1,6 @@
 /**
  * 台灣的觀星地點，由北到南。每一個都有政府機關或天文館明寫適合觀星的頁面（sourceUrl），
- * officialUrl 是管理單位的頁面，開放時間與管制都以它為準，這裡不寫。座標取自觀光署的景點資料與玉山國家公園的地圖
+ * officialUrl 是管理單位或政府觀光網的頁面，開放時間與管制都以它為準，這裡不寫。座標取自觀光署的景點資料與玉山國家公園的地圖
  */
 export const STARGAZING_SPOTS = [
   {
@@ -9,7 +9,7 @@ export const STARGAZING_SPOTS = [
     longitude: 121.574,
     elevation: 770,
     sourceUrl: "https://www.cwa.gov.tw/V8/C/L/StarView/StarView.html?PID=F023",
-    officialUrl: "https://www.travel.taipei/en/attraction/details/607",
+    officialUrl: "https://www.ymsnp.gov.tw/ch/trailopen/road-and-trail-opening-information",
   },
   {
     id: "lalashan",
@@ -34,8 +34,7 @@ export const STARGAZING_SPOTS = [
     elevation: null,
     sourceUrl:
       "https://www.kinmen.gov.tw/News_Content2.aspx?n=98E3CA7358C89100&sms=BF7D6D478B935644&s=0B6D4B3AEF4A8E64",
-    officialUrl:
-      "https://media.taiwan.net.tw/zh-tw/portal/travel/details/attraction_371020000a_001962",
+    officialUrl: "https://www.kinmen.gov.tw/News.aspx?n=1BC6B0D9638A6EE2&sms=A2C62D68901B977C",
   },
   {
     id: "dasyueshan",

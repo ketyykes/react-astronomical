@@ -27,7 +27,7 @@ export const stargazingSpots = defineResource({
     clearestSpot: spotIdSchema
       .nullable()
       .describe(
-        "Spot with the least cloud on the first night listed; null if every spot has too much cloud, or without a forecast. Does not mean it is open",
+        "Spot with the least cloud on the first night listed, among those that stay clear for a while; null if every spot has too much cloud, or without a forecast. Does not mean it is open",
       ),
     spots: z.array(
       z.object({
@@ -39,7 +39,9 @@ export const stargazingSpots = defineResource({
         elevationMeters: z.number().nullable(),
         officialUrl: z
           .url()
-          .describe("Page of the managing authority; check it for opening hours and closures"),
+          .describe(
+            "Page of the managing authority or a government tourism site; check it for opening hours and closures",
+          ),
         nights: z.array(
           z.object({
             date: z.iso.date().describe("Local date on which the night begins"),

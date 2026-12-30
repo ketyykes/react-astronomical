@@ -68,7 +68,12 @@ test("spots_page_answers_first", () => {
   expect(getAnswer({ ogasawara: all(10), longpan: all(20), dasyueshan: all(0) })).toMatch(
     /^今晚雲最少的是大雪山（台中市和平區）：1月7日 18:1\d 到隔天 05:4\d，平均雲量 0%。另外還有 2 個地點的雲也不多。這段時間月亮不在天上，沒有月光干擾。出發前請先看大雪山的官方公告。/,
   );
-  expect(getAnswer({ dapochi: all(50) })).toMatch(/^今晚各地的雲都不少，最少的是大坡池/);
+  expect(getAnswer({ dapochi: all(50) })).toMatch(/^今晚要看運氣，雲最少的是大坡池/);
+  // 有地點沒有預報時要說明
+  expect(getAnswer({ dapochi: all(50), longpan: null, tataka: null })).toContain(
+    "另外 2 個地點沒有預報。",
+  );
+  expect(getAnswer({ dapochi: all(5) }, { fallback: null })).toContain("另外 15 個地點沒有預報。");
 
   // 今晚都不適合，明晚放晴
   const tomorrow = [...Array<number>(20).fill(95), ...Array<number>(60).fill(10)];

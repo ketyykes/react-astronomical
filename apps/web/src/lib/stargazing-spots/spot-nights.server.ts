@@ -50,15 +50,15 @@ const MIN_REMAINING = 2 * 3_600_000;
 const SKY_CITY = resolveCity("taichung");
 const RATING_ORDER: Record<StargazingRating, number> = { good: 0, mixed: 1, poor: 2, unknown: 3 };
 
-// 雲量預報沒有準到幾個百分點，相差不到約 10 個百分點視為相同
-const getCloudLevel = ({ window }: SpotNight) => Math.round((window?.cloud ?? 100) / 10);
+// 和畫面上的數字一樣取整，寫「雲最少」時清單上不會有更少的
+const getCloud = ({ window }: SpotNight) => Math.round(window?.cloud ?? 100);
 
-/** 某一晚等級高的優先，其次雲少的；雲量差不多時，海拔高的優先 */
+/** 某一晚等級高的優先（雲少的時間夠長），其次雲少的；雲量相同時，海拔高的優先 */
 function compareSpots(a: SpotForecast, b: SpotForecast, index: number): number {
   const [nightA, nightB] = [a.nights[index], b.nights[index]];
   return (
     RATING_ORDER[nightA.rating] - RATING_ORDER[nightB.rating] ||
-    getCloudLevel(nightA) - getCloudLevel(nightB) ||
+    getCloud(nightA) - getCloud(nightB) ||
     (b.spot.elevation ?? 0) - (a.spot.elevation ?? 0)
   );
 }
@@ -110,7 +110,7 @@ export function getSpotNights(now: Date, forecasts: (WeatherForecast | null)[]):
         .sort(
           (a, b) =>
             RATING_ORDER[a.night.rating] - RATING_ORDER[b.night.rating] ||
-            getCloudLevel(a.night) - getCloudLevel(b.night),
+            getCloud(a.night) - getCloud(b.night),
         );
   const updates = forecasts.flatMap((forecast) => forecast?.updatedAt.getTime() ?? []);
   return {
