@@ -14,6 +14,7 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/constellations";
+import "@/locales/texts/star-guide";
 import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
 import "@/locales/texts/solar-system";
@@ -23,6 +24,7 @@ import { ConstellationAnswer } from "./components/constellation-answer";
 import { ConstellationChart } from "./components/constellation-chart";
 import { ConstellationFactList } from "./components/constellation-fact-list";
 import { FindingGuide } from "./components/finding-guide";
+import { NotableObjects } from "./components/notable-objects";
 import { RelatedLinks } from "./components/related-links";
 import { StarTable } from "./components/star-table";
 import { getCityView, getConstellationDetails } from "./constellation-details.server";
@@ -98,6 +100,7 @@ export default function ConstellationDetail({ loaderData }: Route.ComponentProps
       </div>
       <FindingGuide details={details} />
       <StarTable details={details} />
+      <NotableObjects id={details.id} />
       <ConstellationFactList details={details} />
       <RelatedLinks id={details.id} city={city} />
       <AdjacentLinks

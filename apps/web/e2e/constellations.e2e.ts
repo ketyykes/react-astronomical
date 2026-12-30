@@ -224,3 +224,30 @@ test("chart_links_do_not_cover_neighboring_names", async ({ page }) => {
     expect(misses.wrong, label).toEqual([]);
   }
 });
+
+test("constellations_start_with_big_triangles", async ({ page }) => {
+  await page.goto("/constellations");
+  const patterns = page.getByRole("region", { name: "先從大三角開始認" });
+  const summer = patterns
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "夏季大三角" }) });
+  await expect(summer).toContainText(/\d{2}:\d{2} 最高|下一個適合的月份是/);
+  await expect(summer.getByRole("link", { name: "天琴座" })).toHaveAttribute(
+    "href",
+    "/constellations/lyr",
+  );
+
+  // 天津四在雪梨幾乎貼著地平線
+  await page.getByLabel("觀測城市").selectOption("sydney");
+  await expect(summer).toContainText("在雪梨看不到完整的圖形。");
+
+  await page.goto("/en/constellations/ori");
+  const objects = page.getByRole("region", { name: "What to see in Orion" });
+  await expect(objects).toContainText("Visible to the eye from a dark place.");
+  await expect(objects).toContainText("About 1,500 light-years away.");
+  await expect(objects.getByRole("link")).toHaveAttribute("href", /messier-42/);
+
+  await page.goto("/constellations/ant");
+  await expect(page.getByRole("heading", { name: "基本資料" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /值得看的天體/ })).toHaveCount(0);
+});

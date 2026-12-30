@@ -196,7 +196,18 @@ function getEveningTime(year: number, month: number, city: City, observer: Obser
   return SearchAltitude(Body.Sun, observer, -1, ninePm, 1, DARK_SUN_ALTITUDE)!.date;
 }
 
+// 同一次請求會用到好幾次，保留最近一次的結果
+let latestContext: { key: string; context: SkyContext } | undefined;
+
 function getSkyContext(now: Date, city: City): SkyContext {
+  const key = `${now.getTime()} ${city.id}`;
+  if (latestContext?.key !== key) {
+    latestContext = { key, context: buildSkyContext(now, city) };
+  }
+  return latestContext.context;
+}
+
+function buildSkyContext(now: Date, city: City): SkyContext {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
   const [year, currentMonth] = getLocalDate(now, city.timeZone).split("-").map(Number);
@@ -349,14 +360,56 @@ function buildVisibility(
   };
 }
 
-/** 一段時間裡，星座中心升得最高的時刻與當時的仰角、方位角；起訖相同時就是那一刻的位置 */
+/** 一段時間裡，星座中心或某顆星升得最高的時刻與當時的仰角、方位角；起訖相同時就是那一刻的位置 */
 export function getHighestPosition(
-  constellation: Constellation,
+  constellation: { rightAscension: number; declination: number },
   period: { start: Date; end: Date },
   city: City,
 ): { bestTime: Date } & ConstellationPosition {
   const target = createEquatorConverter(MakeTime(period.start))(constellation);
   return getBestPosition(target, period, getLocalSiderealTime(period.start, city), city);
+}
+
+interface SkyTarget {
+  rightAscension: number;
+  declination: number;
+  // 由幾顆星組成的圖形，每一顆都升得到 10 度才算看得到
+  parts?: { rightAscension: number; declination: number }[];
+}
+
+export type TargetVisibility = Pick<ConstellationVisibility, "nextMonth" | "tonight">;
+
+/** 星座以外的目標今晚的最高位置，以及下一個適合的月份；永遠升不到 10 度時兩者都是 null */
+export function getTargetVisibilities(
+  targets: SkyTarget[],
+  now: Date,
+  city: City,
+): TargetVisibility[] {
+  const context = getSkyContext(now, city);
+  return targets.map(({ parts = [], ...target }) => {
+    const center = context.toEquatorOfDate(target);
+    // 中心通過正南或正北時，圖形的每一顆星也要夠高
+    const isReachable = [center, ...parts.map(context.toEquatorOfDate)].every(
+      ({ ra, dec }) =>
+        getPosition(getHourAngle(center.ra, ra), dec, city.latitude).altitude >= MIN_ALTITUDE,
+    );
+    if (!isReachable) return { nextMonth: null, tonight: null };
+
+    const { bestMonths } = getBestMonths(center, context);
+    const tonight = getTonightPosition(center, context);
+    // 中心夠高時，圖形的一角仍可能還沒升起
+    const isComplete =
+      tonight !== null &&
+      parts.every(
+        (part) =>
+          getHighestPosition(part, { start: tonight.bestTime, end: tonight.bestTime }, city)
+            .altitude >= MIN_ALTITUDE,
+      );
+    return {
+      nextMonth: getNextMonth(bestMonths, context.currentMonth),
+      tonight: isComplete ? tonight : null,
+    };
+  });
 }
 
 /** 單一星座在該城市的可見時間 */
