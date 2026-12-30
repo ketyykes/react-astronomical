@@ -354,16 +354,17 @@ export default {
     ring: { totalBegin: "環食始", totalEnd: "環食終" },
     // 開頭答案之後的補充
     highlights: {
-      total: "全食最久的地方在{{name}}，約 {{duration}}；<path>看全食帶經過哪些國家</path>。",
-      annular: "環食最久的地方在{{name}}，約 {{duration}}；<path>看環食帶經過哪些國家</path>。",
+      total: "全食最久的地方在{{name}}，約 {{duration}}；<path>看全食帶經過哪裡</path>。",
+      annular: "環食最久的地方在{{name}}，約 {{duration}}；<path>看環食帶經過哪裡</path>。",
       century:
-        "新聞常叫它「世紀日食」，因為<space>從 1991 年到 2114 年，在陸地上看得到的日全食以這次最長</space>。整個 21 世紀最長的是 2009 年 7 月 22 日那次，不過最久的地點在太平洋上。",
+        "新聞常叫它<space>「世紀日食」</space>，因為在大陸上看得到的日全食，要到 2114 年才有更久的。2009 年 7 月 22 日那次其實更久，但只有太平洋上的幾座小島看得到那麼長。",
       next: {
         solar: "{{city}}下一次看得到的日食是 <eclipse>{{name}}</eclipse>。",
-        lunar: "{{city}}下一次看得到的月食是 <eclipse>{{name}}</eclipse>。",
+        lunar: "{{city}}下一次明顯看得到的月食是 <eclipse>{{name}}</eclipse>。",
         // 當地看到的類型不同時
         solarLocal: "{{city}}下一次看得到的日食是 <eclipse>{{name}}</eclipse>，在當地是{{kind}}。",
-        lunarLocal: "{{city}}下一次看得到的月食是 <eclipse>{{name}}</eclipse>，在當地是{{kind}}。",
+        lunarLocal:
+          "{{city}}下一次明顯看得到的月食是 <eclipse>{{name}}</eclipse>，在當地是{{kind}}。",
       },
     },
     phases: {

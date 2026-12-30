@@ -156,7 +156,7 @@ export default {
     taiwan: {
       question: "Can you see rocket launches from Taiwan?",
       answer:
-        "From Taiwan you can sometimes see another country's rocket cross the night sky as a bright light with a long tail. People in Taitung saw one on the evening of August 1, 2024, and Taiwan's defense ministry <pts>confirmed</pts> it was a rocket China had launched that night, flying above the atmosphere. Experts said the glow probably came from the exhaust gas and water the rocket released. Whether you can see one depends on its direction, the launch time and the local weather.",
+        "From Taiwan you can sometimes see another country's rocket cross the night sky as a bright light with a long tail. People in Taitung saw one on the evening of August 1, 2024, and Taiwan's defense ministry <pts>confirmed (in Chinese)</pts> it was a rocket China had launched that night, flying above the atmosphere. Experts said the glow probably came from the exhaust gas and water the rocket released. Whether you can see one depends on its direction, the launch time and the local weather.",
     },
   },
   sources: {

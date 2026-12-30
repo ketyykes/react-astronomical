@@ -24,7 +24,7 @@ export function loader({ url, params }: Route.LoaderArgs) {
   return { city, ...getHistoryPage(new Date(), city, locale, url.searchParams.get("date")) };
 }
 
-export function meta({ params, matches }: Route.MetaArgs) {
+export function meta({ params, matches, loaderData }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const { common, history } = resources[locale];
   const origin = getOrigin(matches);
@@ -34,7 +34,11 @@ export function meta({ params, matches }: Route.MetaArgs) {
     origin,
     path,
     locale,
-    title: history.meta.title,
+    // 選了其他日期時，分頁標題也寫出日期
+    title:
+      loaderData && loaderData.date !== loaderData.today
+        ? history.dayTitle.replace("{{date}}", formatDate(new Date(loaderData.date), locale, "UTC"))
+        : history.meta.title,
     description: history.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
@@ -51,8 +55,11 @@ export default function History({ loaderData }: Route.ComponentProps) {
   const isToday = date === today;
   const hasEvents = events.length > 0;
 
+  // 沒有大事的日子標示離那天最近的一則，和開頭相同
+  const nearest = previous.days < next.days ? previous : next;
+
   function getMarkedLabel(): string {
-    if (!hasEvents) return t("list.next");
+    if (!hasEvents) return t("list.nearest");
     return t(isToday ? "list.today" : "list.selected");
   }
 
@@ -61,7 +68,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
       <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8 print:pt-0">
         <div className="space-y-6">
           <div className="space-y-3">
-            <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+            <h1 className="text-4xl leading-tight font-bold text-balance min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
               {isToday
                 ? t("title")
                 : t("dayTitle", { date: formatDate(new Date(date), locale, "UTC") })}
@@ -97,7 +104,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
       <HistoryYear
         list={list}
         marked={{
-          ids: (hasEvents ? events : next.events).map(({ id }) => id),
+          ids: (hasEvents ? events : nearest.events).map(({ id }) => id),
           label: getMarkedLabel(),
         }}
       />

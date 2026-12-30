@@ -68,7 +68,7 @@ export default {
     blue: {
       question: "Why do some years have 13 full moons, and what is a blue moon?",
       answer:
-        "Twelve full moons take only about 354 days, 11 days short of a year, so every two or three years there is one extra. In those years some month has two full moons, and the second is called a blue moon, which <blue>has nothing to do with its colour</blue>. Another definition is the third of four full moons in one season; this page marks the second full moon in a month.",
+        "Twelve full moons take only about 354 days, 11 days short of a year, so every two or three years there is one extra. In those years some month has two full moons, and the second is called a blue moon, which <blue>has nothing to do with its color</blue>. Another definition is the third of four full moons in one season; this page marks the second full moon in a month.",
     },
   },
   sources: {

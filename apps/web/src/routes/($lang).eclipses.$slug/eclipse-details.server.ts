@@ -267,8 +267,9 @@ function getFacts(eclipse: Eclipse): EclipseFacts | null {
 }
 
 /** 所選城市看不到這次時，之後第一次看得到的同一類食；資料到 2050 年，沒有時為 null */
-function getNextVisible(eclipse: Eclipse, city: City) {
-  const from = new Date(eclipse.peak);
+function getNextVisible(eclipse: Eclipse, city: City, now: Date) {
+  // 過去的食從現在找，才不會說已經過去的那次是下一次
+  const from = new Date(Math.max(Date.parse(eclipse.peak), now.getTime()));
   const next =
     eclipse.type === "solar"
       ? getNextVisibleSolarEclipse(from, city.id)
@@ -277,7 +278,7 @@ function getNextVisible(eclipse: Eclipse, city: City) {
 }
 
 /** 專頁需要的全部資料，時刻與仰角以所選城市為準 */
-export function getEclipseDetails(eclipse: Eclipse, city: City) {
+export function getEclipseDetails(eclipse: Eclipse, city: City, now = new Date()) {
   const { previous, next } = getAdjacentEclipses(eclipse.slug);
   const view = getView(eclipse, city);
   const cities = getCityVisibilities(eclipse);
@@ -289,7 +290,7 @@ export function getEclipseDetails(eclipse: Eclipse, city: City) {
     cities,
     elsewhere: getElsewhere(eclipse, cities),
     facts: getFacts(eclipse),
-    nextVisible: view ? null : getNextVisible(eclipse, city),
+    nextVisible: view ? null : getNextVisible(eclipse, city, now),
     previous: previous && getSummary(previous),
     next: next && getSummary(next),
   };

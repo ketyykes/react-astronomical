@@ -44,7 +44,7 @@ export default {
     months: "Months",
     today: "Today",
     selected: "This day",
-    next: "Next",
+    nearest: "Nearest",
     source: "Source: ",
     wikipedia: "Wikipedia",
     related: "On this site: ",

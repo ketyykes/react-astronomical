@@ -164,6 +164,6 @@ test("similar_planets_state_limits", () => {
 test("nearest_planets_use_the_parallax_when_the_archive_disagrees", () => {
   // 資料庫的距離欄寫 18.5 光年，視差換算是 8.3 光年
   const { nearest } = summary;
-  expect(nearest.slice(6, 8)).toEqual(["gj-411-b", "hd-95735-c"]);
+  expect(nearest.slice(6, 9)).toEqual(["luhman-16-b", "gj-411-b", "hd-95735-c"]);
   expect(highlights.find(({ id }) => id === "gj-411-b")?.distance).toBe(8.31);
 });

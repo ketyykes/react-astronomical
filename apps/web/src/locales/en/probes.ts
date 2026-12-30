@@ -109,7 +109,7 @@ export default {
     lifetime: {
       question: "How long will the Voyagers keep working?",
       answer:
-        "There is no fixed date. It depends on power: <nasa>both probes lose about 4 watts a year</nasa>, and when there is not enough, another instrument has to be turned off. In July 2026 NASA switched some of Voyager 2's equipment to lower-power alternatives, which should keep its three instruments running for at least an extra year. Without that, one of them would have been turned off before the end of 2026.",
+        "There is no fixed date. It depends on power: <nasa>both probes lose about 4 watts a year</nasa>, and when there is not enough, another instrument has to be turned off. In August 2026 NASA announced that it had switched some of Voyager 2's equipment to lower-power alternatives, which should keep its three instruments running for at least an extra year. Without that, one of them would have been turned off before the end of 2026.",
     },
     contact: {
       question: "How can we still talk to a probe that far away?",

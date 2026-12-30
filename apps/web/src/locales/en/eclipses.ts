@@ -381,21 +381,21 @@ export default {
     // 開頭答案之後的補充
     highlights: {
       total:
-        "Totality lasts longest {{name}}, at about {{duration}}; <path>see which countries the path crosses</path>.",
+        "Totality lasts longest {{name}}, at about {{duration}}; <path>see where the path goes</path>.",
       annular:
-        "The ring lasts longest {{name}}, at about {{duration}}; <path>see which countries the path crosses</path>.",
+        "The ring lasts longest {{name}}, at about {{duration}}; <path>see where the path goes</path>.",
       century:
-        "It is often called the eclipse of the century because <space>no other total eclipse from 1991 to 2114 lasts as long on land</space>. The longest of the whole 21st century was on July 22, 2009, but at its longest it was over the Pacific.",
+        "The news often calls it <space>the eclipse of the century</space>: no total eclipse seen from a continent will last longer until 2114. The one on July 22, 2009 was in fact longer, but only a few small Pacific islands saw it at that length.",
       next: {
         solar:
           "The next solar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>.",
         lunar:
-          "The next lunar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>.",
+          "The next lunar eclipse you can clearly see from {{city}} is the <eclipse>{{name}}</eclipse>.",
         // 當地看到的類型不同時
         solarLocal:
           "The next solar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>, a {{kind}} there.",
         lunarLocal:
-          "The next lunar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>, a {{kind}} there.",
+          "The next lunar eclipse you can clearly see from {{city}} is the <eclipse>{{name}}</eclipse>, a {{kind}} there.",
       },
     },
     phases: {

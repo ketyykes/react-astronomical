@@ -32,7 +32,11 @@ export function HistoryAnswer({
 
   if (events.length > 0) {
     return (
-      <div data-testid="history-answer" className="max-w-prose space-y-6 lg:pt-7">
+      <div
+        data-testid="history-answer"
+        aria-live="polite"
+        className="max-w-prose space-y-6 lg:pt-7"
+      >
         {isToday ? (
           events.map((event) => (
             <AnswerItem key={event.id} event={event}>
@@ -57,7 +61,7 @@ export function HistoryAnswer({
     { ...previous, direction: "before" as const },
   ].sort((a, b) => a.days - b.days);
   return (
-    <div data-testid="history-answer" className="max-w-prose space-y-6 lg:pt-7">
+    <div data-testid="history-answer" aria-live="polite" className="max-w-prose space-y-6 lg:pt-7">
       {nearby.map(({ direction, date: other, days, events: items }, index) => (
         <Fragment key={direction}>
           <p className="text-lg leading-relaxed text-pretty">

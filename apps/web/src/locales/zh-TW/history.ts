@@ -44,7 +44,7 @@ export default {
     months: "月份",
     today: "今天",
     selected: "這一天",
-    next: "下一則",
+    nearest: "最近的一則",
     source: "來源：",
     wikipedia: "維基百科",
     related: "站內：",

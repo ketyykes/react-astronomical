@@ -125,11 +125,16 @@ if (!response.ok) throw new Error(`資料庫回傳 ${response.status}`);
 const rows = (await response.json()) as ArchiveRow[];
 const date = new Date().toISOString().slice(0, 10);
 
+// 資料庫沒有距離、但其實很近的行星（秒差距）：視差 500.993 毫角秒，Bedin 等人 2024 年
+// https://doi.org/10.1002/asna.20230158
+const MISSING_DISTANCES: Record<string, number> = { "Luhman 16 b": 1.996 };
+
 const corrected: string[] = [];
 // 視差是直接測量的，和距離欄差太多時以視差為準；例如 GJ 411 b 的距離欄是 18.5 光年，視差換算是 8.3 光年。
 // 只看很近的恆星：遠的視差誤差大，換算的距離本來就會差很多
 const MIN_PARALLAX = 50;
 for (const row of rows) {
+  row.sy_dist ??= MISSING_DISTANCES[row.pl_name] ?? null;
   if (row.sy_dist === null || row.sy_plx === null || row.sy_plx < MIN_PARALLAX) continue;
   const distance = 1000 / row.sy_plx;
   if (Math.abs(row.sy_dist / distance - 1) <= MAX_DISTANCE_GAP) continue;

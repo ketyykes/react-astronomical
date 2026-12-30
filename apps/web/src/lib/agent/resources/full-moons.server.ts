@@ -63,7 +63,7 @@ export const fullMoons = defineResource({
       z.object({
         time: timeSchema,
         lunarDate: lunarDateSchema,
-        distanceKm: z.number().describe("From the centre of Earth"),
+        distanceKm: z.number().describe("From the center of Earth"),
         isLargest: z.boolean().describe("Closest to Earth in this year"),
         isSmallest: z.boolean().describe("Farthest from Earth in this year"),
         isSupermoon: z

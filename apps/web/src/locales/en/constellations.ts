@@ -178,7 +178,7 @@ export default {
     },
     // 只在台灣的城市顯示，時刻與仰角以台北和高雄計算
     canopusInTaiwan:
-      "Canopus, the brightest star in Carina and the second brightest in the night sky, is <wiki>known in Chinese as the Old Man of the South Pole, a symbol of long life</wiki>. From Taiwan you can see it around Lunar New Year, low and due south: at about 11:30 pm in early January, just after 9 pm in early February and 7:30 pm in early March. It is about 12° up from Taipei and 15° from Kaohsiung, so you need a clear view to the south.",
+      "Canopus, the brightest star in Carina and the second brightest in the night sky, is <wiki>known in Chinese as the Old Man of the South Pole, a symbol of long life (in Chinese)</wiki>. From Taiwan you can see it around Lunar New Year, low and due south: at about 11:30 pm in early January, just after 9 pm in early February and 7:30 pm in early March. It is about 12° up from Taipei and 15° from Kaohsiung, so you need a clear view to the south.",
     hidden: {
       low: "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:

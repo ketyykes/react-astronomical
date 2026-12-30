@@ -494,6 +494,7 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
       "資料來源",
       ["NASA 科學視覺化工作室", "https://svs.gsfc.nasa.gov/4720"],
       [
+        ["有幾個人登上過月球？哪些國家成功登陸？", /^共 12 人踏上月球.*五國/],
         ["登陸地點為什麼多在月球正面？", /^因為在正面可以直接和地球通訊。/],
         ["阿波羅任務的旗子還在嗎？", /^大多還立著。/],
         ["用望遠鏡看得到登月小艇嗎？", /^看不到。.*約 80 公尺/],
@@ -506,6 +507,10 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
       "Sources",
       ["NASA's Scientific Visualization Studio", "https://svs.gsfc.nasa.gov/4720"],
       [
+        [
+          "How many people have walked on the Moon, and which countries have landed there?",
+          /^Twelve people.*five countries/,
+        ],
         ["Why are most landing sites on the near side?", /^Because a lander on the near side/],
         ["Are the Apollo flags still there?", /^Most of them are still standing\./],
         ["Can you see the lunar landers with a telescope?", /^No\. .*about 80 meters/],
