@@ -23,6 +23,7 @@ export default {
     descriptions: {
       tonight:
         "Tonight's sunset, darkness and sunrise, the Moon phase and the planets you can see.",
+      sky: "The sky at a given moment: how dark it is, whether the Moon is up, and the planets, bright stars and constellations above the horizon, with altitude and direction. Terrain, light pollution and weather are not included.",
       events:
         "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions.",
       eclipses:
@@ -73,8 +74,9 @@ export default {
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the month of date, or the current month in the city without a date.",
+      time: "Time for sky as HH:MM on a 24-hour clock. Use it with date; the default is 21:00.",
       year: "Year for full-moons, from 2026 to 2050. The default is the current year in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon and planets it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For sky it is the date of the moment, defaulting to now. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {

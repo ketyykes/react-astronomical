@@ -65,11 +65,12 @@ export function getSide({ altitude, azimuth }: SkyDirection): SkySide {
   return (["n", "e", "s", "w"] as const)[Math.round(azimuth / 90) % 4];
 }
 
-const isHighEnough = ({ kind, altitude }: SkyItem) =>
+/** 高到容易看見 */
+export const isHighEnough = ({ kind, altitude }: SkyItem) =>
   altitude >= (kind === "constellation" ? MIN_CONSTELLATION_ALTITUDE : MIN_ALTITUDE);
 
 /** 天空中所有可能列出的東西，包含在地平線下的；同類由高到低 */
-function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyItem[] {
+export function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyItem[] {
   const planets = PLANETS.map((id): SkyItem => ({
     kind: "planet",
     id,
@@ -91,6 +92,10 @@ function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyItem[] {
   );
 }
 
+/** 月面上緣在不在地平線上 */
+export const isMoonUp = (frame: SkyFrame, time: number) =>
+  getBodyPosition(frame, "moon", time).altitude >= HORIZON;
+
 export function getSkyView(data: StarData, frame: SkyFrame, time: number): SkyView {
   const light = getSkyLight(frame, time);
   const allItems = isDarkEnough(light) ? getSkyItems(data, frame, time) : [];
@@ -105,7 +110,7 @@ export function getSkyView(data: StarData, frame: SkyFrame, time: number): SkyVi
     light,
     planets: getPlanets(items),
     lowPlanets: getPlanets(allItems.filter((item) => item.altitude >= 0 && !isHighEnough(item))),
-    isMoonUp: getBodyPosition(frame, "moon", time).altitude >= HORIZON,
+    isMoonUp: isMoonUp(frame, time),
     moonIllumination: getMoonLight(frame, time).illumination,
     sides,
   };

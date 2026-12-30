@@ -9,6 +9,7 @@ const ORIGIN = "https://example.com";
 
 const ENDPOINTS = {
   tonight: "get_tonight_sky",
+  sky: "get_sky_at",
   events: "get_sky_events",
   eclipses: "get_eclipses",
   "meteor-showers": "get_meteor_showers",

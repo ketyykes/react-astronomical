@@ -82,6 +82,11 @@ const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/sky": {
+    // 夏天的晚上，和首頁的冬季星空不同
+    source: "/sky?date=2027-08-02&time=22%3A00",
+    render: () => document.querySelector("main figure svg")!.outerHTML,
+  },
   "/stargazing": {
     // 台北這時已是深夜，改用剛天黑的倫敦，三晚上下排列
     source: "/stargazing?city=london",

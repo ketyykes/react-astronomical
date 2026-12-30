@@ -9,7 +9,7 @@ import resources from "@/locales/all.server";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon on any date, every full moon of a year, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
+  "astronomy data for observers in selected cities: tonight's sky, the sky at any time, eclipses, meteor showers, the Moon on any date, every full moon of a year, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 /** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */
@@ -160,16 +160,16 @@ export function round(value: number, digits = 0): number {
   return Number(value.toFixed(digits));
 }
 
-/** 對應網頁的絕對網址；城市不是預設值，或有指定月份或日期時一併帶上，網頁才會顯示相同的資料 */
+/** 對應網頁的絕對網址；城市不是預設值，或有指定月份、日期或時刻時一併帶上，網頁才會顯示相同的資料 */
 function getPageUrl(path: string, input: Record<string, unknown>, origin: string): string {
   const { city, lang } = commonInput.strip().parse(input);
   const url = new URL(localizePath(path, lang), origin);
   if (city !== DEFAULT_CITY) {
     url.searchParams.set("city", city);
   }
-  for (const name of ["month", "date"]) {
+  for (const name of ["month", "date", "time"]) {
     // 太空史的日期只有月日，網頁以錨點而不是參數指定
-    if (typeof input[name] === "string" && /^\d{4}-/.test(input[name])) {
+    if (typeof input[name] === "string" && /^(\d{4}-|\d\d:)/.test(input[name])) {
       url.searchParams.set(name, input[name]);
     }
   }

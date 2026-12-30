@@ -12,6 +12,7 @@ import type resources from "@/locales";
  */
 export const PUBLIC_PAGES = [
   { path: "/", namespace: "home" },
+  { path: "/sky", namespace: "sky-chart" },
   { path: "/stargazing", namespace: "stargazing" },
   { path: "/sun", namespace: "sun" },
   { path: "/sun/taiwan", namespace: "sun-spots" },

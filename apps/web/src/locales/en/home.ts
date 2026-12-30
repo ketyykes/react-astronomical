@@ -34,6 +34,7 @@ export default {
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
     moment: "The sky at {{time}} on {{date}}.",
+    more: "Change the date and time, and watch the sky turn",
   },
   compass: {
     start: "Turn with my phone",

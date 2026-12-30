@@ -21,12 +21,12 @@ export function toLocalMoment(instant: number, timeZone: string): LocalMoment {
 }
 
 // 只指定日期時，看那天晚上的這個時刻
-const DEFAULT_TIME = "21:00";
+export const DEFAULT_SKY_TIME = "21:00";
 
 /** 網址的 date 與 time；沒有日期，或任何一個無效時為 null */
 export function parseMoment(params: URLSearchParams): LocalMoment | null {
   const date = params.get("date");
-  const time = params.get("time") ?? DEFAULT_TIME;
+  const time = params.get("time") ?? DEFAULT_SKY_TIME;
   if (date === null || !isSelectableDate(date)) return null;
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? { date, time } : null;
 }

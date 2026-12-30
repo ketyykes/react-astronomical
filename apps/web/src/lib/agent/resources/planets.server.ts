@@ -17,6 +17,8 @@ import {
   type UpcomingPlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server";
+import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales/all.server";
 
@@ -198,8 +200,17 @@ export const planets = defineResource({
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
-  input: commonInput,
+    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
+  input: commonInput.extend({
+    date: z
+      .string()
+      .refine(isSelectableDate, `Expected YYYY-MM-DD from ${FIRST_DATE} to ${LAST_DATE}`)
+      .meta({ format: "date" })
+      .optional()
+      .describe(
+        `Local date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}; the night that starts on it is returned. Defaults to tonight in the city. Events always start now.`,
+      ),
+  }),
   output: z.object({
     city: citySchema,
     sunset: time,
@@ -217,10 +228,10 @@ export const planets = defineResource({
   }),
   path: "/planets",
   sources: [ASTRONOMY_ENGINE],
-  load({ city: cityId, lang }) {
+  load({ city: cityId, lang, date }) {
     const city = resolveCity(cityId);
     const now = new Date();
-    const night = getPlanetNight(now, city);
+    const night = getPlanetNight(date === undefined ? now : getAfternoon(date, city), city);
 
     return {
       city: getCityInfo(city, lang),

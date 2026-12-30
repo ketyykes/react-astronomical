@@ -126,3 +126,24 @@ test("sky_page_fits_small_screens", async ({ playwright, baseURL }) => {
     await browser.close();
   }
 });
+
+test("sky_page_is_linked_and_indexed", async ({ page, request, baseURL }) => {
+  await page.goto("/?city=tokyo");
+  await page.getByRole("link", { name: "換日期與時刻，看星空怎麼轉動" }).click();
+  await expect(page).toHaveURL("/sky?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("東京");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "任何時刻的星空" }),
+  ).toHaveAttribute("href", "/sky?city=tokyo");
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const english = await (await request.get("/en/sky")).text();
+  for (const path of ["/sky", "/en/sky"]) {
+    expect(sitemap).toContain(`<loc>${baseURL}${path}</loc>`);
+  }
+  expect(english).toContain(`<meta property="og:image" content="${baseURL}/og/sky.en.jpg"/>`);
+  expect((await request.get("/og/sky.en.jpg")).status()).toBe(200);
+  const markdown = await (await request.get("/sky?date=2027-01-01&time=21%3A00&format=md")).text();
+  expect(markdown).toContain("土星在天上，沒有月光。");
+  expect(markdown).toContain("**東方**: 參宿四");
+});
