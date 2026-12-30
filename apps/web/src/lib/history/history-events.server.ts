@@ -323,12 +323,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       "zh-TW": {
         title: "隕石在車里雅賓斯克上空爆炸",
         description:
-          "一顆直徑約 18 公尺的小行星在俄羅斯烏拉山區上空解體，震波震碎大量玻璃，造成 1,491 人受傷，沒有人直接被隕石擊中。",
+          "一顆直徑約 18 公尺的小行星在俄羅斯烏拉山區上空解體，震波震碎大量玻璃，有 1,491 人就醫，多半是被碎玻璃割傷，沒有人直接被隕石擊中。",
       },
       en: {
         title: "A meteor explodes over Chelyabinsk",
         description:
-          "An asteroid about 18 meters (60 feet) across broke up over the Urals in Russia. The shock wave injured 1,491 people, mostly through flying glass, but no one was hit by the meteorite itself.",
+          "An asteroid about 18 meters (60 feet) across broke up over the Urals in Russia. The shock wave sent 1,491 people to seek medical care, mostly for cuts from flying glass, but no one was hit by the meteorite itself.",
       },
     },
   },

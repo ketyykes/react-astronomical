@@ -17,6 +17,7 @@ const SOURCE_URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync";
 const COLUMNS = [
   "pl_name",
   "sy_dist",
+  "sy_plx",
   "tran_flag",
   "pl_rade",
   "pl_radelim",
@@ -40,6 +41,8 @@ interface ArchiveRow {
   pl_name: string;
   // 秒差距
   sy_dist: number | null;
+  // 視差，毫角秒
+  sy_plx: number | null;
   // 1 是曾經觀測到從恆星前面經過
   tran_flag: number;
   pl_rade: number | null;
@@ -67,6 +70,8 @@ interface ArchiveRow {
 
 const LIGHT_YEARS_PER_PARSEC = 3.261564;
 const NEAREST_COUNT = 10;
+// 距離和視差換算的結果相差超過這個比例時，資料庫自相矛盾
+const MAX_DISTANCE_GAP = 0.1;
 const MAX_GZIP_BYTES = 90 * 1024;
 const SUN_TEMPERATURE = 5772;
 // g/cm³；半徑不到地球 4 倍的行星，純鐵做的也很難達到這個密度
@@ -119,6 +124,18 @@ const response = await fetch(`${SOURCE_URL}?${params}`);
 if (!response.ok) throw new Error(`資料庫回傳 ${response.status}`);
 const rows = (await response.json()) as ArchiveRow[];
 const date = new Date().toISOString().slice(0, 10);
+
+const corrected: string[] = [];
+// 視差是直接測量的，和距離欄差太多時以視差為準；例如 GJ 411 b 的距離欄是 18.5 光年，視差換算是 8.3 光年。
+// 只看很近的恆星：遠的視差誤差大，換算的距離本來就會差很多
+const MIN_PARALLAX = 50;
+for (const row of rows) {
+  if (row.sy_dist === null || row.sy_plx === null || row.sy_plx < MIN_PARALLAX) continue;
+  const distance = 1000 / row.sy_plx;
+  if (Math.abs(row.sy_dist / distance - 1) <= MAX_DISTANCE_GAP) continue;
+  corrected.push(`${row.pl_name}：距離欄 ${row.sy_dist} 秒差距，視差換算 ${distance.toFixed(3)}`);
+  row.sy_dist = distance;
+}
 
 const formatDistance = ({ sy_dist }: ArchiveRow) =>
   format(sy_dist && sy_dist * LIGHT_YEARS_PER_PARSEC);
@@ -245,5 +262,6 @@ writeFileSync(
     planets: [...listed],
   }),
 );
+console.log(corrected.join("\n"));
 console.log(suspicious.join("\n"));
 console.log(`${planets.length} 顆，壓縮後 ${(gzipBytes / 1024).toFixed(1)} KB`);

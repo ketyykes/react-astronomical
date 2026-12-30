@@ -152,7 +152,7 @@ export default {
     firstLight: {
       question: "Is first light the same as sunrise?",
       answer:
-        "No, first light comes before sunrise. It <museum>usually means civil dawn</museum>, when the center of the Sun is still 6° below the horizon but the sky is already bright enough to see the ground. In Taipei, the Sun appears 23 to 26 minutes later.",
+        "No, first light comes before sunrise. It <museum>usually means civil dawn</museum>, when the center of the Sun is still 6° below the horizon but the sky is already bright enough to see the ground. In the subtropics the Sun appears about 25 minutes later; at higher latitudes it takes longer.",
     },
     definition: {
       question: "Why does the Sun come up later than the time shown?",
@@ -167,12 +167,12 @@ export default {
     dark: {
       question: "How long after sunset does it get dark?",
       answer:
-        "In Taipei, <usno>you usually need lights for outdoor activities</usno> 23 to 26 minutes after sunset. After 49 to 57 minutes it is dark enough to start stargazing, and after 1 h 16 min to 1 h 29 min the sky is fully dark. It takes longer at higher latitudes: in London, the sky never gets fully dark from late May to late July.",
+        "It depends on latitude and season; the times above are for the city you chose. In Taipei, <usno>you usually need lights for outdoor activities</usno> 23 to 26 minutes after sunset, it is dark enough to start stargazing after 49 to 57 minutes, and the sky is fully dark after 1 h 16 min to 1 h 29 min. It takes longer at higher latitudes: in London, the sky never gets fully dark from late May to late July.",
     },
     solstice: {
       question: "Why isn't the earliest sunset on the shortest day?",
       answer:
-        "Because clocks and the Sun do not keep the same time. From mid-November to early February, <usno>the Sun is due south a few seconds to half a minute later each day</usno>, which pushes both sunrise and sunset later. So in Taipei the earliest sunset is in late November and the latest sunrise is in mid-January, while the shortest day is the winter solstice.",
+        "Because clocks and the Sun do not keep the same time. From mid-November to early February, <usno>the Sun is due south a few seconds to half a minute later each day</usno>, which pushes both sunrise and sunset later. How far apart they are depends on latitude. In Taipei the earliest sunset is in late November and the latest sunrise is in mid-January, while the shortest day is the winter solstice.",
     },
   },
   sources: {

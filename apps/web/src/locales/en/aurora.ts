@@ -243,7 +243,7 @@ export default {
     taiwan: {
       question: "Can you see the aurora from Taiwan?",
       answer:
-        "No, the aurora is not visible from Taiwan. Even in the strongest storms (G5), <scale>it typically reaches only as far as about 40 degrees geomagnetic latitude</scale>, and Taipei is at about 16. During the extreme storm of May 2024, <may>people saw it in northern Mexico, but not in Taiwan</may>.",
+        "No, the aurora is not visible from Taiwan. Even in the strongest storms (G5), <scale>it typically reaches only as far as about 40 degrees geomagnetic latitude</scale>, and Taipei is at about 16. During the extreme storm of May 2024, <may>people saw it in northern Mexico, but not in Taiwan (in Chinese)</may>.",
     },
     where: {
       question: "Where is it easiest to see the aurora?",

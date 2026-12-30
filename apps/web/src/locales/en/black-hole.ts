@@ -139,6 +139,11 @@ export default {
       answer:
         "They would see you slow down until you <frozen>seemed to freeze just outside the horizon</frozen>, growing dimmer until you faded from view. That is because <dilation>time runs slower</dilation> closer to a black hole, and light takes longer and longer to get out. You would not stop at all. By your own clock you would pass straight through the horizon.",
     },
+    nearest: {
+      question: "Where is the closest black hole to Earth?",
+      answer:
+        "The closest one known is <cfa>Gaia BH1, about 1,600 light-years away in Ophiuchus</cfa>. It has about 10 times the Sun's mass and does not affect Earth. It is not feeding and gives off no light; it was found in 2022 from the wobble of the star beside it. Many more are thought to be hiding in the Milky Way, so a closer one may still turn up.",
+    },
     sun: {
       question: "Will the Sun become a black hole?",
       answer:

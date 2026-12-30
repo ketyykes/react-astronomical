@@ -12,6 +12,7 @@ const QUESTIONS = {
   danger: {
     facts: SOURCES.asteroidFacts,
     burn: SOURCES.fastFacts,
+    injured: "https://en.wikipedia.org/wiki/Chelyabinsk_meteor",
     chelyabinsk: SOURCES.asteroidFacts,
   },
   discovery: { search: SOURCES.search, surveyor: SOURCES.neoSurveyor },

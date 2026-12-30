@@ -89,3 +89,13 @@ test("totality_cities_are_listed", () => {
   expect(text).toMatch(/西班牙加的斯 10:4\d 8月2日 2 分 \d+ 秒 37°/);
   expect(render("annular-solar-eclipse-2030-06-01", "taipei").text).not.toContain("全食帶裡的城市");
 });
+
+test("answer_tells_where_and_when_to_see_one", () => {
+  const taipei = render(TOTAL, "taipei").text;
+  expect(taipei).toMatch(/全食最久的地方在埃及路克索附近，約 6 分 23 秒/);
+  expect(taipei).toContain("世紀日食");
+  expect(taipei).toMatch(/台北下一次看得到的日食是 2030年6月1日日環食 ，在當地是日偏食。/);
+  // 看得到的城市不寫下一次
+  expect(render(TOTAL, "london").text).not.toContain("下一次看得到");
+  expect(render("annular-solar-eclipse-2027-02-06", "taipei").text).not.toContain("世紀日食");
+});

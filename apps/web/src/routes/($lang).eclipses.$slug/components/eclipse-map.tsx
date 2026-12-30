@@ -18,6 +18,7 @@ import { formatTime, toWholeMinute } from "@/lib/format-time";
 import type { EclipseView } from "../eclipse-details.server";
 import { getPlaceName } from "../eclipse-text";
 import { EclipseGlobe, GlobeLegend } from "./eclipse-globe";
+import { MAP_ID } from "./eclipse-highlights";
 import { PlaceView } from "./place-view";
 
 const PLAY_DURATION = 12_000;
@@ -126,7 +127,7 @@ export function EclipseMap({
   const kindName = t(`solar.${kind}`);
 
   return (
-    <section aria-labelledby={titleId} className="space-y-6 border-t pt-8">
+    <section id={MAP_ID} aria-labelledby={titleId} className="scroll-mt-6 space-y-6 border-t pt-8">
       <div className="grid grid-cols-1 gap-x-12 gap-y-3 lg:grid-cols-[5fr_7fr]">
         <h2 id={titleId} className="text-2xl font-bold">
           {t("detail.map.title", { kind: kindName })}

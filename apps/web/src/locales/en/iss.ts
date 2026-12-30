@@ -96,7 +96,7 @@ export default {
     title: "Where is the space station now?",
     note: "The station's orbit is a tilted circle, which turns into a wave when Earth is flattened into a map. Earth also turns by about 23° during each orbit, so the next track is shifted to the west.",
     answer:
-      "Right now over: {{region}}. At {{time}} {{city}} time, the International Space Station is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, travelling at about {{speed}} km/h ({{speedMiles}} mph).",
+      "Right now over: {{region}}. At {{time}} {{city}} time, the International Space Station is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, traveling at about {{speed}} km/h ({{speedMiles}} mph).",
     liveAnswer: "{{time}} in {{city}}. The station is now over: {{region}}",
     outdated:
       "The track on this page has run out, and a new one is being fetched. The map will update by itself once you are back online.",
@@ -138,7 +138,7 @@ export default {
     train: {
       question: "What is that neat line of lights in the sky?",
       answer:
-        "That is not the space station but Starlink satellites that were launched recently. <earthsky>For a day or two after launch, dozens of them follow each other like a string of moving dots</earthsky>. The Taipei Astronomical Museum says <cna>they spread out and open their sunshades over about a week, after which they are too faint for the naked eye</cna>. The space station is a single light, and much brighter.",
+        "That is not the space station but Starlink satellites that were launched recently. <earthsky>For a day or two after launch, dozens of them follow each other like a string of moving dots</earthsky>. The Taipei Astronomical Museum says <cna>they spread out and open their sunshades over about a week, after which they are too faint for the naked eye (in Chinese)</cna>. The space station is a single light, and much brighter.",
     },
     crew: {
       question: "Who is on the space station now?",

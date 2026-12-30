@@ -141,7 +141,7 @@ export default {
     danger: {
       question: "多大的小行星才危險？",
       answer:
-        "大約 50 公尺以上。<facts>50 公尺的能摧毀一個地區，1 公里的會影響全球</facts>。<burn>不到 25 公尺的多半在大氣層裡燒毀</burn>，但震波仍可能傷人：<chelyabinsk>2013 年在俄羅斯車里雅賓斯克上空爆炸的那顆像房子一樣大</chelyabinsk>，震碎玻璃，有數百人受傷。",
+        "大約 50 公尺以上。<facts>50 公尺的能摧毀一個地區，1 公里的會影響全球</facts>。<burn>不到 25 公尺的多半在大氣層裡燒毀</burn>，但震波仍可能傷人：<chelyabinsk>2013 年在俄羅斯車里雅賓斯克上空爆炸的那顆像房子一樣大</chelyabinsk>，震碎大量玻璃，<injured>約 1,500 人就醫</injured>。",
     },
     discovery: {
       question: "小行星是怎麼發現的？",

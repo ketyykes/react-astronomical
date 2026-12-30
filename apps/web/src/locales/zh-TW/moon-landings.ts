@@ -13,6 +13,11 @@ export default {
   list: "月球登陸任務",
   faq: {
     title: "常見問題",
+    who: {
+      question: "有幾個人登上過月球？哪些國家成功登陸？",
+      answer:
+        "<walked>共 12 人踏上月球</walked>，都是 1969 到 1972 年六次阿波羅任務的太空人。加上無人任務，<nations>蘇聯、美國、中國、印度和日本五國成功軟著陸過</nations>；美國的民間公司從 2024 年起也有幾次。",
+    },
     nearSide: {
       question: "登陸地點為什麼多在月球正面？",
       answer:

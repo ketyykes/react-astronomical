@@ -130,7 +130,7 @@ export default {
   },
   nearest: {
     title: "離地球最近的系外行星",
-    note: "同一顆恆星的行星離地球一樣遠，和第十顆一樣遠的也列了出來。大小前面有「約」的，是由質量推估的。",
+    note: "同一顆恆星的行星離地球一樣遠，和第十顆一樣遠的也列了出來。大小前面有「約」的，是由質量推估的。GJ 411 和 HD 95735 是同一顆恆星（拉蘭德 21185）的兩個名稱。",
   },
   similar: {
     title: "大小與星光最接近地球的行星",
@@ -196,7 +196,7 @@ export default {
   },
   sources: {
     title: "資料來源",
-    data: "行星資料取自 <archive>NASA 系外行星資料庫</archive>的 <composite>Planetary Systems Composite Parameters</composite>，取得日期是 {{date}}。資料庫為每顆行星整理出一組最完整的數值，因此各項可能來自不同的研究。",
+    data: "行星資料取自 <archive>NASA 系外行星資料庫</archive>的 <composite>Planetary Systems Composite Parameters</composite>，取得日期是 {{date}}。資料庫為每顆行星整理出一組最完整的數值，因此各項可能來自不同的研究。GJ 411 等 5 顆的距離欄和同一份資料的視差不符，這裡改用視差換算。",
     estimates:
       "沒有測量過的大小，多半是資料庫依<calculation>質量與大小的統計關係</calculation>推估的；直接拍到的行星，則是研究者用模型推算的。太陽系行星的大小取自 <nssdc>NASA 行星資料表</nssdc>。恆星的顏色依溫度畫出，只是近似。",
     acknowledgement: "資料庫要求註明的致謝文字：",

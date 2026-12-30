@@ -21,7 +21,7 @@ function find(id: string): Exoplanet {
 }
 
 test("exoplanet_data_matches_archive_snapshot", () => {
-  expect(summary.date).toBe("2026-12-28");
+  expect(summary.date).toBe("2026-12-30");
   expect(summary.total).toBe(6488);
   expect(all).toHaveLength(summary.total);
   expect(all.filter(({ radius, starlight }) => radius && starlight)).toHaveLength(summary.charted);
@@ -159,4 +159,11 @@ test("similar_planets_state_limits", () => {
   // 不可寫成已經知道適合居住
   expect(JSON.stringify(resources["zh-TW"].exoplanets)).not.toMatch(/適居|宜居|適合居住/);
   expect(JSON.stringify(resources.en.exoplanets)).not.toMatch(/habitable|Earth 2\.0|livable/i);
+});
+
+test("nearest_planets_use_the_parallax_when_the_archive_disagrees", () => {
+  // 資料庫的距離欄寫 18.5 光年，視差換算是 8.3 光年
+  const { nearest } = summary;
+  expect(nearest.slice(6, 8)).toEqual(["gj-411-b", "hd-95735-c"]);
+  expect(highlights.find(({ id }) => id === "gj-411-b")?.distance).toBe(8.31);
 });

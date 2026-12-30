@@ -21,6 +21,7 @@ import type { Route } from "./+types/route";
 import { CityTable } from "./components/city-table";
 import { EclipseAnswer } from "./components/eclipse-answer";
 import { EclipseFactList } from "./components/eclipse-fact-list";
+import { EclipseHighlights } from "./components/eclipse-highlights";
 import { EclipseMap } from "./components/eclipse-map";
 import { EclipseSafety } from "./components/eclipse-safety";
 import { EclipseSimulator } from "./components/eclipse-simulator";
@@ -83,6 +84,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     cities,
     elsewhere,
     facts,
+    nextVisible,
     previous,
     next,
     map,
@@ -112,7 +114,18 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
             elsewhere={elsewhere}
             facts={facts}
             city={city}
-          />
+          >
+            <EclipseHighlights
+              eclipse={eclipse}
+              city={city}
+              longest={
+                map?.path?.longest && map.longestPlace
+                  ? { name: map.longestPlace, durationSeconds: map.path.longest.durationSeconds }
+                  : null
+              }
+              nextVisible={nextVisible}
+            />
+          </EclipseAnswer>
         </div>
       </div>
       {simulation && (

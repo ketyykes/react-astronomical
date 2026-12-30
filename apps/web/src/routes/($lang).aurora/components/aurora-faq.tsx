@@ -1,4 +1,5 @@
 import { FaqSection } from "@/components/faq-section";
+import { useLocale } from "@/hooks/use-locale";
 import { resolveAuroraPlace } from "@/lib/aurora/places";
 
 import { getPowerUrl, SOURCE_PAGES } from "./official-pages";
@@ -27,5 +28,9 @@ const QUESTIONS = {
 };
 
 export function AuroraFaq() {
-  return <FaqSection namespace="aurora" questions={QUESTIONS} />;
+  const { locale } = useLocale();
+  // 英文版的讀者多半不在台灣，那一題排到最後
+  const { taiwan, ...others } = QUESTIONS;
+  const questions = locale === "en" ? { ...others, taiwan } : QUESTIONS;
+  return <FaqSection namespace="aurora" questions={questions} />;
 }

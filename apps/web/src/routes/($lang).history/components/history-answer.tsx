@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
@@ -12,14 +12,16 @@ interface NearbyDay {
   events: HistoryAnswerItem[];
 }
 
-/** 開頭的答案：今天的每一則大事；沒有時說明並列出前後最近有大事的日子 */
+/** 開頭的答案：那一天的每一則大事；沒有時列出前後最近有大事的日子，近的在前 */
 export function HistoryAnswer({
   date,
+  isToday,
   events,
   previous,
   next,
 }: {
   date: string;
+  isToday: boolean;
   events: HistoryAnswerItem[];
   previous: NearbyDay;
   next: NearbyDay;
@@ -28,37 +30,46 @@ export function HistoryAnswer({
   const { locale } = useLocale();
   const format = (value: string) => formatDate(new Date(value), locale, "UTC");
 
+  if (events.length > 0) {
+    return (
+      <div data-testid="history-answer" className="max-w-prose space-y-6 lg:pt-7">
+        {isToday ? (
+          events.map((event) => (
+            <AnswerItem key={event.id} event={event}>
+              <Trans
+                t={t}
+                i18nKey="answer.event"
+                values={{ year: event.year, title: event.title, count: event.years }}
+                components={{ event: <EventLink id={event.id} /> }}
+              />
+            </AnswerItem>
+          ))
+        ) : (
+          <NearbyEvents events={events} />
+        )}
+      </div>
+    );
+  }
+
+  const day = isToday ? t("answer.today") : format(date);
+  const nearby = [
+    { ...next, direction: "after" as const },
+    { ...previous, direction: "before" as const },
+  ].sort((a, b) => a.days - b.days);
   return (
     <div data-testid="history-answer" className="max-w-prose space-y-6 lg:pt-7">
-      {events.map((event) => (
-        <AnswerItem key={event.id} event={event}>
-          <Trans
-            t={t}
-            i18nKey="answer.event"
-            values={{ year: event.year, title: event.title, count: event.years }}
-            components={{ event: <EventLink id={event.id} /> }}
-          />
-        </AnswerItem>
+      {nearby.map(({ direction, date: other, days, events: items }, index) => (
+        <Fragment key={direction}>
+          <p className="text-lg leading-relaxed text-pretty">
+            {t(index === 0 ? `answer.nearest.${direction}` : `answer.other.${direction}`, {
+              day,
+              count: days,
+              date: format(other),
+            })}
+          </p>
+          <NearbyEvents events={items} />
+        </Fragment>
       ))}
-      {events.length === 0 && (
-        <>
-          <p className="text-lg leading-relaxed text-pretty">
-            {t(next.days === 1 ? "answer.noneUntilTomorrow" : "answer.none", {
-              date: format(date),
-              days: next.days,
-              next: format(next.date),
-            })}
-          </p>
-          <NearbyEvents events={next.events} />
-          <p className="text-lg leading-relaxed text-pretty">
-            {t(previous.days === 1 ? "answer.yesterday" : "answer.previous", {
-              days: previous.days,
-              previous: format(previous.date),
-            })}
-          </p>
-          <NearbyEvents events={previous.events} />
-        </>
-      )}
     </div>
   );
 }

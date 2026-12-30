@@ -37,7 +37,7 @@ export default {
   lunar: "{{lunar}} in the lunar calendar",
   full: {
     title: "Every full moon",
-    note: "In {{city}} local time, with distances measured from the centre of Earth. Select a date to see moonrise and moonset that day.",
+    note: "In {{city}} local time, with distances measured from the center of Earth. Select a date to see moonrise and moonset that day.",
     date: "Date",
     time: "Time",
     distance: "Distance (km)",

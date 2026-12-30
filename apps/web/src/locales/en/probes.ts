@@ -106,10 +106,15 @@ export default {
       answer:
         "According to <nasa>NASA's instrument status table</nasa>, Voyager 1 still runs two, the magnetometer and the plasma wave instrument, and Voyager 2 runs those plus its cosmic ray instrument, three in all (checked December 30, 2026). Most of the others were switched off to save power and extend the missions, and a few because they had degraded. On Voyager 1, for example, the cameras went off in 1990 after a last set of pictures of the solar system, and the low-energy charged particle instrument on April 17, 2026.",
     },
+    lifetime: {
+      question: "How long will the Voyagers keep working?",
+      answer:
+        "There is no fixed date. It depends on power: <nasa>both probes lose about 4 watts a year</nasa>, and when there is not enough, another instrument has to be turned off. In July 2026 NASA switched some of Voyager 2's equipment to lower-power alternatives, which should keep its three instruments running for at least an extra year. Without that, one of them would have been turned off before the end of 2026.",
+    },
     contact: {
       question: "How can we still talk to a probe that far away?",
       answer:
-        "We can still talk to a probe that far away because of NASA's <nasa>Deep Space Network</nasa>. It has sites in California, Spain and Australia, about 120 degrees of longitude apart, so as Earth turns, one of them faces most spacecraft at any given time. Each site has a 70-meter antenna built to pick up extremely faint signals. How long contact can last depends mostly on power: both Voyagers lose about 4 watts every year.",
+        "We can still talk to a probe that far away because of NASA's <nasa>Deep Space Network</nasa>. It has sites in California, Spain and Australia, about 120 degrees of longitude apart, so as Earth turns, one of them faces most spacecraft at any given time. Each site has a 70-meter antenna built to pick up extremely faint signals.",
     },
     destination: {
       question: "Where is Voyager 1 going?",

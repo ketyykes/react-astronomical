@@ -54,7 +54,7 @@ export default {
     name: "Apollo 11",
     place: "Sea of Tranquility",
     summary:
-      "The first people on the Moon. Neil Armstrong and Buzz Aldrin stayed for 21 hours, walked outside for two and a half, and brought back 21.6 kg of samples.",
+      "The first people on the Moon. Neil Armstrong and Buzz Aldrin spent 21 hours on the surface, including two and a half hours outside, and brought back 21.6 kg of samples.",
     status:
       "The lower half of the lander is still there. Scientists still bounce lasers off the reflector the crew left to measure the distance to the Moon.",
   },

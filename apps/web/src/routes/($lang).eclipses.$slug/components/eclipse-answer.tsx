@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { CityLinks } from "@/components/city-links";
@@ -30,12 +31,15 @@ export function EclipseAnswer({
   elsewhere,
   facts,
   city,
+  children,
 }: {
   eclipse: EclipseSummary;
   view: EclipseView | null;
   elsewhere: { count: number; ids: CityId[]; sight: ElsewhereSight };
   facts: EclipseFacts | null;
   city: City;
+  // 接在答案之後的補充
+  children: ReactNode;
 }) {
   let type: EclipseType = view?.type ?? eclipse;
   // 全食時月亮在地平線下，實際只看得到偏食
@@ -65,6 +69,7 @@ export function EclipseAnswer({
         ) : (
           <NotVisibleAnswer eclipse={eclipse} elsewhere={elsewhere} facts={facts} city={city} />
         )}
+        {children}
       </div>
     </div>
   );
