@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Solar and lunar eclipse dates | The next eclipse you can see",
     description:
-      "Every solar and lunar eclipse of the next 10 years, with its date, type and visibility. Pick a city such as Taipei, Tokyo, London or New York to see which one you can watch next and how much is covered.",
+      "Every solar and lunar eclipse of the next 10 years, with its date, type and visibility. Pick a city such as Taipei, Tokyo, London or New York to see which one you can watch next, how much is covered and when the next blood moon is.",
   },
   title: "Solar and lunar eclipses",
   solar: {
