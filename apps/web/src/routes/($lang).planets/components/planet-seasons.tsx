@@ -71,7 +71,7 @@ export function PlanetSeasons({ seasons, city }: { seasons: Seasons; city: City 
           {seasons.planets.map(({ id, ...spans }) => (
             <li
               key={id}
-              className="grid grid-cols-[4rem_1fr] gap-x-3 border-b py-3 leading-relaxed"
+              className="grid gap-x-3 border-b py-3 leading-relaxed min-[18rem]:grid-cols-[4rem_1fr]"
             >
               <h3 className="font-bold">{t(`names.${id}`)}</h3>{" "}
               {spans.beforeMidnight.length + spans.afterMidnight.length === 0 ? (

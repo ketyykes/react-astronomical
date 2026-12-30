@@ -372,11 +372,15 @@ test("planet_seasons_link_to_the_first_night", async ({ page }) => {
   await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
   const mercury = getPlanetItems(page).first();
   await expect(mercury).toContainText("位置最高");
-  await page
-    .getByRole("button", { name: "前一天" })
-    .or(page.getByRole("link", { name: "前一天" }))
-    .first()
-    .click();
+  // hydrate 之前的點擊不會有反應，因此重試到日期改變為止
+  const date = page.getByLabel("哪一天晚上");
+  const first = await date.inputValue();
+  await expect(async () => {
+    if ((await date.inputValue()) === first) {
+      await page.getByRole("button", { name: "前一天" }).click();
+    }
+    await expect(date).not.toHaveValue(first, { timeout: 1000 });
+  }).toPass();
   await expect(mercury).toContainText("這一晚看不到");
   // 看不到時寫出下一次，連回剛才那一晚
   await expect(mercury).toContainText(/下一次從 .+起，在午夜[前後]看得到/);
