@@ -1,7 +1,8 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useId, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
@@ -26,13 +27,46 @@ function groupByMonth(events: HistoryListItem[]): HistoryListItem[][] {
   );
 }
 
-/** 依月份列出整年的大事；月份連結黏在畫面上方，桌面則在左欄 */
+const OPEN_MONTHS_KEY = "openMonths";
+
+// 重新整理或從別的網站返回時，在瀏覽器還原捲動位置之前先展開，否則會停在頁尾
+const RESTORE_SCRIPT = `{const m=history.state?.${OPEN_MONTHS_KEY};if(Array.isArray(m))for(const d of document.querySelectorAll("details[data-month]"))d.open=m.includes(d.dataset.month)}`;
+
+function getMonthElements(): HTMLDetailsElement[] {
+  return [...document.querySelectorAll<HTMLDetailsElement>("details[data-month]")];
+}
+
+/** 把展開的月份記在這一筆瀏覽紀錄，返回時才還原得了 */
+function saveOpenMonths() {
+  const months = getMonthElements().filter(({ open }) => open);
+  window.history.replaceState(
+    { ...window.history.state, [OPEN_MONTHS_KEY]: months.map(({ dataset }) => dataset.month) },
+    "",
+  );
+}
+
+/** 展開某個錨點所在的月份並捲過去；較舊的瀏覽器不會自動展開 */
+function revealAnchor(hash: string) {
+  const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+  const month = target && target.closest("details");
+  if (!month) return;
+  const wasOpen = month.open;
+  month.open = true;
+  if (!wasOpen) target.scrollIntoView();
+}
+
+const subscribeNothing = () => () => {};
+
+/** 依月份列出整年的大事，只展開有標示的那個月；月份連結黏在畫面上方，桌面則在左欄 */
 export function HistoryYear({
   list,
+  date,
   marked,
 }: {
   // HistoryListItem[] 的 JSON
   list: string;
+  // 所選的日期，換日期時只展開標示的月份
+  date: string;
   // 要標示的大事：今天的，或下一則
   marked: { ids: string[]; label: string };
 }) {
@@ -40,6 +74,40 @@ export function HistoryYear({
   const { locale } = useLocale();
   const titleId = useId();
   const months = useMemo(() => groupByMonth(JSON.parse(list)), [list]);
+  const { key } = useLocation();
+  const markedIds = marked.ids.join();
+  // 伺服器輸出的頁面為 false，此時 RESTORE_SCRIPT 已經還原過；從站內其他頁面進來為 true
+  const isClientRendered = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  const isRestored = useRef(!isClientRendered);
+  // 換日期時只展開標示的月份；上一頁回來時還原當時展開的，要在捲動位置還原之前
+  useLayoutEffect(() => {
+    if (isRestored.current) {
+      isRestored.current = false;
+      return;
+    }
+    const saved: unknown = window.history.state?.[OPEN_MONTHS_KEY];
+    for (const month of getMonthElements()) {
+      month.open = Array.isArray(saved)
+        ? saved.includes(month.dataset.month)
+        : markedIds.split(",").some((id) => month.querySelector(`[id="${id}"]`));
+    }
+  }, [date, markedIds]);
+
+  // 換城市或點月份連結會產生新的紀錄，展開的月份沒有變也要存
+  useEffect(saveOpenMonths, [key]);
+
+  // 錨點在收合的月份裡時要展開
+  useEffect(() => {
+    const reveal = () => revealAnchor(window.location.hash);
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, []);
+
   const getMonthName = (index: number, month: "long" | "short") =>
     getFormatter(locale, { timeZone: "UTC", month }).format(Date.UTC(2000, index));
 
@@ -67,6 +135,8 @@ export function HistoryYear({
               <li key={index}>
                 <a
                   href={`#month-${index + 1}`}
+                  // 網址已經是這個月時不會觸發 hashchange
+                  onClick={() => revealAnchor(`#month-${index + 1}`)}
                   className="flex h-11 min-w-11 items-center px-3 text-sm whitespace-nowrap text-muted-foreground tabular-nums underline-offset-4 -outline-offset-2 outline-ring hover:text-foreground hover:underline focus-visible:outline-2"
                 >
                   {getMonthName(index, "short")}
@@ -76,17 +146,32 @@ export function HistoryYear({
           </ul>
         </div>
       </nav>
-      <div className="mt-8 space-y-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 print:mt-4 print:columns-2 print:gap-x-6 print:space-y-4">
+      <div className="mt-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 print:mt-4 print:columns-2 print:gap-x-6 print:space-y-4">
         {months.map((events, index) => (
-          <div key={index}>
-            <h3
+          <details
+            key={index}
+            data-month={index + 1}
+            // 網址帶錨點或從上一頁返回時，hydrate 之前就會先展開
+            suppressHydrationWarning
+            onToggle={saveOpenMonths}
+            open={events.some(({ id }) => marked.ids.includes(id))}
+            className="group border-b open:pb-6 last:border-b-0 print:border-b-0 print:[&::details-content]:[content-visibility:visible]"
+          >
+            <summary
               id={`month-${index + 1}`}
-              className="scroll-mt-16 text-xl lg:scroll-mt-8 print:break-after-avoid"
+              className="flex min-h-14 cursor-pointer scroll-mt-12 list-none items-center gap-x-3 outline-ring focus-visible:outline-2 lg:scroll-mt-4 print:min-h-0 print:break-after-avoid [&::-webkit-details-marker]:hidden"
             >
-              {getMonthName(index, "long")}
-            </h3>
+              <h3 className="text-xl">{getMonthName(index, "long")}</h3>{" "}
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {t("list.count", { count: events.length })}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="ml-auto size-5 group-open:rotate-180 print:hidden"
+              />
+            </summary>
             {/* 連結的樣式寫在這裡而不是每一個連結上，整頁可少幾 KB */}
-            <ol className="mt-2 border-t border-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
+            <ol className="border-t border-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:outline-ring [&_a:focus-visible]:outline-2 [&_a:hover]:decoration-current">
               {events.map((event) => (
                 <EventRow
                   key={event.id}
@@ -95,9 +180,10 @@ export function HistoryYear({
                 />
               ))}
             </ol>
-          </div>
+          </details>
         ))}
       </div>
+      {!isClientRendered && <script dangerouslySetInnerHTML={{ __html: RESTORE_SCRIPT }} />}
     </section>
   );
 }

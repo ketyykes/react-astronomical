@@ -32,9 +32,9 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   await expect(year.getByRole("heading", { level: 3 })).toHaveText(
     Array.from({ length: 12 }, (_, index) => `${index + 1}月`),
   );
-  await expect(year.getByRole("listitem").filter({ has: page.locator("time") })).toHaveCount(
-    HISTORY_EVENTS.length,
-  );
+  // 只展開有標示的那個月，其他月份收合，內容仍在網頁裡
+  await expect(year.locator("li:has(time)")).toHaveCount(HISTORY_EVENTS.length);
+  await expect(year.locator("details[open]")).toHaveCount(1);
   await expect(year).toContainText("世界時");
   // 今天或下一則標示出來
   await expect(page.locator(`[id="${events[0].id}"]`)).toContainText(
@@ -42,6 +42,7 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   );
 
   const landing = page.locator("#apollo-11-landing");
+  await year.getByRole("heading", { level: 3, name: "7月", exact: true }).click();
   await expect(landing.locator("time")).toHaveText("7月20日 1969");
   await expect(landing.getByRole("link", { name: "維基百科" })).toHaveAttribute(
     "href",
@@ -94,6 +95,58 @@ test("history_link_scrolls_to_event", async ({ page }) => {
     expect(scrollWidth).toBeLessThanOrEqual(viewport.width);
   }
   expect(errors).toEqual([]);
+});
+
+test("history_restores_open_months_and_prints_them_all", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/history?date=2026-01-01", { waitUntil: "networkidle" });
+  const july = page.getByRole("heading", { level: 3, name: "7月", exact: true });
+  const landing = page.locator("#apollo-11-landing");
+  const related = landing.getByRole("link", { name: "月球登陸地點" });
+  await july.click();
+  await related.scrollIntoViewIfNeeded();
+
+  // 站內連結、重新整理與整頁換掉之後返回，都回到原來的位置
+  await related.click();
+  await expect(page).toHaveURL(/moon-landings/);
+  await page.goBack();
+  await expect(related).toBeInViewport();
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(related).toBeInViewport();
+  await page.goto("/robots.txt");
+  await page.goBack({ waitUntil: "networkidle" });
+  await expect(related).toBeInViewport();
+
+  // 換城市是新的一筆瀏覽紀錄，也要記得展開的月份
+  const city = page.getByRole("combobox", { name: "今天以哪個城市為準" });
+  await city.selectOption("los-angeles");
+  await expect(page).toHaveURL(/city=los-angeles/);
+  await related.scrollIntoViewIfNeeded();
+  await related.click();
+  await expect(page).toHaveURL(/moon-landings/);
+  await page.goBack();
+  await expect(related).toBeInViewport();
+
+  // 網址帶月份時重新整理，停在原來的位置
+  await page
+    .getByRole("navigation", { name: "月份" })
+    .getByRole("link", { name: "7月", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#month-7$/);
+  await related.scrollIntoViewIfNeeded();
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(related).toBeInViewport();
+
+  // 換日期時只展開標示的那個月
+  await page.getByLabel("查哪一天").fill("2026-07-20");
+  await expect(page.locator("details[data-month][open]")).toHaveCount(1);
+  await expect(landing).toBeVisible();
+
+  // 收合的月份也印得出來
+  const hidden = page.locator('[data-month="3"] time').first();
+  expect(await hidden.evaluate((time) => time.checkVisibility())).toBe(false);
+  await page.emulateMedia({ media: "print" });
+  expect(await hidden.evaluate((time) => time.checkVisibility())).toBe(true);
 });
 
 test("history_uses_city_date", async ({ page }) => {

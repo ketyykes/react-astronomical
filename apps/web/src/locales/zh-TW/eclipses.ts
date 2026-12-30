@@ -352,6 +352,7 @@ export default {
     },
     // 環食沒有食既與生光，改用這兩個名稱
     ring: { totalBegin: "環食始", totalEnd: "環食終" },
+    past: "這一次已經過了，以下留著當時的資料。",
     // 開頭答案之後的補充
     highlights: {
       total: "全食最久的地方在{{name}}，約 {{duration}}；<path>看全食帶經過哪裡</path>。",
@@ -380,6 +381,7 @@ export default {
       note: "以{{city}}當地時間表示。初虧是開始缺角，食既到生光之間是全食，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",
       noteAnnular:
         "以{{city}}當地時間表示。初虧是開始缺角，環食始到環食終之間看得到一圈光環，食甚是最深的時候，復圓是恢復原狀。仰角 0 度在地平線，90 度在頭頂。",
+      notePast: "{{city}}看不到，因此列出全球的時刻。",
       noteNotVisible: "{{city}}看不到，因此列出全球的時刻，收看網路直播時可以對照。",
       phase: "階段",
       localTime: "當地時刻",

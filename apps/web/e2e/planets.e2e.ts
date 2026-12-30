@@ -41,11 +41,19 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
   }
 
   // 開頭先說結論，再說明有哪些行星
-  expect(getOutlook((await response!.text()).toString())[0]).toMatch(/^(今晚|現在|天快亮了).+/);
+  const outlook = getOutlook((await response!.text()).toString());
+  expect(outlook[0]).toMatch(/^(今晚|現在|天快亮了).+/);
   const answer = page.getByText(/^\d+月\d+日這一晚，(台北的天空有|在台北用肉眼看不到)/);
+  const names = Object.values(visible).flat();
+  if ((await answer.count()) === 0) {
+    // 夜裡由預告逐一說明現在與接下來的行星，不再重複
+    for (const name of names) expect(outlook.join(""), name).toContain(name);
+    await context.close();
+    return;
+  }
   // 需要雙筒望遠鏡的只列在清單
   await expect(answer).not.toContainText(/天王星|海王星/);
-  const count = Object.values(visible).flat().length;
+  const count = names.length;
   if (count === 0) {
     await expect(answer).toContainText("看不到任何一顆行星");
   } else {
@@ -197,9 +205,7 @@ test("planets_follow_selected_city", async ({ page }) => {
     await expect(page).toHaveURL("/planets?city=tokyo", { timeout: 1000 });
   }).toPass();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^東京/);
-  await expect(
-    page.getByText(/^\d+月\d+日這一晚，(東京的天空有|在東京用肉眼看不到)/),
-  ).toBeVisible();
+  await expect(page.getByText("時刻是東京當地時間。").first()).toBeVisible();
   // 假來源讓東京整晚陰天，結論也跟著換
   await expect(page.getByTestId("outlook")).toContainText(/多半看不到|天快亮了/);
   expect(await items.allTextContents()).not.toEqual(taipeiTexts);

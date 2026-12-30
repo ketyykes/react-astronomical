@@ -53,7 +53,10 @@ export const LARGE_APPROACHES_CHECKED_ON = "2026-12-30";
 
 export type LargeApproach = (typeof LARGE_APPROACHES)[number];
 
-/** 還沒過去的大型掠過 */
+// 最接近的時刻之後，當天晚上仍是最好的觀賞時機
+const VIEWING_MS = 18 * 3_600_000;
+
+/** 還沒過去的大型掠過，包含當晚還看得到的 */
 export function getLargeApproaches(now: Date): LargeApproach[] {
-  return LARGE_APPROACHES.filter(({ time }) => Date.parse(time) > now.getTime());
+  return LARGE_APPROACHES.filter(({ time }) => Date.parse(time) + VIEWING_MS > now.getTime());
 }

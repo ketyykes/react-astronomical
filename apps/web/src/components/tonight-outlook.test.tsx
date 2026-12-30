@@ -298,3 +298,9 @@ test("outlook_text_reads_well", { timeout: 30_000 }, () => {
     }
   }
 });
+
+test("outlook_keeps_planets_that_just_got_too_low", () => {
+  // 火星的時段剛結束，高度還差一點才到「太低」的門檻
+  const [text] = render({ now: "2027-03-08T09:52:00Z", city: "new-york", clouds: null });
+  expect(text).toContain("木星和火星已經太低");
+});

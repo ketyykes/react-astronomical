@@ -266,7 +266,10 @@ function getFacts(eclipse: Eclipse): EclipseFacts | null {
   };
 }
 
-/** 所選城市看不到這次時，之後第一次看得到的同一類食；資料到 2050 年，沒有時為 null */
+// 日月食從頭到尾最長約 6 個多小時，食甚後過了這麼久，全球都結束了
+const ECLIPSE_HALF_MS = 3.5 * 3_600_000;
+
+/** 所選城市看不到這次或已經過了時，之後第一次看得到的同一類食；資料到 2050 年，沒有時為 null */
 function getNextVisible(eclipse: Eclipse, city: City, now: Date) {
   // 過去的食從現在找，才不會說已經過去的那次是下一次
   const from = new Date(Math.max(Date.parse(eclipse.peak), now.getTime()));
@@ -282,6 +285,7 @@ export function getEclipseDetails(eclipse: Eclipse, city: City, now = new Date()
   const { previous, next } = getAdjacentEclipses(eclipse.slug);
   const view = getView(eclipse, city);
   const cities = getCityVisibilities(eclipse);
+  const isPast = now.getTime() > Date.parse(eclipse.peak) + ECLIPSE_HALF_MS;
 
   return {
     eclipse: getSummary(eclipse),
@@ -290,7 +294,8 @@ export function getEclipseDetails(eclipse: Eclipse, city: City, now = new Date()
     cities,
     elsewhere: getElsewhere(eclipse, cities),
     facts: getFacts(eclipse),
-    nextVisible: view ? null : getNextVisible(eclipse, city, now),
+    isPast,
+    nextVisible: view && !isPast ? null : getNextVisible(eclipse, city, now),
     previous: previous && getSummary(previous),
     next: next && getSummary(next),
   };

@@ -166,10 +166,12 @@ function getPlanetsText(
     return t(verdict === "cloudy" ? "planets.cloudy" : "planets.tonight", { planets: names });
   }
 
-  const getInState = (state: PlanetState) =>
-    nakedEye.filter(({ current }) => current?.state === state);
+  const getInState = (...states: PlanetState[]) =>
+    nakedEye.filter(({ current }) => current && states.includes(current.state));
   const getClause = (state: "low" | "set") => {
-    const names = getInState(state).map(getName);
+    // 時段的結尾取整到分，剛過結尾時高度可能還沒低到門檻
+    const planets = state === "low" ? getInState("low", "bright") : getInState(state);
+    const names = planets.map(getName);
     return names.length > 0
       ? [t(`planets.now.${state}`, { count: names.length, planets: formatList(names) })]
       : [];

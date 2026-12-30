@@ -52,3 +52,11 @@ test("taiwan_satellite_follows_the_schedule", () => {
   const other = createLaunch("Transporter 190", "2027-02-20T00:00:00Z");
   expect(getStatus([other])).toEqual({ kind: "unlisted" });
 });
+
+test("taiwan_satellite_stops_promising_the_old_target", () => {
+  const after = new Date("2027-03-02T00:00:00Z");
+  expect(getTaiwanSatellite(null, after)).toEqual({ kind: "overdue" });
+  expect(
+    getTaiwanSatellite(createLaunchSchedule({ launches: [], updatedAt: after }, after), after),
+  ).toEqual({ kind: "overdue" });
+});

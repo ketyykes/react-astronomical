@@ -154,7 +154,10 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         <div>
           <div className="space-y-3">
             {outlook && <TonightOutlook outlook={outlook} planets={planets} city={city} />}
-            <PlanetsAnswer night={night} now={now} isHeadline={!outlook} city={city} />
+            {/* 夜裡的預告已經逐一說了現在與接下來的行星，不再重複 */}
+            {outlook?.stage !== "during" && (
+              <PlanetsAnswer night={night} now={now} isHeadline={!outlook} city={city} />
+            )}
           </div>
           <div className="mt-3 flex flex-col items-start">
             <Link to={getCityPath(outlook ? "/sky" : `/sky?date=${date}`)} className={LINK_CLASS}>

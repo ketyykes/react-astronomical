@@ -42,6 +42,8 @@ export default {
     title: "整年的大事",
     note: "日期一律是世界時（UTC），和常見的日期不同時，會在說明裡寫出來。收錄的是探索太空的里程碑與重要的天文發現，不是每一次發射。",
     months: "月份",
+    count_one: "{{count}} 則",
+    count_other: "{{count}} 則",
     today: "今天",
     selected: "這一天",
     nearest: "最近的一則",
