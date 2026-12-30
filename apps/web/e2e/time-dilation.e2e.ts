@@ -137,6 +137,30 @@ test("slider_change_does_not_cancel_navigation", async ({ page }) => {
   await expect(slider).toBeHidden();
 });
 
+test("slider_change_does_not_cancel_navigation_on_slow_devices", async ({ page }) => {
+  await page.goto("/time-dilation");
+  const slider = page.getByRole("slider", { name: "速度" });
+  await slider.press("ArrowRight");
+  await expect(page).toHaveURL(/beta=/);
+  await page.route(/\/moon\.data/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+
+  // 畫面忙碌時，寫入網址的計時會比「正在換頁」的畫面更新先到
+  await slider.press("ArrowRight");
+  await page.evaluate(() => {
+    document.querySelector<HTMLAnchorElement>('a[href^="/moon"]')!.click();
+    // 先讓換頁開始，再占用主執行緒超過寫入的延遲
+    setTimeout(() => {
+      const end = performance.now() + 500;
+      while (performance.now() < end);
+    }, 0);
+  });
+  await expect(page).toHaveURL(/\/moon/);
+  await expect(slider).toBeHidden();
+});
+
 test("dilation_status_stays_after_returning_to_initial_value", async ({ page }) => {
   await page.goto("/time-dilation?beta=0.99");
   const slider = page.getByRole("slider", { name: "速度" });

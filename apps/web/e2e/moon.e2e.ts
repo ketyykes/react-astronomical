@@ -295,3 +295,20 @@ test("approach_opens_the_sky", async ({ page }) => {
   const [, date, time] = moment.match(/^(?:\d{4}年)?(\d+月\d+日) (\d\d:\d\d)$/)!;
   await expect(page.getByRole("heading", { level: 1 })).toContainText(`${date} ${time}`);
 });
+
+test("city_chosen_before_hydration_is_kept", async ({ page }) => {
+  // 程式碼還沒載入完就換城市，載入後要照著選擇，不可還原成原本的城市
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\.(js|mjs|ts|tsx)(\?|$)|\/@id\/|\/@vite|\/node_modules\//, async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto("/moon", { waitUntil: "commit" });
+  await page.getByLabel("觀測城市").selectOption("tokyo");
+  release();
+  await expect(page).toHaveURL(/\/moon\?city=tokyo/);
+  await expect(page.getByLabel("觀測城市")).toHaveValue("tokyo");
+});
