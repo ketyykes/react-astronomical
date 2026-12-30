@@ -11,7 +11,6 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/future-missions";
 import "@/locales/texts/landings";
-import "@/locales/texts/moon";
 import "@/locales/texts/moon-landings";
 
 import type { Route } from "./+types/route";

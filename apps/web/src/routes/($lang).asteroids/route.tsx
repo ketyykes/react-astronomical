@@ -8,7 +8,6 @@ import { getLargeApproaches } from "@/lib/asteroids/large-approaches";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/asteroids";
-import "@/locales/texts/planets";
 
 import type { Route } from "./+types/route";
 import { ApophisSection } from "./components/apophis-section";
