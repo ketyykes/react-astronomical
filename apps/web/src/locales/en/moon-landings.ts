@@ -16,6 +16,11 @@ export default {
   list: "Moon landings",
   faq: {
     title: "Common questions",
+    who: {
+      question: "How many people have walked on the Moon, and which countries have landed there?",
+      answer:
+        "<walked>Twelve people have walked on the Moon</walked>, all of them on the six Apollo landings from 1969 to 1972. Counting robotic missions, <nations>five countries have made soft landings: the Soviet Union, the United States, China, India and Japan</nations>. Private American companies have also landed a few times since 2024.",
+    },
     nearSide: {
       question: "Why are most landing sites on the near side?",
       answer:

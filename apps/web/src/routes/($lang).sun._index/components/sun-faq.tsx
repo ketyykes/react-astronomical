@@ -1,4 +1,5 @@
 import { FaqSection } from "@/components/faq-section";
+import { useLocale } from "@/hooks/use-locale";
 
 const USNO_DEFINITIONS = "https://aa.usno.navy.mil/faq/RST_defs";
 
@@ -19,6 +20,14 @@ const QUESTIONS = {
   solstice: { usno: "https://aa.usno.navy.mil/faq/rs_solstices" },
 };
 
+// 英文版換成同一份資料的英文頁
+const ENGLISH_QUESTIONS = {
+  ...QUESTIONS,
+  firstLight: { museum: USNO_DEFINITIONS },
+  definition: { ...QUESTIONS.definition, hko: QUESTIONS.definition.hko.replace("/tc/", "/en/") },
+};
+
 export function SunFaq() {
-  return <FaqSection namespace="sun" questions={QUESTIONS} />;
+  const { locale } = useLocale();
+  return <FaqSection namespace="sun" questions={locale === "en" ? ENGLISH_QUESTIONS : QUESTIONS} />;
 }

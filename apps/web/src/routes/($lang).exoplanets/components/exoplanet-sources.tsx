@@ -24,6 +24,7 @@ export function ExoplanetSources({ date }: { date: string }) {
             components={{
               archive: <SourceLink href="https://exoplanetarchive.ipac.caltech.edu/" />,
               composite: <SourceLink href="https://doi.org/10.26133/NEA13" />,
+              luhman: <SourceLink href="https://doi.org/10.1002/asna.20230158" />,
             }}
           />
         </p>

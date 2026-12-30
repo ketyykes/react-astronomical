@@ -4,11 +4,14 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
+import { useLocale } from "@/hooks/use-locale";
 import { parseCalendarYear } from "@/lib/astronomy/year-events";
-import { MOON_SOURCES } from "@/lib/moon-sources";
+import { getMoonSources } from "@/lib/moon-sources";
 
 export function MoonYearSources({ year }: { year: number }) {
   const { t } = useTranslation("moon-year");
+  const { locale } = useLocale();
+  const sources = getMoonSources(locale);
   const getCityPath = useCityPath();
   const createLink = (path: string) => (
     <Link
@@ -17,9 +20,9 @@ export function MoonYearSources({ year }: { year: number }) {
     />
   );
   const components = {
-    engine: <SourceLink href={MOON_SOURCES.engine} />,
-    almanac: <SourceLink href={MOON_SOURCES.almanac} />,
-    hko: <SourceLink href={MOON_SOURCES.hko} />,
+    engine: <SourceLink href={sources.engine} />,
+    almanac: <SourceLink href={sources.almanac} />,
+    hko: <SourceLink href={sources.hko} />,
     moon: createLink("/moon"),
     eclipses: createLink("/eclipses"),
     calendar: createLink(`/calendar/${year}`),

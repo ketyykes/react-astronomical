@@ -88,7 +88,7 @@ test("night_visibility_answers_first", () => {
     /^first quarter, visible from dusk until it sets at 00:5\d the next day\.$/,
   );
   expect(render("", en).answer).toMatch(
-    /In the Chinese lunar calendar it is day 22 of month 11\. Right now \(20:00\) the Moon is below the horizon and 5\d% lit\.\|/,
+    /Right now \(20:00\) the Moon is below the horizon and 5\d% lit\. In the Chinese lunar calendar it is day 22 of month 11\.\|/,
   );
 });
 

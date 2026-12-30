@@ -7,7 +7,7 @@ export default {
     probes: "Deep space missions in the next few years",
     launches: "Major missions in the next few years",
   },
-  note: "Highlights only. Dates are targets given by each organisation, and space missions often slip. Checked on {{date}}.",
+  note: "Highlights only. Dates are targets given by each organization, and space missions often slip. Checked on {{date}}.",
   source: "Source",
   more: {
     moon: "More missions to the Moon",
@@ -15,7 +15,7 @@ export default {
     probes: "More deep space missions",
   },
   omitted: {
-    mars: "The plan by NASA and Europe to bring back the samples collected by Perseverance <msr>has been cancelled</msr>.",
+    mars: "The plan by NASA and Europe to bring back the samples collected by Perseverance <msr>has been canceled</msr>.",
     probes:
       "NASA’s two Venus missions, DAVINCI and VERITAS, are not listed because their official pages give no launch date.",
   },
@@ -53,7 +53,7 @@ export default {
     "artemis-iii": {
       name: "Artemis III",
       when: "June 2027 at the earliest",
-      text: "Four NASA and ESA astronauts practise docking with lunar landers in Earth orbit. It does not go to the Moon.",
+      text: "Four NASA and ESA astronauts practice docking with lunar landers in Earth orbit. It does not go to the Moon.",
     },
     "artemis-iv": {
       name: "Artemis IV",
@@ -163,7 +163,7 @@ export default {
     viper: {
       name: "VIPER",
       when: "Late 2027",
-      text: "NASA’s rover, carried to the south pole by a Blue Moon lander to look for water ice. It was cancelled for a time and then revived.",
+      text: "NASA’s rover, carried to the south pole by a Blue Moon lander to look for water ice. It was canceled for a time and then revived.",
     },
   },
 } satisfies typeof zhTW;

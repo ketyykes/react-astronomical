@@ -4,7 +4,7 @@ import { getPosition } from "../src/routes/($lang).exoplanets/chart-scale";
 import { expectSection } from "./fixtures/navigation";
 
 const ANSWER =
-  "截至 2026年12月28日，已確認的系外行星有 6,488 顆。離地球最近的是比鄰星 b，距離 4.24 光年。";
+  "截至 2026年12月30日，已確認的系外行星有 6,488 顆。離地球最近的是比鄰星 b，距離 4.24 光年。";
 const NEAREST = "離地球最近的系外行星";
 const SIMILAR = "大小與星光最接近地球的行星";
 const NOTABLE = "有代表性的行星";
@@ -329,7 +329,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
       "/exoplanets",
       "常見問題",
       "資料來源",
-      "2026年12月28日",
+      "2026年12月30日",
       [
         ["系外行星是怎麼找到的？", /^大多是看恆星有沒有定期變暗。/],
         ["「候選」和「已確認」差在哪裡？", /^候選行星是看起來很像/],
@@ -342,7 +342,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
       "/en/exoplanets",
       "Common questions",
       "Sources",
-      "December 28, 2026",
+      "December 30, 2026",
       [
         ["How are exoplanets found?", /^Mostly by watching for stars that dim/],
         [

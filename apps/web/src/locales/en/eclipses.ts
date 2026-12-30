@@ -164,23 +164,22 @@ export default {
       lunarRise: "It is already under way when the Moon rises at {{time}}",
     },
     end: {
-      finish: "it ends at {{time}}",
-      solarSet: "it is still in progress at sunset ({{time}})",
-      lunarSet: "it is still in progress when the Moon sets at {{time}}",
+      finish: "ends at {{time}}",
+      solarSet: "is still in progress at sunset ({{time}})",
+      lunarSet: "is still in progress when the Moon sets at {{time}}",
     },
     best: {
-      solarTotal: "it peaks at {{time}} with the Sun completely covered for about {{duration}}",
-      solarAnnular: "it peaks at {{time}} with a ring of sunlight for about {{duration}}",
-      solarPartial: "it is deepest at {{time}} with about {{percent}}% of the Sun covered",
-      solarSunrise: "it is deepest right then with about {{percent}}% of the Sun covered",
-      solarSunset: "it is deepest just before sunset with about {{percent}}% of the Sun covered",
-      lunarTotal: "it peaks at {{time}} with about {{duration}} of totality in view",
+      solarTotal: "peaks at {{time}} with the Sun completely covered for about {{duration}}",
+      solarAnnular: "peaks at {{time}} with a ring of sunlight for about {{duration}}",
+      solarPartial: "peaks at {{time}} with about {{percent}}% of the Sun covered",
+      solarSunrise: "is deepest right then with about {{percent}}% of the Sun covered",
+      solarSunset: "is deepest just before sunset with about {{percent}}% of the Sun covered",
+      lunarTotal: "peaks at {{time}} with about {{duration}} of totality in view",
       lunarTotalCut: "about {{duration}} of totality is in view",
       lunarTotalMissed:
         "the Moon is below the horizon during totality, so you only see the partial phase, with at most about {{percent}}% of the Moon inside Earth's umbra",
-      lunarPartial:
-        "it is deepest at {{time}} with about {{percent}}% of the Moon inside Earth's umbra",
-      lunarPenumbral: "it is deepest at {{time}}",
+      lunarPartial: "peaks at {{time}} with about {{percent}}% of the Moon inside Earth's umbra",
+      lunarPenumbral: "peaks at {{time}}",
       lunarPartialCut:
         "the Moon is below the horizon at the deepest point, so you see at most about {{percent}}% of it inside Earth's umbra",
       lunarPenumbralCut: "the Moon is below the horizon at the deepest point",
@@ -379,6 +378,26 @@ export default {
       },
     },
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
+    // 開頭答案之後的補充
+    highlights: {
+      total:
+        "Totality lasts longest {{name}}, at about {{duration}}; <path>see where the path goes</path>.",
+      annular:
+        "The ring lasts longest {{name}}, at about {{duration}}; <path>see where the path goes</path>.",
+      century:
+        "The news often calls it <space>the eclipse of the century</space>: no total eclipse seen from a continent will last longer until 2114. The one on July 22, 2009 was in fact longer, but only a few small Pacific islands saw it at that length.",
+      next: {
+        solar:
+          "The next solar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>.",
+        lunar:
+          "The next lunar eclipse you can clearly see from {{city}} is the <eclipse>{{name}}</eclipse>.",
+        // 當地看到的類型不同時
+        solarLocal:
+          "The next solar eclipse you can see from {{city}} is the <eclipse>{{name}}</eclipse>, a {{kind}} there.",
+        lunarLocal:
+          "The next lunar eclipse you can clearly see from {{city}} is the <eclipse>{{name}}</eclipse>, a {{kind}} there.",
+      },
+    },
     phases: {
       title: "Times of each phase",
       live: "To watch online, <live>timeanddate streams most eclipses</live>; the page lists which ones are coming up.",

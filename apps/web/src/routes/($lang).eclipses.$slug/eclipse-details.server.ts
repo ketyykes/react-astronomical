@@ -1,8 +1,15 @@
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 
 import type { Eclipse, LunarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
-import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
-import { getAdjacentEclipses } from "@/lib/astronomy/eclipses.server";
+import {
+  getLocalEclipse,
+  getVisibleLunarObscuration,
+} from "@/lib/astronomy/eclipse-simulation.server";
+import {
+  getAdjacentEclipses,
+  getNextVisibleLunarEclipse,
+  getNextVisibleSolarEclipse,
+} from "@/lib/astronomy/eclipses.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
 import {
   type EclipseType,
@@ -259,8 +266,19 @@ function getFacts(eclipse: Eclipse): EclipseFacts | null {
   };
 }
 
+/** 所選城市看不到這次時，之後第一次看得到的同一類食；資料到 2050 年，沒有時為 null */
+function getNextVisible(eclipse: Eclipse, city: City, now: Date) {
+  // 過去的食從現在找，才不會說已經過去的那次是下一次
+  const from = new Date(Math.max(Date.parse(eclipse.peak), now.getTime()));
+  const next =
+    eclipse.type === "solar"
+      ? getNextVisibleSolarEclipse(from, city.id)
+      : getNextVisibleLunarEclipse(from, city.id);
+  return next && { eclipse: getSummary(next), localType: getLocalEclipse(next, city.id) };
+}
+
 /** 專頁需要的全部資料，時刻與仰角以所選城市為準 */
-export function getEclipseDetails(eclipse: Eclipse, city: City) {
+export function getEclipseDetails(eclipse: Eclipse, city: City, now = new Date()) {
   const { previous, next } = getAdjacentEclipses(eclipse.slug);
   const view = getView(eclipse, city);
   const cities = getCityVisibilities(eclipse);
@@ -272,6 +290,7 @@ export function getEclipseDetails(eclipse: Eclipse, city: City) {
     cities,
     elsewhere: getElsewhere(eclipse, cities),
     facts: getFacts(eclipse),
+    nextVisible: view ? null : getNextVisible(eclipse, city, now),
     previous: previous && getSummary(previous),
     next: next && getSummary(next),
   };

@@ -36,6 +36,7 @@ export default {
       future: "這一天還沒到。可以選 {{first}}到 {{last}}。",
     },
   },
+  historyLink: "看 {{date}}發生過哪些太空大事",
   summary: {
     moment: "這是 {{date}}{{weekday}} {{time}} 的星空。",
     lateDarkness: "晚上 9 點天還沒暗，所以畫的是剛天黑的時候。",

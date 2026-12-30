@@ -1,6 +1,10 @@
 import { FaqSection } from "@/components/faq-section";
 
 const QUESTIONS = {
+  who: {
+    walked: "https://www.space.com/how-many-people-have-walked-on-the-moon",
+    nations: "https://en.wikipedia.org/wiki/Moon_landing",
+  },
   nearSide: {
     relay:
       "https://www.nasa.gov/news-release/nasa-picks-firefly-aerospace-for-robotic-delivery-to-far-side-of-moon/",

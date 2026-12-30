@@ -189,7 +189,7 @@ export default {
       "alpha-capricornids":
         "The Alpha Capricornids are few in number, but they are slow and now and then produce a very bright fireball. They peak at almost the same time as the Southern Delta Aquariids, so you can watch both on one night.",
       perseids:
-        "The Perseids are the favourite summer shower of the northern hemisphere, with high numbers and frequent bright fireballs. They come from dust left by Comet Swift-Tuttle, which last passed the Sun in 1992.",
+        "The Perseids are the favorite summer shower of the northern hemisphere, with high numbers and frequent bright fireballs. They come from dust left by Comet Swift-Tuttle, which last passed the Sun in 1992.",
       draconids:
         "The Draconids usually bring only a few meteors per hour, but they burst into activity in rare years: 1933 and 1946 brought storms of thousands per hour, 2011 about 300 and 2018 about 150. Their radiant is highest at nightfall, so watch as soon as it gets dark.",
       "southern-taurids":

@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vite-plus/test";
 
+import type { Locale } from "@/i18n/config";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
@@ -18,10 +19,10 @@ import EclipseDetail from "./route";
 
 const TOTAL = "total-solar-eclipse-2027-08-02";
 
-function render(slug: string, cityId: string) {
+function render(slug: string, cityId: string, locale: Locale = "zh-TW") {
   const i18n = i18next.createInstance();
   void i18n.use(initReactI18next).init({
-    lng: "zh-TW",
+    lng: locale,
     resources,
     interpolation: { escapeValue: false },
     initAsync: false,
@@ -32,13 +33,13 @@ function render(slug: string, cityId: string) {
   const loaderData = {
     ...details,
     city,
-    map: getEclipseMapView(slug, "zh-TW"),
+    map: getEclipseMapView(slug, locale),
     simulation: getEclipseSimulation(eclipse, city),
     totalityCities: getTotalityCities(slug),
-    page: getPageMeta(i18n.getFixedT("zh-TW", "eclipses"), "zh-TW", details.eclipse, details.facts),
+    page: getPageMeta(i18n.getFixedT(locale, "eclipses"), locale, details.eclipse, details.facts),
   };
   const props = { loaderData } as unknown as ComponentProps<typeof EclipseDetail>;
-  const path = `/eclipses/${slug}`;
+  const path = `${locale === "en" ? "/en" : ""}/eclipses/${slug}`;
   const router = createMemoryRouter([{ path, element: <EclipseDetail {...props} /> }], {
     initialEntries: [`${path}?city=${cityId}`],
   });
@@ -88,4 +89,32 @@ test("totality_cities_are_listed", () => {
   expect(text).toMatch(/摩洛哥丹吉爾 08:4\d 8月2日/);
   expect(text).toMatch(/西班牙加的斯 10:4\d 8月2日 2 分 \d+ 秒 37°/);
   expect(render("annular-solar-eclipse-2030-06-01", "taipei").text).not.toContain("全食帶裡的城市");
+});
+
+test("answer_tells_where_and_when_to_see_one", () => {
+  const taipei = render(TOTAL, "taipei").text;
+  expect(taipei).toMatch(/全食最久的地方在埃及路克索附近，約 6 分 23 秒/);
+  expect(taipei).toContain("世紀日食");
+  expect(taipei).toMatch(/台北下一次看得到的日食是 2030年6月1日日環食 ，在當地是日偏食。/);
+  // 看得到的城市不寫下一次
+  expect(render(TOTAL, "london").text).not.toContain("下一次看得到");
+  expect(render("annular-solar-eclipse-2027-02-06", "taipei").text).not.toContain("世紀日食");
+});
+
+test("past_eclipse_points_to_a_future_one", () => {
+  const eclipse = findEclipse("annular-solar-eclipse-2026-02-17")!;
+  const getNext = (now: string) =>
+    getEclipseDetails(eclipse, resolveCity("london"), new Date(now)).nextVisible?.eclipse.slug;
+  expect(getNext("2026-01-01T00:00:00Z")).toBe("total-solar-eclipse-2026-08-12");
+  expect(getNext("2026-12-30T00:00:00Z")).toBe("total-solar-eclipse-2027-08-02");
+});
+
+test("english_sentences_keep_their_subject", () => {
+  // 主詞換成月亮或全食的時間時，後面要有 it
+  expect(render("penumbral-lunar-eclipse-2027-02-20", "taipei", "en").text).toMatch(
+    /the Moon is below the horizon at the deepest point, and it is still in progress when the Moon sets/,
+  );
+  expect(render("total-lunar-eclipse-2028-12-31", "taipei", "en").text).toMatch(
+    /It starts at 23:07 .* peaks at 00:52 .* and ends at 02:37\./,
+  );
 });

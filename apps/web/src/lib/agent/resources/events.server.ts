@@ -110,7 +110,7 @@ export const events = defineResource({
             .number()
             .optional()
             .describe(
-              "Conjunctions: angle between the two planets at peakTime. Moon approaches: angle from the centre of the Moon; below about 0.25 the Moon hides the planet",
+              "Conjunctions: angle between the two planets at peakTime. Moon approaches: angle from the center of the Moon; below about 0.25 the Moon hides the planet",
             ),
         }),
       )

@@ -110,7 +110,7 @@ export default {
     delay: {
       question: "Why does the Moon rise later every day?",
       answer:
-        "The Moon rises about 50 minutes later each day because it moves east along its orbit, so after one full rotation Earth has to keep turning for a while to catch up. That is why the Moon is somewhere else at the same time each night. A new moon rises and sets with the Sun, so you can't see it all night; a full moon rises around sunset and sets around sunrise; a few days later you have to wait until midnight. In Taiwan the delay is about 30 to 70 minutes a day, and it varies more the farther you are from the equator.",
+        "The Moon rises about 50 minutes later each day because it moves east along its orbit, so after one full rotation Earth has to keep turning for a while to catch up. That is why the Moon is somewhere else at the same time each night. A new moon rises and sets with the Sun, so you can't see it all night; a full moon rises around sunset and sets around sunrise; a few days later you have to wait until midnight. The delay ranges from about 30 to 70 minutes a day in the subtropics, and it varies more the farther you are from the equator.",
     },
     daytime: {
       question: "Why can I see the Moon during the day?",

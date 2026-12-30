@@ -145,7 +145,7 @@ export default {
     danger: {
       question: "How big does an asteroid have to be to be dangerous?",
       answer:
-        "About 50 meters or more. <facts>At 50 meters it can devastate a local area, and at 1 km it would affect the whole world</facts>. <burn>Those under 25 meters mostly burn up in the atmosphere</burn>, but the shock wave can still hurt people. <chelyabinsk>The one that exploded over Chelyabinsk, Russia, in 2013 was the size of a house</chelyabinsk>. It shattered windows and injured hundreds.",
+        "About 50 meters or more. <facts>At 50 meters it can devastate a local area, and at 1 km it would affect the whole world</facts>. <burn>Those under 25 meters mostly burn up in the atmosphere</burn>, but the shock wave can still hurt people. <chelyabinsk>The one that exploded over Chelyabinsk, Russia, in 2013 was the size of a house</chelyabinsk>. It shattered windows, and <injured>about 1,500 people sought medical care</injured>.",
     },
     discovery: {
       question: "How are asteroids discovered?",

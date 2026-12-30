@@ -5,7 +5,7 @@ import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { BirthdaySky } from "@/lib/astronomy/birthday.server";
 import type { City } from "@/lib/cities";
-import { formatFullDate, formatTime, getFormatter } from "@/lib/format-time";
+import { formatDate, formatFullDate, formatTime, getFormatter } from "@/lib/format-time";
 
 /** 星圖的文字版：時刻、月相、看得到的行星，以及太陽所在的星座 */
 export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
@@ -61,6 +61,14 @@ export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
             ),
           }}
         />
+      </p>
+      <p>
+        <Link
+          to={getCityPath(`/history?date=${sky.date}`)}
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("birthday:historyLink", { date: formatDate(birthday, locale, "UTC") })}
+        </Link>
       </p>
     </>
   );

@@ -16,6 +16,9 @@ const QUESTIONS = {
   },
   noodle: { noodle: NASA_QUESTIONS, stellar: NASA_FALL },
   outside: { frozen: NASA_FALL, dilation: "/time-dilation?mode=gravity" },
+  nearest: {
+    cfa: "https://cfa.harvard.edu/index.php/news/astronomers-discover-closest-black-hole-earth",
+  },
   sun: {
     mass: NASA_TYPES,
     dwarf: "https://science.nasa.gov/sun/facts/",

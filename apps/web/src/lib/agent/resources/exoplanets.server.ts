@@ -6,7 +6,12 @@ import { EXOPLANET_HIGHLIGHTS } from "@/lib/exoplanets/highlights.server";
 
 const planetSchema = z.object({
   name: z.string().describe("Name in the NASA Exoplanet Archive"),
-  distanceLightYears: z.number().nullable(),
+  distanceLightYears: z
+    .number()
+    .nullable()
+    .describe(
+      "For five planets (GJ 411 b, HD 95735 c, GJ 273 b, GJ 273 c and Gl 725 B c) it is derived from the parallax because the distance column of the archive disagrees with it; Luhman 16 b has none in the archive and uses a published parallax",
+    ),
   radiusEarths: z.number().nullable().describe("Radius, Earth = 1"),
   isRadiusEstimated: z
     .boolean()

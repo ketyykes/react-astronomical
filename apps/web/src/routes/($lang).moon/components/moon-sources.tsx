@@ -4,15 +4,18 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
-import { MOON_SOURCES } from "@/lib/moon-sources";
+import { useLocale } from "@/hooks/use-locale";
+import { getMoonSources } from "@/lib/moon-sources";
 
 export function MoonSources() {
   const { t } = useTranslation("moon");
+  const { locale } = useLocale();
+  const sources = getMoonSources(locale);
   const getCityPath = useCityPath();
   const components = {
-    engine: <SourceLink href={MOON_SOURCES.engine} />,
-    almanac: <SourceLink href={MOON_SOURCES.almanac} />,
-    hko: <SourceLink href={MOON_SOURCES.hko} />,
+    engine: <SourceLink href={sources.engine} />,
+    almanac: <SourceLink href={sources.almanac} />,
+    hko: <SourceLink href={sources.hko} />,
     stargazing: (
       <Link
         to={getCityPath("/stargazing")}

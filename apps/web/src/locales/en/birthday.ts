@@ -28,7 +28,7 @@ export default {
     },
     star: {
       title: "Your birthday star",
-      text: "There is a star whose light, reaching us now, set out soon after you were born.",
+      text: "One star is just the right distance away: the light we see from it today left soon after you were born.",
     },
   },
   form: {
@@ -43,6 +43,7 @@ export default {
       future: "That day hasn't come yet. Enter a date from {{first}} to {{last}}.",
     },
   },
+  historyLink: "See what happened in space on {{date}}",
   summary: {
     moment: "This is the sky at {{time}} on {{weekday}}, {{date}}.",
     lateDarkness: "It was still light at 9 pm, so the chart shows the moment it got dark.",

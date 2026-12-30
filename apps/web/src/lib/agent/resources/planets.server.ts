@@ -55,7 +55,7 @@ const period = {
     .enum(["evening", "midnight", "allNight", "morning"])
     .optional()
     .describe(
-      "Part of the night of the visible window: allNight covers at least 80% of the dark hours; midnight rises after dark, sets before dawn and spans the middle of the night; otherwise evening or morning by which half of the night the window is centred in",
+      "Part of the night of the visible window: allNight covers at least 80% of the dark hours; midnight rises after dark, sets before dawn and spans the middle of the night; otherwise evening or morning by which half of the night the window is centered in",
     ),
 };
 
@@ -233,7 +233,7 @@ export const planets = defineResource({
           name: z.string(),
           date: z.iso.date().describe("The night that starts on this local date"),
           time: timeSchema.describe("Closest while both can be seen that night"),
-          separationDegrees: z.number().describe("From the centre of the Moon, seen from the city"),
+          separationDegrees: z.number().describe("From the center of the Moon, seen from the city"),
           side: moonSideSchema.nullable(),
           moonIlluminationFraction: z.number(),
           isHiddenByMoon: z.boolean().describe("The Moon covers the planet at that time"),

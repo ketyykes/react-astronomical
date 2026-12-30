@@ -17,7 +17,7 @@ export const probes = defineResource({
   toolName: "get_deep_space_probes",
   title: "Deep space probes",
   description:
-    "Current distance, one-way signal time and speed of Voyager 1, Voyager 2, Pioneer 10, Pioneer 11 and New Horizons. Use it for where these probes are now or how far they have travelled. Positions are interpolated from JPL data, not live telemetry.",
+    "Current distance, one-way signal time and speed of Voyager 1, Voyager 2, Pioneer 10, Pioneer 11 and New Horizons. Use it for where these probes are now or how far they have traveled. Positions are interpolated from JPL data, not live telemetry.",
   input: commonInput,
   output: z.object({
     probes: z

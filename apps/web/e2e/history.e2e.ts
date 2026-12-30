@@ -22,7 +22,7 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("太空史上的今天");
   const { isToday, events } = getExpected("taipei");
   const answer = page.getByTestId("history-answer");
-  await expect(answer).toContainText(isToday ? "年的今天" : /\d+月\d+日沒有收錄的大事/);
+  await expect(answer).toContainText(isToday ? "年的今天" : /離今天最近的太空大事在 \d+ 天/);
   await expect(answer.getByRole("link", { name: events[0].text["zh-TW"].title })).toHaveAttribute(
     "href",
     `#${events[0].id}`,
@@ -37,7 +37,9 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   );
   await expect(year).toContainText("世界時");
   // 今天或下一則標示出來
-  await expect(page.locator(`[id="${events[0].id}"]`)).toContainText(isToday ? "今天" : "下一則");
+  await expect(page.locator(`[id="${events[0].id}"]`)).toContainText(
+    isToday ? "今天" : "最近的一則",
+  );
 
   const landing = page.locator("#apollo-11-landing");
   await expect(landing.locator("time")).toHaveText("7月20日 1969");
@@ -145,4 +147,18 @@ test("history_page_is_indexed", async ({ request, baseURL }) => {
   expect(markdown).toMatch(/7月20日\s+1969/);
   // 導覽與探測器頁都連得到
   expect(await (await request.get("/probes")).text()).toContain('href="/history"');
+});
+
+test("history_page_changes_date", async ({ page }) => {
+  await page.goto("/history?date=1995-07-20");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("太空史上的 7月20日");
+  const answer = page.getByTestId("history-answer");
+  await expect(answer).toContainText("阿波羅 11 號降落月球");
+
+  // hydrate 之前按了沒有反應，因此重試到網址改變
+  await expect(async () => {
+    await page.getByRole("button", { name: "今天", exact: true }).click();
+    await expect(page).toHaveURL(/\/history$/, { timeout: 1000 });
+  }).toPass();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("太空史上的今天");
 });

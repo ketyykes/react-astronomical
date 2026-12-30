@@ -63,7 +63,7 @@ export const moon = defineResource({
       phaseName: z.string(),
       phaseAngleDegrees: z.number().describe("0 new moon, 90 first quarter, 180 full moon"),
       illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
-      distanceKm: z.number().describe("From the centre of Earth"),
+      distanceKm: z.number().describe("From the center of Earth"),
       isAboveHorizon: z.boolean(),
       moonrise: timeSchema.describe("For tonight; same as in night when no date is given"),
       moonset: timeSchema.describe("For tonight; same as in night when no date is given"),
@@ -96,7 +96,7 @@ export const moon = defineResource({
               ),
               separationDegrees: z
                 .number()
-                .describe("From the centre of the Moon, seen from the city"),
+                .describe("From the center of the Moon, seen from the city"),
               side: moonSideSchema.nullable(),
               isHiddenByMoon: z.boolean().describe("The Moon covers it at that time"),
             }),

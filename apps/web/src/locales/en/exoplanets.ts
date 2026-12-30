@@ -102,7 +102,7 @@ export default {
     diskKinematics: "Motion in the disk",
   },
   standing: {
-    title: "What it would be like there",
+    title: "What would it be like there?",
     note: "Calculated from data on the planet and its star, ignoring any atmosphere. If there are two stars, only the one listed in the archive is counted. Gas planets have no ground, so weight is for the top of the atmosphere.",
     sun: "The Sun from Earth",
     star: "The star from this planet",
@@ -131,7 +131,7 @@ export default {
   },
   nearest: {
     title: "The closest exoplanets to Earth",
-    note: "Planets of the same star are equally far from Earth, so any that tie for tenth place are listed too. Sizes marked “about” are estimated from the mass.",
+    note: "Planets of the same star are equally far from Earth, so any that tie for tenth place are listed too. Sizes marked “about” are estimated from the mass. GJ 411 and HD 95735 are two names for the same star, Lalande 21185. Luhman 16 b has about 29 times the mass of Jupiter and is closer to a brown dwarf, but the archive lists it as a planet.",
   },
   similar: {
     title: "Closest to Earth in size and starlight",
@@ -197,7 +197,7 @@ export default {
   },
   sources: {
     title: "Sources",
-    data: "Planet data come from the <composite>Planetary Systems Composite Parameters</composite> table of the <archive>NASA Exoplanet Archive</archive>, retrieved on {{date}}. The archive combines the most complete set of values for each planet, so they may come from different studies.",
+    data: "Planet data come from the <composite>Planetary Systems Composite Parameters</composite> table of the <archive>NASA Exoplanet Archive</archive>, retrieved on {{date}}. The archive combines the most complete set of values for each planet, so they may come from different studies. For GJ 411 b and four others the listed distance does not match the parallax in the same table, so we use the parallax. The archive has no distance for Luhman 16 b; ours comes from <luhman>a 2024 parallax measurement</luhman>.",
     estimates:
       "Where a size has not been measured, the archive usually estimates it from <calculation>a statistical relation between mass and size</calculation>. For planets seen directly, researchers work it out with models. Sizes of the solar system planets come from <nssdc>NASA's planetary fact sheet</nssdc>. Star colors are drawn from their temperatures and are approximate.",
     acknowledgement: "Acknowledgment requested by the archive:",

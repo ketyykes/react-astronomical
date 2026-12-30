@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { CityLinks } from "@/components/city-links";
@@ -23,6 +24,9 @@ import type {
 import { getKindName, getPlaceName } from "../eclipse-text";
 import { SafetyLink } from "./safety-link";
 
+// 主詞是月亮或全食的時間，不是這次食
+const OWN_SUBJECT = ["lunarTotalCut", "lunarTotalMissed", "lunarPartialCut", "lunarPenumbralCut"];
+
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
 export function EclipseAnswer({
   eclipse,
@@ -30,12 +34,15 @@ export function EclipseAnswer({
   elsewhere,
   facts,
   city,
+  children,
 }: {
   eclipse: EclipseSummary;
   view: EclipseView | null;
   elsewhere: { count: number; ids: CityId[]; sight: ElsewhereSight };
   facts: EclipseFacts | null;
   city: City;
+  // 接在答案之後的補充
+  children: ReactNode;
 }) {
   let type: EclipseType = view?.type ?? eclipse;
   // 全食時月亮在地平線下，實際只看得到偏食
@@ -65,6 +72,7 @@ export function EclipseAnswer({
         ) : (
           <NotVisibleAnswer eclipse={eclipse} elsewhere={elsewhere} facts={facts} city={city} />
         )}
+        {children}
       </div>
     </div>
   );
@@ -138,16 +146,18 @@ function VisibleAnswer({
     position = t(`detail.position.${type.type}Up`, { direction, height });
   }
 
+  const bestKey = getBestKey(view);
   const sentences = [
     getVisibleText(),
     t("detail.course", {
       begin: getBeginText(),
-      best: t(`detail.best.${getBestKey(view)}`, {
+      best: t(`detail.best.${bestKey}`, {
         time: formatMoment(best, begin),
         duration: formatDuration(t, type.type, view.fullSeconds),
         percent: getPercent(view.obscuration),
       }),
-      end: getEndText(),
+      // 英文這幾種說法換了主詞，後面要補上 it
+      end: `${locale === "en" && OWN_SUBJECT.includes(bestKey) ? "it " : ""}${getEndText()}`,
     }),
     position,
   ];

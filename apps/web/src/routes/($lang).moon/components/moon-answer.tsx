@@ -26,11 +26,11 @@ export function MoonAnswer({ page }: { page: MoonPage }) {
   });
 
   const lunar = formatLunarDate(tLunar, night.lunar);
-  const details = [
-    festival
-      ? t("answer.festival", { lunar, festival: tLunar(`festivals.${festival}`) })
-      : t("answer.lunar", { lunar }),
-  ];
+  const lunarText = festival
+    ? t("answer.festival", { lunar, festival: tLunar(`festivals.${festival}`) })
+    : t("answer.lunar", { lunar });
+  // 英文版的讀者多半不用農曆，排到最後
+  const details = locale === "en" ? [] : [lunarText];
   if (superMoon) {
     const { year, isLargest } = superMoon;
     details.push(t(isLargest ? "answer.largest" : "answer.super", { year }));
@@ -43,6 +43,8 @@ export function MoonAnswer({ page }: { page: MoonPage }) {
       }),
     );
   }
+
+  if (locale === "en") details.push(lunarText);
 
   return (
     <div data-testid="moon-answer" className="space-y-4">
