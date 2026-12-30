@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FaqSection } from "@/components/faq-section";
@@ -60,8 +60,8 @@ export default function StargazingSpots({ loaderData }: Route.ComponentProps) {
             parent={{ path: "/stargazing", name: t("stargazing:name") }}
             current={t("name")}
           />
-          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
-            {t("title")}
+          <h1 className="text-4xl leading-tight font-bold text-balance min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
+            <Trans t={t} i18nKey="title" components={{ wbr: <wbr /> }} />
           </h1>
         </div>
         <SpotsAnswer nights={loaderData} />

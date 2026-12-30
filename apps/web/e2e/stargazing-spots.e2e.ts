@@ -5,7 +5,7 @@ test("spots_page_is_linked_and_indexed", async ({ page, request }) => {
   const link = page.getByRole("main").getByRole("link", { name: "今晚台灣哪個觀星地點的雲最少" });
   await link.click();
   await expect(page).toHaveURL(/\/stargazing\/taiwan$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台灣今晚哪個觀星地點雲最少？");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台灣觀星地點，今晚哪裡雲少？");
   await expect(page.getByTestId("spots-answer")).toContainText(
     /雲最少的是|雲都不少|雲都太多|沒有雲量預報/,
   );
