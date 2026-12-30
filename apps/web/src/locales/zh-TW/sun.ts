@@ -109,6 +109,18 @@ export default {
       } satisfies Moments,
     },
   },
+  noon: {
+    title: "正午的太陽有多高？",
+    note: "正午是太陽升到最高的時刻。時鐘用的是整個時區共用的時間，地球繞太陽的快慢也會變，所以正午很少剛好是 12:00。南北回歸線之間的地方，每年有兩天太陽會經過頭頂，影子縮到幾乎看不見，也叫「立竿無影」。",
+    summary:
+      "{{time}} 太陽升到最高，仰角 {{altitude}} 度。1 公尺高的竿子，影子長 {{shadow}}，指向{{direction}}方。",
+    overhead: "{{time}} 太陽幾乎在頭頂，仰角 {{altitude}} 度。1 公尺高的竿子，影子{{shadow}}。",
+    length: "{{centimeters}} 公分",
+    none: "不到 1 公分",
+    shortest: "{{year}} 年影子最短",
+    longest: "{{year}} 年影子最長",
+    altitude: "仰角 {{altitude}} 度",
+  },
   year: {
     title: "{{year}} 年的日出日落",
     note: "上下是一天的時刻，左右是一年的日期。亮的部分是白天，愈外側愈暗。",
@@ -168,7 +180,7 @@ export default {
   sources: {
     title: "資料來源與限制",
     engine:
-      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine>、<usno>美國海軍天文台</usno>與臺北天文館的<almanac>天文年鑑</almanac>核對。以天文館的位置計算 2027 年的三千多個時刻，99% 和年鑑的分鐘數相同，其餘差 1 分鐘。這裡的城市以市區的一個點為準，和年鑑、<cwa>中央氣象署</cwa>公布的時刻可能差 1 分鐘左右。",
+      "時刻由本站以天文公式計算，並和 <engine>Astronomy Engine</engine>、<usno>美國海軍天文台</usno>與臺北天文館的<almanac>天文年鑑</almanac>核對。以天文館的位置計算 2027 年的三千多個時刻，99% 和年鑑的分鐘數相同，其餘差 1 分鐘。這裡的城市以市區的一個點為準，和年鑑、<cwa>中央氣象署</cwa>公布的時刻可能差 1 分鐘左右。太陽經過香港頭頂的日期，和<hko>香港天文台</hko>公布的相同。",
     limits:
       "這裡沒有考慮山、建築與海拔。大氣折射也會隨天氣改變，<accuracy>就算地平線沒有遮擋，實際時刻也可能差 1 分鐘以上</accuracy>。",
     links:

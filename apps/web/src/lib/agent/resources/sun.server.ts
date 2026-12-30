@@ -14,7 +14,7 @@ import {
   SOLAR_TERM_IDS,
   type SolarTerm,
 } from "@/lib/astronomy/solar-terms.server";
-import { getSunDay } from "@/lib/astronomy/sun-times";
+import { getNoonExtremes, getShadowRatio, getSunDay } from "@/lib/astronomy/sun-times";
 import { addDays, FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -42,7 +42,7 @@ export const sun = defineResource({
   toolName: "get_sun_times",
   title: "Sunrise and sunset",
   description:
-    "Sunrise, sunset, solar noon, day length, twilight, golden hour and blue hour in a city on any date from 1900 to 2100, with the direction of the rising and setting Sun, and the current and next of the 24 solar terms. Use it for questions such as when it gets dark, when the first light of a day is, or how long a day is. Times are rounded to the nearest minute and assume a flat horizon at sea level: mountains, buildings, elevation and weather are not included.",
+    "Sunrise, sunset, solar noon, day length, twilight, golden hour and blue hour in a city on any date from 1900 to 2100, with the direction of the rising and setting Sun, and the current and next of the 24 solar terms. Use it for questions such as when it gets dark, when the first light of a day is, how long a day is, or when a vertical pole casts no shadow. Times are rounded to the nearest minute and assume a flat horizon at sea level: mountains, buildings, elevation and weather are not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -60,6 +60,16 @@ export const sun = defineResource({
     sunriseAzimuthDegrees: z.number().describe("Direction of sunrise: 0 north, 90 east"),
     solarNoon: timeSchema.describe("When the Sun is highest"),
     solarNoonAltitudeDegrees: z.number(),
+    solarNoonShadowRatio: z
+      .number()
+      .describe(
+        "Length of the noon shadow, the shortest of the day, divided by the object's height",
+      ),
+    shortestNoonShadowDates: z
+      .array(z.iso.date())
+      .describe(
+        "Days of that year with the shortest noon shadow. Two between the tropics, when the Sun passes overhead (zero shadow days); one elsewhere",
+      ),
     sunset: timeSchema.describe("When the upper edge of the Sun drops below the horizon"),
     sunsetAzimuthDegrees: z.number().describe("Direction of sunset: 180 south, 270 west"),
     daylightMinutes: z.number().describe("From sunrise to sunset"),
@@ -122,6 +132,10 @@ export const sun = defineResource({
       sunriseAzimuthDegrees: round(day.sunriseAzimuth),
       solarNoon: toIso(day.noon),
       solarNoonAltitudeDegrees: round(day.noonAltitude),
+      solarNoonShadowRatio: round(getShadowRatio(day.noonAltitude), 2),
+      shortestNoonShadowDates: getNoonExtremes(Number(day.date.slice(0, 4)), city).highest.map(
+        ({ date }) => date,
+      ),
       sunset: toIso(evening.horizon),
       sunsetAzimuthDegrees: round(day.sunsetAzimuth),
       daylightMinutes: round(daylight / MINUTE),

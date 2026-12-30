@@ -38,3 +38,8 @@ export function getSunPath({ morning, evening }: SunDay, city: City): ChartPoint
 export function getHourPoints({ morning, evening }: SunDay, city: City): ChartPoint[] {
   return getTimes(morning.horizon, evening.horizon, HOUR).map((time) => getSunPoint(time, city));
 }
+
+/** 正午的太陽在正南方或正北方；接近天頂時也依此判斷 */
+export function getNoonDirection(day: SunDay, city: City): "n" | "s" {
+  return getSunPoint(day.noon, city).y > 0 ? "s" : "n";
+}

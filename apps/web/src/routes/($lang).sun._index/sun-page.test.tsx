@@ -320,6 +320,33 @@ test("year_lists_its_extremes", () => {
   expect(text).toContain("白天最長 13 小時 42 分 6月21日");
 });
 
+describe("正午的影子", () => {
+  const getNoon = (date: string, cityId?: CityId, locale?: Locale) =>
+    getText(render("2026-12-29T14:40:00+08:00", { date, cityId, locale }), "noon-sun");
+
+  test("noon_says_how_long_the_shadow_is", () => {
+    const text = getNoon("2027-01-01");
+    expect(text).toMatch(
+      /^11:57 太陽升到最高，仰角 42 度。1 公尺高的竿子，影子長 11\d 公分，指向北方。/,
+    );
+    expect(text).toContain("2027 年影子最短 3 公分 6月21日 11:55 仰角 88 度");
+    expect(text).toContain("2027 年影子最長 113 公分 12月22日 11:52 仰角 42 度");
+    // 南半球的影子指向南方
+    expect(getNoon("2027-01-01", "sydney")).toContain("指向南方");
+  });
+
+  test("overhead_sun_leaves_no_shadow", () => {
+    const text = getNoon("2027-06-06", "kaohsiung");
+    expect(text).toMatch(/^11:57 太陽幾乎在頭頂，仰角 90 度。1 公尺高的竿子，影子不到 1 公分。/);
+    // 一年有兩天
+    expect(text).toContain("2027 年影子最短 不到 1 公分 6月6日 11:57 仰角 90 度");
+    expect(text).toContain("2027 年影子最短 不到 1 公分 7月7日 12:04 仰角 90 度");
+    expect(getNoon("2027-06-06", "kaohsiung", "en")).toMatch(
+      /^At 11:57 the Sun is almost straight overhead, 90° up\. A 1\u2011metre pole casts a shadow shorter than 1 cm\./,
+    );
+  });
+});
+
 test("clock_note_only_for_daylight_saving_cities", () => {
   const note = "有日光節約時間的日子";
   expect(render("2027-01-01T12:00:00Z", { cityId: "london" })).toContain(note);

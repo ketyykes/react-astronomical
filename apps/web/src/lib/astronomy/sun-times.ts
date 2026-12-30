@@ -297,3 +297,38 @@ export function getSunYear(year: number, place: Place & Pick<City, "timeZone">):
     },
   };
 }
+
+/**
+ * 一年裡正午太陽最高與最低的日子，也就是影子最短與最長的日子。
+ * 南北回歸線之間，太陽一年經過頭頂兩次，highest 有兩天；其他地方只有一天
+ */
+export function getNoonExtremes(year: number, place: Place) {
+  const first = Date.UTC(year, 0, 1) / DAY;
+  const count = Date.UTC(year + 1, 0, 1) / DAY - first;
+  // 正午的太陽離天頂幾度；在天頂的北邊時是負值
+  const days = Array.from({ length: count }, (_, index) => {
+    const { noon } = createDaySolver(first + index, place);
+    return { day: first + index, distance: place.latitude - getSun(noon).declination };
+  });
+  const getNearer = (a: (typeof days)[number], b: (typeof days)[number]) =>
+    Math.abs(b.distance) < Math.abs(a.distance) ? b : a;
+  // 前後兩天在天頂的不同邊，較近的那一天就是經過頭頂的日子
+  const overhead = days
+    .slice(1)
+    .flatMap((day, index) =>
+      Math.sign(day.distance) === Math.sign(days[index].distance)
+        ? []
+        : [getNearer(days[index], day)],
+    );
+  const lowest = days.reduce((a, b) => (getNearer(a, b) === a ? b : a));
+  const toSunDay = ({ day }: { day: number }) =>
+    getSunDay(new Date(day * DAY).toISOString().slice(0, 10), place);
+
+  return {
+    highest: (overhead.length > 0 ? overhead : [days.reduce(getNearer)]).map(toSunDay),
+    lowest: toSunDay(lowest),
+  };
+}
+
+/** 影子長度是物體高度的幾倍；altitude 是太陽的仰角（度） */
+export const getShadowRatio = (altitude: number) => 1 / Math.tan(altitude * DEGREE);

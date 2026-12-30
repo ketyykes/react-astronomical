@@ -22,6 +22,7 @@ import "@/locales/texts/sun";
 import type { Route } from "./+types/route";
 import { DayLight } from "./components/day-light";
 import { MonthTable } from "./components/month-table";
+import { NoonSun } from "./components/noon-sun";
 import { SunAnswer } from "./components/sun-answer";
 import { SunFaq } from "./components/sun-faq";
 import { SunPathFigure } from "./components/sun-path-figure";
@@ -129,6 +130,7 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
         <SunPathFigure day={day} extremes={year.extremes} city={city} now={currentTime} />
       </div>
       <DayLight day={day} city={city} now={currentTime} />
+      <NoonSun day={day} city={city} />
       <YearSection year={year} date={date} city={city} onChange={setDate} />
       <MonthTable date={date} city={city} />
       <SunFaq thisYear={Number(today.slice(0, 4))} />

@@ -11,7 +11,7 @@ import type { City } from "@/lib/cities";
 import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
 
 import { formatDirection } from "../sun-format";
-import { getHourPoints, getSunPath, getSunPoint } from "../sun-path";
+import { getHourPoints, getNoonDirection, getSunPath, getSunPoint } from "../sun-path";
 
 // 和至日的路徑在正午相距不到這麼多時（圖的座標），兩條線幾乎重疊，不另外畫
 const MIN_REFERENCE_GAP = 6;
@@ -167,11 +167,6 @@ export function SunPathFigure({
       </figcaption>
     </figure>
   );
-}
-
-/** 中午的太陽在正南方或正北方；接近天頂時也依此判斷 */
-function getNoonDirection(day: SunDay, city: City): "n" | "s" {
-  return getSunPoint(day.noon, city).y > 0 ? "s" : "n";
 }
 
 /** 太陽現在的位置 */
