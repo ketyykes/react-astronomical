@@ -57,6 +57,20 @@ test("slider_turns_the_sky", async ({ page }) => {
   expect(await page.getByTestId("brightest").innerText()).toBe(brightest);
 });
 
+test("moon_shape_hydrates_cleanly", async ({ page }) => {
+  // 這一刻的月亮形狀，伺服器與瀏覽器算出的末位小數不同
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (/hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  await page.goto("/en/sky?city=london&date=2027-06-23&time=00%3A00");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Play" }).click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  expect(errors).toEqual([]);
+});
+
 test("date_and_time_fields_change_the_sky", async ({ page }) => {
   await page.goto(`/sky?${EVENING}&city=tokyo`);
   const title = page.getByRole("heading", { level: 1 });

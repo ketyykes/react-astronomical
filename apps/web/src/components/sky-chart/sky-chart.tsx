@@ -216,7 +216,8 @@ function MoonMarker({
   illumination,
 }: { x: number; y: number } & Pick<Tonight["moon"], "phase" | "illumination">) {
   const isWaning = phase.startsWith("waning") || phase === "lastQuarter";
-  const terminator = MOON_RADIUS * Math.abs(1 - 2 * illumination);
+  // 伺服器與瀏覽器算出的末位小數可能不同，取三位才會一致
+  const terminator = (MOON_RADIUS * Math.abs(1 - 2 * illumination)).toFixed(3);
   const sweep = illumination > 0.5 ? 1 : 0;
 
   return (

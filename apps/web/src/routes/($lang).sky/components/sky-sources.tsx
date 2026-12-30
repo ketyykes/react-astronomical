@@ -18,6 +18,7 @@ export function SkySources() {
     celestial: <SourceLink href="https://github.com/ofrohn/d3-celestial" />,
     engine: <SourceLink href="https://github.com/cosinekitty/astronomy" />,
     hyg: <SourceLink href="https://github.com/astronexus/HYG-Database" />,
+    license: <SourceLink href="https://creativecommons.org/licenses/by-sa/4.0/" />,
     extinction: <SourceLink href="https://www.icq.eps.harvard.edu/ICQExtinct.html" />,
     stargazing: createLink("/stargazing"),
     planets: createLink("/planets"),

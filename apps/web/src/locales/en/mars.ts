@@ -67,7 +67,7 @@ export default {
         "Now is not a good time to see Mars. It is too close to the Sun in the sky and gets lost in twilight. The next best time is around its opposition on <date>{{date}}</date>.",
     },
     magnitude: "Magnitude",
-    magnitudeNote: "Lower is brighter. Sirius, the brightest star at night, is about −1.5",
+    magnitudeNote: "Lower is brighter. Sirius, the brightest star at night, is about −1.4",
     diameter: "Apparent diameter",
     diameterNote: "About 1/{{ratio}} of the full moon",
     constellation: "Constellation",

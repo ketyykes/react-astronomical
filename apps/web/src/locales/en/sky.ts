@@ -110,5 +110,6 @@ export default {
     hadar: "Hadar",
     acrux: "Acrux",
     mimosa: "Mimosa",
+    alioth: "Alioth",
   },
 } satisfies typeof zhTW;

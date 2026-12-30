@@ -1,7 +1,7 @@
 import { Body, Illumination } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
-import { STAR_MAGNITUDES } from "@/lib/astronomy/bright-stars";
+import { STAR_MAGNITUDES, UNLABELED_STARS } from "@/lib/astronomy/bright-stars";
 import { CONSTELLATIONS } from "@/lib/astronomy/constellations.server";
 import { getMoonState } from "@/lib/astronomy/moon.server";
 import { getMoonLight, getPlanetMagnitude, type StarData } from "@/lib/astronomy/sky-frame";
@@ -141,11 +141,27 @@ test("brightest_lists_what_stands_out", () => {
   expect(getIds("2027-01-02", "00:00").slice(0, 2)).toEqual(["jupiter", "sirius"]);
 
   // 目錄上大角星比織女星稍亮，但低空的大角星看起來比較暗
-  const { view } = getView("2027-08-31", "21:30");
+  const { view } = getView("2027-08-31", "20:00");
   const find = (id: string) => view.brightest.findIndex((item) => item.id === id);
   expect(STAR_MAGNITUDES.arcturus).toBeLessThan(STAR_MAGNITUDES.vega);
   expect(find("vega")).toBe(0);
-  expect(find("arcturus")).not.toBe(0);
+  expect(find("arcturus")).toBeGreaterThan(0);
+
+  // 倫敦的夏夜，玉衡比北極星亮
+  expect(getIds("2027-06-23", "00:00", "london")).toEqual([
+    "vega",
+    "arcturus",
+    "altair",
+    "deneb",
+    "alioth",
+  ]);
+  // 金星降到 10 度以下，不列入清單，但看起來還是最亮
+  expect(getIds("2026-09-12", "18:55")[0]).toBe("venus");
+  const dusk = getView("2026-09-12", "19:00").view;
+  expect(dusk.brightest[0].id).toBe("vega");
+  expect(dusk.brightLowPlanets).toEqual(["venus"]);
+  // 低空的木星變暗之後，不如天狼星
+  expect(getView("2027-01-01", "21:00").view.brightLowPlanets).toEqual([]);
 
   // 南門二只有在南方才夠高；清單和「朝哪邊看」用同一份資料
   const sydney = getView("2027-06-01", "21:00", "sydney").view;
@@ -179,6 +195,15 @@ test("magnitudes_match_other_pages", () => {
 
   // 恆星和星座頁相同；南門二是肉眼分不開的雙星，另外取合起來的亮度
   const stars = CONSTELLATIONS.flatMap((constellation) => constellation.stars);
+  const [first, second] = [-0.01, 1.35];
+  const combined = -2.5 * Math.log10(10 ** (-0.4 * first) + 10 ** (-0.4 * second));
+  expect(STAR_MAGNITUDES.rigilKentaurus).toBeCloseTo(combined, 1);
+  for (const [id, ra, dec] of UNLABELED_STARS) {
+    const star = stars.find(
+      (item) => item.id === (id === "rigilKentaurus" ? "rigil-kentaurus" : id),
+    );
+    expect([star?.rightAscension, star?.declination], id).toEqual([ra, dec]);
+  }
   for (const [id, magnitude] of Object.entries(STAR_MAGNITUDES)) {
     if (id === "rigilKentaurus") continue;
     expect(stars.find((star) => star.id === id)?.magnitude, id).toBe(magnitude);

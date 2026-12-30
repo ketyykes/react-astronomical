@@ -27,7 +27,8 @@ export function SkyAnswer({
   const { t } = useTranslation(["sky-chart", "sky"]);
   const { locale } = useLocale();
   const getBrightText = useBrightText();
-  const { light, brightest, planets, lowPlanets, isMoonUp, moonIllumination } = view;
+  const { light, brightest, planets, lowPlanets, brightLowPlanets, isMoonUp, moonIllumination } =
+    view;
   const formatPlanets = (ids: SkyView["planets"]) =>
     new Intl.ListFormat(locale).format(ids.map((id) => t(`sky:planets.${id}`)));
 
@@ -37,6 +38,13 @@ export function SkyAnswer({
     }
     const isMoonlit = isMoonUp && moonIllumination >= MOON_LIMIT;
     return t(isMoonlit ? `answer.moonlit.${darkness}` : `answer.light.${darkness}`);
+  }
+
+  function getHeadline(moon: string): string {
+    if (planets.length > 0) {
+      return t("answer.planets", { count: planets.length, planets: formatPlanets(planets), moon });
+    }
+    return t(lowPlanets.length > 0 ? "answer.onlyLow" : "answer.noPlanets", { moon });
   }
 
   function getTexts(): { headline: string; detail: string } {
@@ -59,16 +67,22 @@ export function SkyAnswer({
     if (brightest.length > 0) {
       details.push(t("answer.brightest", getBrightText(brightest[0])));
     }
-    if (lowPlanets.length > 0) {
+    if (brightLowPlanets.length > 0) {
       details.push(
-        t("answer.low", { count: lowPlanets.length, planets: formatPlanets(lowPlanets) }),
+        t("answer.lowBright", {
+          count: brightLowPlanets.length,
+          planets: formatPlanets(brightLowPlanets),
+        }),
+      );
+    }
+    const dimPlanets = lowPlanets.filter((id) => !brightLowPlanets.includes(id));
+    if (dimPlanets.length > 0) {
+      details.push(
+        t("answer.low", { count: dimPlanets.length, planets: formatPlanets(dimPlanets) }),
       );
     }
     return {
-      headline:
-        planets.length > 0
-          ? t("answer.planets", { count: planets.length, planets: formatPlanets(planets), moon })
-          : t("answer.noPlanets", { moon }),
+      headline: getHeadline(moon),
       detail: details.join(locale === "en" ? " " : ""),
     };
   }

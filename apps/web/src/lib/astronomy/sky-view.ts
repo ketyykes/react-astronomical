@@ -1,5 +1,5 @@
 // 某個時刻朝哪邊看得到什麼；瀏覽器拖曳時間時使用，不可匯入天文函式庫
-import { SOUTHERN_STARS, STAR_MAGNITUDES, type StarId } from "@/lib/astronomy/bright-stars";
+import { UNLABELED_STARS, STAR_MAGNITUDES, type StarId } from "@/lib/astronomy/bright-stars";
 import type { ConstellationId } from "@/lib/astronomy/sky-chart.server";
 import {
   getBodyPosition,
@@ -38,6 +38,8 @@ export interface SkyView {
   planets: NakedEyePlanet[];
   // 在地平線上、但低得不容易看到的行星
   lowPlanets: NakedEyePlanet[];
+  // lowPlanets 裡看起來比 brightest 第一顆還亮的，日落後不久的金星最常見
+  brightLowPlanets: NakedEyePlanet[];
   // 月面上緣在不在地平線上
   isMoonUp: boolean;
   moonIllumination: number;
@@ -86,7 +88,7 @@ export function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyI
     ...getBodyPosition(frame, id, time),
   }));
   const moon: SkyItem = { kind: "moon", id: "moon", ...getBodyPosition(frame, "moon", time) };
-  const stars = [...data.namedStars, ...SOUTHERN_STARS].map(([id, ra, dec]): SkyItem => ({
+  const stars = [...data.namedStars, ...UNLABELED_STARS].map(([id, ra, dec]): SkyItem => ({
     kind: "star",
     id: id as StarId,
     ...getStarPosition(frame, ra, dec, time),
@@ -107,9 +109,12 @@ function getExtinction(altitude: number): number {
   return EXTINCTION / (sine + 0.025 * Math.exp(-11 * sine));
 }
 
-/** 看起來最亮的幾顆行星與恆星，由亮到暗；magnitude 是沒有減弱的視星等 */
-function getBrightest(items: SkyItem[], frame: SkyFrame, time: number): BrightItem[] {
-  const getApparent = ({ magnitude, altitude }: BrightItem) => magnitude + getExtinction(altitude);
+/** 看起來多亮（視星等），低空的比較暗 */
+const getApparentMagnitude = ({ magnitude, altitude }: BrightItem) =>
+  magnitude + getExtinction(altitude);
+
+/** 行星與恆星，由看起來最亮的開始；magnitude 是沒有減弱的視星等 */
+function sortByBrightness(items: SkyItem[], frame: SkyFrame, time: number): BrightItem[] {
   return items
     .flatMap((item): BrightItem[] => {
       if (item.kind === "planet") {
@@ -118,8 +123,7 @@ function getBrightest(items: SkyItem[], frame: SkyFrame, time: number): BrightIt
       if (item.kind === "star") return [{ ...item, magnitude: STAR_MAGNITUDES[item.id] }];
       return [];
     })
-    .sort((a, b) => getApparent(a) - getApparent(b))
-    .slice(0, BRIGHTEST_COUNT);
+    .sort((a, b) => getApparentMagnitude(a) - getApparentMagnitude(b));
 }
 
 /** 月面上緣在不在地平線上 */
@@ -130,6 +134,8 @@ export function getSkyView(data: StarData, frame: SkyFrame, time: number): SkyVi
   const light = getSkyLight(frame, time);
   const allItems = isDarkEnough(light) ? getSkyItems(data, frame, time) : [];
   const items = allItems.filter(isHighEnough);
+  const lowItems = allItems.filter((item) => item.altitude >= 0 && !isHighEnough(item));
+  const brightest = sortByBrightness(items, frame, time).slice(0, BRIGHTEST_COUNT);
   const getPlanets = (list: SkyItem[]) =>
     list.flatMap((item) => (item.kind === "planet" ? item.id : []));
   const sides = Object.fromEntries(
@@ -139,10 +145,16 @@ export function getSkyView(data: StarData, frame: SkyFrame, time: number): SkyVi
   return {
     light,
     planets: getPlanets(items),
-    lowPlanets: getPlanets(allItems.filter((item) => item.altitude >= 0 && !isHighEnough(item))),
+    lowPlanets: getPlanets(lowItems),
+    brightLowPlanets: getPlanets(
+      sortByBrightness(lowItems, frame, time).filter(
+        (item) =>
+          brightest.length > 0 && getApparentMagnitude(item) < getApparentMagnitude(brightest[0]),
+      ),
+    ),
     isMoonUp: isMoonUp(frame, time),
     moonIllumination: getMoonLight(frame, time).illumination,
-    brightest: getBrightest(items, frame, time),
+    brightest,
     sides,
   };
 }

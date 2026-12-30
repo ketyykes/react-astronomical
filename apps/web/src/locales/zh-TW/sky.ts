@@ -116,6 +116,7 @@ export default {
     hadar: "馬腹一",
     acrux: "十字架二",
     mimosa: "十字架三",
+    alioth: "玉衡",
   },
 } satisfies {
   orientation: string;

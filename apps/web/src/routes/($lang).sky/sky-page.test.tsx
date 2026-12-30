@@ -100,7 +100,7 @@ test("sky_answers_first", () => {
   const english = render("date=2027-01-01&time=21:00", { locale: "en" });
   expect(english.title).toBe("The sky over Taipei on January 1, 2027 at 21:00");
   expect(english.answer).toBe(
-    "Saturn is up, with no moonlight.| The sky is fully dark, the best time for stars. The brightest one is Sirius, 30° up in the southeast. Jupiter is close to the horizon and hard to see.|",
+    "Saturn is up, with no moonlight.| The sky is fully dark, the best time for stars. The brightest one is Sirius, in the southeast, 30° up. Jupiter is close to the horizon and hard to see.|",
   );
 });
 
@@ -115,6 +115,11 @@ test("brightest_ones_are_listed", () => {
   const summer = render("date=2027-08-15&time=21:00");
   expect(summer.brightest[0]).toBe("織女星 頭頂附近，仰角 76 度 0.0 等");
   expect(summer.answer).toContain("最亮的星是織女星，在頭頂附近，仰角 76 度。");
+
+  // 剛落到 10 度以下的金星
+  expect(render("date=2026-09-12&time=19:00").answer).toMatch(
+    /^沒有行星高到容易看見，沒有月光。.*最亮的星是織女星，.*金星更亮，但貼近地平線，容易被擋住。\|$/,
+  );
 
   const day = render("date=2027-01-01&time=12:00");
   expect(day.brightest).toEqual([]);

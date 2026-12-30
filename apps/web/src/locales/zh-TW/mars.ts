@@ -67,7 +67,7 @@ export default {
         "現在不適合看火星。它在天空中離太陽太近，會被曙光或暮光蓋過；下一次最適合看的時候是 <date>{{date}}</date>的火星衝前後。",
     },
     magnitude: "亮度（星等）",
-    magnitudeNote: "數字愈小愈亮，夜空最亮的恆星天狼星約 −1.5",
+    magnitudeNote: "數字愈小愈亮，夜空最亮的恆星天狼星約 −1.4",
     diameter: "視直徑",
     diameterNote: "約是滿月的 1/{{ratio}}",
     constellation: "所在星座",

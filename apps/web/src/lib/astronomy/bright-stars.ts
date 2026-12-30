@@ -1,15 +1,17 @@
 import type { NamedStarId } from "@/lib/astronomy/sky-chart.server";
 
-// 南方的一等星。星圖上沒有標名稱：南十字座很小，標了星名就放不下星座名稱
-export type SouthernStarId = "rigilKentaurus" | "hadar" | "acrux" | "mimosa";
-export type StarId = NamedStarId | SouthernStarId;
+// 星圖上沒有標名稱、但會排進最亮 5 顆的星：南十字座很小，標了星名就放不下星座名稱；
+// 玉衡是北斗七星最亮的一顆，高緯度的夏夜會排到第 5
+export type UnlabeledStarId = "rigilKentaurus" | "hadar" | "acrux" | "mimosa" | "alioth";
+export type StarId = NamedStarId | UnlabeledStarId;
 
 // J2000 赤道座標（度）
-export const SOUTHERN_STARS: [SouthernStarId, number, number][] = [
+export const UNLABELED_STARS: [UnlabeledStarId, number, number][] = [
   ["rigilKentaurus", 219.91, -60.83],
   ["hadar", 210.96, -60.37],
   ["acrux", 186.65, -63.1],
   ["mimosa", 191.93, -59.69],
+  ["alioth", 193.51, 55.96],
 ];
 
 // 視星等，和星座頁相同，取自 HYG 4.1 恆星目錄（授權見 constellations.server.ts）。
@@ -36,5 +38,6 @@ export const STAR_MAGNITUDES: Record<StarId, number> = {
   deneb: 1.25,
   mimosa: 1.25,
   regulus: 1.36,
+  alioth: 1.76,
   polaris: 1.97,
 };

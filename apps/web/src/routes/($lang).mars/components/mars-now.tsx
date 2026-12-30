@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import { STAR_MAGNITUDES } from "@/lib/astronomy/bright-stars";
 import type { MarsOpposition, MarsStatus } from "@/lib/astronomy/mars.server";
 import type { VisiblePlanetNight } from "@/lib/astronomy/planets.server";
 import type { City } from "@/lib/cities";
@@ -22,7 +23,7 @@ type ConstellationKey = keyof (typeof resources)["zh-TW"]["mars"]["constellation
 // 滿月的平均視直徑（角秒）
 const MOON_DIAMETER_ARCSEC = 1865;
 // 全天最亮的恆星
-const SIRIUS_MAGNITUDE = -1.46;
+const SIRIUS_MAGNITUDE = STAR_MAGNITUDES.sirius;
 // 衝那晚最高超過這個仰角（度），前後一個月也不會太低
 const COMFORTABLE_ALTITUDE = 25;
 

@@ -6,6 +6,7 @@ import {
   commonInput,
   defineResource,
   getCityInfo,
+  HYG_CATALOG,
   round,
   timeSchema,
 } from "@/lib/agent/define-resource.server";
@@ -116,6 +117,11 @@ export const sky = defineResource({
   sources: [
     ASTRONOMY_ENGINE,
     { name: "d3-celestial (BSD-3-Clause)", url: "https://github.com/ofrohn/d3-celestial" },
+    HYG_CATALOG,
+    {
+      name: "ICQ: Magnitude corrections for atmospheric extinction",
+      url: "https://www.icq.eps.harvard.edu/ICQExtinct.html",
+    },
   ],
   load({ city: cityId, lang, date, time: clock = DEFAULT_SKY_TIME }) {
     const city = resolveCity(cityId);
