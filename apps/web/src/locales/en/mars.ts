@@ -40,7 +40,7 @@ export default {
   photo: {
     alt: "The whole of Mars: orange ground, a white cap at the north pole, and the long gash of Valles Marineris below the middle",
     caption:
-      "A mosaic of Viking images with enhanced color contrast. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: <source>NASA/JPL/USGS</source>",
+      "A mosaic of Viking images with enhanced color contrast. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: <nasa>NASA/JPL/USGS</nasa>",
   },
   scale: {
     label:

@@ -141,6 +141,6 @@ test("prediction_shows_only_for_its_year", async ({ request }) => {
   const quadrantids = await (await request.get("/meteor-showers/quadrantids")).text();
   const geminids = await (await request.get("/meteor-showers/geminids")).text();
   const year = quadrantids.match(/<main[\s\S]*?(\d{4})年1月/)?.[1];
-  expect(quadrantids.includes("cal2027.pdf")).toBe(year === "2027");
-  expect(geminids).not.toContain("cal2027.pdf");
+  expect(quadrantids.includes("這是預測，不一定會發生")).toBe(year === "2027");
+  expect(geminids).not.toContain("這是預測，不一定會發生");
 });

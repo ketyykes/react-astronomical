@@ -51,8 +51,13 @@ test("planets_page_answers_tonight", async ({ browser, baseURL }) => {
   } else {
     await expect(answer).toContainText(`有 ${count} 顆肉眼可見的行星：`);
     for (const [period, names] of Object.entries(visible)) {
-      const group = (await answer.textContent())!.match(`${period}有([^，。]+)`)?.[1] ?? "";
-      expect(group.match(/[水金火木土]星/g) ?? [], period).toEqual(names);
+      // 半夜前就升起的寫成「半夜前到清晨」，也算在清晨
+      const groups = [
+        ...(await answer.textContent())!.matchAll(RegExp(`${period}有([^，。]+)`, "g")),
+      ]
+        .map(([, group]) => group)
+        .join();
+      expect((groups.match(/[水金火木土]星/g) ?? []).sort(), period).toEqual(names.sort());
     }
   }
   await context.close();

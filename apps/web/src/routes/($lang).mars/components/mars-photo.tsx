@@ -20,7 +20,7 @@ export function MarsPhoto() {
           t={t}
           i18nKey="photo.caption"
           components={{
-            source: (
+            nasa: (
               <SourceLink href="https://science.nasa.gov/photojournal/global-color-views-of-mars/" />
             ),
           }}

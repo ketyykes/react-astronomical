@@ -122,7 +122,10 @@ test("aurora_sources_fail_independently", async () => {
       const label = `${name} ${reason}`;
       expect(forecast[name], label).toBeNull();
       for (const other of SOURCES) {
-        if (other !== name) {
+        // 拿不到三天預報時，展望從今天開始
+        if (name === "kp" && other === "outlook") {
+          expect(forecast.outlook?.days, label).toHaveLength(20);
+        } else if (other !== name) {
           expect(forecast[other], label).toEqual(complete[other]);
         }
       }
