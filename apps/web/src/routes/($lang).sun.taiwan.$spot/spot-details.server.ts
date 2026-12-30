@@ -32,7 +32,8 @@ export function getSpotDetails(
   const sighting = getSighting(spot, date);
   const clouds = getSightingClouds(sighting.time, forecast);
   const side = kind === "sunrise" ? sighting.day.morning : sighting.day.evening;
-  const year = date.slice(0, 4);
+  // 12 月起列下一年，和整年天象相同
+  const year = Number(date.slice(0, 4)) + (date.slice(5, 7) === "12" ? 1 : 0);
 
   const siblings = SPOTS.filter((item) => item.kind === kind);
   const index = siblings.indexOf(spot);
@@ -61,7 +62,7 @@ export function getSpotDetails(
     isForecastPending: !clouds && sighting.time - now.getTime() > FORECAST_START_MS,
     skyline: getSkylineFigure(spot, sighting),
     year: {
-      year: Number(year),
+      year,
       // 每個月 1 日、11 日與 21 日的時刻
       months: Array.from({ length: 12 }, (_, month) =>
         YEAR_TABLE_DAYS.map(

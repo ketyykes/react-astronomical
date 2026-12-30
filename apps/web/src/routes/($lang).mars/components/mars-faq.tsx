@@ -23,13 +23,6 @@ const QUESTIONS = {
     rad: "https://science.nasa.gov/resource/radiation-exposure-comparisons-with-mars-trip-calculation/",
     risk: "https://www.swri.org/newsroom/press-releases/swri-scientists-publish-first-radiation-measurements-the-surface-of-mars",
   },
-  landing: {
-    thin: "https://science.nasa.gov/solar-system/skywatching/night-sky-network/landing-on-mars-a-tricky-feat/",
-    density: "https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/",
-    minutes:
-      "https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/",
-    heavy: "https://www.nasa.gov/wp-content/uploads/2024/12/acr24-mars-edl-challenges.pdf",
-  },
   return: { wait: PODCAST, total: "https://www.nasa.gov/hrp/hazards/" },
 };
 

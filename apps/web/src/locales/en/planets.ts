@@ -164,8 +164,7 @@ export default {
         "Visible in the early morning: just before the sky brightens at {{time}}, look {{position}}.",
     },
     hidden: {
-      nearSun:
-        "Not visible: too close to the Sun. Do not look for it with a telescope or binoculars.",
+      nearSun: "Not visible: too close to the Sun.",
       noDarkness: "Not visible from {{city}}: the sky never gets fully dark at this time of year.",
       belowHorizon: "Not visible from {{city}}: below the horizon once the sky is dark enough.",
       tooLow: "Not visible from {{city}}: less than 10° up once the sky is dark enough.",

@@ -26,16 +26,6 @@ export default {
       answer:
         "Because the Martian atmosphere is <thin>too thin for a parachute to do the job alone</thin>, yet thick enough to burn up a spacecraft. It takes a heat shield, a parachute and rockets. The trip from the top of the atmosphere to the ground lasts only about seven minutes, usually less time than a signal needs to reach Earth, so nobody can steer from here. That is why it is called the <terror>“seven minutes of terror”</terror>.",
     },
-    active: {
-      question: "Which Mars missions are still working on the ground?",
-      answer:
-        "As of December 2026, Curiosity and Perseverance are still working. In October 2026 Perseverance <distance>broke the record for the longest drive on another world</distance>, and on December 23 Curiosity <longest>became the longest-operating mission on the surface of Mars</longest>.",
-    },
-    people: {
-      question: "Has anyone been to Mars?",
-      answer:
-        "No. So far <robots>only robots</robots> have landed on Mars. NASA's goal is to send astronauts there <plan>as early as the 2030s</plan>.",
-    },
   },
   sources: {
     title: "Sources",

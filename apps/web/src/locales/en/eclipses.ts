@@ -413,6 +413,7 @@ export default {
     },
     cities: {
       title: "Which cities can see it",
+      taiwan: "All of Taiwan",
       noteSolar:
         "Times are local to each city and show when the most of the Sun is covered while it is up. Choose a city for its full timetable.",
       noteLunar:
