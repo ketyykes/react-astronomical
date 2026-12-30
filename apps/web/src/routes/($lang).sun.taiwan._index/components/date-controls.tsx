@@ -35,10 +35,18 @@ export function DateControls({
         onChange={setDate}
       />
       <div className="flex flex-wrap gap-2 print:hidden">
-        <DateLink date={null} isCurrent={date === null} onSelect={() => select(nextDate)}>
+        <DateLink
+          date={null}
+          isCurrent={date === null}
+          onSelect={(search) => select(nextDate, search)}
+        >
           {t("controls.current")}
         </DateLink>
-        <DateLink date={newYear} isCurrent={date === newYear} onSelect={() => select(newYear)}>
+        <DateLink
+          date={newYear}
+          isCurrent={date === newYear}
+          onSelect={(search) => select(newYear, search)}
+        >
           {t("controls.newYear", { year: newYear.slice(0, 4) })}
         </DateLink>
       </div>
@@ -54,21 +62,22 @@ function DateLink({
 }: {
   date: string | null;
   isCurrent: boolean;
-  onSelect: () => void;
+  onSelect: (search: string) => void;
   children: ReactNode;
 }) {
   const [searchParams] = useSearchParams();
   const params = new URLSearchParams(searchParams);
   if (date === null) params.delete("date");
   else params.set("date", date);
+  const search = params.toString();
 
   return (
     <Link
-      to={{ search: params.toString() }}
+      to={{ search }}
       preventScrollReset
       // 在新分頁或新視窗開啟時，這一頁的日期不變
       onClick={(event) => {
-        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) onSelect();
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) onSelect(search);
       }}
       aria-current={isCurrent ? "date" : undefined}
       className="flex h-11 items-center border border-input px-4 outline-ring hover:bg-muted focus-visible:outline-2 aria-[current=date]:border-foreground aria-[current=date]:font-bold"

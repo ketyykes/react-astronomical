@@ -7,5 +7,12 @@ export const STATION_IDS = ["iss", "tiangong"] as const satisfies StationId[];
 
 /** 兩座太空站共用同一組頁面，由網址區分 */
 export function getStationFromPathname(pathname: string): StationId {
-  return /\/tiangong\/?$/.test(pathname) ? "tiangong" : "iss";
+  let path = pathname;
+  try {
+    // React Router 比對時會解碼且不分大小寫
+    path = decodeURIComponent(pathname);
+  } catch {
+    // 格式錯誤的編碼不會對應到天宮的頁面
+  }
+  return /\/iss\/tiangong\/?$/i.test(path) ? "tiangong" : "iss";
 }

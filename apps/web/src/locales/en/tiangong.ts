@@ -25,7 +25,7 @@ export default {
     where: {
       question: "Where on Earth can you see Tiangong?",
       answer:
-        "Anywhere between about 53° north and 53° south has a chance, including Taiwan, Hong Kong, Japan and the contiguous United States. Tiangong's <orbit>orbit is tilted by about 41.5°</orbit>, so it never flies farther north than 41.5° N. Farther north it stays low in the south: from London it climbs to only about 13°. We worked out this range from the height of the orbit, counting passes at least 10° above the horizon.",
+        "Anywhere between about 53° north and 53° south has a chance, including Taiwan, Hong Kong, Japan and the contiguous United States. Tiangong's <orbit>orbit is tilted by about 41.5°</orbit>, so it never flies farther north than about 41.6° N. Farther north it stays low in the south: from London it climbs to only about 14°. We worked out this range from the height of the orbit, counting passes at least 10° above the horizon.",
     },
     gaps: {
       question: "Why does Tiangong suddenly disappear, or stay out of sight for days?",
@@ -35,7 +35,7 @@ export default {
     crew: {
       question: "Who is on Tiangong now?",
       answer:
-        "Crews change every few months. To see who is on board now, open the latest crewed Shenzhou mission on the <cmse>China Manned Space Agency's list of missions (in Chinese)</cmse>.",
+        "Crews change every few months, but some astronauts stay longer than the rest of their crew and others visit only briefly, so the names on the latest launch are not always who is there now. For the latest news, see the <cmse>China Manned Space Agency (in Chinese)</cmse>.",
     },
   },
   source:

@@ -67,6 +67,9 @@ test("iss_endpoint_can_return_tiangong", async () => {
 
   expect(tiangong.data.station).toBe("tiangong");
   expect(tiangong.meta.url).toBe("https://example.com/iss/tiangong?city=tokyo");
+  // 引用來源只列實際用到的
+  expect(tiangong.meta.sources).toEqual([expect.objectContaining({ name: "TLE API" })]);
+  expect(iss.meta.sources).toEqual([expect.objectContaining({ name: "Where the ISS at?" })]);
   expect(tiangong.data.passes.length).toBeGreaterThan(0);
   // 軌道傾斜約 41.5 度，不會飛到更北或更南
   expect(Math.abs(tiangong.data.currentPosition.latitude)).toBeLessThan(41.8);

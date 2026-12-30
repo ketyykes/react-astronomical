@@ -647,6 +647,17 @@ test("tiangong_page_never_calls_itself_the_iss", async ({ page, request }) => {
 
   await chart.getByRole("link", { name: "回到下一次過境" }).click();
   await expect(page).toHaveURL(new RegExp(`/iss/tiangong(\\?city=${city.id})?#chart$`));
+
+  // 英文頁除了連結與常見問題，也只寫天宮
+  await page.goto(`/en/iss/tiangong?city=${city.id}`);
+  const english = await page
+    .getByRole("main")
+    .evaluate((main) =>
+      [...main.querySelectorAll("p, th, td, li, figcaption, h1, h2, [aria-label]")]
+        .map((element) => `${element.getAttribute("aria-label") ?? ""}${element.textContent}`)
+        .filter((text) => text.includes("International Space Station")),
+    );
+  expect(english).toHaveLength(2);
 });
 
 test("station_pages_link_to_each_other", async ({ page, request }) => {

@@ -52,6 +52,12 @@ export function BrightestList({ view }: { view: SkyView }) {
                 className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
+            tiangong: (
+              <Link
+                to={getCityPath("/iss/tiangong")}
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
           }}
         />
       </p>

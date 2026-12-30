@@ -8,7 +8,7 @@ const QUESTIONS = {
   tell: { iss: "/iss" },
   where: { orbit: INCLINATION },
   gaps: {},
-  crew: { cmse: "https://www.cmse.gov.cn/fxrw/" },
+  crew: { cmse: "https://www.cmse.gov.cn/" },
 };
 
 export function TiangongFaq() {

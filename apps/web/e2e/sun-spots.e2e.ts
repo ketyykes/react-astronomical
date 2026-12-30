@@ -240,3 +240,47 @@ test("spot_page_is_available_in_english_and_markdown", async ({ request }) => {
   expect(markdown).toMatch(/看得到太陽\n\* 07:05/);
   expect(markdown).toMatch(/\| 1月 *\| 07:05 *\|/);
 });
+
+test("date_links_and_quick_clicks_do_not_fight", async ({ page }) => {
+  // 網路慢時，前一次換頁還沒完成就有下一個動作
+  await page.route(/\.data/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  const nextDay = page.getByRole("button", { name: "後一天" });
+  const clickLinkThenNextDay = () =>
+    nextDay.evaluate(async (button) => {
+      [...document.querySelectorAll("a")].find((link) => link.textContent === "下一次")!.click();
+      await Promise.resolve();
+      (button as HTMLButtonElement).click();
+    });
+
+  await page.goto("/sun/taiwan");
+  const nextDate = await getField(page).inputValue();
+  const dayAfter = new Date(Date.parse(nextDate) + 86_400_000).toISOString().slice(0, 10);
+
+  // 網址寫著的日期剛好就是下一次時，連結只拿掉日期，後一次點擊仍要算
+  // 尚未 hydrate 時選的日期不會寫入網址，因此重試到網址改變為止
+  await expect(async () => {
+    await getField(page).fill("2025-06-20");
+    await getField(page).fill(nextDate);
+    await expect(page).toHaveURL(`/sun/taiwan?date=${nextDate}`, { timeout: 2000 });
+  }).toPass();
+  await clickLinkThenNextDay();
+  await expect(getField(page)).toHaveValue(dayAfter);
+  await page.waitForTimeout(1500);
+  await expect(getField(page)).toHaveValue(dayAfter);
+  await expect(page).toHaveURL(new RegExp(`\\?date=${dayAfter}$`));
+
+  // 連結還沒載入完就按上一頁，以上一頁為準
+  await getField(page).fill("2025-06-20");
+  await expect(page).toHaveURL(/\?date=2025-06-20$/);
+  await expect(page.getByTestId("spots-answer")).toContainText("2025年6月20日");
+  await page.getByRole("link", { name: /^\d{4} 元旦$/ }).click();
+  await expect(page).toHaveURL(/-01-01$/);
+  await clickLinkThenNextDay();
+  await page.goBack();
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\?date=2025-06-20$/);
+  await expect(getField(page)).toHaveValue("2025-06-20");
+});

@@ -37,6 +37,11 @@ function toPoint({ time, altitude, azimuth }: IssPassPoint): z.input<typeof poin
   };
 }
 
+const SOURCES = {
+  iss: { name: "Where the ISS at?", url: "https://wheretheiss.at/w/developer" },
+  tiangong: { name: "TLE API", url: "https://tle.ivanstanojevic.me/" },
+};
+
 export const iss = defineResource({
   slug: "iss",
   toolName: "get_iss_passes",
@@ -87,11 +92,9 @@ export const iss = defineResource({
   path: "/iss",
   getDetailPath: ({ station }) => STATION_PATHS[station],
   queryHint:
-    "For the current position of the ISS only, not passes, you can query the source directly: https://api.wheretheiss.at/v1/satellites/25544",
-  sources: [
-    { name: "Where the ISS at?", url: "https://wheretheiss.at/w/developer" },
-    { name: "TLE API (Tiangong)", url: "https://tle.ivanstanojevic.me/" },
-  ],
+    "For the current position of the ISS only, not passes, you can query the source directly: https://api.wheretheiss.at/v1/satellites/25544. For Tiangong, the source only has orbital elements: https://tle.ivanstanojevic.me/api/tle/54216",
+  sources: Object.values(SOURCES),
+  getSources: ({ station }) => [SOURCES[station]],
   async load({ city: cityId, lang, station }) {
     const city = resolveCity(cityId);
     const now = new Date();

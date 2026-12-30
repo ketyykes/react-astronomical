@@ -63,7 +63,7 @@ export default {
     position: "{{place}}，仰角 {{altitude}} 度",
     magnitude: "{{magnitude}} 等",
     moving:
-      "這裡不含月亮。如果看到的亮點會移動，多半是飛機或人造衛星；很亮、穩定移動又不閃的，可能是<iss>國際太空站</iss>。",
+      "這裡不含月亮。如果看到的亮點會移動，多半是飛機或人造衛星；很亮、穩定移動又不閃的，可能是<iss>國際太空站</iss>或<tiangong>天宮太空站</tiangong>。",
   },
   around: {
     title: "朝哪邊看",
