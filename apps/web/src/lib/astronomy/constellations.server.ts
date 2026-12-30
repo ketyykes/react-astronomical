@@ -101,6 +101,8 @@ const MIN_ALTITUDE = 10;
 const BEST_HOUR_ANGLE = 2;
 
 const HOUR = 3_600_000;
+// 找圖形最適合看的時刻時，每次前進的時間
+const PATTERN_STEP = HOUR / 12;
 const SIDEREAL_HOURS_PER_HOUR = 1.002_737_91;
 const DEGREE = Math.PI / 180;
 
@@ -196,7 +198,18 @@ function getEveningTime(year: number, month: number, city: City, observer: Obser
   return SearchAltitude(Body.Sun, observer, -1, ninePm, 1, DARK_SUN_ALTITUDE)!.date;
 }
 
+// 同一次請求會用到好幾次，保留最近一次的結果
+let latestContext: { key: string; context: SkyContext } | undefined;
+
 function getSkyContext(now: Date, city: City): SkyContext {
+  const key = `${now.getTime()} ${city.id}`;
+  if (latestContext?.key !== key) {
+    latestContext = { key, context: buildSkyContext(now, city) };
+  }
+  return latestContext.context;
+}
+
+function buildSkyContext(now: Date, city: City): SkyContext {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const nightStart = getNightStart(now, city);
   const [year, currentMonth] = getLocalDate(now, city.timeZone).split("-").map(Number);
@@ -349,14 +362,87 @@ function buildVisibility(
   };
 }
 
-/** 一段時間裡，星座中心升得最高的時刻與當時的仰角、方位角；起訖相同時就是那一刻的位置 */
+/** 一段時間裡，星座中心或某顆星升得最高的時刻與當時的仰角、方位角；起訖相同時就是那一刻的位置 */
 export function getHighestPosition(
-  constellation: Constellation,
+  constellation: { rightAscension: number; declination: number },
   period: { start: Date; end: Date },
   city: City,
 ): { bestTime: Date } & ConstellationPosition {
   const target = createEquatorConverter(MakeTime(period.start))(constellation);
   return getBestPosition(target, period, getLocalSiderealTime(period.start, city), city);
+}
+
+interface SkyTarget {
+  rightAscension: number;
+  declination: number;
+  // 由幾顆星組成的圖形，每一顆都升得到 10 度才算看得到
+  parts?: { rightAscension: number; declination: number }[];
+}
+
+export type TargetVisibility = Pick<ConstellationVisibility, "nextMonth" | "tonight">;
+
+/** 星座以外的目標今晚的最高位置，以及下一個適合的月份（以晚上 9 點為準）；看不到時是 null */
+export function getTargetVisibilities(
+  targets: SkyTarget[],
+  now: Date,
+  city: City,
+): TargetVisibility[] {
+  const context = getSkyContext(now, city);
+  return targets.map(({ parts = [], ...target }) => {
+    const center = context.toEquatorOfDate(target);
+    if (parts.length > 0) {
+      return getPatternVisibility(center, parts.map(context.toEquatorOfDate), context);
+    }
+    if (getMaxAltitude(center.dec, city.latitude) < MIN_ALTITUDE) {
+      return { nextMonth: null, tonight: null };
+    }
+    const { bestMonths } = getBestMonths(center, context);
+    return {
+      nextMonth: getNextMonth(bestMonths, context.currentMonth),
+      tonight: getTonightPosition(center, context),
+    };
+  });
+}
+
+/** 圖形的每一顆星都高於 10 度才算看得到；取最低的那顆星最高的時刻，位置是圖形中心的 */
+function getPatternVisibility(
+  center: EquatorOfDate,
+  parts: EquatorOfDate[],
+  context: SkyContext,
+): TargetVisibility {
+  const { city, currentMonth, monthlySiderealTimes, darkStart, darkEnd, darkSiderealTime } =
+    context;
+  const getLowest = (siderealTime: number) =>
+    Math.min(
+      ...parts.map(
+        ({ ra, dec }) => getPosition(getHourAngle(siderealTime, ra), dec, city.latitude).altitude,
+      ),
+    );
+  const completeMonths = monthlySiderealTimes.flatMap((siderealTime, index) =>
+    getLowest(siderealTime) >= MIN_ALTITUDE ? [index + 1] : [],
+  );
+  // 優先挑圖形接近最高點的月份；那時不完整的話，只要每顆星都夠高就算
+  const highMonths = getBestMonths(center, context).bestMonths.filter((month) =>
+    completeMonths.includes(month),
+  );
+  const months = highMonths.length > 0 ? highMonths : completeMonths;
+  const count = Math.floor((darkEnd.getTime() - darkStart.getTime()) / PATTERN_STEP);
+  const [best] = Array.from({ length: count + 1 }, (_, index) => {
+    const hours = (index * PATTERN_STEP) / HOUR;
+    const siderealTime = darkSiderealTime + hours * SIDEREAL_HOURS_PER_HOUR;
+    return { hours, siderealTime, lowest: getLowest(siderealTime) };
+  }).sort((a, b) => b.lowest - a.lowest);
+
+  return {
+    nextMonth: months.length > 0 ? getNextMonth(months, currentMonth) : null,
+    tonight:
+      best.lowest >= MIN_ALTITUDE
+        ? {
+            bestTime: new Date(darkStart.getTime() + best.hours * HOUR),
+            ...getPosition(getHourAngle(best.siderealTime, center.ra), center.dec, city.latitude),
+          }
+        : null,
+  };
 }
 
 /** 單一星座在該城市的可見時間 */

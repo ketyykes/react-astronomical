@@ -48,6 +48,15 @@ function buildGlyph(lines: string[], [centerRa, centerDec]: number[]): string {
     .join("");
 }
 
+/** 由幾顆星連成的封閉圖形，例如夏季大三角 */
+export function buildPatternGlyph(
+  stars: { rightAscension: number; declination: number }[],
+): string {
+  const line = [...stars, stars[0]].flatMap((star) => [star.rightAscension, star.declination]);
+  // 以第一顆星為中心投影，跨過赤經 0 度時也不會斷開
+  return buildGlyph([line.join(" ")], [stars[0].rightAscension, stars[0].declination]);
+}
+
 let glyphs: Map<IauConstellationId, string> | undefined;
 
 /** 各星座的小圖路徑；第一次使用時才計算 */

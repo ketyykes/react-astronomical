@@ -11,13 +11,17 @@ import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/constellations";
+import "@/locales/texts/star-guide";
 import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
 
 import type { Route } from "./+types/route";
 import { ConstellationBrowser } from "./components/constellation-browser";
 import { ListAnswer } from "./components/list-answer";
+import { StarPatterns } from "./components/star-patterns";
+import { TonightObjects } from "./components/tonight-objects";
 import { getConstellationList } from "./constellation-list.server";
+import { getStarGuide } from "./star-guide.server";
 
 export async function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
@@ -30,6 +34,7 @@ export async function loader({ url, params }: Route.LoaderArgs) {
     city,
     outlook,
     list: getConstellationList(now, city, locale, outlook),
+    guide: getStarGuide(now, city, locale),
   };
 }
 
@@ -54,7 +59,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Constellations({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["constellations", "cities"]);
-  const { city, outlook, list } = loaderData;
+  const { city, outlook, list, guide } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -75,7 +80,9 @@ export default function Constellations({ loaderData }: Route.ComponentProps) {
           <ListAnswer list={list} city={city} />
         </div>
       </div>
+      <StarPatterns patterns={guide.patterns} city={city} />
       <ConstellationBrowser list={list} city={city} />
+      <TonightObjects objects={guide.objects} city={city} />
       <ConstellationSources />
     </div>
   );

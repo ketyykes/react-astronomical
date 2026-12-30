@@ -21,6 +21,10 @@ export function StarTable({ details: { id, stars } }: { details: ConstellationDe
   const title = t("detail.stars.title", { name: t(`names.${id}`) });
   const hasUnknown = stars.some(({ distanceLightYears }) => distanceLightYears === null);
   const notes = [t("detail.stars.note")];
+  // 沒有專有名稱的星在圖上只標編號
+  if (locale === "zh-TW" && stars.some(({ chartName, designation }) => chartName !== designation)) {
+    notes.push(t("detail.stars.names"));
+  }
   if (hasUnknown) {
     notes.push(t("detail.stars.unknown"));
   }

@@ -36,6 +36,7 @@ import share from "./share";
 import sky from "./sky";
 import skyChart from "./sky-chart";
 import solarSystem from "./solar-system";
+import starGuide from "./star-guide";
 import stargazing from "./stargazing";
 import stargazingSpots from "./stargazing-spots";
 import sun from "./sun";
@@ -60,6 +61,7 @@ export default {
   events,
   exoplanets,
   "future-missions": futureMissions,
+  "star-guide": starGuide,
   gravity,
   history,
   home,

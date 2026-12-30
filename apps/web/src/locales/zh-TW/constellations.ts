@@ -114,8 +114,9 @@ export default {
       direction: { now: "{{direction}}方", window: "{{time}} 在{{direction}}方" },
       overhead: { now: "頭頂附近", window: "{{time}} 在頭頂附近" },
     },
-    scope: "下面先列今晚在天上的，再依季節列出其他的，全部共 88 個。",
-    milkyWay: "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>。",
+    scope: "星座清單先列今晚在天上的，再依季節列出其他的，全部共 88 個。",
+    milkyWay:
+      "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>；也可以直接看<objects>今晚的星雲與星團</objects>。",
     filter: {
       label: "找星座",
       placeholder: "獵戶、Orion、射手",
@@ -214,6 +215,7 @@ export default {
     stars: {
       title: "{{name}}的亮星",
       note: "由亮到暗排列。亮度是視星等，數字越小越亮；1 光年是光走一年的距離。",
+      names: "中文星名多半是中國古代的「星官」加上編號，例如「參宿四」是星官「參宿」的第四顆星。",
       unknown: "標示「—」的星太遠，距離量不準。",
       name: "名稱",
       designation: "編號",

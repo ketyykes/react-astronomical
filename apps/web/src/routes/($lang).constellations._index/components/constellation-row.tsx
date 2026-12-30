@@ -26,6 +26,19 @@ export function StarMarker() {
   );
 }
 
+/** 連線的小圖，頁面上要有 StarMarker */
+export function LineGlyph({ path }: { path: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className="size-10 shrink-0">
+      <path
+        d={path}
+        className="fill-none stroke-constellation"
+        style={{ marker: `url(#${STAR_MARKER_ID})` }}
+      />
+    </svg>
+  );
+}
+
 /** 一個星座：連線的小圖、名稱與一行說明 */
 export function ConstellationRow({
   id,
@@ -46,13 +59,7 @@ export function ConstellationRow({
         to={getCityPath(`/constellations/${id}`)}
         className="group flex items-center gap-x-4 py-2.5 outline-ring focus-visible:outline-2"
       >
-        <svg viewBox="0 0 40 40" aria-hidden className="size-10 shrink-0">
-          <path
-            d={glyph}
-            className="fill-none stroke-constellation"
-            style={{ marker: `url(#${STAR_MARKER_ID})` }}
-          />
-        </svg>
+        <LineGlyph path={glyph} />
         <span className="min-w-0">
           <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current">
             {t(`names.${id}`)}
