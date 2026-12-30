@@ -180,21 +180,26 @@ export default {
   },
   parades: {
     title: "When is the next planetary alignment?",
-    note: "Calculated for {{city}} up to the end of 2035. Morning dates are the day of that morning. Clouds are not taken into account.",
-    next: "The next time four or more naked-eye planets are up at once in {{city}} is {{period}}, {{session}}.",
+    note: "Calculated for {{city}} up to the end of 2035, not counting clouds. Dates before sunrise are for that morning, and their links open the night that began the evening before.",
+    next: "In {{city}}, four or more naked-eye planets are next up at once {{session}} from {{start}} to {{end}}.",
+    nextDay:
+      "In {{city}}, four or more naked-eye planets are next up at once {{session}} on {{start}}.",
+    ongoing:
+      "In {{city}}, four or more naked-eye planets are up at once {{session}} these days, until {{end}}.",
     complete_one:
-      "The best chance to see all five together is {{date}}, {{session}}, for only about {{count}} minute.",
+      "The best chance to see all five together is <night>{{session}} on {{date}}</night>, for only about {{count}} minute.",
     complete_other:
-      "The best chance to see all five together is {{date}}, {{session}}, for only about {{count}} minutes.",
-    neverComplete: "All five are never 10° up at once in {{city}} before the end of 2035.",
-    none: "Four or more naked-eye planets are never up at once in {{city}} before the end of 2035.",
+      "The best chance to see all five together is <night>{{session}} on {{date}}</night>, for only about {{count}} minutes.",
+    neverComplete:
+      "All five are never at least 10° up at the same time in {{city}} before the end of 2035.",
+    none: "Before the end of 2035, four or more naked-eye planets are never at least 10° up at the same time in {{city}}. Now and then they share the sky lower down, where buildings and hills easily hide them.",
     explain:
-      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <nasa>they always appear along a line</nasa>. We count only Mercury, Venus, Mars, Jupiter and Saturn, in a dark enough sky, with each at least 10° up at the same time for 5 minutes or more. News reports often include Uranus and Neptune, which need binoculars or a telescope, or planets right at the horizon, so they list more of them.",
+      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not a straight line in space. From Earth, <nasa>the planets always appear along a line</nasa>. We count only the five naked-eye planets, in a dark enough sky, each at least 10° up at the same time for 5 minutes or more. Planets that appear at different times of the same night do not count. All five together is even shorter, so the list for that night shows any planet that is up for less than 5 minutes as not visible. News reports often include Uranus and Neptune, which need binoculars or a telescope, or planets right at the horizon, so they list more of them.",
     sessions: { evening: "after sunset", morning: "before sunrise" },
     range: "{{start}} to {{end}}",
     segment: "{{period}}: ",
-    best_one: "Longest on {{date}}, {{from}} to {{to}} ({{count}} minute)",
-    best_other: "Longest on {{date}}, {{from}} to {{to}} ({{count}} minutes)",
+    best_one: "Longest on {{date}}, {{from}} to {{to}} (about {{count}} minute)",
+    best_other: "Longest on {{date}}, {{from}} to {{to}} (about {{count}} minutes)",
   },
   retrograde: {
     title: "When is Mercury retrograde?",

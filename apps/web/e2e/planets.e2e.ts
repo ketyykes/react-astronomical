@@ -352,7 +352,7 @@ test("planet_parades_link_to_the_night", async ({ page }) => {
 
   // 倫敦這十年都沒有，直接說明，不列空的清單
   await page.goto("/planets?city=london");
-  await expect(section).toContainText("在倫敦沒有同時看得到四顆以上肉眼行星的時候");
+  await expect(section).toContainText("在倫敦沒有四顆以上肉眼行星同時升到 10 度以上的時候");
   await expect(section.getByRole("listitem")).toHaveCount(0);
 
   await page.setViewportSize({ width: 320, height: 700 });

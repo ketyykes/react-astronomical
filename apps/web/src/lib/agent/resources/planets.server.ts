@@ -255,7 +255,18 @@ export const planets = defineResource({
         }),
       )
       .describe(
-        "Next periods, up to the end of 2035, when four or five naked-eye planets are at least 10 degrees up at the same time for at least 5 minutes in a dark enough sky (a planet parade). Back-to-back periods differ in which planets are up. Empty if there are none",
+        "Current and next periods, up to the end of 2035, when four or more naked-eye planets are at least 10 degrees up at the same time for at least 5 minutes in a dark enough sky (a planet parade). Back-to-back periods differ in which planets are up. Empty if there are none",
+      ),
+    allFivePlanets: z
+      .object({
+        session: z.enum(["evening", "morning"]),
+        date: z.iso.date().describe("Local date; for mornings, the day of that morning"),
+        start: timeSchema,
+        end: timeSchema,
+      })
+      .nullable()
+      .describe(
+        "Next best chance to see all five naked-eye planets at least 10 degrees up at the same time, often for only a few minutes, so not part of alignments; null if there is none before the end of 2035",
       ),
     events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
   }),
@@ -264,6 +275,7 @@ export const planets = defineResource({
   load({ city: cityId, lang, date }) {
     const city = resolveCity(cityId);
     const now = new Date();
+    const { parades, complete } = getPlanetParades(now, city, ALIGNMENT_COUNT);
     const night = getPlanetNight(date === undefined ? now : getAfternoon(date, city), city);
 
     return {
@@ -285,17 +297,22 @@ export const planets = defineResource({
         moonIlluminationFraction: round(approach.illumination, 3),
         isHiddenByMoon: approach.side === null,
       })),
-      alignments: getPlanetParades(now, city, ALIGNMENT_COUNT).parades.flatMap(
-        ({ session, segments }) =>
-          segments.map(({ start, end, planets, best }) => ({
-            session,
-            start,
-            end,
-            planets,
-            longestStart: best.start,
-            longestEnd: best.end,
-          })),
+      alignments: parades.flatMap(({ session, segments }) =>
+        segments.map(({ start, end, planets, best }) => ({
+          session,
+          start,
+          end,
+          planets,
+          longestStart: best.start,
+          longestEnd: best.end,
+        })),
       ),
+      allFivePlanets: complete && {
+        session: complete.session,
+        date: complete.date,
+        start: complete.start,
+        end: complete.end,
+      },
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };
   },

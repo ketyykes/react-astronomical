@@ -9,7 +9,13 @@ import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
 import type { ParadeRecord, PlanetParades as Parades } from "@/lib/astronomy/planet-parades.server";
 import type { City } from "@/lib/cities";
-import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
+import {
+  formatDate,
+  formatFullDate,
+  formatTime,
+  getLocalDate,
+  roundToMinute,
+} from "@/lib/format-time";
 
 const NASA =
   "https://science.nasa.gov/solar-system/skywatching/planetary-alignments-and-planet-parades/";
@@ -33,45 +39,65 @@ function formatDays(t: TFunction<"planets">, locale: Locale, start: string, end:
   return start === end ? from : t("parades.range", { start: from, end: to });
 }
 
-const getMinutes = ({ start, end }: { start: string; end: string }) =>
-  Math.round((Date.parse(end) - Date.parse(start)) / MINUTE);
+const LINK_CLASS =
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 /** 接下來什麼時候同時看得到四、五顆肉眼行星，依所選城市計算 */
 export function PlanetParades({
   parades: { parades, complete },
+  now,
   city,
 }: {
   parades: Parades;
+  now: Date;
   city: City;
 }) {
   const { t } = useTranslation(["planets", "cities"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const cityName = t(`cities:${city.id}`);
 
-  function getAnswer(): string {
-    const [next] = parades;
-    if (!next) return t("parades.none", { city: cityName });
-
-    const first = t("parades.next", {
+  function getNextText({ session, start, end }: ParadeRecord): string {
+    const isOngoing = start <= getLocalDate(now, city.timeZone);
+    let key: "ongoing" | "nextDay" | "next" = start === end ? "nextDay" : "next";
+    if (isOngoing) key = "ongoing";
+    const isShort = locale === "zh-TW" && start.slice(0, 4) === end.slice(0, 4);
+    return t(`parades.${key}`, {
       city: cityName,
-      period: formatPeriod(t, locale, next.segments[0].start, next.segments.at(-1)!.end),
-      session: t(`parades.sessions.${next.session}`),
+      session: t(`parades.sessions.${session}`),
+      start: formatFullDate(toDate(start), locale, "UTC"),
+      end: (isShort && !isOngoing ? formatDate : formatFullDate)(toDate(end), locale, "UTC"),
     });
-    const second = complete
-      ? t("parades.complete", {
-          date: formatFullDate(toDate(complete.date), locale, "UTC"),
-          session: t(`parades.sessions.${complete.session}`),
-          count: getMinutes(complete),
-        })
-      : t("parades.neverComplete", { city: cityName });
-    return `${first}${locale === "en" ? " " : ""}${second}`;
   }
 
   return (
     <div id="planet-parades" className="scroll-mt-4">
       <ContentSection title={t("parades.title")} note={t("parades.note", { city: cityName })}>
         <div className="max-w-prose space-y-4 text-pretty">
-          <p className="text-lg leading-relaxed tabular-nums">{getAnswer()}</p>
+          <p className="text-lg leading-relaxed tabular-nums">
+            {parades.length > 0 ? getNextText(parades[0]) : t("parades.none", { city: cityName })}
+            {parades.length > 0 && locale === "en" && " "}
+            {complete && (
+              <Trans
+                t={t}
+                i18nKey="parades.complete"
+                values={{
+                  date: formatFullDate(toDate(complete.date), locale, "UTC"),
+                  session: t(`parades.sessions.${complete.session}`),
+                }}
+                count={Math.round((Date.parse(complete.end) - Date.parse(complete.start)) / MINUTE)}
+                components={{
+                  night: (
+                    <Link
+                      to={getCityPath(`/planets?date=${complete.night}`)}
+                      className={LINK_CLASS}
+                    />
+                  ),
+                }}
+              />
+            )}
+            {parades.length > 0 && !complete && t("parades.neverComplete", { city: cityName })}
+          </p>
           <p className="leading-relaxed">
             <Trans
               t={t}
@@ -83,7 +109,7 @@ export function PlanetParades({
         {parades.length > 0 && (
           <ol className="mt-6 border-t border-foreground">
             {parades.map((parade) => (
-              <ParadeRow key={parade.lastEnd} parade={parade} city={city} />
+              <ParadeRow key={`${parade.session}-${parade.start}`} parade={parade} city={city} />
             ))}
           </ol>
         )}
@@ -94,7 +120,7 @@ export function PlanetParades({
 
 /** 一段期間；中途換了行星時分段寫。最久的那一次連到那一晚的行星 */
 function ParadeRow({
-  parade: { session, segments },
+  parade: { session, start, end, segments },
   city: { timeZone },
 }: {
   parade: ParadeRecord;
@@ -103,32 +129,37 @@ function ParadeRow({
   const { t } = useTranslation("planets");
   const { locale } = useLocale();
   const getCityPath = useCityPath();
+  const isWhole = segments.length === 1 && segments[0].start === start;
 
   return (
     <li className="border-b py-4 tabular-nums">
       <h3 className="font-bold min-[20rem]:break-keep">
-        {formatPeriod(t, locale, segments[0].start, segments.at(-1)!.end)}{" "}
+        {formatPeriod(t, locale, start, end)}{" "}
         <span className="font-normal text-muted-foreground">
           {t(`parades.sessions.${session}`)}
         </span>
       </h3>
       <ul className="mt-1 space-y-2">
-        {segments.map((segment) => {
-          const { best, planets, start, end } = segment;
+        {segments.map(({ best, planets, ...segment }) => {
+          const [from, to] = [best.start, best.end].map(
+            (time) => new Date(roundToMinute(Date.parse(time))),
+          );
           return (
-            <li key={start} className="leading-relaxed text-pretty">
-              {segments.length > 1 &&
-                t("parades.segment", { period: formatDays(t, locale, start, end) })}
+            <li key={segment.start} className="leading-relaxed text-pretty">
+              {!isWhole &&
+                t("parades.segment", {
+                  period: formatDays(t, locale, segment.start, segment.end),
+                })}
               {new Intl.ListFormat(locale).format(planets.map((id) => t(`names.${id}`)))}{" "}
               <Link
                 to={getCityPath(`/planets?date=${best.night}`)}
-                className="block w-fit text-sm underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                className={`block w-fit text-sm ${LINK_CLASS}`}
               >
                 {t("parades.best", {
-                  date: formatDate(new Date(best.start), locale, timeZone),
-                  from: formatTime(new Date(best.start), locale, timeZone),
-                  to: formatTime(new Date(best.end), locale, timeZone),
-                  count: getMinutes(best),
+                  date: formatDate(from, locale, timeZone),
+                  from: formatTime(from, locale, timeZone),
+                  to: formatTime(to, locale, timeZone),
+                  count: (to.getTime() - from.getTime()) / MINUTE,
                 })}
               </Link>
             </li>

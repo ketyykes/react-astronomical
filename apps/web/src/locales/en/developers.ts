@@ -37,7 +37,7 @@ export default {
       "sun-spots":
         "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather, closures or opening hours; each has an official page. Use spot for a single place; there is no city parameter.",
       planets:
-        "When and where to see each of the seven planets tonight or on any other night, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them, the next nights when the Moon passes a planet, and planetary alignments up to 2035 (periods when four or five naked-eye planets are up at once).",
+        "When and where to see each of the seven planets tonight or on any other night, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them, the next nights when the Moon passes a planet, and planetary alignments up to 2035 (periods when four or more naked-eye planets are up at once, and the next time all five are).",
       "solar-system":
         "Where the eight planets are around the Sun on any day from 1900 to 2100, with their distances from the Sun and Earth and the light time.",
       asteroids:

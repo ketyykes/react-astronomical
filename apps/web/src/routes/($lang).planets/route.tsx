@@ -192,7 +192,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
       <PlanetList planets={planets} isTonight={outlook !== null} nightDate={date} city={city} />
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
-      <PlanetParades parades={parades} city={city} />
+      <PlanetParades parades={parades} now={now} city={city} />
       <Retrogrades retrogrades={retrogrades} now={now} city={city} />
       <PlanetFaq />
       <PlanetSources />

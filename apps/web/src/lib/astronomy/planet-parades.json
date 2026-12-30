@@ -3,6 +3,8 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-06-25",
+        "end": "2028-07-06",
         "segments": [
           {
             "start": "2028-06-25",
@@ -10,25 +12,28 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2028-06-29",
-              "start": "2028-06-29T20:32:00.000Z",
-              "end": "2028-06-29T20:42:00.000Z"
-            }
+              "start": "2028-06-29T20:31:47.473Z",
+              "end": "2028-06-29T20:41:32.801Z"
+            },
+            "lastEnd": "2028-07-05T20:43:53.401Z"
           }
-        ],
-        "lastEnd": "2028-07-05T20:44:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
         "segments": [
           {
             "start": "2028-10-15",
             "end": "2028-10-22",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2028-10-18",
-              "start": "2028-10-18T21:21:00.000Z",
-              "end": "2028-10-18T21:31:00.000Z"
-            }
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:20:46.048Z",
+              "end": "2028-10-17T21:30:23.378Z"
+            },
+            "lastEnd": "2028-10-21T21:32:21.167Z"
           },
           {
             "start": "2028-10-23",
@@ -36,133 +41,161 @@
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
               "night": "2028-10-26",
-              "start": "2028-10-26T21:15:00.000Z",
-              "end": "2028-10-26T21:34:00.000Z"
-            }
+              "start": "2028-10-26T21:14:49.654Z",
+              "end": "2028-10-26T21:34:27.060Z"
+            },
+            "lastEnd": "2028-11-06T20:47:18.298Z"
           }
-        ],
-        "lastEnd": "2028-11-06T20:47:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-08-07",
+        "end": "2029-08-18",
         "segments": [
           {
             "start": "2029-08-07",
             "end": "2029-08-18",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2029-08-09",
-              "start": "2029-08-09T10:57:00.000Z",
-              "end": "2029-08-09T11:04:00.000Z"
-            }
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:54:05.910Z",
+              "end": "2029-08-13T11:01:12.195Z"
+            },
+            "lastEnd": "2029-08-18T10:55:09.932Z"
           }
-        ],
-        "lastEnd": "2029-08-18T10:55:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-12-13",
+        "end": "2029-12-18",
         "segments": [
           {
             "start": "2029-12-13",
             "end": "2029-12-18",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2029-12-14",
-              "start": "2029-12-14T09:31:00.000Z",
-              "end": "2029-12-14T09:38:00.000Z"
-            }
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:32:03.833Z",
+              "end": "2029-12-16T09:39:20.727Z"
+            },
+            "lastEnd": "2029-12-18T09:39:02.033Z"
           }
-        ],
-        "lastEnd": "2029-12-18T09:39:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-06-27",
+        "end": "2031-07-22",
         "segments": [
           {
             "start": "2031-06-27",
             "end": "2031-07-22",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2031-07-11",
-              "start": "2031-07-11T11:12:00.000Z",
-              "end": "2031-07-11T11:34:00.000Z"
-            }
+              "night": "2031-07-09",
+              "start": "2031-07-09T11:12:49.803Z",
+              "end": "2031-07-09T11:34:18.540Z"
+            },
+            "lastEnd": "2031-07-22T11:14:56.763Z"
           }
-        ],
-        "lastEnd": "2031-07-22T11:15:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2033-07-25",
+        "end": "2033-08-02",
         "segments": [
           {
             "start": "2033-07-25",
             "end": "2033-08-02",
             "planets": ["mercury", "venus", "jupiter", "saturn"],
             "best": {
-              "night": "2033-07-25",
-              "start": "2033-07-25T20:42:00.000Z",
-              "end": "2033-07-25T20:54:00.000Z"
-            }
+              "night": "2033-07-26",
+              "start": "2033-07-26T20:42:16.450Z",
+              "end": "2033-07-26T20:54:08.854Z"
+            },
+            "lastEnd": "2033-08-01T20:57:17.444Z"
           }
-        ],
-        "lastEnd": "2033-08-01T20:57:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-01-23",
+        "end": "2034-01-31",
         "segments": [
           {
             "start": "2034-01-23",
             "end": "2034-01-31",
             "planets": ["mercury", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2034-01-28",
-              "start": "2034-01-28T09:59:00.000Z",
-              "end": "2034-01-28T10:10:00.000Z"
-            }
+              "night": "2034-01-27",
+              "start": "2034-01-27T09:58:43.830Z",
+              "end": "2034-01-27T10:09:15.606Z"
+            },
+            "lastEnd": "2034-01-31T10:06:44.470Z"
           }
-        ],
-        "lastEnd": "2034-01-31T10:07:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
         "segments": [
           {
             "start": "2034-05-08",
             "end": "2034-05-30",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T10:57:00.000Z",
-              "end": "2034-05-18T11:25:00.000Z"
-            }
+              "night": "2034-05-19",
+              "start": "2034-05-19T10:57:56.480Z",
+              "end": "2034-05-19T11:25:48.711Z"
+            },
+            "lastEnd": "2034-05-30T11:10:48.498Z"
           }
-        ],
-        "lastEnd": "2034-05-30T11:11:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2035-12-22",
+        "end": "2035-12-29",
         "segments": [
           {
             "start": "2035-12-22",
             "end": "2035-12-29",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2035-12-25",
-              "start": "2035-12-25T09:36:00.000Z",
-              "end": "2035-12-25T09:45:00.000Z"
-            }
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:36:40.507Z",
+              "end": "2035-12-26T09:45:50.731Z"
+            },
+            "lastEnd": "2035-12-29T09:44:50.310Z"
           }
-        ],
-        "lastEnd": "2035-12-29T09:45:00.000Z"
+        ]
       }
     ],
     "complete": [
       {
+        "date": "2028-10-22",
         "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:29:48.211Z",
+        "end": "2028-10-21T21:32:21.167Z"
+      },
+      {
         "date": "2028-10-23",
+        "session": "morning",
         "night": "2028-10-22",
-        "start": "2028-10-22T21:29:00.000Z",
-        "end": "2028-10-22T21:33:00.000Z"
+        "start": "2028-10-22T21:28:18.586Z",
+        "end": "2028-10-22T21:32:51.575Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:30:47.117Z",
+        "end": "2028-10-23T21:33:22.371Z"
       }
     ]
   },
@@ -170,6 +203,8 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-06-25",
+        "end": "2028-07-06",
         "segments": [
           {
             "start": "2028-06-25",
@@ -177,25 +212,28 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2028-06-29",
-              "start": "2028-06-29T20:33:00.000Z",
-              "end": "2028-06-29T20:43:00.000Z"
-            }
+              "start": "2028-06-29T20:32:53.230Z",
+              "end": "2028-06-29T20:42:41.098Z"
+            },
+            "lastEnd": "2028-07-05T20:45:01.564Z"
           }
-        ],
-        "lastEnd": "2028-07-05T20:45:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
         "segments": [
           {
             "start": "2028-10-15",
             "end": "2028-10-22",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2028-10-18",
-              "start": "2028-10-18T21:22:00.000Z",
-              "end": "2028-10-18T21:32:00.000Z"
-            }
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:21:47.361Z",
+              "end": "2028-10-17T21:31:24.325Z"
+            },
+            "lastEnd": "2028-10-21T21:33:21.815Z"
           },
           {
             "start": "2028-10-23",
@@ -203,133 +241,161 @@
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
               "night": "2028-10-26",
-              "start": "2028-10-26T21:16:00.000Z",
-              "end": "2028-10-26T21:35:00.000Z"
-            }
+              "start": "2028-10-26T21:15:50.138Z",
+              "end": "2028-10-26T21:35:27.736Z"
+            },
+            "lastEnd": "2028-11-06T20:48:19.031Z"
           }
-        ],
-        "lastEnd": "2028-11-06T20:48:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-08-07",
+        "end": "2029-08-18",
         "segments": [
           {
             "start": "2029-08-07",
             "end": "2029-08-18",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2029-08-09",
-              "start": "2029-08-09T10:58:00.000Z",
-              "end": "2029-08-09T11:05:00.000Z"
-            }
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:55:04.611Z",
+              "end": "2029-08-13T11:02:14.585Z"
+            },
+            "lastEnd": "2029-08-18T10:56:12.908Z"
           }
-        ],
-        "lastEnd": "2029-08-18T10:56:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-12-13",
+        "end": "2029-12-18",
         "segments": [
           {
             "start": "2029-12-13",
             "end": "2029-12-18",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2029-12-14",
-              "start": "2029-12-14T09:32:00.000Z",
-              "end": "2029-12-14T09:39:00.000Z"
-            }
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:33:10.743Z",
+              "end": "2029-12-16T09:40:29.952Z"
+            },
+            "lastEnd": "2029-12-18T09:40:11.045Z"
           }
-        ],
-        "lastEnd": "2029-12-18T09:40:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-06-27",
+        "end": "2031-07-22",
         "segments": [
           {
             "start": "2031-06-27",
             "end": "2031-07-22",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2031-07-11",
-              "start": "2031-07-11T11:13:00.000Z",
-              "end": "2031-07-11T11:35:00.000Z"
-            }
+              "night": "2031-07-09",
+              "start": "2031-07-09T11:13:46.543Z",
+              "end": "2031-07-09T11:35:18.162Z"
+            },
+            "lastEnd": "2031-07-22T11:15:57.560Z"
           }
-        ],
-        "lastEnd": "2031-07-22T11:16:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2033-07-25",
+        "end": "2033-08-02",
         "segments": [
           {
             "start": "2033-07-25",
             "end": "2033-08-02",
             "planets": ["mercury", "venus", "jupiter", "saturn"],
             "best": {
-              "night": "2033-07-25",
-              "start": "2033-07-25T20:43:00.000Z",
-              "end": "2033-07-25T20:55:00.000Z"
-            }
+              "night": "2033-07-26",
+              "start": "2033-07-26T20:43:22.385Z",
+              "end": "2033-07-26T20:55:16.096Z"
+            },
+            "lastEnd": "2033-08-01T20:58:24.319Z"
           }
-        ],
-        "lastEnd": "2033-08-01T20:58:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-01-23",
+        "end": "2034-01-31",
         "segments": [
           {
             "start": "2034-01-23",
             "end": "2034-01-31",
             "planets": ["mercury", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2034-01-25",
-              "start": "2034-01-25T09:58:00.000Z",
-              "end": "2034-01-25T10:08:00.000Z"
-            }
+              "night": "2034-01-27",
+              "start": "2034-01-27T09:59:49.603Z",
+              "end": "2034-01-27T10:10:21.721Z"
+            },
+            "lastEnd": "2034-01-31T10:07:50.000Z"
           }
-        ],
-        "lastEnd": "2034-01-31T10:08:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
         "segments": [
           {
             "start": "2034-05-08",
             "end": "2034-05-30",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T10:58:00.000Z",
-              "end": "2034-05-18T11:26:00.000Z"
-            }
+              "night": "2034-05-19",
+              "start": "2034-05-19T10:58:53.921Z",
+              "end": "2034-05-19T11:26:46.538Z"
+            },
+            "lastEnd": "2034-05-30T11:11:46.487Z"
           }
-        ],
-        "lastEnd": "2034-05-30T11:12:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2035-12-22",
+        "end": "2035-12-29",
         "segments": [
           {
             "start": "2035-12-22",
             "end": "2035-12-29",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2035-12-25",
-              "start": "2035-12-25T09:37:00.000Z",
-              "end": "2035-12-25T09:46:00.000Z"
-            }
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:37:47.432Z",
+              "end": "2035-12-26T09:46:59.437Z"
+            },
+            "lastEnd": "2035-12-29T09:45:58.635Z"
           }
-        ],
-        "lastEnd": "2035-12-29T09:46:00.000Z"
+        ]
       }
     ],
     "complete": [
       {
+        "date": "2028-10-22",
         "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:30:48.782Z",
+        "end": "2028-10-21T21:33:21.815Z"
+      },
+      {
         "date": "2028-10-23",
+        "session": "morning",
         "night": "2028-10-22",
-        "start": "2028-10-22T21:30:00.000Z",
-        "end": "2028-10-22T21:34:00.000Z"
+        "start": "2028-10-22T21:29:19.522Z",
+        "end": "2028-10-22T21:33:52.150Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:31:47.943Z",
+        "end": "2028-10-23T21:34:22.873Z"
       }
     ]
   },
@@ -337,189 +403,26 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-06-24",
+        "end": "2028-07-06",
         "segments": [
           {
             "start": "2028-06-24",
-            "end": "2028-07-06",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-28",
-              "start": "2028-06-28T20:36:00.000Z",
-              "end": "2028-06-28T20:47:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-05T20:50:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-15",
-            "end": "2028-10-22",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-10-15",
-              "start": "2028-10-15T21:24:00.000Z",
-              "end": "2028-10-15T21:33:00.000Z"
-            }
-          },
-          {
-            "start": "2028-10-23",
-            "end": "2028-11-08",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-26",
-              "start": "2028-10-26T21:18:00.000Z",
-              "end": "2028-10-26T21:37:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-07T20:46:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-08-05",
-            "end": "2029-08-20",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2029-08-12",
-              "start": "2029-08-12T10:57:00.000Z",
-              "end": "2029-08-12T11:06:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-08-20T10:56:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-12",
-            "end": "2029-12-19",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-14",
-              "start": "2029-12-14T09:36:00.000Z",
-              "end": "2029-12-14T09:44:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-19T09:44:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-26",
-            "end": "2031-07-22",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-08",
-              "start": "2031-07-08T11:14:00.000Z",
-              "end": "2031-07-08T11:37:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-22T11:18:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-07-25",
-            "end": "2033-08-02",
-            "planets": ["mercury", "venus", "jupiter", "saturn"],
-            "best": {
-              "night": "2033-07-25",
-              "start": "2033-07-25T20:47:00.000Z",
-              "end": "2033-07-25T20:59:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-08-01T21:02:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-01-22",
-            "end": "2034-01-31",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-25",
-              "start": "2034-01-25T10:02:00.000Z",
-              "end": "2034-01-25T10:12:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-31T10:11:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-08",
-            "end": "2034-05-30",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T10:59:00.000Z",
-              "end": "2034-05-18T11:27:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-05-30T11:13:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2035-12-21",
-            "end": "2035-12-29",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2035-12-25",
-              "start": "2035-12-25T09:41:00.000Z",
-              "end": "2035-12-25T09:51:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2035-12-29T09:51:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T21:32:00.000Z",
-        "end": "2028-10-22T21:36:00.000Z"
-      }
-    ]
-  },
-  "tainan": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-23",
             "end": "2028-07-06",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2028-06-29",
-              "start": "2028-06-29T20:40:00.000Z",
-              "end": "2028-06-29T20:52:00.000Z"
-            }
+              "start": "2028-06-29T20:36:34.562Z",
+              "end": "2028-06-29T20:47:14.584Z"
+            },
+            "lastEnd": "2028-07-05T20:49:32.202Z"
           }
-        ],
-        "lastEnd": "2028-07-05T20:54:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
         "segments": [
           {
             "start": "2028-10-15",
@@ -527,359 +430,10 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2028-10-17",
-              "start": "2028-10-17T21:25:00.000Z",
-              "end": "2028-10-17T21:35:00.000Z"
-            }
-          },
-          {
-            "start": "2028-10-23",
-            "end": "2028-11-08",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-26",
-              "start": "2028-10-26T21:19:00.000Z",
-              "end": "2028-10-26T21:39:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-07T20:47:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-08-04",
-            "end": "2029-08-22",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2029-08-13",
-              "start": "2029-08-13T10:56:00.000Z",
-              "end": "2029-08-13T11:07:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-08-22T10:54:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-11",
-            "end": "2029-12-19",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-14",
-              "start": "2029-12-14T09:40:00.000Z",
-              "end": "2029-12-14T09:49:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-19T09:49:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-26",
-            "end": "2031-07-23",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-10",
-              "start": "2031-07-10T11:13:00.000Z",
-              "end": "2031-07-10T11:37:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-23T11:16:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-07-24",
-            "end": "2033-08-02",
-            "planets": ["mercury", "venus", "jupiter", "saturn"],
-            "best": {
-              "night": "2033-07-25",
-              "start": "2033-07-25T20:50:00.000Z",
-              "end": "2033-07-25T21:03:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-08-01T21:06:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-01-22",
-            "end": "2034-01-31",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T10:06:00.000Z",
-              "end": "2034-01-26T10:17:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-31T10:15:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-08",
-            "end": "2034-05-30",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T10:59:00.000Z",
-              "end": "2034-05-18T11:27:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-05-30T11:13:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2035-12-21",
-            "end": "2035-12-30",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2035-12-25",
-              "start": "2035-12-25T09:45:00.000Z",
-              "end": "2035-12-25T09:56:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2035-12-30T09:53:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T21:33:00.000Z",
-        "end": "2028-10-22T21:37:00.000Z"
-      }
-    ]
-  },
-  "kaohsiung": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-23",
-            "end": "2028-07-07",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-27",
-              "start": "2028-06-27T20:40:00.000Z",
-              "end": "2028-06-27T20:52:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-06T20:55:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-15",
-            "end": "2028-10-22",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-10-16",
-              "start": "2028-10-16T21:25:00.000Z",
-              "end": "2028-10-16T21:34:00.000Z"
-            }
-          },
-          {
-            "start": "2028-10-23",
-            "end": "2028-11-08",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-26",
-              "start": "2028-10-26T21:18:00.000Z",
-              "end": "2028-10-26T21:38:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-07T20:47:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-08-04",
-            "end": "2029-08-22",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2029-08-11",
-              "start": "2029-08-11T10:57:00.000Z",
-              "end": "2029-08-11T11:08:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-08-22T10:54:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-11",
-            "end": "2029-12-19",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-15",
-              "start": "2029-12-15T09:41:00.000Z",
-              "end": "2029-12-15T09:51:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-19T09:49:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-26",
-            "end": "2031-07-23",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-09",
-              "start": "2031-07-09T11:12:00.000Z",
-              "end": "2031-07-09T11:37:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-23T11:15:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-04-02",
-            "end": "2033-04-02",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2033-04-01",
-              "start": "2033-04-01T21:23:00.000Z",
-              "end": "2033-04-01T21:28:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-04-01T21:28:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-07-24",
-            "end": "2033-08-02",
-            "planets": ["mercury", "venus", "jupiter", "saturn"],
-            "best": {
-              "night": "2033-07-26",
-              "start": "2033-07-26T20:51:00.000Z",
-              "end": "2033-07-26T21:04:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-08-01T21:07:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-01-22",
-            "end": "2034-01-31",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T10:06:00.000Z",
-              "end": "2034-01-26T10:17:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-31T10:15:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-08",
-            "end": "2034-05-30",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2034-05-19",
-              "start": "2034-05-19T10:58:00.000Z",
-              "end": "2034-05-19T11:26:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-05-30T11:12:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2035-12-20",
-            "end": "2035-12-30",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2035-12-26",
-              "start": "2035-12-26T09:46:00.000Z",
-              "end": "2035-12-26T09:57:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2035-12-30T09:54:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T21:32:00.000Z",
-        "end": "2028-10-22T21:36:00.000Z"
-      }
-    ]
-  },
-  "hualien": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-24",
-            "end": "2028-07-06",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-28",
-              "start": "2028-06-28T20:33:00.000Z",
-              "end": "2028-06-28T20:44:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-05T20:46:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-15",
-            "end": "2028-10-22",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-10-17",
-              "start": "2028-10-17T21:20:00.000Z",
-              "end": "2028-10-17T21:30:00.000Z"
-            }
+              "start": "2028-10-17T21:23:55.824Z",
+              "end": "2028-10-17T21:33:24.657Z"
+            },
+            "lastEnd": "2028-10-21T21:35:15.904Z"
           },
           {
             "start": "2028-10-23",
@@ -887,230 +441,71 @@
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
               "night": "2028-10-26",
-              "start": "2028-10-26T21:14:00.000Z",
-              "end": "2028-10-26T21:34:00.000Z"
-            }
+              "start": "2028-10-26T21:17:44.103Z",
+              "end": "2028-10-26T21:37:26.098Z"
+            },
+            "lastEnd": "2028-11-06T20:50:18.594Z"
           }
-        ],
-        "lastEnd": "2028-11-06T20:46:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-08-05",
+        "end": "2029-08-20",
         "segments": [
           {
             "start": "2029-08-05",
             "end": "2029-08-20",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2029-08-12",
-              "start": "2029-08-12T10:53:00.000Z",
-              "end": "2029-08-12T11:02:00.000Z"
-            }
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:56:19.634Z",
+              "end": "2029-08-13T11:04:46.003Z"
+            },
+            "lastEnd": "2029-08-20T10:55:40.901Z"
           }
-        ],
-        "lastEnd": "2029-08-20T10:52:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-12-12",
+        "end": "2029-12-19",
         "segments": [
           {
             "start": "2029-12-12",
             "end": "2029-12-19",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2029-12-15",
-              "start": "2029-12-15T09:33:00.000Z",
-              "end": "2029-12-15T09:42:00.000Z"
-            }
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:37:15.846Z",
+              "end": "2029-12-16T09:45:22.501Z"
+            },
+            "lastEnd": "2029-12-19T09:44:00.133Z"
           }
-        ],
-        "lastEnd": "2029-12-19T09:41:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-22",
         "segments": [
           {
             "start": "2031-06-26",
             "end": "2031-07-22",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2031-07-07",
-              "start": "2031-07-07T11:10:00.000Z",
-              "end": "2031-07-07T11:33:00.000Z"
-            }
+              "night": "2031-07-09",
+              "start": "2031-07-09T11:14:20.246Z",
+              "end": "2031-07-09T11:36:51.207Z"
+            },
+            "lastEnd": "2031-07-22T11:17:57.354Z"
           }
-        ],
-        "lastEnd": "2031-07-22T11:14:00.000Z"
+        ]
       },
       {
         "session": "morning",
-        "segments": [
-          {
-            "start": "2033-07-25",
-            "end": "2033-08-02",
-            "planets": ["mercury", "venus", "jupiter", "saturn"],
-            "best": {
-              "night": "2033-07-27",
-              "start": "2033-07-27T20:44:00.000Z",
-              "end": "2033-07-27T20:57:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-08-01T20:59:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-01-22",
-            "end": "2034-01-31",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T09:59:00.000Z",
-              "end": "2034-01-26T10:10:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-31T10:08:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-08",
-            "end": "2034-05-30",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T10:55:00.000Z",
-              "end": "2034-05-18T11:23:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-05-30T11:09:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2035-12-21",
-            "end": "2035-12-29",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2035-12-24",
-              "start": "2035-12-24T09:37:00.000Z",
-              "end": "2035-12-24T09:47:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2035-12-29T09:47:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T21:28:00.000Z",
-        "end": "2028-10-22T21:32:00.000Z"
-      }
-    ]
-  },
-  "penghu": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-24",
-            "end": "2028-07-06",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-28",
-              "start": "2028-06-28T20:42:00.000Z",
-              "end": "2028-06-28T20:53:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-05T20:55:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-15",
-            "end": "2028-10-22",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-10-15",
-              "start": "2028-10-15T21:28:00.000Z",
-              "end": "2028-10-15T21:37:00.000Z"
-            }
-          },
-          {
-            "start": "2028-10-23",
-            "end": "2028-11-08",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-26",
-              "start": "2028-10-26T21:22:00.000Z",
-              "end": "2028-10-26T21:41:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-07T20:50:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-08-05",
-            "end": "2029-08-21",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2029-08-10",
-              "start": "2029-08-10T11:02:00.000Z",
-              "end": "2029-08-10T11:11:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-08-21T10:58:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-12",
-            "end": "2029-12-19",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-15",
-              "start": "2029-12-15T09:42:00.000Z",
-              "end": "2029-12-15T09:51:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-19T09:50:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-26",
-            "end": "2031-07-22",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-08",
-              "start": "2031-07-08T11:17:00.000Z",
-              "end": "2031-07-08T11:41:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-22T11:22:00.000Z"
-      },
-      {
-        "session": "morning",
+        "start": "2033-07-25",
+        "end": "2033-08-02",
         "segments": [
           {
             "start": "2033-07-25",
@@ -1118,214 +513,35 @@
             "planets": ["mercury", "venus", "jupiter", "saturn"],
             "best": {
               "night": "2033-07-26",
-              "start": "2033-07-26T20:52:00.000Z",
-              "end": "2033-07-26T21:05:00.000Z"
-            }
+              "start": "2033-07-26T20:47:07.348Z",
+              "end": "2033-07-26T20:59:27.547Z"
+            },
+            "lastEnd": "2033-08-01T21:02:28.141Z"
           }
-        ],
-        "lastEnd": "2033-08-01T21:08:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
         "segments": [
           {
             "start": "2034-01-22",
             "end": "2034-01-31",
             "planets": ["mercury", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T10:08:00.000Z",
-              "end": "2034-01-26T10:19:00.000Z"
-            }
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:03:30.785Z",
+              "end": "2034-01-27T10:14:09.449Z"
+            },
+            "lastEnd": "2034-01-31T10:11:27.752Z"
           }
-        ],
-        "lastEnd": "2034-01-31T10:17:00.000Z"
+        ]
       },
       {
         "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-08",
-            "end": "2034-05-30",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2034-05-18",
-              "start": "2034-05-18T11:02:00.000Z",
-              "end": "2034-05-18T11:30:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-05-30T11:16:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2035-12-21",
-            "end": "2035-12-30",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2035-12-26",
-              "start": "2035-12-26T09:47:00.000Z",
-              "end": "2035-12-26T09:58:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2035-12-30T09:55:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T21:36:00.000Z",
-        "end": "2028-10-22T21:40:00.000Z"
-      }
-    ]
-  },
-  "hong-kong": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-23",
-            "end": "2028-07-07",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-29",
-              "start": "2028-06-29T21:05:00.000Z",
-              "end": "2028-06-29T21:18:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-06T21:20:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-15",
-            "end": "2028-10-22",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-10-15",
-              "start": "2028-10-15T21:49:00.000Z",
-              "end": "2028-10-15T21:58:00.000Z"
-            }
-          },
-          {
-            "start": "2028-10-23",
-            "end": "2028-11-08",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-26",
-              "start": "2028-10-26T21:42:00.000Z",
-              "end": "2028-10-26T22:02:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-07T21:11:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-08-03",
-            "end": "2029-08-23",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2029-08-11",
-              "start": "2029-08-11T11:21:00.000Z",
-              "end": "2029-08-11T11:32:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-08-23T11:16:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-11",
-            "end": "2029-12-19",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-15",
-              "start": "2029-12-15T10:06:00.000Z",
-              "end": "2029-12-15T10:16:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-19T10:15:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-26",
-            "end": "2031-07-23",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-08",
-              "start": "2031-07-08T11:36:00.000Z",
-              "end": "2031-07-08T12:01:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-23T11:39:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-04-02",
-            "end": "2033-04-02",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2033-04-01",
-              "start": "2033-04-01T21:47:00.000Z",
-              "end": "2033-04-01T21:53:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-04-01T21:53:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2033-07-24",
-            "end": "2033-08-02",
-            "planets": ["mercury", "venus", "jupiter", "saturn"],
-            "best": {
-              "night": "2033-07-25",
-              "start": "2033-07-25T21:16:00.000Z",
-              "end": "2033-07-25T21:29:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-08-01T21:32:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-01-22",
-            "end": "2034-01-31",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T10:31:00.000Z",
-              "end": "2034-01-26T10:42:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-31T10:40:00.000Z"
-      },
-      {
-        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
         "segments": [
           {
             "start": "2034-05-08",
@@ -1333,227 +549,163 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2034-05-19",
-              "start": "2034-05-19T11:22:00.000Z",
-              "end": "2034-05-19T11:50:00.000Z"
-            }
+              "start": "2034-05-19T10:59:41.623Z",
+              "end": "2034-05-19T11:27:41.565Z"
+            },
+            "lastEnd": "2034-05-30T11:12:48.112Z"
           }
-        ],
-        "lastEnd": "2034-05-30T11:36:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2035-12-21",
+        "end": "2035-12-29",
         "segments": [
           {
-            "start": "2035-12-20",
-            "end": "2035-12-30",
+            "start": "2035-12-21",
+            "end": "2035-12-29",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2035-12-24",
-              "start": "2035-12-24T10:10:00.000Z",
-              "end": "2035-12-24T10:21:00.000Z"
-            }
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:41:52.706Z",
+              "end": "2035-12-26T09:51:41.103Z"
+            },
+            "lastEnd": "2035-12-29T09:50:33.792Z"
           }
-        ],
-        "lastEnd": "2035-12-30T10:19:00.000Z"
+        ]
       }
     ],
     "complete": [
       {
+        "date": "2028-10-22",
         "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:32:44.555Z",
+        "end": "2028-10-21T21:35:15.904Z"
+      },
+      {
         "date": "2028-10-23",
+        "session": "morning",
         "night": "2028-10-22",
-        "start": "2028-10-22T21:57:00.000Z",
-        "end": "2028-10-22T22:00:00.000Z"
+        "start": "2028-10-22T21:31:18.617Z",
+        "end": "2028-10-22T21:35:44.699Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:33:44.572Z",
+        "end": "2028-10-23T21:36:13.892Z"
       }
     ]
   },
-  "tokyo": {
+  "tainan": {
     "parades": [
       {
         "session": "morning",
+        "start": "2028-06-23",
+        "end": "2028-07-06",
+        "segments": [
+          {
+            "start": "2028-06-23",
+            "end": "2028-07-06",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-29",
+              "start": "2028-06-29T20:40:01.304Z",
+              "end": "2028-06-29T20:51:50.013Z"
+            },
+            "lastEnd": "2028-07-05T20:54:03.793Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
         "segments": [
           {
             "start": "2028-10-15",
             "end": "2028-10-22",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2028-10-16",
-              "start": "2028-10-16T20:14:00.000Z",
-              "end": "2028-10-16T20:24:00.000Z"
-            }
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:25:16.227Z",
+              "end": "2028-10-17T21:34:32.489Z"
+            },
+            "lastEnd": "2028-10-21T21:36:15.245Z"
           },
           {
             "start": "2028-10-23",
-            "end": "2028-11-04",
+            "end": "2028-11-07",
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2028-10-25",
-              "start": "2028-10-25T20:15:00.000Z",
-              "end": "2028-10-25T20:32:00.000Z"
-            }
+              "night": "2028-10-26",
+              "start": "2028-10-26T21:18:45.052Z",
+              "end": "2028-10-26T21:38:31.183Z"
+            },
+            "lastEnd": "2028-11-06T20:51:25.313Z"
           }
-        ],
-        "lastEnd": "2028-11-03T19:54:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-08-04",
+        "end": "2029-08-22",
         "segments": [
           {
-            "start": "2031-07-06",
-            "end": "2031-07-09",
+            "start": "2029-08-04",
+            "end": "2029-08-22",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2031-07-06",
-              "start": "2031-07-06T10:30:00.000Z",
-              "end": "2031-07-06T10:36:00.000Z"
-            }
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:56:27.268Z",
+              "end": "2029-08-13T11:06:35.835Z"
+            },
+            "lastEnd": "2029-08-22T10:54:09.189Z"
           }
-        ],
-        "lastEnd": "2031-07-09T10:35:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-12-11",
+        "end": "2029-12-19",
         "segments": [
           {
-            "start": "2034-01-25",
-            "end": "2034-01-30",
-            "planets": ["mercury", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-26T08:29:00.000Z",
-              "end": "2034-01-26T08:36:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2034-01-30T08:38:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2034-05-09",
-            "end": "2034-05-28",
+            "start": "2029-12-11",
+            "end": "2029-12-19",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2034-05-17",
-              "start": "2034-05-17T10:09:00.000Z",
-              "end": "2034-05-17T10:33:00.000Z"
-            }
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:41:14.424Z",
+              "end": "2029-12-16T09:50:22.917Z"
+            },
+            "lastEnd": "2029-12-19T09:48:53.283Z"
           }
-        ],
-        "lastEnd": "2034-05-28T10:25:00.000Z"
-      }
-    ],
-    "complete": [
-      {
-        "session": "morning",
-        "date": "2028-10-23",
-        "night": "2028-10-22",
-        "start": "2028-10-22T20:25:00.000Z",
-        "end": "2028-10-22T20:29:00.000Z"
-      }
-    ]
-  },
-  "singapore": {
-    "parades": [
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-06-17",
-            "end": "2028-07-09",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2028-06-26",
-              "start": "2028-06-26T22:14:00.000Z",
-              "end": "2028-06-26T22:39:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-07-08T22:42:00.000Z"
-      },
-      {
-        "session": "morning",
-        "segments": [
-          {
-            "start": "2028-10-25",
-            "end": "2028-11-05",
-            "planets": ["venus", "mars", "jupiter", "saturn"],
-            "best": {
-              "night": "2028-10-27",
-              "start": "2028-10-27T22:10:00.000Z",
-              "end": "2028-10-27T22:24:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2028-11-04T21:50:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-23",
         "segments": [
           {
-            "start": "2029-07-27",
-            "end": "2029-09-02",
+            "start": "2031-06-26",
+            "end": "2031-07-23",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2029-08-14",
-              "start": "2029-08-14T11:35:00.000Z",
-              "end": "2029-08-14T12:09:00.000Z"
-            }
+              "night": "2031-07-10",
+              "start": "2031-07-10T11:13:23.702Z",
+              "end": "2031-07-10T11:37:13.302Z"
+            },
+            "lastEnd": "2031-07-23T11:15:37.278Z"
           }
-        ],
-        "lastEnd": "2029-09-02T11:37:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2029-12-03",
-            "end": "2029-12-21",
-            "planets": ["mercury", "venus", "mars", "saturn"],
-            "best": {
-              "night": "2029-12-14",
-              "start": "2029-12-14T11:23:00.000Z",
-              "end": "2029-12-14T11:43:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2029-12-21T11:34:00.000Z"
-      },
-      {
-        "session": "evening",
-        "segments": [
-          {
-            "start": "2031-06-24",
-            "end": "2031-07-28",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2031-07-11",
-              "start": "2031-07-11T11:38:00.000Z",
-              "end": "2031-07-11T12:19:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2031-07-28T11:44:00.000Z"
+        ]
       },
       {
         "session": "morning",
-        "segments": [
-          {
-            "start": "2033-03-31",
-            "end": "2033-04-17",
-            "planets": ["mercury", "venus", "mars", "jupiter"],
-            "best": {
-              "night": "2033-04-04",
-              "start": "2033-04-04T22:16:00.000Z",
-              "end": "2033-04-04T22:43:00.000Z"
-            }
-          }
-        ],
-        "lastEnd": "2033-04-16T22:39:00.000Z"
-      },
-      {
-        "session": "morning",
+        "start": "2033-07-24",
+        "end": "2033-08-02",
         "segments": [
           {
             "start": "2033-07-24",
@@ -1561,31 +713,1188 @@
             "planets": ["mercury", "venus", "jupiter", "saturn"],
             "best": {
               "night": "2033-07-26",
-              "start": "2033-07-26T22:28:00.000Z",
-              "end": "2033-07-26T22:44:00.000Z"
-            }
+              "start": "2033-07-26T20:50:39.022Z",
+              "end": "2033-07-26T21:03:33.264Z"
+            },
+            "lastEnd": "2033-08-01T21:06:23.558Z"
           }
-        ],
-        "lastEnd": "2033-08-01T22:44:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
+        "segments": [
+          {
+            "start": "2034-01-22",
+            "end": "2034-01-31",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:06:56.848Z",
+              "end": "2034-01-27T10:17:42.647Z"
+            },
+            "lastEnd": "2034-01-31T10:14:47.645Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
+        "segments": [
+          {
+            "start": "2034-05-08",
+            "end": "2034-05-30",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-19",
+              "start": "2034-05-19T10:59:12.245Z",
+              "end": "2034-05-19T11:27:20.149Z"
+            },
+            "lastEnd": "2034-05-30T11:12:35.938Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2035-12-21",
+        "end": "2035-12-30",
+        "segments": [
+          {
+            "start": "2035-12-21",
+            "end": "2035-12-30",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:45:51.504Z",
+              "end": "2035-12-26T09:56:26.931Z"
+            },
+            "lastEnd": "2035-12-30T09:53:29.274Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:33:47.957Z",
+        "end": "2028-10-21T21:36:15.245Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T21:32:26.174Z",
+        "end": "2028-10-22T21:36:41.946Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:34:48.768Z",
+        "end": "2028-10-23T21:37:09.057Z"
+      }
+    ]
+  },
+  "kaohsiung": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-06-23",
+        "end": "2028-07-07",
+        "segments": [
+          {
+            "start": "2028-06-23",
+            "end": "2028-07-07",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-29",
+              "start": "2028-06-29T20:40:09.490Z",
+              "end": "2028-06-29T20:52:18.758Z"
+            },
+            "lastEnd": "2028-07-06T20:54:55.340Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
+        "segments": [
+          {
+            "start": "2028-10-15",
+            "end": "2028-10-22",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:24:45.630Z",
+              "end": "2028-10-17T21:33:57.679Z"
+            },
+            "lastEnd": "2028-10-21T21:35:37.828Z"
+          },
+          {
+            "start": "2028-10-23",
+            "end": "2028-11-07",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-26",
+              "start": "2028-10-26T21:18:08.625Z",
+              "end": "2028-10-26T21:37:52.294Z"
+            },
+            "lastEnd": "2028-11-06T20:50:50.252Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-08-04",
+        "end": "2029-08-22",
+        "segments": [
+          {
+            "start": "2029-08-04",
+            "end": "2029-08-22",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:55:34.341Z",
+              "end": "2029-08-13T11:06:13.873Z"
+            },
+            "lastEnd": "2029-08-22T10:53:56.373Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-12-11",
+        "end": "2029-12-19",
+        "segments": [
+          {
+            "start": "2029-12-11",
+            "end": "2029-12-19",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:41:32.264Z",
+              "end": "2029-12-16T09:50:59.120Z"
+            },
+            "lastEnd": "2029-12-19T09:49:27.343Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-23",
+        "segments": [
+          {
+            "start": "2031-06-26",
+            "end": "2031-07-23",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-10",
+              "start": "2031-07-10T11:12:13.999Z",
+              "end": "2031-07-10T11:36:27.871Z"
+            },
+            "lastEnd": "2031-07-23T11:15:06.328Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-04-02",
+        "end": "2033-04-02",
+        "segments": [
+          {
+            "start": "2033-04-02",
+            "end": "2033-04-02",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2033-04-01",
+              "start": "2033-04-01T21:23:02.444Z",
+              "end": "2033-04-01T21:28:03.215Z"
+            },
+            "lastEnd": "2033-04-01T21:28:03.215Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-07-24",
+        "end": "2033-08-02",
+        "segments": [
+          {
+            "start": "2033-07-24",
+            "end": "2033-08-02",
+            "planets": ["mercury", "venus", "jupiter", "saturn"],
+            "best": {
+              "night": "2033-07-26",
+              "start": "2033-07-26T20:50:48.719Z",
+              "end": "2033-07-26T21:03:52.945Z"
+            },
+            "lastEnd": "2033-08-01T21:06:40.095Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
+        "segments": [
+          {
+            "start": "2034-01-22",
+            "end": "2034-01-31",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:07:04.708Z",
+              "end": "2034-01-27T10:17:52.286Z"
+            },
+            "lastEnd": "2034-01-31T10:14:53.324Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
+        "segments": [
+          {
+            "start": "2034-05-08",
+            "end": "2034-05-30",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-19",
+              "start": "2034-05-19T10:58:07.964Z",
+              "end": "2034-05-19T11:26:17.841Z"
+            },
+            "lastEnd": "2034-05-30T11:11:36.620Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2035-12-20",
+        "end": "2035-12-30",
+        "segments": [
+          {
+            "start": "2035-12-20",
+            "end": "2035-12-30",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:46:09.406Z",
+              "end": "2035-12-26T09:56:58.701Z"
+            },
+            "lastEnd": "2035-12-30T09:53:57.681Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:33:12.281Z",
+        "end": "2028-10-21T21:35:37.828Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T21:31:51.569Z",
+        "end": "2028-10-22T21:36:03.886Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:34:13.124Z",
+        "end": "2028-10-23T21:36:30.358Z"
+      }
+    ]
+  },
+  "hualien": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-06-24",
+        "end": "2028-07-06",
+        "segments": [
+          {
+            "start": "2028-06-24",
+            "end": "2028-07-06",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-29",
+              "start": "2028-06-29T20:33:05.467Z",
+              "end": "2028-06-29T20:43:55.782Z"
+            },
+            "lastEnd": "2028-07-05T20:46:12.821Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
+        "segments": [
+          {
+            "start": "2028-10-15",
+            "end": "2028-10-22",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:20:08.055Z",
+              "end": "2028-10-17T21:29:35.139Z"
+            },
+            "lastEnd": "2028-10-21T21:31:25.128Z"
+          },
+          {
+            "start": "2028-10-23",
+            "end": "2028-11-07",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-26",
+              "start": "2028-10-26T21:13:54.030Z",
+              "end": "2028-10-26T21:33:36.988Z"
+            },
+            "lastEnd": "2028-11-06T20:46:29.725Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-08-05",
+        "end": "2029-08-20",
+        "segments": [
+          {
+            "start": "2029-08-05",
+            "end": "2029-08-20",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:52:21.348Z",
+              "end": "2029-08-13T11:01:02.925Z"
+            },
+            "lastEnd": "2029-08-20T10:52:01.482Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-12-12",
+        "end": "2029-12-19",
+        "segments": [
+          {
+            "start": "2029-12-12",
+            "end": "2029-12-19",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:33:51.467Z",
+              "end": "2029-12-16T09:42:07.468Z"
+            },
+            "lastEnd": "2029-12-19T09:40:44.283Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-22",
+        "segments": [
+          {
+            "start": "2031-06-26",
+            "end": "2031-07-22",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-09",
+              "start": "2031-07-09T11:10:13.575Z",
+              "end": "2031-07-09T11:32:56.272Z"
+            },
+            "lastEnd": "2031-07-22T11:14:08.284Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-07-25",
+        "end": "2033-08-02",
+        "segments": [
+          {
+            "start": "2033-07-25",
+            "end": "2033-08-02",
+            "planets": ["mercury", "venus", "jupiter", "saturn"],
+            "best": {
+              "night": "2033-07-26",
+              "start": "2033-07-26T20:43:38.970Z",
+              "end": "2033-07-26T20:56:04.314Z"
+            },
+            "lastEnd": "2033-08-01T20:59:03.384Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
+        "segments": [
+          {
+            "start": "2034-01-22",
+            "end": "2034-01-31",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:00:01.562Z",
+              "end": "2034-01-27T10:10:41.416Z"
+            },
+            "lastEnd": "2034-01-31T10:07:58.201Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
+        "segments": [
+          {
+            "start": "2034-05-08",
+            "end": "2034-05-30",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-19",
+              "start": "2034-05-19T10:55:37.626Z",
+              "end": "2034-05-19T11:23:38.869Z"
+            },
+            "lastEnd": "2034-05-30T11:08:47.449Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2035-12-21",
+        "end": "2035-12-29",
+        "segments": [
+          {
+            "start": "2035-12-21",
+            "end": "2035-12-29",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:38:28.335Z",
+              "end": "2035-12-26T09:48:23.874Z"
+            },
+            "lastEnd": "2035-12-29T09:47:15.572Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:28:54.843Z",
+        "end": "2028-10-21T21:31:25.128Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T21:27:28.637Z",
+        "end": "2028-10-22T21:31:53.613Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:29:54.056Z",
+        "end": "2028-10-23T21:32:22.497Z"
+      }
+    ]
+  },
+  "penghu": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-06-24",
+        "end": "2028-07-06",
+        "segments": [
+          {
+            "start": "2028-06-24",
+            "end": "2028-07-06",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-29",
+              "start": "2028-06-29T20:41:44.441Z",
+              "end": "2028-06-29T20:52:59.285Z"
+            },
+            "lastEnd": "2028-07-05T20:55:14.980Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
+        "segments": [
+          {
+            "start": "2028-10-15",
+            "end": "2028-10-22",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:28:02.281Z",
+              "end": "2028-10-17T21:37:25.024Z"
+            },
+            "lastEnd": "2028-10-21T21:39:12.011Z"
+          },
+          {
+            "start": "2028-10-23",
+            "end": "2028-11-07",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-26",
+              "start": "2028-10-26T21:21:40.295Z",
+              "end": "2028-10-26T21:41:24.466Z"
+            },
+            "lastEnd": "2028-11-06T20:54:17.783Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-08-05",
+        "end": "2029-08-21",
+        "segments": [
+          {
+            "start": "2029-08-05",
+            "end": "2029-08-21",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2029-08-13",
+              "start": "2029-08-13T10:59:49.395Z",
+              "end": "2029-08-13T11:09:07.336Z"
+            },
+            "lastEnd": "2029-08-21T10:58:24.432Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-12-12",
+        "end": "2029-12-19",
+        "segments": [
+          {
+            "start": "2029-12-12",
+            "end": "2029-12-19",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2029-12-16",
+              "start": "2029-12-16T09:42:41.797Z",
+              "end": "2029-12-16T09:51:19.873Z"
+            },
+            "lastEnd": "2029-12-19T09:49:53.613Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-22",
+        "segments": [
+          {
+            "start": "2031-06-26",
+            "end": "2031-07-22",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-09",
+              "start": "2031-07-09T11:17:22.003Z",
+              "end": "2031-07-09T11:40:32.744Z"
+            },
+            "lastEnd": "2031-07-22T11:21:56.860Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-07-25",
+        "end": "2033-08-02",
+        "segments": [
+          {
+            "start": "2033-07-25",
+            "end": "2033-08-02",
+            "planets": ["mercury", "venus", "jupiter", "saturn"],
+            "best": {
+              "night": "2033-07-26",
+              "start": "2033-07-26T20:52:19.713Z",
+              "end": "2033-07-26T21:04:57.311Z"
+            },
+            "lastEnd": "2033-08-01T21:07:52.721Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
+        "segments": [
+          {
+            "start": "2034-01-22",
+            "end": "2034-01-31",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:08:40.438Z",
+              "end": "2034-01-27T10:19:22.933Z"
+            },
+            "lastEnd": "2034-01-31T10:16:34.155Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
+        "segments": [
+          {
+            "start": "2034-05-08",
+            "end": "2034-05-30",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-19",
+              "start": "2034-05-19T11:02:52.957Z",
+              "end": "2034-05-19T11:30:57.205Z"
+            },
+            "lastEnd": "2034-05-30T11:16:07.819Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2035-12-21",
+        "end": "2035-12-30",
+        "segments": [
+          {
+            "start": "2035-12-21",
+            "end": "2035-12-30",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2035-12-26",
+              "start": "2035-12-26T09:47:18.789Z",
+              "end": "2035-12-26T09:57:31.140Z"
+            },
+            "lastEnd": "2035-12-30T09:54:38.773Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:36:41.982Z",
+        "end": "2028-10-21T21:39:12.011Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T21:35:18.888Z",
+        "end": "2028-10-22T21:39:39.755Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:37:43.188Z",
+        "end": "2028-10-23T21:40:07.904Z"
+      }
+    ]
+  },
+  "hong-kong": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-06-23",
+        "end": "2028-07-07",
+        "segments": [
+          {
+            "start": "2028-06-23",
+            "end": "2028-07-07",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-29",
+              "start": "2028-06-29T21:05:06.645Z",
+              "end": "2028-06-29T21:17:33.345Z"
+            },
+            "lastEnd": "2028-07-06T21:20:08.779Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-07",
+        "segments": [
+          {
+            "start": "2028-10-15",
+            "end": "2028-10-22",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-10-17",
+              "start": "2028-10-17T21:49:09.605Z",
+              "end": "2028-10-17T21:58:17.918Z"
+            },
+            "lastEnd": "2028-10-21T21:59:55.861Z"
+          },
+          {
+            "start": "2028-10-23",
+            "end": "2028-11-07",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-26",
+              "start": "2028-10-26T21:42:24.082Z",
+              "end": "2028-10-26T22:02:07.642Z"
+            },
+            "lastEnd": "2028-11-06T21:15:05.408Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-08-03",
+        "end": "2029-08-23",
+        "segments": [
+          {
+            "start": "2029-08-03",
+            "end": "2029-08-23",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2029-08-13",
+              "start": "2029-08-13T11:19:37.907Z",
+              "end": "2029-08-13T11:30:43.907Z"
+            },
+            "lastEnd": "2029-08-23T11:16:27.669Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-12-11",
+        "end": "2029-12-19",
+        "segments": [
+          {
+            "start": "2029-12-11",
+            "end": "2029-12-19",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2029-12-16",
+              "start": "2029-12-16T10:06:37.720Z",
+              "end": "2029-12-16T10:16:19.902Z"
+            },
+            "lastEnd": "2029-12-19T10:14:44.649Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-06-26",
+        "end": "2031-07-23",
+        "segments": [
+          {
+            "start": "2031-06-26",
+            "end": "2031-07-23",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-10",
+              "start": "2031-07-10T11:36:03.958Z",
+              "end": "2031-07-10T12:00:38.340Z"
+            },
+            "lastEnd": "2031-07-23T11:39:24.334Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-04-02",
+        "end": "2033-04-02",
+        "segments": [
+          {
+            "start": "2033-04-02",
+            "end": "2033-04-02",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2033-04-01",
+              "start": "2033-04-01T21:47:15.609Z",
+              "end": "2033-04-01T21:52:44.561Z"
+            },
+            "lastEnd": "2033-04-01T21:52:44.561Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-07-24",
+        "end": "2033-08-02",
+        "segments": [
+          {
+            "start": "2033-07-24",
+            "end": "2033-08-02",
+            "planets": ["mercury", "venus", "jupiter", "saturn"],
+            "best": {
+              "night": "2033-07-26",
+              "start": "2033-07-26T21:15:47.221Z",
+              "end": "2033-07-26T21:28:59.917Z"
+            },
+            "lastEnd": "2033-08-01T21:31:44.365Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-31",
+        "segments": [
+          {
+            "start": "2034-01-22",
+            "end": "2034-01-31",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-27",
+              "start": "2034-01-27T10:32:01.828Z",
+              "end": "2034-01-27T10:42:50.678Z"
+            },
+            "lastEnd": "2034-01-31T10:39:45.541Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-30",
+        "segments": [
+          {
+            "start": "2034-05-08",
+            "end": "2034-05-30",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-19",
+              "start": "2034-05-19T11:22:03.134Z",
+              "end": "2034-05-19T11:50:14.719Z"
+            },
+            "lastEnd": "2034-05-30T11:35:31.941Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2035-12-20",
+        "end": "2035-12-30",
+        "segments": [
+          {
+            "start": "2035-12-20",
+            "end": "2035-12-30",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2035-12-26",
+              "start": "2035-12-26T10:11:15.055Z",
+              "end": "2035-12-26T10:22:15.850Z"
+            },
+            "lastEnd": "2035-12-30T10:19:09.421Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T21:57:28.392Z",
+        "end": "2028-10-21T21:59:55.861Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T21:56:14.016Z",
+        "end": "2028-10-22T22:00:21.375Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T21:58:34.920Z",
+        "end": "2028-10-23T22:00:47.306Z"
+      }
+    ]
+  },
+  "tokyo": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-11-04",
+        "segments": [
+          {
+            "start": "2028-10-15",
+            "end": "2028-10-22",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-10-17",
+              "start": "2028-10-17T20:14:32.752Z",
+              "end": "2028-10-17T20:24:33.852Z"
+            },
+            "lastEnd": "2028-10-21T20:27:59.976Z"
+          },
+          {
+            "start": "2028-10-23",
+            "end": "2028-11-04",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-26",
+              "start": "2028-10-26T20:12:10.053Z",
+              "end": "2028-10-26T20:28:50.799Z"
+            },
+            "lastEnd": "2028-11-03T19:54:20.725Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-07-06",
+        "end": "2031-07-09",
+        "segments": [
+          {
+            "start": "2031-07-06",
+            "end": "2031-07-09",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-07",
+              "start": "2031-07-07T10:30:01.772Z",
+              "end": "2031-07-07T10:35:27.370Z"
+            },
+            "lastEnd": "2031-07-09T10:34:34.101Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-25",
+        "end": "2034-01-30",
+        "segments": [
+          {
+            "start": "2034-01-25",
+            "end": "2034-01-30",
+            "planets": ["mercury", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2034-01-28",
+              "start": "2034-01-28T08:31:11.137Z",
+              "end": "2034-01-28T08:38:24.187Z"
+            },
+            "lastEnd": "2034-01-30T08:38:28.599Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-05-09",
+        "end": "2034-05-28",
+        "segments": [
+          {
+            "start": "2034-05-09",
+            "end": "2034-05-28",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2034-05-18",
+              "start": "2034-05-18T10:10:06.698Z",
+              "end": "2034-05-18T10:34:09.484Z"
+            },
+            "lastEnd": "2034-05-28T10:25:05.659Z"
+          }
+        ]
+      }
+    ],
+    "complete": [
+      {
+        "date": "2028-10-22",
+        "session": "morning",
+        "night": "2028-10-21",
+        "start": "2028-10-21T20:26:42.559Z",
+        "end": "2028-10-21T20:27:59.976Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-22T20:24:15.964Z",
+        "end": "2028-10-22T20:28:52.178Z"
+      },
+      {
+        "date": "2028-10-24",
+        "session": "morning",
+        "night": "2028-10-23",
+        "start": "2028-10-23T20:27:19.493Z",
+        "end": "2028-10-23T20:29:44.642Z"
+      }
+    ]
+  },
+  "singapore": {
+    "parades": [
+      {
+        "session": "morning",
+        "start": "2028-06-17",
+        "end": "2028-07-09",
+        "segments": [
+          {
+            "start": "2028-06-17",
+            "end": "2028-07-09",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2028-06-27",
+              "start": "2028-06-27T22:14:32.242Z",
+              "end": "2028-06-27T22:39:32.953Z"
+            },
+            "lastEnd": "2028-07-08T22:41:47.375Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2028-10-25",
+        "end": "2028-11-04",
+        "segments": [
+          {
+            "start": "2028-10-25",
+            "end": "2028-11-04",
+            "planets": ["venus", "mars", "jupiter", "saturn"],
+            "best": {
+              "night": "2028-10-27",
+              "start": "2028-10-27T22:10:28.173Z",
+              "end": "2028-10-27T22:24:05.149Z"
+            },
+            "lastEnd": "2028-11-03T21:54:24.112Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-07-27",
+        "end": "2029-09-02",
+        "segments": [
+          {
+            "start": "2029-07-27",
+            "end": "2029-09-02",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2029-08-16",
+              "start": "2029-08-16T11:34:56.886Z",
+              "end": "2029-08-16T12:09:02.537Z"
+            },
+            "lastEnd": "2029-09-02T11:36:45.739Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2029-12-03",
+        "end": "2029-12-21",
+        "segments": [
+          {
+            "start": "2029-12-03",
+            "end": "2029-12-21",
+            "planets": ["mercury", "venus", "mars", "saturn"],
+            "best": {
+              "night": "2029-12-14",
+              "start": "2029-12-14T11:23:16.556Z",
+              "end": "2029-12-14T11:42:55.334Z"
+            },
+            "lastEnd": "2029-12-21T11:34:27.267Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2031-06-24",
+        "end": "2031-07-28",
+        "segments": [
+          {
+            "start": "2031-06-24",
+            "end": "2031-07-28",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2031-07-13",
+              "start": "2031-07-13T11:38:31.544Z",
+              "end": "2031-07-13T12:19:09.118Z"
+            },
+            "lastEnd": "2031-07-28T11:44:28.861Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-03-31",
+        "end": "2033-04-17",
+        "segments": [
+          {
+            "start": "2033-03-31",
+            "end": "2033-04-17",
+            "planets": ["mercury", "venus", "mars", "jupiter"],
+            "best": {
+              "night": "2033-04-04",
+              "start": "2033-04-04T22:15:42.022Z",
+              "end": "2033-04-04T22:42:46.596Z"
+            },
+            "lastEnd": "2033-04-16T22:38:56.030Z"
+          }
+        ]
+      },
+      {
+        "session": "morning",
+        "start": "2033-07-24",
+        "end": "2033-08-02",
+        "segments": [
+          {
+            "start": "2033-07-24",
+            "end": "2033-08-02",
+            "planets": ["mercury", "venus", "jupiter", "saturn"],
+            "best": {
+              "night": "2033-07-26",
+              "start": "2033-07-26T22:27:39.320Z",
+              "end": "2033-07-26T22:43:59.010Z"
+            },
+            "lastEnd": "2033-08-01T22:44:06.684Z"
+          }
+        ]
+      },
+      {
+        "session": "evening",
+        "start": "2034-01-22",
+        "end": "2034-01-28",
         "segments": [
           {
             "start": "2034-01-22",
             "end": "2034-01-28",
             "planets": ["mercury", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2034-01-24",
-              "start": "2034-01-24T11:40:00.000Z",
-              "end": "2034-01-24T11:47:00.000Z"
-            }
+              "night": "2034-01-26",
+              "start": "2034-01-26T11:40:42.797Z",
+              "end": "2034-01-26T11:48:22.462Z"
+            },
+            "lastEnd": "2034-01-28T11:47:24.479Z"
           }
-        ],
-        "lastEnd": "2034-01-28T11:47:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-05-09",
+        "end": "2034-05-31",
         "segments": [
           {
             "start": "2034-05-09",
@@ -1593,28 +1902,30 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2034-05-21",
-              "start": "2034-05-21T11:29:00.000Z",
-              "end": "2034-05-21T11:54:00.000Z"
-            }
+              "start": "2034-05-21T11:28:56.765Z",
+              "end": "2034-05-21T11:53:31.579Z"
+            },
+            "lastEnd": "2034-05-31T11:37:33.580Z"
           }
-        ],
-        "lastEnd": "2034-05-31T11:38:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2035-12-15",
+        "end": "2035-12-31",
         "segments": [
           {
             "start": "2035-12-15",
             "end": "2035-12-31",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2035-12-23",
-              "start": "2035-12-23T11:27:00.000Z",
-              "end": "2035-12-23T11:45:00.000Z"
-            }
+              "night": "2035-12-24",
+              "start": "2035-12-24T11:27:55.991Z",
+              "end": "2035-12-24T11:45:19.891Z"
+            },
+            "lastEnd": "2035-12-31T11:36:33.593Z"
           }
-        ],
-        "lastEnd": "2035-12-31T11:37:00.000Z"
+        ]
       }
     ],
     "complete": []
@@ -1623,22 +1934,26 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-06-20",
+        "end": "2028-07-04",
         "segments": [
           {
             "start": "2028-06-20",
             "end": "2028-07-04",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2028-06-29",
-              "start": "2028-06-29T20:21:00.000Z",
-              "end": "2028-06-29T20:33:00.000Z"
-            }
+              "night": "2028-06-30",
+              "start": "2028-06-30T20:20:49.153Z",
+              "end": "2028-06-30T20:33:24.019Z"
+            },
+            "lastEnd": "2028-07-03T20:33:15.332Z"
           }
-        ],
-        "lastEnd": "2028-07-03T20:33:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-07-28",
+        "end": "2029-09-06",
         "segments": [
           {
             "start": "2029-07-28",
@@ -1646,15 +1961,17 @@
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
               "night": "2029-08-20",
-              "start": "2029-08-20T07:54:00.000Z",
-              "end": "2029-08-20T08:49:00.000Z"
-            }
+              "start": "2029-08-20T07:54:28.848Z",
+              "end": "2029-08-20T08:48:57.527Z"
+            },
+            "lastEnd": "2029-09-06T08:12:56.125Z"
           }
-        ],
-        "lastEnd": "2029-09-06T08:13:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2029-12-06",
+        "end": "2029-12-15",
         "segments": [
           {
             "start": "2029-12-06",
@@ -1662,31 +1979,35 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2029-12-11",
-              "start": "2029-12-11T09:28:00.000Z",
-              "end": "2029-12-11T09:37:00.000Z"
-            }
+              "start": "2029-12-11T09:28:20.136Z",
+              "end": "2029-12-11T09:36:44.090Z"
+            },
+            "lastEnd": "2029-12-15T09:37:16.849Z"
           }
-        ],
-        "lastEnd": "2029-12-15T09:37:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-06-29",
+        "end": "2031-07-31",
         "segments": [
           {
             "start": "2031-06-29",
             "end": "2031-07-31",
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
-              "night": "2031-07-18",
-              "start": "2031-07-18T07:33:00.000Z",
-              "end": "2031-07-18T08:20:00.000Z"
-            }
+              "night": "2031-07-17",
+              "start": "2031-07-17T07:32:30.603Z",
+              "end": "2031-07-17T08:19:06.181Z"
+            },
+            "lastEnd": "2031-07-31T07:47:08.431Z"
           }
-        ],
-        "lastEnd": "2031-07-31T07:47:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2033-04-03",
+        "end": "2033-04-21",
         "segments": [
           {
             "start": "2033-04-03",
@@ -1694,12 +2015,12 @@
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
               "night": "2033-04-08",
-              "start": "2033-04-08T19:06:00.000Z",
-              "end": "2033-04-08T19:48:00.000Z"
-            }
+              "start": "2033-04-08T19:06:25.420Z",
+              "end": "2033-04-08T19:48:08.199Z"
+            },
+            "lastEnd": "2033-04-20T19:56:42.630Z"
           }
-        ],
-        "lastEnd": "2033-04-20T19:57:00.000Z"
+        ]
       }
     ],
     "complete": []
@@ -1712,22 +2033,26 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-10-15",
+        "end": "2028-10-21",
         "segments": [
           {
             "start": "2028-10-15",
             "end": "2028-10-21",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2028-10-16",
-              "start": "2028-10-17T10:33:00.000Z",
-              "end": "2028-10-17T10:42:00.000Z"
-            }
+              "night": "2028-10-17",
+              "start": "2028-10-18T10:34:14.898Z",
+              "end": "2028-10-18T10:43:25.161Z"
+            },
+            "lastEnd": "2028-10-21T10:46:37.425Z"
           }
-        ],
-        "lastEnd": "2028-10-21T10:47:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2028-10-23",
+        "end": "2028-11-01",
         "segments": [
           {
             "start": "2028-10-23",
@@ -1735,37 +2060,46 @@
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
               "night": "2028-10-25",
-              "start": "2028-10-26T10:34:00.000Z",
-              "end": "2028-10-26T10:49:00.000Z"
-            }
+              "start": "2028-10-26T10:34:20.923Z",
+              "end": "2028-10-26T10:48:33.221Z"
+            },
+            "lastEnd": "2028-11-01T10:22:35.296Z"
           }
-        ],
-        "lastEnd": "2028-11-01T10:23:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-05-09",
+        "end": "2034-05-26",
         "segments": [
           {
             "start": "2034-05-09",
             "end": "2034-05-26",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2034-05-16",
-              "start": "2034-05-17T00:39:00.000Z",
-              "end": "2034-05-17T00:59:00.000Z"
-            }
+              "night": "2034-05-17",
+              "start": "2034-05-18T00:39:48.190Z",
+              "end": "2034-05-18T01:00:11.387Z"
+            },
+            "lastEnd": "2034-05-27T00:54:46.629Z"
           }
-        ],
-        "lastEnd": "2034-05-27T00:55:00.000Z"
+        ]
       }
     ],
     "complete": [
       {
-        "session": "morning",
         "date": "2028-10-22",
+        "session": "morning",
         "night": "2028-10-21",
-        "start": "2028-10-22T10:46:00.000Z",
-        "end": "2028-10-22T10:48:00.000Z"
+        "start": "2028-10-22T10:45:46.832Z",
+        "end": "2028-10-22T10:47:41.927Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-23T10:46:37.518Z",
+        "end": "2028-10-23T10:48:46.627Z"
       }
     ]
   },
@@ -1773,6 +2107,8 @@
     "parades": [
       {
         "session": "morning",
+        "start": "2028-10-14",
+        "end": "2028-11-04",
         "segments": [
           {
             "start": "2028-10-14",
@@ -1780,9 +2116,10 @@
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
               "night": "2028-10-16",
-              "start": "2028-10-17T13:25:00.000Z",
-              "end": "2028-10-17T13:35:00.000Z"
-            }
+              "start": "2028-10-17T13:24:55.168Z",
+              "end": "2028-10-17T13:34:59.776Z"
+            },
+            "lastEnd": "2028-10-22T13:38:59.144Z"
           },
           {
             "start": "2028-10-23",
@@ -1790,15 +2127,17 @@
             "planets": ["venus", "mars", "jupiter", "saturn"],
             "best": {
               "night": "2028-10-25",
-              "start": "2028-10-26T13:23:00.000Z",
-              "end": "2028-10-26T13:41:00.000Z"
-            }
+              "start": "2028-10-26T13:22:57.852Z",
+              "end": "2028-10-26T13:40:46.302Z"
+            },
+            "lastEnd": "2028-11-04T13:01:59.908Z"
           }
-        ],
-        "lastEnd": "2028-11-04T13:02:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2031-07-01",
+        "end": "2031-07-12",
         "segments": [
           {
             "start": "2031-07-01",
@@ -1806,69 +2145,82 @@
             "planets": ["mercury", "venus", "mars", "jupiter"],
             "best": {
               "night": "2031-07-07",
-              "start": "2031-07-08T03:36:00.000Z",
-              "end": "2031-07-08T03:45:00.000Z"
-            }
+              "start": "2031-07-08T03:36:25.268Z",
+              "end": "2031-07-08T03:44:48.204Z"
+            },
+            "lastEnd": "2031-07-13T03:40:44.618Z"
           }
-        ],
-        "lastEnd": "2031-07-13T03:41:00.000Z"
+        ]
       },
       {
         "session": "morning",
+        "start": "2033-07-27",
+        "end": "2033-07-29",
         "segments": [
           {
             "start": "2033-07-27",
             "end": "2033-07-29",
             "planets": ["mercury", "venus", "jupiter", "saturn"],
             "best": {
-              "night": "2033-07-26",
-              "start": "2033-07-27T12:28:00.000Z",
-              "end": "2033-07-27T12:33:00.000Z"
-            }
+              "night": "2033-07-27",
+              "start": "2033-07-28T12:28:39.215Z",
+              "end": "2033-07-28T12:34:12.607Z"
+            },
+            "lastEnd": "2033-07-29T12:34:59.587Z"
           }
-        ],
-        "lastEnd": "2033-07-29T12:35:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-01-24",
+        "end": "2034-01-29",
         "segments": [
           {
             "start": "2034-01-24",
             "end": "2034-01-29",
             "planets": ["mercury", "mars", "jupiter", "saturn"],
             "best": {
-              "night": "2034-01-26",
-              "start": "2034-01-27T01:44:00.000Z",
-              "end": "2034-01-27T01:52:00.000Z"
-            }
+              "night": "2034-01-27",
+              "start": "2034-01-28T01:45:13.040Z",
+              "end": "2034-01-28T01:53:13.356Z"
+            },
+            "lastEnd": "2034-01-30T01:53:29.610Z"
           }
-        ],
-        "lastEnd": "2034-01-30T01:53:00.000Z"
+        ]
       },
       {
         "session": "evening",
+        "start": "2034-05-08",
+        "end": "2034-05-28",
         "segments": [
           {
             "start": "2034-05-08",
             "end": "2034-05-28",
             "planets": ["mercury", "venus", "mars", "saturn"],
             "best": {
-              "night": "2034-05-16",
-              "start": "2034-05-17T03:16:00.000Z",
-              "end": "2034-05-17T03:41:00.000Z"
-            }
+              "night": "2034-05-18",
+              "start": "2034-05-19T03:18:00.167Z",
+              "end": "2034-05-19T03:42:58.571Z"
+            },
+            "lastEnd": "2034-05-29T03:31:19.496Z"
           }
-        ],
-        "lastEnd": "2034-05-29T03:31:00.000Z"
+        ]
       }
     ],
     "complete": [
       {
-        "session": "morning",
         "date": "2028-10-22",
+        "session": "morning",
         "night": "2028-10-21",
-        "start": "2028-10-22T13:35:00.000Z",
-        "end": "2028-10-22T13:39:00.000Z"
+        "start": "2028-10-22T13:34:39.516Z",
+        "end": "2028-10-22T13:38:59.144Z"
+      },
+      {
+        "date": "2028-10-23",
+        "session": "morning",
+        "night": "2028-10-22",
+        "start": "2028-10-23T13:36:30.781Z",
+        "end": "2028-10-23T13:39:47.877Z"
       }
     ]
   }

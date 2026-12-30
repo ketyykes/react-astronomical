@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { addDays } from "@/lib/calendar-date";
 import { CITIES, resolveCity } from "@/lib/cities";
-import { getLocalDate } from "@/lib/format-time";
+import { getLocalDate, roundToMinute } from "@/lib/format-time";
 
 import { getPlanetParades } from "./planet-parades.server";
 import { getPlanetNight, getPlanetPosition } from "./planets.server";
@@ -27,9 +27,11 @@ test("parades_match_the_planets_page", () => {
         expect(windows, label).toHaveLength(planets.length);
         const from = Math.max(...windows.map((item) => item.start.getTime()));
         const to = Math.min(...windows.map((item) => item.end.getTime()));
-        expect(new Date(from).toISOString(), label).toBe(best.start);
-        expect(new Date(to).toISOString(), label).toBe(best.end);
-        expect(to - from, label).toBeGreaterThanOrEqual(5 * MINUTE);
+        expect(from, label).toBe(roundToMinute(Date.parse(best.start)));
+        expect(to, label).toBe(roundToMinute(Date.parse(best.end)));
+        expect(Date.parse(best.end) - Date.parse(best.start), label).toBeGreaterThanOrEqual(
+          5 * MINUTE,
+        );
 
         // 清晨的日期是當天早上
         const date = getLocalDate(new Date(best.start), city.timeZone);
@@ -48,9 +50,17 @@ test("complete_parades_have_all_five_planets", () => {
       expect(getPlanetPosition(id, new Date(time), taipei).altitude, id).toBeGreaterThanOrEqual(10);
     }
   }
-  // 過去的不再列出
-  const later = getPlanetParades(new Date("2028-10-24T00:00:00+08:00"), taipei, 4);
-  expect(later.complete).toBeNull();
-  expect(later.parades[0].segments.at(-1)!.end).toBe("2028-11-07");
-  expect(getPlanetParades(new Date("2036-01-01T00:00:00Z"), taipei, 4).parades).toEqual([]);
+  // 最久的那天過了，隔天還看得到時改寫隔天的
+  const getNext = (time: string) => getPlanetParades(new Date(time), taipei, 4);
+  expect(getNext("2028-10-23T10:00:00+08:00").complete?.date).toBe("2028-10-24");
+  expect(getNext("2028-12-01T00:00:00+08:00").complete).toBeNull();
+  // 已經結束的分段不再列出
+  const { parades } = getNext("2028-10-25T12:00:00+08:00");
+  expect(parades[0]).toMatchObject({ start: "2028-10-15", end: "2028-11-07" });
+  expect(parades[0].segments.map(({ start }) => start)).toEqual(["2028-10-23"]);
+  expect(getNext("2036-01-01T00:00:00Z").parades).toEqual([]);
+
+  // 差距只有幾秒時也要挑到最久的一天
+  const newYork = getPlanetParades(START, resolveCity("new-york"), 4).complete!;
+  expect(newYork.date).toBe("2028-10-23");
 });

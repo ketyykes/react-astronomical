@@ -20,7 +20,13 @@ function render(cityId: CityId, locale: Locale = "zh-TW", now = "2026-12-31T12:0
     interpolation: { escapeValue: false },
     initAsync: false,
   });
-  const element = <PlanetParades parades={getPlanetParades(new Date(now), city, 4)} city={city} />;
+  const element = (
+    <PlanetParades
+      parades={getPlanetParades(new Date(now), city, 4)}
+      now={new Date(now)}
+      city={city}
+    />
+  );
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <RouterProvider
@@ -36,7 +42,7 @@ function render(cityId: CityId, locale: Locale = "zh-TW", now = "2026-12-31T12:0
 test("parades_answer_for_the_city", () => {
   const taipei = render("taipei");
   expect(taipei.text).toContain(
-    "台北下一次同時看得到四顆以上的肉眼行星，是 2028年6月25日到 7月6日的清晨。五顆到齊最好的機會是 2028年10月23日清晨，只有約 4 分鐘。",
+    "台北下一次同時看得到四顆以上的肉眼行星，是 2028年6月25日到 7月6日的清晨。五顆到齊最好的機會是 2028年10月23日清晨，只有約 5 分鐘。",
   );
   // 連到那一晚的行星頁
   expect(taipei.html).toMatch(/href="\/planets\?date=2028-0[67]-\d\d"/);
@@ -45,12 +51,25 @@ test("parades_answer_for_the_city", () => {
   expect(taipei.html.match(/<h3/g)).toHaveLength(4);
 
   const london = render("london");
-  expect(london.text).toContain("到 2035 年底，在倫敦沒有同時看得到四顆以上肉眼行星的時候。");
+  expect(london.text).toContain(
+    "到 2035 年底，在倫敦沒有四顆以上肉眼行星同時升到 10 度以上的時候。",
+  );
   expect(london.html).not.toContain("<ol");
 
   const sydney = render("sydney", "en");
   expect(sydney.text).toMatch(
-    /The next time four or more naked-eye planets are up at once in Sydney is June 20, 2028 to July 4, 2028, before sunrise\. All five are never 10° up at once in Sydney/,
+    /In Sydney, four or more naked-eye planets are next up at once before sunrise from June 20, 2028 to July 4, 2028\. All five are never at least 10° up at the same time in Sydney/,
   );
   expect(sydney.text).not.toMatch(/\{\{|undefined/);
+});
+
+test("ongoing_parade_says_until_when", () => {
+  const ongoing = render("taipei", "zh-TW", "2028-07-01T10:00:00+08:00").text;
+  expect(ongoing).toContain(
+    "台北這幾天的清晨就同時看得到四顆以上的肉眼行星，到 2028年7月6日為止。",
+  );
+  expect(ongoing).not.toContain("台北下一次");
+  expect(render("taipei", "en", "2028-07-01T10:00:00+08:00").text).toContain(
+    "In Taipei, four or more naked-eye planets are up at once before sunrise these days, until July 6, 2028.",
+  );
 });

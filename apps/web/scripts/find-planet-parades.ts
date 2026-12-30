@@ -1,12 +1,17 @@
+import { Body, Observer, SearchAltitude } from "astronomy-engine";
+
 import type {
   CityParades,
   CompleteParade,
   ParadeRecord,
   ParadeSegment,
 } from "@/lib/astronomy/planet-parades.server";
-import { getPlanetNight, getPlanetPosition } from "@/lib/astronomy/planets.server";
 import {
+  DARK_SKY_SUN_ALTITUDE,
   getAfternoon,
+  getBestPosition,
+  getNightStart,
+  getPlanetWindow,
   MIN_PLANET_ALTITUDE,
   MIN_PLANET_DURATION,
   type NakedEyePlanet,
@@ -15,11 +20,17 @@ import { addDays } from "@/lib/calendar-date";
 import { CITIES, type City } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
+const BODIES: [NakedEyePlanet, Body][] = [
+  ["mercury", Body.Mercury],
+  ["venus", Body.Venus],
+  ["mars", Body.Mars],
+  ["jupiter", Body.Jupiter],
+  ["saturn", Body.Saturn],
+];
 // 三顆幾乎每年都有，四顆以上才算
 const MIN_PARADE_PLANETS = 4;
-const ALL_PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn"] as const;
-const TWILIGHT_MINUTES = 90;
-const MINUTE = 60_000;
+// 五顆到齊往往不到 5 分鐘，1 分鐘以上就算，由頁面寫出有多短
+const MIN_COMPLETE_DURATION = 60_000;
 const FIRST_NIGHT = "2026-12-01";
 const LAST_NIGHT = "2035-12-31";
 
@@ -29,31 +40,43 @@ interface Gathering {
   end: Date;
 }
 
-/** 那一晚同時在天上最多顆、其次最久的一段；不到四顆或太短時為 null */
-function getGathering(date: string, city: City): Gathering | null {
-  const night = getPlanetNight(getAfternoon(date, city), city);
-  const windows = night.planets.flatMap((planet) =>
-    planet.isVisible && planet.equipment === "nakedEye"
-      ? [{ id: planet.id as NakedEyePlanet, start: planet.start, end: planet.end }]
-      : [],
-  );
-  if (windows.length < MIN_PARADE_PLANETS) return null;
+const getLength = ({ start, end }: { start: Date; end: Date }) => end.getTime() - start.getTime();
+const getBestLength = ({ start, end }: { start: string; end: string }) =>
+  Date.parse(end) - Date.parse(start);
 
+/** 那一晚各行星高於 10 度的時段；標準和行星頁相同，但不取整，門檻與長短才比得準 */
+function getWindows(night: string, city: City): Gathering[] {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const nightStart = getNightStart(getAfternoon(night, city), city);
+  const search = (direction: 1 | -1) =>
+    SearchAltitude(Body.Sun, observer, direction, nightStart, 1, DARK_SKY_SUN_ALTITUDE)?.date;
+  const [darkStart, darkEnd] = [search(-1), search(1)];
+  if (!darkStart || !darkEnd) return [];
+
+  return BODIES.flatMap(([id, body]) => {
+    const { bestTime, altitude } = getBestPosition(body, darkStart, darkEnd, observer);
+    if (altitude < MIN_PLANET_ALTITUDE) return [];
+    return [{ planets: [id], ...getPlanetWindow(body, bestTime, darkStart, darkEnd, observer) }];
+  });
+}
+
+/** 同時在天上最多顆、其次最久的一段；不到四顆或太短時為 null */
+function getGathering(windows: Gathering[]): Gathering | null {
   // 一段的起點一定是某顆行星升起的時刻
   const candidates = windows.flatMap(({ start }) => {
-    const up = windows.filter((other) => other.start <= start && other.end > start);
-    // 先列全部，再逐一拿掉最早落下的
-    const sorted = [...up].sort((a, b) => b.end.getTime() - a.end.getTime());
-    return sorted.map((_, index): Gathering => {
+    const sorted = windows
+      .filter((other) => other.start <= start && other.end > start)
+      .sort((a, b) => b.end.getTime() - a.end.getTime());
+    // 由最晚落下的開始，一次多算一顆
+    return sorted.map((last, index): Gathering => {
       const members = sorted.slice(0, index + 1);
       return {
-        planets: windows.flatMap(({ id }) => (members.some((item) => item.id === id) ? [id] : [])),
+        planets: windows.filter((item) => members.includes(item)).flatMap(({ planets }) => planets),
         start,
-        end: members.at(-1)!.end,
+        end: last.end,
       };
     });
   });
-  const getLength = ({ start, end }: Gathering) => end.getTime() - start.getTime();
   const [best] = candidates
     .filter(
       (item) => item.planets.length >= MIN_PARADE_PLANETS && getLength(item) >= MIN_PLANET_DURATION,
@@ -62,96 +85,66 @@ function getGathering(date: string, city: City): Gathering | null {
   return best ?? null;
 }
 
-function findCityParades(city: City): ParadeRecord[] {
-  const records: (ParadeRecord & { lastNight: string })[] = [];
+/** 五顆同時在天上的時段 */
+function getComplete(windows: Gathering[]): Omit<Gathering, "planets"> | null {
+  if (windows.length < BODIES.length) return null;
+  const start = new Date(Math.max(...windows.map((item) => item.start.getTime())));
+  const end = new Date(Math.min(...windows.map((item) => item.end.getTime())));
+  return getLength({ start, end }) >= MIN_COMPLETE_DURATION ? { start, end } : null;
+}
+
+function findCityParades(city: City): CityParades {
+  const parades: ParadeRecord[] = [];
+  const complete: CompleteParade[] = [];
+  let lastNight = "";
+
+  /** 看得到的當地日期；仍是那一晚開始的日期就是傍晚，過了午夜是清晨 */
+  function getSession(night: string, start: Date) {
+    const date = getLocalDate(start, city.timeZone);
+    return { date, session: date === night ? "evening" : "morning" } as const;
+  }
+
   for (let night = FIRST_NIGHT; night <= LAST_NIGHT; night = addDays(night, 1)) {
-    const gathering = getGathering(night, city);
+    const windows = getWindows(night, city);
+    const all = getComplete(windows);
+    if (all) {
+      const times = { start: all.start.toISOString(), end: all.end.toISOString() };
+      complete.push({ ...getSession(night, all.start), night, ...times });
+    }
+
+    const gathering = getGathering(windows);
     if (!gathering) continue;
 
-    const { planets, start, end } = gathering;
-    const day = getLocalDate(start, city.timeZone);
-    // 日期仍是那一晚的，就是傍晚；過了午夜才開始的是清晨
-    const session = day === night ? "evening" : "morning";
-    const length = end.getTime() - start.getTime();
-    const best = { night, start: start.toISOString(), end: end.toISOString() };
-    const segment: ParadeSegment = { start: day, end: day, planets, best };
+    const { planets } = gathering;
+    const { date, session } = getSession(night, gathering.start);
+    const best = {
+      night,
+      start: gathering.start.toISOString(),
+      end: gathering.end.toISOString(),
+    };
+    const segment: ParadeSegment = { start: date, end: date, planets, best, lastEnd: best.end };
 
-    const last = records.at(-1);
-    if (!last || last.session !== session || addDays(last.lastNight, 1) !== night) {
-      records.push({ session, segments: [segment], lastEnd: best.end, lastNight: night });
+    const last = parades.at(-1);
+    const isNext = last?.session === session && addDays(lastNight, 1) === night;
+    lastNight = night;
+    if (!last || !isNext) {
+      parades.push({ session, start: date, end: date, segments: [segment] });
       continue;
     }
-    last.lastNight = night;
-    last.lastEnd = best.end;
+    last.end = date;
     const current = last.segments.at(-1)!;
     if (current.planets.join() !== planets.join()) {
       last.segments.push(segment);
       continue;
     }
-    current.end = day;
-    if (length > Date.parse(current.best.end) - Date.parse(current.best.start)) current.best = best;
+    current.end = date;
+    current.lastEnd = best.end;
+    if (getBestLength(best) > getBestLength(current.best)) current.best = best;
   }
-  return records.map(({ session, segments, lastEnd }) => ({ session, segments, lastEnd }));
-}
-
-/**
- * 五顆到齊的那幾天裡最久的一次。五顆到齊往往不到 5 分鐘，因此 1 分鐘以上就算，由頁面寫出有多短。
- * 水星離太陽近，只會在天剛黑或快天亮時夠高
- */
-function findComplete(city: City): CompleteParade[] {
-  const records: (CompleteParade & { lastNight: string })[] = [];
-  for (let night = FIRST_NIGHT; night <= LAST_NIGHT; night = addDays(night, 1)) {
-    const { darkStart, darkEnd } = getPlanetNight(getAfternoon(night, city), city);
-    if (!darkStart || !darkEnd) continue;
-
-    for (const [session, first] of [
-      ["evening", darkStart.getTime()],
-      ["morning", darkEnd.getTime() - TWILIGHT_MINUTES * MINUTE],
-    ] as const) {
-      const times = Array.from(
-        { length: TWILIGHT_MINUTES + 1 },
-        (_, index) => first + index * MINUTE,
-      ).filter((time) =>
-        // 先看水星，多半不必再看其他的
-        ALL_PLANETS.every(
-          (id) => getPlanetPosition(id, new Date(time), city).altitude >= MIN_PLANET_ALTITUDE,
-        ),
-      );
-      if (times.length < 2) continue;
-
-      const record = {
-        session,
-        date: getLocalDate(new Date(times[0]), city.timeZone),
-        night,
-        start: new Date(times[0]).toISOString(),
-        end: new Date(times.at(-1)!).toISOString(),
-        lastNight: night,
-      };
-      const last = records.at(-1);
-      if (last?.session !== session || addDays(last.lastNight, 1) !== night) {
-        records.push(record);
-        continue;
-      }
-      const getLength = ({ start, end }: CompleteParade) => Date.parse(end) - Date.parse(start);
-      if (getLength(record) > getLength(last)) Object.assign(last, record);
-      last.lastNight = night;
-    }
-  }
-  return records.map(({ session, date, night, start, end }) => ({
-    session,
-    date,
-    night,
-    start,
-    end,
-  }));
+  return { parades, complete };
 }
 
 /** 逐晚找出各城市的行星連珠，由 generate-planet-parades.ts 使用 */
 export function findPlanetParades(): Record<string, CityParades> {
-  return Object.fromEntries(
-    CITIES.map((city) => [
-      city.id,
-      { parades: findCityParades(city), complete: findComplete(city) },
-    ]),
-  );
+  return Object.fromEntries(CITIES.map((city) => [city.id, findCityParades(city)]));
 }
