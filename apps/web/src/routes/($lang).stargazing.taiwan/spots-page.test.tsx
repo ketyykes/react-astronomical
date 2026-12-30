@@ -23,7 +23,8 @@ function render(
   clouds: Partial<Record<StargazingSpotId, Clouds>>,
   { fallback = Array(80).fill(95) as Clouds, now = NOW, locale = "zh-TW" as Locale } = {},
 ): string {
-  const start = Date.parse(now);
+  // 來源是整點的資料
+  const start = Math.floor(Date.parse(now) / HOUR) * HOUR;
   const forecasts = STARGAZING_SPOTS.map(({ id }) => {
     const values = id in clouds ? clouds[id]! : fallback;
     return (
@@ -72,11 +73,13 @@ test("spots_page_answers_first", () => {
   // 今晚都不適合，明晚放晴
   const tomorrow = [...Array<number>(20).fill(95), ...Array<number>(60).fill(10)];
   expect(getAnswer({ tataka: tomorrow })).toMatch(
-    /^今晚可以直接去的地點都不適合觀星，雲太多。可以等 1月8日 晚上的塔塔加：1月8日 18:1\d 到隔天 05:4\d，平均雲量 10%。去塔塔加之前：/,
+    /^今晚可以直接去的地點都不適合觀星，雲太多。可以等 1月8日 晚上的塔塔加：18:1\d 到隔天 05:[45]\d，平均雲量 10%。去塔塔加之前：/,
   );
   expect(getAnswer({ dasyueshan: all(0) })).toMatch(
-    /^今晚可以直接去的地點都不適合觀星，雲太多。接下來兩晚也沒有適合的地點。這是雲量預報/,
+    /^今晚可以直接去的地點都不適合觀星，雲太多。目前的預報裡，後面的晚上也沒有適合的地點。這是雲量預報/,
   );
+  // 預報沒有涵蓋今晚時，不說雲太多
+  expect(getAnswer({}, { fallback: [95, 95] })).toMatch(/^現在沒有雲量預報，沒辦法比較哪裡適合。/);
   expect(getAnswer({}, { fallback: null })).toMatch(/^現在沒有雲量預報，沒辦法比較哪裡適合。/);
   expect(getAnswer({ longpan: all(5) }, { now: "2027-01-08T06:10:00+08:00" })).toMatch(
     /^今晚天黑的時段已經過了，先看下一晚。下一晚首選龍磐公園（屏東縣恆春鎮）：1月8日/,
@@ -104,7 +107,7 @@ test("spots_page_lists_access", () => {
   expect(html).toContain("2026年12月30日查證過");
 
   // 沒有預報的地點照常列出
-  const lalashan = open.slice(open.indexOf("拉拉山"), open.indexOf("小風口"));
+  const [lalashan] = open.match(/<li(?:(?!<li).)*拉拉山.*?<\/li>/)!;
   expect(lalashan.match(/沒有預報/g)).toHaveLength(3);
   expect(open).toContain("雲量 95% 以上");
 });

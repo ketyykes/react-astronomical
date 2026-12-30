@@ -97,7 +97,7 @@ export default {
   },
   name: "台灣觀星地點",
   title: "台灣今晚哪裡適合看星星？",
-  // {{window}} 是含日期的時段，用 sky 的 windows
+  // {{window}} 是含日期的時段，用 sky 的 windows；{{nightWindow}} 不含日期
   answer: {
     over: "今晚天黑的時段已經過了，先看下一晚。",
     tonight: "今晚",
@@ -107,16 +107,16 @@ export default {
     others_other: "另外還有 {{count}} 個可以直接去的地點也適合。",
     mixed: "{{when}}要看運氣，機會最大的是{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
     poor: "{{when}}可以直接去的地點都不適合觀星，雲太多。",
-    laterGood: "可以等 {{date}} 晚上的{{name}}：{{window}}，平均雲量 {{cloud}}%。",
-    laterMixed: "接下來兩晚也要看運氣，機會最大的是 {{date}} 晚上的{{name}}，平均雲量 {{cloud}}%。",
-    laterNone: "接下來兩晚也沒有適合的地點。",
+    laterGood: "可以等 {{date}} 晚上的{{name}}：{{nightWindow}}，平均雲量 {{cloud}}%。",
+    laterMixed: "後面的晚上也要看運氣，機會最大的是 {{date}} 晚上的{{name}}，平均雲量 {{cloud}}%。",
+    laterNone: "目前的預報裡，後面的晚上也沒有適合的地點。",
     unknown: "現在沒有雲量預報，沒辦法比較哪裡適合。過幾分鐘再回來看，地點和注意事項照常列在下面。",
     notice: "去{{name}}之前：{{notice}}",
     limits: "這是雲量預報，山上的天氣變化快，出發前再看一次。封路和開放時間也會變，先看官方頁面。",
     updated: "預報更新時間是 {{date}} {{time}}（台灣時間）。",
   },
   list: {
-    note: "每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。{{date}}查證過開放與封閉的資訊。",
+    note: "今晚最適合的排在前面。每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。{{date}}查證過開放與封閉的資訊。",
     open: "晚上可以直接去",
     limited: "要住宿，或要先確認",
     tonight: "今晚",

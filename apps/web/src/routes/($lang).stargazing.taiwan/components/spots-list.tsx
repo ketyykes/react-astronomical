@@ -15,7 +15,7 @@ import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
 const toNoon = (date: string) => new Date(`${date}T12:00:00+08:00`);
 
-/** 一組地點，由北到南：每一晚的判斷、時段與雲量，以及出發前要知道的事 */
+/** 一組地點，今晚最適合的在前：每一晚的判斷、時段與雲量，以及出發前要知道的事 */
 export function SpotsList({
   access,
   nights: { startsTonight, spots },
@@ -69,7 +69,7 @@ function SpotRow({
           )}
         </p>
       </div>
-      <dl className="grid gap-x-4 gap-y-3 tabular-nums min-[22.5rem]:grid-cols-3">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))] gap-x-2 gap-y-3 tabular-nums sm:gap-x-4">
         {nights.map((night, index) => (
           <NightCell key={night.date} night={night} isTonight={startsTonight && index === 0} />
         ))}
@@ -105,7 +105,9 @@ function NightCell({
   return (
     <div>
       <dt className="text-sm text-muted-foreground">
-        {isTonight ? t("list.tonight") : formatDate(toNoon(date), locale, TAIWAN_TIME_ZONE)}
+        {isTonight
+          ? t("list.tonight")
+          : formatDate(toNoon(date), locale, TAIWAN_TIME_ZONE, "short")}
       </dt>{" "}
       <dd>
         <span className={cn("block", rating === "good" && "font-bold")}>

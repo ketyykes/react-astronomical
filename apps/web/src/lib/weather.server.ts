@@ -36,22 +36,41 @@ interface ForecastEntry {
   };
 }
 
-// 略過不是逐時或格式不符的項目；沒有任何可用項目時拋出錯誤
-function parseForecast(body: unknown): WeatherForecast {
-  const { meta, timeseries } = responseSchema.parse(body).properties;
-  const clouds = new Map<number, number>();
+const isCloudCover = (value: unknown): value is number =>
+  typeof value === "number" && value >= 0 && value <= 100;
 
+/**
+ * 只從文字裡取出時刻與雲量，時間約為解析整份 JSON 的四分之一；一頁要比較十幾個地點時，差距有好幾毫秒。
+ * 依賴來源目前的寫法（每一項以 time 開頭），寫法改變時找不到任何項目
+ */
+function scanForecast(text: string): WeatherForecast | null {
+  const [head, ...entries] = text.split('{"time":"');
+  const updatedAt = Date.parse(/"updated_at":"([^"]+)"/.exec(head)?.[1] ?? "");
+  const clouds = new Map<number, number>();
+  for (const entry of entries) {
+    const time = Date.parse(entry.slice(0, entry.indexOf('"')));
+    const cloud = Number(/"cloud_area_fraction":([\d.]+)/.exec(entry)?.[1]);
+    if (entry.includes('"next_1_hours"') && !Number.isNaN(time) && isCloudCover(cloud)) {
+      clouds.set(time, Math.round(cloud));
+    }
+  }
+  return Number.isNaN(updatedAt) || clouds.size === 0
+    ? null
+    : { updatedAt: new Date(updatedAt), clouds };
+}
+
+// 略過不是逐時或格式不符的項目；沒有任何可用項目時拋出錯誤
+function parseForecast(text: string): WeatherForecast {
+  const scanned = scanForecast(text);
+  if (scanned) return scanned;
+
+  const { meta, timeseries } = responseSchema.parse(JSON.parse(text)).properties;
+  const clouds = new Map<number, number>();
   // 將近一百筆，直接檢查只要 zod 的幾十分之一時間
   for (const entry of timeseries as (ForecastEntry | null)[]) {
     const time = Date.parse(String(entry?.time));
     const cloud = entry?.data?.instant?.details?.cloud_area_fraction;
-    if (
-      entry?.data?.next_1_hours &&
-      !Number.isNaN(time) &&
-      typeof cloud === "number" &&
-      cloud >= 0 &&
-      cloud <= 100
-    ) {
+    if (entry?.data?.next_1_hours && !Number.isNaN(time) && isCloudCover(cloud)) {
       clouds.set(time, Math.round(cloud));
     }
   }
@@ -78,7 +97,7 @@ async function fetchForecast({ latitude, longitude }: Place, now: Date) {
   // 邊緣快取的回應可能早已過了 Expires，沒有 Expires 時為 NaN，都以最短時間為準
   const remaining = Date.parse(response.headers.get("Expires") ?? "") - now.getTime();
   return {
-    forecast: parseForecast(await response.json()),
+    forecast: parseForecast(await response.text()),
     ttlMs: remaining > MIN_CACHE_TTL_MS ? remaining : MIN_CACHE_TTL_MS,
   };
 }

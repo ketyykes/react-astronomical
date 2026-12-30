@@ -35,6 +35,7 @@ export interface SpotNights {
   startsTonight: boolean;
   // 來源最早一筆更新預報的時刻；完全沒有預報時為 null
   updatedAt: Date | null;
+  // 第一晚最適合的在前
   spots: SpotForecast[];
   // 第一晚最值得去的地點；都不適合或沒有預報時為 null
   best: SpotPick | null;
@@ -91,6 +92,9 @@ export function getSpotNights(now: Date, forecasts: (WeatherForecast | null)[]):
     spot,
     nights: allNights[index].slice(startsTonight ? 0 : 1).map(toSpotNight),
   }));
+
+  // 今晚最適合的在前；相同的維持由北到南
+  spots.sort((a, b) => compareNights(a.nights[0], b.nights[0]));
 
   const best = pickBest(spots, 0);
   const [later] = best

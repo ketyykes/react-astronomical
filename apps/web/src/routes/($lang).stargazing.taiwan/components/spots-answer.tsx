@@ -26,12 +26,18 @@ export function SpotsAnswer({
       place: t(`spots.${id}.place`),
       date: formatDate(new Date(`${date}T12:00:00+08:00`), locale, TAIWAN_TIME_ZONE),
       window: t(`sky:windows.${kind}`, values),
+      // 前面已經寫出是哪一晚
+      nightWindow: t(`sky:nightWindows.${kind}`, values),
       cloud: Math.round(window!.cloud),
     };
   }
 
+  // 預報可能沒有涵蓋第一晚
+  const hasForecast = spots.some(
+    ({ spot, nights }) => spot.access === "open" && nights[0].rating !== "unknown",
+  );
   const sentences = startsTonight ? [] : [t("answer.over")];
-  if (updatedAt === null) {
+  if (!hasForecast) {
     sentences.push(t("answer.unknown"));
   } else if (best) {
     sentences.push(
@@ -67,7 +73,7 @@ export function SpotsAnswer({
       <p className="text-lg leading-relaxed text-pretty">
         {sentences.join(locale === "en" ? " " : "")}
       </p>
-      {pick && (
+      {pick && hasForecast && (
         <p className="leading-relaxed text-pretty">
           {t("answer.notice", {
             name: t(`spots.${pick.id}.name`),

@@ -60,6 +60,13 @@ test("tonight_picks_an_open_spot", () => {
   expect(clear.later).toBeNull();
   const dasyueshan = clear.spots.find(({ spot }) => spot.id === "dasyueshan")!;
   expect(dasyueshan.nights[0].rating).toBe("good");
+  // 清單從最適合的排到最不適合的，相同的由北到南
+  expect(clear.spots.slice(0, 4).map(({ spot }) => spot.id)).toEqual([
+    "dasyueshan",
+    "xiaofengkou",
+    "longpan",
+    "qingtiangang",
+  ]);
 
   // 適合的優先於雲更少但時段太短的
   const { best } = getSpotNights(

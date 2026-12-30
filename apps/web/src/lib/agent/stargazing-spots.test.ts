@@ -52,7 +52,7 @@ test("spots_api_matches_the_page", async () => {
   expect(data.spots.map(({ id }: { id: string }) => id)).toEqual(
     page.spots.map(({ spot }) => spot.id),
   );
-  const longpan = data.spots.at(-1);
+  const longpan = data.spots[0];
   expect(longpan).toMatchObject({ name: "龍磐公園", access: "open", elevationMeters: null });
   expect(longpan.nights[0]).toMatchObject({
     date: "2027-01-07",

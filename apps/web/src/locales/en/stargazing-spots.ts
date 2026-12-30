@@ -117,10 +117,10 @@ export default {
       "It is a gamble {{when}}. The best chance is {{name}} ({{place}}): {{window}}, with {{cloud}}% cloud cover on average.",
     poor: "None of the spots you can go straight to is good for stargazing {{when}}: there is too much cloud.",
     laterGood:
-      "Consider {{name}} on the night of {{date}}: {{window}}, with {{cloud}}% cloud cover on average.",
+      "Consider {{name}} on the night of {{date}}: {{nightWindow}}, with {{cloud}}% cloud cover on average.",
     laterMixed:
-      "The following two nights are a gamble too. The best chance is {{name}} on the night of {{date}}, with {{cloud}}% cloud cover on average.",
-    laterNone: "No spot looks good on the following two nights either.",
+      "The following nights are a gamble too. The best chance is {{name}} on the night of {{date}}, with {{cloud}}% cloud cover on average.",
+    laterNone: "The forecast shows no good spot on the following nights either.",
     unknown:
       "There is no cloud forecast right now, so the spots can't be compared. Check back in a few minutes. The places and what to know before you go are listed below.",
     notice: "Before you go to {{name}}: {{notice}}",
@@ -129,7 +129,7 @@ export default {
     updated: "Forecast updated {{date}}, {{time}} (Taiwan time).",
   },
   list: {
-    note: "Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning. Opening hours and closures were checked on {{date}}.",
+    note: "The best places tonight come first. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning. Opening hours and closures were checked on {{date}}.",
     open: "Open at night",
     limited: "Stay overnight or check first",
     tonight: "Tonight",

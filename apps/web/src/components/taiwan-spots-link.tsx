@@ -7,7 +7,7 @@ import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
 /** 選擇台灣的城市時，連到台灣各觀星地點的雲量比較 */
 export function TaiwanSpotsLink({ city }: { city: City }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation("common");
   const getCityPath = useCityPath();
   if (city.timeZone !== TAIWAN_TIME_ZONE) return null;
 
