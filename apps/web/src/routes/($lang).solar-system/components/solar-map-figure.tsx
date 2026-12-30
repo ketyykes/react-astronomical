@@ -63,7 +63,7 @@ export function SolarMapFigure({
         <span id={labelId} className="text-muted-foreground">
           {t("map.scale")}
         </span>
-        <div role="group" aria-labelledby={labelId} className="flex max-[22.4rem]:flex-wrap">
+        <div role="group" aria-labelledby={labelId} className="flex max-[20rem]:flex-wrap">
           {MAP_SCALES.map((id) => (
             <button
               key={id}

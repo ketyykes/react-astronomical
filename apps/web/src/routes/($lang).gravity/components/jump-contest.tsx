@@ -70,7 +70,7 @@ export function JumpContest() {
         {JUMPERS.map(({ id, height, time }) => (
           <div
             key={id}
-            className="grid grid-cols-[1fr_auto_4.5rem] gap-x-4 border-b py-2 max-[22.4rem]:grid-cols-2 md:block md:border-0 md:py-0"
+            className="grid grid-cols-[1fr_auto_4.5rem] gap-x-4 border-b py-2 max-[20rem]:grid-cols-2 max-[20rem]:[&>dt]:col-span-full md:block md:border-0 md:py-0"
           >
             <dt className="font-bold">{t(`worlds.${id}`)}</dt>
             <dd className="md:mt-1 md:text-sm">

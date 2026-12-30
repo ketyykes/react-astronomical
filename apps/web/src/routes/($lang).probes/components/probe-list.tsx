@@ -64,7 +64,7 @@ function ProbeItem({ probe, now }: { probe: ProbeStatus; now: Date }) {
           components={{ nasa: <SourceLink href={source} /> }}
         />
       </p>
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 max-[22.4rem]:grid-cols-1 sm:grid-cols-4">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 max-[20rem]:grid-cols-1 sm:grid-cols-4">
         <Fact
           label={t("list.earthDistance")}
           note={t(earthRateKmS < 0 ? "list.approaching" : "list.receding", {
@@ -73,7 +73,7 @@ function ProbeItem({ probe, now }: { probe: ProbeStatus; now: Date }) {
           })}
           className="col-span-full sm:col-span-2"
         >
-          <span className="text-2xl min-[22.4rem]:whitespace-nowrap">
+          <span className="text-2xl min-[20rem]:whitespace-nowrap">
             <LiveDistance
               km={earthDistanceKm}
               rateKmS={earthRateKmS}
