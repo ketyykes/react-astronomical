@@ -128,6 +128,7 @@ export default {
         "The forecast is {{cover}}% cloud at that time, so you have a good chance of seeing the Sun.",
       mixed: "The forecast is {{cover}}% cloud at that time, so it is down to luck.",
       cloudy: "The forecast is {{cover}}% cloud at that time, so you may not see the Sun.",
+      updated: "This cloud forecast was updated on {{date}} at {{time}}.",
       pending: "The cloud forecast is only available about two days ahead.",
     },
     skyline: {

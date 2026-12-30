@@ -177,7 +177,7 @@ export default {
     },
     hidden: {
       low: "在{{city}}很難看到{{name}}：它的中心最高{{height}}，離地平線太近。",
-      grazing: "在{{city}}看不到{{name}}：它的中心最高{{height}}，幾乎貼著地平線。",
+      grazing: "在{{city}}很難看到{{name}}：它的中心最高{{height}}，幾乎貼著地平線。",
       belowHorizon: "在{{city}}看不到{{name}}：它的中心永遠在地平線下。",
       latitude: "要{{place}}才看得清楚。",
       cities: "選單裡看得到的城市有<cities/>。",
@@ -220,7 +220,7 @@ export default {
       note: "由亮到暗排列。亮度是視星等，數字越小越亮；1 光年是光走一年的距離。",
       names: "中文星名多半是中國古代的「星官」加上編號，例如「參宿四」是星官「參宿」的第四顆星。",
       betelgeuse:
-        "參宿四的距離還沒有定論，近年的研究從<near>約 550 光年</near>到<far>約 720 光年</far>都有。",
+        "表中是 HYG 星表的數值。參宿四的距離還沒有定論，近年的研究都比較遠，從<near>約 550 光年</near>到<far>約 720 光年</far>都有。",
       unknown: "標示「—」的星太遠，距離量不準。",
       name: "名稱",
       designation: "編號",

@@ -150,6 +150,7 @@ test("spot_shows_the_cloud_forecast", () => {
   // 高山也看總雲量：預報分不出雲在山頂的上面還是下面
   for (const id of ["alishan", "sun-moon-lake"] as const) {
     expect(getAnswer(id), id).toContain("預報那時候的雲量是 90%，可能看不到太陽。");
+    expect(getAnswer(id), id).toMatch(/雲量是 12月29日 16:00 更新的預報。/);
   }
   // 還沒有預報的日子說明什麼時候才有；過去的日子與來源失效時不寫
   expect(getAnswer("alishan", { date: "2027-02-01" })).toContain("雲量預報要到大約兩天前才有。");

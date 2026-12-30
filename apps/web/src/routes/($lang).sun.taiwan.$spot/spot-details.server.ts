@@ -31,6 +31,7 @@ export function getSpotDetails(
   const date = resolveDate(spot, now, param);
   const sighting = getSighting(spot, date);
   const clouds = getSightingClouds(sighting.time, forecast);
+  const cloudsUpdatedAt = clouds && forecast ? forecast.updatedAt : null;
   const side = kind === "sunrise" ? sighting.day.morning : sighting.day.evening;
   // 12 月起列下一年，和整年天象相同
   const year = Number(date.slice(0, 4)) + (date.slice(5, 7) === "12" ? 1 : 0);
@@ -58,6 +59,7 @@ export function getSpotDetails(
     civilTime: side.civil!,
     goldenTime: side.golden!,
     clouds,
+    cloudsUpdatedAt,
     // 日子還早，之後才會有預報
     isForecastPending: !clouds && sighting.time - now.getTime() > FORECAST_START_MS,
     skyline: getSkylineFigure(spot, sighting),

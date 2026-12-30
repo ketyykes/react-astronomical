@@ -66,7 +66,11 @@ describe("星座頁的文字", () => {
     expect(mic).not.toContain("永遠在地平線下");
 
     expect(getAnswer("cru", "london")).toContain("它的中心永遠在地平線下");
-    expect(getAnswer("cru", "taipei")).toContain("它的中心最高約 5 度，幾乎貼著地平線");
+    // 還升得上來的不可說看不到，下一段會寫台灣哪裡有機會
+    expect(getAnswer("cru", "taipei")).toContain(
+      "在台北很難看到南十字座：它的中心最高約 5 度，幾乎貼著地平線",
+    );
+    expect(getAnswer("cru", "taipei")).not.toContain("看不到南十字座");
     expect(getAnswer("cru", "taipei")).toContain("要到北緯約 20 度以南才看得清楚。");
   });
 

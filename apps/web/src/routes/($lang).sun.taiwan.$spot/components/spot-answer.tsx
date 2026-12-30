@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
 import { getDirectionKey } from "@/lib/direction";
+import { formatDate, formatTime } from "@/lib/format-time";
 import {
   formatBearing,
   formatSpotTime,
   NOTABLE_DELAY,
+  TAIWAN_TIME_ZONE,
   type SpotText,
 } from "@/lib/sun-spots/spot-format";
 
@@ -16,7 +18,7 @@ import type { SpotDetails } from "../spot-details.server";
 export function SpotAnswer({ details }: { details: SpotDetails }) {
   const { t } = useTranslation(["sun-spots", "common"]);
   const { locale } = useLocale();
-  const { kind, time, azimuth, landmark, clouds, isForecastPending } = details;
+  const { kind, time, azimuth, landmark, clouds, cloudsUpdatedAt, isForecastPending } = details;
   const direction = t(`common:directions.${getDirectionKey(azimuth)}`);
 
   return (
@@ -54,6 +56,14 @@ export function SpotAnswer({ details }: { details: SpotDetails }) {
           golden: formatSpotTime(details.goldenTime, locale),
         })}
       </p>{" "}
+      {cloudsUpdatedAt && (
+        <p className="text-sm text-muted-foreground">
+          {t("spot.clouds.updated", {
+            date: formatDate(cloudsUpdatedAt, locale, TAIWAN_TIME_ZONE),
+            time: formatTime(cloudsUpdatedAt, locale, TAIWAN_TIME_ZONE),
+          })}
+        </p>
+      )}
       {isForecastPending && (
         <p className="text-sm text-muted-foreground">{t("spot.clouds.pending")}</p>
       )}

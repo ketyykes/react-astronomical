@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Astronomy calendar: eclipses, meteor showers and full moons by year",
     description:
-      "A month-by-month list of the year's eclipses, meteor showers, full moons, oppositions, conjunctions, equinoxes and solstices. There is a page for every year from 2026 to 2035; this address leads to the current one.",
+      "A month-by-month list of the year's eclipses, meteor showers, new and full moons, oppositions, conjunctions and the 24 solar terms. There is a page for every year from 2026 to 2035; this address leads to the current one.",
   },
   year: {
     title: "{{year}} astronomy calendar",
@@ -12,7 +12,7 @@ export default {
     meta: {
       title: "{{year}} astronomy calendar: eclipses, meteor showers and full moons",
       description:
-        "{{summary}} See the dates of every meteor shower, full moon, opposition, conjunction, equinox and solstice in {{year}}, with local viewing times for Taipei, Tokyo, London, New York and more.",
+        "{{summary}} See the dates of every meteor shower, new and full moon, opposition, conjunction and solar term in {{year}}, with local viewing times for Taipei, Tokyo, London, New York and more.",
     },
   },
   navigation: {
@@ -152,13 +152,12 @@ export default {
       "Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse",
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
     lunarPenumbralHidden:
-      "nothing to see: the change is slight, and the Moon is below the horizon at maximum, {{peak}}",
+      "Nothing to see: the change is slight, and the Moon is below the horizon at maximum, {{peak}}",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
     greatest: "{{text}}; longest: {{region}}",
     meteorShower: "Best from {{period}}, about {{rate}} per hour in a dark sky, {{moon}}",
     fullMoon: "Fullest at {{time}}, visible all that night",
-    newMoon:
-      "No moonlight for a few nights either side: the best time for the Milky Way and faint stars",
+    newMoon: "Dark skies for a few nights either side",
     fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",
     fullMoonMorning: "Fullest at {{time}}; looks full the night before and that night",
     largestFullMoon: "{{text}}; the largest of {{year}}, about {{distance}} km from Earth",
