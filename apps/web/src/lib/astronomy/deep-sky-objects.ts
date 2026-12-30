@@ -6,7 +6,7 @@ export interface DeepSkyObject {
   // J2000 赤道座標（度）
   rightAscension: number;
   declination: number;
-  // 夠暗的地方最少需要的工具；eye 表示肉眼看得到
+  // 建議的工具；eye 表示夠暗的地方肉眼就很容易看到，其他的不用工具時很勉強或看不到
   view: "eye" | "binoculars" | "telescope";
   distanceLightYears: number;
   sourceUrl: string;
@@ -14,9 +14,19 @@ export interface DeepSkyObject {
 
 /**
  * 初學者值得看的星雲、星團與星系，由容易到難。
- * 距離與需要的工具取自 NASA 的梅西耶與科德韋爾天體目錄（各項的 sourceUrl），2026-12-30 查證
+ * 距離與建議的工具取自 NASA 的梅西耶與科德韋爾天體目錄（各項的 sourceUrl），2026-12-30 查證
  */
 export const DEEP_SKY_OBJECTS = [
+  {
+    id: "pleiades",
+    constellation: "tau",
+    rightAscension: 56.87,
+    declination: 24.11,
+    view: "eye",
+    distanceLightYears: 445,
+    sourceUrl:
+      "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/",
+  },
   {
     id: "andromeda-galaxy",
     constellation: "and",
@@ -36,16 +46,6 @@ export const DEEP_SKY_OBJECTS = [
     distanceLightYears: 1_500,
     sourceUrl:
       "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/",
-  },
-  {
-    id: "pleiades",
-    constellation: "tau",
-    rightAscension: 56.87,
-    declination: 24.11,
-    view: "eye",
-    distanceLightYears: 445,
-    sourceUrl:
-      "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/",
   },
   {
     id: "beehive",
@@ -98,16 +98,6 @@ export const DEEP_SKY_OBJECTS = [
       "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-92/",
   },
   {
-    id: "jewel-box",
-    constellation: "cru",
-    rightAscension: 193.4,
-    declination: -60.36,
-    view: "binoculars",
-    distanceLightYears: 6_500,
-    sourceUrl:
-      "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-94/",
-  },
-  {
     id: "47-tucanae",
     constellation: "tuc",
     rightAscension: 6.02,
@@ -122,10 +112,20 @@ export const DEEP_SKY_OBJECTS = [
     constellation: "dor",
     rightAscension: 84.68,
     declination: -69.1,
-    view: "binoculars",
+    view: "eye",
     distanceLightYears: 170_000,
     sourceUrl:
       "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-103/",
+  },
+  {
+    id: "jewel-box",
+    constellation: "cru",
+    rightAscension: 193.4,
+    declination: -60.36,
+    view: "binoculars",
+    distanceLightYears: 6_500,
+    sourceUrl:
+      "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-94/",
   },
   {
     id: "hercules-cluster",

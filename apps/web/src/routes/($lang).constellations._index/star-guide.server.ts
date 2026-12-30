@@ -7,11 +7,12 @@ import { getStarName } from "@/locales/star-names.server";
 
 import { buildPatternGlyph } from "./constellation-glyphs.server";
 
-const OBJECT_COUNT = 6;
+const COUNT_PER_VIEW = 2;
+const VIEWS = ["eye", "binoculars", "telescope"] as const;
 // 太低時會被霧氣與光害蓋過，暗的天體更難看到
 const OBJECT_ALTITUDE = 30;
 
-/** 認星座的入門：四季的大三角，以及今晚升得夠高、由容易到難的星雲星團 */
+/** 認星座的入門：四季的大三角，以及今晚升得夠高、每種工具各兩個的星雲星團 */
 export function getStarGuide(now: Date, city: City, locale: Locale) {
   const visibilities = getTargetVisibilities(DEEP_SKY_OBJECTS, now, city);
   return {
@@ -25,11 +26,13 @@ export function getStarGuide(now: Date, city: City, locale: Locale) {
       nextMonth,
       tonight,
     })),
-    objects: DEEP_SKY_OBJECTS.flatMap(({ id, constellation, view }, index) => {
-      const { tonight } = visibilities[index];
-      if (!tonight || tonight.altitude < OBJECT_ALTITUDE) return [];
-      return [{ id, constellation, view, ...tonight }];
-    }).slice(0, OBJECT_COUNT),
+    objects: VIEWS.flatMap((tool) =>
+      DEEP_SKY_OBJECTS.flatMap(({ id, constellation, view }, index) => {
+        const { tonight } = visibilities[index];
+        if (view !== tool || !tonight || tonight.altitude < OBJECT_ALTITUDE) return [];
+        return [{ id, constellation, view, ...tonight }];
+      }).slice(0, COUNT_PER_VIEW),
+    ),
   };
 }
 

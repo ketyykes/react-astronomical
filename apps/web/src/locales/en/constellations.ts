@@ -115,7 +115,8 @@ export default {
     },
     scope:
       "The list starts with the ones that are up tonight, then goes through the other seasons. All 88 are here.",
-    milkyWay: "Looking for the Milky Way? See <milkyWay>which nights and what time</milkyWay>.",
+    milkyWay:
+      "Looking for the Milky Way? See <milkyWay>which nights and what time</milkyWay>, or go straight to <objects>the nebulae and clusters up tonight</objects>.",
     filter: {
       label: "Find a constellation",
       placeholder: "Orion, Ori, Big Dipper",
@@ -221,6 +222,8 @@ export default {
     stars: {
       title: "Bright stars in {{name}}",
       note: "From brightest to faintest. Brightness is apparent magnitude: the lower the number, the brighter the star. A light-year (ly) is how far light travels in one year, and distances are approximate.",
+      // 中文星名的由來，只有中文版顯示
+      names: "",
       unknown: "Stars marked “—” are too far away for a reliable distance.",
       name: "Name",
       designation: "Label",

@@ -19,33 +19,41 @@ export function TonightObjects({ objects, city }: { objects: StarGuide["objects"
   if (objects.length === 0) return null;
 
   return (
-    <ContentSection
-      title={t("objects.tonight.title")}
-      note={t("objects.tonight.note", { city: t(`cities:${city.id}`) })}
-    >
-      <ul className="border-t border-foreground">
-        {objects.map(({ id, constellation, view, bestTime, altitude, azimuth }) => (
-          <li key={id} className="border-b py-3">
-            <Link
-              to={getCityPath(`/constellations/${constellation}`)}
-              className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-            >
-              {t(`objects.items.${id}.name`)}
-            </Link>{" "}
-            <span className="text-sm text-muted-foreground">
-              {t(`constellations:names.${constellation}`)}
-            </span>
-            <p className="mt-0.5 tabular-nums">
-              {t(altitude >= OVERHEAD_ALTITUDE ? "patterns.tonightOverhead" : "patterns.tonight", {
-                time: formatTime(bestTime, locale, city.timeZone),
-                direction: t(`common:directions.${getDirectionKey(azimuth)}`),
-                altitude: Math.round(altitude),
-              })}{" "}
-              {t(`objects.view.${view}`)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </ContentSection>
+    <div id="tonight-objects">
+      <ContentSection
+        title={t("objects.tonight.title")}
+        note={t("objects.tonight.note", { city: t(`cities:${city.id}`) })}
+      >
+        <ul className="border-t border-foreground">
+          {objects.map(({ id, constellation, view, bestTime, altitude, azimuth }) => (
+            <li key={id} className="border-b py-3">
+              <Link
+                to={`${getCityPath(`/constellations/${constellation}`)}#notable-objects`}
+                className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              >
+                {t(`objects.items.${id}.name`)}
+              </Link>{" "}
+              <span className="text-sm text-muted-foreground">
+                {t(`constellations:names.${constellation}`)}
+              </span>
+              <p className="mt-0.5 tabular-nums">
+                {t(
+                  altitude >= OVERHEAD_ALTITUDE
+                    ? "objects.tonight.highestOverhead"
+                    : "objects.tonight.highest",
+                  {
+                    time: formatTime(bestTime, locale, city.timeZone),
+                    direction: t(`common:directions.${getDirectionKey(azimuth)}`),
+                    altitude: Math.round(altitude),
+                  },
+                )}
+                {locale === "en" && " "}
+                {t(`objects.view.${view}`)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </ContentSection>
+    </div>
   );
 }
