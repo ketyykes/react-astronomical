@@ -112,7 +112,7 @@ test.describe(() => {
   test("click_after_hover_keeps_menu_open", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const events = getMenu(page).getByRole("button", { name: "天象" });
-    const worlds = getMenu(page).getByRole("button", { name: "星球" });
+    const worlds = getMenu(page).getByRole("button", { name: "太陽系內外" });
     const expectOpen = (category: Locator, isOpen: boolean, message: string) =>
       expect(category, message).toHaveAttribute("aria-expanded", `${isOpen}`);
     // 展開時元件會暫時攔截指標事件，用 hover() 移到另一類會逾時，因此直接移動滑鼠
@@ -209,7 +209,7 @@ test("navigation_fits_every_width", async ({ page }) => {
 test("navigation_keeps_city", async ({ page }) => {
   await page.goto("/eclipses?city=tokyo&visible=1", { waitUntil: "networkidle" });
   // 只保留城市，不帶頁面專屬的參數
-  await getMenu(page).getByRole("button", { name: "星球" }).click();
+  await getMenu(page).getByRole("button", { name: "太陽系內外" }).click();
   await page.getByRole("link", { name: /^火星 / }).click();
   await expect(page).toHaveURL("/mars?city=tokyo");
 

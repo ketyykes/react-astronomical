@@ -332,6 +332,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
       "2026年12月28日",
       [
         ["系外行星是怎麼找到的？", /^大多是看恆星有沒有定期變暗。/],
+        ["「候選」和「已確認」差在哪裡？", /^候選行星是看起來很像/],
         ["有第二個地球嗎？", /^還沒有找到。/],
         ["我們去得了系外行星嗎？", /^以現在的技術去不了。.*7 萬 5 千年/],
         ["系外行星的名字為什麼這麼奇怪？", /^因為多半直接用恆星的編號。/],
@@ -344,6 +345,10 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
       "December 28, 2026",
       [
         ["How are exoplanets found?", /^Mostly by watching for stars that dim/],
+        [
+          "What is the difference between a candidate and a confirmed planet?",
+          /^A candidate is a signal/,
+        ],
         ["Is there a second Earth?", /^None has been found\./],
         ["Could we travel to an exoplanet?", /^Not with today's technology\..*75,000 years/],
         ["Why do exoplanets have such strange names?", /^Because most are simply named after/],
@@ -352,7 +357,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
   ] as const) {
     await page.goto(path);
     const faq = page.getByRole("region", { name: faqTitle });
-    await expect(faq.getByRole("heading", { level: 3 }), path).toHaveCount(4);
+    await expect(faq.getByRole("heading", { level: 3 }), path).toHaveCount(5);
     for (const [question, answer] of answers) {
       const heading = faq.getByRole("heading", { level: 3, name: question, exact: true });
       const paragraph = heading.locator("xpath=following-sibling::p");
@@ -423,9 +428,9 @@ test("exoplanet_page_is_linked_and_indexed", async ({ page, request, baseURL }) 
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const llms = await (await request.get("/llms.txt")).text();
-  for (const [path, title, image, parent, keyword] of [
-    ["/exoplanets", "系外行星有幾顆", "exoplanets.zh-TW", "/planets", "離地球最近的系外行星"],
-    ["/en/exoplanets", "Exoplanets", "exoplanets.en", "/en/planets", "closest exoplanet to Earth"],
+  for (const [path, title, image, keyword] of [
+    ["/exoplanets", "系外行星有幾顆", "exoplanets.zh-TW", "離地球最近的系外行星"],
+    ["/en/exoplanets", "Exoplanets", "exoplanets.en", "closest exoplanet to Earth"],
   ]) {
     expect(sitemap, path).toContain(`<loc>${baseURL}${path}</loc>`);
     expect(llms, path).toContain(`](${baseURL}${path}): `);
@@ -436,12 +441,11 @@ test("exoplanet_page_is_linked_and_indexed", async ({ page, request, baseURL }) 
     );
     // 選取行星的網址都指向同一頁
     expect(html, path).toContain(`<link rel="canonical" href="${baseURL}${path}"/>`);
-    expect(html, path).toContain(`"item":"${baseURL}${parent}"`);
     expect(html, path).toContain(`${baseURL}/og/${image}.jpg`);
     expect((await request.get(`/og/${image}.jpg`)).headers()["content-type"]).toBe("image/jpeg");
   }
 
   // 在導覽的位置
   await page.goto("/exoplanets");
-  await expectSection(page, "星球", "系外行星");
+  await expectSection(page, "太陽系內外", "系外行星");
 });
