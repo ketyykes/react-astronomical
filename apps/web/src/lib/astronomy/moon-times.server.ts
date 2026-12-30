@@ -276,7 +276,7 @@ function getSiderealTime(time: number): number {
 
 export type MoonTrack = (time: number) => MoonPosition;
 
-/** from 到 to 之間的月球位置，由每 3 小時的位置以三次式內插；同一段時間可以給很多天共用 */
+/** from 到 to 之間的月球位置，由每 6 小時的位置以三次式內插；同一段時間可以給很多天共用 */
 export function createMoonTrack(from: number, to: number): MoonTrack {
   const first = (Math.floor(from / STEP) - 1) * STEP;
   const count = Math.ceil((to - first) / STEP) + 3;

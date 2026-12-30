@@ -5,6 +5,7 @@ import type { EclipseEvent, YearEvent } from "@/lib/astronomy/year-events.server
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { type EclipseType, formatDuration, getPercent } from "@/lib/eclipse-format";
+import { formatMoonDistance } from "@/lib/format-moon-distance";
 import { formatNumber } from "@/lib/format-number";
 import { formatTime, getLocalDate } from "@/lib/format-time";
 
@@ -110,10 +111,6 @@ function getHiddenText({ eclipse, elsewhere }: EclipseEvent, options: TextOption
 }
 
 /** 距離取到百公里，顯示的數字才不會比計算更精確 */
-function formatDistance({ distanceKm }: FullMoonEvent, locale: Locale): string {
-  return formatNumber(Math.round(distanceKm / 100) * 100, locale);
-}
-
 /** 看得到的日食或月食各句共用的內容 */
 function getLocalValues(event: EclipseEvent, options: TextOptions) {
   const { t, city } = options;
@@ -210,7 +207,7 @@ function getFullMoonDetails(event: FullMoonEvent, options: TextOptions): string 
   return t("calendar:details.largestFullMoon", {
     text,
     year: event.date.slice(0, 4),
-    distance: formatDistance(event, locale),
+    distance: formatMoonDistance(event.distanceKm, locale),
   });
 }
 
@@ -386,7 +383,7 @@ export function getHighlightText(event: YearEvent, options: TextOptions): string
   if (event.type === "fullMoon") {
     return t("calendar:highlights.fullMoon", {
       year: event.date.slice(0, 4),
-      distance: formatDistance(event, locale),
+      distance: formatMoonDistance(event.distanceKm, locale),
       percent: event.widerPercent,
       view: getFullMoonView(event, options),
     });

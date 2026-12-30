@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { parseMoonYear } from "@/lib/astronomy/moon-years";
 import { resolveCity } from "@/lib/cities";
+import { formatMoonDistance } from "@/lib/format-moon-distance";
 import { formatDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -23,7 +24,6 @@ import { MoonList } from "./components/moon-list";
 import { MoonYearAnswer } from "./components/moon-year-answer";
 import { MoonYearFaq } from "./components/moon-year-faq";
 import { MoonYearSources } from "./components/moon-year-sources";
-import { formatDistance } from "./format-distance";
 import { getMoonYearPage, TEXT_NAMESPACES } from "./moon-year-page.server";
 
 // 資料夾名稱的底線讓這一頁不是月相頁的下層。月相頁改名為 _index 的話，
@@ -109,7 +109,7 @@ export default function MoonYear({ loaderData }: Route.ComponentProps) {
         rows={fullMoons.map((moon) => ({
           moon,
           tags: moon.tags.map((tag) => t(`full.tags.${tag}`, { date: festival })),
-          distance: formatDistance(moon.distanceKm, locale),
+          distance: formatMoonDistance(moon.distanceKm, locale),
         }))}
         hasDistance
         city={city}

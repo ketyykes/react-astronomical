@@ -62,7 +62,7 @@ export function MonthCalendar({
         <tbody>
           {weeks.map((week, index) => (
             <tr key={week[0].date} className="border-b">
-              {index === 0 && firstWeekday > 0 && <td colSpan={firstWeekday} />}
+              {index === 0 && <BlankCells count={firstWeekday} />}
               {week.map((day) => (
                 <DayCell
                   key={day.date}
@@ -72,13 +72,18 @@ export function MonthCalendar({
                   city={city}
                 />
               ))}
-              {index > 0 && week.length < 7 && <td colSpan={7 - week.length} />}
+              {index > 0 && <BlankCells count={7 - week.length} />}
             </tr>
           ))}
         </tbody>
       </table>
     </ContentSection>
   );
+}
+
+/** 不用 colSpan 合併，Markdown 版的日期才會對齊星期 */
+function BlankCells({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, index) => <td key={index} />);
 }
 
 function DayCell({
@@ -103,6 +108,8 @@ function DayCell({
     <td className="p-0 align-top">
       <Link
         to={getDateLink(date)}
+        // 日期與月份的組合非常多，搜尋引擎只需要收錄月相頁
+        rel="nofollow"
         aria-current={isSelected ? "date" : undefined}
         className="group flex h-full flex-col items-center py-2 -outline-offset-2 outline-ring hover:bg-muted focus-visible:outline-2 sm:py-3"
       >
@@ -128,7 +135,7 @@ function DayCell({
               ? t("calendar.quarterDay", { percent })
               : t("calendar.day", { phase: t(`sky:moonPhases.${phase}`), percent })
           }
-          className="mt-1 size-8 sm:size-10"
+          className="mt-1 size-8 max-w-full sm:size-10"
         />
         {quarter && (
           <span className="mt-1 text-xs leading-tight">
@@ -175,7 +182,7 @@ function MonthNavigation({
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
       <nav aria-label={t("calendar.navigation")} className="flex flex-wrap print:hidden">
         {previous && (
-          <Link to={getMonthLink(previous)} preventScrollReset className={linkClass}>
+          <Link to={getMonthLink(previous)} preventScrollReset rel="nofollow" className={linkClass}>
             <ChevronLeft aria-hidden className="size-4" />
             {t("calendar.previous")}
           </Link>
@@ -189,7 +196,7 @@ function MonthNavigation({
           {t("calendar.current")}
         </Link>
         {next && (
-          <Link to={getMonthLink(next)} preventScrollReset className={linkClass}>
+          <Link to={getMonthLink(next)} preventScrollReset rel="nofollow" className={linkClass}>
             {t("calendar.next")}
             <ChevronRight aria-hidden className="size-4" />
           </Link>

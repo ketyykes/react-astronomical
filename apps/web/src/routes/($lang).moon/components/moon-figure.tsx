@@ -4,7 +4,7 @@ import { MoonDisc } from "@/components/moon-disc";
 import { useLocale } from "@/hooks/use-locale";
 import type { MoonNight } from "@/lib/astronomy/moon.server";
 import type { City } from "@/lib/cities";
-import { formatNumber } from "@/lib/format-number";
+import { formatMoonDistance } from "@/lib/format-moon-distance";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 import { getPhaseText } from "../moon-format";
@@ -53,7 +53,7 @@ export function MoonFigure({ night, city }: { night: MoonNight; city: City }) {
         <Fact
           label={t("facts.distance")}
           value={t("facts.kilometers", {
-            distance: formatNumber(Math.round(night.distanceKm / 100) * 100, locale),
+            distance: formatMoonDistance(night.distanceKm, locale),
           })}
         />
       </dl>

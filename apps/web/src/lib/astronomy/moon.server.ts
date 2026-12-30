@@ -104,6 +104,13 @@ const MAX_ABOVE_HORIZON = 20 * HOUR;
 // 照亮比例低於 INVISIBLE 時離太陽不到 12 度，肉眼看不到；低於 THIN 時離太陽不到 24 度，只在曙暮光裡看得到
 const INVISIBLE = 0.01;
 const THIN = 0.04;
+// 日落後或日出前，在天上不到這麼久的月亮太低、天色太亮，當作看不到
+const MIN_VISIBLE = 30 * MINUTE;
+
+/** 某一天的月相；沒有朔弦望的日子一律用中間月相，避免連續數天都顯示滿月 */
+export function getDayPhase(phaseAngle: number, quarter?: MoonQuarterEvent | null): MoonPhaseName {
+  return quarter?.name ?? INTERMEDIATE_PHASES[Math.floor(phaseAngle / 90)];
+}
 
 export function getMoonState(date: Date): MoonState {
   const state = getMoonPhase(date.getTime());
@@ -158,19 +165,26 @@ export function getTonightDate(now: Date, city: City): string {
   return now.getTime() < getSunDay(today, city).morning.horizon ? addDays(today, -1) : today;
 }
 
+/** 新月前後的照亮比例變化很快，要用月亮在低空、看得到的那一端：日落或日出 */
 function getVisibility(
-  illumination: number,
+  { sunset, sunrise }: { sunset: number; sunrise: number },
   isUpAtSunset: boolean,
   { rise, set }: { rise: number | null; set: number | null },
 ): MoonVisibility {
-  const isThin = illumination < THIN;
-  if (illumination < INVISIBLE) return { kind: "none" };
-  if (isUpAtSunset) {
-    if (set === null) return { kind: "all" };
-    return { kind: isThin ? "dusk" : "beforeSet", time: new Date(set) };
+  if (isUpAtSunset && set === null) return { kind: "all" };
+  if (isUpAtSunset && set !== null && set - sunset >= MIN_VISIBLE) {
+    const { illumination } = getMoonPhase(sunset);
+    if (illumination >= INVISIBLE) {
+      return { kind: illumination < THIN ? "dusk" : "beforeSet", time: new Date(set) };
+    }
   }
-  if (rise === null) return { kind: "none" };
-  return { kind: isThin ? "dawn" : "afterRise", time: new Date(rise) };
+  if (rise !== null && sunrise - rise >= MIN_VISIBLE) {
+    const { illumination } = getMoonPhase(sunrise);
+    if (illumination >= INVISIBLE) {
+      return { kind: illumination < THIN ? "dawn" : "afterRise", time: new Date(rise) };
+    }
+  }
+  return { kind: "none" };
 }
 
 /** 某一天晚上（日落到隔天日出）的月亮 */
@@ -190,14 +204,13 @@ export function getMoonNight(date: string, city: City): MoonNight {
 
   const lunar = toLunarDate(date);
   const [quarter] = getUpcomingQuarters(new Date(getDayStart(date)), 1);
-  const { illumination } = getMoonPhase((sunset + sunrise) / 2);
   return {
     ...getMoonState(new Date(getEvening(date, getDayStart))),
     date,
     quarter: getLocalDate(quarter.time, city.timeZone) === date ? quarter : null,
     lunar,
     festival: getLunarFestival(lunar),
-    visibility: getVisibility(illumination, isUpAtSunset, night),
+    visibility: getVisibility({ sunset, sunrise }, isUpAtSunset, night),
     rise: new Date(rise),
     transit: new Date(transit!),
     transitAltitude: getMoonAltitude(transit!, city, track),
@@ -233,7 +246,7 @@ function buildMoonMonth(month: string, city: City): MoonMonth {
   const starts = [...dates, addDays(dates.at(-1)!, 1)].map(getDayStart);
   const [first] = starts;
   const last = starts.at(-1)!;
-  const track = createMoonTrack(first, last);
+  const track = createMoonTrack(first - MINUTE, last);
 
   // 朔弦望相隔約 7 天，同一天不會有兩個
   const quarters = new Map<string, MoonQuarterEvent>();
@@ -246,15 +259,15 @@ function buildMoonMonth(month: string, city: City): MoonMonth {
     const start = starts[index];
     const end = starts[index + 1];
     const { phaseAngle, illumination } = getMoonPhase(getEvening(date, getDayStart));
-    const { rise, set } = getMoonTimes(start, end, city, track);
+    // 時刻四捨五入到分鐘：午夜前不到半分鐘的，是隔天的 00:00
+    const { rise, set } = getMoonTimes(start - MINUTE / 2, end - MINUTE / 2, city, track);
     const quarter = quarters.get(date);
     const lunar = toLunarDate(date);
     return {
       date,
       phaseAngle,
       illumination,
-      // 沒有朔弦望的日子一律用中間月相，避免連續數天都顯示滿月
-      phase: quarter?.name ?? INTERMEDIATE_PHASES[Math.floor(phaseAngle / 90)],
+      phase: getDayPhase(phaseAngle, quarter),
       quarter,
       lunar,
       festival: getLunarFestival(lunar),

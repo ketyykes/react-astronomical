@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 
 import { MoonDisc } from "@/components/moon-disc";
 import { useLocale } from "@/hooks/use-locale";
+import { formatMoonDistance } from "@/lib/format-moon-distance";
 import { formatDate } from "@/lib/format-time";
 
-import { formatDistance } from "../format-distance";
 import type { MoonYearPage } from "../moon-year-page.server";
 
 /** 依實際看到的比例，並排年度最大與最小的滿月 */
@@ -38,7 +38,7 @@ export function MoonComparison({ page }: { page: MoonYearPage }) {
             <p className="mt-4 font-bold">{t(`compare.${key}`)}</p>
             <p className="text-sm text-muted-foreground tabular-nums">
               <span className="block">{formatDate(new Date(date), locale, "UTC", "short")}</span>{" "}
-              {t("compare.distance", { distance: formatDistance(distanceKm, locale) })}
+              {t("compare.distance", { distance: formatMoonDistance(distanceKm, locale) })}
             </p>
           </div>
         ))}
