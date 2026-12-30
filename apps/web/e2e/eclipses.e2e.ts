@@ -44,7 +44,7 @@ test("eclipse_list_answers_next_visible_eclipse", async ({ request, baseURL }) =
 });
 
 test("eclipse_list_shows_visibility_as_text", async ({ page }) => {
-  await page.goto("/eclipses?city=london");
+  await page.goto("/eclipses?city=london&visible=all");
   const rows = page.getByRole("region", { name: "未來 10 年的日食與月食" }).getByRole("listitem");
 
   // 每年至少有 4 次日月食
@@ -61,22 +61,25 @@ test("eclipse_list_shows_visibility_as_text", async ({ page }) => {
   await expect(rows.filter({ hasText: "看不到" })).not.toHaveCount(0);
 });
 
-test("visible_only_filter_is_shareable", async ({ page }) => {
+test("list_filter_is_shareable", async ({ page }) => {
+  // 預設只列看得到的
   await page.goto("/eclipses?city=london");
   const rows = page.getByRole("region", { name: "未來 10 年的日食與月食" }).getByRole("listitem");
-  const filter = page.getByRole("link", { name: "只顯示看得到的" });
-  const total = await rows.count();
-
-  await filter.click();
-  await expect(page).toHaveURL("/eclipses?city=london&visible=1");
-  await expect(filter).toHaveAttribute("aria-current", "true");
+  const showVisible = page.getByRole("link", { name: "只顯示看得到的" });
+  const showAll = page.getByRole("link", { name: "全部顯示" });
+  await expect(showVisible).toHaveAttribute("aria-current", "true");
   await expect(rows.filter({ hasNotText: "看得到" })).toHaveCount(0);
   const visible = await rows.count();
   expect(visible).toBeGreaterThan(0);
-  expect(visible).toBeLessThan(total);
 
+  await showAll.click();
+  await expect(page).toHaveURL("/eclipses?city=london&visible=all");
+  await expect(showAll).toHaveAttribute("aria-current", "true");
+  await expect(rows).not.toHaveCount(visible);
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(visible);
   await page.reload();
-  await expect(rows).toHaveCount(visible);
+  await expect(rows).toHaveCount(total);
 
   // 換城市時保留篩選；尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
   const select = page.getByRole("combobox", { name: "觀測城市" });
@@ -85,15 +88,13 @@ test("visible_only_filter_is_shareable", async ({ page }) => {
     await select.selectOption("tokyo");
     await expect(page).toHaveURL(/city=tokyo/, { timeout: 1000 });
   }).toPass();
-  expect(new URL(page.url()).searchParams.get("visible")).toBe("1");
-  await expect(rows.filter({ hasNotText: "看得到" })).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.get("visible")).toBe("all");
 
   // 等換城市後的畫面更新完，否則會點到帶著舊城市的連結
-  const showAll = page.getByRole("link", { name: "全部顯示" });
-  await expect(showAll).toHaveAttribute("href", "/eclipses?city=tokyo");
-  await showAll.click();
+  await expect(showVisible).toHaveAttribute("href", "/eclipses?city=tokyo");
+  await showVisible.click();
   await expect(page).toHaveURL("/eclipses?city=tokyo");
-  await expect(rows).not.toHaveCount(visible);
+  await expect(rows.filter({ hasNotText: "看得到" })).toHaveCount(0);
 });
 
 test("eclipse_faq_is_in_server_html", async ({ request }) => {

@@ -11,6 +11,7 @@ import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server"
 import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
 import { getEclipseMapView } from "@/lib/eclipse-map/eclipse-map.server";
+import { getTotalityCities } from "@/lib/eclipse-map/totality-cities.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
@@ -24,6 +25,7 @@ import { EclipseMap } from "./components/eclipse-map";
 import { EclipseSafety } from "./components/eclipse-safety";
 import { EclipseSimulator } from "./components/eclipse-simulator";
 import { PhaseTable } from "./components/phase-table";
+import { TotalityTable } from "./components/totality-table";
 import { getEclipseDetails } from "./eclipse-details.server";
 import { getEclipseName, getKindName, getPageMeta } from "./eclipse-text";
 
@@ -41,6 +43,7 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
     city,
     map: getEclipseMapView(eclipse.slug, locale),
     simulation: getEclipseSimulation(eclipse, city),
+    totalityCities: getTotalityCities(eclipse.slug),
     page: getPageMeta(t, locale, details.eclipse, details.facts),
   };
 }
@@ -84,6 +87,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     next,
     map,
     simulation,
+    totalityCities,
     page,
   } = loaderData;
   const kindName = getKindName(t, eclipse);
@@ -111,7 +115,10 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
           />
         </div>
       </div>
-      <EclipseSafety eclipse={eclipse} view={view} city={city} />
+      {simulation && (
+        // 換一次食或換城市時回到食甚
+        <EclipseSimulator key={`${eclipse.slug}-${city.id}`} simulation={simulation} city={city} />
+      )}
       {map && eclipse.type === "solar" && (
         // 換一次日食或換城市時，標記回到所選城市
         <EclipseMap
@@ -122,10 +129,8 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
           cityView={view}
         />
       )}
-      {simulation && (
-        // 換一次食或換城市時回到食甚
-        <EclipseSimulator key={`${eclipse.slug}-${city.id}`} simulation={simulation} city={city} />
-      )}
+      {totalityCities.length > 0 && <TotalityTable cities={totalityCities} />}
+      <EclipseSafety eclipse={eclipse} view={view} city={city} />
       <PhaseTable
         localType={view?.type ?? eclipse}
         phases={phases}

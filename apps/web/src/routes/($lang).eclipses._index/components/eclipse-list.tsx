@@ -15,10 +15,13 @@ import type { UpcomingEclipse, UpcomingYear } from "../city-eclipses.server";
 
 export function EclipseList({
   years,
+  hiddenCount,
   city,
   visibleOnly,
 }: {
   years: UpcomingYear[];
+  // 看不到或難以察覺的次數
+  hiddenCount: number;
   city: City;
   visibleOnly: boolean;
 }) {
@@ -27,6 +30,11 @@ export function EclipseList({
   return (
     <ContentSection title={t("list.title")} note={t("list.note", { city: t(`cities:${city.id}`) })}>
       <VisibilityFilter visibleOnly={visibleOnly} />
+      {visibleOnly && hiddenCount > 0 && (
+        <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
+          {t("list.hidden", { city: t(`cities:${city.id}`), count: hiddenCount })}
+        </p>
+      )}
       <div className="mt-6 space-y-8">
         {years.map(({ year, eclipses }) => (
           <div key={year} className="grid gap-x-6 sm:grid-cols-[4rem_1fr]">
@@ -49,14 +57,14 @@ export function EclipseList({
 function VisibilityFilter({ visibleOnly }: { visibleOnly: boolean }) {
   const { t } = useTranslation("eclipses");
   const [searchParams] = useSearchParams();
-  const allParams = new URLSearchParams(searchParams);
-  allParams.delete("visible");
-  const visibleParams = new URLSearchParams(allParams);
-  visibleParams.set("visible", "1");
+  const visibleParams = new URLSearchParams(searchParams);
+  visibleParams.delete("visible");
+  const allParams = new URLSearchParams(visibleParams);
+  allParams.set("visible", "all");
 
   const options = [
-    { label: t("list.showAll"), params: allParams, isCurrent: !visibleOnly },
     { label: t("list.showVisible"), params: visibleParams, isCurrent: visibleOnly },
+    { label: t("list.showAll"), params: allParams, isCurrent: !visibleOnly },
   ];
 
   return (

@@ -1,0 +1,86 @@
+import i18next from "i18next";
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { expect, test } from "vite-plus/test";
+
+import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
+import { findEclipse } from "@/lib/astronomy/eclipses.server";
+import { resolveCity } from "@/lib/cities";
+import { getEclipseMapView } from "@/lib/eclipse-map/eclipse-map.server";
+import { getTotalityCities } from "@/lib/eclipse-map/totality-cities.server";
+import resources from "@/locales/all.server";
+
+import { getEclipseDetails } from "./eclipse-details.server";
+import { getPageMeta } from "./eclipse-text";
+import EclipseDetail from "./route";
+
+const TOTAL = "total-solar-eclipse-2027-08-02";
+
+function render(slug: string, cityId: string) {
+  const i18n = i18next.createInstance();
+  void i18n.use(initReactI18next).init({
+    lng: "zh-TW",
+    resources,
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  });
+  const eclipse = findEclipse(slug)!;
+  const city = resolveCity(cityId);
+  const details = getEclipseDetails(eclipse, city);
+  const loaderData = {
+    ...details,
+    city,
+    map: getEclipseMapView(slug, "zh-TW"),
+    simulation: getEclipseSimulation(eclipse, city),
+    totalityCities: getTotalityCities(slug),
+    page: getPageMeta(i18n.getFixedT("zh-TW", "eclipses"), "zh-TW", details.eclipse, details.facts),
+  };
+  const props = { loaderData } as unknown as ComponentProps<typeof EclipseDetail>;
+  const path = `/eclipses/${slug}`;
+  const router = createMemoryRouter([{ path, element: <EclipseDetail {...props} /> }], {
+    initialEntries: [`${path}?city=${cityId}`],
+  });
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>,
+  );
+  const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, title]) => title);
+  return { html, headings, text: html.replaceAll(/<[^>]+>/g, " ").replaceAll(/\s+/g, " ") };
+}
+
+test("safety_follows_visibility", () => {
+  const reminder = "不可以直接用眼睛看太陽，要戴日食眼鏡。";
+  const london = render(TOTAL, "london");
+  expect(london.text.indexOf(reminder)).toBeGreaterThan(0);
+  expect(london.text.indexOf(reminder)).toBeLessThan(london.text.indexOf(london.headings[0]));
+  expect(london.html).toContain('href="#eye-safety"');
+  expect(london.html).toContain('id="eye-safety"');
+
+  const taipei = render(TOTAL, "taipei");
+  expect(taipei.text).not.toContain(reminder);
+  // 完整說明都有，排在模擬與地圖之後
+  for (const { headings, text } of [london, taipei]) {
+    const order = ["怎麼遮住", "哪裡看得到", "全食帶裡的城市", "保護眼睛"].map((name) =>
+      headings.findIndex((title) => title.includes(name)),
+    );
+    expect(order[0], headings.join("、")).toBe(0);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(text).toContain("ISO 12312-2");
+  }
+
+  const lunar = render("total-lunar-eclipse-2028-12-31", "taipei");
+  expect(lunar.text).not.toContain(reminder);
+  expect(lunar.text).toContain("肉眼");
+});
+
+test("totality_cities_are_listed", () => {
+  const { text } = render(TOTAL, "taipei");
+  // 埃及夏天是 UTC+3
+  expect(text).toMatch(/埃及路克索 13:0\d 8月2日 6 分 2\d 秒 8\d°/);
+  expect(text).toMatch(/摩洛哥丹吉爾 08:4\d 8月2日/);
+  expect(text).toMatch(/西班牙加的斯 10:4\d 8月2日 2 分 \d+ 秒 37°/);
+  expect(render("annular-solar-eclipse-2030-06-01", "taipei").text).not.toContain("全食帶裡的城市");
+});

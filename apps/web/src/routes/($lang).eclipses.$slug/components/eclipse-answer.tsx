@@ -21,6 +21,7 @@ import type {
   ElsewhereSight,
 } from "../eclipse-details.server";
 import { getKindName, getPlaceName } from "../eclipse-text";
+import { SAFETY_ID } from "./eclipse-safety";
 
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
 export function EclipseAnswer({
@@ -48,12 +49,37 @@ export function EclipseAnswer({
       <EclipseGlyph {...type} obscuration={obscuration} className="mt-1 size-14 sm:size-28" />
       <div className="max-w-prose space-y-3">
         {view ? (
-          <VisibleAnswer eclipse={eclipse} view={view} city={city} />
+          <>
+            <VisibleAnswer eclipse={eclipse} view={view} city={city} />
+            {eclipse.type === "solar" && <SafetyReminder />}
+          </>
         ) : (
           <NotVisibleAnswer eclipse={eclipse} elsewhere={elsewhere} facts={facts} city={city} />
         )}
       </div>
     </div>
+  );
+}
+
+/** 看得到日食的城市，第一個畫面就要提醒護眼 */
+function SafetyReminder() {
+  const { t } = useTranslation("eclipses");
+
+  return (
+    <p className="font-bold text-pretty">
+      <Trans
+        t={t}
+        i18nKey="detail.solarSafety.reminder"
+        components={{
+          safety: (
+            <a
+              href={`#${SAFETY_ID}`}
+              className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            />
+          ),
+        }}
+      />
+    </p>
   );
 }
 

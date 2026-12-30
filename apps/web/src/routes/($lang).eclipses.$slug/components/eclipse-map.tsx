@@ -39,7 +39,7 @@ export function EclipseMap({
   const { locale } = useLocale();
   const titleId = useId();
   const sliderRef = useRef<HTMLInputElement>(null);
-  // 食甚前後的分鐘數；null 表示還沒操作過，停在食甚，按播放時從頭開始
+  // 食甚前後的分鐘數；null 表示還沒操作過，停在所選城市遮得最多的時刻，按播放時從頭開始
   const [position, setPosition] = useState<number | null>(null);
   const [isStarted, setIsStarted] = useState(false);
   // null 表示所選城市
@@ -47,7 +47,12 @@ export function EclipseMap({
   const [focus, setFocus] = useState<GeoPoint | null>(null);
 
   const { begin, end, path, regions } = map;
-  const minute = position ?? 0;
+  // 所選城市看不到時停在全球食甚
+  const cityMinute = cityView
+    ? (cityView.best.getTime() - Date.parse(map.elements.peak)) / MINUTE
+    : 0;
+  const startMinute = Math.min(Math.max(cityMinute, begin), end);
+  const minute = position ?? startMinute;
   const isPlaying = isStarted && minute < end;
   const place = picked ?? city;
   const cityName = t(`cities:${city.id}`);
@@ -55,9 +60,12 @@ export function EclipseMap({
   // hydrate 之前滑桿可能已經被移動，讓畫面跟上
   useEffect(() => {
     const value = sliderRef.current?.valueAsNumber;
-    if (value) {
+    // 滑桿每格 1 分鐘，會自己對齊
+    if (value !== undefined && Math.abs(value - startMinute) >= 1) {
       setPosition(value);
     }
+    // 只在載入時檢查一次
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useAnimationFrame(isPlaying, (elapsed) => {

@@ -70,6 +70,8 @@ export default {
     filterLabel: "篩選列表",
     showAll: "全部顯示",
     showVisible: "只顯示看得到的",
+    hidden_one: "另外 {{count}} 次在{{city}}看不到，或肉眼難以察覺，選「全部顯示」就會列出。",
+    hidden_other: "另外 {{count}} 次在{{city}}看不到，或肉眼難以察覺，選「全部顯示」就會列出。",
     visibility: {
       total: "看得到全食",
       annular: "看得到環食",
@@ -79,6 +81,27 @@ export default {
       faint: "肉眼難以察覺",
       none: "看不到",
     },
+  },
+  // 所選城市什麼時候看得到日全食與日環食
+  central: {
+    title: "{{city}}什麼時候看得到日全食？",
+    note: "只推算到 2200 年。再往後，地球自轉的快慢很難預測，全食帶的位置可能差很多。",
+    next: {
+      total: "{{city}}下一次看得到日全食是 <event>{{date}}</event>。",
+      annular: "{{city}}下一次看得到日環食是 <event>{{date}}</event>。",
+    },
+    none: {
+      total: "2200 年以前，{{city}}都看不到日全食，只看得到日偏食。",
+      annular: "日環食也一樣：2200 年以前，環食帶都沒有經過{{city}}。",
+    },
+    edge: {
+      total:
+        "{{date}}的日全食，全食帶的界線剛好在{{city}}附近。是全食，還是只差一點的日偏食，要看那時候地球自轉得多快，現在還無法確定。",
+      annular:
+        "{{date}}的日環食，環食帶的界線剛好在{{city}}附近。是環食，還是只差一點的日偏食，要看那時候地球自轉得多快，現在還無法確定。",
+    },
+    taiwan:
+      "在台灣，最近的機會是 2070 年 4 月 11 日：鵝鑾鼻和蘭嶼看得到日全食，{{city}}看到的是遮住約 {{percent}}% 的日偏食。",
   },
   faq: {
     title: "常見問題",
@@ -198,6 +221,8 @@ export default {
     east: "東經 {{degrees}} 度",
     west: "西經 {{degrees}} 度",
     solarSafety: {
+      // 開頭的一句提醒，連到完整的說明
+      reminder: "不可以直接用眼睛看太陽，要戴日食眼鏡。<safety>怎麼保護眼睛</safety>",
       title: "看日食要保護眼睛",
       rule: "看日食一定要戴符合 ISO 12312-2 標準的日食眼鏡，或用投影法間接看。",
       exception: {
@@ -364,6 +389,36 @@ export default {
       lunarCoverage: "進入本影的月面",
       approximate: "約 {{duration}}",
       hoursMinutes: "{{hours}} 小時 {{minutes}} 分",
+    },
+    totality: {
+      title: "全食帶裡的城市",
+      note: "以市中心計算，時刻是當地時間、食甚的時候。同一座城市裡，離全食帶中央愈近，全食愈久。",
+      city: "地點",
+      time: "當地時刻",
+      duration: "全食長度",
+      names: {
+        cadiz: "西班牙加的斯",
+        malaga: "西班牙馬拉加",
+        tangier: "摩洛哥丹吉爾",
+        oran: "阿爾及利亞奧蘭",
+        sfax: "突尼西亞斯法克斯",
+        benghazi: "利比亞班加西",
+        luxor: "埃及路克索",
+        jeddah: "沙烏地阿拉伯吉達",
+        mecca: "沙烏地阿拉伯麥加",
+        sanaa: "葉門沙那",
+        kununurra: "澳洲庫努納拉",
+        tennantCreek: "澳洲滕南特克里克",
+        dubbo: "澳洲達博",
+        orange: "澳洲奧蘭治",
+        sydney: "澳洲雪梨",
+        queenstown: "紐西蘭皇后鎮",
+        dunedin: "紐西蘭但尼丁",
+        windhoek: "納米比亞溫荷克",
+        pietermaritzburg: "南非彼得馬里茨堡",
+        durban: "南非德班",
+        streakyBay: "澳洲斯特里基灣",
+      },
     },
     adjacent: {
       label: "前後的日食與月食",

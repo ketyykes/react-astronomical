@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
+import { getNextCentralEclipses } from "@/lib/astronomy/central-eclipses.server";
 import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -10,13 +11,14 @@ import "@/locales/texts/eclipses";
 
 import type { Route } from "./+types/route";
 import { getNextEclipses, getNextTotalEclipse, getUpcomingYears } from "./city-eclipses.server";
+import { CentralEclipses } from "./components/central-eclipses";
 import { EclipseFaq } from "./components/eclipse-faq";
 import { EclipseList } from "./components/eclipse-list";
 import { NextEclipses } from "./components/next-eclipses";
 
 export function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
-  const visibleOnly = url.searchParams.get("visible") === "1";
+  const visibleOnly = url.searchParams.get("visible") !== "all";
   const now = new Date();
 
   return {
@@ -24,7 +26,8 @@ export function loader({ url, params }: Route.LoaderArgs) {
     visibleOnly,
     next: getNextEclipses(now, city),
     nextTotal: getNextTotalEclipse(now, parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE),
-    years: getUpcomingYears(now, city, visibleOnly),
+    central: getNextCentralEclipses(now, city),
+    ...getUpcomingYears(now, city, visibleOnly),
   };
 }
 
@@ -49,7 +52,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Eclipses({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
-  const { city, visibleOnly, next, nextTotal, years } = loaderData;
+  const { city, visibleOnly, next, nextTotal, central, years, hiddenCount } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -62,7 +65,8 @@ export default function Eclipses({ loaderData }: Route.ComponentProps) {
           <NextEclipses {...next} total={nextTotal} city={city} />
         </div>
       </div>
-      <EclipseList years={years} city={city} visibleOnly={visibleOnly} />
+      <EclipseList years={years} hiddenCount={hiddenCount} city={city} visibleOnly={visibleOnly} />
+      <CentralEclipses {...central} city={city} />
       <EclipseFaq />
     </div>
   );

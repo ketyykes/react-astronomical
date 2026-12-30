@@ -86,7 +86,7 @@ describe("未來的日食與月食", () => {
     // 食甚為 2028-12-31T16:51:55Z，台北已是 2029 年
     const slug = "total-lunar-eclipse-2028-12-31";
     const findYear = (cityId: string) =>
-      getUpcomingYears(from, resolveCity(cityId), false).find(({ eclipses }) =>
+      getUpcomingYears(from, resolveCity(cityId), false).years.find(({ eclipses }) =>
         eclipses.some((eclipse) => eclipse.slug === slug),
       )?.year;
 
@@ -96,7 +96,7 @@ describe("未來的日食與月食", () => {
 
   test("upcoming_years_visible_only_starts_with_next_answers", () => {
     const city = resolveCity("taipei");
-    const eclipses = getUpcomingYears(from, city, true).flatMap((group) => group.eclipses);
+    const eclipses = getUpcomingYears(from, city, true).years.flatMap((group) => group.eclipses);
     const { solar, lunar } = getNextEclipses(from, city);
 
     // 半影月食肉眼難以察覺，不算看得到
@@ -107,7 +107,7 @@ describe("未來的日食與月食", () => {
   test("upcoming_years_keep_eclipse_in_progress", () => {
     // 台北 2030-06-01 日食 08:15:04Z 食甚、09:14:50Z 結束
     const getFirst = (now: string) =>
-      getUpcomingYears(new Date(now), resolveCity("taipei"), false)[0].eclipses[0].slug;
+      getUpcomingYears(new Date(now), resolveCity("taipei"), false).years[0].eclipses[0].slug;
 
     expect(getFirst("2030-06-01T09:00:00Z")).toBe("annular-solar-eclipse-2030-06-01");
     expect(getFirst("2030-06-01T09:30:00Z")).toBe("partial-lunar-eclipse-2030-06-15");
