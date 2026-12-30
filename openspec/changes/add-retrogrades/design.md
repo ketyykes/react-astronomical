@@ -1,0 +1,39 @@
+# Design: add-retrogrades
+
+## Context
+
+- 行星大事的時刻已用 Astronomy Engine 事先算好，存成資料檔。
+
+## Goals
+
+- 查得到當地日期，也知道那不是真的倒退
+
+## Non-Goals
+
+- 占星的說法
+
+## Decisions
+
+### Decision: 事先算好 2026 到 2035 年
+
+**Choice**: 以地心視黃經每天的變化由正轉負、由負轉正的時刻作為起訖，二分到 1 分鐘；共 83 筆。
+
+**Rationale**: 即時搜尋要算幾百次行星位置，會用掉大部分的伺服器時間。結果和公開的 2027 年時刻相差 5 分鐘以內。
+
+### Decision: 放在行星頁，不另開頁面
+
+**Choice**: 標題直接用「水星逆行是什麼時候？」，其他行星放在同一張表。
+
+**Rationale**: 內容只有日期與一段說明，不足以成為一頁。
+
+## Risks / Trade-offs
+
+- [Trade-off] 日期依所選城市換算，會和用美國時間的網站差一天，頁面註明是當地日期
+
+## Open Questions
+
+（無）
+
+## Deferred Findings
+
+（無）

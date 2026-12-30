@@ -94,8 +94,10 @@ test("large_approaches_match_jpl", () => {
   expect(page).toContain("1999 AN102027年8月7日1.0 倍0.7 到 1.5 公里");
   expect(page).toContain("阿波菲斯2029年4月14日0.10 倍約 340 公尺");
   expect(page).toContain("2028年10月26日2.4 倍約 704 公尺");
+  // 誤差大的寫範圍與「約」
+  expect(page).toContain("2024 QP2約 2028年10月16日0.57 到 0.92 倍");
   expect(page).toContain("和月球差不多遠，不會撞上地球");
-  expect(render([], "en")).toContain("ApophisApril 13, 20290.10about 340 m");
+  expect(render([], "en")).toContain("ApophisApr 13, 20290.10about 340 m");
 });
 
 test("past_approaches_are_hidden", () => {
@@ -104,5 +106,5 @@ test("past_approaches_are_hidden", () => {
   expect(page).toContain("2001 WN5");
   expect(page).toContain("2024 YR4 會撞上地球或月球嗎？都不會。");
   // 全部過去後，整個區塊不顯示
-  expect(render([], "zh-TW", new Date("2037-01-01T00:00:00Z"))).not.toContain("未來十年");
+  expect(render([], "zh-TW", new Date("2037-01-01T00:00:00Z"))).not.toContain("2036 年以前");
 });

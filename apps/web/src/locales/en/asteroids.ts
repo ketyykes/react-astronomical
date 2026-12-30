@@ -79,15 +79,16 @@ export default {
     showInChart: "Show {{name}} on the chart",
   },
   large: {
-    title: "Which large asteroids come close in the next ten years?",
-    note: "Known asteroids roughly 140 meters wide or more that come within 2.6 lunar distances of Earth from 2027 to 2036. Dates are in UTC.",
-    next: "The first is 1999 AN10, closest at 07:10 UTC on August 7, 2027. It passes about as far away as the Moon and will not hit Earth. That is daytime in Taiwan, but it can be seen from there the same evening. According to <horizons>JPL's ephemeris</horizons>, from Taipei it is 25° up in the east-northeast at 20:00 and almost overhead at midnight, at magnitude 8 to 9. That is too faint for the naked eye, so use binoculars and a star chart to find a slowly moving point of light.",
+    title: "Which large asteroids come close by 2036?",
+    note: "Known asteroids roughly 140 meters wide or more that come within 2.6 lunar distances of Earth from 2027 to 2036. Dates are in UTC; where the uncertainty is large, a range is given. Queried from JPL on {{date}}.",
+    next: "The first is 1999 AN10, closest at 07:10 UTC on August 7, 2027. It passes about as far away as the Moon and will not hit Earth. That is daytime in Taiwan, but it can be seen from there the same evening. According to <horizons>JPL's ephemeris</horizons>, from Taipei it is 25° up in the east-northeast at 20:00 and almost overhead at midnight, at magnitude 8 to 9. That is too faint for the naked eye, so use binoculars. It moves fast, about the width of a full Moon in 5 minutes, so you need a chart that shows its position at each time.",
     name: "Name",
     date: "Date",
     distance: "Lunar distances",
     size: "Size",
     lunar: "{{value}}",
     about: "about {{size}} m",
+    around: "around {{date}}",
     apophis: "Apophis",
   },
   apophis: {
@@ -168,6 +169,6 @@ export default {
     limits:
       "Newly discovered asteroids have few observations, so their times and distances may change, and new ones are added all the time. The ranges shown are 3 standard deviations. Asteroids with very uncertain orbits may be missing from this list. For any that could hit Earth, see <sentry>JPL's impact risk table</sentry>.",
     time: "JPL gives times in TDB, which runs about 69 seconds ahead of UTC. We convert them, so ours can differ from JPL's pages by about a minute.",
-    size: "Sizes are estimated from brightness, <size>assuming the surface reflects 5% to 25% of sunlight</size>. They are not measurements.",
+    size: "For the 60-day list, sizes are estimated from brightness, <size>assuming the surface reflects 5% to 25% of sunlight</size>. They are not measurements.",
   },
 } satisfies typeof zhTW;

@@ -133,12 +133,12 @@ export default {
     train: {
       question: "天上一排整齊的光點是什麼？",
       answer:
-        "那不是太空站，是剛發射不久的星鏈（Starlink）衛星。<earthsky>發射後的幾天，幾十顆衛星排成一列，像一串移動的光點</earthsky>；臺北市立天文館說，<cna>它們慢慢分散、展開遮陽板後，亮度會降到肉眼看不見，大約要一週</cna>。太空站只有一個光點，而且亮得多。",
+        "那不是太空站，是剛發射不久的星鏈（Starlink）衛星。<earthsky>發射後一兩天，幾十顆衛星排成一列，像一串移動的光點</earthsky>；臺北市立天文館說，<cna>它們慢慢分散、展開遮陽板後，亮度會降到肉眼看不見，大約要一週</cna>。太空站只有一個光點，而且亮得多。",
     },
     crew: {
       question: "現在太空站上有誰？",
       answer:
-        "到 2026 年 12 月 30 日，有 7 個人，<nasa>是第 75 遠征隊，任務到 2027 年春天</nasa>：俄羅斯的 Pyotr Dubrov、Anna Kikina 和 Sergey Teteryatnikov，美國的 Anil Menon、Jessica Watkins 和 Luke Delaney，以及加拿大的 Joshua Kutryk。12 月 27 日和 29 日，Menon 和 Kutryk <blog>到太空站外換好了故障的冷卻泵</blog>。",
+        "到 2026 年 12 月 30 日，有 7 個人，<nasa>是第 75 遠征隊，任務到 2027 年春天</nasa>：俄羅斯的 Pyotr Dubrov、Anna Kikina 和 Sergey Teteryatnikov，美國的 Anil Menon、Jessica Watkins 和 Luke Delaney，以及加拿大的 Joshua Kutryk。12 月 24、27 和 29 日，太空人三次到太空站外，<blog>換好了故障的冷卻泵</blog>。",
     },
     plane: {
       question: "怎麼分辨太空站和飛機？",
@@ -163,7 +163,7 @@ export default {
     retirement: {
       question: "太空站會用到什麼時候？",
       answer:
-        "NASA 原本計畫用到 2030 年。2026 年 12 月，<senate>美國國會通過法案，延長到 2032 年 9 月</senate>；到 12 月 30 日還查不到總統簽署的消息。除役時，會由特製的太空船<nasa>把它推進大氣層，落在沒有人住的地方</nasa>。",
+        "NASA 原本計畫用到 2030 年。2026 年 12 月，<senate>美國國會通過法案，延長到 2032 年 9 月</senate>；到 12 月 30 日還查不到總統簽署的消息。目前的計畫是除役時由特製的太空船<nasa>把它推進大氣層，落在沒有人住的地方</nasa>。",
     },
   },
   sources: {

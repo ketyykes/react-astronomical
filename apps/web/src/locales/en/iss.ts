@@ -138,12 +138,12 @@ export default {
     train: {
       question: "What is that neat line of lights in the sky?",
       answer:
-        "That is not the space station but Starlink satellites that were launched recently. <earthsky>For a few days after launch, dozens of them follow each other like a string of moving dots</earthsky>. The Taipei Astronomical Museum says <cna>they spread out and open their sunshades over about a week, after which they are too faint for the naked eye</cna>. The space station is a single light, and much brighter.",
+        "That is not the space station but Starlink satellites that were launched recently. <earthsky>For a day or two after launch, dozens of them follow each other like a string of moving dots</earthsky>. The Taipei Astronomical Museum says <cna>they spread out and open their sunshades over about a week, after which they are too faint for the naked eye</cna>. The space station is a single light, and much brighter.",
     },
     crew: {
       question: "Who is on the space station now?",
       answer:
-        "As of December 30, 2026, there are 7 people, <nasa>the crew of Expedition 75, which lasts until spring 2027</nasa>: Pyotr Dubrov, Anna Kikina and Sergey Teteryatnikov from Russia, Anil Menon, Jessica Watkins and Luke Delaney from the United States, and Joshua Kutryk from Canada. On December 27 and 29, Menon and Kutryk <blog>went outside to replace a failed cooling pump</blog>.",
+        "As of December 30, 2026, there are 7 people, <nasa>the crew of Expedition 75, which lasts until spring 2027</nasa>: Pyotr Dubrov, Anna Kikina and Sergey Teteryatnikov from Russia, Anil Menon, Jessica Watkins and Luke Delaney from the United States, and Joshua Kutryk from Canada. Astronauts went outside three times, on December 24, 27 and 29, to <blog>replace a failed cooling pump</blog>.",
     },
     plane: {
       question: "How do you tell the space station from a plane?",
@@ -168,7 +168,7 @@ export default {
     retirement: {
       question: "How long will the space station be used?",
       answer:
-        "NASA's plan has been to use it until 2030. In December 2026, <senate>the US Congress passed a bill to extend that to September 2032</senate>; as of December 30 we found no report that the president had signed it. At the end, a purpose-built spacecraft will <nasa>push it into the atmosphere so that it comes down away from populated areas</nasa>.",
+        "NASA's plan has been to use it until 2030. In December 2026, <senate>the US Congress passed a bill to extend that to September 2032</senate>; as of December 30 we found no report that the president had signed it. Under the current plan, a purpose-built spacecraft will then <nasa>push it into the atmosphere so that it comes down away from populated areas</nasa>.",
     },
   },
   sources: {

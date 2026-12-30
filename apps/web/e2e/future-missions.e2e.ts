@@ -22,6 +22,6 @@ test("future_missions_are_listed_on_four_pages", async ({ page }) => {
   await page.goto("/launches?city=tokyo");
   const highlights = page.getByRole("region", { name: "未來幾年的重要任務" });
   await expect(highlights.getByRole("listitem")).not.toHaveCount(0);
-  await highlights.getByRole("link", { name: "所有去月球的任務" }).click();
+  await highlights.getByRole("link", { name: "更多去月球的任務" }).click();
   await expect(page).toHaveURL("/moon-landings?city=tokyo");
 });

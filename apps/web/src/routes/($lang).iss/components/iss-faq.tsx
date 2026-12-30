@@ -14,7 +14,7 @@ const QUESTIONS = {
   },
   crew: {
     nasa: "https://www.nasa.gov/mission/expedition-75/",
-    blog: "https://www.nasa.gov/blogs/spacestation/",
+    blog: "https://www.nasa.gov/blogs/spacestation/2026/12/29/astronauts-complete-spacewalk-restore-station-cooling-functionality/",
   },
   plane: { spot: "https://www.nasa.gov/spot-the-station/" },
   vanish: { faq: NASA_FAQ },

@@ -7,17 +7,17 @@ export default {
     probes: "Deep space missions in the next few years",
     launches: "Major missions in the next few years",
   },
-  note: "Dates are targets given by each organisation, and space missions often slip. Checked on {{date}}.",
+  note: "Highlights only. Dates are targets given by each organisation, and space missions often slip. Checked on {{date}}.",
   source: "Source",
   more: {
-    moon: "All missions to the Moon",
-    mars: "All missions to Mars",
-    probes: "All deep space missions",
+    moon: "More missions to the Moon",
+    mars: "More missions to Mars",
+    probes: "More deep space missions",
   },
   omitted: {
     mars: "The plan by NASA and Europe to bring back the samples collected by Perseverance <msr>has been cancelled</msr>.",
     probes:
-      "NASA’s two Venus missions, DAVINCI and VERITAS, are not listed because their funding is undecided and their official pages give no launch date.",
+      "NASA’s two Venus missions, DAVINCI and VERITAS, are not listed because their official pages give no launch date.",
   },
   missions: {
     "griffin-1": {
@@ -28,11 +28,11 @@ export default {
     "im-3": {
       name: "IM-3",
       when: "Early 2027",
-      text: "A lander from the US company Intuitive Machines, to study a magnetic anomaly on the surface.",
+      text: "A lander from the US company Intuitive Machines, going to Reiner Gamma, an area with bright swirls on the near side.",
     },
     "blue-moon-mk1": {
       name: "First Blue Moon landing",
-      when: "2027",
+      when: "Early 2027",
       text: "Blue Origin’s first landing, without a crew, ahead of its crewed lander.",
     },
     "change-7": {
@@ -57,7 +57,7 @@ export default {
     },
     "artemis-iv": {
       name: "Artemis IV",
-      when: "2028",
+      when: "Early 2028",
       text: "NASA’s first crewed Moon landing since 1972, near the south pole.",
     },
     "artemis-v": {
@@ -98,7 +98,7 @@ export default {
     "sr-1-freedom": {
       name: "SR-1 Freedom",
       when: "Late 2028",
-      text: "NASA’s nuclear-powered spacecraft, taking three small helicopters to Mars. Announced only in 2026, on a tight schedule.",
+      text: "NASA’s test of a nuclear reactor in space, taking three small helicopters to Mars. Announced only in 2026, on a tight schedule.",
     },
     bepicolombo: {
       name: "BepiColombo",
@@ -122,7 +122,7 @@ export default {
     },
     "comet-interceptor": {
       name: "Comet Interceptor",
-      when: "Late 2028 or early 2029",
+      when: "2028 or 2029",
       text: "A European and Japanese mission that waits in space for a suitable comet.",
     },
     juice: {
@@ -144,6 +144,26 @@ export default {
       name: "Haven-1",
       when: "2027",
       text: "Planned by the US company Vast as the first commercial space station.",
+    },
+    lucy: {
+      name: "Lucy",
+      when: "August 11, 2027",
+      text: "NASA’s spacecraft flies past Eurybates in Jupiter’s orbit, the first visit to a Trojan asteroid, and the next one on September 14.",
+    },
+    ramses: {
+      name: "Ramses",
+      when: "April 2028",
+      text: "A European and Japanese mission to reach the asteroid Apophis before it passes Earth in 2029 and fly alongside it.",
+    },
+    "osiris-apex": {
+      name: "OSIRIS-APEX",
+      when: "June 2029",
+      text: "NASA’s spacecraft reaches Apophis just after its pass by Earth, to see how it has changed.",
+    },
+    viper: {
+      name: "VIPER",
+      when: "Late 2027",
+      text: "NASA’s rover, carried to the south pole by a Blue Moon lander to look for water ice. It was cancelled for a time and then revived.",
     },
   },
 } satisfies typeof zhTW;

@@ -7,18 +7,17 @@ export default {
     probes: "接下來幾年的深空任務",
     launches: "未來幾年的重要任務",
   },
-  note: "時間是各單位公布的目標，太空任務常常延期。{{date}}查證。",
+  note: "只列重點。時間是各單位公布的目標，太空任務常常延期。{{date}}查證。",
   source: "來源",
   more: {
-    moon: "所有去月球的任務",
-    mars: "所有去火星的任務",
-    probes: "所有深空任務",
+    moon: "更多去月球的任務",
+    mars: "更多去火星的任務",
+    probes: "更多深空任務",
   },
   // 因為取消或時間不確定而沒有列出的
   omitted: {
     mars: "NASA 和歐洲原本要把毅力號收集的樣本帶回地球，這項<msr>計畫已經取消</msr>。",
-    probes:
-      "NASA 的兩個金星任務 DAVINCI 和 VERITAS 預算還沒確定，官方頁面也沒有寫發射日期，所以沒有列出。",
+    probes: "NASA 的兩個金星任務 DAVINCI 和 VERITAS，官方頁面沒有寫發射日期，所以沒有列出。",
   },
   missions: {
     "griffin-1": {
@@ -29,17 +28,17 @@ export default {
     "im-3": {
       name: "IM-3",
       when: "2027年初",
-      text: "美國 Intuitive Machines 的登陸器，研究月面的磁場異常。",
+      text: "美國 Intuitive Machines 的登陸器，到月球正面的 Reiner Gamma，那裡有亮色的漩渦狀花紋。",
     },
     "blue-moon-mk1": {
       name: "藍月登陸器首次飛行",
-      when: "2027年",
+      when: "2027年初",
       text: "Blue Origin 第一次登月，不載人，為之後的載人登月艙鋪路。",
     },
     "change-7": {
       name: "嫦娥七號",
       when: "2027年",
-      text: "中國，到月球南極找水冰。原訂 2026 年 8 月，因為不符合發射條件而延後。",
+      text: "中國，到月球南極找水冰。原訂 2026 年 8 月，官方說不滿足發射條件而延後。",
     },
     "blue-ghost-2": {
       name: "藍鬼二號",
@@ -54,11 +53,11 @@ export default {
     "artemis-iii": {
       name: "阿提米絲三號",
       when: "2027年",
-      text: "NASA，四名太空人在地球軌道上練習和登月艙對接，這次不登月。",
+      text: "NASA 和歐洲，四名太空人在地球軌道上練習和登月艙對接，這次不登月。",
     },
     "artemis-iv": {
       name: "阿提米絲四號",
-      when: "2028年",
+      when: "2028年初",
       text: "NASA，1972 年以後第一次載人登月，目標是南極附近。",
     },
     "artemis-v": {
@@ -99,7 +98,7 @@ export default {
     "sr-1-freedom": {
       name: "SR-1 自由號",
       when: "2028年底",
-      text: "NASA，用核反應爐供電的太空船，帶三架小直升機去火星。2026 年才宣布，時程很趕。",
+      text: "NASA，在太空中測試核反應爐供電的太空船，帶三架小直升機去火星。2026 年才宣布，時程很趕。",
     },
     bepicolombo: {
       name: "貝皮可倫坡號",
@@ -123,7 +122,7 @@ export default {
     },
     "comet-interceptor": {
       name: "彗星攔截者",
-      when: "2028年底或2029年初",
+      when: "2028 或 2029年",
       text: "歐洲和日本，先在太空等，等到合適的彗星再出發。",
     },
     juice: {
@@ -145,6 +144,26 @@ export default {
       name: "避風港一號",
       when: "2027年",
       text: "美國 Vast 公司，預計是第一座商業太空站。",
+    },
+    lucy: {
+      name: "露西號",
+      when: "2027年8月11日",
+      text: "NASA，飛掠木星軌道上的小行星 Eurybates，是第一次造訪特洛伊小行星；9 月 14 日再飛掠下一顆。",
+    },
+    ramses: {
+      name: "Ramses",
+      when: "2028年4月",
+      text: "歐洲和日本，在小行星阿波菲斯 2029 年掠過地球前趕到，陪它一起飛。",
+    },
+    "osiris-apex": {
+      name: "OSIRIS-APEX",
+      when: "2029年6月",
+      text: "NASA，抵達剛掠過地球的阿波菲斯，看它有什麼改變。",
+    },
+    viper: {
+      name: "VIPER",
+      when: "2027年底",
+      text: "NASA 的月球車，由藍月登陸器送到南極，尋找水冰。計畫一度取消，後來恢復。",
     },
   } satisfies Record<FutureMissionId, { name: string; when: string; text: string }>,
 };
