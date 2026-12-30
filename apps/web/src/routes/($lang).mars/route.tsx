@@ -49,6 +49,7 @@ export function loader({ url }: Route.LoaderArgs) {
   const now = new Date();
   const status = getMarsStatus(now);
   const oppositions = getNextOppositions(now, OPPOSITION_COUNT);
+  const nights = getMarsNights(now, oppositions[0].time, city);
   const windows = getLaunchWindows(
     new Date(now.getTime() - RECENT_WINDOW_DAYS * DAY),
     WINDOW_COUNT + 1,
@@ -58,8 +59,9 @@ export function loader({ url }: Route.LoaderArgs) {
   return {
     city,
     status,
-    viewing: getMarsViewing(now, status, oppositions[0]),
-    nights: getMarsNights(now, oppositions[0].time, city),
+    now,
+    viewing: getMarsViewing(now, status, oppositions[0], nights.tonight.planet.isVisible),
+    nights,
     oppositions,
     future: getFutureMissions("mars", now),
     recentWindow: windows.find(({ date }) => date <= now),
@@ -118,6 +120,7 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
         viewing={viewing}
         nights={nights}
         nextOpposition={nextOpposition}
+        now={loaderData.now}
         city={city}
       />
       <OrbitExplorer

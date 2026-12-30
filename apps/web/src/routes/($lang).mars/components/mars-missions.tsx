@@ -5,6 +5,8 @@ import { SourceLink } from "@/components/source-link";
 
 const SOURCES = {
   mmx: "https://global.jaxa.jp/press/2026/10/20261020-1_e.html",
+  mmxPlan: "https://www.esa.int/Science_Exploration/Space_Science/MMX_factsheet",
+  mmxReturn: "https://www.mmx.jaxa.jp/en/",
   escapade:
     "https://science.nasa.gov/science-research/heliophysics/nasas-escapade-completes-powered-earth-flybys-now-en-route-to-mars/",
   curiosity:
@@ -17,7 +19,7 @@ const SOURCES = {
   express: "https://www.esa.int/missions/about-us/directorates/science/mars-express",
   tgo: "https://www.esa.int/exomars",
   hope: "https://www.zawya.com/en/press-release/government-news/hope-probe-marks-six-years-of-scientific-leadership-in-mars-exploration-402070",
-  tianwen: "https://destevez.net/2026/03/",
+  tianwen: "https://destevez.net/2026/08/tianwen-1-safe-mode-telemetry/",
   odyssey: "https://science.nasa.gov/mission/odyssey/",
   maven: "https://science.nasa.gov/mission/maven/",
 };
