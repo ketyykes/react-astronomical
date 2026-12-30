@@ -135,7 +135,8 @@ export default {
     conjunction: "{{look}}; about {{degrees}}° apart at their closest",
     moonApproach: "Closest at {{time}}, {{degrees}}° apart",
     moonHidesPlanet: "Hidden by the Moon for a while; behind it at {{time}}",
-    beforeDawn: "{{time}} before dawn",
+    afterMidnight: "{{time}} before dawn",
+    beforeDawn: "{{time}} before sunrise",
     elongation: "{{look}}; about {{degrees}}° from the Sun",
     planetHidden: {
       nearSun: "Not visible from {{city}}, too close to the Sun",

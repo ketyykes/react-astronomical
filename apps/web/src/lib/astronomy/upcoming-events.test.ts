@@ -193,7 +193,7 @@ describe("天象時間表", () => {
     ]);
 
     const year = getYearEvents(2027, taipei).filter(({ type }) => type === "moonApproach");
-    expect(year.length).toBeGreaterThanOrEqual(8);
+    expect(year).toHaveLength(7);
     expect(year.map(({ date }) => date).slice(0, 3)).toEqual([
       "2027-01-24",
       "2027-03-05",

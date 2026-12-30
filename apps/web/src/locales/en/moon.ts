@@ -49,12 +49,13 @@ export default {
     daysLater: "{{days}} days later",
   },
   neighbors: {
-    closest: "Next to the Moon is {{name}}: closest at {{time}}, {{separation}}° {{side}}.",
+    closest: "Nearest to the Moon is {{name}}: closest at {{time}}, {{separation}}° {{side}}.",
     hidden: "The Moon hides {{name}} for a while; at {{time}} it is behind the Moon.",
     others: "Also nearby: {{list}}.",
-    item: "{{name}} ({{separation}}° {{side}})",
+    item: "{{name}} ({{separation}}° {{side}} at {{time}})",
+    itemHidden: "{{name}} (hidden by the Moon at {{time}})",
     scale: "A fist at arm's length covers about 10°.",
-    none: "No naked-eye planet or very bright star is within 10° of the Moon on this night.",
+    none: "No naked-eye planet or first-magnitude star is within 10° of the Moon on this night, not counting any too close to the horizon.",
     chart: "See the sky at that moment",
   },
   disc: {
@@ -116,7 +117,7 @@ export default {
     neighbor: {
       question: "What is the bright star next to the Moon?",
       answer:
-        "Usually a planet. The Moon and the planets follow almost the same path across the sky, so the Moon passes every planet once a month. The brightest is most often Venus or Jupiter, followed by Mars and Saturn. It can also be one of a few bright stars: Aldebaran, Pollux, Regulus, Spica or Antares. The top of this page names the one for the night you choose. They only look close: the Moon is about 384,000 km away, and Venus is about 100 times farther even at its nearest.",
+        "Usually a planet. The Moon and the planets follow almost the same path across the sky, so the Moon passes every planet once a month. The brightest is most often Venus or Jupiter, followed by Mars and Saturn. It can also be one of a few bright stars: Aldebaran, Pollux, Regulus, Spica or Antares. The top of this page lists the ones near the Moon on the night you choose, and on which side of it. They only look close: the Moon is about 384,000 km away, and Venus is about 100 times farther even at its nearest.",
     },
     phases: {
       question: "Why does the Moon have phases?",

@@ -23,7 +23,7 @@ export function MoonApproaches({ approaches, city }: { approaches: NextApproach[
       note={t("approaches.note", { city: t(`cities:${city.id}`) })}
     >
       <ol className="border-t border-foreground">
-        {approaches.map(({ planet, time, moment, side, separation, illumination, isHidden }) => (
+        {approaches.map(({ planet, time, moment, side, separation, illumination }) => (
           <li
             key={`${planet}-${time.toISOString()}`}
             className="grid grid-cols-[3rem_1fr] gap-x-3 border-b py-4 sm:grid-cols-[11rem_3rem_1fr] sm:gap-x-4"
@@ -43,8 +43,8 @@ export function MoonApproaches({ approaches, city }: { approaches: NextApproach[
             <div className="col-start-2 min-w-0 sm:col-start-3 sm:row-start-1">
               <h3 className="text-lg font-bold">{t(`names.${planet}`)}</h3>
               <p className="mt-1 leading-relaxed text-pretty tabular-nums">
-                {t(isHidden ? "approaches.hidden" : "approaches.item", {
-                  side: t(`sky:moonSides.${side}`),
+                {t(side === null ? "approaches.hidden" : "approaches.item", {
+                  side: side && t(`sky:moonSides.${side}`),
                   separation: formatNumber(separation, locale, 1),
                   percent: Math.round(illumination * 100),
                 })}

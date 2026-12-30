@@ -25,24 +25,24 @@ export function MoonNeighbors({ page }: { page: MoonPage }) {
     );
   }
 
+  const reference = current ? today : night.date;
   const describe = (neighbor: (typeof neighbors)[number]) => ({
     name:
       neighbor.kind === "planet" ? t(`sky:planets.${neighbor.id}`) : t(`sky:stars.${neighbor.id}`),
-    side: t(`sky:moonSides.${neighbor.side}`),
+    side: neighbor.side && t(`sky:moonSides.${neighbor.side}`),
     separation: formatNumber(neighbor.separation, locale, 1),
+    time: formatMoment(neighbor.time, reference, { t, locale, timeZone: city.timeZone }),
   });
-  const reference = current ? today : night.date;
   const texts = [
-    t(closest.isHidden ? "neighbors.hidden" : "neighbors.closest", {
-      ...describe(closest),
-      time: formatMoment(closest.time, reference, { t, locale, timeZone: city.timeZone }),
-    }),
+    t(closest.side === null ? "neighbors.hidden" : "neighbors.closest", describe(closest)),
   ];
   if (others.length > 0) {
     texts.push(
       t("neighbors.others", {
         list: new Intl.ListFormat(locale).format(
-          others.map((other) => t("neighbors.item", describe(other))),
+          others.map((other) =>
+            t(other.side === null ? "neighbors.itemHidden" : "neighbors.item", describe(other)),
+          ),
         ),
       }),
     );

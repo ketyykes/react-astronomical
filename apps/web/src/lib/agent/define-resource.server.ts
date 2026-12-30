@@ -97,7 +97,9 @@ export const constellationSchema = z.object({
 
 export const moonSideSchema = z
   .enum(MOON_SIDES)
-  .describe("Direction from the Moon as seen at that time, with the horizon level");
+  .describe(
+    "Direction from the Moon as seen at that time, with the horizon level; null when the Moon hides it",
+  );
 
 export const moonPhaseSchema = z.enum([
   "new",

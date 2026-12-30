@@ -122,7 +122,7 @@ export default {
   },
   approaches: {
     title: "When the Moon passes the planets",
-    note: "You can find a planet without knowing any constellations: look for the Moon, and the bright star beside it is the planet. Only passes within 8° that can be seen from {{city}} are listed, with the time they are closest on that night; a fist at arm's length covers about 10°. Choose a date to see the sky at that moment.",
+    note: "You can find a planet without knowing any constellations: find the Moon, then look in the direction given. Only passes within 8° that can be seen from {{city}} are listed, with the time they are closest on that night; a fist at arm's length covers about 10°. Choose a date to see the sky at that moment.",
     item: "{{separation}}° from the Moon, {{side}}; the Moon is {{percent}}% lit.",
     hidden: "The Moon hides it for a while; the Moon is {{percent}}% lit.",
   },

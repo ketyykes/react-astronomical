@@ -91,8 +91,8 @@ export function getUpcomingItems(
       return { ...base, type: event.type, magnitude: event.magnitude, end: event.end };
     }
     if (event.type === "moonApproach") {
-      const { type, planet, separation, isHidden } = event;
-      return { ...base, type, planet, separation, isHidden };
+      const { type, planet, separation, side } = event;
+      return { ...base, type, planet, separation, isHidden: side === null };
     }
     if (event.type === "fullMoon") {
       return { ...base, type: event.type, isDaytime: event.time < event.begin };
