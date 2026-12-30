@@ -50,7 +50,7 @@ const MIN_REMAINING = 2 * 3_600_000;
 const SKY_CITY = resolveCity("taichung");
 const RATING_ORDER: Record<StargazingRating, number> = { good: 0, mixed: 1, poor: 2, unknown: 3 };
 
-// 和畫面上的數字一樣取整，寫「雲最少」時清單上不會有更少的
+// 和畫面上的數字一樣取整，等級相同時不會挑到雲比較多的
 const getCloud = ({ window }: SpotNight) => Math.round(window?.cloud ?? 100);
 
 /** 某一晚等級高的優先（雲少的時間夠長），其次雲少的；雲量相同時，海拔高的優先 */

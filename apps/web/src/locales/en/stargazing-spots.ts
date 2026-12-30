@@ -106,7 +106,7 @@ export default {
   },
   list: {
     title: "Cloud cover at each spot",
-    note: "Spots with the least cloud on the first night come first; with the same cloud cover, higher ones do. Spots where the sky clears only briefly are listed after the others. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning.",
+    note: "Spots with at least 2 hours of little cloud on the first night come first, then those with the least cloud; with the same cloud cover, higher ones do. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning.",
     tonight: "Tonight",
     ratings: {
       good: "Little cloud",

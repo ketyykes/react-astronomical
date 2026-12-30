@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Asteroids passing Earth: the next 60 days, and Apophis in 2029",
     description:
-      "Which near-Earth asteroids pass Earth in the next 60 days, how close they come and how big they are, compared with the distance to the Moon. Plus how close Apophis gets on April 13, 2029, where you can see it, and why it will not hit Earth.",
+      "Which near-Earth asteroids pass Earth in the next 60 days, how close they come and how big they are, compared with the distance to the Moon. Plus how close Apophis gets on April 13, 2029, where you can see it, and why it does not hit Earth.",
   },
   name: "Asteroids passing Earth",
   title: "Will an asteroid hit Earth?",
@@ -105,7 +105,7 @@ export default {
       "Earth, the Moon and the distances are drawn to scale. Only Apophis is drawn larger than it is.",
     facts: {
       safe: {
-        title: "How do we know it will miss?",
+        title: "How do we know it misses?",
         text: "Radar measurements in March 2021 pinned down its orbit, and <nasa>NASA ruled out any impact for at least 100 years</nasa>. Soon after its discovery in 2004, the chance of an impact in 2029 was put as high as 2.7%, but <esa>later observations ruled that out</esa>.",
       },
       when: {

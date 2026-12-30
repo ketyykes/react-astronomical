@@ -27,7 +27,7 @@ export const stargazingSpots = defineResource({
     clearestSpot: spotIdSchema
       .nullable()
       .describe(
-        "Spot with the least cloud on the first night listed, among those that stay clear for a while; null if every spot has too much cloud, or without a forecast. Does not mean it is open",
+        "Best-rated spot on the first night listed; ties go to the one with the least cloud. Null if every spot has too much cloud, or without a forecast. Does not mean it is open",
       ),
     spots: z.array(
       z.object({
