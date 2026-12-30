@@ -62,3 +62,14 @@ export function getLunarFestival({ year, month, day, isLeap }: LunarDate): Lunar
   if (month === 12 && day === getLunarYear(year).lengths.at(-1)) return "newYearEve";
   return isLeap ? null : (FESTIVALS[`${month}-${day}`] ?? null);
 }
+
+/** 農曆日期換算成西元日期（YYYY-MM-DD）；日數超過那個月的天數時會進位到下個月 */
+export function toSolarDate({ year, month, day, isLeap }: LunarDate): string {
+  const { start, leapMonth, lengths } = getLunarYear(year);
+  // 閏月與之後的月份往後移一個
+  const isAfterLeap = isLeap || (leapMonth > 0 && month > leapMonth);
+  const daysBefore = lengths
+    .slice(0, isAfterLeap ? month : month - 1)
+    .reduce((total, length) => total + length, 0);
+  return new Date((start + daysBefore + day - 1) * DAY).toISOString().slice(0, 10);
+}

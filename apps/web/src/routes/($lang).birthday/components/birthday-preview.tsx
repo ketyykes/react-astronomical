@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { MoonDisc } from "@/components/moon-disc";
 import { PlanetGlyph } from "@/components/planet-glyph";
 
 const GLYPH_CLASS = "size-10 shrink-0 sm:size-12";
 
 // id 對應語系檔的 preview
-const ITEMS: { id: "chart" | "ages" | "star"; glyph: ReactNode }[] = [
+const ITEMS: { id: "chart" | "lunar" | "ages" | "star"; glyph: ReactNode }[] = [
   {
     id: "chart",
     glyph: (
@@ -26,6 +27,7 @@ const ITEMS: { id: "chart" | "ages" | "star"; glyph: ReactNode }[] = [
       </svg>
     ),
   },
+  { id: "lunar", glyph: <MoonDisc phaseAngle={60} className={GLYPH_CLASS} /> },
   { id: "ages", glyph: <PlanetGlyph id="saturn" className={GLYPH_CLASS} /> },
   {
     id: "star",

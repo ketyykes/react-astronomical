@@ -8,11 +8,12 @@ import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getBirthdayError } from "@/lib/astronomy/birthday";
 import { type BirthdaySky, getBirthdaySky } from "@/lib/astronomy/birthday.server";
 import { type City, resolveCity } from "@/lib/cities";
-import { formatFullDate, formatTime } from "@/lib/format-time";
+import { formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/birthday";
 import "@/locales/texts/cities";
+import "@/locales/texts/lunar";
 import "@/locales/texts/planets";
 import "@/locales/texts/sky";
 
@@ -23,6 +24,7 @@ import { BirthdayPreview } from "./components/birthday-preview";
 import { BirthdaySources } from "./components/birthday-sources";
 import { BirthdayStar } from "./components/birthday-star";
 import { CopyLink } from "./components/copy-link";
+import { LunarBirthday } from "./components/lunar-birthday";
 import { PlanetAges } from "./components/planet-ages";
 import { SkySummary } from "./components/sky-summary";
 
@@ -133,6 +135,7 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
       </div>
       {sky && (
         <>
+          <LunarBirthday sky={sky} today={getLocalDate(now, city.timeZone)} />
           <PlanetAges sky={sky} city={city} now={now} />
           <BirthdayStar star={sky.star} city={city} date={sky.date} />
         </>

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const RESULT = "/birthday?date=1995-08-17&city=taipei";
 const RESULT_TITLE = "1995年8月17日，台北的星空";
-const RESULT_SECTIONS = ["你在其他行星上幾歲", "你的生日星"];
+const RESULT_SECTIONS = ["你的農曆生日", "你在其他行星上幾歲", "你的生日星"];
 
 function getForm(page: Page) {
   return {
@@ -77,6 +77,7 @@ test("birthday_page_starts_empty", async ({ browser, baseURL }) => {
   // 說明可以得到什麼
   await expect(page.getByRole("main").getByRole("listitem").getByRole("heading")).toHaveText([
     "那晚的星圖",
+    "農曆生日",
     "其他行星上的年齡",
     "你的生日星",
   ]);
@@ -211,7 +212,7 @@ test("birthday_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   ]) {
     await page.goto(path);
     const questions = page.getByRole("region", { name: title }).getByRole("heading", { level: 3 });
-    await expect(questions, path).toHaveCount(3);
+    await expect(questions, path).toHaveCount(4);
     for (const question of await questions.all()) {
       await expect(question).toHaveText(/[？?]$/);
       const answer = question.locator("xpath=following-sibling::p");
@@ -259,6 +260,17 @@ test("birthday_resource_matches_page", async ({ page, request, baseURL }) => {
   await expect(star).toContainText(data.birthdayStar.name);
   await expect(star).toContainText(`${Math.round(data.birthdayStar.distanceLightYears)} 光年`);
   await expect(star).toContainText(String(data.birthdayStar.departureYear));
+
+  const lunar = page.getByRole("region", { name: "你的農曆生日" });
+  await expect(lunar).toContainText("農曆七月廿二");
+  expect(data.lunarBirthday.lunarDate).toEqual({ month: 7, day: 22, isLeapMonth: false });
+  expect(data.lunarBirthday.upcoming).toHaveLength(5);
+  for (const { date } of data.lunarBirthday.upcoming.slice(1)) {
+    await expect(lunar.locator(`time[datetime="${date}"]`)).toBeVisible();
+  }
+  for (const { age } of data.lunarBirthday.sameDayBirthdays) {
+    await expect(lunar).toContainText(`${age} 歲`);
+  }
 
   // 缺少日期或日期無效
   for (const query of [

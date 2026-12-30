@@ -6,10 +6,14 @@ import { useLocale } from "@/hooks/use-locale";
 import type { BirthdaySky } from "@/lib/astronomy/birthday.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatFullDate, formatTime, getFormatter } from "@/lib/format-time";
+import { formatLunarDate } from "@/lib/lunar-format";
+
+import { LUNAR_BIRTHDAY_ID } from "./lunar-birthday";
 
 /** 星圖的文字版：時刻、月相、看得到的行星，以及太陽所在的星座 */
 export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
   const { t } = useTranslation(["birthday", "sky"]);
+  const { t: tLunar } = useTranslation("lunar");
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const birthday = new Date(sky.date);
@@ -61,6 +65,14 @@ export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
             ),
           }}
         />
+      </p>
+      <p>
+        <a
+          href={`#${LUNAR_BIRTHDAY_ID}`}
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        >
+          {t("birthday:lunar.link", { lunar: formatLunarDate(tLunar, sky.lunarBirthday.lunar) })}
+        </a>
       </p>
       <p>
         <Link
