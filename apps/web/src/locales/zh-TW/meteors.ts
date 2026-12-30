@@ -1,5 +1,4 @@
 import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
-import type { MoonSide } from "@/lib/astronomy/moon-neighbors.server";
 
 export default {
   meta: {
@@ -124,31 +123,22 @@ export default {
     },
     sky: {
       title: "流星從哪裡飛出來？",
-      note: "流星會出現在整片天空，但把它們的軌跡往回延長，大致都會交在同一個地方，叫做輻射點。圖是{{city}}顆數最多那一刻的天空。",
+      note: "把流星的軌跡往回延長，大致都會交在同一個地方，叫做輻射點。圖是{{city}}顆數最多那一刻的天空。",
       radiant: "輻射點",
       label: "{{city}} {{date}} {{time}} 的星空，輻射點在{{direction}}方，仰角約 {{altitude}} 度",
       labelOverhead: "{{city}} {{date}} {{time}} 的星空，輻射點接近頭頂，仰角約 {{altitude}} 度",
       caption: "{{date}} {{time}}，顆數最多的時候。",
       // star 是 guides 的說法
-      guide: "輻射點在{{star}}{{side}}，約 {{degrees}} 度遠。伸直手臂，一個拳頭大約 10 度。",
+      guide: "輻射點離{{star}}大約 {{degrees}} 度。伸直手臂，一個拳頭大約 10 度。",
+      turn: "出門看時，把圖轉到你面對的方位朝下，就和眼前的天空一樣。",
       source: "輻射點的定義依<imo>國際流星組織</imo>。",
       link: "看這時候的整片星空",
-      sides: {
-        above: "上方",
-        aboveRight: "右上方",
-        right: "右方",
-        belowRight: "右下方",
-        below: "下方",
-        belowLeft: "左下方",
-        left: "左方",
-        aboveLeft: "左上方",
-      } satisfies Record<MoonSide, string>,
       stars: { alkaid: "搖光", enif: "危宿三", mirfak: "天船三" },
       guides: {
         quadrantids: "北斗七星斗柄末端的搖光",
         lyrids: "織女星",
         "eta-aquariids": "飛馬座的危宿三",
-        "southern-delta-aquariids": "南方天空最亮的北落師門",
+        "southern-delta-aquariids": "南魚座最亮的北落師門",
         "alpha-capricornids": "牛郎星",
         perseids: "英仙座最亮的天船三",
         draconids: "織女星",

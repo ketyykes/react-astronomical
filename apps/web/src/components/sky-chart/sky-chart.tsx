@@ -51,7 +51,7 @@ const PROMINENT_NAMES = new Set<ConstellationId | NamedStarId>([
 /**
  * 仰望的全天星圖。label 為圖的無障礙名稱，caption 為圖說的第一句（後面會接方位說明）；
  * track 為過境路徑，時刻以 city 的當地時間標示，文字等價內容由頁面提供。
- * radiant 為流星雨的輻射點，star 是文字用來說明位置的亮星，圖上一定先標它。
+ * radiant 為流星雨的輻射點，star 是文字用來說明位置的亮星，圖上一定會標名稱。
  * isTurning 時星圖依 chartRef 上的 CSS 變數 CHART_TURN_VARIABLE 轉動，名稱保持正立。
  */
 export function SkyChartFigure({
@@ -78,6 +78,8 @@ export function SkyChartFigure({
   const { t } = useTranslation("sky");
   const { locale } = useLocale();
 
+  const guideStar = radiant?.star;
+
   // 依重要性排列，位置不夠時後面的會被省略
   const labels: ChartLabel[] = [
     ...chart.planets.map((item) => ({
@@ -85,22 +87,20 @@ export function SkyChartFigure({
       kind: "body" as const,
       text: t(`planets.${item.id}`),
     })),
-    ...chart.namedStars.map((item) => ({
-      ...item,
-      kind: "star" as const,
-      text: t(`stars.${item.id}`),
-    })),
+    ...(guideStar ? [{ ...guideStar, kind: "star" as const, isRequired: true }] : []),
+    ...chart.namedStars
+      .filter(({ id }) => id !== guideStar?.id)
+      .map((item) => ({
+        ...item,
+        kind: "star" as const,
+        text: t(`stars.${item.id}`),
+      })),
     ...chart.constellationLabels.map((item) => ({
       ...item,
       kind: "constellation" as const,
       text: t(`constellations.${item.id}`),
     })),
   ];
-  if (radiant?.star) {
-    const { star } = radiant;
-    const others = labels.filter(({ id }) => id !== star.id);
-    labels.splice(0, labels.length, { ...star, kind: "star" }, ...others);
-  }
   if (chart.moon) {
     labels.unshift({ id: "moon", kind: "body", text: t("moon"), ...chart.moon });
   }
@@ -131,7 +131,7 @@ export function SkyChartFigure({
   const isProminent = ({ id, kind }: ChartLabel) =>
     kind === "track" ||
     kind === "body" ||
-    id === radiant?.star?.id ||
+    id === guideStar?.id ||
     (PROMINENT_NAMES as Set<string>).has(id);
   const prominentLabels = labels.filter(isProminent);
   const getPlacedLabels = (items: ChartLabel[], fontSize: number) => {

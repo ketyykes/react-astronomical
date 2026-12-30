@@ -3,7 +3,7 @@ import { Body, Illumination, MoonPhase } from "astronomy-engine";
 import { CONSTELLATIONS } from "@/lib/astronomy/constellations.server";
 import type { MeteorShower, MeteorShowerId } from "@/lib/astronomy/meteor-showers";
 import { getFixedPosition, type ShowerNight } from "@/lib/astronomy/meteor-showers.server";
-import { getSeparation, getSide, type MoonSide } from "@/lib/astronomy/moon-neighbors.server";
+import { getSeparation } from "@/lib/astronomy/moon-neighbors.server";
 import { type ChartPoint, getSkyChartAt, type SkyChart } from "@/lib/astronomy/sky-chart.server";
 import { projectDirection } from "@/lib/astronomy/sky-geometry";
 import { getPhaseName, type Tonight } from "@/lib/astronomy/tonight.server";
@@ -35,10 +35,8 @@ export interface RadiantSky {
   chart: SkyChart;
   moon: Pick<Tonight["moon"], "phase" | "illumination">;
   radiant: ChartPoint;
-  // 輻射點在亮星的哪一邊、相距幾度；亮星太低時為 null
-  guide:
-    | ({ id: GuideStarId; side: MoonSide; degrees: number; altitude: number } & ChartPoint)
-    | null;
+  // 離輻射點 degrees 度的亮星；太低時為 null
+  guide: ({ id: GuideStarId; degrees: number; altitude: number } & ChartPoint) | null;
 }
 
 /** 當夜看不到時為 null */
@@ -64,7 +62,6 @@ export function getRadiantSky(
         ? {
             id: GUIDE_STARS[id],
             ...projectDirection(star),
-            side: getSide(star, radiant),
             degrees: getSeparation(star, radiant),
             altitude: star.altitude,
           }

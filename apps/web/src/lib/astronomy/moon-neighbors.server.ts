@@ -85,8 +85,8 @@ function getAngle(a: Vector3, b: Vector3): number {
 export const getSeparation = (from: SkyDirection, to: SkyDirection) =>
   getAngle(toUnitVector(from.azimuth, from.altitude), toUnitVector(to.azimuth, to.altitude));
 
-/** 由月亮（或亮星）指向另一個天體的方向，以朝天頂為上；接近頭頂時也正確 */
-export function getSide(moon: SkyDirection, other: SkyDirection): MoonSide {
+/** 由月亮指向另一個天體的方向，以朝天頂為上；接近頭頂時也正確 */
+function getSide(moon: SkyDirection, other: SkyDirection): MoonSide {
   const sinMoon = Math.sin(moon.altitude * DEGREE);
   const cosMoon = Math.cos(moon.altitude * DEGREE);
   const altitude = other.altitude * DEGREE;

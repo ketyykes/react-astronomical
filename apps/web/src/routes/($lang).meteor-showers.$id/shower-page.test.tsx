@@ -56,7 +56,8 @@ test("page_shows_where_meteors_come_from", () => {
   const html = renderHtml("quadrantids");
   const text = getText(html);
   expect(text).toContain("流星從哪裡飛出來？");
-  expect(text).toMatch(/輻射點在北斗七星斗柄末端的搖光[左右上下]+方，約 1\d 度遠。/);
+  expect(text).toMatch(/輻射點離北斗七星斗柄末端的搖光大約 1\d 度。/);
+  expect(text).toContain("把圖轉到你面對的方位朝下");
   expect(html).toMatch(/aria-label="[^"]*1月4日 0\d:\d\d[^"]*輻射點在東?北[東]?方[^"]*"/);
   expect(html).toMatch(/href="\/sky\?date=2027-01-04&amp;time=0\d%3A\d\d&amp;city=taipei"/);
 
@@ -66,20 +67,32 @@ test("page_shows_where_meteors_come_from", () => {
 
   const english = getText(renderHtml("quadrantids", "london", "en"));
   expect(english).toMatch(
-    /The radiant is about 1\d° (above|below|to the [a-z ]+ of) Alkaid, the star at the end of the Big Dipper’s handle\./,
+    /The radiant is about 1\d° from Alkaid, the star at the end of the Big Dipper’s handle\./,
   );
 });
 
-test("guide_star_is_named_on_the_chart", () => {
-  // 北河二離雙子座流星雨的輻射點只有 1 度多，會被標記蓋住，改用北河三
-  const html = renderHtml("geminids");
-  expect(getText(html)).toMatch(/輻射點在雙子座最亮的北河三[左右上下]+方，約 6 度遠。/);
-  expect(html.match(/<text[^>]*>北河三<\/text>/g)).toHaveLength(2);
+test("guide_star_is_always_named_on_the_chart", () => {
+  // 月亮或別的標記擠在旁邊時，名稱也不能省略；這幾組曾經缺少
+  const cases = [
+    ["geminids", "london", "北河三"],
+    ["geminids", "taipei", "北河三"],
+    ["lyrids", "tainan", "織女星"],
+    ["lyrids", "singapore", "織女星"],
+    ["eta-aquariids", "london", "危宿三"],
+  ];
+  for (const [id, cityId, name] of cases) {
+    const html = renderHtml(id, cityId);
+    expect(getText(html), id).toContain(name);
+    expect(
+      html.match(new RegExp(`<text[^>]*>${name}</text>`, "g")),
+      `${id} ${cityId}`,
+    ).toHaveLength(2);
+  }
 });
 
 test("every_shower_and_city_has_complete_text", () => {
   for (const { id } of METEOR_SHOWERS) {
-    // 其餘城市和這四個的情形相同，全部畫一次太久
+    // 全部的城市畫一次太久，挑南北半球與高低緯度
     for (const cityId of ["taipei", "sydney", "london", "los-angeles"]) {
       const city = resolveCity(cityId);
       for (const locale of ["zh-TW", "en"] as const) {

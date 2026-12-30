@@ -1,5 +1,4 @@
 import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
-import type { MoonSide } from "@/lib/astronomy/moon-neighbors.server";
 
 import type zhTW from "../zh-TW/meteors";
 
@@ -128,7 +127,7 @@ export default {
     },
     sky: {
       title: "Where do the meteors come from?",
-      note: "Meteors appear all over the sky, but if you trace their paths back they roughly meet at one spot, called the radiant. The chart shows the sky over {{city}} at the moment with the most meteors.",
+      note: "Trace the meteors’ paths back and they roughly meet at one spot, called the radiant. The chart shows the sky over {{city}} at the moment with the most meteors.",
       radiant: "Radiant",
       label:
         "The sky over {{city}} on {{date}} at {{time}}, with the radiant in the {{direction}}, about {{altitude}}° up",
@@ -136,20 +135,11 @@ export default {
         "The sky over {{city}} on {{date}} at {{time}}, with the radiant almost overhead, about {{altitude}}° up",
       caption: "{{date}}, {{time}}, when numbers are highest.",
       guide:
-        "The radiant is about {{degrees}}° {{side}} {{star}}. Held at arm’s length, your fist is about 10° wide.",
+        "The radiant is about {{degrees}}° from {{star}}. Held at arm’s length, your fist is about 10° wide. ",
+      turn: "Outside, turn the chart so that the direction you are facing is at the bottom, and it matches the sky in front of you.",
       source:
         "The definition of the radiant follows the <imo>International Meteor Organization</imo>.",
       link: "See the whole sky at that time",
-      sides: {
-        above: "above",
-        aboveRight: "to the upper right of",
-        right: "to the right of",
-        belowRight: "to the lower right of",
-        below: "below",
-        belowLeft: "to the lower left of",
-        left: "to the left of",
-        aboveLeft: "to the upper left of",
-      } satisfies Record<MoonSide, string>,
       stars: { alkaid: "Alkaid", enif: "Enif", mirfak: "Mirfak" },
       guides: {
         quadrantids: "Alkaid, the star at the end of the Big Dipper’s handle",

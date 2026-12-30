@@ -46,20 +46,13 @@ export function RadiantChart({
     return t(`sky:stars.${id}`);
   }
 
-  function getGuideText({ side, degrees }: NonNullable<typeof guide>): string {
-    return t("detail.sky.guide", {
-      star,
-      side: t(`detail.sky.sides.${side}`),
-      degrees: Math.round(degrees),
-    });
-  }
-
   return (
     <ContentSection title={t("detail.sky.title")} note={t("detail.sky.note", { city: cityName })}>
       <div className="space-y-6">
-        {guide && (
-          <p className="max-w-prose text-lg leading-relaxed text-pretty">{getGuideText(guide)}</p>
-        )}
+        <p className="max-w-prose text-lg leading-relaxed text-pretty">
+          {guide && t("detail.sky.guide", { star, degrees: Math.round(guide.degrees) })}
+          {t("detail.sky.turn")}
+        </p>
         <SkyChartFigure
           chart={chart}
           moon={moon}
