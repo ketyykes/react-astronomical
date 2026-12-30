@@ -2,6 +2,9 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 
 import { getOutlook } from "./fixtures/outlook";
 
+// 篩選框下方的 88 個星座，每一列是附連線小圖的連結；不含大三角與值得看的天體
+const CONSTELLATION_ROWS = "main li:has(> a > svg)";
+
 /** 不執行 JavaScript，直接取得伺服器輸出的 HTML */
 async function getHtml(request: APIRequestContext, path: string) {
   const response = await request.get(path);
@@ -95,8 +98,7 @@ test("constellation_list_groups_by_visibility", async ({ page, request, baseURL 
     )!;
 
   await page.goto("/constellations?city=taipei");
-  const tonight = page.getByRole("region").first();
-  await expect(tonight).toHaveAccessibleName("今晚在天上的星座");
+  const tonight = page.getByRole("region", { name: "今晚在天上的星座" });
   const rows = tonight.getByRole("listitem");
   await expect(rows).toHaveCount(Number(count));
 
@@ -123,7 +125,7 @@ test("constellation_list_groups_by_visibility", async ({ page, request, baseURL 
 test("constellation_filter_matches_names", async ({ page, browser, baseURL }) => {
   await page.goto("/constellations");
   const search = page.getByRole("searchbox", { name: "找星座" });
-  const items = page.getByRole("main").getByRole("listitem");
+  const items = page.locator(CONSTELLATION_ROWS);
   const status = page.getByRole("status");
 
   // 尚未 hydrate 時輸入的文字在 hydrate 後也要生效，因此不重試
@@ -152,7 +154,7 @@ test("constellation_filter_matches_names", async ({ page, browser, baseURL }) =>
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const plainPage = await context.newPage();
   await plainPage.goto("/en/constellations");
-  await expect(plainPage.getByRole("main").getByRole("listitem")).toHaveCount(88);
+  await expect(plainPage.locator(CONSTELLATION_ROWS)).toHaveCount(88);
   await expect(plainPage.getByRole("searchbox")).toBeHidden();
   await context.close();
 });
@@ -160,7 +162,7 @@ test("constellation_filter_matches_names", async ({ page, browser, baseURL }) =>
 test("constellation_filter_waits_for_ime_composition", async ({ page }) => {
   await page.goto("/constellations");
   const search = page.getByRole("searchbox", { name: "找星座" });
-  const items = page.getByRole("main").getByRole("listitem");
+  const items = page.locator(CONSTELLATION_ROWS);
   const status = page.getByRole("status");
   // 篩選有反應代表已 hydrate
   await search.fill("獵戶");
