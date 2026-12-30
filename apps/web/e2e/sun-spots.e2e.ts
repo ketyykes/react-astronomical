@@ -65,6 +65,15 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   const dayAfter = new Date(Date.parse(nextDate) + 86_400_000).toISOString().slice(0, 10);
   await expect(page).toHaveURL(new RegExp(`\\?date=${dayAfter}$`));
   expect(nextDate).not.toBe("2025-06-20");
+  // 兩次點擊只隔一瞬間，換頁狀態還沒更新時，也不會漏掉後一次
+  await page.getByRole("button", { name: "後一天" }).evaluate(async (button) => {
+    [...document.querySelectorAll("a")].find((link) => link.textContent === "下一次")!.click();
+    await Promise.resolve();
+    (button as HTMLButtonElement).click();
+  });
+  await expect(getField(page)).toHaveValue(dayAfter);
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(new RegExp(`\\?date=${dayAfter}$`));
   await page.unroute(/\.data/);
 
   // 在新分頁開啟元旦時，這一頁的日期不變

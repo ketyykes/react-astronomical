@@ -10,6 +10,8 @@ interface Selection {
   isLink: boolean;
   // 選擇時還沒換完的頁；換完後仍以比較晚的選擇為準
   pendingSearch?: string;
+  // 剛點了連結就選的，那時換頁狀態可能還沒更新；連結的網址到了之後仍以這次選擇為準
+  followsLink?: boolean;
 }
 
 /**
@@ -32,11 +34,13 @@ export function useDateParam(date: string, defaultDate?: string, resets: string[
   const select = (value: string) => setSelected({ value, isLink: true });
 
   const setDate = (value: string) =>
-    setSelected({
+    setSelected((previous) => ({
       value: value === defaultDate ? null : value,
       isLink: false,
       pendingSearch: destination && new URLSearchParams(destination.search).toString(),
-    });
+      // 連結就是目前的日期時網址不會變，不必等
+      followsLink: previous?.isLink ? previous.value !== date : previous?.followsLink,
+    }));
 
   function getSearch(): string | null {
     if (selected === null || selected.isLink) return null;
@@ -49,7 +53,9 @@ export function useDateParam(date: string, defaultDate?: string, resets: string[
 
   // 剛選好日期就換城市時，網址的日期還沒更新也沒有改變，要保留剛選的
   useSearchWriter(getSearch(), () => {
-    if (hasChanged && searchParams.toString() !== selected?.pendingSearch) setSelected(null);
+    if (!hasChanged) return;
+    if (selected?.followsLink) setSelected({ ...selected, followsLink: false });
+    else if (searchParams.toString() !== selected?.pendingSearch) setSelected(null);
   });
 
   const shown = selected === null ? date : (selected.value ?? defaultDate ?? date);
