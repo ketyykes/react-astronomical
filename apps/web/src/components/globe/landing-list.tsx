@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
-import { getFormatter } from "@/lib/format-time";
+import { formatFullDate, getFormatter } from "@/lib/format-time";
 import type { LandingMission } from "@/lib/landings/landing-page.server";
 
 import { formatCoordinates, formatOutcome } from "./format-landing";
@@ -14,10 +14,12 @@ export function LandingList({
   title,
   missions,
   selectedId,
+  dataDate,
 }: {
   title: string;
   missions: LandingMission[];
   selectedId: string;
+  dataDate: string;
 }) {
   const { t } = useTranslation("landings");
   const { locale } = useLocale();
@@ -30,7 +32,10 @@ export function LandingList({
   });
 
   return (
-    <ContentSection title={title} note={t("list.note")}>
+    <ContentSection
+      title={title}
+      note={t("list.note", { date: formatFullDate(new Date(dataDate), locale, "UTC") })}
+    >
       <table aria-label={title} className="w-full text-left text-sm sm:text-base">
         <thead className="text-xs text-muted-foreground sm:text-sm">
           <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-2 sm:*:not-last:pr-3">

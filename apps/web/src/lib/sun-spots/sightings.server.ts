@@ -33,6 +33,7 @@ export interface Spot {
   longitude: number;
   // 公尺
   elevation: number;
+  officialUrl: string;
   // 天際線上標示的山與它的方位（度），愈前面愈優先
   landmarks: { id: LandmarkId; azimuth: number }[];
 }
@@ -74,6 +75,7 @@ export const SPOTS: Spot[] = SUN_SPOTS.map((spot) => ({
   latitude: spot.latitude,
   longitude: spot.longitude,
   elevation: horizonData[spot.id].elevation,
+  officialUrl: spot.officialUrl,
   landmarks: ("landmarks" in spot ? spot.landmarks : []).map((id) => ({
     id,
     azimuth: getBearing(spot, LANDMARKS[id]),

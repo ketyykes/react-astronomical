@@ -124,10 +124,6 @@ export default {
         title: "Where can you see it?",
         text: "With the naked eye, under clear, dark skies, <esa>across much of Europe and Africa and parts of Asia</esa>. East Asia sees it hours before its closest approach. In Taiwan, for example, <horizons>JPL's ephemeris</horizons> puts it in the southwest at about magnitude 4 between 17:00 and 18:30 UTC. The Moon is new that night, so there is no moonlight.",
       },
-      missions: {
-        title: "Which spacecraft will visit?",
-        text: "<ramses>Ramses</ramses>, a joint mission by ESA and Japan, is due to launch in spring 2028 and arrive before the flyby. <assembly>It was powered up for the first time in September 2026</assembly> during assembly. NASA's <apex>OSIRIS-APEX</apex> is already in space and due to arrive in June 2029.",
-      },
     },
   },
   faq: {
@@ -150,7 +146,7 @@ export default {
     discovery: {
       question: "How are asteroids discovered?",
       answer:
-        "By photographing the same patch of sky again and again. <search>Images taken a few minutes apart are compared, and anything that has moved may be an asteroid</search>. Asteroids coming from the direction of the Sun are lost in its glare. NASA's <surveyor>NEO Surveyor space telescope</surveyor>, due to launch no earlier than September 2027, will be able to find them.",
+        "By photographing the same patch of sky again and again. <search>Images taken a few minutes apart are compared, and anything that has moved may be an asteroid</search>. Asteroids coming from the direction of the Sun are lost in its glare. NASA's <surveyor>NEO Surveyor space telescope</surveyor> is designed to find them.",
     },
     names: {
       question: "What does a name like 2026 YP2 mean?",

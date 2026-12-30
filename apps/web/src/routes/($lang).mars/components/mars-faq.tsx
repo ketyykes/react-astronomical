@@ -13,7 +13,6 @@ const QUESTIONS = {
     robots: "https://science.nasa.gov/mars/facts/",
     record:
       "https://www.nasa.gov/news-release/nasas-artemis-ii-crew-eclipses-record-for-farthest-human-spaceflight/",
-    plan: "https://www.nasa.gov/humans-in-space/humans-to-mars/",
   },
   duration: {
     perseverance: "https://science.nasa.gov/mission/mars-2020-perseverance/",

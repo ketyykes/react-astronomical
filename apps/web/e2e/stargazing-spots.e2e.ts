@@ -5,12 +5,12 @@ test("spots_page_is_linked_and_indexed", async ({ page, request }) => {
   const link = page.getByRole("main").getByRole("link", { name: "今晚台灣哪個觀星地點的雲最少" });
   await link.click();
   await expect(page).toHaveURL(/\/stargazing\/taiwan$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台灣今晚哪裡適合看星星？");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台灣今晚哪個觀星地點雲最少？");
   await expect(page.getByTestId("spots-answer")).toContainText(
-    /首選|要看運氣|都不適合觀星|沒有雲量預報/,
+    /雲最少的是|雲都不少|雲都太多|沒有雲量預報/,
   );
-  // 兩組的數量會隨雪季改變
-  await expect(page.getByTestId(/^spots-(open|limited)$/).getByRole("listitem")).toHaveCount(16);
+  await expect(page.getByTestId("spots").getByRole("listitem")).toHaveCount(16);
+  await expect(page.getByTestId("spots").getByRole("link", { name: /官方公告$/ })).toHaveCount(16);
 
   // 其他頁面只有選台灣的城市時才連過來
   for (const path of ["/stargazing", "/milky-way", "/meteor-showers"]) {

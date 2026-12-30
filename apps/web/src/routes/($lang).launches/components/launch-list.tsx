@@ -9,7 +9,6 @@ import { getLaunchTimePrecision } from "@/lib/launch-time";
 import { getLaunchPageUrl, type Launch } from "@/lib/launches";
 
 import { groupLaunches } from "../launch-groups";
-import { carriesTaiwanSatellite } from "../taiwan-satellite";
 import { formatLaunchTime, getOrbitName, getSiteName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";
 import { MissionName } from "./mission-name";
@@ -89,7 +88,6 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
             <SourceLink href={getLaunchPageUrl(launch.id)}>{t("list.follow")}</SourceLink>
           </p>
         )}
-        {carriesTaiwanSatellite(launch) && <p className="text-sm">{t("list.taiwan")}</p>}
       </div>
       <p className="col-start-2 mt-2 text-sm wrap-anywhere sm:col-start-3 sm:mt-0.5 sm:min-w-24">
         <LaunchStatus status={status} />

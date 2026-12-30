@@ -5,7 +5,7 @@ export default {
   sky: { title: "任何時刻的星空", tagline: "選日期、拖曳時間，看星空怎麼轉動。" },
   calendar: { title: "整年天象", tagline: "整年的日食、月食、流星雨和滿月，各在哪一天。" },
   stargazing: { title: "今晚適合觀星嗎？", tagline: "看雲量、天黑和月光，找出最好的時段。" },
-  "stargazing-taiwan": { title: "台灣觀星地點", tagline: "今晚哪裡的雲最少，晚上進不進得去。" },
+  "stargazing-taiwan": { title: "台灣觀星地點", tagline: "今晚和接下來兩晚，哪裡的雲最少。" },
   sun: { title: "日出日落時間", tagline: "每一天幾點日出、日落，太陽往哪個方向走。" },
   "sun-taiwan": {
     title: "台灣看日出、日落的地點",

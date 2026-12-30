@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
 import { getSpot } from "@/lib/sun-spots/sightings.server";
-import type { SunSpotId } from "@/lib/sun-spots/sun-spots";
+import { SUN_SPOTS, type SunSpotId } from "@/lib/sun-spots/sun-spots";
 import type { WeatherForecast } from "@/lib/weather.server";
 import resources from "@/locales/all.server";
 
@@ -234,20 +234,10 @@ test("year_table_moves_to_next_year_in_december", () => {
   expect(getYear(AFTERNOON, "2020-12-15")).toBe(2020);
 });
 
-test("spot_warns_about_closures", () => {
-  const closed = render("sandiaojiao", { date: NEW_YEAR });
-  expect(closed.toText(closed.html)).toContain(
-    "從 2026 年 12 月 23 日封閉，預計到 2027 年 8 月 1 日",
-  );
-  expect(closed.html).toMatch(
-    /href="https:\/\/www\.motcmpb\.gov\.tw[^>]*>從 2026 年 12 月 23 日封閉/,
-  );
-  expect(render("sandiaojiao", { date: "2027-08-02" }).html).not.toContain("spot-notices");
-  expect(render("alishan", { date: "2027-01-02" }).html).not.toContain("spot-notices");
-  // 平日、元旦與除夕的開園時間不同
-  const getHours = (date: string) =>
-    render("taipingshan", { date }).html.match(/data-testid="spot-notices".*?<\/ul>/)?.[0];
-  expect(getHours("2026-12-31")).toContain("平日 6 點");
-  expect(getHours("2027-01-01")).not.toContain("平日 6 點");
-  expect(getHours("2027-02-05")).toContain("除夕全天休園");
+test("spot_links_to_the_official_page", () => {
+  for (const { id, officialUrl } of SUN_SPOTS) {
+    const { html } = render(id, { date: NEW_YEAR });
+    expect(html, id).toContain(`出發前請先看<a href="${officialUrl.replaceAll("&", "&amp;")}"`);
+    expect(html, id).not.toMatch(/預計到|封路|開園|要先申請|查證過/);
+  }
 });

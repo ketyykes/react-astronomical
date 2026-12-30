@@ -120,10 +120,6 @@ export default {
         title: "哪裡看得到？",
         text: "<esa>歐洲和非洲的大部分地區，以及亞洲的一部分</esa>，在晴朗又夠暗的地方用肉眼就看得到。它最近的時候，台灣已經日出，它也在地平線下。但台灣在前幾個小時看得到：依 <horizons>JPL 的星曆</horizons>計算，4 月 14 日凌晨 1 點到 2 點半，它在西南方，高度從 36 度降到 19 度，亮度約 4 等，要到沒有光害的地方找。那晚是新月，沒有月光干擾。",
       },
-      missions: {
-        title: "誰會去看它？",
-        text: "歐洲太空總署與日本合作的 <ramses>Ramses</ramses> 預定 2028 年春天發射，在它掠過地球前抵達，<assembly>2026 年 9 月組裝時已首次通電</assembly>。NASA 的 <apex>OSIRIS-APEX</apex> 已經在太空中，預定 2029 年 6 月抵達。",
-      },
     },
   },
   faq: {
@@ -146,7 +142,7 @@ export default {
     discovery: {
       question: "小行星是怎麼發現的？",
       answer:
-        "靠望遠鏡重複拍同一片天空。<search>每隔幾分鐘拍一張，比對後位置改變的就可能是小行星</search>。從太陽方向來的會被陽光蓋過，NASA 的 <surveyor>NEO Surveyor 太空望遠鏡</surveyor>能補上這個缺口，最快 2027 年 9 月發射。",
+        "靠望遠鏡重複拍同一片天空。<search>每隔幾分鐘拍一張，比對後位置改變的就可能是小行星</search>。從太陽方向來的會被陽光蓋過，NASA 的 <surveyor>NEO Surveyor 太空望遠鏡</surveyor>就是為了補上這個缺口而設計的。",
     },
     names: {
       question: "2026 YP2 這種名字是什麼意思？",

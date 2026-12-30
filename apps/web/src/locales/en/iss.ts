@@ -143,7 +143,7 @@ export default {
     crew: {
       question: "Who is on the space station now?",
       answer:
-        "As of December 30, 2026, there are 7 people, <nasa>the crew of Expedition 75, which lasts until spring 2027</nasa>: Pyotr Dubrov, Anna Kikina and Sergey Teteryatnikov from Russia, Anil Menon, Jessica Watkins and Luke Delaney from the United States, and Joshua Kutryk from Canada. Astronauts went outside three times, on December 24, 27 and 29, to <blog>replace a failed cooling pump</blog>.",
+        "Crews change every few months. To see who is on board now, open the first entry in <nasa>NASA's list of expeditions</nasa>.",
     },
     tiangong: {
       question: "Can you see China's Tiangong space station too?",
@@ -172,8 +172,7 @@ export default {
     },
     retirement: {
       question: "How long will the space station be used?",
-      answer:
-        "NASA's plan has been to use it until 2030. In December 2026, <senate>the US Congress passed a bill to extend that to September 2032</senate>; as of December 30 we found no report that the president had signed it. Under the current plan, a purpose-built spacecraft will then <nasa>push it into the atmosphere so that it comes down away from populated areas</nasa>.",
+      answer: "The date may still change. See <nasa>NASA's current plan</nasa>.",
     },
   },
   sources: {

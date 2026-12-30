@@ -94,7 +94,7 @@ function ProbeMarker({ probe: { id, sunDistanceKm, direction } }: { probe: Probe
         cy={y}
         r="4"
         strokeWidth="2"
-        className={cn("stroke-planet", PROBE_MISSIONS[id].isActive ? "fill-planet" : "fill-sky")}
+        className={cn("stroke-planet", PROBE_MISSIONS[id].isSilent ? "fill-sky" : "fill-planet")}
       />
     </>
   );

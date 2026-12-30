@@ -2,18 +2,15 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 
 import { CityPicker } from "@/components/city-picker";
-import { FutureMissions } from "@/components/future-missions";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
 import { getCountdownTarget } from "@/lib/launch-time";
 import { getLaunchSchedule } from "@/lib/launches.server";
-import { getFutureMissions } from "@/lib/missions/future-missions";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 
 import type { Route } from "./+types/route";
 import "@/locales/texts/cities";
-import "@/locales/texts/future-missions";
 import "@/locales/texts/launches";
 
 import { LaunchAnswer, MissingLaunches } from "./components/launch-answer";
@@ -23,8 +20,6 @@ import { LaunchList } from "./components/launch-list";
 import { LaunchSource } from "./components/launch-source";
 import { NextLaunchFacts } from "./components/next-launch-facts";
 import { RecentLaunches } from "./components/recent-launches";
-import { TaiwanSatellites } from "./components/taiwan-satellites";
-import { getTaiwanSatellite } from "./taiwan-satellite";
 import { useLaunchSchedule } from "./use-launch-schedule";
 
 export async function loader({ url }: Route.LoaderArgs) {
@@ -34,7 +29,6 @@ export async function loader({ url }: Route.LoaderArgs) {
     city,
     now,
     schedule: await getLaunchSchedule(now),
-    future: getFutureMissions("launches", now),
   };
 }
 
@@ -98,8 +92,6 @@ export default function Launches({ loaderData }: Route.ComponentProps) {
         <RecentLaunches launches={schedule.recent} city={city} />
       )}
       {later.length > 0 && <LaunchList launches={later} city={city} />}
-      <TaiwanSatellites satellite={getTaiwanSatellite(schedule, now)} city={city} />
-      <FutureMissions topic="launches" ids={loaderData.future} />
       <LaunchFaq />
       {schedule && <LaunchSource updatedAt={schedule.updatedAt} city={city} />}
     </div>

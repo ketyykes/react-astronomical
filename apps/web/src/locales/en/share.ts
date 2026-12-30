@@ -16,7 +16,7 @@ export default {
   },
   "stargazing-taiwan": {
     title: "Stargazing spots in Taiwan",
-    tagline: "Where the sky is clearest tonight, and whether you can get in.",
+    tagline: "Where there is the least cloud, tonight and the next two nights.",
   },
   sun: {
     title: "Sunrise and sunset",

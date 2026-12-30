@@ -19,7 +19,7 @@ export default {
     who: {
       question: "How many people have walked on the Moon, and which countries have landed there?",
       answer:
-        "<walked>Twelve people have walked on the Moon</walked>, all of them on the six Apollo landings from 1969 to 1972. Counting robotic missions, <nations>five countries have made soft landings: the Soviet Union, the United States, China, India and Japan</nations>. Private American companies have also landed a few times since 2024.",
+        "<walked>Twelve people have walked on the Moon</walked>, all of them on the six Apollo landings from 1969 to 1972. Counting robotic missions, as of the end of 2026, <nations>five countries have made soft landings: the Soviet Union, the United States, China, India and Japan</nations>. Private American companies have also landed a few times since 2024.",
     },
     nearSide: {
       question: "Why are most landing sites on the near side?",
@@ -35,11 +35,6 @@ export default {
       question: "Can you see the lunar landers with a telescope?",
       answer:
         "No. What is left of each lander is a few meters across at most, and the smallest thing the Hubble Space Telescope can make out on the Moon is <hubble>about 80 meters wide</hubble>. A backyard telescope falls far shorter. The photos that do show the landers come from <lro>LRO, which orbits the Moon</lro>.",
-    },
-    next: {
-      question: "When will people next land on the Moon?",
-      answer:
-        "NASA is aiming for <mission>early 2028</mission>, with Artemis IV. Before that, Artemis III is due to launch in 2027, but it will <program>only practice docking in Earth orbit</program>, not land. This was the schedule as of December 28, 2026, and it may change.",
     },
   },
   sources: {

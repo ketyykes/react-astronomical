@@ -138,7 +138,7 @@ export default {
     crew: {
       question: "現在太空站上有誰？",
       answer:
-        "到 2026 年 12 月 30 日，有 7 個人，<nasa>是第 75 遠征隊，任務到 2027 年春天</nasa>：俄羅斯的 Pyotr Dubrov、Anna Kikina 和 Sergey Teteryatnikov，美國的 Anil Menon、Jessica Watkins 和 Luke Delaney，以及加拿大的 Joshua Kutryk。12 月 24、27 和 29 日，太空人三次到太空站外，<blog>換好了故障的冷卻泵</blog>。",
+        "太空人每隔幾個月輪替一次。現在是哪些人，請看 <nasa>NASA 的遠征隊清單</nasa>（英文），點最上面的那一隊就有名單。",
     },
     tiangong: {
       question: "天宮太空站也看得到嗎？",
@@ -167,8 +167,7 @@ export default {
     },
     retirement: {
       question: "太空站會用到什麼時候？",
-      answer:
-        "NASA 原本計畫用到 2030 年。2026 年 12 月，<senate>美國國會通過法案，延長到 2032 年 9 月</senate>；到 12 月 30 日還查不到總統簽署的消息。目前的計畫是除役時由特製的太空船<nasa>把它推進大氣層，落在沒有人住的地方</nasa>。",
+      answer: "除役的時間還可能改，最新的計畫請看 <nasa>NASA 的說明</nasa>（英文）。",
     },
   },
   sources: {

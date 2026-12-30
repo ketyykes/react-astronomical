@@ -35,7 +35,7 @@ export default {
         "Every full and new moon of one year from 2026 to 2050, with time, lunar date and distance, and with supermoons, blue moons, the largest and smallest full moon, the Mid-Autumn Festival and eclipses marked.",
       sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       "sun-spots":
-        "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather. Use spot for a single place; there is no city parameter.",
+        "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather, closures or opening hours; each has the page of its managing authority. Use spot for a single place; there is no city parameter.",
       planets:
         "When and where to see each of the seven planets tonight or on any other night, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them, and the next nights when the Moon passes a planet.",
       "solar-system":
@@ -64,7 +64,7 @@ export default {
       stargazing:
         "Whether tonight and the next two nights are good for stargazing: rating, clearest time, dark hours, moonlight, and hourly cloud cover from sunset to sunrise. The cloud forecast is based on data from MET Norway (CC BY 4.0) and the ratings are ours. Light pollution and how clear the air is are not included.",
       "stargazing-spots":
-        "Rating, clearest period and average cloud cover for tonight and the next two nights at 16 stargazing spots in Taiwan, with night access, closures and the official page for each. The rating rules are the same as in stargazing. Light pollution is not compared.",
+        "Rating, clearest period and average cloud cover for tonight and the next two nights at 16 stargazing spots in Taiwan, with the page of the managing authority for each; opening hours and closures are not checked. The rating rules are the same as in stargazing. Light pollution is not compared.",
     },
   },
   parameters: {

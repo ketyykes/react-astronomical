@@ -2,7 +2,6 @@ import z from "zod";
 
 import { commonInput, defineResource, round, timeSchema } from "@/lib/agent/define-resource.server";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
-import { getSpotNotices } from "@/lib/sun-spots/notices";
 import { getNextDate, getSighting, SPOTS } from "@/lib/sun-spots/sightings.server";
 import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import resources from "@/locales/all.server";
@@ -14,7 +13,7 @@ export const sunSpots = defineResource({
   toolName: "get_sun_spots",
   title: "Sunrise and sunset spots in Taiwan",
   description:
-    "When the Sun can really be seen from popular sunrise and sunset spots in Taiwan, such as Alishan, Hehuanshan, Sun Moon Lake and Gaomei Wetlands, on any date from 1900 to 2100. Unlike ordinary sunrise times, it accounts for the mountains in front, the height of the viewpoint and the curvature of the Earth, so the Sun can appear an hour later than over a flat horizon. Use it for questions such as when sunrise is at Alishan or where to see the first sunrise of the year. Weather, nearby trees and buildings are not included.",
+    "When the Sun can really be seen from popular sunrise and sunset spots in Taiwan, such as Alishan, Hehuanshan, Sun Moon Lake and Gaomei Wetlands, on any date from 1900 to 2100. Unlike ordinary sunrise times, it accounts for the mountains in front, the height of the viewpoint and the curvature of the Earth, so the Sun can appear an hour later than over a flat horizon. Use it for questions such as when sunrise is at Alishan or where to see the first sunrise of the year. Weather, nearby trees and buildings, closures and opening hours are not included, so point people to officialUrl before they go.",
   input: z.strictObject({
     spot: z
       .enum(SUN_SPOTS.map(({ id }) => id))
@@ -59,16 +58,10 @@ export const sunSpots = defineResource({
           .string()
           .nullable()
           .describe("Mountain or island right next to the Sun at that time"),
-        notices: z
-          .array(
-            z.object({
-              text: z.string(),
-              access: z.enum(["open", "limited", "closed"]),
-              url: z.url(),
-            }),
-          )
+        officialUrl: z
+          .url()
           .describe(
-            "Known closures, traffic rules and opening hours on that date, checked on 2026-12-30 and not exhaustive. closed means the whole place is shut; limited means a permit is needed or it is not open at that hour. Never recommend a closed or limited place",
+            "Page of the managing authority; check it for closures, permits and opening hours",
           ),
       }),
     ),
@@ -111,11 +104,7 @@ export const sunSpots = defineResource({
           skylineAltitudeDegrees: round(sighting.altitude, 1),
           flatHorizonTime: toIso(sighting.flatTime),
           landmark: sighting.landmark && texts.landmarks[sighting.landmark],
-          notices: getSpotNotices(spot.id, sighting.date).map(({ id, access, source }) => ({
-            text: texts.notices[id].text.replaceAll(/<\/?official>/g, ""),
-            access,
-            url: source,
-          })),
+          officialUrl: spot.officialUrl,
         };
       }),
     };

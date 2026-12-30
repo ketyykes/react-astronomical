@@ -63,9 +63,9 @@ export default {
     name: "Curiosity",
     place: "Gale crater",
     summary:
-      "Showed that Gale crater once had conditions microbes could live in. It is now climbing Mount Sharp in the middle of the crater.",
+      "Showed that Gale crater once had conditions microbes could live in. It then set out to climb Mount Sharp in the middle of the crater.",
     status:
-      "Still working. On December 23, 2026 it passed Opportunity as the longest-operating spacecraft on another planet.",
+      "Still working as of December 2026. On December 23, 2026 it passed Opportunity as the longest-operating spacecraft on another planet.",
   },
   insight: {
     name: "InSight",
@@ -80,7 +80,7 @@ export default {
     summary:
       "Looks for signs of ancient life around an old river delta and collects rock samples. Its helicopter, Ingenuity, made the first powered flight on Mars.",
     status:
-      "Still working. In October 2026 it drove past Opportunity's distance record of 45.16 km.",
+      "Still working as of December 2026. In October 2026 it drove past Opportunity's distance record of 45.16 km.",
   },
   zhurong: {
     name: "Zhurong",

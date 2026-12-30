@@ -66,8 +66,7 @@ export default function StargazingSpots({ loaderData }: Route.ComponentProps) {
         </div>
         <SpotsAnswer nights={loaderData} />
       </div>
-      <SpotsList access="open" nights={loaderData} />
-      <SpotsList access="limited" nights={loaderData} />
+      <SpotsList nights={loaderData} />
       <FaqSection namespace="stargazing-spots" questions={QUESTIONS} />
       <SpotsSources />
     </div>

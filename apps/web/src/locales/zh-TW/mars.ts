@@ -117,26 +117,6 @@ export default {
     magnitude: "亮度（星等）",
     diameter: "視直徑（角秒）",
   },
-  missions: {
-    title: "現在誰在火星？",
-    note: "2026年12月30日查證。",
-    enroute: {
-      title: "正在飛去的",
-      text: "日本的<mmx>火星衛星探測計畫（MMX）在 2026年10月20日發射</mmx>，<mmxPlan>2027年8月抵達</mmxPlan>，要到火衛一採樣，<mmxReturn>2031 年送回地球</mmxReturn>。美國的兩艘<escapade>ESCAPADE 在 2027年9月7日和 9 日進入火星軌道</escapade>，研究太陽風怎麼剝走火星的大氣。",
-    },
-    surface: {
-      title: "在地面工作的",
-      text: "兩輛 NASA 的火星車。<curiosity>好奇號在 2026年12月23日成為在火星地表工作最久的任務</curiosity>；<perseverance>毅力號無線電故障後，12 月已恢復科學工作</perseverance>。它們拍的照片傳回來就會公開，可以看<curiosityPhotos>好奇號</curiosityPhotos>和<perseverancePhotos>毅力號</perseverancePhotos>的最新照片（NASA 網站，英文）。",
-    },
-    orbit: {
-      title: "在軌道上的",
-      text: "NASA 的<mro>火星偵察軌道器</mro>、歐洲的<express>火星快車號</express>和<tgo>微量氣體軌道器</tgo>，以及阿聯的<hope>希望號</hope>。中國的天問一號查不到最近的官方消息；業餘電台<tianwen>在 2026年8月收到它像是進入安全模式的訊號，之後恢復正常</tianwen>。",
-    },
-    ended: {
-      title: "2026 年結束的",
-      text: "NASA 的<odyssey>奧德賽號在 12月7日結束任務</odyssey>，工作了 25 年；<maven>MAVEN 在 2025年12月失聯，2026年6月宣布結束</maven>。",
-    },
-  },
   windows: {
     title: "下一次適合出發去火星是什麼時候？",
     note: "地球繞太陽一圈約 365 天，火星約 687 天。要省燃料，得等兩顆行星排到適合的相對位置，這樣的機會大約每 26 個月一次，叫做發射窗口。",
@@ -192,7 +172,7 @@ export default {
     visited: {
       question: "人類去過火星嗎？",
       answer:
-        "人類還沒有去過火星，到目前為止登陸火星的<robots>都是機器</robots>。人類離地球最遠的紀錄，是 2026 年 4 月阿提米絲二號飛掠月球時的<record>約 40.7 萬公里</record>，還不到火星最近時距離的 1%。NASA 的目標是<plan>最快在 2030 年代</plan>把太空人送上火星。",
+        "人類還沒有去過火星，到目前為止登陸火星的<robots>都是機器</robots>。2026 年 4 月阿提米絲二號載人飛掠月球，<record>離地球約 40.7 萬公里</record>，還不到火星最近時距離的 1%。",
     },
     duration: {
       question: "去火星要多久？",

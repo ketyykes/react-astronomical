@@ -1749,13 +1749,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     text: {
       "zh-TW": {
         title: "日本發射火星衛星探測器 MMX",
-        description:
-          "它的目標是從火衛一採集樣本，預定 2031 年帶回地球。發射時日本已是 10 月 20 日清晨。",
+        description: "它的目標是從火衛一採集樣本，帶回地球。發射時日本已是 10 月 20 日清晨。",
       },
       en: {
         title: "Japan launches MMX to the moons of Mars",
         description:
-          "It aims to collect a sample from Phobos and bring it back in 2031. It was already early morning on October 20 in Japan.",
+          "It aims to collect a sample from Phobos and bring it back to Earth. It was already early morning on October 20 in Japan.",
       },
     },
   },

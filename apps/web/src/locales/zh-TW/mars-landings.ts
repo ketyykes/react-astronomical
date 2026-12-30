@@ -8,7 +8,7 @@ export default {
   title: "火星登陸地點",
   link: "看每一次登陸火星的地點",
   answer:
-    "截至 {{date}}，共有 {{count}} 次任務在火星上軟著陸，其中{{silent}}著陸後就失去聯絡。目前仍在運作的是{{active}}。最近一次著陸是 {{latestDate}}的{{latest}}。",
+    "截至 {{date}}，共有 {{count}} 次任務在火星上軟著陸，其中{{silent}}著陸後就失去聯絡，{{active}}仍在運作。最近一次著陸是 {{latestDate}}的{{latest}}。",
   scope: "軟著陸是指減速後才接觸地面，在降落途中墜毀或失聯的任務不列入。",
   list: "火星登陸任務",
   faq: {

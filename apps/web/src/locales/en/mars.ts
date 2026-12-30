@@ -119,26 +119,6 @@ export default {
     magnitude: "Magnitude",
     diameter: "Diameter (arcsec)",
   },
-  missions: {
-    title: "What is at Mars now?",
-    note: "Checked on December 30, 2026.",
-    enroute: {
-      title: "On the way",
-      text: "Japan's <mmx>Martian Moons eXploration (MMX) launched on October 20, 2026</mmx>. It <mmxPlan>arrives in August 2027</mmxPlan> to collect samples from the moon Phobos and <mmxReturn>return them to Earth in 2031</mmxReturn>. NASA's two <escapade>ESCAPADE spacecraft enter Mars orbit on September 7 and 9, 2027</escapade>, to study how the solar wind strips away the atmosphere.",
-    },
-    surface: {
-      title: "On the ground",
-      text: "Two NASA rovers. <curiosity>On December 23, 2026, Curiosity became the longest-operating mission on the surface of Mars</curiosity>, and <perseverance>Perseverance went back to science in December after a radio fault</perseverance>. Their pictures are published as they arrive: see the latest from <curiosityPhotos>Curiosity</curiosityPhotos> and <perseverancePhotos>Perseverance</perseverancePhotos> on NASA's website.",
-    },
-    orbit: {
-      title: "In orbit",
-      text: "NASA's <mro>Mars Reconnaissance Orbiter</mro>, Europe's <express>Mars Express</express> and <tgo>Trace Gas Orbiter</tgo>, and the UAE's <hope>Hope</hope>. We found no recent official news of China's Tianwen-1; amateur radio stations <tianwen>picked up what looked like a safe mode signal in August 2026, followed by normal telemetry</tianwen>.",
-    },
-    ended: {
-      title: "Ended in 2026",
-      text: "NASA's <odyssey>Mars Odyssey ended on December 7</odyssey> after 25 years of work. <maven>MAVEN went silent in December 2025 and was declared over in June 2026</maven>.",
-    },
-  },
   windows: {
     title: "When is the next good time to leave for Mars?",
     note: "Earth takes about 365 days to orbit the Sun and Mars about 687. Saving fuel means waiting until the two planets line up the right way. That chance, called a launch window, comes about every 26 months.",
@@ -193,7 +173,7 @@ export default {
     visited: {
       question: "Has anyone been to Mars?",
       answer:
-        "No one has been to Mars. Everything that has landed there so far has been <robots>a robot</robots>. The farthest people have ever been from Earth is <record>about 407,000 km</record>, when Artemis II flew past the Moon in April 2026. That is less than 1% of the distance to Mars at its closest. NASA aims to send astronauts to Mars <plan>as early as the 2030s</plan>.",
+        "No one has been to Mars. Everything that has landed there so far has been <robots>a robot</robots>. When Artemis II carried people past the Moon in April 2026, they were <record>about 407,000 km from Earth</record>, less than 1% of the distance to Mars at its closest.",
     },
     duration: {
       question: "How long does it take to get to Mars?",

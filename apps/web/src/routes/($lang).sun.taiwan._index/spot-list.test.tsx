@@ -77,13 +77,11 @@ test("list_answers_who_sees_it_first", async () => {
   const { getText } = await render("2026-12-29T16:00:00+08:00", { date: "2027-01-01" });
 
   expect(getText("spots-answer")).toBe(
-    "2027年1月1日最早看得到日出的，山上是玉山，06:27；平地是蘭嶼，06:32。 雲量預報要到大約兩天前才有。 這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 07:05 才看得到太陽，比平坦的地平線晚 26 分鐘。",
+    "2027年1月1日最早看得到日出的，山上是玉山，06:27；平地是蘭嶼，06:32。 雲量預報要到大約兩天前才有。 這裡的時刻算進了前方的山，所以常比新聞寫的晚。例如阿里山要到 07:05 才看得到太陽，比平坦的地平線晚 26 分鐘。 出發前請先看官方公告，連結在每個地點的專頁。",
   );
 
   const sunrise = getText("spots-sunrise");
-  expect(sunrise).toMatch(
-    /^06:27 玉山 主峰山頂 東南方 114 度 站得高，早 11 分鐘 要先申請才能上山；3 月底前要有雪攀裝備 06:32 蘭嶼 /,
-  );
+  expect(sunrise).toMatch(/^06:27 玉山 主峰山頂 東南方 114 度 站得高，早 11 分鐘 06:32 蘭嶼 /);
   expect(sunrise).toMatch(/07:05 阿里山 祝山觀日平台 東南方 11[78] 度 被擋住，晚 26 分鐘/);
   expect(sunrise).toMatch(/07:38 日月潭 朝霧碼頭 東南方 12\d 度 被擋住，晚 59 分鐘$/);
   expect(sunrise).toContain("三仙台 遊憩區海邊 東南方 115 度 和平地差不多");
@@ -167,10 +165,9 @@ test("list_is_available_in_english", async () => {
 
 test("list_shows_where_the_sky_is_clearest", async () => {
   const now = "2026-12-30T18:00:00+08:00";
-  // 三貂角封閉、玉山要先申請，再晴也不推薦
   const clear = await render(now, {
     date: NEW_YEAR,
-    forecasts: createForecasts({ sandiaojiao: 0, yushan: 0, alishan: 0, erliao: 12, wuling: 32 }),
+    forecasts: createForecasts({ alishan: 0, erliao: 12, wuling: 32 }),
   });
   expect(clear.getText("spots-answer")).toContain(
     "那時候雲最少的是阿里山（0%）、二寮（12%），看得到太陽的機會很大。 雲量是 12月30日 17:23 更新的預報。",
@@ -185,9 +182,9 @@ test("list_shows_where_the_sky_is_clearest", async () => {
   const overcast = await render(now, { date: NEW_YEAR, forecasts: createForecasts({}) });
   expect(overcast.getText("spots-answer")).toContain("有預報的地點都是陰天，可能看不到太陽。");
 
-  // 太陽已經出來的不推薦；綠島的朝日溫泉清晨不開放
+  // 太陽已經出來的不比較
   const morning = await render("2027-01-01T07:00:00+08:00", {
-    forecasts: createForecasts({ longpan: 0, ludao: 0, wuling: 20 }),
+    forecasts: createForecasts({ longpan: 0, wuling: 20 }),
   });
   expect(morning.getText("spots-answer")).toContain("那時候雲最少的是武嶺（20%），");
 
@@ -198,24 +195,13 @@ test("list_shows_where_the_sky_is_clearest", async () => {
   expect((await render(now, { date: "2026-12-01" })).getText("spots-answer")).not.toContain("雲");
 });
 
-test("list_marks_closed_and_restricted_spots", async () => {
-  const { getText } = await render("2026-12-30T18:00:00+08:00", {
-    date: NEW_YEAR,
-    forecasts: createForecasts({}, 5),
-  });
-  const sunrise = getText("spots-sunrise");
-  expect(sunrise).toMatch(/三貂角 燈塔旁 [^:]*封閉，預計到 2027 年 8 月 1 日/);
-  expect(sunrise).not.toMatch(/三貂角 燈塔旁 [^:]*雲量/);
-  expect(sunrise).toMatch(
-    /武嶺 [^:]*結冰或積雪時，清晨可能封路；1 月 1 到 4 日可能降雪；假日 0 到 8 時高乘載管制/,
-  );
-  expect(sunrise).toMatch(/太平山 [^:]*元旦凌晨 3 點開園/);
-
-  expect(sunrise).toMatch(/綠島 [^:]*朝日溫泉清晨不開放/);
-  expect(sunrise).toMatch(/阿里山 [^;]*觀日列車首班凌晨 2:50/);
-
-  // 過期後不再顯示
-  const later = (await render("2027-08-02T12:00:00+08:00")).getText("spots-sunrise");
-  expect(later).not.toContain("封閉，預計到");
-  expect(later).not.toContain("結冰或積雪時");
+test("list_leaves_closures_to_the_official_pages", async () => {
+  for (const [now, date] of [
+    ["2026-12-30T18:00:00+08:00", NEW_YEAR],
+    ["2027-08-02T12:00:00+08:00", null],
+  ] as const) {
+    const { text } = await render(now, { date, forecasts: createForecasts({}, 5) });
+    expect(text).toContain("出發前請先看官方公告");
+    expect(text).not.toMatch(/預計到|封路|開園|管制資訊|要先申請|查證過/);
+  }
 });

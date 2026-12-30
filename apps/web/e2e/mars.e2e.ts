@@ -312,12 +312,5 @@ test("mars_page_answers_when_to_look", async ({ page }) => {
     "/planets?city=tokyo",
   );
 
-  const missions = page.getByRole("region", { name: "現在誰在火星？" });
-  for (const group of ["正在飛去的", "在地面工作的", "在軌道上的", "2026 年結束的"]) {
-    await expect(missions.getByText(group, { exact: true })).toBeVisible();
-  }
-  for (const link of await missions.getByRole("link").all()) {
-    await expect(link).toHaveAttribute("href", /^https:/);
-  }
   await expect(page.getByRole("img", { name: /^整顆火星/ })).toBeVisible();
 });
