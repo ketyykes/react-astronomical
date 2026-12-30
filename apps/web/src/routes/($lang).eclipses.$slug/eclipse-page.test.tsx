@@ -71,6 +71,11 @@ test("safety_follows_visibility", () => {
     expect(text).toContain("ISO 12312-2");
   }
 
+  // 看得到全食的城市，說明只有那幾分鐘例外
+  expect(render("total-solar-eclipse-2028-07-22", "sydney").text).toContain(
+    "除了太陽完全被遮住的那幾分鐘，都不可以直接用眼睛看太陽",
+  );
+
   const lunar = render("total-lunar-eclipse-2028-12-31", "taipei");
   expect(lunar.text).not.toContain(reminder);
   expect(lunar.text).toContain("肉眼");

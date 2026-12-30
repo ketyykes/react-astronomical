@@ -192,11 +192,10 @@ describe("公開 API", () => {
       (await (await loader(createArgs("eclipses", `?city=${city}`))).json()).data;
     expect((await load("sydney")).nextTotalSolar).toEqual({
       time: "2028-07-22T14:01:24+10:00",
-      isCertain: true,
       id: "total-solar-eclipse-2028-07-22",
     });
     expect(await load("taipei")).toMatchObject({ nextTotalSolar: null, nextAnnularSolar: null });
-    expect((await load("london")).nextTotalSolar).toMatchObject({ isCertain: false, id: null });
+    expect((await load("new-york")).nextTotalSolar).toMatchObject({ id: null });
   });
 
   test("eclipses_endpoint_lists_path_regions", async () => {

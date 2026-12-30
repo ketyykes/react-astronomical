@@ -5,6 +5,7 @@ import { formatDuration } from "@/lib/eclipse-format";
 import type { TotalityCity } from "@/lib/eclipse-map/totality-cities.server";
 
 import { LocalTime } from "./local-time";
+import { SafetyLink } from "./safety-link";
 
 /** 全食帶裡的主要城市：幾點、全食多久、太陽多高 */
 export function TotalityTable({ cities }: { cities: TotalityCity[] }) {
@@ -16,10 +17,10 @@ export function TotalityTable({ cities }: { cities: TotalityCity[] }) {
       <div className="relative -m-1 overflow-x-auto p-1">
         <table
           aria-label={t("detail.totality.title")}
-          className="w-full text-left tabular-nums max-sm:text-sm"
+          className="w-full text-left tabular-nums max-sm:text-sm max-[22.4rem]:text-xs"
         >
           <thead className="text-xs text-muted-foreground sm:text-sm">
-            <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">
+            <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-2 sm:*:not-last:pr-3">
               <th scope="col">{t("detail.totality.city")}</th>
               <th scope="col">{t("detail.totality.time")}</th>
               <th scope="col">{t("detail.totality.duration")}</th>
@@ -30,7 +31,10 @@ export function TotalityTable({ cities }: { cities: TotalityCity[] }) {
           </thead>
           <tbody>
             {cities.map(({ id, timeZone, time, durationSeconds, altitude }) => (
-              <tr key={id} className="border-b *:py-3 *:align-baseline *:not-last:pr-3">
+              <tr
+                key={id}
+                className="border-b *:py-3 *:align-baseline *:not-last:pr-2 sm:*:not-last:pr-3"
+              >
                 <th scope="row" className="font-bold">
                   {t(`detail.totality.names.${id}`)}
                 </th>
@@ -44,6 +48,7 @@ export function TotalityTable({ cities }: { cities: TotalityCity[] }) {
           </tbody>
         </table>
       </div>
+      <SafetyLink i18nKey="detail.totality.safety" className="mt-4 text-sm leading-relaxed" />
     </ContentSection>
   );
 }

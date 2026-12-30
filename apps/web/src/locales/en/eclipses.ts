@@ -87,22 +87,16 @@ export default {
   },
   central: {
     title: "When can {{city}} see a total solar eclipse?",
-    note: "Worked out only as far as the year 2200. Beyond that, Earth's rotation is hard to predict, and the path of totality could shift a long way.",
+    note: "Worked out only as far as the year 2100. Beyond that, Earth's rotation is hard to predict, and the path of totality could shift a long way.",
     next: {
       total: "The next total solar eclipse visible from {{city}} is on <event>{{date}}</event>.",
       annular:
         "The next annular solar eclipse visible from {{city}} is on <event>{{date}}</event>.",
     },
     none: {
-      total: "{{city}} will not see a total solar eclipse before the year 2200, only partial ones.",
-      annular:
-        "No annular solar eclipse has its path of annularity over {{city}} before the year 2200.",
-    },
-    edge: {
-      total:
-        "On {{date}}, the edge of the path of totality passes close to {{city}}. Whether the city sees a total eclipse or just misses it depends on how fast Earth is rotating by then, so it cannot be settled yet.",
-      annular:
-        "On {{date}}, the edge of the path of annularity passes close to {{city}}. Whether the city sees the full ring or just misses it depends on how fast Earth is rotating by then, so it cannot be settled yet.",
+      total: "{{city}} will not see a total solar eclipse between now and the year 2100.",
+      annular: "{{city}} will not see an annular solar eclipse between now and the year 2100.",
+      both: "Between now and the year 2100, {{city}} will see only partial solar eclipses, with no total or annular one.",
     },
     taiwan:
       "In Taiwan, the nearest chance is April 11, 2070: Cape Eluanbi and Orchid Island see a total eclipse, while {{city}} sees a partial one with about {{percent}}% of the Sun covered.",
@@ -237,6 +231,8 @@ export default {
     solarSafety: {
       reminder:
         "Never look at the Sun without eclipse glasses. <safety>How to protect your eyes</safety>",
+      reminderTotal:
+        "Except for the few minutes when the Sun is completely covered, never look at it without eclipse glasses. <safety>How to protect your eyes</safety>",
       title: "Protect your eyes",
       rule: "Always watch a solar eclipse through eclipse glasses that meet the ISO 12312-2 standard, or indirectly by projection.",
       exception: {
@@ -427,6 +423,8 @@ export default {
       city: "Place",
       time: "Local time",
       duration: "Totality",
+      safety:
+        "Bring eclipse glasses if you travel there: it is safe to look directly only during the few minutes when the Sun is completely covered. <safety>How to protect your eyes</safety>",
       names: {
         cadiz: "Cádiz, Spain",
         malaga: "Málaga, Spain",

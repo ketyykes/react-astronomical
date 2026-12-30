@@ -63,7 +63,7 @@ test("list_shows_visible_by_default", () => {
 test("city_total_eclipse_is_answered", () => {
   const taipei = render().text;
   expect(taipei).toContain("台北什麼時候看得到日全食？");
-  expect(taipei).toContain("2200 年以前，台北都看不到日全食，只看得到日偏食。");
+  expect(taipei).toContain("從現在到 2100 年，台北都看不到日全食和日環食，只看得到日偏食。");
   expect(taipei).toContain(
     "2070 年 4 月 11 日：鵝鑾鼻和蘭嶼看得到日全食，台北看到的是遮住約 93% 的日偏食。",
   );
@@ -73,8 +73,15 @@ test("city_total_eclipse_is_answered", () => {
   expect(sydney.html).toContain('href="/eclipses/total-solar-eclipse-2028-07-22?city=sydney"');
   expect(sydney.text).not.toContain("鵝鑾鼻");
 
-  // 界線附近不說死
-  expect(render("city=london").text).toMatch(/2151年6月14日的日全食，.*倫敦.*還無法確定。/);
+  // 只有其中一種時，兩句各自成立
+  const newYork = render("city=new-york").text;
+  expect(newYork).toMatch(/紐約下一次看得到日全食是 2079年5月1日 。/);
+  expect(newYork).toContain("從現在到 2100 年，紐約都看不到日環食。");
+  vi.setSystemTime(new Date("2030-12-01T00:00:00Z"));
+  const later = render("city=sydney").text;
+  expect(later).toContain("從現在到 2100 年，雪梨都看不到日全食。");
+  expect(later).toMatch(/雪梨下一次看得到日環食是 2089年4月11日 。/);
+  vi.setSystemTime(new Date("2026-12-30T04:00:00Z"));
   expect(render("city=new-york", "en").text).toMatch(
     /The next total solar eclipse visible from New York is on May 1, 2079/,
   );

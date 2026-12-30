@@ -31,13 +31,14 @@ export function PlaceView({
   const view = local.kind === "none" ? null : local;
 
   // 全食或環食階段中太陽在地平線上的秒數
-  const fullSeconds =
+  let fullSeconds =
     view?.totalBegin && view.totalEnd
       ? (Math.min(view.totalEnd, view.visibleEnd) - Math.max(view.totalBegin, view.visibleBegin)) /
         1000
       : 0;
 
-  // 所選城市沿用頁面上方的時刻，避免四捨五入後差一分鐘
+  // 所選城市沿用頁面上方的時刻與長度，避免四捨五入後差一點
+  if (isCity && cityView) fullSeconds = cityView.fullSeconds;
   const times =
     isCity && cityView
       ? cityView

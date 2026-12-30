@@ -2,9 +2,11 @@ import { Observer, SearchLocalSolarEclipse } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
 import { CITIES, resolveCity } from "@/lib/cities";
+import { getFullSeconds } from "@/lib/eclipse-format";
 import { getTotalityCities } from "@/lib/eclipse-map/totality-cities.server";
 
 import { getNextCentralEclipses, TAIWAN_TOTAL_ECLIPSE } from "./central-eclipses.server";
+import { findEclipse } from "./eclipses.server";
 
 const NOW = new Date("2026-12-30T00:00:00Z");
 
@@ -17,14 +19,13 @@ test("next_total_eclipse_by_city", () => {
   const getNext = (id: string, now = NOW) => getNextCentralEclipses(now, resolveCity(id));
   expect(getNext("sydney").total).toEqual({
     time: new Date("2028-07-22T04:01:24Z"),
-    isCertain: true,
     slug: "total-solar-eclipse-2028-07-22",
   });
-  // 看過之後改列下一次
+  // 當天結束之前仍是這一次，之後改列下一次
+  expect(getNext("sydney", new Date("2028-07-22T05:00:00Z")).total).not.toBeNull();
   expect(getNext("sydney", new Date("2028-08-01T00:00:00Z")).total).toBeNull();
-  expect(getNext("new-york").total).toMatchObject({ isCertain: true, slug: null });
-  // 2151 年的界線剛好在倫敦附近
-  expect(getNext("london").total?.isCertain).toBe(false);
+  expect(getNext("new-york").total).toMatchObject({ slug: null });
+  expect(getNext("london")).toMatchObject({ total: null, annular: null });
   expect(getNext("taipei")).toMatchObject({ total: null, annular: null });
   expect(getNext("tokyo")).toEqual({ total: null, annular: null, taiwanObscuration: null });
 
@@ -32,7 +33,7 @@ test("next_total_eclipse_by_city", () => {
   for (const city of CITIES) {
     const { total, annular } = getNext(city.id);
     for (const [kind, next] of Object.entries({ total, annular })) {
-      if (!next?.isCertain) continue;
+      if (!next) continue;
       const found = search(next.time.toISOString(), city.latitude, city.longitude);
       expect(found.kind, city.id).toBe(kind);
       expect(Math.abs(found.peak.time.date.getTime() - next.time.getTime())).toBeLessThan(1000);
@@ -69,6 +70,12 @@ test("totality_cities_match_nasa", () => {
   // NASA 路徑表的中心線在這附近是 6 分 23 秒，路克索略偏離中心線
   expect(luxor.durationSeconds).toBeGreaterThan(375);
   expect(luxor.durationSeconds).toBeLessThan(384);
+
+  // 雪梨和專頁開頭的長度相同
+  const sydney = findEclipse("total-solar-eclipse-2028-07-22")!.cities.sydney!;
+  expect(find("total-solar-eclipse-2028-07-22", "sydney").durationSeconds).toBe(
+    getFullSeconds(sydney as Parameters<typeof getFullSeconds>[0], sydney),
+  );
 
   for (const [slug, count] of [
     ["total-solar-eclipse-2027-08-02", 10],
