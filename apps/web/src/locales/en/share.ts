@@ -26,6 +26,10 @@ export default {
     title: "Sunrise and sunset spots in Taiwan",
     tagline: "When the Sun really appears, with the mountains in front taken into account.",
   },
+  "sun-street-sunsets": {
+    title: "When the Sun sets down the street",
+    tagline: "Dates and times for 8 streets in Taiwan, in any year.",
+  },
   constellations: {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",

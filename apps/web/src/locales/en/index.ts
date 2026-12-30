@@ -38,6 +38,7 @@ import solarSystem from "./solar-system";
 import starGuide from "./star-guide";
 import stargazing from "./stargazing";
 import stargazingSpots from "./stargazing-spots";
+import streetSunsets from "./street-sunsets";
 import sun from "./sun";
 import sunSpots from "./sun-spots";
 import timeDilation from "./time-dilation";
@@ -87,6 +88,7 @@ export default {
   stargazing,
   "stargazing-spots": stargazingSpots,
   sun,
+  "street-sunsets": streetSunsets,
   "sun-spots": sunSpots,
   "time-dilation": timeDilation,
   tonight,

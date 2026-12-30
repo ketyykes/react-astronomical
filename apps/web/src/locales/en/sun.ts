@@ -39,6 +39,7 @@ export default {
       "In the evening, golden hour is from {{golden}} to {{blue}}, followed by blue hour until {{civil}}. It gets dark at {{dusk}}, but never fully dark that night.",
   },
   spots: "Where to watch sunrise and sunset in Taiwan",
+  streets: "When the Sun next sets down a street",
   duration: {
     both: "{{hours}} h {{minutes}} min",
     hours: "{{hours}} h",

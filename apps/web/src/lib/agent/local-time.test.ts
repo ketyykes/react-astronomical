@@ -83,6 +83,7 @@ describe("API 的時刻", () => {
       aurora: { place: "fairbanks" },
       "sun-spots": { spot: "alishan" },
       "stargazing-spots": { spot: "tataka" },
+      "street-sunsets": {},
     };
     for (const { slug, example } of AGENT_RESOURCES) {
       const location = locations[slug] ?? { city: "new-york" };

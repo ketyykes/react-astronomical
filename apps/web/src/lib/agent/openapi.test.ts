@@ -18,6 +18,7 @@ const ENDPOINTS = {
   "full-moons": "get_full_moons",
   sun: "get_sun_times",
   "sun-spots": "get_sun_spots",
+  "street-sunsets": "get_street_sunsets",
   planets: "get_planets",
   "solar-system": "get_solar_system",
   asteroids: "get_asteroid_approaches",
@@ -47,11 +48,12 @@ const CITY: LocationParameter = {
   ids: CITIES.map(({ id }) => id),
   default: "taipei",
 };
-// 不以城市選擇地點的資源；看日出日落的地點省略時列出全部，沒有預設值
-const LOCATIONS: Record<string, LocationParameter> = {
+// 不以城市選擇地點的資源；看日出日落的地點省略時列出全部，沒有預設值；懸日的街道一律全部列出，沒有地點參數
+const LOCATIONS: Record<string, LocationParameter | null> = {
   aurora: { name: "place", ids: AURORA_PLACES.map(({ id }) => id), default: "yellowknife" },
   "sun-spots": { name: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
   "stargazing-spots": { name: "spot", ids: STARGAZING_SPOTS.map(({ id }) => id) },
+  "street-sunsets": null,
 };
 
 test("openapi_lists_all_resources", async () => {
@@ -84,14 +86,17 @@ test("openapi_lists_all_resources", async () => {
     expect(get.description, slug).toBeTruthy();
 
     // 除了生日的日期，參數都有預設值或可省略，並列出可用的值
-    const { name, ids, ...defaults } = LOCATIONS[slug] ?? CITY;
-    expect(get.parameters, slug).toContainEqual({
-      name,
-      in: "query",
-      required: false,
-      description: expect.stringMatching(/./),
-      schema: { type: "string", enum: ids, ...defaults },
-    });
+    const location = slug in LOCATIONS ? LOCATIONS[slug] : CITY;
+    if (location) {
+      const { name, ids, ...defaults } = location;
+      expect(get.parameters, slug).toContainEqual({
+        name,
+        in: "query",
+        required: false,
+        description: expect.stringMatching(/./),
+        schema: { type: "string", enum: ids, ...defaults },
+      });
+    }
     for (const parameter of get.parameters) {
       const required = slug === "birthday" && parameter.name === "date";
       expect(parameter, slug).toMatchObject({ in: "query", required });
@@ -133,6 +138,7 @@ test("openapi_lists_all_resources", async () => {
   expect(getParameterNames("full-moons")).toEqual(["city", "lang", "year"]);
   expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
   expect(getParameterNames("constellations")).toEqual(["city", "lang", "date", "id"]);
+  expect(getParameterNames("street-sunsets")).toEqual(["year", "lang"]);
   expect(getParameterNames("aurora")).toEqual(["place", "lang"]);
   expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
 });

@@ -235,6 +235,15 @@ const FIGURES: Record<PagePath, Figure> = {
       return chart.outerHTML;
     },
   },
+  "/sun/street-sunsets": {
+    isFullBleed: true,
+    render: () => {
+      const chart = document.querySelector("main figure svg")!;
+      chart.setAttribute("preserveAspectRatio", "xMidYMax slice");
+      chart.setAttribute("class", "size-full bg-sky");
+      return chart.outerHTML;
+    },
+  },
   "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
     render: () => {

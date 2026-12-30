@@ -17,6 +17,7 @@ export const PUBLIC_PAGES = [
   { path: "/stargazing/taiwan", namespace: "stargazing-spots" },
   { path: "/sun", namespace: "sun" },
   { path: "/sun/taiwan", namespace: "sun-spots" },
+  { path: "/sun/street-sunsets", namespace: "street-sunsets" },
   { path: "/constellations", namespace: "constellations" },
   { path: "/milky-way", namespace: "milky-way" },
   // 會轉到現在的年份；sitemap 改列每一年的頁面

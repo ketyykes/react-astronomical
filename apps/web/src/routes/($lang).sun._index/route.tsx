@@ -48,6 +48,9 @@ export function shouldRevalidate({
   return !isSamePage && defaultShouldRevalidate;
 }
 
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const { common, sun } = resources[locale];
@@ -119,12 +122,17 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
           />
           <SunAnswer day={day} city={city} now={currentTime} />
           {city.timeZone === TAIWAN_TIME_ZONE && (
-            <Link
-              to={getCityPath(`/sun/taiwan${currentTime === null ? `?date=${date}` : ""}`)}
-              className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-            >
-              {t("spots")}
-            </Link>
+            <div className="flex flex-wrap gap-x-6">
+              <Link
+                to={getCityPath(`/sun/taiwan${currentTime === null ? `?date=${date}` : ""}`)}
+                className={LINK_CLASS}
+              >
+                {t("spots")}
+              </Link>
+              <Link to={getCityPath("/sun/street-sunsets")} className={LINK_CLASS}>
+                {t("streets")}
+              </Link>
+            </div>
           )}
         </div>
         <SunPathFigure day={day} extremes={year.extremes} city={city} now={currentTime} />

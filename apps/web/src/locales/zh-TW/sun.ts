@@ -43,6 +43,7 @@ export default {
       "傍晚 {{golden}} 到 {{blue}} 是黃金時刻，接著到 {{civil}} 是藍調時刻。{{dusk}} 天黑，但整夜都不會全黑。",
   },
   spots: "台灣看日出、日落的地點，幾點看得到太陽",
+  streets: "下一次懸日是哪天",
   duration: {
     both: "{{hours}} 小時 {{minutes}} 分",
     hours: "{{hours}} 小時",

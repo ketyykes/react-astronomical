@@ -11,6 +11,7 @@ const PAGES = [
   "/moon",
   "/sun",
   "/sun/taiwan",
+  "/sun/street-sunsets",
   "/constellations",
   "/iss",
   "/milky-way",

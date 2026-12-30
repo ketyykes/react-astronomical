@@ -36,6 +36,8 @@ export default {
       sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun, plus the length of the noon shadow, the days it is shortest, and the current and next of the 24 solar terms. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       "sun-spots":
         "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather, closures or opening hours; each has an official page. Use spot for a single place; there is no city parameter.",
+      "street-sunsets":
+        "The days on which the setting Sun lines up with 8 streets in Taiwan in any year from 2025 to 2050: two events of three days per street, with times and the direction of the street. Calculated from the position of the Sun; the dates match the Central Weather Administration forecasts for 2025 to 2027 and may differ by one day in other years. The weather is not included. There is no city parameter.",
       planets:
         "When and where to see each of the seven planets tonight or on any other night, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them, the next nights when the Moon passes a planet, and planetary alignments up to 2035 (periods when four or more naked-eye planets are up at once, and the next time all five are).",
       "solar-system":
@@ -82,14 +84,14 @@ export default {
       month:
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the month of date, or the current month in the city without a date.",
       time: "Time for sky as HH:MM on a 24-hour clock. Use it with date; the default is 21:00.",
-      year: "Year for full-moons, from 2026 to 2050. The default is the current year in the city.",
+      year: "Year for full-moons, from 2026 to 2050. The default is the current year in the city. For street-sunsets, from 2025 to 2050, defaulting to the year of the next event.",
       date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon, planets and constellations it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For sky it is the date of the moment, defaulting to now. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {
     title: "Response format",
     success:
-      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (the selected place's for the aurora, and Taiwan time for sun-spots) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
+      "On success, <code>data</code> holds the data and <code>meta</code> holds the time it was generated, the matching web page and the sources. Times in <code>data</code> are ISO 8601 in the selected city's local time (the selected place's for the aurora, and Taiwan time for sun-spots and street-sunsets) with the UTC offset, such as <code>2026-12-28T18:06:51+09:00</code>, so you can quote them as they are. Launch times known only to the day are the exception and stay in UTC (<code>+00:00</code>).",
     error:
       "On failure there is only <code>error</code>, with a code, a message and details. Invalid parameters return 400, an unknown endpoint 404 and a failed calculation 500. If the external source for launches, the space station, the aurora, asteroids or clouds has no data for now, you get 503 with a <code>Retry-After</code> header in seconds, which does not mean there are no launches, passes, auroras, asteroids or clouds. The aurora has three sources: if only some of them fail you still get 200, with <code>null</code> for what is missing.",
     example: "A 400 error",

@@ -21,6 +21,7 @@ import { sky } from "@/lib/agent/resources/sky.server";
 import { solarSystem } from "@/lib/agent/resources/solar-system.server";
 import { stargazingSpots } from "@/lib/agent/resources/stargazing-spots.server";
 import { stargazing } from "@/lib/agent/resources/stargazing.server";
+import { streetSunsets } from "@/lib/agent/resources/street-sunsets.server";
 import { sunSpots } from "@/lib/agent/resources/sun-spots.server";
 import { sun } from "@/lib/agent/resources/sun.server";
 import { tonight } from "@/lib/agent/resources/tonight.server";
@@ -36,6 +37,7 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   fullMoons,
   sun,
   sunSpots,
+  streetSunsets,
   planets,
   solarSystem,
   asteroids,
