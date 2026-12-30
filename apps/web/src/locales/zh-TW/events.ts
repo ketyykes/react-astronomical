@@ -15,7 +15,7 @@ export default {
     days: "天後",
     meteorShower: "{{name}}",
     details: {
-      meteorShower: "{{begin}} 到 {{end}} 最佳，每小時約 {{rate}} 顆",
+      meteorShower: "{{begin}} 到 {{end}} 最佳，暗空每小時約 {{rate}} 顆",
       solar: "{{time}} 遮得最多，太陽有 {{percent}}% 被遮住",
       solarTotal: "{{time}} 太陽會完全被遮住",
       lunar: "{{time}} 遮得最多，月面有 {{percent}}% 進入地球本影",

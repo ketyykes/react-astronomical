@@ -5,7 +5,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatFullDate, formatTime } from "@/lib/format-time";
-import { getViewingText, roundToHour } from "@/lib/meteor-format";
+import { formatWindow, getViewingText, roundToHour } from "@/lib/meteor-format";
 
 import type { ShowerDetails } from "../shower-details.server";
 
@@ -16,7 +16,7 @@ const OVERHEAD_ALTITUDE = 75;
 export function ShowerAnswer({ details, city }: { details: ShowerDetails; city: City }) {
   const { t } = useTranslation(["meteors", "cities", "common"]);
   const { locale } = useLocale();
-  const { best, elsewhere } = details;
+  const { best, elsewhere, isPast, betterNight } = details;
   const cityName = t(`cities:${city.id}`);
   const peak = roundToHour(details.peak);
   const time = formatTime(peak, locale, city.timeZone);
@@ -50,12 +50,21 @@ export function ShowerAnswer({ details, city }: { details: ShowerDetails; city: 
   return (
     <div className="space-y-4">
       <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
+        {isPast && <p>{t(best ? "detail.past" : "detail.pastHidden")}</p>}
         <p>
           {getViewingText(t, details, cityName, locale, city.timeZone)}
           {/* 英文句子之間需要空格，中文不用 */}
           {locale === "en" && " "}
           {getFollowUp()}
         </p>
+        {betterNight?.best && (
+          <p>
+            {t("detail.better", {
+              window: formatWindow(t, betterNight.best, locale, city.timeZone),
+              count: betterNight.best.rate,
+            })}
+          </p>
+        )}
         <p>
           {t("detail.peak", {
             date: formatFullDate(peak, locale, city.timeZone),

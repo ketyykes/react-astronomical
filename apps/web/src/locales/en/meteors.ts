@@ -35,12 +35,12 @@ export default {
   },
   rate: { about: "about {{count}}", few: "fewer than 1", count: "{{count}}" },
   tonight: {
-    best: "Tonight is the best night for the <shower>{{name}}</shower>.",
-    good: "You can also see the <shower>{{name}}</shower> tonight, best from {{window}}, with {{rate}} per hour under a dark mountain sky.",
+    best: "Tonight is the night closest to the peak of the <shower>{{name}}</shower>: best from {{window}}, with {{rate}} per hour under a dark mountain sky.",
+    good: "You can see the <shower>{{name}}</shower> tonight, best from {{window}}, with {{rate}} per hour under a dark mountain sky.",
     few: "Few meteors tonight: the most come from the <shower>{{name}}</shower>, with only {{rate}} per hour even under a dark mountain sky.",
     active:
-      "No meteor shower is worth waiting for tonight. The <shower>{{name}}</shower> are active but give fewer than 1 per hour.",
-    none: "There is no meteor shower tonight.",
+      "No meteor shower is worth waiting for tonight. The <shower>{{name}}</shower> are active, but only a few per hour are expected at most.",
+    none: "There is no major meteor shower tonight.",
   },
   answer: {
     next: "The next meteor shower is the <shower>{{name}}</shower>, peaking around {{time}} on {{date}} ({{city}} time).",
@@ -50,7 +50,7 @@ export default {
     lowRate: "Fewer than 1 meteor per hour is expected in {{city}}, so it is hard to see.",
     nextVisible:
       "The next shower you can see from {{city}} is the <shower>{{name}}</shower>, best watched from {{window}}.",
-    note: "The peak time is a forecast and may be off by several hours. Counts are estimates for clear weather: a dark mountain sky shows stars down to magnitude 6.5, the suburbs to about 5.5 and a city center only to about 4.",
+    note: "The peak time is a forecast and may be off by several hours. Counts are estimates for clear weather: a dark mountain sky shows stars down to magnitude 6.5, the suburbs to about 5.5 and a city center only to about 4. They get less reliable further from the peak.",
     milkyWay: "See which nights the Milky Way is visible",
     clouds: "See tonight's cloud forecast",
   },
@@ -88,6 +88,10 @@ export default {
         "The {{name}} peak around {{date}}. See the best hours, expected meteors per hour, moonlight and which way to look for {{count}} cities including Taipei, Hong Kong, Tokyo, London and New York.",
     },
     peak: "The shower peaks around {{time}} on {{date}} ({{city}} time).",
+    past: "This year's peak has passed. See below how the following nights compare.",
+    pastHidden: "This year's peak has passed.",
+    better:
+      "Another night should show more: {{window}}, with about {{count}} per hour under a dark mountain sky.",
     radiant:
       "Numbers are highest around {{time}}, when the radiant is in the {{direction}}, about {{altitude}}° above the horizon. Meteors appear all over the sky, so there is no need to stare in that direction.",
     radiantOverhead:
@@ -128,7 +132,7 @@ export default {
       title: "How to watch",
       dark: {
         title: "Get away from lights",
-        text: "Find an open spot without street lights. The counts above assume a sky free of light pollution; a city shows far fewer.",
+        text: "Find an open spot without street lights. A mountain site can show several times as many meteors as a city center.",
       },
       adapt: {
         title: "Let your eyes adapt",

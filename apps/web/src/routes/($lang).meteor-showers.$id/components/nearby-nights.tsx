@@ -14,7 +14,6 @@ export function NearbyNights({ nights, city }: { nights: NearbyNight[]; city: Ci
   const { locale } = useLocale();
   const { timeZone } = city;
   const weekday = getFormatter(locale, { timeZone, weekday: "short" });
-  const highest = Math.max(...nights.map(({ best }) => best?.rate ?? 0));
 
   return (
     <ContentSection title={t("detail.nights.title")} note={t("detail.nights.note")}>
@@ -30,12 +29,12 @@ export function NearbyNights({ nights, city }: { nights: NearbyNight[]; city: Ci
             </tr>
           </thead>
           <tbody>
-            {nights.map(({ nightStart, best, moon }) => (
+            {nights.map(({ nightStart, best, moon, isMost }) => (
               <tr
                 key={nightStart.toISOString()}
                 className={cn(
                   "border-b *:py-3 *:align-baseline *:not-last:pr-3",
-                  best?.rate === highest && "font-bold",
+                  isMost && "font-bold",
                 )}
               >
                 <th scope="row" className="[font-weight:inherit] whitespace-nowrap">
@@ -52,9 +51,9 @@ export function NearbyNights({ nights, city }: { nights: NearbyNight[]; city: Ci
                     </td>
                     <td className="whitespace-nowrap">
                       {t("rate.count", { count: best.rate })}
-                      {best.rate === highest && ` ${t("detail.nights.most")}`}
+                      {isMost && <span className="max-sm:block"> {t("detail.nights.most")}</span>}
                     </td>
-                    <td className="text-sm">
+                    <td className="text-sm whitespace-nowrap">
                       {t(`moon.short.${getMoonKey(best.interference, moon.illumination)}`)}
                     </td>
                   </>

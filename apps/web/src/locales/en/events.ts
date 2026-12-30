@@ -15,7 +15,7 @@ export default {
     days: "days",
     meteorShower: "{{name}} meteor shower",
     details: {
-      meteorShower: "Best {{begin}}–{{end}}, about {{rate}} per hour",
+      meteorShower: "Best {{begin}}–{{end}}, about {{rate}} per hour in a dark sky",
       solar: "Deepest at {{time}}, with {{percent}}% of the Sun covered",
       solarTotal: "Sun completely covered at {{time}}",
       lunar: "Deepest at {{time}}, with {{percent}}% of the Moon in Earth's umbra",
