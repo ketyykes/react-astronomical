@@ -7,6 +7,7 @@ import type { City } from "@/lib/cities";
 import { formatNumber, KM_PER_MILE } from "@/lib/format-number";
 import { formatTime } from "@/lib/format-time";
 
+import { useStation } from "../station-context";
 import { IssFacts } from "./iss-facts";
 import { LivePosition } from "./live-position";
 
@@ -32,6 +33,7 @@ export function IssNow({
 }) {
   const { t } = useTranslation(["iss", "cities"]);
   const { locale } = useLocale();
+  const station = useStation();
   const time = now.getTime();
   const position = getIssPosition(track, time);
   // 速度取到百位，句中的「約」才名副其實
@@ -43,6 +45,7 @@ export function IssNow({
         <div className="sr-only">
           <p>
             {t("now.answer", {
+              station: station.name,
               city: t(`cities:${city.id}`),
               time: formatTime(now, locale, city.timeZone),
               region: regionName,

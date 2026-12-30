@@ -1,9 +1,12 @@
 import { invjday, propagate, twoline2satrec } from "satellite.js";
 import z from "zod";
 
+import type { StationId } from "@/lib/astronomy/station";
 import { createCachedLoader, fetchSource } from "@/lib/cached-source";
 
 const ISS_TLE_URL = "https://api.wheretheiss.at/v1/satellites/25544/tles";
+// 夢天艙固定停靠在天宮上。天和艙（48274）的根數有時是未來時間的預報，不適合用來推算
+const TIANGONG_TLE_URL = "https://tle.ivanstanojevic.me/api/tle/54216";
 const CACHE_TTL_MS = 6 * 60 * 60_000;
 // 根數時間超過這個期限後，推算的時刻不再可信
 const MAX_AGE_MS = 7 * 24 * 60 * 60_000;
@@ -52,15 +55,18 @@ function parseOrbit(body: unknown, now: Date): IssOrbit {
   return { line1, line2, epoch };
 }
 
-async function fetchIssOrbit(now: Date): Promise<IssOrbit> {
-  // 測試以 ISS_TLE_URL 指向假伺服器；Workers 未設定時使用正式來源
-  const response = await fetchSource(process.env.ISS_TLE_URL ?? ISS_TLE_URL, CACHE_TTL_MS);
-  return parseOrbit(await response.json(), now);
-}
+// 測試以環境變數指向假伺服器；Workers 未設定時使用正式來源
+const getSourceUrl: Record<StationId, () => string> = {
+  iss: () => process.env.ISS_TLE_URL ?? ISS_TLE_URL,
+  tiangong: () => process.env.TIANGONG_TLE_URL ?? TIANGONG_TLE_URL,
+};
 
-// 測試以此建立互不影響的快取；其他地方一律使用 getIssOrbit
-export function createIssOrbitLoader() {
-  const loadOrbit = createCachedLoader(fetchIssOrbit, CACHE_TTL_MS);
+// 測試以此建立互不影響的快取；其他地方一律使用 getStationOrbit
+export function createOrbitLoader(station: StationId) {
+  const loadOrbit = createCachedLoader(async (now) => {
+    const response = await fetchSource(getSourceUrl[station](), CACHE_TTL_MS);
+    return parseOrbit(await response.json(), now);
+  }, CACHE_TTL_MS);
 
   // 沒有資料或根數過舊時回傳 null，代表無法預報
   return async (now = new Date()): Promise<IssOrbit | null> => {
@@ -72,4 +78,8 @@ export function createIssOrbitLoader() {
   };
 }
 
-export const getIssOrbit = createIssOrbitLoader();
+const orbitLoaders = { iss: createOrbitLoader("iss"), tiangong: createOrbitLoader("tiangong") };
+
+export function getStationOrbit(station: StationId, now?: Date): Promise<IssOrbit | null> {
+  return orbitLoaders[station](now);
+}

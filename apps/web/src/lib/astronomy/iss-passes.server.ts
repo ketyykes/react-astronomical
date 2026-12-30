@@ -83,7 +83,7 @@ function toPassPoint(position: EciVec3<number>, time: number, observer: Observer
 export function getIssState(satellite: SatRec, time: number): PositionAndVelocity {
   const state = propagate(satellite, new Date(time));
   if (!state) {
-    throw new Error(`無法以軌道根數推算國際太空站位置（SGP4 錯誤 ${satellite.error}）`);
+    throw new Error(`無法以軌道根數推算太空站位置（SGP4 錯誤 ${satellite.error}）`);
   }
   return state;
 }
@@ -212,22 +212,25 @@ function findPasses(from: number, to: number, city: City, orbit: IssOrbit): IssP
   return passes;
 }
 
-const cache = new Map<CityId, { key: string; passes: IssPass[] }>();
+// 每座城市的每座太空站各留一份
+const cache = new Map<`${CityId}|${string}`, { key: string; passes: IssPass[] }>();
 
 // 未來 7 天看得見的過境，依時間排列。
 // 進行中的過境仍會列出，並保留已經過去的真正開始時刻
 export function getIssPasses(now: Date, city: City, orbit: IssOrbit): IssPass[] {
   const dayStart = Math.floor(now.getTime() / DAY) * DAY;
   const key = `${dayStart}|${orbit.epoch.getTime()}`;
+  // 根數第一行第 3 到 7 個字元是衛星編號
+  const cacheId = `${city.id}|${orbit.line1.slice(2, 7)}` as const;
 
-  let cached = cache.get(city.id);
+  let cached = cache.get(cacheId);
   if (cached?.key !== key) {
     // 從 UTC 當日零時算滿 8 天，當天任何時刻都能取得完整的 7 天；
     // 起點再提前一些，才不會漏掉零時正在進行的過境
     const from = dayStart - 2 * MAX_ABOVE_HORIZON;
     const to = dayStart + (FORECAST_DAYS + 1) * DAY;
     cached = { key, passes: findPasses(from, to, city, orbit) };
-    cache.set(city.id, cached);
+    cache.set(cacheId, cached);
   }
 
   const forecastEnd = now.getTime() + FORECAST_DAYS * DAY;

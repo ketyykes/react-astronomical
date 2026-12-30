@@ -6,9 +6,13 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 
+import { useStation } from "../station-context";
+
+/** 兩座太空站的軌道資料來源不同，其餘限制相同 */
 export function IssSource({ orbitEpoch, city }: { orbitEpoch: Date; city: City }) {
-  const { t } = useTranslation(["iss", "cities"]);
+  const { t } = useTranslation(["iss", "tiangong", "cities"]);
   const { locale } = useLocale();
+  const { id } = useStation();
 
   return (
     <ContentSection title={t("sources.title")}>
@@ -16,13 +20,17 @@ export function IssSource({ orbitEpoch, city }: { orbitEpoch: Date; city: City }
         <p>
           <Trans
             t={t}
-            i18nKey="sources.data"
+            i18nKey={id === "tiangong" ? "tiangong:source" : "sources.data"}
             values={{
               date: formatDate(orbitEpoch, locale, city.timeZone),
               time: formatTime(orbitEpoch, locale, city.timeZone),
               city: t(`cities:${city.id}`),
             }}
-            components={{ issData: <SourceLink href="https://wheretheiss.at/w/developer" /> }}
+            components={{
+              issData: <SourceLink href="https://wheretheiss.at/w/developer" />,
+              tle: <SourceLink href="https://tle.ivanstanojevic.me/" />,
+              celestrak: <SourceLink href="https://celestrak.org/" />,
+            }}
           />
         </p>
         <p>{t("sources.changes")}</p>

@@ -32,6 +32,7 @@ export default {
     title: "系外行星",
     tagline: "六千多顆行星，和地球、木星比大小。",
   },
+  "iss-tiangong": { title: "天宮太空站", tagline: "下一次飛過你的城市，是哪一天、幾點。" },
   iss: { title: "國際太空站", tagline: "什麼時候抬頭，看得到它飛過你的城市。" },
   launches: { title: "火箭發射", tagline: "下一枚火箭什麼時候、從哪裡升空。" },
   probes: { title: "深空探測器", tagline: "飛得最遠的五艘太空船，現在到哪裡了。" },

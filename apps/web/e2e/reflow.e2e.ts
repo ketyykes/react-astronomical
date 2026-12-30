@@ -18,6 +18,7 @@ const PATHS = [
   "/constellations",
   "/constellations/ori",
   "/iss",
+  "/iss/tiangong",
   "/milky-way",
   "/eclipses",
   "/eclipses/total-solar-eclipse-2027-08-02",

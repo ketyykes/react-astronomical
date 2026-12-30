@@ -14,6 +14,7 @@ const PAGES = [
   "/sun/street-sunsets",
   "/constellations",
   "/iss",
+  "/iss/tiangong",
   "/milky-way",
   "/eclipses",
   "/meteor-showers",

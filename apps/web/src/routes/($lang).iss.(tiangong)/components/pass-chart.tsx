@@ -14,6 +14,7 @@ import { formatDate, formatTime } from "@/lib/format-time";
 
 import { getPassAnswer } from "../pass-text";
 import { CHART_ID } from "../selected-pass";
+import { useStation } from "../station-context";
 
 /** 一次過境的路徑與最高點那一刻的星空；不是下一次過境時，先說明目前顯示的是哪一次 */
 export function PassChart({
@@ -35,6 +36,7 @@ export function PassChart({
 }) {
   const { t } = useTranslation(["iss", "common", "cities"]);
   const { locale } = useLocale();
+  const station = useStation();
   const getCityPath = useCityPath();
   const { key, hash } = useLocation();
   const navigationType = useNavigationType();
@@ -63,10 +65,10 @@ export function PassChart({
       {!isNext && (
         <div className="border-t border-foreground pt-4">
           <p className="max-w-prose leading-relaxed text-pretty">
-            {getPassAnswer(t, { pass, now, city, locale, isSelected: true })}
+            {getPassAnswer(t, { station: station.id, pass, now, city, locale, isSelected: true })}
           </p>
           <Link
-            to={`${getCityPath("/iss")}#${CHART_ID}`}
+            to={`${getCityPath(station.path)}#${CHART_ID}`}
             className="inline-flex h-11 items-center font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t("chart.backToNext")}
@@ -79,6 +81,7 @@ export function PassChart({
         city={city}
         track={track}
         label={t("chart.label", {
+          station: station.name,
           ...moment,
           city: t(`cities:${city.id}`),
           start: t(`common:directions.${getDirectionKey(pass.start.azimuth)}`),

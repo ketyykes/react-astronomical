@@ -28,14 +28,21 @@ export function useDateParam(date: string, defaultDate?: string, resets: string[
     setLastUrlParams(urlParams);
   }
 
-  // 只先換成選到的日期，用在會自己改變網址的連結
-  const select = (value: string) => setSelected({ value, isLink: true });
+  // 只先換成選到的日期，用在會自己改變網址的連結；search 是連結的查詢參數
+  const select = (value: string, search: string) =>
+    setSelected({ value, isLink: true, pendingSearch: search });
 
   const setDate = (value: string) =>
-    setSelected({
-      value: value === defaultDate ? null : value,
-      isLink: false,
-      pendingSearch: destination && new URLSearchParams(destination.search).toString(),
+    setSelected((previous) => {
+      // 剛點了連結就選的，那時換頁狀態可能還沒更新，要等的是連結的網址
+      const isAfterLink = previous?.isLink || !destination;
+      return {
+        value: value === defaultDate ? null : value,
+        isLink: false,
+        pendingSearch: isAfterLink
+          ? previous?.pendingSearch
+          : new URLSearchParams(destination.search).toString(),
+      };
     });
 
   function getSearch(): string | null {
@@ -49,7 +56,8 @@ export function useDateParam(date: string, defaultDate?: string, resets: string[
 
   // 剛選好日期就換城市時，網址的日期還沒更新也沒有改變，要保留剛選的
   useSearchWriter(getSearch(), () => {
-    if (hasChanged && searchParams.toString() !== selected?.pendingSearch) setSelected(null);
+    if (!hasChanged) return;
+    if (selected?.isLink || searchParams.toString() !== selected?.pendingSearch) setSelected(null);
   });
 
   const shown = selected === null ? date : (selected.value ?? defaultDate ?? date);

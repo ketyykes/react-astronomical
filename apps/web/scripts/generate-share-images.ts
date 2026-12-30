@@ -78,6 +78,17 @@ async function replaceExoplanetChart(page: Page) {
   }, image);
 }
 
+/** 太空站現在的位置與軌跡 */
+const STATION_MAP: Figure = {
+  isFullBleed: true,
+  render: () => {
+    const map = document.querySelector('[data-testid="iss-marker"]')!.closest("svg")!;
+    map.setAttribute("class", "size-full");
+    map.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    return map.outerHTML;
+  },
+};
+
 const FIGURES: Record<PagePath, Figure> = {
   "/": {
     render: () => document.querySelector("main figure svg")!.outerHTML,
@@ -281,15 +292,8 @@ const FIGURES: Record<PagePath, Figure> = {
     isFullBleed: true,
     render: () => document.querySelector("[data-chart]")!.outerHTML,
   },
-  "/iss": {
-    isFullBleed: true,
-    render: () => {
-      const map = document.querySelector('[data-testid="iss-marker"]')!.closest("svg")!;
-      map.setAttribute("class", "size-full");
-      map.setAttribute("preserveAspectRatio", "xMidYMid slice");
-      return map.outerHTML;
-    },
-  },
+  "/iss": STATION_MAP,
+  "/iss/tiangong": STATION_MAP,
   "/launches": {
     // 發射頁沒有圖形，沿用星圖的畫法畫出從地面到軌道的路徑
     render: () => `
@@ -501,6 +505,7 @@ const {
   AURORA_SOURCE_URLS,
   ISS_SOURCE_URL,
   SOURCE_PORT,
+  TIANGONG_SOURCE_URL,
   LAUNCH_SOURCE_URL,
   WEATHER_SOURCE_URL,
   WEB_PORT,
@@ -512,6 +517,7 @@ Object.assign(process.env, {
   VITE_SERVER_URL: "http://localhost:3000",
   LAUNCH_API_URL: LAUNCH_SOURCE_URL,
   ISS_TLE_URL: ISS_SOURCE_URL,
+  TIANGONG_TLE_URL: TIANGONG_SOURCE_URL,
   ...AURORA_SOURCE_URLS,
   ASTEROID_API_URL: ASTEROID_SOURCE_URL,
   WEATHER_API_URL: WEATHER_SOURCE_URL,

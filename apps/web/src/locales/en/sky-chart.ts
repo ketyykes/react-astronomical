@@ -60,7 +60,7 @@ export default {
     position: "{{place}}, {{altitude}}° up",
     magnitude: "magnitude {{magnitude}}",
     moving:
-      "The Moon is not included. If the light is moving, it is most likely a plane or a satellite; a very bright one that moves steadily without blinking may be the <iss>International Space Station</iss>.",
+      "The Moon is not included. If the light is moving, it is most likely a plane or a satellite; a very bright one that moves steadily without blinking may be the <iss>International Space Station</iss> or <tiangong>China's Tiangong station</tiangong>.",
   },
   around: {
     title: "Where to look",

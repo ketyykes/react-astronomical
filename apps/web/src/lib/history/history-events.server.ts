@@ -777,6 +777,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     id: "tianhe",
     date: "2021-04-29",
     source: `${WIKIPEDIA}/Tianhe_core_module`,
+    path: "/iss/tiangong",
     text: {
       "zh-TW": {
         title: "天和核心艙升空，中國開始建造太空站",

@@ -7,6 +7,9 @@ export default {
   name: "國際太空站過境預報",
   // <wbr/> 是可以換行的位置，避免把「太空站」拆成兩行
   title: "{{city}}的<wbr/>國際太空站<wbr/>過境預報",
+  // 兩座太空站共用以下的文字，以 station 帶入名稱；天宮專屬的在 tiangong.ts
+  station: { iss: "國際太空站", tiangong: "天宮太空站" },
+  switchTo: { iss: "看國際太空站的時刻", tiangong: "看天宮太空站的時刻" },
   // 依當地日期與時段選用
   when: {
     today: {
@@ -34,10 +37,11 @@ export default {
     minutes_other: "約 {{count}} 分鐘",
   },
   answer: {
-    next: "下一次在{{city}}看得到國際太空站，是{{when}}，持續{{duration}}。",
-    inProgress: "國際太空站正在飛過{{city}}的天空，現在抬頭就看得到。",
+    next: "下一次在{{city}}看得到{{station}}，是{{when}}，持續{{duration}}。",
+    inProgress: "{{station}}正在飛過{{city}}的天空，現在抬頭就看得到。",
     // 放在星圖旁，與開頭「下一次」的答案區別
-    selected: "這是你選的過境，不是下一次：{{when}} 在{{city}}看得到國際太空站，持續{{duration}}。",
+    selected:
+      "這是你選的過境，不是下一次：{{when}} 在{{city}}看得到{{station}}，持續{{duration}}。",
     // 接在上面的句子之後，依最高點落在途中、起點或終點選用
     peakBetween: "{{start}}，{{time}} 在{{direction}}方升到最高，仰角 {{altitude}} 度，{{end}}。",
     peakAtStart: "{{start}}，那時就是最高點，接著越飛越低，{{end}}。",
@@ -54,12 +58,12 @@ export default {
       shadow: "{{time}} 在{{direction}}方仰角 {{altitude}} 度的地方進入地球影子後消失",
       twilight: "{{time}} 在{{direction}}方仰角 {{altitude}} 度的地方因天色變亮而看不見",
     },
-    none: "未來 7 天在{{city}}看不到國際太空站。它要升到仰角 10 度以上、當時天色已暗，而且還照得到陽光才看得見，這幾天飛過的時候都不符合。過幾天再回來看，預報會跟著更新。",
+    none: "未來 7 天在{{city}}看不到{{station}}。它要升到仰角 10 度以上、當時天色已暗，而且還照得到陽光才看得見，這幾天飛過的時候都不符合。過幾天再回來看，預報會跟著更新。",
     missing:
       "現在暫時無法預報太空站過境，因為沒有 7 天內的軌道資料，用更舊的資料算出來的時刻不準。請過一陣子再回來看，或改用 NASA 的手機 App <nasa>Spot the Station</nasa>。",
   },
   chart: {
-    label: "{{city}} {{date}} {{time}} 的星圖，畫出國際太空站從{{start}}方到{{end}}方的路徑",
+    label: "{{city}} {{date}} {{time}} 的星圖，畫出{{station}}從{{start}}方到{{end}}方的路徑",
     caption: "{{date}} {{time}} 的星空，箭頭是太空站飛行的方向。",
     next: "下一次過境",
     selected: "你選的過境",
@@ -92,15 +96,16 @@ export default {
     title: "太空站現在在哪裡",
     note: "太空站的軌道是一個傾斜的圓圈，攤在平面地圖上就成了波浪。繞完一圈時，地球也自轉了約 23 度，所以下一圈的軌跡會往西移。",
     answer:
-      "{{city}}時間 {{time}}，國際太空站在{{region}}上空，高度約 {{altitude}} 公里，時速約 {{speed}} 公里。",
+      "{{city}}時間 {{time}}，{{station}}在{{region}}上空，高度約 {{altitude}} 公里，時速約 {{speed}} 公里。",
     // 地圖上方看得到的句子，每秒更新
-    liveAnswer: "{{city}}時間 {{time}}，國際太空站正在{{region}}上空",
+    liveAnswer: "{{city}}時間 {{time}}，{{station}}正在{{region}}上空",
     outdated: "手上的軌跡已經過期，正在重新取得太空站的位置。連上網路後會自動更新。",
     map: {
-      label: "世界地圖，標出國際太空站與{{city}}的位置、太空站前後各一圈的軌跡，以及正在夜晚的地方",
+      label:
+        "世界地圖，標出{{station}}與{{city}}的位置、太空站前後各一圈的軌跡，以及正在夜晚的地方",
       labelWithoutStation: "世界地圖，標出{{city}}的位置與正在夜晚的地方",
       legend: "圖例",
-      station: "國際太空站",
+      station: "{{station}}",
       past: "過去一圈",
       next: "未來一圈",
       day: "白天",
@@ -143,7 +148,7 @@ export default {
     tiangong: {
       question: "天宮太空站也看得到嗎？",
       answer:
-        "看得到。中國的天宮太空站<space>肉眼也看得到</space>，看起來和國際太空站很像，也是不會閃爍、穩定移動的亮點，只是比較小，通常也比較暗。這一頁只算國際太空站，所以如果看到的時刻和方向都對不上，有可能就是天宮。",
+        "看得到。中國的天宮太空站<space>肉眼也看得到</space>，看起來和國際太空站很像，也是不會閃爍、穩定移動的亮點，只是比較小，通常也比較暗。這一頁只算國際太空站，時刻和方向都對不上時，請到<passes>天宮太空站過境預報</passes>查同一座城市。",
     },
     plane: {
       question: "怎麼分辨太空站和飛機？",

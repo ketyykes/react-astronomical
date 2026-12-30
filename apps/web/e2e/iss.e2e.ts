@@ -18,8 +18,8 @@ function getText(html: string) {
 }
 
 /** 以公開 API 取得同一座城市的過境，與頁面內容比對 */
-async function getPasses(request: APIRequestContext, city: string) {
-  const response = await request.get(`/api/v1/iss?city=${city}`);
+async function getPasses(request: APIRequestContext, city: string, station = "iss") {
+  const response = await request.get(`/api/v1/iss?city=${city}&station=${station}`);
   expect(response.status(), city).toBe(200);
   const { data } = (await response.json()) as {
     data: { passes: Record<"start" | "peak" | "end", { time: string }>[] };
@@ -31,9 +31,9 @@ async function getPasses(request: APIRequestContext, city: string) {
  * 找一座 7 天內至少有兩次過境的城市。以假根數試算全年每一天，隨時都至少有兩座城市符合；
  * 第一次過境快結束的不選，避免測試途中「下一次」換成別次
  */
-async function findCityWithPasses(request: APIRequestContext) {
+async function findCityWithPasses(request: APIRequestContext, station = "iss") {
   for (const city of CITIES) {
-    const passes = await getPasses(request, city.id);
+    const passes = await getPasses(request, city.id, station);
     if (passes.length > 1 && Date.parse(passes[0].end.time) - Date.now() > 5 * 60_000) {
       return { city, passes };
     }
@@ -596,4 +596,93 @@ test("iss_faq_answers_common_questions", async ({ request }) => {
       expect(paragraph, question).toMatch(/<a href="https:\/\//);
     }
   }
+});
+
+test("tiangong_page_answers_next_pass", async ({ request, baseURL }) => {
+  const html = await getHtml(request, "/iss/tiangong?city=taipei");
+  const text = getText(html);
+  expect(text).toMatch(
+    /下一次在台北看得到天宮太空站，是[^。]*\d{1,2}月\d{1,2}日[^。]*\d{2}:\d{2}[^。]*。[^。]*[東西南北]方|天宮太空站正在飛過台北的天空[^。]*。|未來 7 天在台北看不到天宮太空站。/,
+  );
+  // 傾斜約 41.5 度的軌道不會飛到更北或更南
+  expect(text).toMatch(/台北時間 \d{2}:\d{2}，天宮太空站在[^。，a-z]+上空，高度約 [34]\d\d 公里/);
+  expect(Number(/[南北]緯 ([\d.]+)°/.exec(text)![1])).toBeLessThan(41.8);
+  expect(html).toContain(`<link rel="canonical" href="${baseURL}/iss/tiangong"/>`);
+  expect(html).toContain('href="https://tle.ivanstanojevic.me/"');
+
+  const english = getText(await getHtml(request, "/en/iss/tiangong?city=new-york"));
+  expect(english).toMatch(
+    /The next time you can see the Tiangong space station from New York is |The Tiangong space station is crossing the sky over New York|The Tiangong space station cannot be seen from New York/,
+  );
+
+  expect((await request.get("/iss/tiankong")).status()).toBe(404);
+  expect(await getHtml(request, "/sitemap.xml")).toContain("/iss/tiangong</loc>");
+});
+
+test("tiangong_page_never_calls_itself_the_iss", async ({ page, request }) => {
+  const { city, passes } = await findCityWithPasses(request, "tiangong");
+  await page.goto(`/iss/tiangong?city=${city.id}`);
+  const rows = page.getByRole("table", { name: "未來 7 天的過境" }).locator("tbody tr");
+  await expect(rows).toHaveCount(passes.length);
+
+  // 選了別次過境，網址與回到下一次的連結都留在這一頁
+  await expect(async () => {
+    await rows.nth(1).getByRole("link").click();
+    await expect(page).toHaveURL(/\/iss\/tiangong\?pass=[^#]+#chart$/, { timeout: 1000 });
+  }).toPass();
+  const chart = page.getByRole("group", { name: "你選的過境" });
+  await expect(chart).toContainText("看得到天宮太空站");
+  await expect(chart.getByRole("img", { name: /畫出天宮太空站從/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /世界地圖，標出天宮太空站/ })).toBeVisible();
+
+  // 只有連結與常見問題會提到國際太空站
+  const mentions = await page
+    .getByRole("main")
+    .evaluate((main) =>
+      [...main.querySelectorAll("p, th, td, li, figcaption, h1, h2, [aria-label]")]
+        .map((element) => `${element.getAttribute("aria-label") ?? ""}${element.textContent}`)
+        .filter((text) => text.includes("國際太空站")),
+    );
+  expect(mentions).toHaveLength(2);
+
+  await chart.getByRole("link", { name: "回到下一次過境" }).click();
+  await expect(page).toHaveURL(new RegExp(`/iss/tiangong(\\?city=${city.id})?#chart$`));
+
+  // 英文頁除了連結與常見問題，也只寫天宮
+  await page.goto(`/en/iss/tiangong?city=${city.id}`);
+  const english = await page
+    .getByRole("main")
+    .evaluate((main) =>
+      [...main.querySelectorAll("p, th, td, li, figcaption, h1, h2, [aria-label]")]
+        .map((element) => `${element.getAttribute("aria-label") ?? ""}${element.textContent}`)
+        .filter((text) => text.includes("International Space Station")),
+    );
+  expect(english).toHaveLength(2);
+});
+
+test("station_pages_link_to_each_other", async ({ page, request }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/iss?city=tokyo");
+  const main = page.getByRole("main");
+  const rows = page.getByRole("table", { name: "未來 7 天的過境" }).locator("tbody tr");
+  await main.getByRole("link", { name: "看天宮太空站的時刻" }).click();
+  await expect(page).toHaveURL("/iss/tiangong?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("東京的天宮太空站過境預報");
+  await expect(rows).toHaveCount((await getPasses(request, "tokyo", "tiangong")).length);
+  await expect(page.getByTestId("iss-live-answer")).toContainText("天宮太空站正在");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await main.getByRole("link", { name: "看國際太空站的時刻" }).click();
+  await expect(page).toHaveURL("/iss?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("東京的國際太空站過境預報");
+  await expect(rows).toHaveCount((await getPasses(request, "tokyo")).length);
+  await expect(page.getByTestId("iss-live-answer")).toContainText("國際太空站正在");
+});
+
+test("tiangong_page_explains_missing_orbit", async ({ request }) => {
+  const text = getText(await getHtml(request, `${NO_SOURCES_WEB_URL}/iss/tiangong`));
+  expect(text).toContain("現在暫時無法預報天宮太空站過境");
+  expect(text).toContain("看國際太空站的時刻");
+  // 沒有預報也能回答常見問題
+  expect(text).toContain("哪些地方看得到天宮？");
 });

@@ -210,14 +210,15 @@ function TrackLine({ points, start, peak, end }: ChartTrack) {
   const shaft = points.filter(({ x, y }) => Math.hypot(end.x - x, end.y - y) >= ARROW_LENGTH);
   const tail = shaft.at(-1) ?? start;
   const angle = Math.atan2(end.y - tail.y, end.x - tail.x);
+  // 各瀏覽器與伺服器的三角函數末位可能不同，取到小數三位才不會造成 hydration 不一致
   const base = {
-    x: end.x - Math.cos(angle) * ARROW_LENGTH * 0.8,
-    y: end.y - Math.sin(angle) * ARROW_LENGTH * 0.8,
+    x: (end.x - Math.cos(angle) * ARROW_LENGTH * 0.8).toFixed(3),
+    y: (end.y - Math.sin(angle) * ARROW_LENGTH * 0.8).toFixed(3),
   };
   const line = `M${[...shaft, base].map(({ x, y }) => `${x} ${y}`).join(" ")}`;
   const arrow = {
     d: `M0 0L${-ARROW_LENGTH} -3.2L${-ARROW_LENGTH * 0.75} 0L${-ARROW_LENGTH} 3.2Z`,
-    transform: `translate(${end.x} ${end.y}) rotate(${(angle * 180) / Math.PI})`,
+    transform: `translate(${end.x} ${end.y}) rotate(${((angle * 180) / Math.PI).toFixed(3)})`,
   };
 
   return (

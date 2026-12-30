@@ -50,6 +50,8 @@ export interface AgentResource<
   // 輸入只選取一項、而且該項有自己的網頁或錨點時，回傳那一頁的路徑
   getDetailPath?(input: z.output<Input>): string | undefined;
   sources: Source[];
+  // 依輸入只用到其中一部分來源時，回傳實際用到的
+  getSources?(input: z.output<Input>): Source[];
   // 外部來源沒有資料時，呼叫者可以怎麼直接查詢來源，含網址
   queryHint?: string;
   // 外部來源沒有任何資料時回傳 null。以方法宣告，不同輸入的資源才能放進同一個陣列
@@ -235,7 +237,7 @@ export async function loadResource(
     meta: {
       generatedAt: new Date().toISOString(),
       url: getPageUrl(resource.getDetailPath?.(input) ?? resource.path, input, origin),
-      sources: resource.sources,
+      sources: resource.getSources?.(input) ?? resource.sources,
     },
   };
 }

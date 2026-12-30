@@ -13,7 +13,10 @@ const QUESTIONS = {
     earthsky: "https://earthsky.org/space/spacex-starlink-satellites-explained/",
   },
   crew: { nasa: "https://www.nasa.gov/international-space-station/expedition-missions/" },
-  tiangong: { space: "https://www.space.com/how-to-see-track-chinese-space-station-tiangong" },
+  tiangong: {
+    space: "https://www.space.com/how-to-see-track-chinese-space-station-tiangong",
+    passes: "/iss/tiangong",
+  },
   plane: { spot: "https://www.nasa.gov/spot-the-station/" },
   vanish: { faq: NASA_FAQ },
   gaps: { faq: NASA_FAQ },

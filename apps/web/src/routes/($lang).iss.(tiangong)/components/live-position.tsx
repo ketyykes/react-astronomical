@@ -7,6 +7,7 @@ import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
 
+import { useStation } from "../station-context";
 import { getRemainingMs } from "../track-range";
 import { useTrackReload } from "../use-track-reload";
 import { IssFacts } from "./iss-facts";
@@ -40,6 +41,7 @@ export function LivePosition({
 }) {
   const { t } = useTranslation(["iss", "cities"]);
   const { locale } = useLocale();
+  const station = useStation();
   const time = now.getTime() + useElapsedMs(now);
   const position = getIssPosition(track, time);
   const regionName = useRegionName(position, {
@@ -62,6 +64,7 @@ export function LivePosition({
           ) : (
             <p aria-hidden="true" data-testid="iss-live-answer">
               {t("now.liveAnswer", {
+                station: station.name,
                 city: t(`cities:${city.id}`),
                 time: formatTime(new Date(time), locale, city.timeZone),
                 region: regionName,

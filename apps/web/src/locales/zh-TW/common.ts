@@ -30,6 +30,7 @@ export default {
       streetSunsets: { name: "懸日", note: "夕陽哪天落在街道盡頭" },
       constellations: { name: "星座", note: "今晚看得到的，以及全部 88 個" },
       iss: { name: "太空站", note: "什麼時候飛過你的頭頂" },
+      tiangong: { name: "天宮太空站", note: "下一次看得到是哪一天" },
       milkyWay: { name: "銀河", note: "哪幾晚、幾點看得到" },
       eclipses: { name: "日月食", note: "下一次是什麼時候、哪裡看得到" },
       meteors: { name: "流星雨", note: "哪一晚、幾點看最好" },

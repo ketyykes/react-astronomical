@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { createIssOrbitLoader } from "@/lib/astronomy/iss-orbit.server";
+import { createOrbitLoader } from "@/lib/astronomy/iss-orbit.server";
 
 const START = new Date("2026-12-27T00:00:00Z");
 // 2026-12-27 取自 wheretheiss.at 的真實根數
@@ -29,7 +29,7 @@ function withEpoch(epoch: string) {
   return withChecksum(LINE1.replace("26360.66968306", epoch));
 }
 
-describe("國際太空站軌道根數", () => {
+describe("太空站軌道根數", () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
@@ -46,7 +46,7 @@ describe("國際太空站軌道根數", () => {
 
   test("orbit_elements_are_fetched_once_within_ttl", async () => {
     fetchMock.mockImplementation(async () => createResponse());
-    const getIssOrbit = createIssOrbitLoader();
+    const getIssOrbit = createOrbitLoader("iss");
 
     const first = await getIssOrbit(START);
     await getIssOrbit(hoursLater(3));
@@ -63,7 +63,7 @@ describe("國際太空站軌道根數", () => {
     // 根數時間在 6 天前，之後來源失效
     fetchMock.mockResolvedValueOnce(createResponse(withEpoch("26355.00000000")));
     fetchMock.mockImplementation(async () => new Response("Too Many Requests", { status: 429 }));
-    const getIssOrbit = createIssOrbitLoader();
+    const getIssOrbit = createOrbitLoader("iss");
 
     expect(await getIssOrbit(START)).not.toBeNull();
     // 剛好 7 天仍可使用
@@ -73,7 +73,7 @@ describe("國際太空站軌道根數", () => {
 
     // 根數本身超過 7 天時，即使剛擷取成功也視為過舊
     fetchMock.mockResolvedValueOnce(createResponse(withEpoch("26353.00000000")));
-    expect(await createIssOrbitLoader()(START)).toBeNull();
+    expect(await createOrbitLoader("iss")(START)).toBeNull();
   });
 
   test("corrupted_orbit_elements_keep_last_good_data", async () => {
@@ -94,7 +94,7 @@ describe("國際太空站軌道根數", () => {
       fetchMock.mockReset();
       fetchMock.mockResolvedValueOnce(createResponse());
       fetchMock.mockResolvedValueOnce(response.clone());
-      const getIssOrbit = createIssOrbitLoader();
+      const getIssOrbit = createOrbitLoader("iss");
       const good = await getIssOrbit(START);
       expect(good, reason).not.toBeNull();
 
@@ -105,7 +105,20 @@ describe("國際太空站軌道根數", () => {
 
       // 從未成功時沒有舊資料可用
       fetchMock.mockResolvedValueOnce(response);
-      expect(await createIssOrbitLoader()(START), reason).toBeNull();
+      expect(await createOrbitLoader("iss")(START), reason).toBeNull();
     }
+  });
+
+  test("stations_use_separate_sources", async () => {
+    // 其中一座的來源失效時，另一座照常
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes("wheretheiss") ? createResponse() : new Response(null, { status: 500 }),
+    );
+    expect(await createOrbitLoader("iss")(START)).not.toBeNull();
+    expect(await createOrbitLoader("tiangong")(START)).toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "https://api.wheretheiss.at/v1/satellites/25544/tles",
+      "https://tle.ivanstanojevic.me/api/tle/54216",
+    ]);
   });
 });

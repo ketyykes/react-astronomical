@@ -8,6 +8,11 @@ export default {
   },
   name: "Space station passes",
   title: "Space station passes over {{city}}",
+  station: { iss: "International Space Station", tiangong: "Tiangong space station" },
+  switchTo: {
+    iss: "See passes of the International Space Station",
+    tiangong: "See passes of China's Tiangong station",
+  },
   when: {
     today: {
       lateNight: "early this morning ({{date}}) at {{time}}",
@@ -34,11 +39,10 @@ export default {
     minutes_other: "about {{count}} minutes",
   },
   answer: {
-    next: "The next time you can see the International Space Station from {{city}} is {{when}}, for {{duration}}.",
-    inProgress:
-      "The International Space Station is crossing the sky over {{city}} right now, so look up.",
+    next: "The next time you can see the {{station}} from {{city}} is {{when}}, for {{duration}}.",
+    inProgress: "The {{station}} is crossing the sky over {{city}} right now, so look up.",
     selected:
-      "This is the pass you picked, not the next one: you can see the International Space Station from {{city}} {{when}}, for {{duration}}.",
+      "This is the pass you picked, not the next one: you can see the {{station}} from {{city}} {{when}}, for {{duration}}.",
     peakBetween:
       "{{start}}. It is highest at {{time}} in the {{direction}}, {{altitude}}° up, and {{end}}.",
     peakAtStart: "{{start}}. It is highest at that moment, then sinks lower and {{end}}.",
@@ -57,13 +61,13 @@ export default {
       shadow: "fades into Earth's shadow at {{time}} in the {{direction}}, {{altitude}}° up",
       twilight: "is lost in the brightening sky at {{time}} in the {{direction}}, {{altitude}}° up",
     },
-    none: "The International Space Station cannot be seen from {{city}} in the next 7 days. It has to climb at least 10° above the horizon in a dark sky while still in sunlight, and none of its passes this week do. Check back in a few days, when the forecast will have moved on.",
+    none: "The {{station}} cannot be seen from {{city}} in the next 7 days. It has to climb at least 10° above the horizon in a dark sky while still in sunlight, and none of its passes this week do. Check back in a few days, when the forecast will have moved on.",
     missing:
       "Space station passes cannot be predicted right now, because no orbit data from the past 7 days is available and times based on older data would be wrong. Please check back in a while, or use NASA's <nasa>Spot the Station</nasa> mobile app.",
   },
   chart: {
     label:
-      "Star chart for {{city}} on {{date}} at {{time}}, showing the space station's path from the {{start}} to the {{end}}",
+      "Star chart for {{city}} on {{date}} at {{time}}, showing the path of the {{station}} from the {{start}} to the {{end}}",
     caption: "The sky on {{date}} at {{time}}. The arrow shows which way the station is moving.",
     next: "Next pass",
     selected: "The pass you picked",
@@ -96,13 +100,13 @@ export default {
     title: "Where is the space station now?",
     note: "The station's orbit is a tilted circle, which turns into a wave when Earth is flattened into a map. Earth also turns by about 23° during each orbit, so the next track is shifted to the west.",
     answer:
-      "Right now over: {{region}}. At {{time}} {{city}} time, the International Space Station is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, traveling at about {{speed}} km/h ({{speedMiles}} mph).",
+      "Right now over: {{region}}. At {{time}} {{city}} time, the {{station}} is about {{altitude}} km ({{altitudeMiles}} miles) above Earth, traveling at about {{speed}} km/h ({{speedMiles}} mph).",
     liveAnswer: "{{time}} in {{city}}. The station is now over: {{region}}",
     outdated:
       "The track on this page has run out, and a new one is being fetched. The map will update by itself once you are back online.",
     map: {
       label:
-        "World map showing the International Space Station and {{city}}, the station's track for one orbit before and after now, and where it is night",
+        "World map showing the {{station}} and {{city}}, the station's track for one orbit before and after now, and where it is night",
       labelWithoutStation: "World map showing {{city}} and where it is night",
       legend: "Legend",
       station: "Space station",
@@ -148,7 +152,7 @@ export default {
     tiangong: {
       question: "Can you see China's Tiangong space station too?",
       answer:
-        "Yes. China's Tiangong station <space>is visible to the naked eye</space> as well. It looks much like the International Space Station, a steady light moving across the sky, but it is smaller and usually fainter. This page covers only the International Space Station, so if the time and direction do not match, you may have seen Tiangong.",
+        "Yes. China's Tiangong station <space>is visible to the naked eye</space> as well. It looks much like the International Space Station, a steady light moving across the sky, but it is smaller and usually fainter. This page covers only the International Space Station, so if the time and direction do not match, check <passes>Tiangong passes</passes> for the same city.",
     },
     plane: {
       question: "How do you tell the space station from a plane?",
