@@ -203,7 +203,12 @@ describe("頁面快取", () => {
   });
 
   test("timeless_pages_are_kept_for_a_day", async () => {
-    for (const path of ["/black-hole", "/en/exoplanets?planet=ross-128-b", "/scale.data"]) {
+    for (const path of [
+      "/black-hole",
+      "/en/exoplanets?planet=ross-128-b",
+      "/scale.data",
+      "/moon/2027?city=tokyo",
+    ]) {
       const { body, response } = await get(path);
       expect(response.headers.get("Cloudflare-CDN-Cache-Control"), path).toBe(
         "public, max-age=86400",
