@@ -1,0 +1,22 @@
+## Why
+
+把網站的時間快轉到 2027 年的七個時點逐頁檢查：沒有頁面壞掉，但有兩處在事情過去後仍說成未來。
+
+## What Changes
+
+- 日月食專頁：全球都結束後，開頭先說這一次已經過了，並寫出所選城市下一次看得到的
+- 發射頁：福衛八號第二顆的目標月份過了、清單裡又找不到時，不再說以那個月為目標
+
+## Capabilities
+
+### New Capabilities
+
+無。
+
+### Modified Capabilities
+
+- `eclipse-detail`、`launch-schedule`
+
+## Impact
+
+- 日月食專頁、`taiwan-satellite.ts` 與語系檔

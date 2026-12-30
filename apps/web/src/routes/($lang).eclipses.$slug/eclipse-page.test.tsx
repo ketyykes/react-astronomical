@@ -19,7 +19,12 @@ import EclipseDetail from "./route";
 
 const TOTAL = "total-solar-eclipse-2027-08-02";
 
-function render(slug: string, cityId: string, locale: Locale = "zh-TW") {
+function render(
+  slug: string,
+  cityId: string,
+  locale: Locale = "zh-TW",
+  now = new Date("2026-12-30T12:00:00Z"),
+) {
   const i18n = i18next.createInstance();
   void i18n.use(initReactI18next).init({
     lng: locale,
@@ -29,7 +34,7 @@ function render(slug: string, cityId: string, locale: Locale = "zh-TW") {
   });
   const eclipse = findEclipse(slug)!;
   const city = resolveCity(cityId);
-  const details = getEclipseDetails(eclipse, city);
+  const details = getEclipseDetails(eclipse, city, now);
   const loaderData = {
     ...details,
     city,
@@ -117,4 +122,12 @@ test("english_sentences_keep_their_subject", () => {
   expect(render("total-lunar-eclipse-2028-12-31", "taipei", "en").text).toMatch(
     /It starts at 23:07 .* peaks at 00:52 .* and ends at 02:37\./,
   );
+});
+
+test("past_eclipse_says_so_and_points_to_the_next", () => {
+  const during = render(TOTAL, "london", "zh-TW", new Date("2027-08-02T11:00:00Z")).text;
+  expect(during).not.toContain("這一次已經過了");
+  const after = render(TOTAL, "london", "zh-TW", new Date("2027-08-03T00:00:00Z")).text;
+  expect(after).toContain("這一次已經過了，下面是當時的情形。");
+  expect(after).toMatch(/倫敦下一次看得到的日食是 2028年1月26日/);
 });

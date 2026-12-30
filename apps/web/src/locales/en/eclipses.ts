@@ -378,6 +378,7 @@ export default {
       },
     },
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
+    past: "This eclipse is over. Here is how it looked.",
     // 開頭答案之後的補充
     highlights: {
       total:

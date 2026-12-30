@@ -91,6 +91,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     cities,
     elsewhere,
     facts,
+    isPast,
     nextVisible,
     previous,
     next,
@@ -118,6 +119,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         <div className="pt-4">
           <EclipseAnswer
             eclipse={eclipse}
+            isPast={isPast}
             view={view}
             elsewhere={elsewhere}
             facts={facts}

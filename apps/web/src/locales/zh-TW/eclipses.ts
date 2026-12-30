@@ -352,6 +352,7 @@ export default {
     },
     // 環食沒有食既與生光，改用這兩個名稱
     ring: { totalBegin: "環食始", totalEnd: "環食終" },
+    past: "這一次已經過了，下面是當時的情形。",
     // 開頭答案之後的補充
     highlights: {
       total: "全食最久的地方在{{name}}，約 {{duration}}；<path>看全食帶經過哪裡</path>。",

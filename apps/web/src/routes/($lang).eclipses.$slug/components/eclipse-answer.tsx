@@ -30,6 +30,7 @@ const OWN_SUBJECT = ["lunarTotalCut", "lunarTotalMissed", "lunarPartialCut", "lu
 /** 開頭的答案：所選城市看不看得到、幾點看、看到什麼，每句都可單獨引用 */
 export function EclipseAnswer({
   eclipse,
+  isPast,
   view,
   elsewhere,
   facts,
@@ -37,6 +38,7 @@ export function EclipseAnswer({
   children,
 }: {
   eclipse: EclipseSummary;
+  isPast: boolean;
   view: EclipseView | null;
   elsewhere: { count: number; ids: CityId[]; sight: ElsewhereSight };
   facts: EclipseFacts | null;
@@ -49,12 +51,14 @@ export function EclipseAnswer({
   if (view && type.type === "lunar" && type.kind === "total" && view.fullSeconds === 0) {
     type = { type: "lunar", kind: "partial" };
   }
+  const { t } = useTranslation("eclipses");
   const obscuration = view?.obscuration ?? facts?.obscuration;
 
   return (
     <div className="flex items-start gap-4 sm:gap-6">
       <EclipseGlyph {...type} obscuration={obscuration} className="mt-1 size-14 sm:size-28" />
       <div className="max-w-prose space-y-3">
+        {isPast && <p className="text-lg leading-relaxed">{t("detail.past")}</p>}
         {view ? (
           <>
             <VisibleAnswer eclipse={eclipse} view={view} city={city} />
