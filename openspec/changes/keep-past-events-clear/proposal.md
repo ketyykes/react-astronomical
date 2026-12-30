@@ -6,6 +6,7 @@
 
 - 日月食專頁：全球都結束後，開頭先說這一次已經過了，並寫出所選城市下一次看得到的
 - 發射頁：福衛八號第二顆的目標月份過了、清單裡又找不到時，不再說以那個月為目標
+- 行星：夜裡的開頭不再把同樣的行星與時刻講兩次
 - 太空史：整年 125 則改成按月收合，手機從 27 個螢幕縮短
 
 ## Capabilities
@@ -16,7 +17,7 @@
 
 ### Modified Capabilities
 
-- `eclipse-detail`、`launch-schedule`、`space-history`
+- `eclipse-detail`、`launch-schedule`、`space-history`、`planet-guide`
 
 ## Impact
 
