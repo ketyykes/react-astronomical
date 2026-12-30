@@ -25,7 +25,10 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   // 元旦捷徑：日期欄位、清單與地點的連結都跟著改變
   await page.getByRole("link", { name: /^\d{4} 元旦$/ }).click();
   await expect(page).toHaveURL(/\?date=\d{4}-01-01$/);
-  await expect(answer).toContainText(/^\d{4}年1月1日最早看得到日出的，山上是玉山，06:2\d；/);
+  // 12 月 31 日與元旦當天寫的是「明天」「今天」
+  await expect(answer).toContainText(
+    /^(\d{4}年1月1日|今天|明天)最早看得到日出的，山上是玉山，06:2\d；/,
+  );
   await expect(getField(page)).toHaveValue(/-01-01$/);
   await expect(page.getByRole("link", { name: /^07:0\d 阿里山/ })).toHaveAttribute(
     "href",
@@ -52,7 +55,7 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   await page.getByRole("link", { name: /^\d{4} 元旦$/ }).click();
   await page.getByRole("button", { name: "後一天" }).click();
   await expect(page).toHaveURL(/\?date=\d{4}-01-02$/);
-  await expect(answer).toContainText(/^\d{4}年1月2日/);
+  await expect(answer).toContainText(/^(\d{4}年1月2日|明天)/);
   // 按了「下一次」馬上按後一天，是從下一次往後
   await page.getByRole("link", { name: "下一次" }).click();
   const nextDate = await getField(page).inputValue();
@@ -79,10 +82,10 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto("/sun/taiwan");
-  await getField(plain).fill("2027-01-01");
+  await getField(plain).fill("2025-01-01");
   await plain.getByRole("button", { name: "查詢" }).click();
-  await expect(plain).toHaveURL(/\?date=2027-01-01$/);
-  await expect(plain.getByTestId("spots-answer")).toContainText("2027年1月1日");
+  await expect(plain).toHaveURL(/\?date=2025-01-01$/);
+  await expect(plain.getByTestId("spots-answer")).toContainText("2025年1月1日");
   await context.close();
 });
 
@@ -214,13 +217,14 @@ test("sun_page_links_to_spots", async ({ page }) => {
 });
 
 test("spot_page_is_available_in_english_and_markdown", async ({ request }) => {
-  const html = await (await request.get("/en/sun/taiwan/alishan?date=2027-01-01")).text();
-  expect(html).toContain("When does the Sun appear at Alishan on January 1, 2027?");
+  // 用過去的日期，接近今天時標題會寫「今天」「明天」
+  const html = await (await request.get("/en/sun/taiwan/alishan?date=2025-01-01")).text();
+  expect(html).toContain("When does the Sun appear at Alishan on January 1, 2025?");
   expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="[^"]*\/en\/sun\/taiwan\/alishan"/);
   expect(html).toContain("<title>Alishan sunrise time: when you can see the Sun today");
 
   const markdown = await (
-    await request.get("/sun/taiwan/alishan?date=2027-01-01&format=md")
+    await request.get("/sun/taiwan/alishan?date=2025-01-01&format=md")
   ).text();
   expect(markdown).toMatch(/看得到太陽\n\* 07:05/);
   expect(markdown).toMatch(/\| 1月 *\| 07:05 *\|/);
