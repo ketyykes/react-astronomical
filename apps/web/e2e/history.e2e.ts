@@ -97,7 +97,7 @@ test("history_link_scrolls_to_event", async ({ page }) => {
 test("history_uses_city_date", async ({ page }) => {
   await page.goto("/history");
   // 尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
-  const select = page.getByRole("combobox", { name: "觀測城市" });
+  const select = page.getByRole("combobox", { name: "今天以哪個城市為準" });
   await expect(async () => {
     await select.selectOption("tokyo");
     await select.selectOption("los-angeles");

@@ -1,8 +1,8 @@
 import { createCachedLoader, fetchSource } from "@/lib/cached-source";
 import {
   createLaunchSchedule,
+  getLaunchesUrl,
   LAUNCHES_CACHE_TTL_MS,
-  LAUNCHES_URL,
   parseLaunches,
   type LaunchData,
 } from "@/lib/launches";
@@ -10,7 +10,7 @@ import {
 async function fetchLaunches(now: Date): Promise<LaunchData> {
   // 測試以 LAUNCH_API_URL 指向假伺服器；Workers 未設定時 process.env 沒有這個值，使用正式來源
   const response = await fetchSource(
-    process.env.LAUNCH_API_URL ?? LAUNCHES_URL,
+    process.env.LAUNCH_API_URL ?? getLaunchesUrl(now),
     LAUNCHES_CACHE_TTL_MS,
   );
   // 邊緣快取的回應可能已存放一段時間（秒），沒有 Age 時視為剛取得

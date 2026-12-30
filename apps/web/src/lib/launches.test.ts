@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { getLaunchesUrl } from "@/lib/launches";
 import { createLaunchLoader } from "@/lib/launches.server";
 
 const START = new Date("2026-12-27T00:00:00Z");
@@ -76,6 +77,19 @@ describe("發射資料", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(refreshed?.updatedAt).toEqual(minutesLater(31));
     expect(concurrent?.updatedAt).toEqual(START);
+  });
+
+  test("one_request_covers_recent_launches", async () => {
+    // 同一天的網址相同，邊緣快取才有效
+    expect(getLaunchesUrl(new Date("2026-12-30T00:00:00Z"))).toBe(
+      getLaunchesUrl(new Date("2026-12-30T23:59:59Z")),
+    );
+    fetchMock.mockImplementation(async () => createResponse(createRecord("a")));
+    await createLaunchLoader()(new Date("2026-12-30T05:00:00Z"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.searchParams.get("net__gte")).toBe("2026-12-27");
+    expect(url.searchParams.get("ordering")).toBe("net");
   });
 
   test("updated_at_includes_edge_cache_age", async () => {

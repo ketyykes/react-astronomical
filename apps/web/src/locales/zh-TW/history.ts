@@ -6,6 +6,7 @@ export default {
   },
   name: "太空史上的今天",
   title: "太空史上的今天",
+  cityLabel: "今天以哪個城市為準",
   link: "看歷史上的今天，太空發生過什麼事",
   answer: {
     // 同一天有多則時各自成句

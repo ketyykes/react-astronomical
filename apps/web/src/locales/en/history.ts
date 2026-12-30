@@ -8,6 +8,7 @@ export default {
   },
   name: "This day in space history",
   title: "This day in space history",
+  cityLabel: "Use the date in",
   link: "See what happened on this day in space history",
   answer: {
     event_one: "On this day in {{year}}, {{count}} year ago: <event>{{title}}</event>.",

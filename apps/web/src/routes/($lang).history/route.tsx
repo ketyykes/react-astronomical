@@ -59,7 +59,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
             </h1>
           </div>
           <div className="print:hidden">
-            <CityPicker cityId={city.id} />
+            <CityPicker cityId={city.id} label={t("cityLabel")} />
           </div>
         </div>
         <HistoryAnswer date={date} events={events} next={next} />

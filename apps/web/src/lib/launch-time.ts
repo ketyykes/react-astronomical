@@ -69,6 +69,27 @@ export function getUpcomingLaunches(launches: Launch[], now: Date): Launch[] {
     .sort((a, b) => getPeriodEnd(a) - getPeriodEnd(b));
 }
 
+// 已有結果，或時刻確定而且已經過期；只確定到日期的，不知道有沒有發射，不算
+function isLaunched(launch: Launch, now: Date): boolean {
+  if (COMPLETED_STATUSES.has(launch.status)) return true;
+  return (
+    getLaunchTimePrecision(launch.precision) === "exact" &&
+    !UNSETTLED_STATUSES.has(launch.status) &&
+    now.getTime() > getExpiry(launch)
+  );
+}
+
+/** 有沒有結果；沒有結果的只是時刻已過 */
+export const hasResult = ({ status }: Launch) => COMPLETED_STATUSES.has(status);
+
+/** 最近 days 天內的發射，由近到遠；包含時刻已過、來源還沒有寫結果的，否則剛發射完的那次會消失 */
+export function getRecentLaunches(launches: Launch[], now: Date, days: number): Launch[] {
+  const from = now.getTime() - days * 24 * HOUR_MS;
+  return launches
+    .filter((launch) => launch.net.getTime() >= from && isLaunched(launch, now))
+    .sort((a, b) => b.net.getTime() - a.net.getTime());
+}
+
 export function getNextLaunch(launches: Launch[], now: Date): Launch | null {
   // 飛行中代表已經升空，不算下一次發射；只確定月、季、年的項目無法判斷先後，也略過
   const next = getUpcomingLaunches(launches, now).find(
