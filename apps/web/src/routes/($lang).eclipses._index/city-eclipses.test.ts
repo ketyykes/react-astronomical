@@ -77,6 +77,7 @@ describe("下一次看得到的日食與月食", () => {
     expect(getNextEclipses(new Date("2051-01-01T00:00:00Z"), resolveCity("taipei"))).toEqual({
       solar: null,
       lunar: null,
+      bloodMoon: null,
     });
   });
 });

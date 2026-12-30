@@ -86,3 +86,24 @@ test("city_total_eclipse_is_answered", () => {
     /The next total solar eclipse visible from New York is on May 1, 2079/,
   );
 });
+
+test("next_blood_moon_is_answered", () => {
+  // 台北下一次月食是 2028 年 7 月的月偏食，血月要等到跨年
+  const taipei = render();
+  expect(taipei.text).toMatch(/台北下一次看得到的月食是 2028年7月7日的月偏食/);
+  expect(taipei.text).toMatch(
+    /下一次看得到「血月」（月全食）要等 2029年1月1日 ，看得到暗紅色的月亮約 7\d 分鐘。/,
+  );
+  expect(taipei.html).toContain('href="/eclipses/total-lunar-eclipse-2028-12-31"');
+
+  // 下一次月食本身就是血月時，不重複日期
+  vi.setSystemTime(new Date("2028-12-01T00:00:00Z"));
+  const later = render().text;
+  expect(later).toContain("全食時月亮會變成暗紅色，就是常說的「血月」。");
+  expect(later).not.toContain("（月全食）要等");
+  expect(render("city=new-york", "en").text).toMatch(/“blood moon”/);
+
+  // 全食 01:28 結束後不再說這一次是血月
+  vi.setSystemTime(new Date("2029-01-01T01:40:00+08:00"));
+  expect(render().text).toMatch(/（月全食）要等 2029年12月21日/);
+});

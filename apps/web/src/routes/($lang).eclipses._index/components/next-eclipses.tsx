@@ -17,11 +17,14 @@ const LINK_STYLE =
 export function NextEclipses({
   solar,
   lunar,
+  bloodMoon,
   total,
   city,
 }: {
   solar: NextSolarEclipse | null;
   lunar: NextLunarEclipse | null;
+  // 下一次看得到全食階段的月全食
+  bloodMoon: NextLunarEclipse | null;
   total: NextTotalEclipse | null;
   city: City;
 }) {
@@ -47,7 +50,14 @@ export function NextEclipses({
           <p>{t("answer.solarNone", { city: cityName })}</p>
         )}
         {lunar ? (
-          <Answer eclipse={lunar} city={city} />
+          <Answer eclipse={lunar} city={city}>
+            {locale === "en" && " "}
+            {bloodMoon?.slug === lunar.slug ? (
+              t("answer.isBloodMoon")
+            ) : (
+              <BloodMoon eclipse={bloodMoon} city={city} />
+            )}
+          </Answer>
         ) : (
           <p>{t("answer.lunarNone", { city: cityName })}</p>
         )}
@@ -73,6 +83,28 @@ export function NextEclipses({
         {t("answer.penumbralNote")}
       </p>
     </div>
+  );
+}
+
+/** 下一次看得到的月食不是血月時，另外寫出要等到什麼時候 */
+function BloodMoon({ eclipse, city }: { eclipse: NextLunarEclipse | null; city: City }) {
+  const { t } = useTranslation("eclipses");
+  const { locale } = useLocale();
+  const getCityPath = useCityPath();
+  if (!eclipse) return t("answer.noBloodMoon");
+
+  return (
+    <Trans
+      t={t}
+      i18nKey="answer.bloodMoon"
+      values={{
+        date: formatFullDate(eclipse.time, locale, city.timeZone),
+        duration: formatDuration(t, "lunar", eclipse.fullSeconds),
+      }}
+      components={{
+        event: <Link to={getCityPath(`/eclipses/${eclipse.slug}`)} className={LINK_STYLE} />,
+      }}
+    />
   );
 }
 
