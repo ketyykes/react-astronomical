@@ -62,10 +62,12 @@ test("experiments_link_to_next", async ({ page }) => {
   // 頭尾相接：一直按下一個，會走完六個實驗並回到第一個
   await page.goto("/black-hole");
   for (const path of ["wormhole", "time-dilation", "gravity", "scale", "birthday", "black-hole"]) {
-    await page
+    const next = page
       .getByRole("navigation", { name: "其他實驗" })
-      .getByRole("link", { name: /^下一個實驗/ })
-      .click();
+      .getByRole("link", { name: /^下一個實驗/ });
+    // 網址先換、畫面後換，等連結換好才點
+    await expect(next).toHaveAttribute("href", `/${path}`);
+    await next.click();
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
   }
   await page.goto("/en/wormhole");

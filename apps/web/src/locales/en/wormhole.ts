@@ -98,7 +98,7 @@ export default {
     time: {
       question: "Could a wormhole take you back in time?",
       answer:
-        "Nobody knows, but most physicists think not. In 1988 Kip Thorne and colleagues found that if a wormhole could be crossed, moving one mouth back and forth at high speed would use time dilation to <machine>make a time machine in theory</machine>, though it could never go back to before the machine was made. In 1992 Stephen Hawking proposed that <protection>the laws of physics prevent time machines</protection>. That conjecture has not been proved.",
+        "Nobody knows, and there is no evidence that it can be done. In 1988 Kip Thorne and colleagues found that if a wormhole could be crossed, moving one mouth back and forth at high speed would use time dilation to <machine>make a time machine in theory</machine>, though it could never go back to before the machine was made. In 1992 Stephen Hawking proposed that <protection>the laws of physics prevent time machines</protection>. That conjecture has not been proved.",
     },
     computed: {
       question: "How was this image calculated?",
