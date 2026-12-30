@@ -194,3 +194,71 @@ test("super_moon_is_named_on_its_night", () => {
   }
   expect(render("date=2027-02-05").answer).toContain("農曆十二月廿九，除夕。");
 });
+
+test("dark_patches_follow_the_night", () => {
+  const getText = (date: string, options = {}) => {
+    const { html, toText, getSection } = render(`date=${date}`, options);
+    const isEnglish = (options as { locale?: string }).locale === "en";
+    const title = isEnglish ? "patches on the Moon?</h2>" : "黑影是什麼？</h2>";
+    expect(html).toContain('href="#moon-surface"');
+    return toText(getSection(title));
+  };
+  // 眉月與上弦月；列出比較少的那一邊
+  expect(getText("2027-01-12")).toContain(
+    "這一晚照得到太陽的是危海、豐富海和酒海，其他的大半在暗處。",
+  );
+  const quarter = getText("2027-01-15");
+  expect(quarter).toContain("這一晚，圖上的月海除了雨海、風暴洋、雲海和濕海，都照得到太陽。");
+  expect(quarter).toContain("用雙筒望遠鏡沿著明暗交界線看");
+  // 滿月、快要滿月、只有細細一道、整晚看不到月亮
+  expect(getText("2027-09-15")).toContain("這一晚，圖上的月海全都照得到太陽。陽光從正面照過來");
+  const gibbous = getText("2027-01-18");
+  expect(gibbous).toMatch(/圖上的月海除了[^。]*風暴洋[^。]*，都照得到太陽。/);
+  // 那一晚哥白尼坑與第谷坑的太陽已經有 20 度高，離交界線有一段距離
+  expect(gibbous).toContain("都照得到太陽。克卜勒坑剛好在明暗交界線附近");
+  // 滿月後兩天，東邊已經變暗，影子又長了
+  const waning = getText("2027-01-24");
+  expect(waning).toContain("圖上的月海全都照得到太陽。用雙筒望遠鏡沿著明暗交界線看");
+  expect(waning).toContain("變暗的部分");
+  expect(getText("2027-09-15")).not.toContain("變暗的部分");
+  expect(getText("2027-01-09")).toContain("這一晚只照亮月面的邊緣，圖上的月海都在暗處。");
+  const none = getText("2027-01-07");
+  expect(none).toContain("黑影叫做月海");
+  expect(none).not.toMatch(/這一晚|變暗/);
+
+  const english = getText("2027-01-18", { locale: "en" });
+  expect(english).toMatch(
+    /lights every sea on the map except (the [A-Z][a-z]+ of [A-Z][a-z]+(, |, and | and )?)+\./,
+  );
+});
+
+test("moon_map_turns_over_in_the_southern_hemisphere", () => {
+  const getLabel = (city: string) => {
+    const [, x, y] = /x="(\S+)" y="(\S+)"[^>]*>第谷坑</.exec(
+      render(`date=2027-01-15&city=${city}`).html,
+    )!;
+    return { x: Number(x), y: Number(y) };
+  };
+  expect(getLabel("taipei").y).toBeGreaterThan(60);
+  expect(getLabel("sydney").y).toBeLessThan(-60);
+
+  // 影像、變暗的部分和名稱要一起轉
+  const getMap = (city: string) => {
+    const { html } = render(`date=2027-01-15&city=${city}`);
+    return html.slice(html.indexOf("/moon-near-side.webp"), html.indexOf("第谷坑</text>"));
+  };
+  expect(getMap("taipei")).not.toMatch(/rotate-180|rotate\(180\)/);
+  expect(getMap("sydney")).toContain("rotate-180");
+  expect(getMap("sydney")).toContain("rotate(180)");
+  expect(render("date=2027-01-15&city=sydney").html.split("這是南半球看到的方向")).toHaveLength(3);
+});
+
+test("moon_map_dims_the_unlit_side", () => {
+  // 路徑畫的是右半邊，scale(-1 1) 時在左半邊：上弦月暗在西邊（左），下弦月暗在東邊（右）
+  const getShade = (date: string) =>
+    /blur-\[1\.5px\]"><g transform="scale\(100\)"><path ([^>]*)>/.exec(
+      render(`date=${date}`).html,
+    )![1];
+  expect(getShade("2027-01-15")).toContain("scale(-1 1)");
+  expect(getShade("2027-01-30")).not.toContain("scale(-1 1)");
+});

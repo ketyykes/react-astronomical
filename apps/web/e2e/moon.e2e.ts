@@ -44,7 +44,8 @@ test("moon_disc_flips_in_southern_hemisphere", async ({ page }) => {
   expect(await getLitOffset(crescent)).toBeGreaterThan(2);
 
   await page.goto("/moon?date=2027-01-12&city=sydney");
-  await expect(note).toBeVisible();
+  // 上方的示意圖與下方的月面圖各說明一次
+  await expect(note).toHaveCount(2);
   expect(await getLitOffset(hero)).toBeLessThan(-20);
   expect(await getLitOffset(crescent)).toBeLessThan(-2);
 });
@@ -311,4 +312,26 @@ test("city_chosen_before_hydration_is_kept", async ({ page }) => {
   release();
   await expect(page).toHaveURL(/\/moon\?city=tokyo/);
   await expect(page.getByLabel("觀測城市")).toHaveValue("tokyo");
+});
+
+test("dark_patches_are_named_without_script", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/moon?date=2027-01-15");
+  await page.getByRole("link", { name: "月亮上的黑影是什麼？" }).click();
+  await expect(page).toHaveURL(/#moon-surface$/);
+
+  const map = page.getByRole("img", { name: /^月球正面的影像/ });
+  await expect(map).toBeInViewport();
+  await expect(map.getByText("寧靜海").filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByTestId("moon-lit-seas")).toContainText(
+    "除了雨海、風暴洋、雲海和濕海，都照得到太陽",
+  );
+  // 影像確實載入，且和名稱疊在同一個位置
+  const image = page.locator('img[src="/moon-near-side.webp"]');
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .toBe(720);
+  expect(await image.boundingBox()).toEqual(await map.boundingBox());
+  await context.close();
 });

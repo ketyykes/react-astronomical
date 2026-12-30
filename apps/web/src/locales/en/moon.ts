@@ -105,6 +105,55 @@ export default {
     years: "Every full moon and supermoon of the year",
     year: "{{year}}",
   },
+  // The map: what the dark patches are called and which ones are lit that night
+  surface: {
+    title: "What are the dark patches on the Moon?",
+    label: "Image of the near side of the Moon with the names of ten seas and four craters",
+    orientation:
+      "This is the side of the Moon that always faces Earth. The pattern tilts to one side as the Moon rises and sets.",
+    dimmed: "The dimmed part gets no sunlight on this night.",
+    what: "The dark patches are called seas, or maria, but there is no water in them. They are plains of dark rock, left when lava flowed into low basins long ago and hardened.",
+    lit: {
+      all: "On this night the Sun lights every sea on the map.",
+      some: "On this night the Sun lights {{seas}}; the others are mostly in the dark.",
+      most: "On this night the Sun lights every sea on the map except {{seas}}.",
+      none: "On this night only the edge of the Moon is lit, and all the seas on the map are in the dark.",
+    },
+    relief: {
+      flat: "Sunlight comes from straight ahead, so craters cast almost no shadows. Pick another night to look for craters. What stands out now is the bright streaks that spread out from Tycho and Copernicus.",
+      terminator:
+        "With binoculars, look along the line between light and dark, where craters cast the longest shadows and stand out most.",
+      craters:
+        "Near the line between light and dark is a good place for binoculars, because long shadows make craters stand out. Look for {{craters}}.",
+    },
+    rabbit:
+      "To find the Moon rabbit, start with the Sea of Serenity and the Sea of Tranquility, which form its head. The Sea of Fertility and the Sea of Nectar are its floppy ears, the Sea of Rains is its chest, and the dark areas south of that are its hind legs. People see different things: some see a face.",
+    craterNote:
+      "The small circles are craters. With sharp eyes you may see {{craters}} without any equipment, along with the bright streaks around Tycho and Copernicus.",
+    landing:
+      "The first people to land on the Moon, in 1969, touched down in the Sea of Tranquility. A map shows <landings>where the other missions landed</landings>.",
+    source:
+      "The image is made from photos by <svs>NASA’s Lunar Reconnaissance Orbiter</svs>, and positions come from the <names>International Astronomical Union’s list of place names</names>. The descriptions of the patches and craters are based on <nasa>NASA’s Moon viewing guide</nasa>, and the rabbit and the streaks at full Moon on <rabbit>Astronomy Now</rabbit>. The Moon wobbles slightly, so features can appear a few degrees from where they are on the map.",
+    // lines is the name on the map; | marks a line break
+    seas: {
+      frigoris: { name: "the Sea of Cold", lines: "Sea of Cold" },
+      imbrium: { name: "the Sea of Rains", lines: "Sea of|Rains" },
+      serenitatis: { name: "the Sea of Serenity", lines: "Sea of|Serenity" },
+      procellarum: { name: "the Ocean of Storms", lines: "Ocean of|Storms" },
+      crisium: { name: "the Sea of Crises", lines: "Sea of|Crises" },
+      tranquillitatis: { name: "the Sea of Tranquility", lines: "Sea of|Tranquility" },
+      fecunditatis: { name: "the Sea of Fertility", lines: "Sea of|Fertility" },
+      nectaris: { name: "the Sea of Nectar", lines: "Sea of|Nectar" },
+      nubium: { name: "the Sea of Clouds", lines: "Sea of|Clouds" },
+      humorum: { name: "the Sea of Moisture", lines: "Sea of|Moisture" },
+    },
+    craters: {
+      aristarchus: "Aristarchus",
+      copernicus: "Copernicus",
+      kepler: "Kepler",
+      tycho: "Tycho",
+    },
+  },
   faq: {
     title: "Common questions",
     delay: {

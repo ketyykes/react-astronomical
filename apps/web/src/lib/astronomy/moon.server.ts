@@ -155,7 +155,7 @@ export function createDayStart({ timeZone }: City) {
 }
 
 /** 當地 21:00；日光節約時間在凌晨調整，由下一個午夜往回推就是當天的 21:00 */
-function getEvening(date: string, getDayStart: (date: string) => number): number {
+export function getEvening(date: string, getDayStart: (date: string) => number): number {
   return getDayStart(addDays(date, 1)) - 3 * HOUR;
 }
 

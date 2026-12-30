@@ -25,6 +25,7 @@ import { MoonAnswer } from "./components/moon-answer";
 import { MoonFaq } from "./components/moon-faq";
 import { MoonFigure } from "./components/moon-figure";
 import { MoonSources } from "./components/moon-sources";
+import { MOON_SURFACE_ID, MoonSurface } from "./components/moon-surface";
 import { QuarterTable } from "./components/quarter-table";
 import { getMoonPage } from "./moon-page.server";
 
@@ -116,6 +117,9 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
                 {t("sky")}
               </Link>
             )}
+            <a href={`#${MOON_SURFACE_ID}`} className={LINK_CLASS}>
+              {t("surface.title")}
+            </a>
             <Link to={getCityPath("/moon-landings")} className={LINK_CLASS}>
               {t("moon-landings:link")}
             </Link>
@@ -133,6 +137,7 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
       />
       <MonthTimes calendar={calendar} monthName={monthName} selected={night.date} city={city} />
       <QuarterTable quarters={quarters} tonight={tonight} years={years} city={city} />
+      <MoonSurface page={loaderData} />
       <MoonFaq />
       <MoonSources />
     </div>
