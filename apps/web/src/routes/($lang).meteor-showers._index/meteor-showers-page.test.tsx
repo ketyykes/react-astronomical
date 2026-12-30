@@ -43,20 +43,22 @@ function render(now: string, { search = "", locale = "zh-TW" as Locale } = {}) {
 test("tonight_is_answered_first", () => {
   const early = render("2026-12-30T12:00:00+08:00");
   expect(early).toContain(
-    "今晚沒有值得等的流星雨。象限儀座流星雨雖然在活動期間，每小時還不到 1 顆。下一場流星雨是象限儀座流星雨",
+    "今晚沒有值得等的流星雨。象限儀座流星雨雖然在活動期間，預估每小時也看不到幾顆。下一場流星雨是象限儀座流星雨",
   );
 
   // 極大那一晚，過了午夜仍是同一晚
   for (const now of ["2027-01-03T20:00:00+08:00", "2027-01-04T03:00:00+08:00"]) {
     const peak = render(now);
-    expect(peak).toContain("今晚就是象限儀座流星雨最好的一晚。");
+    expect(peak).toMatch(
+      /今晚是離象限儀座流星雨極大最近的一晚：1月4日 0\d:\d\d 到 0\d:\d\d 最好，高山暗空每小時約 \d+ 顆。/,
+    );
     expect(peak).toMatch(
       /台北最佳觀賞時段是 1月4日 0\d:\d\d 到 0\d:\d\d，.+。每小時的顆數，高山暗空約 \d+ 顆，郊外約 \d+ 顆，市中心約 \d+ 顆。/,
     );
   }
-  expect(render("2027-08-10T20:00:00+08:00")).toMatch(/今晚也看得到英仙座流星雨，8月11日 0\d:/);
-  expect(render("2027-02-20T20:00:00+08:00")).toContain("今晚沒有流星雨。");
+  expect(render("2027-08-10T20:00:00+08:00")).toMatch(/今晚看得到英仙座流星雨，8月11日 0\d:/);
+  expect(render("2027-02-20T20:00:00+08:00")).toContain("今晚沒有主要的流星雨。");
   expect(render("2027-01-03T20:00:00+08:00", { locale: "en" })).toContain(
-    "Tonight is the best night for the Quadrantids.",
+    "Tonight is the night closest to the peak of the Quadrantids: best from",
   );
 });

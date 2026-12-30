@@ -85,7 +85,7 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
       <div className="space-y-6 lg:pt-8">
         <div className="space-y-3">
           <Breadcrumbs parent={{ path: "/meteor-showers", name: t("title") }} current={name} />
-          <h1 className="text-4xl break-keep leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl break-keep wrap-break-word leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {name}
           </h1>
         </div>

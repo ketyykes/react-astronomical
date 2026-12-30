@@ -122,7 +122,7 @@ export default {
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
     greatest: "{{text}}; longest: {{region}}",
-    meteorShower: "Best from {{period}}, about {{rate}} per hour, {{moon}}",
+    meteorShower: "Best from {{period}}, about {{rate}} per hour in a dark sky, {{moon}}",
     fullMoon: "Fullest at {{time}}, visible all that night",
     fullMoonEarly: "Fullest at {{time}}, visible all night from the evening before",
     fullMoonMorning: "Fullest at {{time}}; looks full the night before and that night",

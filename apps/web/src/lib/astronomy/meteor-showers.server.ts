@@ -25,8 +25,7 @@ import { getLocalDate } from "@/lib/format-time";
 export type MoonInterference = "none" | "mild" | "severe";
 
 /** 三種天空：市中心、郊外、高山暗空 */
-export const SKIES = ["city", "suburb", "dark"] as const;
-export type Sky = (typeof SKIES)[number];
+export type Sky = "city" | "suburb" | "dark";
 
 export interface ShowerSample {
   time: Date;
@@ -399,12 +398,22 @@ function toShowerNight(peak: Date, night: ReturnType<typeof evaluateNight>): Sho
   };
 }
 
-// 觀測夜尚未結束的那一次極大
-export function getUpcomingNight(shower: MeteorShower, now: Date, city: City): ShowerNight {
-  const peak = getNextPeak(shower, new Date(now.getTime() - LOOKBACK));
+/** 這一夜是否已經結束；最後一筆樣本再過半小時內就日出 */
+export function isNightOver({ samples }: Pick<ShowerNight, "samples">, now: Date): boolean {
+  return samples.at(-1)!.time.getTime() + SAMPLE_INTERVAL <= now.getTime();
+}
+
+/** 觀測夜尚未結束的那一次極大；extraNights 是結束後還要多保留幾晚 */
+export function getUpcomingNight(
+  shower: MeteorShower,
+  now: Date,
+  city: City,
+  extraNights = 0,
+): ShowerNight {
+  const time = new Date(now.getTime() - extraNights * DAY);
+  const peak = getNextPeak(shower, new Date(time.getTime() - LOOKBACK));
   const night = getShowerNight(shower, peak, city);
-  // 最後一筆樣本再過半小時內就日出
-  if (night.samples.at(-1)!.time.getTime() + SAMPLE_INTERVAL > now.getTime()) {
+  if (!isNightOver(night, time)) {
     return night;
   }
   return getShowerNight(shower, getFollowingPeak(shower, peak), city);
@@ -422,7 +431,10 @@ export function getUpcomingNights(
 }
 
 /** 前後幾晚的比較；nightStart 是當地正午 */
-export type NearbyNight = Pick<ShowerNight, "nightStart" | "best" | "moon">;
+export type NearbyNight = Pick<ShowerNight, "nightStart" | "best" | "moon"> & {
+  // 這幾晚裡顆數最多的一晚；以未取整的值比較，只會有一晚
+  isMost: boolean;
+};
 
 /** 最佳的那一夜與前後各 count 夜 */
 export function getNearbyNights(
@@ -432,12 +444,21 @@ export function getNearbyNights(
   count: number,
 ): NearbyNight[] {
   const observer = new Observer(city.latitude, city.longitude, 0);
-  return Array.from({ length: 2 * count + 1 }, (_, index) => {
+  const nights = Array.from({ length: 2 * count + 1 }, (_, index) => {
     // 先移到午夜前後再找當地正午，不受日光節約時間影響
     const midnight = new Date(nightStart.getTime() + (index - count) * DAY + DAY / 2);
     const start = getLatestNoon(midnight, city);
-    const night = toShowerNight(peak, evaluateNight(shower, peak, start, observer));
-    return { nightStart: night.nightStart, best: night.best, moon: night.moon };
+    return evaluateNight(shower, peak, start, observer);
+  });
+  const highest = Math.max(...nights.map(({ best }) => best.exactRate));
+  return nights.map((night) => {
+    const { best, moon } = toShowerNight(peak, night);
+    return {
+      nightStart: night.nightStart,
+      best,
+      moon,
+      isMost: best !== null && night.best.exactRate === highest,
+    };
   });
 }
 

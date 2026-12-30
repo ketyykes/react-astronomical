@@ -112,7 +112,7 @@ export default {
     // 沒有中心線的日偏食，只在南北極附近看得到
     eclipsePolar: "{{city}}看不到，主要在高緯度地區看得到",
     greatest: "{{text}}，時間最長的地方在{{region}}",
-    meteorShower: "{{period}} 最適合看，每小時約 {{rate}} 顆，{{moon}}",
+    meteorShower: "{{period}} 最適合看，暗空每小時約 {{rate}} 顆，{{moon}}",
     fullMoon: "{{time}} 最圓，當天晚上整夜可見",
     fullMoonEarly: "凌晨 {{time}} 最圓，前一天晚上到這天清晨整夜可見",
     // 上午最圓，前後兩晚看起來差不多

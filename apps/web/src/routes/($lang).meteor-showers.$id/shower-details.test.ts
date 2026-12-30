@@ -49,8 +49,9 @@ describe("流星雨專頁的資料", () => {
   test("shower_page_keeps_night_until_sunrise", () => {
     const during = getDetails("geminids", new Date("2027-12-15T05:00:00+08:00"));
     expect(during.peak.getUTCFullYear()).toBe(2027);
+    expect(during.isPast).toBe(false);
     const after = getDetails("geminids", new Date("2027-12-15T08:00:00+08:00"));
-    expect(after.peak.getUTCFullYear()).toBe(2028);
+    expect(after.isPast).toBe(true);
   });
 
   test("invisible_shower_lists_other_cities", () => {
