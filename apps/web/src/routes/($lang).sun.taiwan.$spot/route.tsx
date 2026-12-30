@@ -11,6 +11,7 @@ import { useToday } from "@/hooks/use-today";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
+import { getSpotAccess } from "@/lib/sun-spots/notices";
 import { getSpot } from "@/lib/sun-spots/sightings.server";
 import { formatWhen, getSpotPath, TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
@@ -73,7 +74,7 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
   const today = useToday(now, TAIWAN_TIME_ZONE);
   const [selected, setDate] = useDateParam(date, nextDate);
   const name = t(`spots.${id}.name`);
-  const isClosed = details.notices.some((notice) => notice.isClosed);
+  const isClosed = getSpotAccess(details.notices) === "closed";
 
   return (
     <div className="space-y-12 lg:space-y-16">

@@ -6,7 +6,12 @@ import {
   mayHaveForecast,
   type SightingClouds,
 } from "@/lib/sun-spots/clouds.server";
-import { getSpotNotices, type SpotNoticeId } from "@/lib/sun-spots/notices";
+import {
+  getSpotAccess,
+  getSpotNotices,
+  type SpotAccess,
+  type SpotNoticeId,
+} from "@/lib/sun-spots/notices";
 import {
   getNextDate,
   getSighting,
@@ -19,6 +24,8 @@ import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 import type { SunSpotId, SunSpotKind } from "@/lib/sun-spots/sun-spots";
 import { getForecast, type WeatherForecast } from "@/lib/weather.server";
 
+// 一次要等十幾份預報，來源慢時先列出時刻
+const FORECAST_WAIT_MS = 2000;
 // 海拔這麼高以上算在山上（公尺）
 const HIGHLAND = 1000;
 
@@ -33,8 +40,7 @@ export interface SpotItem {
   skyline: string;
   // 看得到太陽那時候的雲量；沒有預報時為 null
   clouds: SightingClouds | null;
-  // 整個地點進不去
-  isClosed: boolean;
+  access: SpotAccess;
   notices: SpotNoticeId[];
 }
 
@@ -67,7 +73,7 @@ function getItem({
     isHighland: spot.elevation >= HIGHLAND,
     skyline: getMiniSkyline(spot, sighting),
     clouds: getSightingClouds(sighting.time, forecast),
-    isClosed: notices.some(({ isClosed }) => isClosed),
+    access: getSpotAccess(notices),
     notices: notices.map(({ id }) => id),
   };
 }
@@ -108,14 +114,15 @@ async function getGroup(
 export async function getSpotList(
   now: Date,
   param: string | null,
-  loadForecast: LoadForecast = getForecast,
+  loadForecast: LoadForecast = (spot, now) => getForecast(spot, now, FORECAST_WAIT_MS),
 ) {
   const date = param !== null && isSelectableDate(param) ? param : null;
   const today = getLocalDate(now, TAIWAN_TIME_ZONE);
   const newYear = `${today.slice(0, 4)}-01-01`;
   const [sunrise, sunset] = await Promise.all([
     getGroup("sunrise", now, date, loadForecast),
-    getGroup("sunset", now, date, loadForecast),
+    // 日落只有 7 個地點，雲量在各自的專頁；少取幾份，伺服器時間才夠
+    getGroup("sunset", now, date, async () => null),
   ]);
   return {
     now,

@@ -54,33 +54,57 @@ export default {
   },
   // 封閉、管制與開放時間；short 列在清單，text 寫在專頁
   notices: {
+    alishanTrain: {
+      short: "First sunrise train at 2:50 am",
+      text: "On New Year's Day <official>the first sunrise train to Zhushan leaves Alishan Station at 2:50 am, and the first one back is at 7:15 am</official>. Online booking closes at noon on December 31; tickets are sold at Alishan Station from 1 to 5 pm that day, and any left go on sale at 2:20 am on New Year's Day.",
+    },
+    longpanNewYear: {
+      short: "Possible traffic control on New Year's morning",
+      text: "A road race and sunrise crowds are expected on New Year's morning, and <official>Provincial Highway 26 between Eluanbi and Fongchueisha may be controlled</official>. Check with the Hengchun police before you go.",
+    },
     sandiaojiaoClosed: {
-      short: "Closed until August 1, 2027",
-      text: "The Sandiaojiao Lighthouse area is <source>closed from December 23, 2026 to August 1, 2027</source>, including the parking lot, the plaza and the trail to the easternmost viewing platform.",
+      short: "Closed, expected to reopen after August 1, 2027",
+      text: "The Sandiaojiao Lighthouse area has been <official>closed since December 23, 2026, and the work is expected to last until August 1, 2027</official>. This includes the parking lot, the plaza and the trail to the easternmost viewing platform.",
     },
     hehuanSnow: {
-      short: "No access before dawn if the road is icy",
-      text: "Until March 1, 2027, the road is <source>closed from 5 pm to 7 am whenever there is ice or snow on it</source>, so you cannot get up there before sunrise. Closures are announced by 3 pm each day.",
+      short: "Road may be closed before dawn when icy",
+      text: "Until March 1, 2027, the road is <official>usually closed from 5 pm to 7 am when there is ice or snow on it</official>; the hours can change. You may not be able to get up there before sunrise, and snow chains may be required after it reopens. Closures are announced by 3 pm each day.",
+    },
+    hehuanNewYear: {
+      short: "Snow possible January 1 to 4",
+      text: "The Highway Bureau warns that <official>snow or ice is possible on the high part of Provincial Highway 14A from January 1 to 4, 2027</official>. It may close at night or be limited to vehicles with snow chains.",
     },
     hehuanCarpool: {
       short: "Carpool rule on weekends and holidays, midnight to 8 am",
-      text: "On Provincial Highway 14A between Cuifeng and Dayuling, <source>a high-occupancy rule applies from midnight to 8 am on weekends and long holidays</source>, so cars need enough passengers to pass.",
+      text: "On Provincial Highway 14A between Cuifeng and Dayuling, <official>a high-occupancy rule normally applies from midnight to 8 am on weekends and long holidays</official>, so cars need enough passengers to pass.",
+    },
+    yushanPermit: {
+      short: "Permit required",
+      text: "You must <official>apply for a permit in advance</official> to climb the main peak of Yushan.",
     },
     yushanSnow: {
-      short: "Snow season until the end of March: equipment required for a permit",
-      text: "You need a permit to climb Yushan. From January 1 to March 31, 2027 it is snow season: <source>only teams with snow experience and full equipment can apply</source>, and single-day permits are suspended.",
+      short: "Snow equipment required until the end of March",
+      text: "From January 1 to March 31, 2027 it is snow season: <official>only teams with snow experience and full equipment can apply</official>, and single-day permits are suspended.",
     },
     taipingshanNewYear: {
       short: "Opens at 3 am on New Year's Day",
-      text: "On New Year's Day 2027 the park <source>opens early, at 3 am</source>.",
+      text: "On New Year's Day 2027 the park <official>opens early, at 3 am</official>.",
+    },
+    taipingshanClosed: {
+      short: "Closed on Lunar New Year's Eve",
+      text: "Taipingshan is <official>closed all day on Lunar New Year's Eve</official>.",
     },
     taipingshanHours: {
-      short: "Opens at 6 am on weekdays, 4 am on weekends and holidays",
-      text: "Taipingshan <source>opens at 6 am on weekdays and 4 am on weekends and holidays</source>, and is closed on Lunar New Year's Eve. To see a weekday sunrise you need to stay in the park the night before.",
+      short: "Opens at 6 am on weekdays, 4 am on holidays and in summer",
+      text: "Taipingshan <official>opens at 6 am on weekdays, and at 4 am on weekends, holidays and during the summer vacation</official>. When sunrise is soon after opening, you need to stay in the park the night before.",
+    },
+    ludaoHours: {
+      short: "Hot spring not open in the morning",
+      text: "The Zhaori Hot Spring <official>has opened only from 4 pm since December 2026</official>, so you cannot go in at dawn. Hours change with the season; check with the East Coast Administration before you go.",
     },
     sanxiantaiBridge: {
       short: "Arched bridge closed; the view is from the shore",
-      text: "<source>The arched bridge is closed for repairs until the end of 2027</source>, so you cannot walk to the island. The times here are for the shore, which is not affected.",
+      text: "<official>The arched bridge is closed for repairs until the end of 2027</official>, so you cannot walk to the island. The times here are for the shore, which is not affected.",
     },
   },
   controls: {
@@ -117,14 +141,15 @@ export default {
     highLate: "high up, {{minutes}} min later",
     similar: "same as on flat land",
     cloud: "{{cover}}% cloud",
-    noticeSeparator: "; ",
+    noticeSeparator: " · ",
     // 那時候雲最少的地點，依雲量分三種說法
     clouds: {
       item: "{{name}} ({{cover}}%)",
       separator: ", ",
       clear: "Least cloud at that time: {{names}}, with a good chance of seeing the Sun.",
-      mixed: "There is a fair amount of cloud everywhere. Least: {{names}}, so it is down to luck.",
-      cloudy: "It looks overcast everywhere. Least cloud: {{names}}, so you may not see the Sun.",
+      mixed: "Most places have a fair amount of cloud. Least: {{names}}, so it is down to luck.",
+      overcast: "Every place with a forecast looks overcast, so you may not see the Sun.",
+      cloudy: "Most places look overcast. Least cloud: {{names}}, so you may not see the Sun.",
     },
   },
   direction: "{{direction}}, {{azimuth}}°",

@@ -13,12 +13,12 @@ export function SpotNotices({ notices }: { notices: SpotNotice[] }) {
       data-testid="spot-notices"
       className="max-w-prose space-y-2 text-lg leading-relaxed text-pretty"
     >
-      {notices.map(({ id, isClosed, source }) => (
-        <li key={id} className={isClosed ? "font-bold" : undefined}>
+      {notices.map(({ id, access, source }) => (
+        <li key={id} className={access === "closed" ? "font-bold" : undefined}>
           <Trans
             t={t}
             i18nKey={`notices.${id}.text`}
-            components={{ source: <SourceLink href={source} /> }}
+            components={{ official: <SourceLink href={source} /> }}
           />
         </li>
       ))}

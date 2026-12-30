@@ -40,7 +40,7 @@ test("sun_spots_api_matches_the_page", async () => {
     skylineAltitudeDegrees: 4.9,
     flatHorizonTime: "2027-01-01T06:39:00+08:00",
     landmark: "玉山南峰",
-    notices: [],
+    notices: [expect.objectContaining({ access: "open" })],
   });
   const gaomei = data.spots.find(({ id }: { id: string }) => id === "gaomei");
   expect(gaomei).toMatchObject({
@@ -73,7 +73,7 @@ test("sun_spots_api_marks_closed_places", async () => {
   const getNotices = async (date: string) =>
     (await loadData(`?spot=sandiaojiao&date=${date}`)).data.spots[0].notices;
   expect(await getNotices("2027-01-01")).toEqual([
-    expect.objectContaining({ isClosed: true, text: expect.stringContaining("封閉") }),
+    expect.objectContaining({ access: "closed", text: expect.stringContaining("封閉") }),
   ]);
   expect(await getNotices("2027-08-02")).toEqual([]);
 });
