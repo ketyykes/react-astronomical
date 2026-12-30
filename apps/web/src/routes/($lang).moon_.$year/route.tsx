@@ -26,6 +26,8 @@ import { MoonYearSources } from "./components/moon-year-sources";
 import { formatDistance } from "./format-distance";
 import { getMoonYearPage, TEXT_NAMESPACES } from "./moon-year-page.server";
 
+// 資料夾名稱的底線讓這一頁不是月相頁的下層。月相頁改名為 _index 的話，
+// /embed/moon 會先被當成語言是 embed 的月相頁，嵌入小工具就找不到
 export function loader({ url, params, context }: Route.LoaderArgs) {
   const year = parseMoonYear(params.year);
   if (!year) throw data(null, { status: 404 });

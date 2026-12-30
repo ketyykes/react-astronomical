@@ -35,9 +35,9 @@ Batches run sequentially; groups within a batch run in parallel.
 
 ### Batch 2
 
-| Group | Depends on | File set                                                                                                   |
-| ----- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| §2    | §1         | `apps/web/src/routes/($lang).moon._index/**`, `apps/web/src/locales/*/moon.ts`, `apps/web/e2e/moon.e2e.ts` |
+| Group | Depends on | File set                                                                                            |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------- |
+| §2    | §1         | `apps/web/src/routes/($lang).moon/**`, `apps/web/src/locales/*/moon.ts`, `apps/web/e2e/moon.e2e.ts` |
 
 **File intersection**: 只有一組，不適用
 
@@ -45,9 +45,9 @@ Batches run sequentially; groups within a batch run in parallel.
 
 ### Batch 3
 
-| Group | Depends on | File set                                                                                                  |
-| ----- | ---------- | --------------------------------------------------------------------------------------------------------- |
-| §3    | §2         | `apps/web/src/routes/($lang).moon.$year/**`, `apps/web/src/locales/*/moon.ts`, `apps/web/e2e/moon.e2e.ts` |
+| Group | Depends on | File set                                                                                                   |
+| ----- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| §3    | §2         | `apps/web/src/routes/($lang).moon_.$year/**`, `apps/web/src/locales/*/moon.ts`, `apps/web/e2e/moon.e2e.ts` |
 
 **File intersection**: 只有一組，不適用
 

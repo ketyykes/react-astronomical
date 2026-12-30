@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/format-time";
 import resources from "@/locales/all.server";
 
 import { loader as homeLoader } from "../($lang)._index/route";
-import { loader as moonLoader } from "../($lang).moon._index/route";
+import { loader as moonLoader } from "../($lang).moon/route";
 import { loader } from "./route";
 
 const ORIGIN = "https://example.com";
