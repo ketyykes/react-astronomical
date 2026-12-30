@@ -65,9 +65,9 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   };
 }
 
-export function meta({ params, matches }: Route.MetaArgs) {
+export function meta({ params, matches, loaderData }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  const { common, constellations } = resources[locale];
+  const { cities, common, constellations } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/constellations";
 
@@ -75,7 +75,14 @@ export function meta({ params, matches }: Route.MetaArgs) {
     origin,
     path,
     locale,
-    title: constellations.meta.title,
+    // 選了其他日期時，分頁標題也寫出日期
+    title:
+      loaderData && loaderData.date !== loaderData.tonight
+        ? constellations.title.other
+            .replaceAll("<wbr/>", "")
+            .replace("{{city}}", cities[loaderData.city.id])
+            .replace("{{date}}", formatFullDate(new Date(loaderData.date), locale, "UTC"))
+        : constellations.meta.title,
     description: constellations.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
@@ -100,7 +107,7 @@ export default function Constellations({ loaderData }: Route.ComponentProps) {
     <div className="space-y-12 lg:space-y-16">
       <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance max-[21rem]:text-3xl min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
               i18nKey={isTonight ? "title.tonight" : "title.other"}

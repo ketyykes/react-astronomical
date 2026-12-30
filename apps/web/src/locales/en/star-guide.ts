@@ -30,7 +30,7 @@ export default {
     },
     tonight: {
       title: "Which nebulae and clusters can I see {{night}}?",
-      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} {{night}}, easiest first: two each for the eye, binoculars and a telescope. Most are faint, so go somewhere without light pollution or moonlight.",
+      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} {{night}}, easiest first: up to two each for the eye, binoculars and a telescope. Most are faint, so go somewhere without light pollution or moonlight.",
       highest: "Highest at {{time}}, {{direction}}, about {{altitude}}° up.",
       highestOverhead: "Highest at {{time}}, almost overhead.",
     },

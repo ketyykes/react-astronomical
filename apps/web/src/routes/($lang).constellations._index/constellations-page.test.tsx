@@ -7,8 +7,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
 import resources from "@/locales/all.server";
+import { loader as loadApi } from "@/routes/api.v1.$";
 
-import Constellations, { loader } from "./route";
+import Constellations, { loader, meta } from "./route";
 
 const fetchMock = vi.fn<typeof fetch>(async () => new Response(null, { status: 503 }));
 
@@ -77,4 +78,30 @@ test("invalid_or_tonights_date_shows_tonight", async () => {
     expect(text, search).toContain("今晚在天上的星座");
     expect(html, search).toContain('href="/sky"');
   }
+});
+
+test("other_nights_have_their_own_title_and_citation", async () => {
+  const getTitle = async (search: string) => {
+    const loaderData = await loader({
+      url: new URL(`/constellations${search}`, "https://example.com"),
+      params: {},
+    } as unknown as Parameters<typeof loader>[0]);
+    const tags = meta({ params: {}, matches: [], loaderData } as unknown as Parameters<
+      typeof meta
+    >[0]) as { title?: string }[];
+    return tags.find(({ title }) => title)?.title;
+  };
+  expect(await getTitle("?date=2027-08-15")).toContain("台北2027年8月15日看得到哪些星座？");
+  expect(await getTitle("")).toContain("今晚看得到哪些星座？");
+
+  // 單一星座頁只寫今晚，指定日期時要引用同一晚的列表
+  const getUrl = async (search: string) => {
+    const request = new Request(`https://example.com/api/v1/constellations${search}`);
+    const response = await loadApi({ request, params: { "*": "constellations" } });
+    return (await response.json()).meta.url;
+  };
+  expect(await getUrl("?id=ori")).toBe("https://example.com/constellations/ori");
+  expect(await getUrl("?id=ori&date=2027-08-15")).toBe(
+    "https://example.com/constellations?date=2027-08-15",
+  );
 });

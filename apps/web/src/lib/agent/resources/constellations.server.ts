@@ -150,7 +150,7 @@ export const constellations = defineResource({
       .meta({ format: "date" })
       .optional()
       .describe(
-        `Local date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}; the night that starts on it is used for tonight. Defaults to tonight in the city.`,
+        `Local date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}; the tonight field then describes the night that starts on this date. Defaults to tonight in the city.`,
       ),
     id: z
       .enum(CONSTELLATION_IDS)
@@ -166,8 +166,9 @@ export const constellations = defineResource({
       .describe("In order of Latin name; a single item when id is given"),
   }),
   path: "/constellations",
-  getDetailPath({ id }) {
-    return id && `/constellations/${id}`;
+  // 單一星座頁只寫今晚；指定日期時引用列表頁，那裡有同一晚的時刻
+  getDetailPath({ id, date }) {
+    return id && date === undefined ? `/constellations/${id}` : undefined;
   },
   sources: [
     {
