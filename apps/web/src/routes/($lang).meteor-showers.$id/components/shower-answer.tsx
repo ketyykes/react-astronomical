@@ -8,6 +8,7 @@ import { getDirectionKey } from "@/lib/direction";
 import { formatFullDate, formatTime } from "@/lib/format-time";
 import { formatWindow, getViewingText, roundToHour } from "@/lib/meteor-format";
 
+import { isOverhead } from "../is-overhead";
 import type { ShowerDetails } from "../shower-details.server";
 
 // 國際流星組織 2027 年曆裡的預測；年份不同就不顯示
@@ -19,9 +20,6 @@ const PREDICTIONS = {
 function isPredictionKey(key: string): key is keyof typeof PREDICTIONS {
   return key in PREDICTIONS;
 }
-
-// 仰角達到這個度數時接近頭頂，方位沒有參考價值
-const OVERHEAD_ALTITUDE = 75;
 
 /** 開頭的答案：所選城市何時看、大約幾顆、朝哪個方向，每句都可單獨引用 */
 export function ShowerAnswer({ details, city }: { details: ShowerDetails; city: City }) {
@@ -39,7 +37,7 @@ export function ShowerAnswer({ details, city }: { details: ShowerDetails; city: 
         time: formatTime(best.time, locale, city.timeZone),
         altitude: Math.round(best.radiantAltitude),
       };
-      if (best.radiantAltitude >= OVERHEAD_ALTITUDE) {
+      if (isOverhead(best.radiantAltitude)) {
         return t("detail.radiantOverhead", values);
       }
       return t("detail.radiant", {

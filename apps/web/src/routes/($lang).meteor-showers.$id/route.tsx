@@ -14,10 +14,12 @@ import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/meteors";
+import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
 import { NearbyNights } from "./components/nearby-nights";
 import { PeakForecasts } from "./components/peak-forecasts";
+import { RadiantChart } from "./components/radiant-chart";
 import { RateChart } from "./components/rate-chart";
 import { ShowerAnswer } from "./components/shower-answer";
 import { ShowerFactList } from "./components/shower-fact-list";
@@ -95,6 +97,9 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
         </div>
       </div>
       <RateChart details={details} city={city} />
+      {details.best && details.sky && (
+        <RadiantChart best={details.best} sky={details.sky} shower={details.shower} city={city} />
+      )}
       {details.nights.length > 0 && <NearbyNights nights={details.nights} city={city} />}
       <WatchingTips />
       <ShowerFactList shower={details.shower} />
