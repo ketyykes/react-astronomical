@@ -12,12 +12,16 @@ import type { Route } from "./+types/route";
 import { MeteorFaq } from "./components/meteor-faq";
 import { NextShower } from "./components/next-shower";
 import { ShowerList } from "./components/shower-list";
-import { getUpcomingShowers } from "./upcoming-showers.server";
+import { TonightAnswer } from "./components/tonight-answer";
+import { getTonightShower, getUpcomingShowers } from "./upcoming-showers.server";
 
 export function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
 
-  return { city, showers: getUpcomingShowers(new Date(), city) };
+  const now = new Date();
+  const showers = getUpcomingShowers(now, city);
+
+  return { city, showers, tonight: getTonightShower(now, city, showers) };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -41,7 +45,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function MeteorShowers({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("meteors");
-  const { city, showers } = loaderData;
+  const { city, showers, tonight } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -50,7 +54,8 @@ export default function MeteorShowers({ loaderData }: Route.ComponentProps) {
           {t("title")}
         </h1>
         <CityPicker cityId={city.id} />
-        <div className="pt-4">
+        <div className="space-y-4 pt-4">
+          <TonightAnswer tonight={tonight} city={city} />
           <NextShower showers={showers} city={city} />
         </div>
       </div>

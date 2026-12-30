@@ -31,21 +31,34 @@ export default {
     outsideWindow: "最佳時段不受月光影響",
     mild: "稍受月光影響",
     severe: "月光影響嚴重",
+    // 表格裡的說法
+    short: { none: "無", outsideWindow: "無", mild: "稍微", severe: "嚴重" },
+  },
+  // 每小時的顆數
+  rate: { about: "約 {{count}} 顆", few: "不到 1 顆", count: "{{count}} 顆" },
+  // 第一句話：今晚有沒有值得看的流星雨
+  tonight: {
+    best: "今晚是離<shower>{{name}}</shower>極大最近的一晚：{{window}} 最好，高山暗空每小時{{rate}}。",
+    good: "今晚看得到<shower>{{name}}</shower>，{{window}} 最好，高山暗空每小時{{rate}}。",
+    few: "今晚的流星很少：最多的是<shower>{{name}}</shower>，高山暗空每小時也只有{{rate}}。",
+    active:
+      "今晚沒有值得等的流星雨。<shower>{{name}}</shower>雖然在活動期間，預估每小時也看不到幾顆。",
+    none: "今晚沒有主要的流星雨。",
   },
   answer: {
     next: "下一場流星雨是<shower>{{name}}</shower>，極大時刻是 {{date}}約 {{hour}} 時（{{city}}時間）。",
-    best: "{{city}}最佳觀賞時段是 {{window}}，理想暗空下每小時約 {{rate}} 顆，{{moon}}。",
+    best: "{{city}}最佳觀賞時段是 {{window}}，{{moon}}。每小時的顆數，高山暗空{{darkRate}}，郊外{{suburbRate}}，市中心{{cityRate}}。",
     belowHorizon: "{{city}}看不到這一場：輻射點整夜在地平線下。",
     lowRate: "{{city}}預估每小時不到 1 顆，很難看到。",
     nextVisible: "{{city}}下一場看得到的是<shower>{{name}}</shower>，最佳觀賞時段是 {{window}}。",
-    note: "極大時刻是預報值，可能有數小時誤差。顆數是沒有光害的理想暗空估計，市區看到的會少很多。",
+    note: "極大時刻是預報值，可能有數小時誤差。顆數是天氣晴朗時的估計：高山暗空看得到 6.5 等的星，郊外 5.5 等，市中心只有 4 等左右。離極大愈遠，估計愈不準。",
     milkyWay: "看哪一晚看得到銀河",
     clouds: "看今晚的雲量預報",
   },
   list: {
     title: "接下來一年的流星雨",
     note: "日期是{{city}}當地的極大日期。時段與顆數是離極大最近那一夜的最佳值，以沒有光害的暗空估計。",
-    rate: "每小時約 {{rate}} 顆",
+    rate: "暗空每小時約 {{rate}} 顆",
     belowHorizon: "輻射點整夜在地平線下，看不到",
     lowRate: "預估每小時不到 1 顆",
     illumination: "月面照亮 {{percent}}%",
@@ -76,6 +89,9 @@ export default {
         "{{name}}在 {{date}}前後達到極大。查台北、香港、東京、倫敦、紐約等 {{count}} 個城市幾點最適合看、每小時大約幾顆、有沒有月光影響，以及要朝哪個方向看。",
     },
     peak: "極大時刻是 {{date}}約 {{hour}} 時（{{city}}時間）。",
+    past: "這一次的極大已經過了。後面幾晚的顆數，看下面的比較。",
+    pastHidden: "這一次的極大已經過了。",
+    better: "不過另一晚預估更多：{{window}}，高山暗空每小時約 {{count}} 顆。",
     radiant:
       "{{time}} 左右顆數最多，這時輻射點在{{direction}}方，仰角約 {{altitude}} 度；流星會出現在整片天空，不用只盯著那個方向。",
     radiantOverhead:
@@ -100,11 +116,21 @@ export default {
       moonAltitude: "月亮仰角",
       belowHorizon: "地平線下",
     },
+    nights: {
+      title: "前後幾晚哪一晚好",
+      note: "日期是那天晚上開始，最佳時段可能在隔天凌晨；顆數是高山暗空每小時的估計。離極大愈遠，估計愈不準。",
+      night: "哪一晚",
+      window: "最佳時段",
+      rate: "每小時",
+      moon: "月光影響",
+      most: "最多",
+      none: "不到 1 顆",
+    },
     tips: {
       title: "怎麼看",
       dark: {
         title: "避開光害",
-        text: "找沒有路燈、視野開闊的地方。上面的顆數以沒有光害的天空估計，市區會少很多。",
+        text: "找沒有路燈、視野開闊的地方。從市中心移到高山，看到的顆數可以差好幾倍。",
       },
       adapt: {
         title: "讓眼睛適應黑暗",

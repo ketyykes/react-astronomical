@@ -19,7 +19,7 @@ export const meteorShowers = defineResource({
   toolName: "get_meteor_showers",
   title: "Meteor showers",
   description:
-    "The next peak of each of 13 major meteor showers, with the best hours to watch from a city, expected meteors per hour and moonlight. Use it for when, where and whether a meteor shower is worth watching.",
+    "The next peak of each of 13 major meteor showers, with the best hours to watch from a city, expected meteors per hour in a city, a suburb and a dark sky, and moonlight. Use it for when, where and whether a meteor shower is worth watching.",
   input: commonInput,
   output: z.object({
     city: citySchema,
@@ -42,7 +42,12 @@ export const meteorShowers = defineResource({
               until: timeSchema,
               meteorsPerHour: z
                 .number()
-                .describe("Expected at the best moment under a dark sky; far fewer in a city"),
+                .describe("Expected at the best moment under a dark sky; same as bySky.dark"),
+              bySky: z
+                .object({ city: z.number(), suburb: z.number(), dark: z.number() })
+                .describe(
+                  "Meteors per hour in a city center (stars to magnitude 4 visible), a suburb (5.5) and a dark mountain sky (6.5); 0 means fewer than 1",
+                ),
               radiantAltitudeDegrees: z.number(),
               radiantAzimuthDegrees: z.number().describe("0 north, 90 east"),
               moonlight: z.enum(["none", "mild", "severe"]).describe("Interference by moonlight"),
@@ -72,6 +77,7 @@ export const meteorShowers = defineResource({
             from: best.from.toISOString(),
             until: best.to.toISOString(),
             meteorsPerHour: best.rate,
+            bySky: best.rates,
             radiantAltitudeDegrees: round(best.radiantAltitude, 1),
             radiantAzimuthDegrees: round(best.radiantAzimuth, 1),
             moonlight: best.interference,

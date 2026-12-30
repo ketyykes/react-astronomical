@@ -3,8 +3,11 @@ import { Body, Illumination, MoonPhase } from "astronomy-engine";
 import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
 import {
   getFollowingPeak,
+  getNearbyNights,
   getShowerNight,
   getUpcomingNight,
+  isNightOver,
+  type NearbyNight,
   SAMPLE_INTERVAL,
   type ShowerNight,
   type ShowerSample,
@@ -14,6 +17,10 @@ import { CITIES, type City, type CityId } from "@/lib/cities";
 const HOUR = 3_600_000;
 const FORECAST_YEARS = 5;
 const MAX_ELSEWHERE_CITIES = 4;
+// 極大前後各列幾晚
+const NEARBY_NIGHTS = 3;
+// 別的晚上要多出這個比例，才值得在開頭提醒
+const BETTER_RATIO = 1.2;
 
 /** 當夜的一個整點 */
 export interface ShowerHour {
@@ -90,10 +97,25 @@ function getForecasts(shower: MeteorShower, firstPeak: Date): PeakForecast[] {
   }));
 }
 
-/** 專頁需要的全部資料，時刻與仰角以所選城市為準 */
+// 比極大那一夜明顯更多的一晚，通常是因為月光較弱；已經過去的不算
+function getBetterNight(
+  nights: NearbyNight[],
+  best: ShowerNight["best"],
+  now: Date,
+): NearbyNight | null {
+  const most = nights.find(({ isMost }) => isMost);
+  const isBetter =
+    best && most?.best && most.best.to > now && most.best.rate > best.rate * BETTER_RATIO;
+  return isBetter ? most : null;
+}
+
+/** 專頁需要的全部資料，時刻與仰角以所選城市為準。極大過後，後幾晚結束前仍是這一次 */
 export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
-  const night = getUpcomingNight(shower, now, city);
+  const night = getUpcomingNight(shower, now, city, NEARBY_NIGHTS);
   const { peak, best, isRadiantNeverUp, moon, samples } = night;
+  const isPast = isNightOver(night, now);
+  // 整夜看不到時不必比較
+  const nights = best ? getNearbyNights(shower, night, city, NEARBY_NIGHTS) : [];
   // 清單依一年中的極大先後排列，首尾相接
   const index = METEOR_SHOWERS.indexOf(shower);
   const count = METEOR_SHOWERS.length;
@@ -106,8 +128,12 @@ export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
     isRadiantNeverUp,
     hours: getHours(night),
     moonlit: getMoonlitPeriods(samples),
+    // 極大那一夜已經過了
+    isPast,
+    nights,
+    betterNight: getBetterNight(nights, best, now),
     elsewhere: best ? [] : getElsewhere(shower, peak),
-    forecasts: getForecasts(shower, peak),
+    forecasts: getForecasts(shower, isPast ? getFollowingPeak(shower, peak) : peak),
     previous: METEOR_SHOWERS[(index - 1 + count) % count].id,
     next: METEOR_SHOWERS[(index + 1) % count].id,
   };

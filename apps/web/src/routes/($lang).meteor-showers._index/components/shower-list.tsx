@@ -41,7 +41,7 @@ function ShowerRow({ shower, city }: { shower: UpcomingShower; city: City }) {
   const { t } = useTranslation("meteors");
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  const { id, zhr, best, moon, isRadiantNeverUp } = shower;
+  const { id, best, moon, isRadiantNeverUp } = shower;
   const peak = roundToHour(shower.peak);
 
   let details: string[];
@@ -67,11 +67,8 @@ function ShowerRow({ shower, city }: { shower: UpcomingShower; city: City }) {
         {formatDate(peak, locale, city.timeZone, "short")}
       </time>{" "}
       <span className="grid gap-y-1">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current">
-            {t(`names.${id}`)}
-          </span>{" "}
-          <span className="text-sm text-muted-foreground tabular-nums">ZHR {zhr}</span>
+        <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current">
+          {t(`names.${id}`)}
         </span>{" "}
         <span className="flex flex-wrap gap-x-4 text-sm tabular-nums">
           {details.map((detail) => (

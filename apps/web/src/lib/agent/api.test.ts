@@ -175,6 +175,18 @@ describe("公開 API", () => {
     expect((await getMeta("?city=tokyo&lang=en")).url).toBe(`${ORIGIN}/en/eclipses?city=tokyo`);
   });
 
+  test("api_lists_rates_by_sky", async () => {
+    const response = await loader(createArgs("meteor-showers", ""));
+    const { data } = await response.json();
+    for (const { bestViewing } of data.showers) {
+      if (!bestViewing) continue;
+      const { city, suburb, dark } = bestViewing.bySky;
+      expect(dark).toBe(bestViewing.meteorsPerHour);
+      expect(suburb).toBeLessThanOrEqual(dark);
+      expect(city).toBeLessThanOrEqual(suburb);
+    }
+  });
+
   test("api_lists_next_total_eclipse", async () => {
     const load = async (city: string) =>
       (await (await loader(createArgs("eclipses", `?city=${city}`))).json()).data;

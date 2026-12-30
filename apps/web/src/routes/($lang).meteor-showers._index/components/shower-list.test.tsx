@@ -35,9 +35,10 @@ describe("流星雨列表", () => {
     expect(row).toContain("1月4日</time>");
   });
 
-  test("list_shows_typical_zhr_only", () => {
-    const row = getRow(new Date("2026-12-28T00:00:00+08:00"), "天龍座流星雨");
+  test("list_shows_one_kind_of_rate", () => {
+    const row = getRow(new Date("2026-12-28T00:00:00+08:00"), "象限儀座流星雨");
 
-    expect(row).toContain("ZHR 5</span>");
+    expect(row).toMatch(/每小時約 \d+ 顆/);
+    expect(row).not.toContain("ZHR");
   });
 });

@@ -54,7 +54,7 @@ export function MonthTimes({
                 aria-current={date === selected ? "date" : undefined}
                 className="border-b aria-[current=date]:bg-secondary aria-[current=date]:font-bold"
               >
-                <th scope="row" className="py-2 text-left font-[inherit]">
+                <th scope="row" className="py-2 text-left [font-weight:inherit]">
                   <time dateTime={date} className="whitespace-nowrap">
                     {formatDate(new Date(date), locale, "UTC", "short")}
                   </time>{" "}
