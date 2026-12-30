@@ -362,7 +362,7 @@ test("planet_parades_link_to_the_night", async ({ page }) => {
 
 test("planet_seasons_link_to_the_first_night", async ({ page }) => {
   await page.goto("/planets?city=taipei");
-  const section = page.getByRole("region", { name: "接下來一年，哪顆行星什麼時候看得到？" });
+  const section = page.getByRole("region", { name: "每顆行星什麼時候看得到？" });
   await expect(section.getByRole("heading", { level: 3 })).toHaveText(NAKED_EYE_PLANETS);
   await expect(section.getByTestId("season-row")).toHaveCount(5);
 
@@ -379,7 +379,7 @@ test("planet_seasons_link_to_the_first_night", async ({ page }) => {
     .click();
   await expect(mercury).toContainText("這一晚看不到");
   // 看不到時寫出下一次，連回剛才那一晚
-  await expect(mercury).toContainText(/下一次看得到是 .+起的午夜[前後]/);
+  await expect(mercury).toContainText(/下一次從 .+起，在午夜[前後]看得到/);
 });
 
 test("planet_seasons_fit_small_screens", async ({ page }) => {

@@ -11,10 +11,13 @@ import { getAfternoon } from "./tonight.server";
 const TAIPEI = resolveCity("taipei");
 
 test("seasons_match_the_planets_page", () => {
-  // 每個城市取一年中間隔的幾晚，與行星頁當晚的結果比對
-  for (const city of CITIES) {
-    const { planets } = getPlanetSeasons("2027-01-01", city);
-    for (let night = "2027-01-01"; night < "2028-01-01"; night = addDays(night, 23)) {
+  // 每個城市取前後兩年中間隔的幾晚，與行星頁當晚的結果比對
+  for (const [city, from] of CITIES.flatMap((item) => [
+    [item, "2027-01-01"] as const,
+    [item, "2034-06-01"] as const,
+  ])) {
+    const { to, planets } = getPlanetSeasons(from, city)!;
+    for (let night: string = from; night <= to; night = addDays(night, 23)) {
       const tonight = getPlanetNight(getAfternoon(night, city), city);
       for (const { id, beforeMidnight, afterMidnight } of planets) {
         const label = `${city.id} ${id} ${night}`;
@@ -38,7 +41,7 @@ test("seasons_match_the_planets_page", () => {
 }, 30_000);
 
 test("seasons_are_clipped_to_one_year", () => {
-  const { from, to, planets } = getPlanetSeasons("2026-12-31", TAIPEI);
+  const { from, to, planets } = getPlanetSeasons("2026-12-31", TAIPEI)!;
   expect([from, to]).toEqual(["2026-12-31", "2027-12-30"]);
   expect(planets.map(({ id }) => id)).toEqual(["mercury", "venus", "mars", "jupiter", "saturn"]);
   const venus = planets[1];
@@ -48,14 +51,21 @@ test("seasons_are_clipped_to_one_year", () => {
   expect(venus.afterMidnight).toEqual([
     { first: "2026-12-31", last: "2027-05-04", hasStarted: true, continues: false },
   ]);
-  // 倫敦的水星接下來一年都不到 10 度高
-  expect(getPlanetSeasons("2026-12-31", resolveCity("london")).planets[0]).toEqual({
+  // 倫敦的水星接下來一年沒有 5 分鐘以上的晚上
+  expect(getPlanetSeasons("2026-12-31", resolveCity("london"))!.planets[0]).toEqual({
     id: "mercury",
     beforeMidnight: [],
     afterMidnight: [],
   });
+  // 剛好在範圍的第一晚開始、最後一晚結束的，不算更早開始或還沒結束
+  const getMercury = (night: string) => getPlanetSeasons(night, TAIPEI)!.planets[0].beforeMidnight;
+  expect(getMercury("2027-01-30")[0]).toMatchObject({ last: "2027-02-07", hasStarted: false });
+  expect(getMercury("2027-01-31")[0]).toMatchObject({ last: "2027-02-07", hasStarted: true });
+  expect(getMercury("2027-01-23").at(-1)).toMatchObject({ last: "2028-01-22", continues: false });
+  expect(getMercury("2027-01-22").at(-1)).toMatchObject({ last: "2028-01-21", continues: true });
   // 資料到 2035 年底為止
-  expect(getPlanetSeasons("2035-06-01", TAIPEI).to).toBe("2035-12-31");
+  expect(getPlanetSeasons("2035-06-01", TAIPEI)?.to).toBe("2035-12-31");
+  expect(getPlanetSeasons("2036-01-01", TAIPEI)).toBeNull();
 });
 
 test("next_season_after_a_hidden_night", () => {

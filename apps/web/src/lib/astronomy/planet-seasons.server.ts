@@ -16,9 +16,9 @@ export type CitySeasons = Record<NakedEyePlanet, Record<SeasonSession, SeasonRan
 export interface SeasonSpan {
   first: string;
   last: string;
-  // 範圍開始之前就看得到
+  // 前一晚就看得到
   hasStarted: boolean;
-  // 範圍結束之後還看得到
+  // 範圍結束後的隔天還看得到；資料的最後一晚無從得知，當作結束
   continues: boolean;
 }
 
@@ -35,13 +35,14 @@ function getSpans(ranges: SeasonRange[], from: string, to: string): SeasonSpan[]
     .map(([first, last]) => ({
       first: first < from ? from : first,
       last: last > to ? to : last,
-      hasStarted: first <= from,
-      continues: last >= to,
+      hasStarted: first < from,
+      continues: last > to,
     }));
 }
 
-/** 從某一晚起的一年，每顆肉眼行星在午夜前與午夜後看得到的期間 */
+/** 從某一晚起的一年，每顆肉眼行星在午夜前與午夜後看得到的期間；資料用完後為 null，要重新產生 */
 export function getPlanetSeasons(night: string, city: City) {
+  if (night > LAST_SEASON_NIGHT) return null;
   const yearEnd = addDays(night, YEAR_NIGHTS - 1);
   const to = yearEnd < LAST_SEASON_NIGHT ? yearEnd : LAST_SEASON_NIGHT;
   return {
@@ -55,7 +56,7 @@ export function getPlanetSeasons(night: string, city: City) {
   };
 }
 
-export type PlanetSeasons = ReturnType<typeof getPlanetSeasons>;
+export type PlanetSeasons = NonNullable<ReturnType<typeof getPlanetSeasons>>;
 
 export interface NextSeason {
   night: string;

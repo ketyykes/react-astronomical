@@ -285,12 +285,12 @@ export const planets = defineResource({
             .date()
             .describe("First local date; for afterMidnight, the day of that morning"),
           end: z.iso.date(),
-          startsEarlier: z.boolean().describe("It was already visible before start"),
-          endsLater: z.boolean().describe("It is still visible after end"),
+          startsEarlier: z.boolean().describe("It could already be seen the night before start"),
+          endsLater: z.boolean().describe("It can still be seen the night after end"),
         }),
       )
       .describe(
-        "When each naked-eye planet can be seen over the next 12 months, by the same rule as planets. A planet missing from the list never gets high enough in a dark sky. Data end on 2035-12-31",
+        "When each naked-eye planet can be seen over the next 12 months, by the same rule as planets. A planet missing from the list has no night with 5 minutes or more at least 10 degrees up in a dark enough sky. Data end on 2035-12-31, so nothing is known after that",
       ),
     events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
   }),
@@ -337,7 +337,7 @@ export const planets = defineResource({
         start: toRoundedIso(complete.start),
         end: toRoundedIso(complete.end),
       },
-      visibleSeasons: getPlanetSeasons(getTonightDate(now, city), city).planets.flatMap(
+      visibleSeasons: (getPlanetSeasons(getTonightDate(now, city), city)?.planets ?? []).flatMap(
         ({ id, beforeMidnight, afterMidnight }) =>
           Object.entries({ beforeMidnight, afterMidnight }).flatMap(([session, spans]) =>
             spans.map(({ first, last, hasStarted, continues }) => ({

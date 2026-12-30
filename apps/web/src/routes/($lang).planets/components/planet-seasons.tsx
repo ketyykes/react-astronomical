@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { Fragment } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -5,6 +6,7 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import type { Locale } from "@/i18n/config";
 import type {
   PlanetSeasons as Seasons,
   SeasonSession,
@@ -12,11 +14,12 @@ import type {
 } from "@/lib/astronomy/planet-seasons.server";
 import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
-import { formatDate, formatFullDate, getDaysBetween, getFormatter } from "@/lib/format-time";
+import { formatFullDate, getDaysBetween, getFormatter } from "@/lib/format-time";
 
 const SESSIONS = ["beforeMidnight", "afterMidnight"] as const;
+const FAR_NIGHTS = 330;
 const LINK_CLASS =
-  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "whitespace-nowrap underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 // 直向尺寸（像素）；橫向以百分比排列
 const AXIS_HEIGHT = 20;
@@ -74,12 +77,12 @@ export function PlanetSeasons({ seasons, city }: { seasons: Seasons; city: City 
               {spans.beforeMidnight.length + spans.afterMidnight.length === 0 ? (
                 <p className="text-pretty text-muted-foreground">{t("seasons.none")}</p>
               ) : (
-                <dl className="grid gap-y-1">
+                <dl className="grid gap-x-3 gap-y-1 min-[22rem]:grid-cols-[auto_1fr]">
                   {SESSIONS.map((session) => (
-                    <div key={session} className="flex flex-wrap gap-x-3">
+                    <div key={session} className="grid grid-cols-subgrid min-[22rem]:col-span-2">
                       <dt className="text-muted-foreground">{t(`seasons.sessions.${session}`)}</dt>{" "}
-                      <dd className="flex-1 basis-32">
-                        <Spans spans={spans[session]} session={session} />
+                      <dd>
+                        <Spans spans={spans[session]} session={session} from={seasons.from} />
                       </dd>
                     </div>
                   ))}
@@ -94,30 +97,40 @@ export function PlanetSeasons({ seasons, city }: { seasons: Seasons; city: City 
 }
 
 /** 看得到的各段日期；還沒開始的，開始那天連到那一晚 */
-function Spans({ spans, session }: { spans: SeasonSpan[]; session: SeasonSession }) {
+function Spans({
+  spans,
+  session,
+  from,
+}: {
+  spans: SeasonSpan[];
+  session: SeasonSession;
+  // 今晚
+  from: string;
+}) {
   const { t } = useTranslation("planets");
   const { locale } = useLocale();
   const getCityPath = useCityPath();
-  // 午夜後的日期是當天早上
-  const format = (night: string) =>
-    formatDate(
-      toDate(session === "afterMidnight" ? addDays(night, 1) : night),
-      locale,
-      "UTC",
-      "short",
-    );
+  const isFar = (night: string) => getDaysBetween(from, night) > FAR_NIGHTS;
 
-  function getText({ first, last, hasStarted, continues }: SeasonSpan) {
-    if (hasStarted) {
-      return continues ? t("seasons.whole") : t("seasons.until", { end: format(last) });
-    }
+  function getItem({ first, last, continues }: SeasonSpan) {
+    const hasStarted = first === from;
+    if (hasStarted && continues) return t("seasons.whole");
+
+    let key: "until" | "since" | "single" | "range" = "range";
+    if (hasStarted) key = "until";
+    else if (continues) key = "since";
+    else if (first === last) key = "single";
+    // 將近一年後的日期和今天只差幾天，不寫年份會看成剛過去的
+    const start = formatNight(first, session, locale, isFar(first));
+    const isEndFar = isFar(last) && (key === "until" || !isFar(first));
     return (
       <Trans
         t={t}
-        i18nKey={continues ? "seasons.since" : "seasons.range"}
-        values={{ start: format(first), end: format(last) }}
+        i18nKey={`seasons.${key}`}
+        values={{ start, end: formatNight(last, session, locale, isEndFar) }}
         components={{
           night: <Link to={getCityPath(`/planets?date=${first}`)} className={LINK_CLASS} />,
+          day: <span className="whitespace-nowrap" />,
         }}
       />
     );
@@ -126,16 +139,31 @@ function Spans({ spans, session }: { spans: SeasonSpan[]; session: SeasonSession
   if (spans.length === 0) {
     return <span className="text-muted-foreground">{t("seasons.never")}</span>;
   }
-  // 只在兩段之間換行，日期才不會被拆開
+  // 放得下時只在兩段之間換行
   return spans.map((span, index) => (
     <Fragment key={span.first}>
       <span className="inline-block">
-        {getText(span)}
+        {getItem(span)}
         {index < spans.length - 1 && t("seasons.separator")}
       </span>
       {locale === "en" && " "}
     </Fragment>
   ));
+}
+
+/** 看得到的當地日期；午夜後的是隔天早上 */
+function formatNight(
+  night: string,
+  session: SeasonSession,
+  locale: Locale,
+  hasYear: boolean,
+): string {
+  return getFormatter(locale, {
+    timeZone: "UTC",
+    year: hasYear ? "numeric" : undefined,
+    month: "short",
+    day: "numeric",
+  }).format(toDate(session === "afterMidnight" ? addDays(night, 1) : night));
 }
 
 function Chart({ seasons: { from, to, planets }, label }: { seasons: Seasons; label: string }) {
@@ -170,11 +198,14 @@ function Chart({ seasons: { from, to, planets }, label }: { seasons: Seasons; la
               className="stroke-foreground/15"
             />
             {toPercent(month) <= LAST_LABEL_PERCENT && (
-              // 窄螢幕放不下每個月，隔一個月寫一次
+              // 窄螢幕放不下每個月，隔一個月寫一次，最窄時隔兩個月
               <text
                 x={`${toPercent(month)}%`}
                 y="12"
-                className={index % 2 === 0 ? undefined : "max-sm:hidden"}
+                className={cn(
+                  index % 2 !== 0 && "min-[20rem]:max-sm:hidden",
+                  index % 3 !== 0 && "max-[20rem]:hidden",
+                )}
               >
                 {getFormatter(locale, { month: "short", timeZone: "UTC" }).format(toDate(month))}
               </text>

@@ -197,7 +197,7 @@ function HiddenPlanet({
                 night: (
                   <Link
                     to={getCityPath(`/planets?date=${next.night}`)}
-                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="whitespace-nowrap underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   />
                 ),
               }}

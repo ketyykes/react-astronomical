@@ -204,7 +204,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         nightDate={date}
         city={city}
       />
-      <PlanetSeasons seasons={seasons} city={city} />
+      {seasons && <PlanetSeasons seasons={seasons} city={city} />}
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
       <PlanetParades parades={parades} now={now} city={city} />
