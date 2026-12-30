@@ -1,6 +1,6 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -24,6 +24,24 @@ const SOURCE_NAMES: Record<string, string> = {
 function groupByMonth(events: HistoryListItem[]): HistoryListItem[][] {
   return Array.from({ length: 12 }, (_, index) =>
     events.filter(({ date }) => Number(date.slice(5, 7)) === index + 1),
+  );
+}
+
+const OPEN_MONTHS_KEY = "openMonths";
+
+// 重新整理或從別的網站返回時，在瀏覽器還原捲動位置之前先展開，否則會停在頁尾
+const RESTORE_SCRIPT = `{const m=history.state?.${OPEN_MONTHS_KEY};if(Array.isArray(m))for(const d of document.querySelectorAll("details[data-month]"))d.open=m.includes(d.dataset.month)}`;
+
+function getMonthElements(): HTMLDetailsElement[] {
+  return [...document.querySelectorAll<HTMLDetailsElement>("details[data-month]")];
+}
+
+/** 把展開的月份記在這一筆瀏覽紀錄，返回時才還原得了 */
+function saveOpenMonths() {
+  const months = getMonthElements().filter(({ open }) => open);
+  window.history.replaceState(
+    { ...window.history.state, [OPEN_MONTHS_KEY]: months.map(({ dataset }) => dataset.month) },
+    "",
   );
 }
 
@@ -51,28 +69,23 @@ export function HistoryYear({
   const { locale } = useLocale();
   const titleId = useId();
   const months = useMemo(() => groupByMonth(JSON.parse(list)), [list]);
-  // 錨點在收合的月份裡時要展開；列印時全部展開，印完再收回
+  const markedIds = marked.ids.join();
+  // 換日期時只展開標示的月份；上一頁回來時還原當時展開的，要在捲動位置還原之前
+  useLayoutEffect(() => {
+    const saved: unknown = window.history.state?.[OPEN_MONTHS_KEY];
+    for (const month of getMonthElements()) {
+      month.open = Array.isArray(saved)
+        ? saved.includes(month.dataset.month)
+        : markedIds.split(",").some((id) => month.querySelector(`[id="${id}"]`));
+    }
+  }, [markedIds]);
+
+  // 錨點在收合的月份裡時要展開
   useEffect(() => {
     const reveal = () => revealAnchor(window.location.hash);
-    let closed: HTMLDetailsElement[] = [];
-    const openAll = () => {
-      closed = [
-        ...document.querySelectorAll<HTMLDetailsElement>("details[data-month]:not([open])"),
-      ];
-      for (const month of closed) month.open = true;
-    };
-    const restore = () => {
-      for (const month of closed) month.open = false;
-    };
     reveal();
     window.addEventListener("hashchange", reveal);
-    window.addEventListener("beforeprint", openAll);
-    window.addEventListener("afterprint", restore);
-    return () => {
-      window.removeEventListener("hashchange", reveal);
-      window.removeEventListener("beforeprint", openAll);
-      window.removeEventListener("afterprint", restore);
-    };
+    return () => window.removeEventListener("hashchange", reveal);
   }, []);
 
   const getMonthName = (index: number, month: "long" | "short") =>
@@ -117,11 +130,12 @@ export function HistoryYear({
         {months.map((events, index) => (
           <details
             key={index}
-            data-month
-            // 網址帶錨點時，瀏覽器會在 hydrate 之前先展開
+            data-month={index + 1}
+            // 網址帶錨點或從上一頁返回時，hydrate 之前就會先展開
             suppressHydrationWarning
+            onToggle={saveOpenMonths}
             open={events.some(({ id }) => marked.ids.includes(id))}
-            className="group border-b open:pb-6 last:border-b-0 print:border-b-0"
+            className="group border-b open:pb-6 last:border-b-0 print:border-b-0 print:[&::details-content]:[content-visibility:visible]"
           >
             <summary
               id={`month-${index + 1}`}
@@ -149,6 +163,7 @@ export function HistoryYear({
           </details>
         ))}
       </div>
+      <script dangerouslySetInnerHTML={{ __html: RESTORE_SCRIPT }} />
     </section>
   );
 }

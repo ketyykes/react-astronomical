@@ -14,6 +14,7 @@ export function PhaseTable({
   localType,
   phases,
   isVisible,
+  isPast,
   isStreamedSoon,
   city,
 }: {
@@ -21,6 +22,7 @@ export function PhaseTable({
   localType: EclipseType;
   phases: EclipsePhase[];
   isVisible: boolean;
+  isPast: boolean;
   // 直播頁已經列出或即將列出這一次
   isStreamedSoon: boolean;
   city: City;
@@ -31,7 +33,9 @@ export function PhaseTable({
 
   function getNote(): string {
     if (!isVisible) {
-      return t("detail.phases.noteNotVisible", { city: cityName });
+      return t(isPast ? "detail.phases.notePast" : "detail.phases.noteNotVisible", {
+        city: cityName,
+      });
     }
     return t(kind === "annular" ? "detail.phases.noteAnnular" : "detail.phases.note", {
       city: cityName,

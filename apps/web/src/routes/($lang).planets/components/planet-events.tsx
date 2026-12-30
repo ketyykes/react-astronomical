@@ -18,6 +18,9 @@ const FULL_MOON_DIAMETER = 0.5;
 
 export function PlanetEvents({ events, city }: { events: UpcomingPlanetEvent[]; city: City }) {
   const { t } = useTranslation(["planets", "cities"]);
+  // 資料只算到 2035 年底
+  if (events.length === 0) return null;
+
   const cityName = t(`cities:${city.id}`);
   const visible = events.filter(({ view }) => view.isVisible);
   const hidden = events.filter(({ view }) => !view.isVisible);

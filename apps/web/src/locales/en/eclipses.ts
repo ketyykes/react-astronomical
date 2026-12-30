@@ -378,7 +378,7 @@ export default {
       },
     },
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
-    past: "This eclipse is over. Here is how it looked.",
+    past: "This eclipse is over. The details below are kept for reference.",
     // 開頭答案之後的補充
     highlights: {
       total:
@@ -418,6 +418,7 @@ export default {
       note: "Times are local to {{city}}. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
       noteAnnular:
         "Times are local to {{city}}. The Sun appears as a ring between “Ring starts” and “Ring ends”. Altitude is the height above the horizon: 0° is on the horizon and 90° is straight overhead.",
+      notePast: "The eclipse is not visible from {{city}}, so these are the global times.",
       noteNotVisible:
         "The eclipse is not visible from {{city}}, so these are the global times. Use them to follow a live stream.",
       phase: "Phase",

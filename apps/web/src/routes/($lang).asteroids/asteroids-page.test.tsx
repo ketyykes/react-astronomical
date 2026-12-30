@@ -112,3 +112,11 @@ test("past_approaches_are_hidden", () => {
   // 全部過去後，整個區塊不顯示
   expect(render([], "zh-TW", new Date("2037-01-01T00:00:00Z"))).not.toContain("2036 年以前");
 });
+
+test("large_asteroid_stays_listed_on_the_night_it_can_be_seen", () => {
+  const getNames = (time: string) =>
+    getLargeApproaches(new Date(time)).map(({ designation }) => designation);
+  // 最接近是 8 月 7 日 07:10（世界時），台灣當晚 20:00 起看得到
+  expect(getNames("2027-08-07T12:00:00Z")).toContain("1999 AN10");
+  expect(getNames("2027-08-08T12:00:00Z")).not.toContain("1999 AN10");
+});

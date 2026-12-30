@@ -48,7 +48,7 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
     ...details,
     city,
     // 直播頁大約只列出一年內的
-    isStreamedSoon: wait > 0 && wait < STREAM_WINDOW_MS,
+    isStreamedSoon: !details.isPast && wait < STREAM_WINDOW_MS,
     map: getEclipseMapView(eclipse.slug, locale),
     simulation: getEclipseSimulation(eclipse, city),
     totalityCities: getTotalityCities(eclipse.slug),
@@ -158,6 +158,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         localType={view?.type ?? eclipse}
         phases={phases}
         isVisible={view !== null}
+        isPast={isPast}
         isStreamedSoon={isStreamedSoon}
         city={city}
       />

@@ -47,6 +47,7 @@ function render(kind: "total" | "annular", locale: Locale): string {
     <I18nextProvider i18n={i18n}>
       <MemoryRouter initialEntries={[locale === "en" ? "/en" : "/"]}>
         <PhaseTable
+          isPast={false}
           isStreamedSoon
           localType={view?.type ?? eclipse}
           phases={phases}

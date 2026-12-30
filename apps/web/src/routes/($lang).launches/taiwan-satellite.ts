@@ -18,7 +18,7 @@ export type TaiwanSatellite =
   | { kind: "unlisted" | "unknown" | "overdue" };
 
 // 國家太空中心公布的目標是 2027 年 2 月
-const TARGET_END = new Date("2027-03-01T00:00:00Z");
+const TARGET_END = new Date("2027-03-01T00:00:00+08:00");
 
 /** 福衛八號第二顆的發射狀況 */
 export function getTaiwanSatellite(schedule: LaunchSchedule | null, now: Date): TaiwanSatellite {
