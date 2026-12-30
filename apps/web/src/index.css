@@ -39,14 +39,17 @@
   unicode-range: U+0041-005A, U+0061-007A;
 }
 
-/* 瀏覽器字級放大到手機放不下時，讓標題與表格的長字換行，不必左右捲動 */
-@media (width < 22.4rem) {
-  main :is(h1, table) {
+/*
+ * 瀏覽器字級放大到手機放不下時：標題的長字換行；表格的時刻與數字不可拆開，改在表格自己的區塊裡左右捲動。
+ * 媒體查詢的 rem 以瀏覽器的預設字級計算，20rem 在一般字級是 320px，最窄的手機也不會套用
+ */
+@media (width < 20rem) {
+  main h1 {
     hyphens: auto;
     overflow-wrap: anywhere;
   }
-  main table * {
-    white-space: normal;
+  main :has(> table) {
+    overflow-x: auto;
   }
 }
 

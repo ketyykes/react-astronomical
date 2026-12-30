@@ -46,7 +46,7 @@ export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: nu
       <dl
         aria-live="polite"
         aria-atomic
-        className="grid grid-cols-2 gap-4 tabular-nums max-[22.4rem]:grid-cols-1"
+        className="grid grid-cols-2 gap-4 tabular-nums max-[20rem]:grid-cols-1"
       >
         {events.map(({ key, time, azimuth }) => (
           <div key={key}>
