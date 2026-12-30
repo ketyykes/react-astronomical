@@ -6,7 +6,7 @@ import { Form, useSearchParams } from "react-router";
 
 import { addDays, isSelectableDate } from "@/lib/calendar-date";
 
-const BUTTON_CLASS = "h-11 rounded-sm text-base noscript:hidden";
+const BUTTON_CLASS = "h-11 rounded-sm text-base focus-visible:z-10 noscript:hidden";
 
 interface DateFieldLabels {
   // 整組控制項的名稱

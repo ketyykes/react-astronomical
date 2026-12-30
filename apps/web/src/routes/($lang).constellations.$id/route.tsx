@@ -119,5 +119,3 @@ export default function ConstellationDetail({ loaderData }: Route.ComponentProps
     </div>
   );
 }
-
-/** 找不到星座時提供回到列表的連結，其他錯誤交給全站的錯誤頁 */

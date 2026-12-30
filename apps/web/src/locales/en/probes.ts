@@ -104,7 +104,7 @@ export default {
     instruments: {
       question: "Which Voyager instruments are still on?",
       answer:
-        "According to <nasa>NASA's instrument status table</nasa>, Voyager 1 still runs two, the magnetometer and the plasma wave instrument, and Voyager 2 runs those plus its cosmic ray instrument, three in all (checked December 30, 2026). As power runs down, NASA has switched off the others to keep the missions going: on Voyager 1, for example, the cameras went off in 1990 after a last set of pictures of the solar system, and the low-energy charged particle instrument on April 17, 2026.",
+        "According to <nasa>NASA's instrument status table</nasa>, Voyager 1 still runs two, the magnetometer and the plasma wave instrument, and Voyager 2 runs those plus its cosmic ray instrument, three in all (checked December 30, 2026). Most of the others were switched off to save power and extend the missions, and a few because they had degraded. On Voyager 1, for example, the cameras went off in 1990 after a last set of pictures of the solar system, and the low-energy charged particle instrument on April 17, 2026.",
     },
     contact: {
       question: "How can we still talk to a probe that far away?",

@@ -30,6 +30,39 @@ test("chosen_city_is_remembered", async ({ page }) => {
   await expect(page).toHaveURL(/\/moon$/);
 });
 
+test("remembered_city_does_not_change_what_a_link_means", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto("/moon");
+  await page.getByLabel("觀測城市").selectOption("sydney");
+  await expect(page).toHaveURL(/city=sydney/);
+
+  // 回到上一頁時顯示台北，站內連結也要是台北
+  await page.goBack();
+  await expect(page.getByLabel("觀測城市")).toHaveValue("taipei");
+  const planets = page.getByRole("contentinfo").getByRole("link", { name: "行星", exact: true });
+  await expect(planets).toHaveAttribute("href", "/planets");
+
+  // 沒有寫城市的過境連結指的是台北的那一次
+  await page.goto("/iss?pass=2027-01-02T22:00Z");
+  await expect(page).not.toHaveURL(/city=/);
+
+  // 替別的網站設定小工具，不改變自己的城市
+  await page.goto("/widgets?city=london");
+  await page.getByLabel("觀測城市").selectOption("tokyo");
+  await expect(page).toHaveURL(/city=tokyo/);
+
+  // 由沒有城市的頁面換頁過去，連結帶著記住的城市，主控台沒有錯誤
+  await page.goto("/wormhole");
+  await expect(planets).toHaveAttribute("href", "/planets?city=sydney");
+  await planets.click();
+  await expect(page).toHaveURL(/\/planets\?city=sydney$/);
+  await expect(page.getByLabel("觀測城市")).toHaveValue("sydney");
+  expect(errors).toEqual([]);
+});
+
 test("unknown_city_is_explained", async ({ page }) => {
   await page.goto("/moon?city=nowhere");
   await expect(page.getByLabel("觀測城市")).toHaveValue("taipei");
@@ -45,6 +78,10 @@ test("pages_end_with_next_steps", async ({ page }) => {
   await expect(related.getByRole("link")).toHaveCount(3);
   await related.getByRole("link", { name: /^太空史上的今天/ }).click();
   await expect(page).toHaveURL(/\/history\?city=tokyo$/);
+
+  // 整年天象會轉到當年的網址，仍要有下一步
+  await page.goto("/calendar");
+  await expect(related.getByRole("link")).toHaveCount(3);
 
   await page.getByRole("link", { name: "回到頁首" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

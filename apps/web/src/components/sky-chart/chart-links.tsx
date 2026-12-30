@@ -72,7 +72,7 @@ export function ChartLinks({
     <nav aria-label={t("chartLinks.label")} className={className}>
       <a
         href={`#${CHART_CAPTION_ID}`}
-        className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-10 focus:px-4 focus:py-2"
+        className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-10 focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring"
       >
         {t("chartLinks.skip")}
       </a>

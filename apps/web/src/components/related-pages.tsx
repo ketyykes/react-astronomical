@@ -15,7 +15,9 @@ export function RelatedPages() {
   const { t } = useTranslation();
   const getCityPath = useCityPath();
   const { pathname } = useLocation();
-  const related = RELATED_PAGES[stripLocalePrefix(pathname) as NavPath];
+  // 整年天象會轉到 /calendar/<年>
+  const path = stripLocalePrefix(pathname).replace(/^\/calendar\/\d{4}$/, "/calendar");
+  const related = RELATED_PAGES[path as NavPath];
   if (!related) return null;
 
   return (
