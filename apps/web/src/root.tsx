@@ -21,7 +21,7 @@ import { ALL_PAGES_ID, SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
 import { WebMcp } from "./components/web-mcp";
-import { useLocale } from "./hooks/use-locale";
+import { useCityPath } from "./hooks/use-city-path";
 import { NIGHT_THEME_COLOR } from "./hooks/use-night-mode";
 import { CITY_SCRIPT } from "./hooks/use-remembered-city";
 import { stripLocalePrefix } from "./i18n/config";
@@ -121,7 +121,7 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const { t } = useTranslation();
-  const { toLocalizedPath } = useLocale();
+  const getCityPath = useCityPath();
   const { pathname, search } = useLocation();
   // 網址打錯子頁時，建議回到那一類的頁面
   const parentPath = getCurrentPage(stripLocalePrefix(pathname));
@@ -161,14 +161,14 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             {t("error.reload")}
           </Link>
         )}
-        <Link to={toLocalizedPath("/")} className="text-primary underline underline-offset-4">
+        <Link to={getCityPath("/")} className="text-primary underline underline-offset-4">
           {t("error.backHome")}
         </Link>
         {isNotFound && (
           <>
             {parent && (
               <Link
-                to={toLocalizedPath(parent.path)}
+                to={getCityPath(parent.path)}
                 className="text-primary underline underline-offset-4"
               >
                 {t(`nav.pages.${parent.key}.name`)}

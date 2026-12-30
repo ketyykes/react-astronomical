@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { data, isRouteErrorResponse, Link } from "react-router";
+import { data } from "react-router";
 
 import { AdjacentLinks } from "@/components/adjacent-links";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CityPicker } from "@/components/city-picker";
 import { ConstellationSources } from "@/components/constellation-sources";
-import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
 import { getConstellation } from "@/lib/astronomy/constellations.server";
@@ -122,23 +121,3 @@ export default function ConstellationDetail({ loaderData }: Route.ComponentProps
 }
 
 /** 找不到星座時提供回到列表的連結，其他錯誤交給全站的錯誤頁 */
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const { t } = useTranslation("constellations");
-  const getCityPath = useCityPath();
-  if (!isRouteErrorResponse(error) || error.status !== 404) {
-    throw error;
-  }
-
-  return (
-    <div className="py-8 sm:py-16">
-      <h1 className="text-4xl font-bold sm:text-5xl">404</h1>
-      <p className="mt-4">{t("detail.notFound")}</p>
-      <Link
-        to={getCityPath("/constellations")}
-        className="mt-8 inline-block text-primary underline underline-offset-4"
-      >
-        {t("detail.backToList")}
-      </Link>
-    </div>
-  );
-}

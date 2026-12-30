@@ -259,8 +259,6 @@ export default {
       previous: "上一個",
       next: "下一個",
     },
-    notFound: "找不到這個星座，網址可能打錯了。",
-    backToList: "看全部 88 個星座",
   },
   sources: {
     title: "資料來源與限制",
