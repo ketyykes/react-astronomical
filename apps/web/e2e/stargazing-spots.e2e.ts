@@ -9,8 +9,8 @@ test("spots_page_is_linked_and_indexed", async ({ page, request }) => {
   await expect(page.getByTestId("spots-answer")).toContainText(
     /首選|要看運氣|都不適合觀星|沒有雲量預報/,
   );
-  await expect(page.getByTestId("spots-open").getByRole("listitem")).toHaveCount(10);
-  await expect(page.getByTestId("spots-limited").getByRole("listitem")).toHaveCount(6);
+  // 兩組的數量會隨雪季改變
+  await expect(page.getByTestId(/^spots-(open|limited)$/).getByRole("listitem")).toHaveCount(16);
 
   // 其他頁面只有選台灣的城市時才連過來
   for (const path of ["/stargazing", "/milky-way", "/meteor-showers"]) {

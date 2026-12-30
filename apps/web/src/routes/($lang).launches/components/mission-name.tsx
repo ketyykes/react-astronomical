@@ -1,19 +1,17 @@
 import { useTranslation } from "react-i18next";
 
-// 來源以「TBD?」表示編號還沒公布，例如「SatNet LEO Group TBD?」
-const UNNUMBERED = /\s*\bTBD\?*$/;
+import { parseMission } from "./format-launch";
 
-/** 任務名稱（英文原文）；編號未定時另外註明 */
-export function MissionName({ mission }: { mission: string }) {
+/** 任務名稱（英文原文）；編號未定時另外註明，還沒公布時寫任務未公布 */
+export function MissionName({ mission }: { mission: string | null }) {
   const { t } = useTranslation("launches");
-  const name = mission.replace(UNNUMBERED, "");
-  if (name === mission) return <span lang="en">{mission}</span>;
-  if (name === "") return t("list.unknownMission");
+  const { name, isUnnumbered } = parseMission(mission);
+  if (name === null) return t("list.unknownMission");
 
   return (
     <>
       <span lang="en">{name}</span>
-      {t("list.unnumbered")}
+      {isUnnumbered && t("list.unnumbered")}
     </>
   );
 }

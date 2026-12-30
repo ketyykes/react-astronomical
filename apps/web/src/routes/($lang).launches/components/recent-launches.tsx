@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import { type Launch, RECENT_DAYS } from "@/lib/launches";
+import { hasResult } from "@/lib/launch-time";
+import { getLaunchPageUrl, type Launch, RECENT_DAYS } from "@/lib/launches";
 
 import { formatLaunchTime, getSiteName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";
@@ -32,24 +34,38 @@ export function RecentLaunches({ launches, city }: { launches: Launch[]; city: C
               </p>
               <div className="wrap-anywhere">
                 <p className="font-bold text-pretty">
-                  {launch.mission ? (
-                    <MissionName mission={launch.mission} />
-                  ) : (
-                    t("list.unknownMission")
-                  )}
+                  <MissionName mission={launch.mission} />
                 </p>
                 <p className="flex flex-wrap gap-x-4 text-sm">
                   <span lang="en">{launch.rocket} </span>
                   <span className="text-muted-foreground">{getSiteName(t, launch.location)}</span>
                 </p>
+                <p className="text-sm">
+                  <SourceLink href={getLaunchPageUrl(launch.id)}>
+                    {t("recent.page")}
+                    <span className="sr-only" lang="en">
+                      {" "}
+                      {launch.mission}
+                    </span>
+                  </SourceLink>
+                </p>
               </div>
               <p className="col-start-2 mt-1 text-sm wrap-anywhere sm:col-start-3 sm:mt-0.5 sm:min-w-24">
-                <LaunchStatus status={launch.status} />
+                {hasResult(launch) || launch.status === "In Flight" ? (
+                  <LaunchStatus status={launch.status} />
+                ) : (
+                  t("recent.waiting")
+                )}
               </p>
             </li>
           );
         })}
       </ul>
+      <p className="mt-6 text-sm">
+        <SourceLink href="https://spacelaunchnow.app/launch/previous/">
+          {t("recent.earlier")}
+        </SourceLink>
+      </p>
     </ContentSection>
   );
 }

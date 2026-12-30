@@ -1,10 +1,10 @@
-import type { StargazingSpotId } from "@/lib/stargazing-spots/spots";
+import type { AlertSpotId, StargazingSpotId } from "@/lib/stargazing-spots/spots";
 
 const spots: Record<StargazingSpotId, { name: string; place: string; notice: string }> = {
   qingtiangang: {
     name: "擎天崗",
     place: "台北市士林區",
-    notice: "全天開放，停車場要收費。草原上有野牛，要保持距離。",
+    notice: "全天開放。草原上有野牛，要保持距離。",
   },
   lalashan: {
     name: "拉拉山",
@@ -20,20 +20,18 @@ const spots: Record<StargazingSpotId, { name: string; place: string; notice: str
   yuanfeng: {
     name: "鳶峰",
     place: "南投縣仁愛鄉",
-    notice:
-      "在合歡山國際暗空公園裡，停好車後 3 分鐘內要關燈。2027 年 3 月 1 日以前是雪季，有交通管制；路面結冰或積雪時，17:00 到隔天 07:00 封閉。",
+    notice: "在合歡山國際暗空公園裡，停好車後 3 分鐘內要關燈。山上會因為下雪或結冰封路。",
   },
   xiaofengkou: {
     name: "小風口",
     place: "花蓮縣秀林鄉",
-    notice:
-      "在合歡山國際暗空公園裡，停好車後 3 分鐘內要關燈。2027 年 3 月 1 日以前是雪季，有交通管制；路面結冰或積雪時，17:00 到隔天 07:00 封閉。",
+    notice: "在合歡山國際暗空公園裡，停好車後 3 分鐘內要關燈。山上會因為下雪或結冰封路。",
   },
   fushoushan: {
     name: "福壽山農場",
     place: "台中市和平區",
     notice:
-      "各官方頁面寫的開放時間不一樣，晚上能不能入場要先問農場，也可以住宿或露營。經合歡山過去的路，有些路段沒有路燈，農場提醒 19:00 前抵達。",
+      "各官方頁面寫的開放時間不一樣，晚上能不能入場要先問農場，也可以住宿或露營。經合歡山過去的路，有些路段沒有路燈，農場請住宿的人 19:00 前抵達。",
   },
   dasyueshan: {
     name: "大雪山",
@@ -50,7 +48,7 @@ const spots: Record<StargazingSpotId, { name: string; place: string; notice: str
     name: "小笠原山",
     place: "嘉義縣阿里山鄉",
     notice:
-      "阿里山國家森林遊樂區全年 24 小時開放，要買門票。從遊客中心走過去大約 1 小時，路上沒有路燈。",
+      "阿里山國家森林遊樂區全年 24 小時開放，要買門票。從沼平走觀日步道到祝山約 1 小時，沿途有路燈，再走約 20 分鐘到觀景台。",
   },
   nanying: {
     name: "南瀛天文館",
@@ -65,7 +63,7 @@ const spots: Record<StargazingSpotId, { name: string; place: string; notice: str
   sanxiantai: {
     name: "三仙台",
     place: "台東縣成功鎮",
-    notice: "全天開放。八拱橋整修到 2027 年底，不能走到島上，要在本島這一側看。",
+    notice: "全天開放。",
   },
   dapochi: {
     name: "大坡池",
@@ -89,6 +87,15 @@ const spots: Record<StargazingSpotId, { name: string; place: string; notice: str
   },
 };
 
+// 有期限的公告，過了 spots.ts 的 alert.until 就不顯示
+const alerts: Record<AlertSpotId, string> = {
+  xiaofengkou:
+    "2027 年 3 月 1 日以前是雪季，路面結冰或積雪時，17:00 到隔天早上封閉，出發前先查路況。",
+  yuanfeng: "2027 年 3 月 1 日以前是雪季，路面結冰或積雪時，17:00 到隔天早上封閉，出發前先查路況。",
+  lalashan: "拉拉山遊客中心正在整修，預計到 2027 年 3 月 5 日。",
+  sanxiantai: "八拱橋整修到 2027 年底，不能走到島上，要在本島這一側看。",
+};
+
 export default {
   meta: {
     title: "台灣觀星地點：今晚哪裡的雲最少，晚上進不進得去",
@@ -99,7 +106,7 @@ export default {
   title: "台灣今晚哪裡適合看星星？",
   // {{window}} 是含日期的時段，用 sky 的 windows；{{nightWindow}} 不含日期
   answer: {
-    over: "今晚天黑的時段已經過了，先看下一晚。",
+    over: "今晚快天亮了，先看下一晚。",
     tonight: "今晚",
     next: "下一晚",
     good: "{{when}}首選{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
@@ -107,16 +114,23 @@ export default {
     others_other: "另外還有 {{count}} 個可以直接去的地點也適合。",
     mixed: "{{when}}要看運氣，機會最大的是{{name}}（{{place}}）：{{window}}，平均雲量 {{cloud}}%。",
     poor: "{{when}}可以直接去的地點都不適合觀星，雲太多。",
+    poorPartial_one:
+      "{{when}}有預報的地點都不適合觀星，雲太多；另外 {{count}} 個可以直接去的地點沒有預報。",
+    poorPartial_other:
+      "{{when}}有預報的地點都不適合觀星，雲太多；另外 {{count}} 個可以直接去的地點沒有預報。",
+    limited: "要住宿或先確認的地點裡，{{name}}{{when}}適合。",
     laterGood: "可以等 {{date}} 晚上的{{name}}：{{nightWindow}}，平均雲量 {{cloud}}%。",
     laterMixed: "後面的晚上也要看運氣，機會最大的是 {{date}} 晚上的{{name}}，平均雲量 {{cloud}}%。",
+    laterUnknown: "後面的晚上還沒有完整的預報。",
     laterNone: "目前的預報裡，後面的晚上也沒有適合的地點。",
     unknown: "現在沒有雲量預報，沒辦法比較哪裡適合。過幾分鐘再回來看，地點和注意事項照常列在下面。",
     notice: "去{{name}}之前：{{notice}}",
-    limits: "這是雲量預報，山上的天氣變化快，出發前再看一次。封路和開放時間也會變，先看官方頁面。",
+    limits:
+      "這裡只比較雲量，沒有比較光害。山上的天氣變化快，出發前再看一次。封路和開放時間也會變，先看官方頁面。",
     updated: "預報更新時間是 {{date}} {{time}}（台灣時間）。",
   },
   list: {
-    note: "今晚最適合的排在前面。每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。{{date}}查證過開放與封閉的資訊。",
+    note: "最近一晚最適合的排在前面，雲量差不多時海拔高的在前。每一晚列出雲最少的時段和平均雲量；過了午夜的時刻是隔天凌晨。{{date}}查證過開放與封閉的資訊。",
     open: "晚上可以直接去",
     limited: "要住宿，或要先確認",
     tonight: "今晚",
@@ -128,12 +142,13 @@ export default {
     source: "觀星介紹",
   },
   spots,
+  alerts,
   faq: {
     title: "常見問題",
     certified: {
       question: "台灣哪裡有國際暗空認證？",
       answer:
-        "有兩個地方，類別不同。<hehuan>合歡山在 2019 年成為國際暗空公園</hehuan>，鳶峰和小風口都在裡面。<lalashan>拉拉山是都會夜空地點</lalashan>，這個類別給的是靠近都市、但努力減少光害的地方，不代表和合歡山一樣暗。",
+        "有兩個地方，類別不同。<hehuan>合歡山在 2019 年成為國際暗空公園</hehuan>，鳶峰和小風口都在裡面。<lalashan>拉拉山是「國際暗空勝地」（Urban Night Sky Place）</lalashan>，這個類別給的是靠近都市、但努力減少光害的地方，不代表和合歡山一樣暗。",
     },
     when: {
       question: "什麼時候去最好？",

@@ -41,18 +41,23 @@ const isCloudCover = (value: unknown): value is number =>
 
 /**
  * 只從文字裡取出時刻與雲量，時間約為解析整份 JSON 的四分之一；一頁要比較十幾個地點時，差距有好幾毫秒。
- * 依賴來源目前的寫法（每一項以 time 開頭），寫法改變時找不到任何項目
+ * 依賴來源目前的寫法（每一項以 time 開頭），任何一項看不懂就回傳 null，改為解析整份 JSON
  */
 function scanForecast(text: string): WeatherForecast | null {
   const [head, ...entries] = text.split('{"time":"');
+  // 有項目的寫法不同，或內容不完整
+  if (text.split('"time"').length - 1 !== entries.length || !text.trimEnd().endsWith("]}}")) {
+    return null;
+  }
   const updatedAt = Date.parse(/"updated_at":"([^"]+)"/.exec(head)?.[1] ?? "");
   const clouds = new Map<number, number>();
   for (const entry of entries) {
     const time = Date.parse(entry.slice(0, entry.indexOf('"')));
-    const cloud = Number(/"cloud_area_fraction":([\d.]+)/.exec(entry)?.[1]);
-    if (entry.includes('"next_1_hours"') && !Number.isNaN(time) && isCloudCover(cloud)) {
-      clouds.set(time, Math.round(cloud));
-    }
+    // 後面要緊接逗號或大括號，才不會把科學記號讀成別的數字
+    const cloud = Number(/"cloud_area_fraction":([\d.]+)(?=[,}])/.exec(entry)?.[1]);
+    if (!entry.includes('"next_1_hours"')) continue;
+    if (Number.isNaN(time) || !isCloudCover(cloud)) return null;
+    clouds.set(time, Math.round(cloud));
   }
   return Number.isNaN(updatedAt) || clouds.size === 0
     ? null

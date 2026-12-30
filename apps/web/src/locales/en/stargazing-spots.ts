@@ -4,8 +4,7 @@ const spots: (typeof zhTW)["spots"] = {
   qingtiangang: {
     name: "Qingtiangang",
     place: "Shilin, Taipei",
-    notice:
-      "Open all day, with paid parking. Water buffalo live on the grassland, so keep your distance.",
+    notice: "Open all day. Water buffalo live on the grassland, so keep your distance.",
   },
   lalashan: {
     name: "Lalashan",
@@ -23,19 +22,19 @@ const spots: (typeof zhTW)["spots"] = {
     name: "Yuanfeng",
     place: "Ren’ai, Nantou",
     notice:
-      "Part of Hehuan Mountain Dark Sky Park: lights off within 3 minutes of parking. Traffic is controlled in the snow season, until March 1, 2027, and the road closes from 17:00 to 07:00 when there is ice or snow on it.",
+      "Part of Hehuan Mountain Dark Sky Park: lights off within 3 minutes of parking. Snow and ice can close the road.",
   },
   xiaofengkou: {
     name: "Xiaofengkou",
     place: "Xiulin, Hualien",
     notice:
-      "Part of Hehuan Mountain Dark Sky Park: lights off within 3 minutes of parking. Traffic is controlled in the snow season, until March 1, 2027, and the road closes from 17:00 to 07:00 when there is ice or snow on it.",
+      "Part of Hehuan Mountain Dark Sky Park: lights off within 3 minutes of parking. Snow and ice can close the road.",
   },
   fushoushan: {
     name: "Fushoushan Farm",
     place: "Heping, Taichung",
     notice:
-      "Official pages give different opening hours, so ask the farm whether you can enter at night, or stay or camp there. Parts of the road over Hehuanshan have no street lights, and the farm advises arriving before 19:00.",
+      "Official pages give different opening hours, so ask the farm whether you can enter at night, or stay or camp there. Parts of the road over Hehuanshan have no street lights, and the farm asks overnight guests to arrive before 19:00.",
   },
   dasyueshan: {
     name: "Dasyueshan",
@@ -53,7 +52,7 @@ const spots: (typeof zhTW)["spots"] = {
     name: "Ogasawara Mountain",
     place: "Alishan, Chiayi",
     notice:
-      "Alishan National Forest Recreation Area is open 24 hours all year and charges admission. It is about an hour on foot from the visitor center, without street lights.",
+      "Alishan National Forest Recreation Area is open 24 hours all year and charges admission. The sunrise trail from Zhaoping to Zhushan takes about an hour and has street lights; the viewpoint is about 20 minutes further.",
   },
   nanying: {
     name: "Nanying Observatory",
@@ -70,8 +69,7 @@ const spots: (typeof zhTW)["spots"] = {
   sanxiantai: {
     name: "Sanxiantai",
     place: "Chenggong, Taitung",
-    notice:
-      "Open all day. The footbridge is closed for repairs until the end of 2027, so you cannot walk to the islet and have to watch from the shore.",
+    notice: "Open all day.",
   },
   dapochi: {
     name: "Dapo Pond",
@@ -98,6 +96,17 @@ const spots: (typeof zhTW)["spots"] = {
   },
 };
 
+const alerts: (typeof zhTW)["alerts"] = {
+  xiaofengkou:
+    "It is snow season until March 1, 2027: with ice or snow on the road, it closes from 17:00 until morning, so check the road conditions first.",
+  yuanfeng:
+    "It is snow season until March 1, 2027: with ice or snow on the road, it closes from 17:00 until morning, so check the road conditions first.",
+  lalashan:
+    "The Lalashan visitor center is being repaired, by the current plan until March 5, 2027.",
+  sanxiantai:
+    "The footbridge is closed for repairs until the end of 2027, so you cannot walk to the islet and have to watch from the shore.",
+};
+
 export default {
   meta: {
     title: "Stargazing spots in Taiwan: least cloud tonight and night access",
@@ -107,7 +116,7 @@ export default {
   name: "Stargazing spots in Taiwan",
   title: "Where can you see stars in Taiwan tonight?",
   answer: {
-    over: "Tonight's dark hours are over, so here is the next night.",
+    over: "It will soon be dawn, so here is the next night.",
     tonight: "tonight",
     next: "the next night",
     good: "The best choice {{when}} is {{name}} ({{place}}): {{window}}, with {{cloud}}% cloud cover on average.",
@@ -116,20 +125,27 @@ export default {
     mixed:
       "It is a gamble {{when}}. The best chance is {{name}} ({{place}}): {{window}}, with {{cloud}}% cloud cover on average.",
     poor: "None of the spots you can go straight to is good for stargazing {{when}}: there is too much cloud.",
+    poorPartial_one:
+      "None of the spots with a forecast is good for stargazing {{when}}: there is too much cloud. {{count}} other spot you can go straight to has no forecast.",
+    poorPartial_other:
+      "None of the spots with a forecast is good for stargazing {{when}}: there is too much cloud. {{count}} other spots you can go straight to have no forecast.",
+    limited:
+      "Among the places where you have to stay overnight or check first, {{name}} is good {{when}}.",
     laterGood:
       "Consider {{name}} on the night of {{date}}: {{nightWindow}}, with {{cloud}}% cloud cover on average.",
     laterMixed:
       "The following nights are a gamble too. The best chance is {{name}} on the night of {{date}}, with {{cloud}}% cloud cover on average.",
+    laterUnknown: "The forecast does not fully cover the following nights yet.",
     laterNone: "The forecast shows no good spot on the following nights either.",
     unknown:
       "There is no cloud forecast right now, so the spots can't be compared. Check back in a few minutes. The places and what to know before you go are listed below.",
     notice: "Before you go to {{name}}: {{notice}}",
     limits:
-      "This is a cloud forecast, and mountain weather changes fast, so check again before you leave. Closures and opening hours change too: see the official page first.",
+      "This compares cloud cover only, not light pollution. Mountain weather changes fast, so check again before you leave. Closures and opening hours change too: see the official page first.",
     updated: "Forecast updated {{date}}, {{time}} (Taiwan time).",
   },
   list: {
-    note: "The best places tonight come first. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning. Opening hours and closures were checked on {{date}}.",
+    note: "The best places on the first night come first; with similar cloud cover, higher ones do. Each night shows the clearest period and its average cloud cover. Times after midnight are early the next morning. Opening hours and closures were checked on {{date}}.",
     open: "Open at night",
     limited: "Stay overnight or check first",
     tonight: "Tonight",
@@ -141,6 +157,7 @@ export default {
     source: "About stargazing here",
   },
   spots,
+  alerts,
   faq: {
     title: "Common questions",
     certified: {
