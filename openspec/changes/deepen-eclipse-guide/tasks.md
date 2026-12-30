@@ -16,5 +16,5 @@
 
 ## 4. 對外
 
-- [ ] 4.1 RED/GREEN: `api_lists_next_total_eclipse`
-- [ ] 4.2 VERIFY: 亮色、暗色、夜視、手機與桌機；320px 與字級放大沒有水平捲動
+- [x] 4.1 RED/GREEN: `api_lists_next_total_eclipse`
+- [x] 4.2 VERIFY: 亮色、暗色、夜視、手機與桌機；320px 與字級放大沒有水平捲動

@@ -173,7 +173,7 @@ export function EclipseMap({
           />
           <div data-md-skip className="border-t pt-6">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-              <dl className="flex gap-x-8 tabular-nums">
+              <dl className="flex flex-wrap gap-x-8 tabular-nums">
                 <div>
                   <dt className="text-sm text-muted-foreground">{t("detail.map.universalTime")}</dt>
                   <dd className="text-4xl leading-tight font-bold">{universalTime}</dd>

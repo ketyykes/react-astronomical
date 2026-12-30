@@ -14,7 +14,10 @@ export function TotalityTable({ cities }: { cities: TotalityCity[] }) {
     <ContentSection title={t("detail.totality.title")} note={t("detail.totality.note")}>
       {/* 字級放大到放不下時，只捲動表格 */}
       <div className="relative -m-1 overflow-x-auto p-1">
-        <table aria-label={t("detail.totality.title")} className="w-full text-left tabular-nums">
+        <table
+          aria-label={t("detail.totality.title")}
+          className="w-full text-left tabular-nums max-sm:text-sm"
+        >
           <thead className="text-xs text-muted-foreground sm:text-sm">
             <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">
               <th scope="col">{t("detail.totality.city")}</th>
