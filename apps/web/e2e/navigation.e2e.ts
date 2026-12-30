@@ -6,6 +6,7 @@ const PAGES = [
   "/",
   "/sky",
   "/stargazing",
+  "/stargazing/taiwan",
   "/planets",
   "/moon",
   "/sun",

@@ -87,6 +87,11 @@ describe("天氣預報", () => {
     expect(compact?.clouds.size).toBe(60);
     expect(await load(JSON.stringify(body, null, 2))).toEqual(compact);
     expect(await load("{}")).toBeNull();
+
+    // 科學記號與不完整的內容，不可讀成別的數字
+    const scientific = JSON.stringify(createForecast(START, 15)).replaceAll(":15}", ":1.5e1}");
+    expect(getCloudCover(await load(scientific), START)).toBe(15);
+    expect(await load(JSON.stringify(body).slice(0, 4000))).toBeNull();
   });
 
   test("forecast_is_cached_per_city", async () => {
