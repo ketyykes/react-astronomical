@@ -56,7 +56,13 @@ export default function MarsLandings({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <LandingExplorer body="mars" missions={missions} selected={selected} sun={sun}>
+      <LandingExplorer
+        body="mars"
+        missions={missions}
+        selected={selected}
+        sun={sun}
+        dataDate={dataDate}
+      >
         <div className="space-y-3">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
@@ -64,7 +70,12 @@ export default function MarsLandings({ loaderData }: Route.ComponentProps) {
         </div>
         <MarsLandingsAnswer missions={missions} dataDate={dataDate} />
       </LandingExplorer>
-      <LandingList title={t("list")} missions={missions} selectedId={selected.id} />
+      <LandingList
+        title={t("list")}
+        missions={missions}
+        selectedId={selected.id}
+        dataDate={dataDate}
+      />
       <MarsLandingsFaq />
       <MarsLandingsSources dataDate={dataDate} />
     </div>

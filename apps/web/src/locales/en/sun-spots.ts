@@ -52,61 +52,6 @@ export default {
     ludao: "Green Island",
     lanyu: "Orchid Island",
   },
-  // 封閉、管制與開放時間；short 列在清單，text 寫在專頁
-  notices: {
-    alishanTrain: {
-      short: "First sunrise train at 2:50 am",
-      text: "On New Year's Day <official>the first sunrise train to Zhushan leaves Alishan Station at 2:50 am, and the first one back is at 7:15 am</official>. Online booking closes at noon on December 31; tickets are sold at Alishan Station from 1 to 5 pm that day, and any left go on sale at 2:20 am on New Year's Day.",
-    },
-    longpanNewYear: {
-      short: "Possible traffic control on New Year's morning",
-      text: "A road race and sunrise crowds are expected on New Year's morning, and <official>Provincial Highway 26 between Eluanbi and Fongchueisha may be controlled</official>. Check with the Hengchun police before you go.",
-    },
-    sandiaojiaoClosed: {
-      short: "Closed, expected to reopen after August 1, 2027",
-      text: "The Sandiaojiao Lighthouse area has been <official>closed since December 23, 2026, and the work is expected to last until August 1, 2027</official>. This includes the parking lot, the plaza and the trail to the easternmost viewing platform.",
-    },
-    hehuanSnow: {
-      short: "Road may be closed before dawn when icy",
-      text: "Until March 1, 2027, the road is <official>usually closed from 5 pm to 7 am when there is ice or snow on it</official>; the hours can change. You may not be able to get up there before sunrise, and snow chains may be required after it reopens. Closures are announced by 3 pm each day.",
-    },
-    hehuanNewYear: {
-      short: "Snow possible January 1 to 4",
-      text: "The Highway Bureau warns that <official>snow or ice is possible on the high part of Provincial Highway 14A from January 1 to 4, 2027</official>. It may close at night or be limited to vehicles with snow chains.",
-    },
-    hehuanCarpool: {
-      short: "Carpool rule on weekends and holidays, midnight to 8 am",
-      text: "On Provincial Highway 14A between Cuifeng and Dayuling, <official>a high-occupancy rule normally applies from midnight to 8 am on weekends and long holidays</official>, so cars need enough passengers to pass.",
-    },
-    yushanPermit: {
-      short: "Permit required",
-      text: "You must <official>apply for a permit in advance</official> to climb the main peak of Yushan.",
-    },
-    yushanSnow: {
-      short: "Snow equipment required until the end of March",
-      text: "From January 1 to March 31, 2027 it is snow season: <official>only teams with snow experience and full equipment can apply</official>, and single-day permits are suspended.",
-    },
-    taipingshanNewYear: {
-      short: "Opens at 3 am on New Year's Day",
-      text: "On New Year's Day 2027 the park <official>opens early, at 3 am</official>.",
-    },
-    taipingshanClosed: {
-      short: "Closed on Lunar New Year's Eve",
-      text: "Taipingshan is <official>closed all day on Lunar New Year's Eve</official>.",
-    },
-    taipingshanHours: {
-      short: "Opens at 6 am on weekdays, 4 am on holidays and in summer",
-      text: "Taipingshan <official>opens at 6 am on weekdays, and at 4 am on weekends, holidays and during the summer vacation</official>. When sunrise is soon after opening, you need to stay in the park the night before.",
-    },
-    ludaoHours: {
-      short: "Hot spring not open in the morning",
-      text: "The Zhaori Hot Spring <official>has opened only from 4 pm since December 2026</official>, so you cannot go in at dawn. Hours change with the season; check with the East Coast Administration before you go.",
-    },
-    sanxiantaiBridge: {
-      short: "Arched bridge closed; the view is from the shore",
-      text: "<official>The arched bridge is closed for repairs until the end of 2027</official>, so you cannot walk to the island. The times here are for the shore, which is not affected.",
-    },
-  },
   controls: {
     label: "Choose a date",
     date: "Go to a date",
@@ -135,13 +80,13 @@ export default {
       title: "For sunset",
       note: "When the Sun is last seen {{date}}, earliest first. All times are Taiwan time.",
     },
+    official: "Before you go, check the official notices, linked on the page of each place.",
     late: "blocked, {{minutes}} min later",
     early: "blocked, {{minutes}} min earlier",
     highEarly: "high up, {{minutes}} min earlier",
     highLate: "high up, {{minutes}} min later",
     similar: "same as on flat land",
     cloud: "{{cover}}% cloud",
-    noticeSeparator: " · ",
     // 那時候雲最少的地點，依雲量分三種說法
     clouds: {
       item: "{{name}} ({{cover}}%)",
@@ -166,6 +111,7 @@ export default {
           "Sunset seen from {{name}} ({{place}}): when and where the Sun goes down on any date, with a table for the whole year.",
       },
     },
+    official: "Before you go, check <official>the official notices</official>.",
     title: {
       sunrise: "When does the Sun appear at {{name}} {{when}}?",
       sunset: "When is sunset at {{name}} {{when}}?",
@@ -228,7 +174,7 @@ export default {
           "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day 2027, the Sun appears there at 6:37.",
       },
       train:
-        "Many people take the narrow-gauge train up to Zhushan for sunrise. Its departure follows the sunrise and changes daily; <train>the railway announces the next morning's times at about 4:30 pm</train>. Book ahead, as weekends fill up quickly.",
+        "Many people take the narrow-gauge train up to Zhushan for sunrise. Its departure follows the sunrise and changes daily, so check <train>the times announced by the railway</train>.",
       all: "See all the places",
     },
     adjacent: { label: "Other places", previous: "Previous", next: "Next" },
@@ -265,7 +211,7 @@ export default {
     clouds:
       "Cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). They are averages over a wide area, so they cannot show clouds far out at sea, or tell whether clouds are above or below a summit.",
     limits:
-      "Trees and buildings within 200 m are not included, nor are sudden road closures. Closures and rules were checked on December 30, 2026; they can change and may not be complete, so check local announcements before you go.",
+      "Trees and buildings within 200 m are not included, and closures, permits and opening hours are not checked. See the official notices of each place before you go.",
     notice:
       "Elevation data notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
   },

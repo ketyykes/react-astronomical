@@ -27,12 +27,15 @@ export function LandingExplorer({
   missions,
   selected,
   sun,
+  dataDate,
   children,
 }: {
   body: GlobeBody;
   missions: LandingMission[];
   selected: LandingMission;
   sun: GeoPoint;
+  // 任務現況查證的日期
+  dataDate: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation("landings");
@@ -106,7 +109,13 @@ export function LandingExplorer({
           </p>
         </figcaption>
       </figure>
-      <LandingDetails ref={detailsRef} missions={missions} selected={selected} sun={sun} />
+      <LandingDetails
+        ref={detailsRef}
+        missions={missions}
+        selected={selected}
+        sun={sun}
+        dataDate={dataDate}
+      />
     </section>
   );
 }
@@ -151,11 +160,13 @@ function LandingDetails({
   missions,
   selected,
   sun,
+  dataDate,
   ref,
 }: {
   missions: LandingMission[];
   selected: LandingMission;
   sun: GeoPoint;
+  dataDate: string;
   ref: Ref<HTMLDivElement>;
 }) {
   const { t } = useTranslation("landings");
@@ -183,7 +194,7 @@ function LandingDetails({
       className="grid content-start border-t border-foreground pt-5 outline-none *:col-start-1 *:row-start-1"
     >
       <div>
-        <DetailContent texts={getTexts(selected)} />
+        <DetailContent texts={getTexts(selected)} dataDate={dataDate} />
         <p className="mt-4 flex flex-wrap gap-x-5 text-sm text-muted-foreground">
           <SourceLink href={selected.source}>{t("details.coordinatesSource")}</SourceLink>
           {selected.statusSource && (
@@ -193,14 +204,16 @@ function LandingDetails({
       </div>
       {/* 底部留白是來源連結的高度 */}
       <div aria-hidden data-md-skip className="invisible pb-9">
-        <DetailContent texts={getLongestTexts(missions.map(getTexts))} />
+        <DetailContent texts={getLongestTexts(missions.map(getTexts))} dataDate={dataDate} />
       </div>
     </div>
   );
 }
 
-function DetailContent({ texts }: { texts: DetailTexts }) {
+function DetailContent({ texts, dataDate }: { texts: DetailTexts; dataDate: string }) {
   const { t } = useTranslation("landings");
+  const { locale } = useLocale();
+  const date = formatFullDate(new Date(dataDate), locale, "UTC");
 
   return (
     <>
@@ -215,7 +228,7 @@ function DetailContent({ texts }: { texts: DetailTexts }) {
         <Fact label={t("details.place")} note={texts.coordinates}>
           {texts.place}
         </Fact>
-        <Fact label={t("details.outcome")}>{texts.outcome}</Fact>
+        <Fact label={t("details.outcome", { date })}>{texts.outcome}</Fact>
         <Fact label={t("details.sunlight")}>{texts.sunlight}</Fact>
       </dl>
     </>

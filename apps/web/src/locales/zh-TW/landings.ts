@@ -33,7 +33,7 @@ export default {
     date: "著陸日期",
     agency: "國家或機構",
     place: "地點",
-    outcome: "結果",
+    outcome: "結果（截至 {{date}}）",
     sunlight: "日照",
     day: "現在是白天",
     night: "現在是黑夜",
@@ -52,7 +52,7 @@ export default {
     markers: "地圖上的登陸地點",
   },
   list: {
-    note: "依著陸日期排列，日期以世界時計算。點選任務，球體會轉到那裡。",
+    note: "任務與結果截至 {{date}}，之後的著陸還沒有列入。依著陸日期排列，日期以世界時計算。點選任務，球體會轉到那裡。",
     date: "日期",
     mission: "任務",
     place: "地點",

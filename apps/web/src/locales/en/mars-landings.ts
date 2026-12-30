@@ -2,9 +2,9 @@ import type zhTW from "../zh-TW/mars-landings";
 
 export default {
   meta: {
-    title: "Mars landing sites: where every lander is and which still work",
+    title: "Mars landing sites: where every soft landing came down",
     description:
-      "Turn a globe of Mars to see every soft landing, from Viking, Spirit and Opportunity to Curiosity, Perseverance and Zhurong, with dates, coordinates, what each one did and its status. Plus: why landing on Mars is hard.",
+      "Turn a globe of Mars to see every soft landing, from Viking, Spirit and Opportunity to Curiosity, Perseverance and Zhurong, with dates, coordinates, what each one did and how it turned out. Plus: why landing on Mars is hard.",
   },
   name: "Mars landing sites",
   title: "Mars landing sites",

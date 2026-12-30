@@ -72,21 +72,6 @@ export function formatNextLaunchTime(
   }
 }
 
-/** 句子裡的時間，任何精度都可以；有時刻時寫出是哪個城市的時間 */
-export function formatLaunchMoment(
-  t: TFunction<"launches">,
-  launch: Launch,
-  locale: Locale,
-  timeZone: string,
-  city: string,
-): string {
-  const precision = getLaunchTimePrecision(launch.precision);
-  if (precision === "exact" || precision === "hour") {
-    return formatNextLaunchTime(t, launch, locale, timeZone, city);
-  }
-  return t("time.date", { date: formatLaunchTime(t, launch, locale, timeZone).date });
-}
-
 function getHour(date: Date, locale: Locale, timeZone: string): string {
   return formatTime(date, locale, timeZone).slice(0, 2);
 }

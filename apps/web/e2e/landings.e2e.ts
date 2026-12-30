@@ -498,7 +498,6 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
         ["登陸地點為什麼多在月球正面？", /^因為在正面可以直接和地球通訊。/],
         ["阿波羅任務的旗子還在嗎？", /^大多還立著。/],
         ["用望遠鏡看得到登月小艇嗎？", /^看不到。.*約 80 公尺/],
-        ["下一次載人登月是什麼時候？", /^NASA 的目標是 2028 年初.*2026 年 12 月 28 日/],
       ],
     ],
     [
@@ -514,7 +513,6 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
         ["Why are most landing sites on the near side?", /^Because a lander on the near side/],
         ["Are the Apollo flags still there?", /^Most of them are still standing\./],
         ["Can you see the lunar landers with a telescope?", /^No\. .*about 80 meters/],
-        ["When will people next land on the Moon?", /early 2028.*December 28, 2026/],
       ],
     ],
     [

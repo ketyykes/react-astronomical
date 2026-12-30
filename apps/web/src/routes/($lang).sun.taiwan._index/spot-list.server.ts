@@ -7,12 +7,6 @@ import {
   type SightingClouds,
 } from "@/lib/sun-spots/clouds.server";
 import {
-  getSpotAccess,
-  getSpotNotices,
-  type SpotAccess,
-  type SpotNoticeId,
-} from "@/lib/sun-spots/notices";
-import {
   getNextDate,
   getSighting,
   type Sighting,
@@ -40,8 +34,6 @@ export interface SpotItem {
   skyline: string;
   // 看得到太陽那時候的雲量；沒有預報時為 null
   clouds: SightingClouds | null;
-  access: SpotAccess;
-  notices: SpotNoticeId[];
 }
 
 export interface SpotGroup {
@@ -64,7 +56,6 @@ function getItem({
   sighting: Sighting;
   forecast: WeatherForecast | null;
 }): SpotItem {
-  const notices = getSpotNotices(spot.id, sighting.date);
   return {
     id: spot.id,
     time: sighting.time,
@@ -73,8 +64,6 @@ function getItem({
     isHighland: spot.elevation >= HIGHLAND,
     skyline: getMiniSkyline(spot, sighting),
     clouds: getSightingClouds(sighting.time, forecast),
-    access: getSpotAccess(notices),
-    notices: notices.map(({ id }) => id),
   };
 }
 

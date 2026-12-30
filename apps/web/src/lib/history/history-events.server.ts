@@ -1749,13 +1749,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     text: {
       "zh-TW": {
         title: "日本發射火星衛星探測器 MMX",
-        description:
-          "它的目標是從火衛一採集樣本，預定 2031 年帶回地球。發射時日本已是 10 月 20 日清晨。",
+        description: "它的目標是從火衛一採集樣本，帶回地球。發射時日本已是 10 月 20 日清晨。",
       },
       en: {
         title: "Japan launches MMX to the moons of Mars",
         description:
-          "It aims to collect a sample from Phobos and bring it back in 2031. It was already early morning on October 20 in Japan.",
+          "It aims to collect a sample from Phobos and bring it back to Earth. It was already early morning on October 20 in Japan.",
       },
     },
   },
@@ -1957,13 +1956,12 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     text: {
       "zh-TW": {
         title: "福衛八號首顆衛星「齊柏林」升空",
-        description:
-          "衛星以紀錄片導演齊柏林命名，從美國加州發射。福衛八號預計共有八顆衛星。發射時台灣是 11 月 29 日。",
+        description: "衛星以紀錄片導演齊柏林命名，從美國加州發射。發射時台灣是 11 月 29 日。",
       },
       en: {
         title: "The first FORMOSAT-8 satellite launches",
         description:
-          "Taiwan named it after Chi Po-lin, who filmed the island from the air. Eight satellites are planned. It was November 29 in Taiwan when it left California.",
+          "Taiwan named it after Chi Po-lin, who filmed the island from the air. It was November 29 in Taiwan when it left California.",
       },
     },
   },

@@ -5,9 +5,6 @@ import {
 } from "@/lib/astronomy/stargazing.server";
 import { resolveCity } from "@/lib/cities";
 import {
-  getSpotStatus,
-  type SpotAccess,
-  type SpotStatus,
   STARGAZING_SPOTS,
   type StargazingSpot,
   type StargazingSpotId,
@@ -20,12 +17,12 @@ export type SpotNight = Pick<
   "date" | "rating" | "window" | "minCloud" | "windowMoon" | "isMoonlit" | "moonIllumination"
 >;
 
-export interface SpotForecast extends SpotStatus {
+export interface SpotForecast {
   spot: StargazingSpot;
   nights: SpotNight[];
 }
 
-/** 最值得去的地點與哪一晚 */
+/** 雲最少的地點與哪一晚 */
 export interface SpotPick {
   id: StargazingSpotId;
   night: SpotNight;
@@ -38,46 +35,40 @@ export interface SpotNights {
   startsTonight: boolean;
   // 來源最早一筆更新預報的時刻；完全沒有預報時為 null
   updatedAt: Date | null;
-  // 第一晚最適合的在前
+  // 第一晚雲最少的在前
   spots: SpotForecast[];
-  // 第一晚最值得去的地點；都不適合或沒有預報時為 null
-  best: SpotPick | null;
-  // 第一晚都不適合時，之後最有機會的一晚
+  // 第一晚雲最少的地點；雲都太多或沒有預報時為 null
+  clearest: SpotPick | null;
+  // 第一晚的雲都太多時，之後雲最少的一晚
   later: SpotPick | null;
-  // 第一晚都不適合時，要住宿或先確認的地點裡適合的
-  limited: SpotPick | null;
 }
 
-// 天黑的時段至少要剩這麼久，才值得推薦今晚
+// 天黑的時段至少要剩這麼久，才來得及今晚出發
 const MIN_REMAINING = 2 * 3_600_000;
 
 // 天色以台灣中部的城市計算
 const SKY_CITY = resolveCity("taichung");
 const RATING_ORDER: Record<StargazingRating, number> = { good: 0, mixed: 1, poor: 2, unknown: 3 };
 
-// 雲量預報沒有準到幾個百分點，相差不到約 10 個百分點視為相同
-const getCloudLevel = ({ window }: SpotNight) => Math.round((window?.cloud ?? 100) / 10);
+// 和畫面上的數字一樣取整，等級相同時不會挑到雲比較多的
+const getCloud = ({ window }: SpotNight) => Math.round(window?.cloud ?? 100);
 
-/** 某一晚等級高的優先，其次雲少的；雲量差不多時，海拔高的優先 */
+/** 某一晚等級高的優先（雲少的時間夠長），其次雲少的；雲量相同時，海拔高的優先 */
 function compareSpots(a: SpotForecast, b: SpotForecast, index: number): number {
   const [nightA, nightB] = [a.nights[index], b.nights[index]];
   return (
     RATING_ORDER[nightA.rating] - RATING_ORDER[nightB.rating] ||
-    getCloudLevel(nightA) - getCloudLevel(nightB) ||
+    getCloud(nightA) - getCloud(nightB) ||
     (b.spot.elevation ?? 0) - (a.spot.elevation ?? 0)
   );
 }
 
-/** 可以直接進入（或要住宿、先確認）的地點裡，某一晚最值得去的；都不適合時為 null */
-function pickBest(
-  spots: SpotForecast[],
-  index: number,
-  access: SpotAccess = "open",
-): SpotPick | null {
-  const [best] = spots
-    .filter((item) => item.access === access && item.nights[index]?.window)
+/** 某一晚雲最少的地點；雲都太多時為 null */
+function pickClearest(spots: SpotForecast[], index: number): SpotPick | null {
+  const [clearest] = spots
+    .filter(({ nights }) => nights[index]?.window)
     .sort((a, b) => compareSpots(a, b, index));
-  return best ? { id: best.spot.id, night: best.nights[index] } : null;
+  return clearest ? { id: clearest.spot.id, night: clearest.nights[index] } : null;
 }
 
 const toSpotNight = ({
@@ -101,38 +92,34 @@ const toSpotNight = ({
 /** forecasts 的順序和 STARGAZING_SPOTS 相同；沒有預報的地點仍然列出 */
 export function getSpotNights(now: Date, forecasts: (WeatherForecast | null)[]): SpotNights {
   const allNights = getNearbyStargazing(now, SKY_CITY, forecasts);
-  const [tonight, next] = allNights[0];
+  const [tonight] = allNights[0];
   const startsTonight = tonight.dark.end.getTime() - now.getTime() >= MIN_REMAINING;
-  const { date } = startsTonight ? tonight : next;
   const spots = STARGAZING_SPOTS.map((spot, index) => ({
     spot,
-    ...getSpotStatus(spot, date),
     nights: allNights[index].slice(startsTonight ? 0 : 1).map(toSpotNight),
   }));
 
-  // 第一晚最適合的在前；相同的維持由北到南
+  // 第一晚雲最少的在前；相同的維持由北到南
   spots.sort((a, b) => compareSpots(a, b, 0));
 
-  const best = pickBest(spots, 0);
-  const [later] = best
+  const clearest = pickClearest(spots, 0);
+  const [later] = clearest
     ? []
     : [1, 2]
-        .flatMap((index) => pickBest(spots, index) ?? [])
+        .flatMap((index) => pickClearest(spots, index) ?? [])
         .sort(
           (a, b) =>
             RATING_ORDER[a.night.rating] - RATING_ORDER[b.night.rating] ||
-            getCloudLevel(a.night) - getCloudLevel(b.night),
+            getCloud(a.night) - getCloud(b.night),
         );
-  const limited = best ? null : pickBest(spots, 0, "limited");
   const updates = forecasts.flatMap((forecast) => forecast?.updatedAt.getTime() ?? []);
   return {
     dates: spots[0].nights.map(({ date }) => date),
     startsTonight,
     updatedAt: updates.length > 0 ? new Date(Math.min(...updates)) : null,
     spots,
-    best,
+    clearest,
     later: later ?? null,
-    limited: limited?.night.rating === "good" ? limited : null,
   };
 }
 

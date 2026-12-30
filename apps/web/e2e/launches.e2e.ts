@@ -122,7 +122,7 @@ test("countdown_follows_the_answer", async ({ page }) => {
     "這次發射的細節",
     "最近 3 天的發射結果",
     "後續發射",
-    "福衛八號第二顆什麼時候發射？",
+    "常見問題",
   ]);
 });
 
@@ -270,7 +270,7 @@ test("browser_loaded_launches_do_not_shift_layout", async ({ page, request, brow
   });
   const staticPage = await context.newPage();
   await staticPage.goto(`${NO_SOURCES_WEB_URL}/launches`);
-  await expect(staticPage.getByRole("heading", { name: "未來幾年的重要任務" })).toBeInViewport();
+  await expect(staticPage.getByRole("heading", { name: "常見問題" })).toBeInViewport();
   await context.close();
 });
 
@@ -284,7 +284,7 @@ test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
   const explanation = page.getByText("現在暫時無法取得發射資料");
   await expect(explanation.getByRole("link", { name: "Space Launch Now" })).toBeVisible();
   // 確定拿不到後不再預留空間
-  await expect(page.getByRole("heading", { name: "未來幾年的重要任務" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "常見問題" })).toBeInViewport();
 });
 
 test("browser_does_not_request_source_when_server_has_data", async ({ page }) => {

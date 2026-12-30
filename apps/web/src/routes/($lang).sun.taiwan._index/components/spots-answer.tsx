@@ -4,7 +4,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { formatDate, formatTime } from "@/lib/format-time";
 import { formatSpotTime, formatWhen, TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
-import type { SpotGroup, SpotItem } from "../spot-list.server";
+import type { SpotGroup } from "../spot-list.server";
 
 // 雲最少的列出幾個
 const MAX_CLEAREST = 3;
@@ -21,10 +21,9 @@ export function SpotsAnswer({
 }) {
   const { t } = useTranslation(["sun-spots", "common"]);
   const { locale } = useLocale();
-  // 清單由早到晚，兩種地形與阿里山都一定有；封閉的地點不推薦
-  const openItems = sunrise.items.filter(({ access }) => access !== "closed");
-  const high = openItems.find(({ isHighland }) => isHighland)!;
-  const low = openItems.find(({ isHighland }) => !isHighland)!;
+  // 清單由早到晚，兩種地形與阿里山都一定有
+  const high = sunrise.items.find(({ isHighland }) => isHighland)!;
+  const low = sunrise.items.find(({ isHighland }) => !isHighland)!;
   const alishan = sunrise.items.find(({ id }) => id === "alishan")!;
 
   return (
@@ -38,27 +37,20 @@ export function SpotsAnswer({
           lowTime: formatSpotTime(low.time, locale),
         })}
       </p>
-      <CloudAnswer items={openItems} sunrise={sunrise} now={now} />
+      <CloudAnswer sunrise={sunrise} now={now} />
       <p className="text-lg leading-relaxed text-pretty tabular-nums">
         {t("list.example", {
           time: formatSpotTime(alishan.time, locale),
           minutes: alishan.delay,
         })}
       </p>
+      <p className="leading-relaxed">{t("list.official")}</p>
     </div>
   );
 }
 
 /** 那時候雲最少的地點；日子還早時說明預報什麼時候才有 */
-function CloudAnswer({
-  items,
-  sunrise,
-  now,
-}: {
-  items: SpotItem[];
-  sunrise: SpotGroup;
-  now: Date;
-}) {
+function CloudAnswer({ sunrise, now }: { sunrise: SpotGroup; now: Date }) {
   const { t } = useTranslation("sun-spots");
   const { locale } = useLocale();
   const { cloudsUpdatedAt, isForecastPending } = sunrise;
@@ -66,9 +58,9 @@ function CloudAnswer({
   if (isForecastPending) {
     return <p className="text-lg leading-relaxed">{t("spot.clouds.pending")}</p>;
   }
-  // 要先申請、那個時間進不去，或太陽已經出來的地點，都不適合臨時改去
-  const covered = items.flatMap(({ id, time, clouds, access }) =>
-    clouds && access === "open" && time > now.getTime() ? { id, ...clouds } : [],
+  // 太陽已經出來的地點不比較
+  const covered = sunrise.items.flatMap(({ id, time, clouds }) =>
+    clouds && time > now.getTime() ? { id, ...clouds } : [],
   );
   if (covered.length === 0 || !cloudsUpdatedAt) return null;
 

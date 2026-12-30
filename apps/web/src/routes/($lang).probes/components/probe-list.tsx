@@ -1,4 +1,3 @@
-import { cn } from "@react-astronomical/ui/lib/utils";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -42,25 +41,27 @@ function ProbeItem({ probe, now }: { probe: ProbeStatus; now: Date }) {
   const { t } = useTranslation("probes");
   const { locale } = useLocale();
   const { id, earthDistanceKm, earthRateKmS, lightTimeSeconds, speedKmS, constellation } = probe;
-  const { isActive, source } = PROBE_MISSIONS[id];
+  const { isSilent, source } = PROBE_MISSIONS[id];
   const { launchDate } = PROBES.find((item) => item.id === id)!;
 
   return (
     <li className="py-8 last:pb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h3 className="text-xl font-bold">{t(`probes.${id}`)}</h3>
-        <p className="flex items-center gap-2 text-sm">
-          {/* 與方向圖相同：實心仍在通訊，空心已失聯 */}
-          <span
-            className={cn("size-2.5 rounded-full border-2 border-planet", isActive && "bg-planet")}
-          />
-          {t(isActive ? "list.active" : "list.silent")}
-        </p>
+        {isSilent && (
+          <p className="flex items-center gap-2 text-sm">
+            {/* 與方向圖相同，空心是已經失聯的 */}
+            <span className="size-2.5 rounded-full border-2 border-planet" />
+            {t("list.silent")}
+          </p>
+        )}
       </div>
       <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">
         <Trans
           t={t}
-          i18nKey={`list.status.${id}`}
+          i18nKey={
+            id === "pioneer-10" || id === "pioneer-11" ? `list.lastContact.${id}` : "list.current"
+          }
           components={{ nasa: <SourceLink href={source} /> }}
         />
       </p>

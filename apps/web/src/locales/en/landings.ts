@@ -34,7 +34,7 @@ export default {
     date: "Landed",
     agency: "Country or agency",
     place: "Site",
-    outcome: "Outcome",
+    outcome: "Outcome (as of {{date}})",
     sunlight: "Sunlight",
     day: "Daytime there now",
     night: "Night there now",
@@ -54,7 +54,7 @@ export default {
     markers: "Landing sites on the map",
   },
   list: {
-    note: "In order of landing date (UTC). Select a mission to turn the globe to it.",
+    note: "Missions and outcomes as of {{date}}; later landings are not included yet. In order of landing date (UTC). Select a mission to turn the globe to it.",
     date: "Date",
     mission: "Mission",
     place: "Site",

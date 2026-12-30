@@ -1,22 +1,19 @@
 import type { ProbeId } from "@/lib/astronomy/probes";
 
-/** 任務現況：是否仍在通訊，以及對應的 NASA 說明；細節文字在語系檔的 list.status */
-export const PROBE_MISSIONS: Record<ProbeId, { isActive: boolean; source: string }> = {
+/**
+ * 對應的 NASA 說明。isSilent 是已經確定失聯的，最後一次聯絡的日期在語系檔的 list.lastContact；
+ * 其他探測器的現況會變，只連到 NASA，不寫在這裡
+ */
+export const PROBE_MISSIONS: Record<ProbeId, { isSilent: boolean; source: string }> = {
   "voyager-1": {
-    isActive: true,
-    source:
-      "https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/",
+    isSilent: false,
+    source: "https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/",
   },
   "voyager-2": {
-    isActive: true,
-    source:
-      "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/",
+    isSilent: false,
+    source: "https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/",
   },
-  "pioneer-10": { isActive: false, source: "https://science.nasa.gov/mission/pioneer-10/" },
-  "pioneer-11": { isActive: false, source: "https://science.nasa.gov/mission/pioneer-11/" },
-  "new-horizons": {
-    isActive: true,
-    source:
-      "https://science.nasa.gov/missions/new-horizons/nasas-new-horizons-spacecraft-wakes-from-hibernation-in-good-health/",
-  },
+  "pioneer-10": { isSilent: true, source: "https://science.nasa.gov/mission/pioneer-10/" },
+  "pioneer-11": { isSilent: true, source: "https://science.nasa.gov/mission/pioneer-11/" },
+  "new-horizons": { isSilent: false, source: "https://science.nasa.gov/mission/new-horizons/" },
 };

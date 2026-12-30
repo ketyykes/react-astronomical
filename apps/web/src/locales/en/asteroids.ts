@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Asteroids passing Earth: the next 60 days, and Apophis in 2029",
     description:
-      "Which near-Earth asteroids pass Earth in the next 60 days, how close they come and how big they are, compared with the distance to the Moon. Plus how close Apophis gets on April 13, 2029, where you can see it, and why it will not hit Earth.",
+      "Which near-Earth asteroids pass Earth in the next 60 days, how close they come and how big they are, compared with the distance to the Moon. Plus how close Apophis gets on April 13, 2029, where you can see it, and why it does not hit Earth.",
   },
   name: "Asteroids passing Earth",
   title: "Will an asteroid hit Earth?",
@@ -92,7 +92,7 @@ export default {
     title: "Will Apophis hit Earth in 2029?",
     note: "Apophis is asteroid number 99942. It was discovered in 2004.",
     answer:
-      "No. Apophis will pass about 32,000 km above the ground on April 13, 2029, closer than geostationary satellites, and then move away again.",
+      "No. On April 13, 2029, Apophis passes about 32,000 km above the ground, closer than geostationary satellites, and then moves away again.",
     figure:
       "Scale drawing: at its closest, Apophis is 38,000 km from the center of the Earth, just inside the ring of geostationary satellites at 42,000 km. The Moon is 384,000 km away.",
     labels: {
@@ -105,7 +105,7 @@ export default {
       "Earth, the Moon and the distances are drawn to scale. Only Apophis is drawn larger than it is.",
     facts: {
       safe: {
-        title: "How do we know it will miss?",
+        title: "How do we know it misses?",
         text: "Radar measurements in March 2021 pinned down its orbit, and <nasa>NASA ruled out any impact for at least 100 years</nasa>. Soon after its discovery in 2004, the chance of an impact in 2029 was put as high as 2.7%, but <esa>later observations ruled that out</esa>.",
       },
       when: {
@@ -123,10 +123,6 @@ export default {
       visible: {
         title: "Where can you see it?",
         text: "With the naked eye, under clear, dark skies, <esa>across much of Europe and Africa and parts of Asia</esa>. East Asia sees it hours before its closest approach. In Taiwan, for example, <horizons>JPL's ephemeris</horizons> puts it in the southwest at about magnitude 4 between 17:00 and 18:30 UTC. The Moon is new that night, so there is no moonlight.",
-      },
-      missions: {
-        title: "Which spacecraft will visit?",
-        text: "<ramses>Ramses</ramses>, a joint mission by ESA and Japan, is due to launch in spring 2028 and arrive before the flyby. <assembly>It was powered up for the first time in September 2026</assembly> during assembly. NASA's <apex>OSIRIS-APEX</apex> is already in space and due to arrive in June 2029.",
       },
     },
   },
@@ -150,7 +146,7 @@ export default {
     discovery: {
       question: "How are asteroids discovered?",
       answer:
-        "By photographing the same patch of sky again and again. <search>Images taken a few minutes apart are compared, and anything that has moved may be an asteroid</search>. Asteroids coming from the direction of the Sun are lost in its glare. NASA's <surveyor>NEO Surveyor space telescope</surveyor>, due to launch no earlier than September 2027, will be able to find them.",
+        "By photographing the same patch of sky again and again. <search>Images taken a few minutes apart are compared, and anything that has moved may be an asteroid</search>. Asteroids coming from the direction of the Sun are lost in its glare. NASA's <surveyor>NEO Surveyor space telescope</surveyor> is designed to find them.",
     },
     names: {
       question: "What does a name like 2026 YP2 mean?",

@@ -7,7 +7,7 @@ export default {
   meta: {
     title: "Where is Voyager 1 now? Live distances of five deep space probes",
     description:
-      "How far Voyager 1, Voyager 2, Pioneer 10, Pioneer 11 and New Horizons are from Earth and the Sun right now, how long a signal takes to reach them, how fast and in which direction they are flying, and which ones still talk to Earth.",
+      "How far Voyager 1, Voyager 2, Pioneer 10, Pioneer 11 and New Horizons are from Earth and the Sun right now, how long a signal takes to reach them, and how fast and in which direction they are flying.",
   },
   name: "Deep space probes",
   title: "Where the deep space probes are now",
@@ -43,8 +43,7 @@ export default {
     note: "The view is from above the ecliptic, the plane of Earth's orbit, looking down from the north. The Sun is in the center, the March equinox direction is to the right, and angles (ecliptic longitude) increase counterclockwise. Some probes are flying above the plane and some below it. The map shows only their direction; distance from the center is the true distance, not shortened by the tilt. One AU is the average distance from Earth to the Sun, about 150 million km.",
     label:
       "Map centered on the Sun showing the direction and distance of the five probes, with values in the table below",
-    legend:
-      "Filled dots are probes still in contact, open dots are probes that have gone silent. The heliopause is only roughly placed.",
+    legend: "Open dots are probes that have gone silent. The heliopause is only roughly placed.",
     sun: "Sun",
     equinox: "March equinox",
     neptune: "Neptune's orbit",
@@ -59,7 +58,7 @@ export default {
     south: "{{degrees}}° below",
   },
   list: {
-    title: "Distance from Earth and mission status",
+    title: "Distance from Earth, speed and direction",
     note: "Distance from Earth updates every second. Earth moves around the Sun faster than the probes are leaving, so for a few months each year it catches up and the distance shrinks. Speeds are relative to the Sun, and constellations are as seen from Earth.",
     earthDistance: "Distance from Earth",
     receding: "{{au}}, growing by {{rate}} km/s",
@@ -70,17 +69,12 @@ export default {
     constellation: "Constellation",
     launch: "Launched (UTC)",
     years: "{{years}} years in flight",
-    active: "In contact",
     silent: "Silent",
-    status: {
-      "voyager-1":
-        "Began <nasa>returning science data again</nasa> on December 19, 2026, after a gap of more than a month.",
-      "voyager-2":
-        "In November 2026, NASA said it was <nasa>still measuring</nasa> changes in the Sun's magnetic field.",
+    current: "For the current mission status, see <nasa>NASA</nasa>.",
+    lastContact: {
       "pioneer-10": "Its <nasa>last signal</nasa> arrived on January 23, 2003.",
       "pioneer-11":
         "<nasa>Last contact</nasa> was on September 30, 1995. The last engineering data arrived on November 24 that year.",
-      "new-horizons": "<nasa>Woke from a 321-day hibernation</nasa> in June 2026, in good health.",
     },
   },
   message: {
@@ -101,20 +95,10 @@ export default {
       answer:
         "Voyager 1 has not left the solar system, but it has entered interstellar space. On August 25, 2012, it crossed the heliopause, the edge of the region shaped by the solar wind, and became the first human-made object in interstellar space. The Sun's gravity reaches much farther, out to the Oort Cloud. <nasa>NASA estimates</nasa> that Voyager 1 will need about 300 years to reach the cloud's inner edge and possibly 30,000 years to fly beyond it.",
     },
-    instruments: {
-      question: "Which Voyager instruments are still on?",
-      answer:
-        "According to <nasa>NASA's instrument status table</nasa>, Voyager 1 still runs two, the magnetometer and the plasma wave instrument, and Voyager 2 runs those plus its cosmic ray instrument, three in all (checked December 30, 2026). Most of the others were switched off to save power and extend the missions, and a few because they had degraded. On Voyager 1, for example, the cameras went off in 1990 after a last set of pictures of the solar system, and the low-energy charged particle instrument on April 17, 2026.",
-    },
-    lifetime: {
-      question: "How long will the Voyagers keep working?",
-      answer:
-        "There is no fixed date. It depends on power: <nasa>both probes lose about 4 watts a year</nasa>, and when there is not enough, another instrument has to be turned off. In August 2026 NASA announced that it had switched some of Voyager 2's equipment to lower-power alternatives, which should keep its three instruments running for at least an extra year. Without that, one of them would have been turned off before the end of 2026.",
-    },
     contact: {
-      question: "How can we still talk to a probe that far away?",
+      question: "How do we talk to a probe that far away?",
       answer:
-        "We can still talk to a probe that far away because of NASA's <nasa>Deep Space Network</nasa>. It has sites in California, Spain and Australia, about 120 degrees of longitude apart, so as Earth turns, one of them faces most spacecraft at any given time. Each site has a 70-meter antenna built to pick up extremely faint signals.",
+        "We talk to a probe that far away through NASA's <nasa>Deep Space Network</nasa>. It has sites in California, Spain and Australia, about 120 degrees of longitude apart, so as Earth turns, one of them faces most spacecraft at any given time. Each site has a 70-meter antenna built to pick up extremely faint signals.",
     },
     destination: {
       question: "Where is Voyager 1 going?",

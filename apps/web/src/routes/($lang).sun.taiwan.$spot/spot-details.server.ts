@@ -4,7 +4,6 @@ import {
   isForecastPending,
   mayHaveForecast,
 } from "@/lib/sun-spots/clouds.server";
-import { getSpotNotices } from "@/lib/sun-spots/notices";
 import { getNextDate, getSighting, type Spot, SPOTS } from "@/lib/sun-spots/sightings.server";
 import { getDelay, getSkylineFigure } from "@/lib/sun-spots/skyline.server";
 import type { WeatherForecast } from "@/lib/weather.server";
@@ -61,7 +60,7 @@ export function getSpotDetails(
     clouds,
     cloudsUpdatedAt,
     isForecastPending: !clouds && isForecastPending(sighting.time, now),
-    notices: getSpotNotices(id, date),
+    officialUrl: spot.officialUrl,
     skyline: getSkylineFigure(spot, sighting),
     year: {
       year,

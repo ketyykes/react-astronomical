@@ -17,11 +17,6 @@ const FACTS = {
     rare: SOURCES.apophisFacts,
   },
   visible: { esa: SOURCES.ramses, horizons: SOURCES.horizons },
-  missions: {
-    ramses: SOURCES.ramses,
-    assembly: SOURCES.ramsesAssembly,
-    apex: SOURCES.osirisApex,
-  },
 } satisfies Record<string, Record<string, string>>;
 
 type FactId = keyof typeof FACTS;

@@ -47,13 +47,20 @@ test("spots_api_matches_the_page", async () => {
   const { data } = await response.json();
   const page = await loadSpotNights(new Date(NOW));
 
-  expect(data.bestSpot).toBe("longpan");
-  expect(page.best?.id).toBe(data.bestSpot);
+  expect(data.clearestSpot).toBe("longpan");
+  expect(page.clearest?.id).toBe(data.clearestSpot);
   expect(data.spots.map(({ id }: { id: string }) => id)).toEqual(
     page.spots.map(({ spot }) => spot.id),
   );
   const longpan = data.spots[0];
-  expect(longpan).toMatchObject({ name: "龍磐公園", access: "open", elevationMeters: null });
+  expect(longpan).toMatchObject({
+    name: "龍磐公園",
+    elevationMeters: null,
+    officialUrl: expect.stringMatching(/^https:/),
+  });
+  // 開放與管制會過期，只給官方頁面
+  for (const field of ["access", "notice"]) expect(longpan).not.toHaveProperty(field);
+  expect(data).not.toHaveProperty("accessCheckedOn");
   expect(longpan.nights[0]).toMatchObject({
     date: "2027-01-07",
     rating: "good",

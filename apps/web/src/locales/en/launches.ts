@@ -67,7 +67,6 @@ export default {
     follow: "Latest news on this launch",
     unknownMission: "Mission not announced",
     unnumbered: " (number not announced)",
-    taiwan: "Carries Taiwan’s FS-8B satellite.",
     statusNote:
       "“Go” means the time is confirmed by official or reliable sources. “To be confirmed” means the date is fairly certain but awaits official confirmation. “To be determined” means the date is only an estimate, “On hold” that the countdown has stopped, and “In flight” that it has lifted off and there is no result yet.",
   },
@@ -125,24 +124,6 @@ export default {
     "Andøya Spaceport": "Andøya Spaceport, Norway",
     "SaxaVord Spaceport": "SaxaVord Spaceport, Scotland",
     "Bowen Orbital Spaceport": "Bowen Orbital Spaceport, Australia",
-  },
-  taiwan: {
-    title: "When does Taiwan's FS-8B satellite launch?",
-    scheduled:
-      "FS-8B, the second FORMOSAT-8 satellite from Taiwan, flies on SpaceX's Transporter-19 rideshare mission, currently planned for {{when}}.",
-    launching:
-      "FS-8B, the second FORMOSAT-8 satellite from Taiwan, flies on SpaceX's Transporter-19 rideshare mission, due to launch on {{when}}. The result has not been announced yet.",
-    launched:
-      "FS-8B, the second FORMOSAT-8 satellite from Taiwan, was launched on SpaceX's Transporter-19 rideshare mission on {{when}}. Result for the rocket: {{status}}.",
-    unlisted:
-      "In December 2026 the Taiwan Space Agency said it was aiming to launch FS-8B, the second FORMOSAT-8 satellite, in February 2027 on SpaceX's Transporter-19 rideshare mission. The mission is not in the current launch list, so see the agency for the latest news.",
-    unknown:
-      "In December 2026 the Taiwan Space Agency said it was aiming to launch FS-8B, the second FORMOSAT-8 satellite, in February 2027 on SpaceX's Transporter-19 rideshare mission. See the agency for the latest news.",
-    // 目標的月份過了，清單裡又找不到時
-    overdue:
-      "FS-8B, the second FORMOSAT-8 satellite from Taiwan, was due to launch in February 2027 on SpaceX's Transporter-19 rideshare mission. See the Taiwan Space Agency for the result and the latest news.",
-    program:
-      "FORMOSAT-8 satellites photograph the ground from space. <cna>There will be 8 of them, all in orbit by 2031 according to the plan</cna>. The first, named after the filmmaker Chi Po-lin, <focus>was launched on November 29, 2025, and the third could fly on a Vega-C rocket in the first quarter of 2028</focus>. For the latest news, see the <tasa>Taiwan Space Agency</tasa>.",
   },
   faq: {
     title: "Common questions",
