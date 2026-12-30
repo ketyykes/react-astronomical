@@ -27,6 +27,7 @@ export default {
       moon: { name: "月相", note: "今晚幾點看得到、月出與農曆" },
       sun: { name: "日出日落", note: "任何一天幾點日出、幾點天黑" },
       sunSpots: { name: "看日出的地點", note: "阿里山、合歡山幾點看得到太陽" },
+      streetSunsets: { name: "懸日", note: "夕陽哪天落在街道盡頭" },
       constellations: { name: "星座", note: "今晚看得到的，以及全部 88 個" },
       iss: { name: "太空站", note: "什麼時候飛過你的頭頂" },
       milkyWay: { name: "銀河", note: "哪幾晚、幾點看得到" },

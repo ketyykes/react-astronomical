@@ -10,6 +10,7 @@ const PATHS = [
   "/moon/2027",
   "/sun",
   "/sun/taiwan",
+  "/sun/street-sunsets",
   "/sun/taiwan/alishan",
   "/constellations",
   "/constellations/ori",
