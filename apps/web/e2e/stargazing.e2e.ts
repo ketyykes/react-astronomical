@@ -94,7 +94,8 @@ test("stargazing_hours_are_readable", async ({ browser, baseURL, request }) => {
       await expect(cells.nth(position).locator("th, td")).toHaveText([
         time.slice(11, 16),
         cloudPercent === null ? "沒有資料" : `${cloudPercent}%`,
-        isDark ? "天黑" : "還有餘光",
+        // 還沒天黑時分傍晚與清晨
+        isDark ? "天黑" : /^(還有餘光|天快亮了)$/,
         isMoonUp ? "在天上" : "不在天上",
       ]);
     }
