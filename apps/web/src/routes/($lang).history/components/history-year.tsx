@@ -1,8 +1,8 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useMemo } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
@@ -55,13 +55,18 @@ function revealAnchor(hash: string) {
   if (!wasOpen) target.scrollIntoView();
 }
 
+const subscribeNothing = () => () => {};
+
 /** 依月份列出整年的大事，只展開有標示的那個月；月份連結黏在畫面上方，桌面則在左欄 */
 export function HistoryYear({
   list,
+  date,
   marked,
 }: {
   // HistoryListItem[] 的 JSON
   list: string;
+  // 所選的日期，換日期時只展開標示的月份
+  date: string;
   // 要標示的大事：今天的，或下一則
   marked: { ids: string[]; label: string };
 }) {
@@ -69,16 +74,31 @@ export function HistoryYear({
   const { locale } = useLocale();
   const titleId = useId();
   const months = useMemo(() => groupByMonth(JSON.parse(list)), [list]);
+  const { key } = useLocation();
   const markedIds = marked.ids.join();
+  // 伺服器輸出的頁面為 false，此時 RESTORE_SCRIPT 已經還原過；從站內其他頁面進來為 true
+  const isClientRendered = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  const isRestored = useRef(!isClientRendered);
   // 換日期時只展開標示的月份；上一頁回來時還原當時展開的，要在捲動位置還原之前
   useLayoutEffect(() => {
+    if (isRestored.current) {
+      isRestored.current = false;
+      return;
+    }
     const saved: unknown = window.history.state?.[OPEN_MONTHS_KEY];
     for (const month of getMonthElements()) {
       month.open = Array.isArray(saved)
         ? saved.includes(month.dataset.month)
         : markedIds.split(",").some((id) => month.querySelector(`[id="${id}"]`));
     }
-  }, [markedIds]);
+  }, [date, markedIds]);
+
+  // 換城市或點月份連結會產生新的紀錄，展開的月份沒有變也要存
+  useEffect(saveOpenMonths, [key]);
 
   // 錨點在收合的月份裡時要展開
   useEffect(() => {
@@ -163,7 +183,7 @@ export function HistoryYear({
           </details>
         ))}
       </div>
-      <script dangerouslySetInnerHTML={{ __html: RESTORE_SCRIPT }} />
+      {!isClientRendered && <script dangerouslySetInnerHTML={{ __html: RESTORE_SCRIPT }} />}
     </section>
   );
 }

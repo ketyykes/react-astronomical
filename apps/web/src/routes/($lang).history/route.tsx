@@ -103,6 +103,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
       </div>
       <HistoryYear
         list={list}
+        date={date}
         marked={{
           ids: (hasEvents ? events : nearest.events).map(({ id }) => id),
           label: getMarkedLabel(),

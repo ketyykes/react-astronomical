@@ -117,6 +117,26 @@ test("history_restores_open_months_and_prints_them_all", async ({ page }) => {
   await page.goBack({ waitUntil: "networkidle" });
   await expect(related).toBeInViewport();
 
+  // 換城市是新的一筆瀏覽紀錄，也要記得展開的月份
+  const city = page.getByRole("combobox", { name: "今天以哪個城市為準" });
+  await city.selectOption("los-angeles");
+  await expect(page).toHaveURL(/city=los-angeles/);
+  await related.scrollIntoViewIfNeeded();
+  await related.click();
+  await expect(page).toHaveURL(/moon-landings/);
+  await page.goBack();
+  await expect(related).toBeInViewport();
+
+  // 網址帶月份時重新整理，停在原來的位置
+  await page
+    .getByRole("navigation", { name: "月份" })
+    .getByRole("link", { name: "7月", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#month-7$/);
+  await related.scrollIntoViewIfNeeded();
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(related).toBeInViewport();
+
   // 換日期時只展開標示的那個月
   await page.getByLabel("查哪一天").fill("2026-07-20");
   await expect(page.locator("details[data-month][open]")).toHaveCount(1);
