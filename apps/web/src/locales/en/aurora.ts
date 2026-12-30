@@ -226,11 +226,11 @@ export default {
   },
   outlook: {
     title: "Outlook for the coming weeks",
-    note: "Each cell shows the highest Kp expected that day, using UTC dates. The outlook gets less reliable further ahead, and sudden eruptions on the Sun cannot be predicted this early.",
+    note: "Each cell shows the highest Kp expected that day, using UTC dates. The outlook gets less reliable further ahead, and sudden eruptions on the Sun cannot be predicted this early. For the next few days, use the three-day forecast above.",
     answer:
-      "As of {{issued}}, NOAA expected the highest Kp through {{end}} to be {{kp}}, on {{days}}.",
+      "As of {{issued}}, NOAA expected the highest Kp from {{start}} to {{end}} to be {{kp}}, on {{days}}.",
     answerMany:
-      "As of {{issued}}, NOAA expected the highest Kp through {{end}} to be {{kp}}, reached on {{count}} days.",
+      "As of {{issued}}, NOAA expected the highest Kp from {{start}} to {{end}} to be {{kp}}, reached on {{count}} days.",
     range: "{{start}} to {{end}}",
     highest: "Highest days",
     rotation:
@@ -268,7 +268,7 @@ export default {
     cycle: {
       question: "Is it still worth looking for auroras now that solar maximum has passed?",
       answer:
-        "Yes. <met>The UK Met Office puts the peak of this cycle in 2024 and 2025</met>, and activity is now slowly declining, but some of the strongest space weather on record came after the peak. Under the auroral oval, in places such as Yellowknife, quiet nights still have a chance; mid-latitudes, which rarely see auroras, are affected more.",
+        "Yes. <met>The UK Met Office puts the peak of this cycle at around 2024 and 2025</met>, and activity is now slowly declining, but some of the strongest space weather on record came after the peak. Under the auroral oval, in places such as Yellowknife, quiet nights still have a chance; mid-latitudes, which rarely see auroras, are affected more.",
     },
     color: {
       question: "Will I see the colors in the photos?",

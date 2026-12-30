@@ -93,8 +93,8 @@ test("aurora_sources_fail_independently", async () => {
   expect(complete.kp?.periods).toHaveLength(81);
   expect(complete.map?.places.tromso.poleward).toBeGreaterThan(0);
   // 展望從三天預報之後開始，同一天才不會有兩種 Kp
-  expect(complete.outlook?.days[0].date).toBe("2027-01-01");
-  expect(complete.outlook?.days).toHaveLength(16);
+  expect(complete.outlook?.days[0].date).toBe("2026-12-31");
+  expect(complete.outlook?.days).toHaveLength(17);
   expect(complete.nights).toHaveLength(3);
   expect(complete.nowcast).toMatchObject({ kp: 1.33, peak: { kp: 4 } });
   // 只有還沒結束的預警

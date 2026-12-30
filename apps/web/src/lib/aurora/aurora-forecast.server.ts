@@ -134,12 +134,12 @@ function selectOutlook(outlook: Outlook | null, now: Date, kp: KpForecast | null
   if (!outlook || now.getTime() - outlook.issuedAt.getTime() > OUTLOOK_MAX_AGE_MS) {
     return null;
   }
-  // 三天預報比較新，涵蓋的日子以它為準，同一天才不會有兩種 Kp
-  const covered = kp?.periods.at(-1)?.start.toISOString().slice(0, 10) ?? "";
+  // 三天預報比較新，整天都涵蓋的日子以它為準；最後一天通常只有開頭 3 小時，仍列在展望
+  const firstUncovered = kp?.periods.at(-1)?.end.toISOString().slice(0, 10) ?? "";
   const today = getLocalDate(now, "UTC");
   return {
     ...outlook,
-    days: outlook.days.filter(({ date }) => date >= today && date > covered),
+    days: outlook.days.filter(({ date }) => date >= today && date >= firstUncovered),
   };
 }
 

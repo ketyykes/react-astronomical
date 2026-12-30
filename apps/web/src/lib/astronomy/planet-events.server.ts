@@ -8,6 +8,7 @@ import {
   type PlanetId,
   type VisiblePlanetNight,
 } from "@/lib/astronomy/planets.server";
+import { getNightDate, toLocalMoment } from "@/lib/astronomy/sky-time";
 import {
   DARK_SKY_SUN_ALTITUDE,
   getHorizontalPosition,
@@ -172,4 +173,18 @@ export function getUpcomingPlanetEvents(now: Date, city: City): UpcomingPlanetEv
     .map((event) => ({ ...event, date: getViewingDate(event) }))
     .filter(({ date, time }) => date >= nightStart || time >= nightStart)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/**
+ * 天象連到的頁面。看得到的相合連到那一刻的星空：相合常常只看得到幾分鐘，
+ * 行星頁不列那麼短的，連過去會說看不到
+ */
+export function getPlanetEventPath(event: PlanetEvent, { timeZone }: City): string {
+  if (event.type === "opposition" && event.planet === "mars") return "/mars";
+  if (event.type === "conjunction" && event.view.isVisible) {
+    const { date, time } = toLocalMoment(event.view.bestTime.getTime(), timeZone);
+    return `/sky?${new URLSearchParams({ date, time })}`;
+  }
+  // 時刻在清晨時，屬於前一天開始的那一晚
+  return `/planets?date=${getNightDate(getViewingDate(event).getTime(), timeZone)}`;
 }

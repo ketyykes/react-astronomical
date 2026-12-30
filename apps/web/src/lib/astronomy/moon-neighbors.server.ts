@@ -9,7 +9,7 @@ import {
 } from "@/lib/astronomy/sky-frame";
 import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
 import { type SkyDirection, toUnitVector, type Vector3 } from "@/lib/astronomy/sky-geometry";
-import { getNoonToNoon, toLocalMoment } from "@/lib/astronomy/sky-time";
+import { getNightDate, getNoonToNoon } from "@/lib/astronomy/sky-time";
 import starData from "@/lib/astronomy/star-data.json";
 import {
   DARK_SKY_SUN_ALTITUDE,
@@ -17,7 +17,6 @@ import {
   MIN_PLANET_DURATION,
   type NakedEyePlanet,
 } from "@/lib/astronomy/tonight.server";
-import { addDays } from "@/lib/calendar-date";
 import type { City, CityId } from "@/lib/cities";
 
 /** 從月亮看去，在哪一邊；以當時抬頭看到的上下左右為準 */
@@ -227,12 +226,6 @@ export type ApproachRecord = [number, number, number, number];
 
 const records = approachData as unknown as Record<CityId, ApproachRecord[]>;
 
-/** 時刻所在的那一晚（正午到隔天正午）開始的日期 */
-export function getNightDate(time: number, { timeZone }: City): string {
-  const moment = toLocalMoment(time, timeZone);
-  return moment.time < "12:00" ? addDays(moment.date, -1) : moment.date;
-}
-
 /** 2026 到 2035 年，from 到 to 之間月亮靠近行星、而且在那個城市看得到的每一次，依時間排列 */
 export function getMoonApproaches(
   from: Date,
@@ -246,7 +239,7 @@ export function getMoonApproaches(
     return [
       {
         planet: PLANETS[planet],
-        date: getNightDate(time, city),
+        date: getNightDate(time, city.timeZone),
         time: new Date(time),
         separation,
         side: MOON_SIDES[side] ?? null,

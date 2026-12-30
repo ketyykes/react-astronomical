@@ -21,7 +21,7 @@
 
 ### Modified Capabilities
 
-- `moon-calendar`、`tonight-sky`、`planet-guide`、`aurora-forecast`、`meteor-showers`、`eclipse-detail`、`constellation-guide`
+- `moon-calendar`、`tonight-sky`、`event-calendar`、`planet-guide`、`aurora-forecast`、`meteor-showers`、`eclipse-detail`、`constellation-guide`
 
 ## Impact
 

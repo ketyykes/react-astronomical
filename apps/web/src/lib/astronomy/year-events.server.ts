@@ -13,6 +13,7 @@ import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-ne
 import { getMoonYear } from "@/lib/astronomy/moon-year.server";
 import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
+  getPlanetEventPath,
   getPlanetEvents,
   getViewingDate,
   type PlanetEvent,
@@ -201,7 +202,7 @@ function getPlanetYearEvents(from: Date, to: Date, city: City) {
       ...event,
       id: `${planets.join("-")}-${event.type}-${event.time.toISOString().slice(0, 10)}`,
       begin: getViewingDate(event),
-      path: event.type === "opposition" && event.planet === "mars" ? "/mars" : "/planets",
+      path: getPlanetEventPath(event, city),
     };
   });
 }

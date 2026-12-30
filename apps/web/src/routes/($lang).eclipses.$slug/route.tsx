@@ -30,6 +30,9 @@ import { TotalityTable } from "./components/totality-table";
 import { getEclipseDetails } from "./eclipse-details.server";
 import { getEclipseName, getKindName, getPageMeta } from "./eclipse-text";
 
+// 直播的消息大約一年前才有
+const STREAM_WINDOW_MS = 400 * 86_400_000;
+
 export function loader({ url, params, context }: Route.LoaderArgs) {
   const eclipse = findEclipse(params.slug);
   if (!eclipse) throw data(null, { status: 404 });
@@ -39,9 +42,13 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
   const t = getI18nInstance(context).getFixedT(locale, "eclipses");
 
+  const wait = Date.parse(eclipse.peak) - Date.now();
+
   return {
     ...details,
     city,
+    // 直播頁大約只列出一年內的
+    isStreamedSoon: wait > 0 && wait < STREAM_WINDOW_MS,
     map: getEclipseMapView(eclipse.slug, locale),
     simulation: getEclipseSimulation(eclipse, city),
     totalityCities: getTotalityCities(eclipse.slug),
@@ -90,6 +97,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
     map,
     simulation,
     totalityCities,
+    isStreamedSoon,
     page,
   } = loaderData;
   const kindName = getKindName(t, eclipse);
@@ -148,6 +156,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
         localType={view?.type ?? eclipse}
         phases={phases}
         isVisible={view !== null}
+        isStreamedSoon={isStreamedSoon}
         city={city}
       />
       <CityTable type={eclipse.type} cities={cities} currentId={city.id} />

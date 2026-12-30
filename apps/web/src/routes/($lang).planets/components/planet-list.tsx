@@ -12,16 +12,19 @@ import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 import type resources from "@/locales";
 
-import { getPositionText } from "../planet-text";
+import { getPlanetGroup, getPositionText } from "../planet-text";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 
 export function PlanetList({
   planets,
   isTonight,
+  nightDate,
   city,
 }: {
   planets: (PlanetTonight | HiddenPlanetNight)[];
+  // 那一晚開始的日期
+  nightDate: string;
   // 只有今晚有雲量
   isTonight: boolean;
   city: City;
@@ -42,7 +45,7 @@ export function PlanetList({
             <PlanetGlyph id={planet.id} className="size-8 sm:size-10" />
             <div className="min-w-0 self-center">
               {planet.isVisible ? (
-                <VisiblePlanet planet={planet} city={city} />
+                <VisiblePlanet planet={planet} nightDate={nightDate} city={city} />
               ) : (
                 <HiddenPlanet planet={planet} />
               )}
@@ -57,10 +60,18 @@ export function PlanetList({
   );
 }
 
-function VisiblePlanet({ planet, city }: { planet: PlanetTonight; city: City }) {
+function VisiblePlanet({
+  planet,
+  nightDate,
+  city,
+}: {
+  planet: PlanetTonight;
+  nightDate: string;
+  city: City;
+}) {
   const { t } = useTranslation(["planets", "common", "cities"]);
   const { locale } = useLocale();
-  const { id, start, end, bestTime, period, magnitude, constellation, equipment } = planet;
+  const { id, start, end, bestTime, magnitude, constellation, equipment } = planet;
   const { current, clouds } = planet;
   const { timeZone } = city;
 
@@ -73,7 +84,9 @@ function VisiblePlanet({ planet, city }: { planet: PlanetTonight; city: City }) 
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 className="text-lg font-bold">{t(`names.${id}`)}</h3>{" "}
-        <span className="text-sm">{t(`list.periods.${period}`)}</span>
+        <span className="text-sm">
+          {t(`list.periods.${getPlanetGroup(planet, nightDate, timeZone)}`)}
+        </span>
       </div>
       {current && (
         <p
