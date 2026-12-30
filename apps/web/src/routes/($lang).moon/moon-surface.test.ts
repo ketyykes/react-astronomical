@@ -58,6 +58,7 @@ test("lit_seas_follow_the_phase", () => {
 test("craters_near_terminator_have_low_sun", () => {
   // 上弦後一到四天，太陽依序照到第谷、哥白尼、克卜勒與阿里斯塔克斯
   expect(getSurface("2027-01-17T12:00:00Z").shadowedCraters).toContain("tycho");
+  expect(getSurface("2027-01-18T12:00:00Z").shadowedCraters).toEqual(["kepler"]);
   expect(getSurface("2027-01-20T00:00:00Z").shadowedCraters).toContain("aristarchus");
   expect(getSurface("2027-01-22T12:00:00Z").shadowedCraters).toEqual([]);
   expect(getSurface("2027-01-12T12:00:00Z").shadowedCraters).toEqual([]);

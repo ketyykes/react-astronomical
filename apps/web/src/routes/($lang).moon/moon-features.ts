@@ -3,7 +3,7 @@
  * 月海是肉眼看得到的黑影；隕石坑是 NASA 列為視力好的人有機會用肉眼看到的四個。
  */
 export const SEAS = {
-  frigoris: { latitude: 56, longitude: 1.4 },
+  frigoris: { latitude: 57.59, longitude: -0.01 },
   imbrium: { latitude: 34.72, longitude: -14.91 },
   serenitatis: { latitude: 27.29, longitude: 18.36 },
   procellarum: { latitude: 20.67, longitude: -56.68 },

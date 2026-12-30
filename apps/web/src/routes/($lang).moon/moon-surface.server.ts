@@ -3,8 +3,8 @@ import { Libration } from "astronomy-engine";
 import { CRATERS, type CraterId, type SeaId, SEAS } from "./moon-features";
 
 const DEGREE = Math.PI / 180;
-// 太陽在這個仰角範圍時，坑緣的影子長，最有立體感
-const LOW_SUN = { min: 3, max: 25 };
+// 太陽在這個仰角範圍時，坑緣的影子長，圖上也看得出在明暗交界線旁
+const LOW_SUN = { min: 1, max: 15 };
 
 /** 某個時刻的月面 */
 export interface MoonSurface {

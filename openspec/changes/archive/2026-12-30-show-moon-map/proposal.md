@@ -20,4 +20,4 @@
 
 ## Impact
 
-- `routes/($lang).moon`、兩個語系的 `moon.ts`、`public/moon-near-side.webp`（約 30 KB，延遲載入）與產生它的指令、`DESIGN.md`
+- `routes/($lang).moon`、兩個語系的 `moon.ts`、`public/moon-near-side.webp`（約 25 KB，延遲載入）與產生它的指令、`DESIGN.md`

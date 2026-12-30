@@ -44,7 +44,8 @@ test("moon_disc_flips_in_southern_hemisphere", async ({ page }) => {
   expect(await getLitOffset(crescent)).toBeGreaterThan(2);
 
   await page.goto("/moon?date=2027-01-12&city=sydney");
-  await expect(note).toBeVisible();
+  // 上方的示意圖與下方的月面圖各說明一次
+  await expect(note).toHaveCount(2);
   expect(await getLitOffset(hero)).toBeLessThan(-20);
   expect(await getLitOffset(crescent)).toBeLessThan(-2);
 });
