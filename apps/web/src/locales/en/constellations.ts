@@ -5,10 +5,22 @@ export default {
   meta: {
     title: "Which constellations are visible tonight? Times and charts for all 88",
     description:
-      "See which constellations are up in your city tonight, when and where to look, plus the best months, bright stars and a star chart for each of the 88. Covers Taipei, Hong Kong, Tokyo, Singapore, Sydney, London, New York and more.",
+      "See which constellations are up in your city tonight, when and where to look, plus the best months, bright stars and a star chart for each of the 88. Any night from 1900 to 2100. Covers Taipei, Hong Kong, Tokyo, Singapore, Sydney, London, New York and more.",
   },
   name: "Constellations",
-  title: "Which constellations can you see from {{city}} tonight?",
+  title: {
+    tonight: "Which constellations can you see from {{city}} tonight?",
+    other: "Which constellations can you see from {{city}} on {{date}}?",
+  },
+  controls: {
+    label: "Choose a date",
+    date: "Night of (1900 to 2100)",
+    previous: "Previous night",
+    next: "Next night",
+    current: "Tonight",
+    submit: "Show",
+  },
+  night: { tonight: "tonight", other: "that night" },
   // 英文名稱就是拉丁名
   names: {
     ...sky.constellations,
@@ -114,9 +126,9 @@ export default {
       overhead: { now: "overhead", window: "overhead at {{time}}" },
     },
     scope:
-      "The list starts with the ones that are up tonight, then goes through the other seasons. All 88 are here.",
+      "The list starts with the ones that are up {{night}}, then goes through the other seasons. All 88 are here.",
     milkyWay:
-      "Looking for the Milky Way? See <milkyWay>which nights and what time</milkyWay>, or go straight to <objects>the nebulae and clusters up tonight</objects>.",
+      "See also <sky>the star chart for {{night}}</sky> and <objects>the nebulae and clusters up {{night}}</objects>. For the Milky Way, check <milkyWay>which nights and what time</milkyWay>.",
     filter: {
       label: "Find a constellation",
       placeholder: "Orion, Ori, Big Dipper",
@@ -126,8 +138,8 @@ export default {
         "No constellation matches “{{query}}”. Try an English, Latin or Chinese name, or an abbreviation such as Ori.",
     },
     tonight: {
-      title: "Up tonight",
-      note: "In order of when each one is highest tonight, in {{city}} time, with its direction and height at that moment. “Up” means the center of the constellation climbs at least 10° above the horizon after dark; clouds are not taken into account. A fist at arm's length covers about 10°.",
+      title: "Up {{night}}",
+      note: "In order of when each one is highest {{night}}, in {{city}} time, with its direction and height at that moment. “Up” means the center of the constellation climbs at least 10° above the horizon after dark; clouds are not taken into account. A fist at arm's length covers about 10°.",
       dusk: "Highest at nightfall",
       evening: "Highest before midnight",
       late: "Highest after midnight",
@@ -137,7 +149,7 @@ export default {
     },
     later: {
       title: "Visible in other seasons",
-      note: "Not visible from {{city}} tonight, listed by the season that comes next. The month is when each one is highest around 9 p.m., with its direction and height at that time.",
+      note: "Not visible from {{city}} {{night}}, listed by the season that comes next. The month is when each one is highest around 9 p.m., with its direction and height at that time.",
       season: "{{season}} ({{from}} to {{to}})",
       months: "{{from}} to {{to}}",
       seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },

@@ -16,10 +16,19 @@ import { LineGlyph } from "./constellation-row";
 const ASTERISMS = "https://science.nasa.gov/solar-system/skywatching/what-are-asterisms/";
 
 /** 四季的大三角：由哪幾顆亮星組成、今晚什麼時候往哪裡看 */
-export function StarPatterns({ patterns, city }: { patterns: StarGuide["patterns"]; city: City }) {
+export function StarPatterns({
+  patterns,
+  city,
+  isTonight,
+}: {
+  patterns: StarGuide["patterns"];
+  city: City;
+  isTonight: boolean;
+}) {
   const { t } = useTranslation(["star-guide", "constellations", "common", "cities"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
+  const night = t(isTonight ? "constellations:night.tonight" : "constellations:night.other");
 
   function getTonightText({ tonight, nextMonth }: StarGuide["patterns"][number]): string {
     if (tonight) {
@@ -33,13 +42,13 @@ export function StarPatterns({ patterns, city }: { patterns: StarGuide["patterns
       );
     }
     if (nextMonth === null) return t("patterns.hidden", { city: t(`cities:${city.id}`) });
-    return t("patterns.later", { month: formatMonthName(nextMonth, locale) });
+    return t("patterns.later", { night, month: formatMonthName(nextMonth, locale) });
   }
 
   return (
     <ContentSection
       title={t("patterns.title")}
-      note={t("patterns.note", { city: t(`cities:${city.id}`) })}
+      note={t("patterns.note", { night, city: t(`cities:${city.id}`) })}
     >
       <ul className="border-t border-foreground">
         {patterns.map((pattern) => (

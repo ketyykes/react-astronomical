@@ -31,7 +31,7 @@ function render(
     <I18nextProvider i18n={i18n}>
       <RouterProvider
         router={createMemoryRouter(
-          [{ path: "*", element: <ListAnswer list={list} city={taipei} /> }],
+          [{ path: "*", element: <ListAnswer list={list} city={taipei} date={null} /> }],
           { initialEntries: [locale === "en" ? "/en" : "/"] },
         )}
       />

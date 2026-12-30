@@ -12,17 +12,26 @@ import { formatTime } from "@/lib/format-time";
 import type { StarGuide } from "../star-guide.server";
 
 /** 今晚升得夠高的星雲、星團與星系，由容易到難；詳細說明在各星座頁 */
-export function TonightObjects({ objects, city }: { objects: StarGuide["objects"]; city: City }) {
+export function TonightObjects({
+  objects,
+  city,
+  isTonight,
+}: {
+  objects: StarGuide["objects"];
+  city: City;
+  isTonight: boolean;
+}) {
   const { t } = useTranslation(["star-guide", "constellations", "common", "cities"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   if (objects.length === 0) return null;
+  const night = t(isTonight ? "constellations:night.tonight" : "constellations:night.other");
 
   return (
     <div id="tonight-objects">
       <ContentSection
-        title={t("objects.tonight.title")}
-        note={t("objects.tonight.note", { city: t(`cities:${city.id}`) })}
+        title={t("objects.tonight.title", { night })}
+        note={t("objects.tonight.note", { night, city: t(`cities:${city.id}`) })}
       >
         <ul className="border-t border-foreground">
           {objects.map(({ id, constellation, view, bestTime, altitude, azimuth }) => (

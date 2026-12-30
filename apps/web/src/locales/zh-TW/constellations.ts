@@ -6,10 +6,23 @@ export default {
   meta: {
     title: "今晚看得到哪些星座？88 個星座的時間、方向與星圖",
     description:
-      "你的城市今晚看得到哪些星座、幾點往哪個方向找，以及 88 個星座各自適合看的月份、亮星與星圖。可選台北、高雄、香港、東京、新加坡、雪梨、倫敦、紐約等城市。",
+      "你的城市今晚看得到哪些星座、幾點往哪個方向找，以及 88 個星座各自適合看的月份、亮星與星圖。可以查 1900 到 2100 年任何一晚，可選台北、高雄、香港、東京、新加坡、雪梨、倫敦、紐約等城市。",
   },
   name: "星座",
-  title: "{{city}}今晚看得到<wbr/>哪些星座？",
+  title: {
+    tonight: "{{city}}今晚看得到<wbr/>哪些星座？",
+    other: "{{city}}<wbr/>{{date}}<wbr/>看得到<wbr/>哪些星座？",
+  },
+  controls: {
+    label: "選擇日期",
+    date: "哪一天晚上（1900 到 2100 年）",
+    previous: "前一天",
+    next: "後一天",
+    current: "今晚",
+    submit: "查詢",
+  },
+  // 句子裡指的是哪一晚
+  night: { tonight: "今晚", other: "那一晚" },
   // 星圖上標示的名稱在 sky.ts，其餘列在這裡
   names: {
     ...sky.constellations,
@@ -114,9 +127,9 @@ export default {
       direction: { now: "{{direction}}方", window: "{{time}} 在{{direction}}方" },
       overhead: { now: "頭頂附近", window: "{{time}} 在頭頂附近" },
     },
-    scope: "星座清單先列今晚在天上的，再依季節列出其他的，全部共 88 個。",
+    scope: "星座清單先列{{night}}在天上的，再依季節列出其他的，全部共 88 個。",
     milkyWay:
-      "想看銀河，可以查<milkyWay>哪幾晚、幾點看得到</milkyWay>；也可以直接看<objects>今晚的星雲與星團</objects>。",
+      "也可以看<sky>{{night}}的星圖</sky>，或直接看<objects>{{night}}的星雲與星團</objects>；想看銀河，查<milkyWay>哪幾晚、幾點看得到</milkyWay>。",
     filter: {
       label: "找星座",
       placeholder: "獵戶、Orion、射手",
@@ -126,8 +139,8 @@ export default {
         "找不到符合「{{query}}」的星座。可以輸入中文、英文、拉丁文名稱或縮寫，例如「獵戶」或「Ori」。",
     },
     tonight: {
-      title: "今晚在天上的星座",
-      note: "依今晚位置最高的時刻排列，時刻是{{city}}當地時間，後面是那時的方向與仰角。「在天上」是指星座中心在天黑後升到仰角 10 度以上，沒有算進雲量；手臂伸直，一個拳頭約 10 度。",
+      title: "{{night}}在天上的星座",
+      note: "依{{night}}位置最高的時刻排列，時刻是{{city}}當地時間，後面是那時的方向與仰角。「在天上」是指星座中心在天黑後升到仰角 10 度以上，沒有算進雲量；手臂伸直，一個拳頭約 10 度。",
       dusk: "天一暗就最高",
       evening: "前半夜最高",
       late: "後半夜最高",
@@ -137,7 +150,7 @@ export default {
     },
     later: {
       title: "其他季節看得到的星座",
-      note: "今晚在{{city}}看不到，依接下來輪到的季節排列。月份是晚上 9 點左右位置最高的時候，後面是那時的方向與仰角。",
+      note: "{{night}}在{{city}}看不到，依接下來輪到的季節排列。月份是晚上 9 點左右位置最高的時候，後面是那時的方向與仰角。",
       season: "{{season}}（{{from}}到 {{to}}）",
       months: "{{from}}到 {{to}}",
       seasons: { spring: "春季", summer: "夏季", autumn: "秋季", winter: "冬季" },
