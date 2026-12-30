@@ -76,6 +76,24 @@ describe("天氣預報", () => {
     }
   });
 
+  test("reformatted_source_is_still_read", async () => {
+    // 平常只從文字取出時刻與雲量；來源改變寫法時改為解析整份 JSON
+    const body = createForecast(START, 40);
+    const load = async (text: string) => {
+      fetchMock.mockResolvedValueOnce(new Response(text));
+      return createForecastLoader()(taipei, START);
+    };
+    const compact = await load(JSON.stringify(body));
+    expect(compact?.clouds.size).toBe(60);
+    expect(await load(JSON.stringify(body, null, 2))).toEqual(compact);
+    expect(await load("{}")).toBeNull();
+
+    // 科學記號與不完整的內容，不可讀成別的數字
+    const scientific = JSON.stringify(createForecast(START, 15)).replaceAll(":15}", ":1.5e1}");
+    expect(getCloudCover(await load(scientific), START)).toBe(15);
+    expect(await load(JSON.stringify(body).slice(0, 4000))).toBeNull();
+  });
+
   test("forecast_is_cached_per_city", async () => {
     vi.stubEnv("WEATHER_API_URL", "http://localhost:1/weather");
     // 期限短於條款要求的 3 小時，以 3 小時為準

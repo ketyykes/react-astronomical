@@ -59,6 +59,8 @@ export default {
         "Whether the brightest part of the Milky Way, its center, is visible on a night: hours, direction, altitude and moonlight, the reason if it is not, and the next night when it is. Weather and light pollution are not included.",
       stargazing:
         "Whether tonight and the next two nights are good for stargazing: rating, clearest time, dark hours, moonlight, and hourly cloud cover from sunset to sunrise. The cloud forecast is based on data from MET Norway (CC BY 4.0) and the ratings are ours. Light pollution and how clear the air is are not included.",
+      "stargazing-spots":
+        "Rating, clearest period and average cloud cover for tonight and the next two nights at 16 stargazing spots in Taiwan, with night access, closures and the official page for each. The rating rules are the same as in stargazing. Light pollution is not compared.",
     },
   },
   parameters: {

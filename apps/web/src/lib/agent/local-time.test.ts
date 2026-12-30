@@ -78,10 +78,11 @@ describe("API 的時刻", () => {
   });
 
   test("times_use_city_offset", async () => {
-    // 這兩個以地點選擇，沒有 city 參數
+    // 這幾個以地點選擇，沒有 city 參數
     const locations: Record<string, Record<string, string>> = {
       aurora: { place: "fairbanks" },
       "sun-spots": { spot: "alishan" },
+      "stargazing-spots": { spot: "tataka" },
     };
     for (const { slug, example } of AGENT_RESOURCES) {
       const location = locations[slug] ?? { city: "new-york" };

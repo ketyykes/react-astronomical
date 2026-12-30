@@ -6,6 +6,7 @@ export default {
     tagline: "The whole sky, from the bottom of the well",
   },
   skipToContent: "Skip to main content",
+  taiwanSpots: "Which stargazing spot in Taiwan has the least cloud tonight",
   nav: {
     label: "Main",
     menu: "Menu",
@@ -23,6 +24,7 @@ export default {
       home: { name: "Tonight's sky", note: "A live star chart, sunset and darkness" },
       sky: { name: "Sky at any time", note: "Pick a date and drag the time" },
       stargazing: { name: "Stargazing forecast", note: "Clouds tonight and the next two nights" },
+      stargazingSpots: { name: "Stargazing spots", note: "Clouds tonight at places in Taiwan" },
       planets: { name: "Planets", note: "Which ones are up tonight, and when" },
       moon: { name: "Moon", note: "When it is up, phases and full moons" },
       sun: { name: "Sunrise and sunset", note: "Times for any day, and when it gets dark" },

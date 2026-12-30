@@ -1,10 +1,11 @@
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
+import { TaiwanSpotsLink } from "@/components/taiwan-spots-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { StargazingNight } from "@/lib/astronomy/stargazing.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
+import { getMoonText } from "@/lib/moonlight";
 import { getNightWindow } from "@/lib/night-window";
 
 /** 開頭的答案：今晚適不適合、時段、雲量與月光；今晚的天黑時段已過時改說下一晚 */
@@ -77,21 +78,9 @@ export function StargazingAnswer({
           })}
         </p>
       )}
+      <p>
+        <TaiwanSpotsLink city={city} />
+      </p>
     </div>
   );
-}
-
-/** 建議時段的月光 */
-function getMoonText(
-  t: TFunction<["stargazing"]>,
-  { windowMoon, isMoonlit, moonIllumination }: StargazingNight,
-): string {
-  const percent = Math.round(moonIllumination * 100);
-  if (windowMoon === "none") {
-    return t("answer.moonDown");
-  }
-  if (!isMoonlit) {
-    return t("answer.moonDim", { percent });
-  }
-  return t(windowMoon === "all" ? "answer.moonlit" : "answer.moonlitPart", { percent });
 }

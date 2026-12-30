@@ -98,6 +98,18 @@ const FIGURES: Record<PagePath, Figure> = {
       return `<div class="flex h-full flex-col justify-between py-5 pr-5 pl-2" style="zoom: 1.35">${charts.join("")}</div>`;
     },
   },
+  "/stargazing/taiwan": {
+    // 雲量每天不同，只放前六個地點的名稱與所在地
+    render: () => {
+      const items = [...document.querySelectorAll('[data-testid="spots-open"] li')].slice(0, 6);
+      const rows = items.map((item) => {
+        const name = item.querySelector("h3")!.textContent;
+        const place = item.querySelector("h3 + p span")!.textContent;
+        return `<li class="flex flex-1 items-center justify-between gap-6 border-b text-3xl font-bold">${name}<span class="text-2xl font-normal text-muted-foreground">${place}</span></li>`;
+      });
+      return `<ul class="flex h-full flex-col border-t">${rows.join("")}</ul>`;
+    },
+  },
   "/constellations": {
     // 列表頁沒有大圖，改用獵戶座的放大星圖
     source: "/constellations/ori",

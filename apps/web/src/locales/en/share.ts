@@ -14,6 +14,10 @@ export default {
     title: "Is tonight good for stargazing?",
     tagline: "Clouds, dark hours and moonlight, hour by hour.",
   },
+  "stargazing-taiwan": {
+    title: "Stargazing spots in Taiwan",
+    tagline: "Where the sky is clearest tonight, and whether you can get in.",
+  },
   sun: {
     title: "Sunrise and sunset",
     tagline: "Times for any day, when it gets dark, and the Sun's path across the sky.",

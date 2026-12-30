@@ -9,6 +9,7 @@ export const NAV_CATEGORIES = [
       { path: "/", key: "home" },
       { path: "/sky", key: "sky" },
       { path: "/stargazing", key: "stargazing" },
+      { path: "/stargazing/taiwan", key: "stargazingSpots" },
       { path: "/planets", key: "planets" },
       { path: "/moon", key: "moon" },
       { path: "/sun", key: "sun" },
