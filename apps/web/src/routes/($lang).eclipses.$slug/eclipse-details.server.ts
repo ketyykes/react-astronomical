@@ -1,7 +1,10 @@
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 
 import type { Eclipse, LunarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
-import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
+import {
+  getLocalEclipse,
+  getVisibleLunarObscuration,
+} from "@/lib/astronomy/eclipse-simulation.server";
 import {
   getAdjacentEclipses,
   getNextVisibleLunarEclipse,
