@@ -33,6 +33,8 @@ test("sun_api_returns_times", async () => {
     sunriseAzimuthDegrees: 115,
     solarNoon: "2027-01-01T11:57:00+08:00",
     solarNoonAltitudeDegrees: 42,
+    solarNoonShadowRatio: 1.11,
+    shortestNoonShadowDates: ["2027-06-21"],
     sunset: "2027-01-01T17:15:00+08:00",
     sunsetAzimuthDegrees: 245,
     daylightMinutes: 637,

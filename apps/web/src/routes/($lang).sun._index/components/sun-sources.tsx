@@ -11,6 +11,7 @@ const SOURCES = {
   almanac:
     "https://tam.gov.taipei/News_Content.aspx?n=89DC897EDC5F95FF&sms=B7D30D34581B9714&s=459FA45D3346BEE4",
   cwa: "https://www.cwa.gov.tw/V8/C/K/astronomy_day.html",
+  hko: "https://www.hko.gov.hk/en/gts/astron2028/files/2028simp-paths-sun.pdf",
   accuracy: "https://aa.usno.navy.mil/faq/RST_defs",
 };
 const PAGES = { tonight: "/", stargazing: "/stargazing", moon: "/moon" };

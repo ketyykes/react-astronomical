@@ -16,7 +16,7 @@ import { addDays } from "@/lib/calendar-date";
 import { CITIES, type CityId, resolveCity } from "@/lib/cities";
 import { formatTime, getWallClock } from "@/lib/format-time";
 
-import { getSunDay, getSunPosition, getSunYear, type SunDay } from "./sun-times";
+import { getNoonExtremes, getSunDay, getSunPosition, getSunYear, type SunDay } from "./sun-times";
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -304,4 +304,36 @@ test("sun_page_matches_other_pages", { timeout: 30_000 }, () => {
   }
   // 兩種算法最多差約 1 秒，只有剛好在進位邊緣時才會不同
   expect(different / count).toBeLessThan(0.01);
+});
+
+describe("正午的影子", () => {
+  const format = ({ date, noon, noonAltitude }: SunDay, timeZone: string) =>
+    `${date.slice(5)} ${formatTime(new Date(noon), "en", timeZone)} ${noonAltitude.toFixed(1)}`;
+
+  // 以 Astronomy Engine 找每天過中天的時刻與仰角；南北回歸線之間，太陽一年經過頭頂兩次
+  test.each([
+    ["taipei", ["06-21 11:55 88.4"], "12-22 11:52 41.5"],
+    ["penghu", ["06-21 12:03 89.9"], "12-22 12:00 43.0"],
+    ["tainan", ["06-10 11:59 90.0", "07-03 12:03 90.0"], "12-22 11:57 43.6"],
+    ["kaohsiung", ["06-06 11:57 90.0", "07-07 12:04 90.0"], "12-22 11:57 43.9"],
+    ["hong-kong", ["06-03 12:21 90.0", "07-10 12:29 89.9"], "12-22 12:22 44.2"],
+    ["singapore", ["03-24 13:11 90.0", "09-20 12:58 89.8"], "12-22 13:03 65.2"],
+    ["sydney", ["12-22 12:53 79.6"], "06-22 11:57 32.7"],
+    ["london", ["06-21 13:02 61.9"], "12-22 11:59 15.1"],
+  ] as const)("noon_extremes_match_reference %s", (cityId, highest, lowest) => {
+    const city = resolveCity(cityId);
+    const noons = getNoonExtremes(2027, city);
+    expect(noons.highest.map((day) => format(day, city.timeZone))).toEqual(highest);
+    expect(format(noons.lowest, city.timeZone)).toBe(lowest);
+  });
+
+  // 香港天文台每年的太陽周年路徑圖：最接近香港天頂的兩天。
+  // 以天文台的位置計算；2028 年 6 月 2 日與 3 日幾乎一樣近，用市區的位置會是 3 日
+  test.each([
+    [2025, "2025-06-03", "2025-07-09"],
+    [2028, "2028-06-02", "2028-07-09"],
+  ])("overhead_dates_match_hong_kong_observatory %i", (year, ...expected) => {
+    const observatory = { latitude: 22.302, longitude: 114.174 };
+    expect(getNoonExtremes(year, observatory).highest.map(({ date }) => date)).toEqual(expected);
+  });
 });
