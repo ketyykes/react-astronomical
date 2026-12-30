@@ -5,6 +5,7 @@ import {
   getMoonNight,
   getMoonNow,
   getMoonState,
+  getQuarters,
   getTonightDate,
   getUpcomingQuarters,
   resolveMonth,
@@ -105,13 +106,27 @@ describe("某一天晚上的月亮", () => {
     expect(getVisibility("2027-01-15")).toMatch(/^beforeSet 2027-01-15T23:\d\d$/);
     expect(getVisibility("2027-01-31")).toMatch(/^afterRise 2027-02-01T02:2\d$/);
     // 新月前後很細的月亮，只在日出前或日落後
-    expect(getVisibility("2027-01-06")).toMatch(/^dawn 2027-01-07T06:1\d$/);
+    expect(getVisibility("2027-03-06")).toMatch(/^dawn 2027-03-07T0\d:\d\d$/);
     expect(getVisibility("2027-01-09")).toMatch(/^dusk 2027-01-09T18:3\d$/);
 
     // 新月當天看不到
     expect(getVisibility("2027-01-07")).toBe("none");
     expect(getVisibility("2027-02-06")).toBe("none");
     expect(getVisibility("2027-02-06", "sydney")).toBe("none");
+    // 太細，或日落前後不到半小時就落下、升起，也看不到
+    expect(getVisibility("2027-01-06")).toBe("none");
+    expect(getVisibility("2027-09-01")).toBe("none");
+    expect(getVisibility("2026-10-12", "london")).toBe("none");
+    expect(getVisibility("2030-09-28", "london")).toBe("none");
+  });
+
+  test("new_moon_day_is_never_visible", () => {
+    for (const { name, time } of getQuarters(new Date("2026-01-01T00:00:00+08:00"))) {
+      if (time.getUTCFullYear() > 2050) break;
+      if (name !== "new") continue;
+      const date = getLocalDate(time, "Asia/Taipei");
+      expect(getMoonNight(date, taipei).visibility.kind, date).toBe("none");
+    }
   });
 
   test("night_without_moonrise_uses_the_next_day", () => {
@@ -209,6 +224,23 @@ describe("月曆", () => {
     const january = getMoonMonth("2027-01", taipei).days;
     expect(january[28]).toMatchObject({ date: "2027-01-29", rise: null });
     expect(january[15]).toMatchObject({ date: "2027-01-16", set: null });
+  });
+
+  test("rounded_times_belong_to_their_date", () => {
+    // 台南 2027 年 1 月 15 日 23:59 多的月落，四捨五入是 16 日 00:00
+    const { days } = getMoonMonth("2027-01", resolveCity("tainan"));
+    expect(days[14]).toMatchObject({ date: "2027-01-15", set: null });
+    expect(toTaipei(days[15].set)).toBe("2027-01-16T00:00");
+    for (const city of CITIES) {
+      for (let month = 0; month < 60; month += 1) {
+        const id = new Date(Date.UTC(2026, month, 1)).toISOString().slice(0, 7);
+        for (const { date, rise, set } of getMoonMonth(id, city).days) {
+          for (const time of [rise, set]) {
+            if (time) expect(getLocalDate(time, city.timeZone), `${city.id} ${date}`).toBe(date);
+          }
+        }
+      }
+    }
   });
 
   test("daily_delay_matches_the_text", () => {

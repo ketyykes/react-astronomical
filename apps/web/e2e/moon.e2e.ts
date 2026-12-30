@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** 亮面中心相對於月面中心的水平位置（px）：正值亮在右側，負值亮在左側 */
 async function getLitOffset(disc: Locator) {
@@ -148,6 +148,66 @@ test("selected_date_is_shareable", async ({ page, request }) => {
   const html = await (await request.get("/moon?date=2028-07-06")).text();
   expect(html).toContain("農曆閏五月十四。");
   expect(await (await request.get("/moon?date=2027-02-30")).text()).toContain("今晚的月亮");
+});
+
+/** 換頁資料晚一點才回來 */
+async function slowDown(page: Page, delay: number) {
+  await page.route("**/*.data*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    await route.continue();
+  });
+}
+
+test("slow_network_keeps_the_chosen_date", async ({ page }) => {
+  await page.goto("/moon?date=2027-03-01", { waitUntil: "networkidle" });
+  await slowDown(page, 220);
+  const title = page.getByRole("heading", { level: 1 });
+
+  // 邊打字邊換頁：月、日、年都要留下來（瀏覽器的日期格式是月/日/年）
+  await page.getByLabel("日期", { exact: true }).focus();
+  await page.keyboard.type("12252027", { delay: 260 });
+  await expect(title).toHaveText("台北2027年12月25日的月亮");
+  await expect(page).toHaveURL("/moon?date=2027-12-25");
+  await expect(page.getByLabel("日期", { exact: true })).toHaveValue("2027-12-25");
+
+  // 連按後一天，一天都不能少
+  const next = page.getByRole("button", { name: "後一天" });
+  for (let count = 0; count < 10; count += 1) {
+    await next.click();
+    await page.waitForTimeout(120);
+  }
+  await expect(title).toHaveText("台北2028年1月4日的月亮");
+  await expect(page).toHaveURL("/moon?date=2028-01-04");
+});
+
+test("city_and_date_can_change_together", async ({ page }) => {
+  await page.goto("/moon?city=tokyo&date=2027-03-01", { waitUntil: "networkidle" });
+  await slowDown(page, 500);
+  const title = page.getByRole("heading", { level: 1 });
+  const city = page.getByLabel("觀測城市");
+  const next = page.getByRole("button", { name: "後一天" });
+
+  await city.selectOption("london");
+  await page.waitForTimeout(200);
+  await next.click();
+  await expect(title).toHaveText("倫敦2027年3月2日的月亮");
+  await expect(city).toHaveValue("london");
+
+  await next.click();
+  await city.selectOption("sydney");
+  await expect(title).toHaveText("雪梨2027年3月3日的月亮");
+  await expect(page).toHaveURL(/city=sydney/);
+  await expect(page).toHaveURL(/date=2027-03-03/);
+
+  // 點月曆的連結，還沒載入完就換日期：以後面選的為準
+  await page
+    .getByRole("table", { name: /2027年3月/ })
+    .first()
+    .getByRole("link", { name: /^20/ })
+    .click();
+  await page.waitForTimeout(150);
+  await next.click();
+  await expect(title).toHaveText("雪梨2027年3月4日的月亮");
 });
 
 test("calendar_day_opens_that_date", async ({ page }) => {

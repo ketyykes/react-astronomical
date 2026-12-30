@@ -101,7 +101,7 @@ export default {
     daytime: {
       question: "Why can I see the Moon during the day?",
       answer:
-        "Seeing the Moon in daylight is normal: for half of the time it is up together with the Sun, and it is bright enough to stand out against a blue sky. It is easiest to spot in the afternoon around first quarter and in the morning around last quarter. A full moon only rises around sunset and a new moon is too close to the Sun, so you won't see either of those by day.",
+        "Seeing the Moon in daylight is normal: on average it is up for half of the daytime, and it is bright enough to stand out against a blue sky. It is easiest to spot in the afternoon around first quarter and in the morning around last quarter. A full moon only rises around sunset and a new moon is too close to the Sun, so you won't see either of those by day.",
     },
     phases: {
       question: "Why does the Moon have phases?",

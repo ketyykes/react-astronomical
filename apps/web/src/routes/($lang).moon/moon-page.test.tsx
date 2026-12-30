@@ -76,7 +76,9 @@ test("night_visibility_answers_first", () => {
   expect(getHeadline("2027-01-16")).toMatch(/^上弦月，傍晚就看得到，隔天 00:5\d 落下。$/);
   expect(getHeadline("2027-01-31")).toMatch(/^殘月，隔天 02:2\d 升起後看得到。$/);
   expect(getHeadline("2027-01-09")).toMatch(/^眉月，日落後在西邊低空，18:3\d 落下。$/);
-  expect(getHeadline("2027-01-06")).toMatch(/^殘月，隔天 06:1\d 升起，日出前在東邊低空。$/);
+  expect(getHeadline("2027-03-06")).toMatch(/^殘月，隔天 0\d:\d\d 升起，日出前在東邊低空。$/);
+  expect(getHeadline("2027-01-06")).toBe("殘月，整晚看不到。");
+  expect(getHeadline("2027-09-01")).toBe("新月，整晚看不到。");
   expect(getHeadline("2027-01-08")).toBe("新月，整晚看不到。");
   expect(getHeadline("2027-01-07")).toBe("接近新月，整晚看不到。");
 

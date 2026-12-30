@@ -62,53 +62,56 @@ export function MoonList({
 
   return (
     <ContentSection title={title} note={note}>
-      <table aria-label={title} className="w-full text-left tabular-nums">
-        <thead className="text-sm text-muted-foreground">
-          <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-first:pl-3">
-            <th scope="col">{t("full.date")}</th>
-            <th scope="col" className={hasDistance ? undefined : "text-right"}>
-              {t("full.time")}
-            </th>
-            {hasDistance && (
-              <th scope="col" className="text-right">
-                {t("full.distance")}
+      {/* 字級放大到放不下時，只捲動表格；留邊讓焦點框不被裁掉 */}
+      <div className="relative -m-1 overflow-x-auto p-1">
+        <table aria-label={title} className="w-full text-left tabular-nums">
+          <thead className="text-sm text-muted-foreground">
+            <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-first:pl-3">
+              <th scope="col">{t("full.date")}</th>
+              <th scope="col" className={hasDistance ? undefined : "text-right"}>
+                {t("full.time")}
               </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const { date, time } = row.moon;
-            return (
-              <tr key={date} className="border-b *:py-3 *:align-top *:not-first:pl-3">
-                <th scope="row" className="font-normal">
-                  <Link to={getCityPath(`/moon?date=${date}`)} className={LINK_CLASS}>
-                    <time dateTime={date}>
-                      {formatDate(new Date(date), locale, "UTC", "short")}
-                    </time>
-                  </Link>{" "}
-                  <span className="text-sm text-muted-foreground">
-                    {weekday.format(new Date(date))}
-                  </span>
-                  <ul className="mt-1 flex flex-wrap gap-x-3 text-sm leading-relaxed text-pretty">
-                    {getDetails(row).map((detail, index) => (
-                      <li key={index} className="first-letter:uppercase">
-                        {detail}
-                      </li>
-                    ))}
-                  </ul>
+              {hasDistance && (
+                <th scope="col" className="text-right">
+                  {t("full.distance")}
                 </th>
-                <td className={hasDistance ? undefined : "text-right"}>
-                  <time dateTime={time.toISOString()}>
-                    {formatTime(time, locale, city.timeZone)}
-                  </time>
-                </td>
-                {hasDistance && <td className="text-right whitespace-nowrap">{row.distance}</td>}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const { date, time } = row.moon;
+              return (
+                <tr key={date} className="border-b *:py-3 *:align-top *:not-first:pl-3">
+                  <th scope="row" className="font-normal">
+                    <Link to={getCityPath(`/moon?date=${date}`)} className={LINK_CLASS}>
+                      <time dateTime={date}>
+                        {formatDate(new Date(date), locale, "UTC", "short")}
+                      </time>
+                    </Link>{" "}
+                    <span className="text-sm text-muted-foreground">
+                      {weekday.format(new Date(date))}
+                    </span>
+                    <ul className="mt-1 flex flex-wrap gap-x-3 text-sm leading-relaxed text-pretty">
+                      {getDetails(row).map((detail, index) => (
+                        <li key={index} className="first-letter:uppercase">
+                          {detail}
+                        </li>
+                      ))}
+                    </ul>
+                  </th>
+                  <td className={hasDistance ? undefined : "text-right"}>
+                    <time dateTime={time.toISOString()}>
+                      {formatTime(time, locale, city.timeZone)}
+                    </time>
+                  </td>
+                  {hasDistance && <td className="text-right whitespace-nowrap">{row.distance}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </ContentSection>
   );
 }

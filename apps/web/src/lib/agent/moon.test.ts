@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
 import { loader } from "@/routes/api.v1.$";
+import { action as mcpAction } from "@/routes/mcp";
 
 const ORIGIN = "https://example.com";
 
@@ -25,8 +26,9 @@ test("moon_api_matches_the_page", async () => {
   expect(data.night).toMatchObject({
     date: "2026-12-30",
     visibility: "afterRise",
-    phase: "lastQuarter",
-    phaseName: "下弦月",
+    // 下弦在隔天，和月曆相同
+    phase: "waningGibbous",
+    phaseName: "虧凸月",
     lunarDate: { month: 11, day: 22, isLeapMonth: false },
     festival: null,
   });
@@ -39,6 +41,11 @@ test("moon_api_matches_the_page", async () => {
     time: "2026-12-31T02:59:00+08:00",
   });
   expect(data.calendar.month).toBe("2026-12");
+  // 同一天的月相名稱只有一種
+  for (const date of ["2026-09-26", "2026-09-27", "2027-09-15", "2027-01-16"]) {
+    const { night, calendar } = (await load("moon", `?date=${date}`)).data;
+    expect(night.phase, date).toBe(calendar.days[Number(date.slice(-2)) - 1].phase);
+  }
   expect(meta.url).toBe(`${ORIGIN}/moon`);
 });
 
@@ -108,6 +115,22 @@ test("full_moons_api_lists_a_year", async () => {
   expect(current.data.fullMoons.filter(({ isBlueMoon }: any) => isBlueMoon)).toMatchObject([
     { time: "2026-05-31T09:45:00+01:00" },
   ]);
+  const response = await mcpAction({
+    request: new Request(`${ORIGIN}/mcp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "get_full_moons", arguments: { year: 2027 } },
+      }),
+    }),
+  });
+  expect(await response.text()).toContain(`${ORIGIN}/moon/2027`);
   for (const search of ["?year=2025", "?year=2051", "?year=abc"]) {
     expect((await load("full-moons", search)).status, search).toBe(400);
   }

@@ -16,6 +16,7 @@ import {
   toIso,
 } from "@/lib/agent/define-resource.server";
 import {
+  getDayPhase,
   getMoonMonth,
   getMoonNight,
   getMoonNow,
@@ -73,7 +74,7 @@ export const moon = defineResource({
           .describe(
             "When the Moon is up between sunset and sunrise: all night, after moonrise, until moonset, a thin crescent low in the sky just before sunrise (dawn) or after sunset (dusk), or not visible (none)",
           ),
-        phase: moonPhaseSchema.describe("At 21:00 local time"),
+        phase: moonPhaseSchema.describe("Same as for this date in calendar"),
         phaseName: z.string(),
         illuminationFraction: z.number().describe("At 21:00 local time, 0 to 1"),
         lunarDate: lunarDateSchema,
@@ -120,6 +121,7 @@ export const moon = defineResource({
     const tonight = getMoonNight(getTonightDate(now, city), city);
     const night = date === undefined ? tonight : getMoonNight(date, city);
     const calendar = getMoonMonth(month ?? night.date.slice(0, 7), city);
+    const nightPhase = getDayPhase(night.phaseAngle, night.quarter);
     const { moonPhases } = resources[lang].sky;
 
     return {
@@ -137,8 +139,8 @@ export const moon = defineResource({
       night: {
         date: night.date,
         visibility: night.visibility.kind,
-        phase: night.phase,
-        phaseName: moonPhases[night.phase],
+        phase: nightPhase,
+        phaseName: moonPhases[nightPhase],
         illuminationFraction: round(night.illumination, 3),
         lunarDate: getLunarDateInfo(night.lunar),
         festival: night.festival,

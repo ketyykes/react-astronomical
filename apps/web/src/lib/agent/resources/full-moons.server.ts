@@ -15,7 +15,7 @@ import {
 } from "@/lib/agent/define-resource.server";
 import type { LunarEclipse, SolarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getMoonYear, isBlueMoon } from "@/lib/astronomy/moon-year.server";
-import { FIRST_MOON_YEAR, LAST_MOON_YEAR, parseMoonYear } from "@/lib/astronomy/moon-years";
+import { FIRST_MOON_YEAR, LAST_MOON_YEAR } from "@/lib/astronomy/moon-years";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
@@ -35,9 +35,9 @@ function getEclipseInfo<E extends LunarEclipse | SolarEclipse>(eclipse: E | null
 }
 
 /** 沒有指定年份時是今年，超出範圍時用最接近的 */
-function resolveYear(year: string | undefined, timeZone: string): number {
+function resolveYear(year: number | undefined, timeZone: string): number {
   const current = Number(getLocalDate(new Date(), timeZone).slice(0, 4));
-  return parseMoonYear(year) ?? Math.min(Math.max(current, FIRST_MOON_YEAR), LAST_MOON_YEAR);
+  return year ?? Math.min(Math.max(current, FIRST_MOON_YEAR), LAST_MOON_YEAR);
 }
 
 export const fullMoons = defineResource({
@@ -46,15 +46,14 @@ export const fullMoons = defineResource({
   title: "Full moons of a year",
   description: `Every full and new moon of one year from ${FIRST_MOON_YEAR} to ${LAST_MOON_YEAR}, with distance, supermoons, blue moons, the largest and smallest full moon, the eclipse on that day if any, and how close the full moon is to the Mid-Autumn Festival. Use it for lists of full moon dates, for supermoon or blue moon dates, and for when the Mid-Autumn Moon is fullest.`,
   input: commonInput.extend({
-    year: z
-      .string()
-      .refine(
-        (value) => parseMoonYear(value) !== null,
-        `Expected a year from ${FIRST_MOON_YEAR} to ${LAST_MOON_YEAR}`,
-      )
+    year: z.coerce
+      .number()
+      .int()
+      .min(FIRST_MOON_YEAR)
+      .max(LAST_MOON_YEAR)
       .optional()
       .describe(
-        `Year as YYYY, from ${FIRST_MOON_YEAR} to ${LAST_MOON_YEAR}. Defaults to the current year in the city.`,
+        `Year, from ${FIRST_MOON_YEAR} to ${LAST_MOON_YEAR}. Defaults to the current year in the city.`,
       ),
   }),
   output: z.object({

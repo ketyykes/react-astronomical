@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Form, useSearchParams, useSubmit } from "react-router";
+import { Form, useNavigation, useSearchParams, useSubmit } from "react-router";
 
 /**
  * 下拉選單：GET 表單把選擇寫進網址的 name 參數並保留其他查詢參數，沒有 JavaScript 時用按鈕送出。
@@ -22,16 +22,17 @@ export function QuerySelect({
 }) {
   const { t } = useTranslation("common");
   const submit = useSubmit();
+  const isNavigating = useNavigation().state !== "idle";
   const [searchParams] = useSearchParams();
   const otherParams = [...searchParams].filter(([key]) => key !== name && key !== resetParam);
   const selectRef = useRef<HTMLSelectElement>(null);
 
-  // 上一頁、下一頁時讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
+  // 上一頁、下一頁，或選擇後的換頁被取消時，讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
   useEffect(() => {
-    if (selectRef.current) {
+    if (selectRef.current && !isNavigating) {
       selectRef.current.value = value;
     }
-  }, [value]);
+  }, [value, isNavigating]);
 
   function change(selected: string) {
     // 其他控制項剛改變網址、畫面還沒跟上時，表單裡的隱藏欄位是舊的，因此以目前的網址為準
