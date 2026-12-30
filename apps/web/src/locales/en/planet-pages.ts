@@ -41,7 +41,7 @@ export default {
     can: {
       nakedEye: "Yes",
       uranus: "Yes, with binoculars",
-      neptune: "Yes, with a telescope",
+      neptune: "Yes, with binoculars or a telescope",
     },
     before: {
       clear: "{{can}}. It’s up {{window}}, and little cloud is forecast.",

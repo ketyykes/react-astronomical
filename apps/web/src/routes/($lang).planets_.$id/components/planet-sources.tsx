@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
+import { useLocale } from "@/hooks/use-locale";
 import type { TelescopePlanet } from "@/lib/astronomy/telescope-view.server";
 
 const FACTS_URLS: Record<TelescopePlanet, string> = {
@@ -17,6 +18,7 @@ const FACTS_URLS: Record<TelescopePlanet, string> = {
 
 export function PlanetSources({ id, isTonight }: { id: TelescopePlanet; isTonight: boolean }) {
   const { t } = useTranslation("planet-pages");
+  const { locale } = useLocale();
   const getCityPath = useCityPath();
   const hasFinder = id === "uranus" || id === "neptune";
 
@@ -32,7 +34,7 @@ export function PlanetSources({ id, isTonight }: { id: TelescopePlanet; isTonigh
               horizons: <SourceLink href="https://ssd.jpl.nasa.gov/horizons/" />,
             }}
           />
-          {id === "jupiter" && ` ${t("sources.moons")}`}
+          {id === "jupiter" && `${locale === "en" ? " " : ""}${t("sources.moons")}`}
         </p>
         {hasFinder && (
           <p>

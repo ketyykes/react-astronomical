@@ -11,6 +11,7 @@ import { MOON_SIDES } from "@/lib/astronomy/moon-neighbors.server";
 import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { getJupiterMoons, getSkyPosition } from "@/lib/astronomy/telescope-view.server";
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { addDays } from "@/lib/calendar-date";
 import { CITIES, resolveCity } from "@/lib/cities";
 import { PLANET_PAGE_IDS } from "@/lib/planet-path";
 import { getSitePaths } from "@/lib/site-pages";
@@ -136,6 +137,14 @@ test("verdict_follows_the_time_and_clouds", async () => {
   expect(await render("jupiter", "city=penghu")).toMatch(
     /嗎？ 看得到。21:\d\d 到隔天 06:\d\d 在天上，其中 21:\d\d 到隔天 02:00 雲最少。/,
   );
+
+  // 時段的平均不到 30%，但木星升起時已經有 55%：和行星頁一樣要看雲
+  const start = Date.parse("2026-12-31T20:00:00+08:00");
+  const clouds = [0, 55];
+  stubCloud((time) => clouds[(time.getTime() - start) / 3_600_000] ?? 90);
+  expect(await render("jupiter", "city=taoyuan")).toMatch(
+    /嗎？ 21:\d\d 到隔天 0\d:\d\d 在天上，看不看得到要看雲。/,
+  );
 });
 
 test("verdict_changes_through_the_night", async () => {
@@ -209,6 +218,7 @@ test("highlights_and_neighbours", async () => {
   // 最內側與最外側只有一邊
   expect(await renderHtml("mercury")).not.toContain("內側一顆");
   expect(await renderHtml("neptune")).not.toContain("外側一顆");
+  expect((await renderHtml("jupiter")).replaceAll("<!-- -->", "")).toMatch(/核對過。木星/);
   // 只有水星和金星提醒不要對著太陽找
   expect(await renderHtml("venus")).toContain(resources["zh-TW"].planets.events.warning.slice(-6));
 });
@@ -216,7 +226,9 @@ test("highlights_and_neighbours", async () => {
 test("faint_planets_say_what_you_need", async () => {
   expect(await render("uranus")).toMatch(/嗎？ 用雙筒望遠鏡看得到。/);
   expect(await render("neptune")).toMatch(/嗎？ 用望遠鏡看得到。/);
-  expect(await render("neptune", "", "en")).toMatch(/tonight\? Yes, with a telescope\./);
+  expect(await render("neptune", "", "en")).toMatch(
+    /tonight\? Yes, with binoculars or a telescope\./,
+  );
 });
 
 test("highlights_agree_with_the_night_they_link_to", () => {
@@ -229,6 +241,21 @@ test("highlights_agree_with_the_night_they_link_to", () => {
         expect(altitude, `${id} ${city.id} ${night}`).toBe(
           planet.isVisible ? planet.altitude : null,
         );
+      }
+    }
+  }
+});
+
+test("elongation_dates_match_their_links", () => {
+  // 傍晚的連到同一天，清晨的連到前一天開始的那一晚
+  for (const city of CITIES) {
+    const formatter = new Intl.DateTimeFormat("en-CA", { timeZone: city.timeZone });
+    for (const id of ["mercury", "venus"] as const) {
+      const context = { now: new Date(), night: "2026-12-31", outlook: null, forecast: null };
+      for (const event of getPlanetDetails(id, context, city, "zh-TW").highlights) {
+        const isEvening = event.type === "elongation" && event.direction === "east";
+        const day = isEvening ? event.night : addDays(event.night, 1);
+        expect(formatter.format(event.date), `${city.id} ${id}`).toBe(day);
       }
     }
   }

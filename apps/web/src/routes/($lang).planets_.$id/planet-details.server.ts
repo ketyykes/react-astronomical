@@ -23,10 +23,11 @@ import {
   type TonightOutlook,
 } from "@/lib/astronomy/tonight-outlook.server";
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
-import { roundToMinute } from "@/lib/format-time";
+import { getLocalDate, roundToMinute } from "@/lib/format-time";
 import { PLANET_PAGE_IDS } from "@/lib/planet-path";
-import type { WeatherForecast } from "@/lib/weather.server";
+import { getCloudCover, type WeatherForecast } from "@/lib/weather.server";
 import resources from "@/locales/all.server";
 import { getStarName } from "@/locales/star-names.server";
 
@@ -35,6 +36,7 @@ import { JUPITER_FIELD_RADII } from "./jupiter-field";
 /** 離太陽由近到遠；火星的頁面是 /mars，只用在前後連結 */
 const ORDER = ["mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"] as const;
 export const HIGHLIGHT_COUNT = 5;
+const HOUR = 3_600_000;
 const DEGREE = Math.PI / 180;
 
 const FINDER_RADIUS_DEGREES = 12;
@@ -159,14 +161,27 @@ export type CloudLevel = "clear" | "partly" | "mixed" | "cloudy" | "unknown";
 function getClearWindow(
   { start, end, isUpInWindow }: PlanetTonight,
   outlook: TonightOutlook | null,
-): { start: Date; end: Date; cloud: number } | null {
+  forecast: WeatherForecast | null,
+): { start: Date; end: Date; isClear: boolean } | null {
   if (!isUpInWindow || !outlook?.window) return null;
   const { window } = outlook;
   return {
     start: start > window.start ? start : window.start,
     end: end < window.end ? end : window.end,
-    cloud: window.cloud,
+    isClear: isClearThroughout(window, forecast),
   };
+}
+
+/** 每小時的雲都少，和「適合觀星」的標準相同；只看平均的話，其中一小時可能多雲 */
+function isClearThroughout(
+  { start, end }: { start: Date; end: Date },
+  forecast: WeatherForecast | null,
+): boolean {
+  for (let at = Math.floor(start.getTime() / HOUR) * HOUR; at < end.getTime(); at += HOUR) {
+    const cloud = getCloudCover(forecast, new Date(at));
+    if (cloud === null || cloud >= CLEAR_CLOUD_COVER) return false;
+  }
+  return true;
 }
 
 /** 整段雲少才說看得到，其中一段雲少時寫出是哪一段，整段雲多才說多半看不到 */
@@ -176,7 +191,7 @@ function getCloudLevel(
 ): CloudLevel {
   if (!clouds) return "unknown";
   if (clouds.max < CLEAR_CLOUD_COVER) return "clear";
-  if (clearWindow && clearWindow.cloud < CLEAR_CLOUD_COVER) return "partly";
+  if (clearWindow?.isClear) return "partly";
   return clouds.min >= CLOUDY_CLOUD_COVER ? "cloudy" : "mixed";
 }
 
@@ -218,7 +233,7 @@ export function getPlanetDetails(
   const [planet] = outlook
     ? getPlanetsTonight(now, city, [single], outlook, forecast)
     : getPlanetsWithoutState([single]);
-  const clearWindow = planet.isVisible ? getClearWindow(planet, outlook) : null;
+  const clearWindow = planet.isVisible ? getClearWindow(planet, outlook, forecast) : null;
   const next = planet.isVisible ? null : getNextSeason(id, night, city);
 
   const index = ORDER.indexOf(id);
@@ -234,7 +249,7 @@ export function getPlanetDetails(
     highlights: getNextHighlights(id, now, city, HIGHLIGHT_COUNT).map((event): Highlight => {
       const { diameter, axisTilt, magnitude } = getTelescopeView(id, event.time, city);
       // 看不看得到以點進去的那一晚為準
-      const eventNight = getNightDate(event.date.getTime(), city.timeZone);
+      const eventNight = getEventNight(event);
       const view = getSinglePlanetNight(id, getAfternoon(eventNight, city), city);
       const altitude = view.isVisible ? view.altitude : null;
       return { ...event, diameter, axisTilt, magnitude, night: eventNight, altitude };
@@ -242,6 +257,13 @@ export function getPlanetDetails(
     inner: ORDER[index - 1] ?? null,
     outer: ORDER[index + 1] ?? null,
   };
+
+  // 大距依表上的日期：傍晚是那一天，清晨是前一天開始的那一晚；看不到時日期只是瞬間，不能用時刻判斷
+  function getEventNight(event: PlanetHighlight): string {
+    if (event.type !== "elongation") return getNightDate(event.date.getTime(), city.timeZone);
+    const day = getLocalDate(event.date, city.timeZone);
+    return event.direction === "east" ? day : addDays(day, -1);
+  }
 
   function getNightFigure(): Figure | null {
     if (planet.isVisible) {
