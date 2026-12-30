@@ -33,7 +33,7 @@ export function SpaceMaps() {
             <h3 className="mt-3 font-bold sm:text-lg">
               <Link
                 to={getCityPath(path)}
-                className="underline decoration-border underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
               >
                 {t(`maps.${id}`)}
               </Link>

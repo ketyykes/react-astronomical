@@ -68,7 +68,7 @@ function OptionLinks({
             to={getLink(option.value)}
             preventScrollReset
             aria-current={option.value === current ? "true" : undefined}
-            className="flex h-11 items-center border border-input px-3 whitespace-nowrap outline-none not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 aria-current:border-foreground aria-current:bg-foreground aria-current:text-background sm:px-4"
+            className="flex h-11 items-center border border-input px-3 whitespace-nowrap outline-ring not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 aria-current:border-foreground aria-current:bg-foreground aria-current:text-background sm:px-4"
           >
             {option.label}
           </Link>

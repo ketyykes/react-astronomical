@@ -70,7 +70,7 @@ export default function TimeDilation() {
                   hole: (
                     <Link
                       to={getCityPath("/black-hole")}
-                      className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                      className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                     />
                   ),
                 }}

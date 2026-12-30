@@ -43,7 +43,7 @@ import { Retrogrades } from "./components/retrogrades";
 // 水星一年逆行三、四次，列出約一年
 const MERCURY_RETROGRADES = 4;
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 export async function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));

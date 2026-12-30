@@ -45,12 +45,13 @@
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.55 0.21 27);
   --border: oklch(0.87 0.025 238);
-  --input: var(--border);
+  /* 控制項的邊框與連結底線，對比至少 3:1 */
+  --input: oklch(0.63 0.04 245);
   --ring: oklch(0.55 0.13 256);
   /* 星圖專用 */
   --sky: oklch(0.93 0.03 234);
   --star: var(--foreground);
-  --constellation: oklch(0.62 0.06 245);
+  --constellation: oklch(0.61 0.06 245);
   --planet: oklch(0.55 0.19 35);
   --moon: oklch(0.6 0.12 85);
   --chart-1: oklch(0.809 0.105 251.813);
@@ -80,6 +81,7 @@
     --muted-foreground: oklch(0.75 0.03 240);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(0.36 0.045 260);
+    --input: oklch(0.52 0.045 255);
     --ring: oklch(0.84 0.13 82);
     --sky: oklch(0.13 0.04 265);
     --star: oklch(0.97 0.01 230);
@@ -106,10 +108,11 @@
     --muted-foreground: rgb(215 0 0);
     --destructive: rgb(255 0 0);
     --border: rgb(120 0 0);
+    --input: rgb(195 0 0);
     --ring: rgb(255 0 0);
     --sky: rgb(4 0 0);
     --star: rgb(255 0 0);
-    --constellation: rgb(165 0 0);
+    --constellation: rgb(190 0 0);
     --planet: rgb(255 0 0);
     --moon: rgb(255 0 0);
   }

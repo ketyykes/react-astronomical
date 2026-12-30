@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { resolveCity } from "@/lib/cities";
@@ -22,7 +21,7 @@ export function loader({ url, params }: Route.LoaderArgs) {
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  const { common, history, share } = resources[locale];
+  const { common, history } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/history";
 
@@ -34,14 +33,13 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: history.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: share.probes.title, path: "/probes" },
       { name: history.name, path },
     ]),
   });
 }
 
 export default function History({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["history", "share"]);
+  const { t } = useTranslation("history");
   const { city, date, events, next, list } = loaderData;
   const isToday = events.length > 0;
 
@@ -50,10 +48,6 @@ export default function History({ loaderData }: Route.ComponentProps) {
       <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8 print:pt-0">
         <div className="space-y-6">
           <div className="space-y-3">
-            <Breadcrumbs
-              parent={{ path: "/probes", name: t("share:probes.title") }}
-              current={t("name")}
-            />
             <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
               {t("title")}
             </h1>

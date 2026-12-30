@@ -48,7 +48,7 @@ export function MilkyWayAnswer({
               cyg: (
                 <Link
                   to={getCityPath("/constellations/cyg")}
-                  className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                  className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 />
               ),
             }}
@@ -80,7 +80,7 @@ export function MilkyWayAnswer({
       <p className="flex flex-wrap gap-x-6 gap-y-2 text-base">
         <Link
           to={getCityPath("/stargazing")}
-          className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+          className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("answer.clouds")}
         </Link>{" "}

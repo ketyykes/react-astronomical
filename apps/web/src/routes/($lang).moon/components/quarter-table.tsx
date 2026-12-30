@@ -71,7 +71,7 @@ export function QuarterTable({
                 <td>
                   <Link
                     to={getDateLink(getLocalDate(time, city.timeZone))}
-                    className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                    className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                   >
                     {dateFormatter.format(time)}
                   </Link>{" "}
@@ -95,7 +95,7 @@ export function QuarterTable({
           <Link
             key={year}
             to={getCityPath(`/moon/${year}`)}
-            className="inline-flex min-h-11 items-center font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            className="inline-flex min-h-11 items-center font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
           >
             {t("quarters.year", { year })}
           </Link>

@@ -21,7 +21,7 @@ export function PlanetLink({
       state={{ isFromList: true }}
       preventScrollReset
       aria-current={isSelected ? "true" : undefined}
-      className="inline-block py-3 font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 aria-current:decoration-primary aria-current:decoration-2"
+      className="inline-block py-3 font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 aria-current:decoration-primary aria-current:decoration-2"
     >
       {children}
     </Link>

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getPlanetPositions } from "@/lib/astronomy/solar-system";
@@ -40,7 +39,7 @@ export function shouldRevalidate({
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  const { common, planets, "solar-system": page } = resources[locale];
+  const { common, "solar-system": page } = resources[locale];
   const origin = getOrigin(matches);
   const path = "/solar-system";
 
@@ -52,14 +51,13 @@ export function meta({ params, matches }: Route.MetaArgs) {
     description: page.meta.description,
     jsonLd: buildBreadcrumbs(origin, locale, [
       { name: common.site.name, path: "/" },
-      { name: planets.name, path: "/planets" },
       { name: page.name, path },
     ]),
   });
 }
 
 export default function SolarSystem({ loaderData: { today } }: Route.ComponentProps) {
-  const { t } = useTranslation(["solar-system", "planets"]);
+  const { t } = useTranslation("solar-system");
   const { locale } = useLocale();
   const selection = useSelectedDay(today);
   const [scale, setScale] = useState<MapScale>("compressed");
@@ -77,7 +75,6 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
     <div className="space-y-12 lg:space-y-16">
       <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto]">
         <div className="space-y-3 lg:pt-8">
-          <Breadcrumbs parent={{ path: "/planets", name: t("planets:name") }} current={t("name")} />
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>

@@ -11,17 +11,22 @@ import {
   Scripts,
   ScrollRestoration,
   useLocation,
+  useMatches,
 } from "react-router";
 
 import "./index.css";
 import type { Route } from "./+types/root";
-import { SiteFooter } from "./components/site-footer";
+import { RelatedPages } from "./components/related-pages";
+import { ALL_PAGES_ID, SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
 import { WebMcp } from "./components/web-mcp";
 import { useLocale } from "./hooks/use-locale";
 import { NIGHT_THEME_COLOR } from "./hooks/use-night-mode";
+import { CITY_SCRIPT } from "./hooks/use-remembered-city";
+import { stripLocalePrefix } from "./i18n/config";
 import { i18nextMiddleware } from "./i18n/middleware";
+import { getCurrentPage, NAV_CATEGORIES, type NavPageKey } from "./lib/navigation";
 
 export const middleware: Route.MiddlewareFunction[] = [i18nextMiddleware];
 
@@ -55,11 +60,17 @@ export function shouldRevalidate() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
+  // 有觀測城市的頁面，loader 都會回傳 city
+  const hasCity = useMatches().some(
+    ({ loaderData }) =>
+      typeof loaderData === "object" && loaderData !== null && "city" in loaderData,
+  );
 
   return (
     <html lang={i18n.language} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        {hasCity && <script dangerouslySetInnerHTML={{ __html: CITY_SCRIPT }} />}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -100,20 +111,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <RelatedPages />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const { t } = useTranslation();
   const { toLocalizedPath } = useLocale();
   const { pathname, search } = useLocation();
+  // 網址打錯子頁時，建議回到那一類的頁面
+  const parentPath = getCurrentPage(stripLocalePrefix(pathname));
+  const parent = NAV_CATEGORIES.flatMap<{ path: string; key: NavPageKey }>(({ pages }) => [
+    ...pages,
+  ]).find(({ path }) => path === parentPath);
   const isNotFound = isRouteErrorResponse(error) && error.status === 404;
   const isBusy = isRouteErrorResponse(error) && error.status >= 500;
   let message = t("error.title");
   let details = t("error.unexpected");
   let stack: string | undefined;
   if (isNotFound) {
-    message = "404";
+    message = t("error.notFoundTitle");
     details = t("error.notFound");
   } else if (isBusy) {
     details = t("error.busy");
@@ -143,6 +164,21 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <Link to={toLocalizedPath("/")} className="text-primary underline underline-offset-4">
           {t("error.backHome")}
         </Link>
+        {isNotFound && (
+          <>
+            {parent && (
+              <Link
+                to={toLocalizedPath(parent.path)}
+                className="text-primary underline underline-offset-4"
+              >
+                {t(`nav.pages.${parent.key}.name`)}
+              </Link>
+            )}
+            <a href={`#${ALL_PAGES_ID}`} className="text-primary underline underline-offset-4">
+              {t("nav.allPages")}
+            </a>
+          </>
+        )}
       </div>
       {stack && (
         <pre className="mt-8 w-full overflow-x-auto border p-4 text-sm">

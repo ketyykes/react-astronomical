@@ -63,6 +63,34 @@ export const NAV_CATEGORIES = [
 
 export type NavCategory = (typeof NAV_CATEGORIES)[number];
 export type NavPath = NavCategory["pages"][number]["path"];
+export type NavPageKey = NavCategory["pages"][number]["key"];
+
+/** 每個頁面結尾的「接著看」，挑內容真的有關的；首頁自己有連結，實驗室的頁面用前後實驗的連結 */
+export const RELATED_PAGES: Partial<Record<NavPath, NavPath[]>> = {
+  "/sky": ["/stargazing", "/constellations", "/planets"],
+  "/stargazing": ["/stargazing/taiwan", "/milky-way", "/moon"],
+  "/stargazing/taiwan": ["/stargazing", "/milky-way", "/meteor-showers"],
+  "/planets": ["/solar-system", "/mars", "/sky"],
+  "/moon": ["/eclipses", "/moon-landings", "/stargazing"],
+  "/sun": ["/sun/taiwan", "/eclipses", "/moon"],
+  "/sun/taiwan": ["/sun", "/stargazing/taiwan", "/stargazing"],
+  "/constellations": ["/sky", "/milky-way", "/birthday"],
+  "/iss": ["/launches", "/sky", "/history"],
+  "/milky-way": ["/stargazing/taiwan", "/stargazing", "/constellations"],
+  "/eclipses": ["/calendar", "/moon", "/sun"],
+  "/meteor-showers": ["/calendar", "/stargazing/taiwan", "/moon"],
+  "/aurora": ["/calendar", "/stargazing", "/sun"],
+  "/calendar": ["/eclipses", "/meteor-showers", "/planets"],
+  "/solar-system": ["/planets", "/mars", "/probes"],
+  "/mars": ["/mars-landings", "/planets", "/probes"],
+  "/asteroids": ["/solar-system", "/probes", "/meteor-showers"],
+  "/exoplanets": ["/scale", "/constellations", "/time-dilation"],
+  "/launches": ["/history", "/probes", "/iss"],
+  "/probes": ["/solar-system", "/launches", "/history"],
+  "/moon-landings": ["/moon", "/mars-landings", "/launches"],
+  "/mars-landings": ["/mars", "/moon-landings", "/probes"],
+  "/history": ["/launches", "/probes", "/moon-landings"],
+};
 
 /** 目前網址（不含語系前綴）屬於哪個頁面，子頁也算；首頁沒有子頁。不在分類裡時為 undefined */
 export function getCurrentPage(pathname: string): NavPath | undefined {

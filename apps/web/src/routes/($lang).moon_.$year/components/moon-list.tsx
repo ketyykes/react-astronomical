@@ -12,7 +12,7 @@ import { formatLunarDate } from "@/lib/lunar-format";
 import type { MoonYearPage } from "../moon-year-page.server";
 
 const LINK_CLASS =
-  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 interface MoonRow {
   moon: MoonYearPage["newMoons"][number];

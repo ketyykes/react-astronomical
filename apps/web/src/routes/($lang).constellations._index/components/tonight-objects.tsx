@@ -28,7 +28,7 @@ export function TonightObjects({ objects, city }: { objects: StarGuide["objects"
           <li key={id} className="border-b py-3">
             <Link
               to={getCityPath(`/constellations/${constellation}`)}
-              className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              className="font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
             >
               {t(`objects.items.${id}.name`)}
             </Link>{" "}

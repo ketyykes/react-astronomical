@@ -30,7 +30,7 @@ export function MoonApproaches({ approaches, city }: { approaches: NextApproach[
           >
             <Link
               to={getCityPath(`/sky?${new URLSearchParams({ ...moment })}`)}
-              className="col-start-2 w-fit text-sm tabular-nums underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 sm:col-start-1 sm:leading-7"
+              className="col-start-2 w-fit text-sm tabular-nums underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 sm:col-start-1 sm:leading-7"
             >
               <time dateTime={time.toISOString()}>
                 {formatFullDate(time, locale, city.timeZone)}{" "}

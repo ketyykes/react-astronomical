@@ -176,7 +176,7 @@ function MonthNavigation({
   }
 
   const linkClass =
-    "flex h-11 items-center gap-1 border border-input px-3 outline-none not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 aria-current:border-foreground aria-current:bg-foreground aria-current:text-background";
+    "flex h-11 items-center gap-1 border border-input px-3 outline-ring not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 aria-current:border-foreground aria-current:bg-foreground aria-current:text-background";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
@@ -226,11 +226,11 @@ function MonthNavigation({
             placeholder="YYYY-MM"
             required
             defaultValue={month}
-            className="h-11 w-46 min-w-0 rounded-none border border-input bg-background px-3 tabular-nums outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="h-11 w-46 min-w-0 rounded-none border border-input bg-background px-3 tabular-nums outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
           <button
             type="submit"
-            className="-ml-px h-11 shrink-0 border border-input px-4 outline-none hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="-ml-px h-11 shrink-0 border border-input px-4 outline-ring hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {t("calendar.submit")}
           </button>

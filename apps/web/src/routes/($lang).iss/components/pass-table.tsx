@@ -80,7 +80,7 @@ export function PassTable({
             stargazing: (
               <Link
                 to={getCityPath("/stargazing")}
-                className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
           }}
@@ -120,7 +120,7 @@ function PassRow({
           aria-current={isSelected ? "true" : undefined}
           className="group block py-3 outline-ring focus-visible:outline-2"
         >
-          <span className="underline decoration-border underline-offset-4 group-hover:decoration-current group-aria-current:decoration-primary group-aria-current:decoration-2">
+          <span className="underline decoration-input underline-offset-4 group-hover:decoration-current group-aria-current:decoration-primary group-aria-current:decoration-2">
             {formatDate(start.time, locale, city.timeZone, "short")}
           </span>{" "}
           <span className="block text-xs font-normal text-muted-foreground sm:inline">

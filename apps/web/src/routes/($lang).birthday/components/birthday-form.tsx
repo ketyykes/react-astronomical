@@ -15,7 +15,7 @@ import { formatFullDate } from "@/lib/format-time";
 import { birthdaySchema } from "../birthday-schema";
 
 const FIELD_CLASS =
-  "h-11 w-full min-w-0 rounded-sm border border-input bg-background px-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive";
+  "h-11 w-full min-w-0 rounded-sm border border-input bg-background px-3 text-base text-foreground outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 aria-invalid:border-destructive";
 
 /**
  * 生日與出生城市；送出後寫進網址。沒有 JavaScript 時由瀏覽器原生送出，loader 以相同規則驗證。

@@ -7,7 +7,7 @@ import type { LocalMoment } from "@/lib/astronomy/sky-time";
 import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 
 const FIELD_CLASS =
-  "h-11 border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
+  "h-11 border border-input bg-background px-3 text-base outline-ring focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /** 日期、時刻與回到現在；沒有 JavaScript 時以表單送出 */
 export function MomentForm({

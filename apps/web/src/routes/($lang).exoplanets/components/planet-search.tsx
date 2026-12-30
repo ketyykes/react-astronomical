@@ -133,7 +133,7 @@ export function PlanetSearch({
         }}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
-        className="mt-1.5 block h-11 w-full rounded-sm border border-input bg-background px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-1.5 block h-11 w-full rounded-sm border border-input bg-background px-3 text-base outline-ring placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
       />
       <div
         className={cn(

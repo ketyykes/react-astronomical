@@ -54,7 +54,7 @@ export default function Lab() {
               <h2 className="text-2xl font-bold">
                 <Link
                   to={getCityPath(path)}
-                  className="underline decoration-border underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
+                  className="underline decoration-input underline-offset-4 outline-ring group-hover:decoration-current after:absolute after:inset-0 focus-visible:outline-2"
                 >
                   {t(`experiments.${id}.name`)}
                 </Link>

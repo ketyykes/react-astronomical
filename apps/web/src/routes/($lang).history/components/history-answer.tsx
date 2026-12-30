@@ -71,7 +71,7 @@ function EventLink({ id, children }: { id: string; children?: ReactNode }) {
   return (
     <a
       href={`#${id}`}
-      className="font-bold underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+      className="font-bold underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
     >
       {children}
     </a>

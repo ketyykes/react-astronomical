@@ -18,7 +18,7 @@ import type { LocalDarkNight, LocalNight, LocalNights, LocalOffset } from "../lo
 type AuroraText = TFunction<["aurora"]>;
 
 const LINK_CLASS =
-  "underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 /** 所選地點接下來三晚看得到的機會、天黑時段、Kp、雲量與月光，以及模型目前的機率 */
 export function AuroraNights({

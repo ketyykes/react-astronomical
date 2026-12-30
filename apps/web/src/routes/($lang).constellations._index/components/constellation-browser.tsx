@@ -135,7 +135,7 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
             }
           }}
           onCompositionEnd={(event) => setQuery(event.currentTarget.value)}
-          className="mt-3 h-11 w-full max-w-sm rounded-sm border border-input bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="mt-3 h-11 w-full max-w-sm rounded-sm border border-input bg-background px-3 text-base text-foreground outline-ring placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <p role="status" className="mt-2 min-h-6 max-w-prose text-pretty">
           {getStatusText()}
