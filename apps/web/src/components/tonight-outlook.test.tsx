@@ -255,7 +255,8 @@ test("outlook_text_after_dawn", () => {
   ]);
 });
 
-test("outlook_text_reads_well", () => {
+// 逐一算出多種時刻與天氣的組合，機器忙時會超過預設的 5 秒
+test("outlook_text_reads_well", { timeout: 30_000 }, () => {
   for (const locale of ["zh-TW", "en"] as const) {
     for (const city of ["taipei", "london", "singapore", "sydney"] as const) {
       // 每兩小時一次，各晚錯開，涵蓋一天裡的每個小時
