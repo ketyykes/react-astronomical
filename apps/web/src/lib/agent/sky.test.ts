@@ -37,6 +37,8 @@ test("sky_api_matches_the_page", async () => {
   expect(find(data.constellations, "ori")).toMatchObject({ name: "獵戶座" });
   expect(find(data.stars, "sirius")).toMatchObject({ name: "天狼星", altitudeDegrees: 30 });
   expect(find(data.constellations, "sco")).toBeUndefined();
+  expect(data.brightest[0]).toMatchObject({ id: "sirius", name: "天狼星", magnitude: -1.44 });
+  expect(data.brightest).toHaveLength(5);
   expect(meta.url).toBe(`${ORIGIN}/sky?date=2027-01-01&time=21%3A00`);
 
   // 沒有指定時是現在
@@ -44,7 +46,10 @@ test("sky_api_matches_the_page", async () => {
   expect(now.data.time).toBe("2026-12-30T23:17:00+09:00");
   expect(now.meta.url).toBe(`${ORIGIN}/en/sky?city=tokyo`);
   // 白天也算得出位置，但說明看不到
-  expect((await load("sky", "?date=2027-01-01&time=12:00")).data.light).toBe("day");
+  expect((await load("sky", "?date=2027-01-01&time=12:00")).data).toMatchObject({
+    light: "day",
+    brightest: [],
+  });
 
   for (const search of ["?date=2027-02-30", "?date=2027-01-01&time=25:00", "?time=21:00"]) {
     expect((await load("sky", search)).status, search).toBe(400);

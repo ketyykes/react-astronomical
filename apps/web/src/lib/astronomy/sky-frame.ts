@@ -33,6 +33,8 @@ export interface SkyFrame {
   rotation: SkyRotation;
   // 從地心看的 J2000 赤道座標（天文單位），從起點到終點等距取樣
   bodies: Record<SkyBody, Vector3[]>;
+  // 起點與終點的視星等
+  magnitudes: Record<NakedEyePlanet, [number, number]>;
   // 起點與終點的月相角（度，0 新月、180 滿月）；終點可能超過 360
   moonPhase: [number, number];
 }
@@ -150,6 +152,16 @@ export function getMoonLight({ start, end, moonPhase }: SkyFrame, time: number) 
   const [from, to] = moonPhase;
   const phaseAngle = (from + ((to - from) * (time - start)) / (end - start)) % 360;
   return { phaseAngle, illumination: (1 - Math.cos(phaseAngle * DEGREE)) / 2 };
+}
+
+/** 行星某個時刻的視星等 */
+export function getPlanetMagnitude(
+  { start, end, magnitudes }: SkyFrame,
+  id: NakedEyePlanet,
+  time: number,
+): number {
+  const [from, to] = magnitudes[id];
+  return from + ((to - from) * (time - start)) / (end - start);
 }
 
 export const PLANETS: NakedEyePlanet[] = ["mercury", "venus", "mars", "jupiter", "saturn"];

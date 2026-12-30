@@ -109,7 +109,9 @@ async function readTextContrasts(page: Page) {
     const scale = devicePixelRatio;
     const bodyColor = getComputedStyle(document.body).color;
     const results: { text: string; kind: "body" | "muted" | "chart"; ratio: number }[] = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    // 打開選單時只量選單，底下的字會被遮住
+    const root = document.querySelector("[role=menu]") ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       const text = node.textContent!.trim();

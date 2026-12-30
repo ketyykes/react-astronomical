@@ -17,6 +17,9 @@ export function SkySources() {
   const components = {
     celestial: <SourceLink href="https://github.com/ofrohn/d3-celestial" />,
     engine: <SourceLink href="https://github.com/cosinekitty/astronomy" />,
+    hyg: <SourceLink href="https://github.com/astronexus/HYG-Database" />,
+    license: <SourceLink href="https://creativecommons.org/licenses/by-sa/4.0/" />,
+    extinction: <SourceLink href="https://www.icq.eps.harvard.edu/ICQExtinct.html" />,
     stargazing: createLink("/stargazing"),
     planets: createLink("/planets"),
   };
@@ -24,7 +27,7 @@ export function SkySources() {
   return (
     <ContentSection title={t("sources.title")}>
       <div className="max-w-prose space-y-3 leading-relaxed text-pretty">
-        {(["stars", "limits"] as const).map((key) => (
+        {(["stars", "brightness", "limits"] as const).map((key) => (
           <p key={key}>
             <Trans t={t} i18nKey={`sources.${key}`} components={components} />
           </p>

@@ -1,6 +1,7 @@
 import {
   Body,
   GeoVector,
+  Illumination,
   MakeTime,
   Observer,
   Rotation_EQJ_HOR,
@@ -8,7 +9,7 @@ import {
 } from "astronomy-engine";
 
 import { getMoonPhase } from "@/lib/astronomy/moon-times.server";
-import type { SkyBody, SkyFrame } from "@/lib/astronomy/sky-frame";
+import { PLANETS, type SkyBody, type SkyFrame } from "@/lib/astronomy/sky-frame";
 import type { SkyRotation } from "@/lib/astronomy/sky-geometry";
 import type { City } from "@/lib/cities";
 
@@ -45,6 +46,13 @@ export function createSkyFrame(start: number, end: number, city: City): SkyFrame
     ]),
   ) as SkyFrame["bodies"];
 
+  const magnitudes = Object.fromEntries(
+    PLANETS.map((id) => [
+      id,
+      [start, end].map((time) => round(Illumination(SAMPLES[id].body, new Date(time)).mag)),
+    ]),
+  ) as SkyFrame["magnitudes"];
+
   const [phaseStart, phaseEnd] = [start, end].map((time) => getMoonPhase(time).phaseAngle);
   return {
     latitude: city.latitude,
@@ -53,5 +61,6 @@ export function createSkyFrame(start: number, end: number, city: City): SkyFrame
     moonPhase: [round(phaseStart), round(phaseEnd < phaseStart ? phaseEnd + 360 : phaseEnd)],
     rotation: toRowMajor(Rotation_EQJ_HOR(MakeTime(new Date(start)), observer)),
     bodies,
+    magnitudes,
   };
 }

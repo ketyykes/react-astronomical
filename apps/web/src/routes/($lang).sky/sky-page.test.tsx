@@ -50,6 +50,11 @@ function render(
     sides: [...html.matchAll(/<dt[^>]*>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map(
       ([, side, items]) => `${side}：${toText(items)}`,
     ),
+    brightest: [
+      ...(html.match(/data-testid="brightest".*?<\/ol>/)?.[0] ?? "").matchAll(
+        /<li[^>]*>(.*?)<\/li>/g,
+      ),
+    ].map(([, item]) => toText(item)),
     label: html.match(/role="img" aria-label="([^"]*的星圖|Star chart[^"]*)"/)?.[1],
     data: loaderData,
   };
@@ -59,7 +64,7 @@ test("sky_answers_first", () => {
   const evening = render("date=2027-01-01&time=21:00");
   expect(evening.title).toBe("台北 2027年1月1日 21:00 的星空");
   expect(evening.answer).toBe(
-    "土星在天上，沒有月光。| 天色全黑，最適合看星星。木星貼近地平線，不容易看到。|",
+    "土星在天上，沒有月光。| 天色全黑，最適合看星星。最亮的星是天狼星，在東南方，仰角 30 度。木星貼近地平線，不容易看到。|",
   );
   expect(evening.label).toBe("台北 2027年1月1日 21:00 的星圖");
   expect(evening.sides[1]).toMatch(/^東方：參宿四 5\d° .*天狼星 30° 獵戶座 6\d° /);
@@ -75,7 +80,7 @@ test("sky_answers_first", () => {
   );
   // 月亮很亮時不說最適合看星星
   expect(render("date=2027-01-22&time=20:00").answer).toBe(
-    "土星和木星在天上，月亮照亮 100%。| 天色全黑，但月光會蓋過比較暗的星星。|",
+    "土星和木星在天上，月亮照亮 100%。| 天色全黑，但月光會蓋過比較暗的星星。最亮的星是木星，在東方，仰角 11 度。|",
   );
 
   // 天色還不夠暗，或已經天亮
@@ -95,8 +100,33 @@ test("sky_answers_first", () => {
   const english = render("date=2027-01-01&time=21:00", { locale: "en" });
   expect(english.title).toBe("The sky over Taipei on January 1, 2027 at 21:00");
   expect(english.answer).toBe(
-    "Saturn is up, with no moonlight.| The sky is fully dark, the best time for stars. Jupiter is close to the horizon and hard to see.|",
+    "Saturn is up, with no moonlight.| The sky is fully dark, the best time for stars. The brightest one is Sirius, in the southeast, 30° up. Jupiter is close to the horizon and hard to see.|",
   );
+});
+
+test("brightest_ones_are_listed", () => {
+  const evening = render("date=2027-01-01&time=21:00");
+  expect(evening.brightest).toHaveLength(5);
+  expect(evening.brightest[0]).toMatch(/^天狼星 東南方，仰角 30 度 −1.4 等$/);
+  expect(evening.html).toContain("最亮的是哪幾顆？");
+  expect(evening.html).toContain('href="/iss"');
+
+  // 在頭頂附近時不寫方位
+  const summer = render("date=2027-08-15&time=21:00");
+  expect(summer.brightest[0]).toBe("織女星 頭頂附近，仰角 76 度 0.0 等");
+  expect(summer.answer).toContain("最亮的星是織女星，在頭頂附近，仰角 76 度。");
+
+  // 剛落到 10 度以下的金星
+  expect(render("date=2026-09-12&time=19:00").answer).toMatch(
+    /^沒有行星高到容易看見，沒有月光。.*最亮的星是織女星，.*金星更亮，但貼近地平線，容易被擋住。\|$/,
+  );
+
+  const day = render("date=2027-01-01&time=12:00");
+  expect(day.brightest).toEqual([]);
+  expect(day.answer).not.toContain("最亮的星是");
+
+  const english = render("date=2027-01-01&time=21:00&city=sydney", { locale: "en" });
+  expect(english.brightest[0]).toMatch(/^Sirius .*magnitude −1.4$/);
 });
 
 test("sky_defaults_to_now_or_tonight", () => {

@@ -1,7 +1,10 @@
+import { Body, Illumination } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
+import { STAR_MAGNITUDES, UNLABELED_STARS } from "@/lib/astronomy/bright-stars";
+import { CONSTELLATIONS } from "@/lib/astronomy/constellations.server";
 import { getMoonState } from "@/lib/astronomy/moon.server";
-import { getMoonLight, type StarData } from "@/lib/astronomy/sky-frame";
+import { getMoonLight, getPlanetMagnitude, type StarData } from "@/lib/astronomy/sky-frame";
 import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
 import {
   getNoonToNoon,
@@ -123,5 +126,86 @@ test("sky_time_is_resolved", () => {
     "date=2027-01-01&time=9:00",
   ]) {
     expect(parse(search), search).toBeNull();
+  }
+});
+
+test("brightest_lists_what_stands_out", () => {
+  const getIds = (...args: Parameters<typeof getView>) =>
+    getView(...args).view.brightest.map(({ id }) => id);
+
+  // 冬季晚上 9 點，木星只有 8 度，不列入；老人星在天上但低
+  expect(getIds("2027-01-01", "21:00")[0]).toBe("sirius");
+  expect(getIds("2027-01-01", "21:00")).toHaveLength(5);
+  expect(getIds("2027-01-01", "21:00")).not.toContain("jupiter");
+  // 木星升高之後，比天狼星亮
+  expect(getIds("2027-01-02", "00:00").slice(0, 2)).toEqual(["jupiter", "sirius"]);
+
+  // 目錄上大角星比織女星稍亮，但低空的大角星看起來比較暗
+  const { view } = getView("2027-08-31", "20:00");
+  const find = (id: string) => view.brightest.findIndex((item) => item.id === id);
+  expect(STAR_MAGNITUDES.arcturus).toBeLessThan(STAR_MAGNITUDES.vega);
+  expect(find("vega")).toBe(0);
+  expect(find("arcturus")).toBeGreaterThan(0);
+
+  // 倫敦的夏夜，玉衡比北極星亮
+  expect(getIds("2027-06-23", "00:00", "london")).toEqual([
+    "vega",
+    "arcturus",
+    "altair",
+    "deneb",
+    "alioth",
+  ]);
+  // 金星降到 10 度以下，不列入清單，但看起來還是最亮
+  expect(getIds("2026-09-12", "18:55")[0]).toBe("venus");
+  const dusk = getView("2026-09-12", "19:00").view;
+  expect(dusk.brightest[0].id).toBe("vega");
+  expect(dusk.brightLowPlanets).toEqual(["venus"]);
+  // 低空的木星變暗之後，不如天狼星
+  expect(getView("2027-01-01", "21:00").view.brightLowPlanets).toEqual([]);
+
+  // 南門二只有在南方才夠高；清單和「朝哪邊看」用同一份資料
+  const sydney = getView("2027-06-01", "21:00", "sydney").view;
+  expect(sydney.brightest.map(({ id }) => id)).toContain("rigilKentaurus");
+  expect(sydney.sides.overhead.concat(sydney.sides.s).map(({ id }) => id)).toContain(
+    "rigilKentaurus",
+  );
+
+  expect(getIds("2027-01-01", "12:00")).toEqual([]);
+});
+
+test("magnitudes_match_other_pages", () => {
+  // 行星由起點與終點內插，和當下計算的相同；水星變化最快
+  const bodies = {
+    mercury: Body.Mercury,
+    venus: Body.Venus,
+    mars: Body.Mars,
+    jupiter: Body.Jupiter,
+    saturn: Body.Saturn,
+  };
+  for (const date of ["2027-01-01", "2027-03-05", "2027-06-20", "2027-11-10"]) {
+    const { frame, instant } = getView(date, "21:00");
+    for (const [id, body] of Object.entries(bodies)) {
+      for (const time of [frame.start, instant, frame.end]) {
+        const { mag } = Illumination(body, new Date(time));
+        const magnitude = getPlanetMagnitude(frame, id as keyof typeof bodies, time);
+        expect(Math.abs(magnitude - mag), `${date} ${id}`).toBeLessThan(0.02);
+      }
+    }
+  }
+
+  // 恆星和星座頁相同；南門二是肉眼分不開的雙星，另外取合起來的亮度
+  const stars = CONSTELLATIONS.flatMap((constellation) => constellation.stars);
+  const [first, second] = [-0.01, 1.35];
+  const combined = -2.5 * Math.log10(10 ** (-0.4 * first) + 10 ** (-0.4 * second));
+  expect(STAR_MAGNITUDES.rigilKentaurus).toBeCloseTo(combined, 1);
+  for (const [id, ra, dec] of UNLABELED_STARS) {
+    const star = stars.find(
+      (item) => item.id === (id === "rigilKentaurus" ? "rigil-kentaurus" : id),
+    );
+    expect([star?.rightAscension, star?.declination], id).toEqual([ra, dec]);
+  }
+  for (const [id, magnitude] of Object.entries(STAR_MAGNITUDES)) {
+    if (id === "rigilKentaurus") continue;
+    expect(stars.find((star) => star.id === id)?.magnitude, id).toBe(magnitude);
   }
 });

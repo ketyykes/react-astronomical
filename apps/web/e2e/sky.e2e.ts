@@ -41,16 +41,34 @@ test("slider_turns_the_sky", async ({ page }) => {
   await expect(answer).toContainText("木星和火星在天上，月亮照亮 31%。");
   await expect(page).toHaveURL("/sky?date=2027-01-02&time=02%3A00");
   expect(await readChart(page)).not.toBe(before);
+  // 木星升高之後，比天狼星亮
+  await expect(page.getByTestId("brightest").getByRole("listitem").first()).toContainText("木星");
   expect(requests).toEqual([]);
 
   // 重新整理後由伺服器計算，內容相同
-  const [chart, around] = [
+  const [chart, around, brightest] = [
     await readChart(page),
     await page.getByRole("region", { name: "朝哪邊看" }).innerText(),
+    await page.getByTestId("brightest").innerText(),
   ];
   await page.reload();
   expect(await readChart(page)).toBe(chart);
   expect(await page.getByRole("region", { name: "朝哪邊看" }).innerText()).toBe(around);
+  expect(await page.getByTestId("brightest").innerText()).toBe(brightest);
+});
+
+test("moon_shape_hydrates_cleanly", async ({ page }) => {
+  // 這一刻的月亮形狀，伺服器與瀏覽器算出的末位小數不同
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (/hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  await page.goto("/en/sky?city=london&date=2027-06-23&time=00%3A00");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Play" }).click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  expect(errors).toEqual([]);
 });
 
 test("date_and_time_fields_change_the_sky", async ({ page }) => {
