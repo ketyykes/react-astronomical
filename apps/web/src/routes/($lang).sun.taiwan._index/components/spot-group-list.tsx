@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -52,7 +53,7 @@ function getDelayKey(kind: SunSpotKind, delay: number) {
 }
 
 function SpotRow({
-  item: { id, time, azimuth, delay, skyline },
+  item: { id, time, azimuth, delay, skyline, clouds, isClosed, notices },
   kind,
   date,
 }: {
@@ -82,8 +83,18 @@ function SpotRow({
         <span className="text-sm text-muted-foreground">{t(`spots.${id}.place`)}</span>{" "}
         <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm tabular-nums">
           <span>{formatBearing(azimuth, t)}</span>{" "}
-          <span>{t(`list.${getDelayKey(kind, delay)}`, { minutes: Math.abs(delay) })}</span>
+          <span>{t(`list.${getDelayKey(kind, delay)}`, { minutes: Math.abs(delay) })}</span>{" "}
+          {clouds && !isClosed && (
+            <span className={clouds.rating === "clear" ? "font-bold" : undefined}>
+              {t("list.cloud", { cover: clouds.cover })}
+            </span>
+          )}
         </span>
+        {notices.length > 0 && (
+          <span className={cn("mt-0.5 block text-sm", isClosed && "font-bold")}>
+            {notices.map((notice) => t(`notices.${notice}.short`)).join(t("list.noticeSeparator"))}
+          </span>
+        )}
       </span>{" "}
       <MiniSkyline path={skyline} />
     </Link>

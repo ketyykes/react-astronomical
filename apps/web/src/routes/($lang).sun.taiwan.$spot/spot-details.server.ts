@@ -1,13 +1,14 @@
 import { isSelectableDate } from "@/lib/calendar-date";
-import { getSightingClouds } from "@/lib/sun-spots/clouds.server";
+import {
+  getSightingClouds,
+  isForecastPending,
+  mayHaveForecast,
+} from "@/lib/sun-spots/clouds.server";
+import { getSpotNotices } from "@/lib/sun-spots/notices";
 import { getNextDate, getSighting, type Spot, SPOTS } from "@/lib/sun-spots/sightings.server";
 import { getDelay, getSkylineFigure } from "@/lib/sun-spots/skyline.server";
 import type { WeatherForecast } from "@/lib/weather.server";
 
-const HOUR = 3_600_000;
-// 逐時的雲量預報大約有兩天半，超過兩天的可能還沒有
-const FORECAST_START_MS = 48 * HOUR;
-const FORECAST_END_MS = 72 * HOUR;
 const YEAR_TABLE_DAYS = ["01", "11", "21"];
 
 /** 網址的日期；沒有或無效時是下一次看得到日出（日落）的日子 */
@@ -17,8 +18,7 @@ function resolveDate(spot: Spot, now: Date, param: string | null): string {
 
 /** 選擇的日子有沒有可能已經有雲量預報，沒有時不必向來源請求 */
 export function needsForecast(spot: Spot, now: Date, param: string | null): boolean {
-  const wait = getSighting(spot, resolveDate(spot, now, param)).time - now.getTime();
-  return wait > -HOUR && wait < FORECAST_END_MS;
+  return mayHaveForecast(getSighting(spot, resolveDate(spot, now, param)).time, now);
 }
 
 export function getSpotDetails(
@@ -60,8 +60,8 @@ export function getSpotDetails(
     goldenTime: side.golden!,
     clouds,
     cloudsUpdatedAt,
-    // 日子還早，之後才會有預報
-    isForecastPending: !clouds && sighting.time - now.getTime() > FORECAST_START_MS,
+    isForecastPending: !clouds && isForecastPending(sighting.time, now),
+    notices: getSpotNotices(id, date),
     skyline: getSkylineFigure(spot, sighting),
     year: {
       year,

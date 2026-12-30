@@ -229,3 +229,11 @@ test("year_table_moves_to_next_year_in_december", () => {
   // 自己選的日期列那一年
   expect(getYear(AFTERNOON, "2020-12-15")).toBe(2020);
 });
+
+test("spot_warns_about_closures", () => {
+  const closed = render("sandiaojiao", { date: NEW_YEAR });
+  expect(closed.toText(closed.html)).toContain("從 2026 年 12 月 23 日封閉到 2027 年 8 月 1 日");
+  expect(closed.html).toContain("www.motcmpb.gov.tw");
+  expect(render("sandiaojiao", { date: "2027-08-02" }).html).not.toContain("spot-notices");
+  expect(render("alishan", { date: NEW_YEAR }).html).not.toContain("spot-notices");
+});

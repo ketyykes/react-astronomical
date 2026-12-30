@@ -52,6 +52,37 @@ export default {
     ludao: "Green Island",
     lanyu: "Orchid Island",
   },
+  // 封閉、管制與開放時間；short 列在清單，text 寫在專頁
+  notices: {
+    sandiaojiaoClosed: {
+      short: "Closed until August 1, 2027",
+      text: "The Sandiaojiao Lighthouse area is <source>closed from December 23, 2026 to August 1, 2027</source>, including the parking lot, the plaza and the trail to the easternmost viewing platform.",
+    },
+    hehuanSnow: {
+      short: "No access before dawn if the road is icy",
+      text: "Until March 1, 2027, the road is <source>closed from 5 pm to 7 am whenever there is ice or snow on it</source>, so you cannot get up there before sunrise. Closures are announced by 3 pm each day.",
+    },
+    hehuanCarpool: {
+      short: "Carpool rule on weekends and holidays, midnight to 8 am",
+      text: "On Provincial Highway 14A between Cuifeng and Dayuling, <source>a high-occupancy rule applies from midnight to 8 am on weekends and long holidays</source>, so cars need enough passengers to pass.",
+    },
+    yushanSnow: {
+      short: "Snow season until the end of March: equipment required for a permit",
+      text: "You need a permit to climb Yushan. From January 1 to March 31, 2027 it is snow season: <source>only teams with snow experience and full equipment can apply</source>, and single-day permits are suspended.",
+    },
+    taipingshanNewYear: {
+      short: "Opens at 3 am on New Year's Day",
+      text: "On New Year's Day 2027 the park <source>opens early, at 3 am</source>.",
+    },
+    taipingshanHours: {
+      short: "Opens at 6 am on weekdays, 4 am on weekends and holidays",
+      text: "Taipingshan <source>opens at 6 am on weekdays and 4 am on weekends and holidays</source>, and is closed on Lunar New Year's Eve. To see a weekday sunrise you need to stay in the park the night before.",
+    },
+    sanxiantaiBridge: {
+      short: "Arched bridge closed; the view is from the shore",
+      text: "<source>The arched bridge is closed for repairs until the end of 2027</source>, so you cannot walk to the island. The times here are for the shore, which is not affected.",
+    },
+  },
   controls: {
     label: "Choose a date",
     date: "Go to a date",
@@ -85,6 +116,16 @@ export default {
     highEarly: "high up, {{minutes}} min earlier",
     highLate: "high up, {{minutes}} min later",
     similar: "same as on flat land",
+    cloud: "{{cover}}% cloud",
+    noticeSeparator: "; ",
+    // 那時候雲最少的地點，依雲量分三種說法
+    clouds: {
+      item: "{{name}} ({{cover}}%)",
+      separator: ", ",
+      clear: "Least cloud at that time: {{names}}, with a good chance of seeing the Sun.",
+      mixed: "There is a fair amount of cloud everywhere. Least: {{names}}, so it is down to luck.",
+      cloudy: "It looks overcast everywhere. Least cloud: {{names}}, so you may not see the Sun.",
+    },
   },
   direction: "{{direction}}, {{azimuth}}°",
   spot: {
@@ -199,7 +240,7 @@ export default {
     clouds:
       "Cloud forecasts are from <met>MET Norway</met> (CC BY 4.0). They are averages over a wide area, so they cannot show clouds far out at sea, or tell whether clouds are above or below a summit.",
     limits:
-      "Trees and buildings within 200 m are not included, nor are the weather, road conditions and opening hours. Check local announcements before you go.",
+      "Trees and buildings within 200 m are not included, nor are sudden road closures. Closures and rules were checked on December 30, 2026; they can change and may not be complete, so check local announcements before you go.",
     notice:
       "Elevation data notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
   },

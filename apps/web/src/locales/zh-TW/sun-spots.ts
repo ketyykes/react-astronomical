@@ -1,3 +1,4 @@
+import type { SpotNoticeId } from "@/lib/sun-spots/notices";
 import type { LandmarkId, SunSpotId } from "@/lib/sun-spots/sun-spots";
 
 export default {
@@ -52,6 +53,37 @@ export default {
     ludao: "綠島",
     lanyu: "蘭嶼",
   } satisfies Record<LandmarkId, string>,
+  // 封閉、管制與開放時間；short 列在清單，text 寫在專頁
+  notices: {
+    sandiaojiaoClosed: {
+      short: "封閉到 2027 年 8 月 1 日",
+      text: "三貂角燈塔園區<source>從 2026 年 12 月 23 日封閉到 2027 年 8 月 1 日</source>，包括停車場、廣場與極東觀景台步道，這段期間不能進去。",
+    },
+    hehuanSnow: {
+      short: "結冰或積雪時，清晨不能上山",
+      text: "2027 年 3 月 1 日以前，路面結冰或積雪時，<source>下午 5 點到隔天早上 7 點封路</source>，日出前上不了山。會不會封路，每天下午 3 點前公布。",
+    },
+    hehuanCarpool: {
+      short: "假日 0 到 8 時高乘載管制",
+      text: "台 14 甲線翠峰到大禹嶺，<source>每個週六、日和連假的 0 到 8 時有高乘載管制</source>，自行開車要湊足人數才能通過。",
+    },
+    yushanSnow: {
+      short: "3 月底前是雪季，要有裝備才能申請",
+      text: "玉山主峰要先申請才能上山。2027 年 1 月 1 日到 3 月 31 日是雪季，<source>只受理有雪地經驗、帶齊雪攀裝備的隊伍</source>，單日往返暫停申請。",
+    },
+    taipingshanNewYear: {
+      short: "元旦凌晨 3 點開園",
+      text: "2027 年元旦<source>提早到凌晨 3 點開園</source>。",
+    },
+    taipingshanHours: {
+      short: "平日 6 點、假日 4 點開園",
+      text: "太平山園區<source>平日 6 點、例假日 4 點開園</source>，除夕全天休園。平日想看日出，要前一晚住在園區裡。",
+    },
+    sanxiantaiBridge: {
+      short: "八拱橋封閉，岸邊看得到",
+      text: "<source>八拱橋整修封閉到 2027 年底</source>，不能走到島上；這裡的時刻是從岸邊的遊憩區看，不受影響。",
+    },
+  } satisfies Record<SpotNoticeId, { short: string; text: string }>,
   controls: {
     label: "選擇日期",
     date: "查哪一天",
@@ -80,6 +112,16 @@ export default {
     highEarly: "站得高，早 {{minutes}} 分鐘",
     highLate: "站得高，晚 {{minutes}} 分鐘",
     similar: "和平地差不多",
+    cloud: "雲量 {{cover}}%",
+    noticeSeparator: "；",
+    // 那時候雲最少的地點，依雲量分三種說法
+    clouds: {
+      item: "{{name}}（{{cover}}%）",
+      separator: "、",
+      clear: "那時候雲最少的是{{names}}，看得到太陽的機會很大。",
+      mixed: "各地的雲都不少，最少的是{{names}}，看不看得到要碰運氣。",
+      cloudy: "各地都是陰天，雲最少的是{{names}}，可能都看不到太陽。",
+    },
   },
   direction: "{{direction}}方 {{azimuth}} 度",
   spot: {
@@ -189,7 +231,7 @@ export default {
     clouds:
       "雲量預報來自<met>挪威氣象局（MET Norway）</met>（CC BY 4.0），是一大片天空的平均，看不出遠方海面上有沒有雲，也分不出雲在山頂的上面還是下面。",
     limits:
-      "沒有算進 200 公尺內的樹與建築，也沒有考慮天氣、路況與開放時間，出發前請再看當地的公告。",
+      "沒有算進 200 公尺內的樹與建築，也沒有考慮臨時的封路。封閉與管制資訊在 2026 年 12 月 30 日查證過，可能變動，也不一定齊全，出發前請再看當地的公告。",
     notice:
       "高程資料的授權聲明：Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 依法或受委託負責 Copernicus 計畫的機構，對 Copernicus WorldDEM-30 的任何使用都不負任何責任。",
   },
