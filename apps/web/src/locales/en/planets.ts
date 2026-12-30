@@ -128,7 +128,7 @@ export default {
   },
   seasons: {
     title: "When can you see each planet?",
-    note: "Calculated for {{city}} over the next year, up to {{end}}, by the same rule as the list above: at least 10° up for 5 minutes or more in a dark enough sky, not counting clouds. Mercury and Venus are only up within a few hours of dusk or dawn. Dates after midnight are for that morning, and their links open the night that began the evening before.",
+    note: "Calculated for {{city}} over the next year, up to {{end}}, by the same rule as the list above: at least 10° up for 5 minutes or more in a dark enough sky, not allowing for weather. Mercury and Venus are only up within a few hours of dusk or dawn. Dates after midnight are for that morning, and their links open the night that began the evening before.",
     label:
       "Planet timeline for {{city}} over the next year. The horizontal axis is the months; bars show when each of the five naked-eye planets can be seen before and after midnight. The exact dates are listed below.",
     sessions: { beforeMidnight: "Before midnight", afterMidnight: "After midnight" },
