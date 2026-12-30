@@ -37,6 +37,16 @@ const PAGES = [
   "/developers",
 ];
 
+/** 選單關閉後，稍晚一點才解除捲動鎖定，因此捲到有反應為止 */
+async function expectScrollable(page: Page) {
+  await expect(async () => {
+    await page.mouse.wheel(0, 500);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 500 })
+      .toBeGreaterThan(100);
+  }).toPass();
+}
+
 function getMenu(page: Page, name = "主要導覽") {
   return page.getByRole("navigation", { name });
 }
@@ -245,8 +255,7 @@ test("mobile_menu_navigates_and_closes", async ({ page }) => {
   await expect(page).toHaveURL("/mars");
   await expect(menu).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
-  await page.mouse.wheel(0, 500);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expectScrollable(page);
 
   // 開啟時轉成寬螢幕，選單關閉且頁面可以捲動
   await page.goto("/mars");
@@ -254,8 +263,7 @@ test("mobile_menu_navigates_and_closes", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 844 });
   await expect(menu).toHaveCount(0);
   await expect(getMenu(page)).toBeVisible();
-  await page.mouse.wheel(0, 500);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expectScrollable(page);
 });
 
 test("mobile_menu_scrolls_on_short_screens", async ({ page }) => {

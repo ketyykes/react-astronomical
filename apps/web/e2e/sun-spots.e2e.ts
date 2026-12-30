@@ -108,12 +108,15 @@ test("spot_page_works", async ({ page }) => {
   // 換地點時保留選擇的日期
   await page.getByRole("link", { name: /^下一個/ }).click();
   await expect(page).toHaveURL(/\/sun\/taiwan\/hehuanshan\?date=2025-01-02$/);
+  // 網址比畫面早一點改變，等畫面換好再點，才不會點到上一頁的連結
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("合歡山");
   await expect(page.getByRole("link", { name: "看所有地點" })).toHaveAttribute(
     "href",
     "/sun/taiwan?date=2025-01-02",
   );
   await page.getByRole("link", { name: /^上一個/ }).click();
   await expect(page).toHaveURL(/\/sun\/taiwan\/alishan\?date=2025-01-02$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("阿里山");
 
   // 下一次：網址不留日期
   await page.getByRole("button", { name: "下一次" }).click();
