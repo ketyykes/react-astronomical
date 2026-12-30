@@ -25,7 +25,7 @@ export function WidgetSettings({
         options={WIDGET_IDS.map((id) => ({ value: id, label: t(`content.${id}`) }))}
         current={widget}
       />
-      <CityPicker cityId={cityId} />
+      <CityPicker isRemembered={false} cityId={cityId} />
       <OptionLinks
         param="theme"
         label={t("theme.label")}

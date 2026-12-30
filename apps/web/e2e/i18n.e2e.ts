@@ -58,12 +58,12 @@ test("不支援的語系與不存在的頁面回傳 404", async ({ request }) =>
   for (const path of ["/fr", "/fr/login", "/zh-TW/login", "/not/a/page"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
-    expect(await response.text(), path).toContain("找不到你要的頁面。");
+    expect(await response.text(), path).toContain("找不到這一頁");
   }
 
   const en = await request.get("/en/not/a/page");
   expect(en.status()).toBe(404);
-  expect(await en.text()).toContain("The requested page could not be found.");
+  expect(await en.text()).toContain("Page not found");
 });
 
 test("error_page_has_one_title", async ({ page }) => {

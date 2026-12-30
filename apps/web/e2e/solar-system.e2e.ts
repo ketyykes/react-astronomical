@@ -344,7 +344,7 @@ test("solar_system_is_linked_from_planets_and_home", async ({ page }) => {
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("從上方看太陽系");
     await expect(page).toHaveURL("/solar-system?city=tokyo");
-    await expectSection(page, "星球", "太陽系");
+    await expectSection(page, "太陽系內外", "太陽系");
   }
 });
 

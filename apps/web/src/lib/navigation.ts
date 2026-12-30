@@ -69,7 +69,7 @@ export type NavPageKey = NavCategory["pages"][number]["key"];
 export const RELATED_PAGES: Partial<Record<NavPath, NavPath[]>> = {
   "/sky": ["/stargazing", "/constellations", "/planets"],
   "/stargazing": ["/stargazing/taiwan", "/milky-way", "/moon"],
-  "/stargazing/taiwan": ["/stargazing", "/milky-way", "/meteor-showers"],
+  "/stargazing/taiwan": ["/milky-way", "/constellations", "/meteor-showers"],
   "/planets": ["/solar-system", "/mars", "/sky"],
   "/moon": ["/eclipses", "/moon-landings", "/stargazing"],
   "/sun": ["/sun/taiwan", "/eclipses", "/moon"],
@@ -84,7 +84,7 @@ export const RELATED_PAGES: Partial<Record<NavPath, NavPath[]>> = {
   "/solar-system": ["/planets", "/mars", "/probes"],
   "/mars": ["/mars-landings", "/planets", "/probes"],
   "/asteroids": ["/solar-system", "/probes", "/meteor-showers"],
-  "/exoplanets": ["/scale", "/constellations", "/time-dilation"],
+  "/exoplanets": ["/solar-system", "/scale", "/time-dilation"],
   "/launches": ["/history", "/probes", "/iss"],
   "/probes": ["/solar-system", "/launches", "/history"],
   "/moon-landings": ["/moon", "/mars-landings", "/launches"],

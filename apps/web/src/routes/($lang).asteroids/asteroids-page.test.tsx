@@ -2,7 +2,7 @@ import i18next from "i18next";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
@@ -37,9 +37,11 @@ function render(
   const props = { loaderData: { data, large } } as unknown as ComponentProps<typeof Asteroids>;
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[locale === "en" ? "/en/asteroids" : "/asteroids"]}>
-        <Asteroids {...props} />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter([{ path: "*", element: <Asteroids {...props} /> }], {
+          initialEntries: [locale === "en" ? "/en/asteroids" : "/asteroids"],
+        })}
+      />
     </I18nextProvider>,
   );
   return html.replaceAll(/<[^>]+>/g, "");

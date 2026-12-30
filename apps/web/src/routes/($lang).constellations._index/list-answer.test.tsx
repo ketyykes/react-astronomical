@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
@@ -29,9 +29,12 @@ function render(
   });
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[locale === "en" ? "/en" : "/"]}>
-        <ListAnswer list={list} city={taipei} />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter(
+          [{ path: "*", element: <ListAnswer list={list} city={taipei} /> }],
+          { initialEntries: [locale === "en" ? "/en" : "/"] },
+        )}
+      />
     </I18nextProvider>,
   );
   return /<p>(.*?)<\/p>/.exec(html)![1].replaceAll(/<[^>]+>/g, "");

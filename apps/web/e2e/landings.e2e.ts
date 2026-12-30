@@ -580,11 +580,11 @@ test("landing_pages_are_linked_and_indexed", async ({ page, request, baseURL }) 
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const llms = await (await request.get("/llms.txt")).text();
-  for (const [path, title, image, parent] of [
-    ["/moon-landings", "月球登陸地點", "moon-landings.zh-TW", "/moon"],
-    ["/en/moon-landings", "Moon landing sites", "moon-landings.en", "/en/moon"],
-    ["/mars-landings", "火星登陸地點", "mars-landings.zh-TW", "/mars"],
-    ["/en/mars-landings", "Mars landing sites", "mars-landings.en", "/en/mars"],
+  for (const [path, title, image] of [
+    ["/moon-landings", "月球登陸地點", "moon-landings.zh-TW"],
+    ["/en/moon-landings", "Moon landing sites", "moon-landings.en"],
+    ["/mars-landings", "火星登陸地點", "mars-landings.zh-TW"],
+    ["/en/mars-landings", "Mars landing sites", "mars-landings.en"],
   ]) {
     expect(sitemap, path).toContain(`<loc>${baseURL}${path}</loc>`);
     expect(llms, path).toContain(`](${baseURL}${path}): `);
@@ -593,7 +593,6 @@ test("landing_pages_are_linked_and_indexed", async ({ page, request, baseURL }) 
     expect(html, path).toMatch(/<meta name="description" content="[^"]{60,}"/);
     // 選取任務的網址都指向同一頁
     expect(html, path).toContain(`<link rel="canonical" href="${baseURL}${path}"/>`);
-    expect(html, path).toContain(`"item":"${baseURL}${parent}"`);
     expect(html, path).toContain(`${baseURL}/og/${image}.jpg`);
     expect((await request.get(`/og/${image}.jpg`)).headers()["content-type"]).toBe("image/jpeg");
   }

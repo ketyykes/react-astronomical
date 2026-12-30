@@ -127,7 +127,6 @@ test("history_page_is_indexed", async ({ request, baseURL }) => {
   );
   expect(jsonLd.itemListElement.map(({ item }: { item: string }) => item)).toEqual([
     `${baseURL}/`,
-    `${baseURL}/probes`,
     `${baseURL}/history`,
   ]);
   expect(await (await request.get("/en/history")).text()).toMatch(

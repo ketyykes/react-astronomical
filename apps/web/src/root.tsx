@@ -11,7 +11,6 @@ import {
   Scripts,
   ScrollRestoration,
   useLocation,
-  useMatches,
 } from "react-router";
 
 import "./index.css";
@@ -23,7 +22,7 @@ import { ThemeProvider } from "./components/theme-provider";
 import { WebMcp } from "./components/web-mcp";
 import { useCityPath } from "./hooks/use-city-path";
 import { NIGHT_THEME_COLOR } from "./hooks/use-night-mode";
-import { CITY_SCRIPT } from "./hooks/use-remembered-city";
+import { CITY_SCRIPT, useHasCity } from "./hooks/use-remembered-city";
 import { stripLocalePrefix } from "./i18n/config";
 import { i18nextMiddleware } from "./i18n/middleware";
 import { getCurrentPage, NAV_CATEGORIES, type NavPageKey } from "./lib/navigation";
@@ -60,17 +59,14 @@ export function shouldRevalidate() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
-  // 有觀測城市的頁面，loader 都會回傳 city
-  const hasCity = useMatches().some(
-    ({ loaderData }) =>
-      typeof loaderData === "object" && loaderData !== null && "city" in loaderData,
-  );
+  const hasCity = useHasCity();
 
   return (
     <html lang={i18n.language} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        {hasCity && <script dangerouslySetInnerHTML={{ __html: CITY_SCRIPT }} />}
+        {/* 換頁時不可以新增 script，因此一律保留，沒有城市的頁面內容是空的 */}
+        <script dangerouslySetInnerHTML={{ __html: hasCity ? CITY_SCRIPT : "" }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
@@ -86,7 +82,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           <a
             href="#content"
-            className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2 sm:focus:left-1/2 sm:focus:-translate-x-1/2"
+            className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring sm:focus:left-1/2 sm:focus:-translate-x-1/2"
           >
             {t("skipToContent")}
           </a>
@@ -156,12 +152,15 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           <Link
             to={{ pathname, search }}
             reloadDocument
-            className="text-primary underline underline-offset-4"
+            className="text-primary underline underline-offset-4 outline-ring focus-visible:outline-2"
           >
             {t("error.reload")}
           </Link>
         )}
-        <Link to={getCityPath("/")} className="text-primary underline underline-offset-4">
+        <Link
+          to={getCityPath("/")}
+          className="text-primary underline underline-offset-4 outline-ring focus-visible:outline-2"
+        >
           {t("error.backHome")}
         </Link>
         {isNotFound && (
@@ -169,12 +168,15 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             {parent && (
               <Link
                 to={getCityPath(parent.path)}
-                className="text-primary underline underline-offset-4"
+                className="text-primary underline underline-offset-4 outline-ring focus-visible:outline-2"
               >
                 {t(`nav.pages.${parent.key}.name`)}
               </Link>
             )}
-            <a href={`#${ALL_PAGES_ID}`} className="text-primary underline underline-offset-4">
+            <a
+              href={`#${ALL_PAGES_ID}`}
+              className="text-primary underline underline-offset-4 outline-ring focus-visible:outline-2"
+            >
               {t("nav.allPages")}
             </a>
           </>
