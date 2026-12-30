@@ -118,7 +118,7 @@ export const FUTURE_MISSIONS = [
   {
     id: "plato",
     topics: ["probes", "launches"],
-    until: "2027-12-31",
+    until: "2027-04-30",
     sourceUrl: "https://www.esa.int/missions/about-us/directorates/science/plato",
   },
   {
@@ -179,7 +179,12 @@ export const MISSIONS_CHECKED_ON = "2026-12-30";
 /** 某個頁面要列的任務，不含時間已過的 */
 export function getFutureMissions(topic: MissionTopic, now: Date): FutureMissionId[] {
   const today = now.toISOString().slice(0, 10);
-  return FUTURE_MISSIONS.filter(
-    ({ topics, until }) => (topics as readonly MissionTopic[]).includes(topic) && today <= until,
-  ).map(({ id }) => id);
+  return (
+    FUTURE_MISSIONS.filter(
+      ({ topics, until }) => (topics as readonly MissionTopic[]).includes(topic) && today <= until,
+    )
+      // 發射頁的任務來自不同目的地，合在一起時仍依時間排列
+      .sort((a, b) => a.until.localeCompare(b.until))
+      .map(({ id }) => id)
+  );
 }
