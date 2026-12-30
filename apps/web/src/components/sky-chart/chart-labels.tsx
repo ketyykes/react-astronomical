@@ -40,30 +40,44 @@ export function ChartLabels({
           {t(`directions.${id}`)}
         </text>
       ))}
-      {/* 文字外圍描一圈底色，壓在連線上仍看得清楚 */}
-      <g
-        strokeWidth={fontSize / 4}
-        strokeLinejoin="round"
-        className="stroke-sky [paint-order:stroke]"
-      >
-        {labels.map(({ id, text, x, y, anchor, kind, pivot = { x, y } }) => (
-          <text
-            key={id}
-            x={x}
-            y={y}
-            dy="0.36em"
-            textAnchor={anchor}
-            style={isTurning ? getUprightStyle(pivot) : undefined}
-            className={cn(
-              "fill-foreground",
-              (kind === "track" || kind === "body") && "font-bold",
-              kind === "constellation" && "fill-muted-foreground",
-            )}
-          >
-            {text}
-          </text>
-        ))}
-      </g>
+      <PlacedTexts labels={labels} fontSize={fontSize} isTurning={isTurning} />
+    </g>
+  );
+}
+
+/** 已經排好位置的名稱；文字外圍描一圈底色，壓在連線上仍看得清楚 */
+export function PlacedTexts({
+  labels,
+  fontSize,
+  isTurning = false,
+}: {
+  labels: PlacedLabel[];
+  fontSize: number;
+  isTurning?: boolean;
+}) {
+  return (
+    <g
+      strokeWidth={fontSize / 4}
+      strokeLinejoin="round"
+      className="stroke-sky [paint-order:stroke]"
+    >
+      {labels.map(({ id, text, x, y, anchor, kind, pivot = { x, y } }) => (
+        <text
+          key={id}
+          x={x}
+          y={y}
+          dy="0.36em"
+          textAnchor={anchor}
+          style={isTurning ? getUprightStyle(pivot) : undefined}
+          className={cn(
+            "fill-foreground",
+            (kind === "track" || kind === "body") && "font-bold",
+            kind === "constellation" && "fill-muted-foreground",
+          )}
+        >
+          {text}
+        </text>
+      ))}
     </g>
   );
 }

@@ -3,7 +3,7 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import type { PlanetId } from "@/lib/astronomy/planets.server";
 
 // 半徑只表示大致的大小順序，顏色取自肉眼或望遠鏡看到的色調，亮色與暗色主題都看得清楚
-const DISCS: Record<PlanetId, { radius: number; className: string }> = {
+export const PLANET_DISCS: Record<PlanetId, { radius: number; className: string }> = {
   mercury: { radius: 4, className: "fill-[oklch(0.62_0.02_80)]" },
   venus: { radius: 6.5, className: "fill-[oklch(0.8_0.09_90)]" },
   mars: { radius: 5, className: "fill-[oklch(0.62_0.16_38)]" },
@@ -15,7 +15,7 @@ const DISCS: Record<PlanetId, { radius: number; className: string }> = {
 
 /** 行星的小圓盤，木星有雲帶、土星有環；純裝飾，名稱另以文字說明 */
 export function PlanetGlyph({ id, className }: { id: PlanetId; className?: string }) {
-  const disc = DISCS[id];
+  const disc = PLANET_DISCS[id];
 
   return (
     <svg viewBox="-12 -12 24 24" aria-hidden className={cn("shrink-0", className)}>

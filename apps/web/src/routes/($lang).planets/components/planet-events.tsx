@@ -10,8 +10,7 @@ import type { UpcomingPlanetEvent } from "@/lib/astronomy/planet-events.server";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
 import { formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
-
-import { getPositionText, type PlanetsText } from "../planet-text";
+import { getPositionText, type PlanetsText } from "@/lib/planet-text";
 
 // 滿月的平均視直徑（度）
 const FULL_MOON_DIAMETER = 0.5;

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { AdjacentLinks } from "@/components/adjacent-links";
 import { CityPicker } from "@/components/city-picker";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import {
@@ -10,6 +11,7 @@ import {
   getOrbitSamples,
 } from "@/lib/astronomy/mars.server";
 import { resolveCity } from "@/lib/cities";
+import { getPlanetPath } from "@/lib/planet-path";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
@@ -90,7 +92,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 }
 
 export default function Mars({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation("mars");
+  const { t } = useTranslation(["mars", "sky", "common"]);
   const { city, status, viewing, nights, oppositions, recentWindow, launchWindows, orbit } =
     loaderData;
   const [nextOpposition] = oppositions;
@@ -129,6 +131,19 @@ export default function Mars({ loaderData }: Route.ComponentProps) {
       <MarsCalculator />
       <MarsClock now={orbit.now} />
       <MarsFaq />
+      <AdjacentLinks
+        label={t("common:adjacentPlanets.label")}
+        previous={{
+          path: getPlanetPath("venus"),
+          label: t("common:adjacentPlanets.previous"),
+          name: t("sky:planets.venus"),
+        }}
+        next={{
+          path: getPlanetPath("jupiter"),
+          label: t("common:adjacentPlanets.next"),
+          name: t("sky:planets.jupiter"),
+        }}
+      />
       <MarsSources />
     </div>
   );

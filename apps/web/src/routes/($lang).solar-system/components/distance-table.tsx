@@ -1,9 +1,12 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
+import type { PlanetId } from "@/lib/astronomy/planets.server";
 import { getPlanetPositions } from "@/lib/astronomy/solar-system";
+import { getPlanetPath } from "@/lib/planet-path";
 
 import { formatLightTime, getDistanceValues } from "../format-solar-system";
 import { getNoon } from "../solar-system-date";
@@ -11,7 +14,7 @@ import { getNoon } from "../solar-system-date";
 /** 七顆行星在 day 那天與地球、太陽的距離；播放時每個影格都會重畫頁面，日期不變就不必重算 */
 export const DistanceTable = memo(function DistanceTable({ day }: { day: number }) {
   const { t } = useTranslation("solar-system");
-  const { locale } = useLocale();
+  const { locale, toLocalizedPath } = useLocale();
   const planets = getPlanetPositions(getNoon(day)).filter(({ id }) => id !== "earth");
 
   return (
@@ -41,7 +44,12 @@ export const DistanceTable = memo(function DistanceTable({ day }: { day: number 
               className="border-b text-sm *:py-3 *:not-first:text-right *:not-last:pr-2 sm:text-base"
             >
               <th scope="row" className="font-bold">
-                {t(`names.${id}`)}
+                <Link
+                  to={toLocalizedPath(getPlanetPath(id as PlanetId))}
+                  className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                >
+                  {t(`names.${id}`)}
+                </Link>
               </th>
               <td>{t("table.distanceValue", getDistanceValues(earthDistanceAu, locale))}</td>
               <td className="whitespace-nowrap">{formatLightTime(t, lightTimeSeconds)}</td>

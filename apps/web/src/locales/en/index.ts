@@ -27,6 +27,7 @@ import milkyWay from "./milky-way";
 import moon from "./moon";
 import moonLandings from "./moon-landings";
 import moonYear from "./moon-year";
+import planetPages from "./planet-pages";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
@@ -77,6 +78,7 @@ export default {
   moon,
   "moon-landings": moonLandings,
   "moon-year": moonYear,
+  "planet-pages": planetPages,
   planets,
   probes,
   regions,

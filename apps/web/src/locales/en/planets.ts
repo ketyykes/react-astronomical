@@ -42,7 +42,10 @@ export default {
     tau,
     vir,
     cet: "Cetus",
+    crt: "Crater",
     crv: "Corvus",
+    hya: "Hydra",
+    sct: "Scutum",
     sex: "Sextans",
   },
   position: {

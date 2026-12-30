@@ -1,5 +1,5 @@
 import seasonsData from "@/lib/astronomy/planet-seasons.json";
-import type { PlanetNight } from "@/lib/astronomy/planets.server";
+import type { PlanetId, PlanetNight } from "@/lib/astronomy/planets.server";
 import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
@@ -10,7 +10,7 @@ export type SeasonSession = "beforeMidnight" | "afterMidnight";
 /** 連續看得到的第一晚與最後一晚，都是那一晚開始的日期 */
 export type SeasonRange = [first: string, last: string];
 
-export type CitySeasons = Record<NakedEyePlanet, Record<SeasonSession, SeasonRange[]>>;
+export type CitySeasons = Record<PlanetId, Record<SeasonSession, SeasonRange[]>>;
 
 /** 落在查詢範圍內的一段；超出範圍的部分已經截掉 */
 export interface SeasonSpan {
@@ -23,7 +23,8 @@ export interface SeasonSpan {
 }
 
 const SEASONS = seasonsData as unknown as Record<string, CitySeasons>;
-const PLANET_IDS: NakedEyePlanet[] = ["mercury", "venus", "mars", "jupiter", "saturn"];
+// 一年的時間軸只列肉眼行星
+const NAKED_EYE_PLANETS: NakedEyePlanet[] = ["mercury", "venus", "mars", "jupiter", "saturn"];
 /** 資料涵蓋的第一晚與最後一晚 */
 export const FIRST_SEASON_NIGHT = "2026-12-01";
 export const LAST_SEASON_NIGHT = "2035-12-31";
@@ -48,7 +49,7 @@ export function getPlanetSeasons(night: string, city: City) {
   return {
     from: night,
     to,
-    planets: PLANET_IDS.map((id) => ({
+    planets: NAKED_EYE_PLANETS.map((id) => ({
       id,
       beforeMidnight: getSpans(SEASONS[city.id][id].beforeMidnight, night, to),
       afterMidnight: getSpans(SEASONS[city.id][id].afterMidnight, night, to),
@@ -64,7 +65,7 @@ export interface NextSeason {
 }
 
 /** 某一晚看不到時，之後最早看得到的那一晚；資料範圍內沒有時為 null */
-export function getNextSeason(id: NakedEyePlanet, night: string, city: City): NextSeason | null {
+export function getNextSeason(id: PlanetId, night: string, city: City): NextSeason | null {
   if (night < FIRST_SEASON_NIGHT) return null;
   const seasons = SEASONS[city.id][id];
   const [next] = (["beforeMidnight", "afterMidnight"] as const)
@@ -76,11 +77,11 @@ export function getNextSeason(id: NakedEyePlanet, night: string, city: City): Ne
   return next ?? null;
 }
 
-/** 那一晚看不到的肉眼行星，各自下一次看得到的那一晚 */
+/** 那一晚看不到的行星，各自下一次看得到的那一晚 */
 export function getNextSeasons({ planets }: PlanetNight, night: string, city: City) {
-  const seasons: Partial<Record<NakedEyePlanet, NextSeason>> = {};
-  for (const id of PLANET_IDS) {
-    if (planets.find((planet) => planet.id === id)?.isVisible) continue;
+  const seasons: Partial<Record<PlanetId, NextSeason>> = {};
+  for (const { id, isVisible } of planets) {
+    if (isVisible) continue;
     const next = getNextSeason(id, night, city);
     if (next) seasons[id] = next;
   }
