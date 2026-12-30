@@ -1,11 +1,33 @@
 import z from "zod";
 
-import { getNextLaunch, getUpcomingLaunches } from "@/lib/launch-time";
+import { getNextLaunch, getRecentLaunches, getUpcomingLaunches } from "@/lib/launch-time";
 
 // 伺服器與瀏覽器共用
-export const LAUNCHES_URL =
-  "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=30&mode=normal&hide_recent_previous=true";
+const LAUNCHES_URL = "https://ll.thespacedevs.com/2.3.0/launches/";
+const DAY = 86_400_000;
+/** 列出最近幾天的發射結果 */
+export const RECENT_DAYS = 3;
 export const LAUNCHES_CACHE_TTL_MS = 30 * 60_000;
+
+/**
+ * 一次請求包含最近幾天的結果與接下來的發射，不多用來源的額度。
+ * 起點取整天，網址一天只變一次，邊緣快取才有效
+ */
+export function getLaunchesUrl(now: Date): string {
+  const from = new Date(Math.floor(now.getTime() / DAY - RECENT_DAYS) * DAY);
+  const params = new URLSearchParams({
+    limit: "34",
+    mode: "normal",
+    ordering: "net",
+    net__gte: from.toISOString().slice(0, 10),
+  });
+  return `${LAUNCHES_URL}?${params}`;
+}
+
+/** 某次發射的頁面，有直播連結與最新消息；id 是 Launch Library 2 的代號 */
+export function getLaunchPageUrl(id: string): string {
+  return `https://spacelaunchnow.app/launch/${id}`;
+}
 
 export interface Launch {
   id: string;
@@ -79,7 +101,12 @@ export function createLaunchSchedule(data: LaunchData | null, now: Date) {
   if (!data || upcoming.length === 0) {
     return null;
   }
-  return { upcoming, next: getNextLaunch(upcoming, now), updatedAt: data.updatedAt };
+  return {
+    upcoming,
+    next: getNextLaunch(upcoming, now),
+    recent: getRecentLaunches(data.launches, now, RECENT_DAYS),
+    updatedAt: data.updatedAt,
+  };
 }
 
 export type LaunchSchedule = NonNullable<ReturnType<typeof createLaunchSchedule>>;

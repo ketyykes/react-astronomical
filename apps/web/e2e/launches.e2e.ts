@@ -22,11 +22,10 @@ function getText(html: string) {
 
 test("launch_page_answers_next_launch", async ({ request, baseURL }) => {
   const html = await getHtml(request, "/launches");
-  // 剛發射完的項目不算下一次
+  // 剛發射完的項目不算下一次，只列在最近的結果
   expect(getText(html)).toMatch(
     /下一次發射是 \d{1,2}月\d{1,2}日 17:44（台北時間），Vega-C 火箭從法屬圭亞那太空中心發射，執行 IRIDE 1 任務。/,
   );
-  expect(html).not.toContain("Already Launched");
   expect(html).toContain('<span lang="en">IRIDE 1</span>');
   expect(html).toContain(`<link rel="canonical" href="${baseURL}/launches"/>`);
   expect(html).toContain('"@type":"BreadcrumbList"');
@@ -54,7 +53,7 @@ test("launch_list_items_are_complete", async ({ page }) => {
     ],
     [
       /\d{1,2}月\d{1,2}日\s*約 22 時/,
-      "SatNet LEO Group TBD?",
+      "SatNet LEO Group（編號尚未公布）",
       "Long March 12",
       "China Aerospace Science and Technology Corporation",
       "中國文昌發射場",
@@ -109,9 +108,37 @@ test("launch_list_items_are_complete", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test("countdown_follows_the_answer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/launches");
+  await expect(page.getByRole("link", { name: /^看這次發射的直播/ })).toHaveAttribute(
+    "href",
+    "https://spacelaunchnow.app/launch/next",
+  );
+  // 倒數在手機的第一個畫面，英文的任務說明收合在後面
+  await expect(page.getByTestId("countdown-seconds")).toBeInViewport();
+  expect((await page.getByRole("heading", { level: 2 }).allTextContents()).slice(0, 5)).toEqual([
+    "發射倒數",
+    "這次發射的細節",
+    "最近 3 天的發射結果",
+    "後續發射",
+    "台灣的衛星什麼時候發射？",
+  ]);
+});
+
+test("recent_results_are_listed", async ({ page }) => {
+  await page.goto("/launches");
+  const items = page.getByRole("region", { name: "最近 3 天的發射結果" }).getByRole("listitem");
+  await expect(items).toHaveCount(1);
+  for (const text of ["Already Launched", "Electron", "紐西蘭瑪希亞半島發射場", "成功"]) {
+    await expect(items).toContainText(text);
+  }
+});
+
 test("launch_facts_wrap_long_text", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/launches");
+  await page.getByText("任務說明（英文原文）").click();
 
   // 來源的任務說明可能含有沒有斷點的長網址
   await expect(page.getByText(/https:\/\/example\.com\/a+/)).toBeVisible();

@@ -1,8 +1,8 @@
 import { createCachedLoader } from "@/lib/cached-source";
 import {
   createLaunchSchedule,
+  getLaunchesUrl,
   LAUNCHES_CACHE_TTL_MS,
-  LAUNCHES_URL,
   parseLaunches,
   type LaunchData,
 } from "@/lib/launches";
@@ -11,9 +11,10 @@ const FETCH_TIMEOUT_MS = 10_000;
 
 async function fetchLaunches(now: Date): Promise<LaunchData> {
   // 不加自訂標頭，否則會觸發 CORS 預檢
-  const response = await fetch(LAUNCHES_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const url = getLaunchesUrl(now);
+  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!response.ok) {
-    throw new Error(`Source responded with ${response.status}: ${LAUNCHES_URL}`);
+    throw new Error(`Source responded with ${response.status}: ${url}`);
   }
   return { launches: parseLaunches(await response.json()), updatedAt: now };
 }

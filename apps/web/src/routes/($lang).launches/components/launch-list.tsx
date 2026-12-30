@@ -6,24 +6,26 @@ import type { City } from "@/lib/cities";
 import { formatMonth } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
 import type { Launch } from "@/lib/launches";
+import { carriesTaiwanSatellite } from "@/lib/taiwan-satellite";
 
 import { groupLaunches } from "../launch-groups";
 import { formatLaunchTime, getOrbitName, getSiteName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";
+import { MissionName } from "./mission-name";
 
 export function LaunchList({ launches, city }: { launches: Launch[]; city: City }) {
   const { t } = useTranslation(["launches", "cities"]);
 
   return (
     <ContentSection title={t("list.title")} note={t("list.note", { city: t(`cities:${city.id}`) })}>
+      <p className="mb-8 text-sm leading-relaxed text-pretty text-muted-foreground">
+        {t("list.statusNote")}
+      </p>
       <div className="space-y-10">
         {groupLaunches(launches, city.timeZone).map((group) => (
           <LaunchGroup key={group[0].id} launches={group} city={city} />
         ))}
       </div>
-      <p className="mt-6 text-sm leading-relaxed text-pretty text-muted-foreground">
-        {t("list.statusNote")}
-      </p>
     </ContentSection>
   );
 }
@@ -49,7 +51,7 @@ function LaunchGroup({ launches, city }: { launches: Launch[]; city: City }) {
   return (
     <div>
       <h3 className="border-b border-foreground pb-2 text-lg font-bold tabular-nums">{title}</h3>
-      <ul className="grid grid-cols-[6.5rem_1fr] gap-x-3 sm:grid-cols-[7rem_1fr_auto] sm:gap-x-6">
+      <ul className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-x-6">
         {launches.map((launch) => (
           <LaunchRow key={launch.id} launch={launch} city={city} />
         ))}
@@ -71,7 +73,7 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
       </p>
       <div className="min-w-0 space-y-1 wrap-anywhere">
         <p className="font-bold text-pretty">
-          {mission ? <span lang="en">{mission}</span> : t("list.unknownMission")}
+          {mission ? <MissionName mission={mission} /> : t("list.unknownMission")}
         </p>
         <p lang="en" className="flex flex-wrap gap-x-4 text-sm">
           <span>{rocket} </span>
@@ -81,6 +83,7 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
           <span>{getSiteName(t, location)} </span>
           {orbit && <span>{getOrbitName(t, orbit)}</span>}
         </p>
+        {carriesTaiwanSatellite(launch) && <p className="text-sm">{t("list.taiwan")}</p>}
       </div>
       <p className="col-start-2 mt-2 text-sm sm:col-start-3 sm:mt-0.5 sm:min-w-24">
         <LaunchStatus status={status} />

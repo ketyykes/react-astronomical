@@ -69,6 +69,14 @@ export function getUpcomingLaunches(launches: Launch[], now: Date): Launch[] {
     .sort((a, b) => getPeriodEnd(a) - getPeriodEnd(b));
 }
 
+/** 最近 days 天內已有結果的發射，由近到遠 */
+export function getRecentLaunches(launches: Launch[], now: Date, days: number): Launch[] {
+  const from = now.getTime() - days * 24 * HOUR_MS;
+  return launches
+    .filter(({ status, net }) => COMPLETED_STATUSES.has(status) && net.getTime() >= from)
+    .sort((a, b) => b.net.getTime() - a.net.getTime());
+}
+
 export function getNextLaunch(launches: Launch[], now: Date): Launch | null {
   // 飛行中代表已經升空，不算下一次發射；只確定月、季、年的項目無法判斷先後，也略過
   const next = getUpcomingLaunches(launches, now).find(

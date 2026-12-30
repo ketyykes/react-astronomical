@@ -3,15 +3,18 @@ import z from "zod";
 import { commonInput, defineResource, timeSchema } from "@/lib/agent/define-resource.server";
 import { toLocalIso } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
-import { LAUNCHES_URL } from "@/lib/launches";
+import { getLaunchPageUrl } from "@/lib/launches";
 import { getLaunchSchedule } from "@/lib/launches.server";
+
+// 給使用者直接查詢的網址，不含會隨日期改變的條件
+const UPCOMING_URL = "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=30&mode=normal";
 
 export const launches = defineResource({
   slug: "launches",
   toolName: "get_rocket_launches",
   title: "Rocket launch schedule",
   description:
-    "Upcoming rocket launches worldwide with time, rocket, mission, provider and launch site. Use it for the next launch or upcoming launches. Schedules change often, so state updatedAt and check timePrecision before giving a time.",
+    "Upcoming rocket launches worldwide with time, rocket, mission, provider and launch site. Also has the results of launches in the last 3 days. Use it for the next launch, upcoming launches or whether a recent launch succeeded. Schedules change often, so state updatedAt and check timePrecision before giving a time.",
   input: commonInput,
   output: z.object({
     updatedAt: timeSchema.describe("When the schedule was retrieved from the source"),
@@ -33,6 +36,7 @@ export const launches = defineResource({
             "Planned liftoff, meaningful only down to timePrecision; the rest is filler. In local time if timePrecision is exact or hour, otherwise in UTC because only the UTC date is known",
           ),
           timePrecision: z.enum(["exact", "hour", "date", "month", "quarter", "year"]),
+          pageUrl: z.url().describe("Page with webcast links and the latest news for this launch"),
           status: z
             .string()
             .describe(
@@ -41,9 +45,23 @@ export const launches = defineResource({
         }),
       )
       .describe("In time order; launches in flight are included"),
+    recentLaunches: z
+      .array(
+        z.object({
+          id: z.string(),
+          rocket: z.string(),
+          mission: z.string().nullable(),
+          provider: z.string(),
+          location: z.string(),
+          time: timeSchema,
+          pageUrl: z.url(),
+          status: z.enum(["Success", "Partial Failure", "Failure", "Deployed"]),
+        }),
+      )
+      .describe("Launches in the last 3 days with a known result, most recent first"),
   }),
   path: "/launches",
-  queryHint: `The source limits requests per IP address, so you may be able to query it from your own network now: ${LAUNCHES_URL}`,
+  queryHint: `The source limits requests per IP address, so you may be able to query it from your own network now: ${UPCOMING_URL}`,
   sources: [{ name: "Launch Library 2 by The Space Devs", url: "https://thespacedevs.com/llapi" }],
   async load() {
     const schedule = await getLaunchSchedule(new Date());
@@ -62,8 +80,21 @@ export const launches = defineResource({
           // 只確定到日期時維持世界時，換算後日期可能會變
           time: hasTime ? net.toISOString() : toLocalIso(net, "UTC"),
           timePrecision,
+          pageUrl: getLaunchPageUrl(launch.id),
         };
       }),
+      recentLaunches: schedule.recent.map(
+        ({ id, rocket, mission, provider, location, net, status }) => ({
+          id,
+          rocket,
+          mission,
+          provider,
+          location,
+          time: net.toISOString(),
+          pageUrl: getLaunchPageUrl(id),
+          status: status as "Success" | "Partial Failure" | "Failure" | "Deployed",
+        }),
+      ),
     };
   },
 });

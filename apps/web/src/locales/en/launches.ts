@@ -7,6 +7,7 @@ export default {
       "The date, time, rocket, mission and launch site of the next rocket launch, plus upcoming launches around the world. See times in Taipei, Tokyo, London, New York and other cities, with unconfirmed dates clearly marked.",
   },
   title: "Rocket launch schedule",
+  cityLabel: "Show times for",
   time: {
     exact: "{{date}} at {{time}} ({{city}} time)",
     hour: "{{date}} around {{hour}}:00 ({{city}} time)",
@@ -20,6 +21,7 @@ export default {
     next: "The next launch is {{rocket}} on {{when}}, lifting off from {{site}}, with the <original>{{mission}}</original> mission.",
     nextWithoutMission:
       "The next launch is {{rocket}} on {{when}}, lifting off from {{site}}. Its mission has not been announced.",
+    watch: "Webcast and latest news for this launch (Space Launch Now)",
     undetermined:
       "None of the upcoming launches has a firm date yet. So far only an approximate month, quarter or year is known.",
     loading: "Fetching launch data directly from your browser",
@@ -43,16 +45,23 @@ export default {
       "The scheduled launch time has arrived. The status here may take a while to show the result or a delay.",
   },
   facts: {
+    title: "About this launch",
     status: "Status",
     provider: "Operator",
     orbit: "Orbit",
-    description: "About the mission",
+    description: "Mission description",
     unknown: "Not announced",
+  },
+  recent: {
+    title: "Results from the last {{count}} days",
+    note: "Times are local to {{city}}. For earlier results, see the data source.",
   },
   list: {
     title: "Later launches",
     note: "Times are local to {{city}}. Where the time is not set, the date is the UTC date given by the source and may still change.",
     unknownMission: "Mission not announced",
+    unnumbered: " (number not announced)",
+    taiwan: "Carries Taiwan’s FS-8B satellite.",
     statusNote:
       "“Go” means the time is confirmed by official or reliable sources. “To be confirmed” means the date is fairly certain but awaits official confirmation. “To be determined” means the date is only an estimate.",
   },
@@ -62,6 +71,10 @@ export default {
     TBD: "To be determined",
     Hold: "On hold",
     "In Flight": "In flight",
+    Success: "Success",
+    Deployed: "Success",
+    "Partial Failure": "Partial failure",
+    Failure: "Failure",
   },
   orbits: {
     LEO: "Low Earth orbit",
@@ -105,6 +118,19 @@ export default {
     "Vostochny Cosmodrome": "Vostochny Cosmodrome, Russia",
     "Andøya Spaceport": "Andøya Spaceport, Norway",
     "SaxaVord Spaceport": "SaxaVord Spaceport, Scotland",
+    "Bowen Orbital Spaceport": "Bowen Orbital Spaceport, Australia",
+  },
+  taiwan: {
+    title: "When is Taiwan's next satellite launch?",
+    scheduled:
+      "Next is FS-8B, the second FORMOSAT-8 satellite, on SpaceX's Transporter-19 rideshare mission. It is currently planned for {{date}}, {{time}}.",
+    launched:
+      "FS-8B, the second FORMOSAT-8 satellite, was launched on SpaceX's Transporter-19 rideshare mission on {{date}}, {{time}}. Result for the rocket: {{status}}.",
+    target:
+      "Next is FS-8B, the second FORMOSAT-8 satellite, on SpaceX's Transporter-19 rideshare mission. The Taiwan Space Agency is aiming for February 2027.",
+    past: "FS-8B, the second FORMOSAT-8 satellite, was planned for February 2027. See the Taiwan Space Agency for the latest news.",
+    program:
+      "FORMOSAT-8 satellites photograph the ground from space. <cna>There will be 8 of them, all in orbit by 2031 according to the plan</cna>. The first, named after the filmmaker Chi Po-lin, <focus>was launched on November 29, 2025, and the third could fly on a Vega-C rocket in the first quarter of 2028</focus>. For the latest news, see the <tasa>Taiwan Space Agency</tasa>.",
   },
   faq: {
     title: "Common questions",

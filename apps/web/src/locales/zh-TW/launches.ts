@@ -5,6 +5,7 @@ export default {
       "下一次火箭發射的日期與時刻、火箭、任務和發射場，以及全球接下來的發射清單。可換算成台北、香港、東京、倫敦、紐約等城市的當地時間，還沒確定的時間會特別標明。",
   },
   title: "火箭發射時程",
+  cityLabel: "顯示哪個城市的時間",
   time: {
     // 依時間精度分別用在開頭的句子與清單
     exact: "{{date}} {{time}}（{{city}}時間）",
@@ -18,6 +19,7 @@ export default {
   answer: {
     next: "下一次發射是 {{when}}，{{rocket}} 火箭從{{site}}發射，執行 <original>{{mission}}</original> 任務。",
     nextWithoutMission: "下一次發射是 {{when}}，{{rocket}} 火箭從{{site}}發射，任務內容尚未公布。",
+    watch: "看這次發射的直播與最新消息（Space Launch Now，英文）",
     undetermined: "近期發射的時間都還沒確定，目前只知道大約的月份、季度或年份。",
     loading: "正在從你的瀏覽器直接取得發射資料",
     missing:
@@ -40,18 +42,26 @@ export default {
     arrived: "已到預定發射時間。發射結果或延期消息，這裡的狀態可能稍後才更新。",
   },
   facts: {
+    title: "這次發射的細節",
     status: "狀態",
     provider: "營運單位",
     orbit: "軌道",
     description: "任務說明（英文原文）",
     unknown: "未公布",
   },
+  recent: {
+    title: "最近 {{count}} 天的發射結果",
+    note: "時刻是{{city}}當地時間。更早的結果可以到資料來源查。",
+  },
   list: {
     title: "後續發射",
     note: "時刻是{{city}}當地時間。標示「時間未定」的項目，日期是來源提供的世界時日期，之後可能再改。",
     unknownMission: "任務未公布",
+    // 接在任務名稱後面
+    unnumbered: "（編號尚未公布）",
+    taiwan: "台灣的福衛八號第二顆衛星搭這一次。",
     statusNote:
-      "「確認發射」表示時間已由官方或可靠來源確認，「待確認」表示日期大致確定、等待官方確認，「未定」表示日期只是估計。",
+      "狀態的意思：「確認發射」表示時間已由官方或可靠來源確認，「待確認」表示日期大致確定、等待官方確認，「未定」表示日期只是估計。",
   },
   // 鍵值是 Launch Library 2 的狀態與軌道縮寫，清單以外的顯示原文
   status: {
@@ -60,6 +70,10 @@ export default {
     TBD: "未定",
     Hold: "暫停",
     "In Flight": "飛行中",
+    Success: "成功",
+    Deployed: "成功",
+    "Partial Failure": "部分失敗",
+    Failure: "失敗",
   },
   orbits: {
     LEO: "近地軌道",
@@ -104,6 +118,19 @@ export default {
     "Vostochny Cosmodrome": "俄羅斯東方太空發射場",
     "Andøya Spaceport": "挪威安多亞太空港",
     "SaxaVord Spaceport": "英國薩克薩沃德太空港",
+    "Bowen Orbital Spaceport": "澳洲鮑恩軌道太空港",
+  },
+  taiwan: {
+    title: "台灣的衛星什麼時候發射？",
+    scheduled:
+      "下一顆是福衛八號的第二顆（FS-8B），搭 SpaceX 的 Transporter-19 共乘任務，目前排在 {{date}}，{{time}}。",
+    launched:
+      "福衛八號的第二顆（FS-8B）搭 SpaceX 的 Transporter-19 共乘任務，已經在 {{date}} {{time}} 發射，火箭的結果是{{status}}。",
+    target:
+      "下一顆是福衛八號的第二顆（FS-8B），搭 SpaceX 的 Transporter-19 共乘任務，國家太空中心的目標是 2027 年 2 月。",
+    past: "福衛八號的第二顆（FS-8B）原本的目標是 2027 年 2 月發射，最新消息請看國家太空中心。",
+    program:
+      "福衛八號是從太空拍攝地面的衛星，<cna>一共 8 顆，預計 2031 年全部升空</cna>。第一顆是以導演齊柏林為名的衛星，<focus>2025 年 11 月 29 日發射；第三顆最快 2028 年第一季搭 Vega-C 火箭升空</focus>。最新消息看<tasa>國家太空中心</tasa>。",
   },
   faq: {
     title: "常見問題",

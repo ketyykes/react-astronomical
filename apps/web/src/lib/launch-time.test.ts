@@ -4,6 +4,7 @@ import {
   getCountdownTarget,
   getLaunchTimePrecision,
   getNextLaunch,
+  getRecentLaunches,
   getUpcomingLaunches,
 } from "./launch-time";
 import type { Launch } from "./launches";
@@ -141,4 +142,18 @@ describe("占位日期", () => {
       "year",
     ]);
   });
+});
+
+test("recent_results_are_separated", () => {
+  const launches = [
+    createLaunch("old", "2027-01-12T11:00:00Z", "MIN", "Success"),
+    createLaunch("failure", "2027-01-13T12:00:00Z", "MIN", "Failure"),
+    createLaunch("success", "2027-01-15T11:50:00Z", "MIN", "Success"),
+    // 時間已過但來源還沒有結果
+    createLaunch("waiting", "2027-01-15T11:55:00Z"),
+    createLaunch("next", "2027-01-16T00:00:00Z"),
+  ];
+
+  expect(getIds(getRecentLaunches(launches, NOW, 3))).toEqual(["success", "failure"]);
+  expect(getIds(getUpcomingLaunches(launches, NOW))).toEqual(["waiting", "next"]);
 });
