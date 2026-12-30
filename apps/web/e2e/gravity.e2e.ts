@@ -195,6 +195,30 @@ test("jumpers_land_in_gravity_order", async ({ page }) => {
   await expect(play).toBeDisabled();
 });
 
+test("jump_keeps_real_time_on_slow_devices", async ({ page }) => {
+  await page.goto("/gravity");
+  await startJump(page);
+  // 每格多占用主執行緒 0.2 秒，約每秒 4 格；在頁面裡計時，不受測試程式讀取的快慢影響
+  const seconds = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const start = performance.now();
+        requestAnimationFrame(function slow() {
+          if (!document.querySelector('[aria-disabled="true"]')) {
+            resolve((performance.now() - start) / 1000);
+            return;
+          }
+          const end = performance.now() + 200;
+          while (performance.now() < end);
+          setTimeout(() => requestAnimationFrame(slow), 20);
+        });
+      }),
+  );
+  // 冥王星約 7 秒落地，加上前後各停半秒
+  expect(seconds).toBeGreaterThan(5);
+  expect(seconds).toBeLessThan(10);
+});
+
 test("jump_is_static_with_reduced_motion", async ({ page, browser, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });

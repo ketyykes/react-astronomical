@@ -27,8 +27,12 @@ export function JumpContest() {
   const isPlaying = seconds !== null;
 
   useAnimationFrame(isPlaying, (elapsed) => {
-    const next = (seconds ?? 0) + elapsed / 1000;
-    setSeconds(next < LAST_LANDING + PAUSE ? next : null);
+    // 畫面忙碌時，下一格可能比上一次的更新先到，因此以最新的值累加，才不會漏算時間
+    setSeconds((current) => {
+      if (current === null) return null;
+      const next = current + elapsed / 1000;
+      return next < LAST_LANDING + PAUSE ? next : null;
+    });
   });
 
   return (
