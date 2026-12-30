@@ -66,6 +66,11 @@ test("sky_answers_first", () => {
   expect(evening.sides[4]).toContain("北極星 2");
   expect(evening.html).toContain('href="/constellations/ori"');
 
+  // 月亮很亮時不說最適合看星星
+  expect(render("date=2027-01-22&time=20:00").answer).toBe(
+    "土星和木星在天上，月亮照亮 100%。| 天色全黑，但月光會蓋過比較暗的星星。|",
+  );
+
   // 天色還不夠暗，或已經天亮
   expect(render("date=2027-01-01&time=12:00").answer).toMatch(
     /^太陽還在天上，看不到星星。\| 要到 17:4\d 天色才夠暗，可以把時間往後拉。\|$/,

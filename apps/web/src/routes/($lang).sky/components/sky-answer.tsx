@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
+import { MOON_LIMIT } from "@/lib/astronomy/milky-way";
 import type { SkyFrame } from "@/lib/astronomy/sky-frame";
 import { findDarkness, type SkyView } from "@/lib/astronomy/sky-view";
 import type { City } from "@/lib/cities";
@@ -40,7 +41,10 @@ export function SkyAnswer({
     const moon = isMoonUp
       ? t("answer.moon.up", { percent: Math.round(moonIllumination * 100) })
       : t("answer.moon.down");
-    const details = [t(`answer.light.${light}`)];
+    const isMoonlit = isMoonUp && moonIllumination >= MOON_LIMIT;
+    const details = [
+      t(isMoonlit && light !== "dusk" ? `answer.moonlit.${light}` : `answer.light.${light}`),
+    ];
     if (lowPlanets.length > 0) {
       details.push(
         t("answer.low", { count: lowPlanets.length, planets: formatPlanets(lowPlanets) }),

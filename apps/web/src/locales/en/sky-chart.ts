@@ -36,6 +36,10 @@ export default {
       dark: "It is dark, and most constellations are visible.",
       night: "The sky is fully dark, the best time for stars.",
     },
+    moonlit: {
+      dark: "It is dark, but moonlight hides the fainter stars.",
+      night: "The sky is fully dark, but moonlight hides the fainter stars.",
+    },
     low_one: "{{planets}} is close to the horizon and hard to see.",
     low_other: "{{planets}} are close to the horizon and hard to see.",
     later: "It gets dark enough at {{time}}, so drag the time forward.",
