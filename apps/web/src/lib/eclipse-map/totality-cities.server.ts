@@ -1,3 +1,6 @@
+import { findEclipse } from "@/lib/astronomy/eclipses.server";
+import type { CityId } from "@/lib/cities";
+import { getFullSeconds } from "@/lib/eclipse-format";
 import { getLocalCircumstances } from "@/lib/eclipse-map/besselian";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 
@@ -50,8 +53,25 @@ export interface TotalityCity {
   altitude: number;
 }
 
+/** 也是觀測城市時（雪梨），沿用專頁開頭的長度，同一頁的數字才會相同 */
+function getCityDuration(slug: string, id: TotalityCityId): number | null {
+  const eclipse = findEclipse(slug);
+  const view = eclipse?.type === "solar" ? eclipse.cities[id as CityId] : undefined;
+  return view ? getFullSeconds(view, view) : null;
+}
+
+const cache = new Map<string, TotalityCity[]>();
+
 /** 這次日全食的全食帶裡有哪些城市，依月影經過的順序；只整理了 2027、2028 與 2030 年 */
 export function getTotalityCities(slug: string): TotalityCity[] {
+  const cached = cache.get(slug);
+  if (cached) return cached;
+  const cities = findTotalityCities(slug);
+  cache.set(slug, cities);
+  return cities;
+}
+
+function findTotalityCities(slug: string): TotalityCity[] {
   const map = findEclipseMap(slug);
   if (!map || !(slug in TOTALITY_CITIES)) return [];
 
@@ -64,7 +84,7 @@ export function getTotalityCities(slug: string): TotalityCity[] {
           id,
           timeZone,
           time: new Date(view.peak),
-          durationSeconds: (view.totalEnd! - view.totalBegin!) / 1000,
+          durationSeconds: getCityDuration(slug, id) ?? (view.totalEnd! - view.totalBegin!) / 1000,
           altitude: view.altitude,
         },
       ];

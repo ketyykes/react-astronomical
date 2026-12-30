@@ -3,7 +3,7 @@
 ## 1. 資料
 
 - [x] 1.1 RED: write tests `next_total_eclipse_by_city`, `totality_cities_match_nasa`
-- [x] 1.2 GREEN: 產生各城市 2200 年以前的下一次日全食與日環食；全食帶裡的城市
+- [x] 1.2 GREEN: 產生各城市 2100 年以前的下一次日全食與日環食；全食帶裡的城市
 
 ## 2. 列表頁
 

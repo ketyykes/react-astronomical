@@ -67,18 +67,12 @@ const eclipseSchema = z.object({
 const centralSchema = z
   .object({
     time: timeSchema.describe("Maximum eclipse in the city"),
-    isCertain: z
-      .boolean()
-      .describe(
-        "False if the city is so close to the edge of the path that it depends on Earth's future rotation",
-      ),
     id: z.string().nullable().describe("Id of the eclipse; null after 2050"),
   })
-  .nullable()
-  .describe("Null if there is none before 2200");
+  .nullable();
 
 const toCentral = (eclipse: CentralEclipse | null) =>
-  eclipse && { time: eclipse.time.toISOString(), isCertain: eclipse.isCertain, id: eclipse.slug };
+  eclipse && { time: eclipse.time.toISOString(), id: eclipse.slug };
 
 export function getEclipseName({ type, kind }: EclipseType, lang: Locale): string {
   const { solar, lunar } = resources[lang].eclipses;
@@ -121,7 +115,7 @@ export const eclipses = defineResource({
   toolName: "get_eclipses",
   title: "Solar and lunar eclipses",
   description:
-    "The next solar and lunar eclipse visible from a city, plus every eclipse worldwide in the next 10 years with what that city sees. Also gives the next total and annular solar eclipse that city can see before the year 2200. Use it for eclipse dates, times, coverage and visibility.",
+    "The next solar and lunar eclipse visible from a city, plus every eclipse worldwide in the next 10 years with what that city sees. Also gives the next total and annular solar eclipse that city can see through the year 2100. Use it for eclipse dates, times, coverage and visibility.",
   input: commonInput,
   output: z.object({
     city: citySchema,
@@ -129,8 +123,12 @@ export const eclipses = defineResource({
     nextVisibleLunar: eclipseSchema
       .nullable()
       .describe("Penumbral eclipses are skipped; null if there is none through 2050"),
-    nextTotalSolar: centralSchema.describe("Next total solar eclipse visible as total"),
-    nextAnnularSolar: centralSchema.describe("Next annular solar eclipse visible as annular"),
+    nextTotalSolar: centralSchema.describe(
+      "Next total solar eclipse visible as total; null if there is none through 2100",
+    ),
+    nextAnnularSolar: centralSchema.describe(
+      "Next annular solar eclipse visible as annular; null if there is none through 2100",
+    ),
     upcoming: z.array(eclipseSchema).describe("All eclipses in the next 10 years, in time order"),
   }),
   path: "/eclipses",

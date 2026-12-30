@@ -97,7 +97,7 @@ export default function EclipseDetail({ loaderData }: Route.ComponentProps) {
       <div className="space-y-6 lg:pt-8">
         <div className="space-y-3">
           <Breadcrumbs parent={{ path: "/eclipses", name: t("title") }} current={page.name} />
-          <h1 className="text-4xl break-keep leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance break-keep wrap-anywhere sm:text-5xl sm:leading-tight">
             {/* 窄螢幕放不下時，在日期與類型之間換行 */}
             {page.name.slice(0, -kindName.length)}
             <wbr />

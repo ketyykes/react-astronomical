@@ -6,19 +6,13 @@ import type { City, CityId } from "@/lib/cities";
 interface CentralEclipseRecord {
   kind: "total" | "annular";
   time: string;
-  // 城市在全食帶或環食帶的界線附近、要看地球自轉的快慢才能確定時為 false
-  isCertain: boolean;
 }
 
 export interface CentralEclipse {
   time: Date;
-  isCertain: boolean;
   // 專頁的代稱；超出日月食資料的年份時為 null
   slug: string | null;
 }
-
-/** 資料推算到這一年年初 */
-export const CENTRAL_ECLIPSE_LIMIT = 2200;
 
 /** 2070 年 4 月 11 日鵝鑾鼻與蘭嶼看得到日全食，台灣各城市看到的遮蔽比例；時刻是鵝鑾鼻的食甚 */
 export const TAIWAN_TOTAL_ECLIPSE = {
@@ -35,26 +29,28 @@ export const TAIWAN_TOTAL_ECLIPSE = {
 };
 
 const DAY = 86_400_000;
+// 食甚到復圓最多約 1.5 小時，結束之前仍列為下一次
+const MAX_AFTER_PEAK = 2 * 3_600_000;
 const records = data as Record<CityId, CentralEclipseRecord[]>;
 
 function findNext(now: Date, city: City, kind: "total" | "annular"): CentralEclipse | null {
   const record = records[city.id].find(
-    (item) => item.kind === kind && Date.parse(item.time) > now.getTime(),
+    (item) => item.kind === kind && Date.parse(item.time) + MAX_AFTER_PEAK > now.getTime(),
   );
   if (!record) return null;
   const time = new Date(record.time);
   const eclipse = getAllEclipses().find(
     ({ type, peak }) => type === "solar" && Math.abs(Date.parse(peak) - time.getTime()) < DAY,
   );
-  return { time, isCertain: record.isCertain, slug: eclipse?.slug ?? null };
+  return { time, slug: eclipse?.slug ?? null };
 }
 
-/** 所選城市下一次看得到的日全食與日環食，2200 年以前沒有時為 null */
+/** 所選城市下一次看得到的日全食與日環食，2100 年以前沒有時為 null */
 export function getNextCentralEclipses(now: Date, city: City) {
   return {
     total: findNext(now, city, "total"),
     annular: findNext(now, city, "annular"),
-    // 台灣的城市都看不到 2200 年以前的日全食，另外說明最近的一次
+    // 台灣的城市都看不到 2100 年以前的日全食，另外說明最近的一次
     taiwanObscuration: TAIWAN_TOTAL_ECLIPSE.obscurations[city.id] ?? null,
   };
 }

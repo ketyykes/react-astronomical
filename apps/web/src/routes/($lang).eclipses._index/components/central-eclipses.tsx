@@ -9,7 +9,7 @@ import type { City } from "@/lib/cities";
 import { getPercent } from "@/lib/eclipse-format";
 import { formatFullDate } from "@/lib/format-time";
 
-/** 所選城市什麼時候看得到日全食與日環食；推算到 2200 年為止，沒有時直接說沒有 */
+/** 所選城市什麼時候看得到日全食與日環食；推算到 2100 年為止，沒有時直接說沒有 */
 export function CentralEclipses({
   total,
   annular,
@@ -28,11 +28,15 @@ export function CentralEclipses({
   return (
     <ContentSection title={t("central.title", { city: cityName })} note={t("central.note")}>
       <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
-        <CentralAnswer kind="total" eclipse={total} city={city} />
+        {total || annular ? (
+          <CentralAnswer kind="total" eclipse={total} city={city} />
+        ) : (
+          <p>{t("central.none.both", { city: cityName })}</p>
+        )}
         {taiwanObscuration !== null && (
           <p>{t("central.taiwan", { city: cityName, percent: getPercent(taiwanObscuration) })}</p>
         )}
-        <CentralAnswer kind="annular" eclipse={annular} city={city} />
+        {(total || annular) && <CentralAnswer kind="annular" eclipse={annular} city={city} />}
       </div>
     </ContentSection>
   );
@@ -53,9 +57,8 @@ function CentralAnswer({
   const cityName = t(`cities:${city.id}`);
   if (!eclipse) return <p>{t(`central.none.${kind}`, { city: cityName })}</p>;
 
-  const { time, isCertain, slug } = eclipse;
+  const { time, slug } = eclipse;
   const date = formatFullDate(time, locale, city.timeZone);
-  if (!isCertain) return <p>{t(`central.edge.${kind}`, { city: cityName, date })}</p>;
 
   return (
     <p>
