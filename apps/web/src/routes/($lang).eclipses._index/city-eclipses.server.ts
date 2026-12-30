@@ -1,5 +1,9 @@
 import type { Locale } from "@/i18n/config";
-import type { LunarEclipseKind, SolarEclipseKind } from "@/lib/astronomy/eclipse-catalog-builder";
+import type {
+  LunarEclipse,
+  LunarEclipseKind,
+  SolarEclipseKind,
+} from "@/lib/astronomy/eclipse-catalog-builder";
 import { getVisibleLunarObscuration } from "@/lib/astronomy/eclipse-simulation.server";
 import {
   getAllEclipses,
@@ -88,8 +92,10 @@ function getNextSolar(now: Date, cityId: CityId): NextSolarEclipse | null {
   };
 }
 
-function getNextLunar(now: Date, cityId: CityId): NextLunarEclipse | null {
-  const eclipse = getNextVisibleLunarEclipse(now, cityId);
+function toNextLunar(
+  eclipse: LunarEclipse | undefined | null,
+  cityId: CityId,
+): NextLunarEclipse | null {
   const view = eclipse?.cities[cityId];
   if (!eclipse || !view) {
     return null;
@@ -126,9 +132,23 @@ function getNextLunar(now: Date, cityId: CityId): NextLunarEclipse | null {
   };
 }
 
-/** 所選城市下一次看得到的日食與月食（不含半影月食），資料範圍內沒有時為 null */
+/** 所選城市下一次看得到全食階段的月全食，也就是血月；整段或一部分都算 */
+function getNextBloodMoon(now: Date, cityId: CityId): NextLunarEclipse | null {
+  for (const eclipse of getAllEclipses()) {
+    if (eclipse.type !== "lunar" || eclipse.kind !== "total") continue;
+    const next = toNextLunar(eclipse, cityId);
+    if (next && next.fullSeconds > 0 && next.visibleEnd > now) return next;
+  }
+  return null;
+}
+
+/** 所選城市下一次看得到的日食、月食（不含半影月食）與月全食，資料範圍內沒有時為 null */
 export function getNextEclipses(now: Date, city: City) {
-  return { solar: getNextSolar(now, city.id), lunar: getNextLunar(now, city.id) };
+  return {
+    solar: getNextSolar(now, city.id),
+    lunar: toNextLunar(getNextVisibleLunarEclipse(now, city.id), city.id),
+    bloodMoon: getNextBloodMoon(now, city.id),
+  };
 }
 
 export interface NextTotalEclipse {
