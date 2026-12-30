@@ -14,12 +14,15 @@ const AGENCIES = {
   beagle: "Beagle 2 consortium / European Space Agency",
 } as const;
 
+// 軌道影像沒有找到登陸器，只有當年公布或推估的位置
+const APPROXIMATE_IDS = new Set(["luna-9", "luna-13", "mars-3"]);
+
 export const landingSites = defineResource({
   slug: "landing-sites",
   toolName: "get_landing_sites",
   title: "Landing sites on the Moon and Mars",
   description:
-    "Every spacecraft that has made a soft landing on the Moon or on Mars, oldest first: name, date, agency, coordinates, place, outcome and current status, with a source. Crashes and failed attempts are not included. Use it for where a mission landed, how many have landed, who has landed people, or which ones still work. The list is checked by hand on dataDate, so later landings may be missing.",
+    "Every spacecraft that has made a soft landing on the Moon or on Mars, oldest first: name, date, agency, coordinates, place, outcome and current status, with the source of the coordinates. Crashes and failed attempts are not included. Use it for where a mission landed, how many have landed, who has landed people, or which ones still work. The list is checked by hand on dataDate, so later landings may be missing.",
   input: commonInput.extend({
     body: z.enum(["moon", "mars"]).default("moon").describe("Which world"),
   }),
@@ -36,15 +39,21 @@ export const landingSites = defineResource({
           isCrewed: z.boolean(),
           latitude: z.number().describe("Degrees, north positive"),
           longitude: z.number().describe("Degrees, east positive, -180 to 180"),
+          isPositionApproximate: z
+            .boolean()
+            .describe(
+              "True if the lander has not been found in orbital images, so the coordinates are only a rough estimate; say so when giving them",
+            ),
           place: z.string(),
           outcome: z
             .enum(["completed", "active", "tipped", "silent"])
             .describe(
-              "completed: mission over; active: still operating on dataDate; tipped: landed but fell over; silent: contact lost almost immediately after landing",
+              "completed: mission over; active: still operating according to the latest report found, see status for its date; tipped: landed but fell over; silent: contact lost almost immediately after landing",
             ),
           summary: z.string(),
           status: z.string(),
           source: z.url().describe("Where the coordinates come from"),
+          statusSource: z.url().nullable().describe("Where the status comes from, if listed"),
         }),
       )
       .describe("Oldest first"),
@@ -54,7 +63,7 @@ export const landingSites = defineResource({
   sources: [
     {
       name: "NASA Space Science Data Coordinated Archive",
-      url: "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html",
+      url: "https://nssdc.gsfc.nasa.gov/",
     },
   ],
   load({ body, lang }) {
@@ -70,11 +79,13 @@ export const landingSites = defineResource({
         isCrewed: mission.isCrewed ?? false,
         latitude: mission.latitude,
         longitude: mission.longitude,
+        isPositionApproximate: APPROXIMATE_IDS.has(mission.id),
         place: mission.place,
         outcome: mission.outcome,
         summary: mission.summary,
         status: mission.status,
         source: mission.source,
+        statusSource: mission.statusSource ?? null,
       })),
     };
   },

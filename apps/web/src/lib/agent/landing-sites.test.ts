@@ -27,6 +27,14 @@ test("landing_sites_list_missions_for_each_body", async () => {
   const mars = await get("landing-sites?body=mars");
   expect(mars.body.data.missions.length).toBeGreaterThan(8);
   expect(mars.body.meta.url).toBe(`${ORIGIN}/mars-landings`);
+  // 只有大略位置的要標示，來源不可只有月球的資料
+  const approximate = [...moon.body.data.missions, ...mars.body.data.missions]
+    .filter(
+      ({ isPositionApproximate }: { isPositionApproximate: boolean }) => isPositionApproximate,
+    )
+    .map(({ id }: { id: string }) => id);
+  expect(approximate).toEqual(["luna-9", "luna-13", "mars-3"]);
+  expect(mars.body.meta.sources[0].url).not.toContain("lunar");
   expect((await get("landing-sites?body=venus")).status).toBe(400);
 });
 

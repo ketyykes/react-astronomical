@@ -82,7 +82,7 @@ export default function SunSpot({ loaderData: details }: Route.ComponentProps) {
               parent={{ path: getSpotPath(selectedDate), name: t("name") }}
               current={name}
             />
-            <h1 className="text-4xl leading-tight font-bold text-balance min-[22.4rem]:break-keep sm:text-5xl sm:leading-tight">
+            <h1 className="text-4xl leading-tight font-bold text-balance min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
               <Trans
                 t={t}
                 i18nKey={`spot.title.${kind}`}

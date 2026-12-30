@@ -48,8 +48,16 @@ export const exoplanets = defineResource({
   input: commonInput,
   output: z.object({
     dataDate: z.iso.date().describe("When the archive was read"),
-    confirmedTotal: z.number(),
-    nearest: z.array(planetSchema).describe("Nearest first"),
+    confirmedTotal: z
+      .number()
+      .describe(
+        "Includes a few planets that some studies doubt but the archive still lists as confirmed",
+      ),
+    nearest: z
+      .array(planetSchema)
+      .describe(
+        "The 10 nearest and any at the same distance as the tenth, nearest first; not a complete list",
+      ),
     similarToEarth: z
       .array(planetSchema)
       .describe(

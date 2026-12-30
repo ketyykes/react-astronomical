@@ -87,7 +87,7 @@ export function DateField({
       </label>
       {/* 最窄的手機放不下時，「今天」換到下一行，日期才不會被月曆圖示蓋住 */}
       <div className="mt-2 flex flex-wrap gap-2">
-        <div className="flex min-w-0 grow basis-60">
+        <div className="flex min-w-0 grow basis-60 max-[20rem]:flex-wrap">
           <Button
             variant="outline"
             aria-label={labels.previous}
@@ -108,7 +108,7 @@ export function DateField({
             value={draft?.date === date ? draft.value : date}
             onChange={(event) => changeDate(event.currentTarget.value)}
             onBlur={() => setDraft(null)}
-            className="-mx-px h-11 min-w-0 flex-1 rounded-none border border-input bg-background px-3 text-base outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="-mx-px h-11 min-w-0 flex-1 rounded-none max-[20rem]:order-first max-[20rem]:mx-0 max-[20rem]:mb-2 max-[20rem]:basis-full border border-input bg-background px-3 text-base outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
           <Button
             variant="outline"
