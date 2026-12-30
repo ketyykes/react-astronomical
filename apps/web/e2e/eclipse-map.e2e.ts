@@ -107,7 +107,8 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   }).toPass();
   await expect(result).toHaveAttribute("aria-live", "polite");
   await expect(result).toContainText(/北緯 25\.\d 度、東經 33\.\d 度/);
-  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText("10:07");
+  // 點到的位置差一個像素，時刻會差幾秒
+  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText(/10:0[67]/);
 
   // 方向鍵每次 1 度，按住 Shift 為 5 度
   await marker.focus();
