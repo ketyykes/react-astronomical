@@ -2,12 +2,21 @@ import z from "zod";
 
 import { commonInput, defineResource, timeSchema } from "@/lib/agent/define-resource.server";
 import { toLocalIso } from "@/lib/format-time";
-import { getLaunchTimePrecision } from "@/lib/launch-time";
-import { getLaunchPageUrl } from "@/lib/launches";
+import { getLaunchTimePrecision, hasResult } from "@/lib/launch-time";
+import { getLaunchPageUrl, type Launch } from "@/lib/launches";
 import { getLaunchSchedule } from "@/lib/launches.server";
 
-// 給使用者直接查詢的網址，不含會隨日期改變的條件
+// 給使用者直接查詢的網址，不含會隨日期改變的條件；預設也包含最近 24 小時的發射
 const UPCOMING_URL = "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=30&mode=normal";
+
+type LaunchResult = "Success" | "Partial Failure" | "Failure" | "Deployed";
+
+function getTime({ net, precision }: Pick<Launch, "net" | "precision">) {
+  const timePrecision = getLaunchTimePrecision(precision);
+  const hasTime = timePrecision === "exact" || timePrecision === "hour";
+  // 只確定到日期時維持世界時，換算後日期可能會變
+  return { time: hasTime ? net.toISOString() : toLocalIso(net, "UTC"), timePrecision };
+}
 
 export const launches = defineResource({
   slug: "launches",
@@ -36,7 +45,11 @@ export const launches = defineResource({
             "Planned liftoff, meaningful only down to timePrecision; the rest is filler. In local time if timePrecision is exact or hour, otherwise in UTC because only the UTC date is known",
           ),
           timePrecision: z.enum(["exact", "hour", "date", "month", "quarter", "year"]),
-          pageUrl: z.url().describe("Page with webcast links and the latest news for this launch"),
+          pageUrl: z
+            .url()
+            .describe(
+              "Page with the latest news for this launch, and webcast links if there is a public webcast",
+            ),
           status: z
             .string()
             .describe(
@@ -55,10 +68,14 @@ export const launches = defineResource({
           location: z.string(),
           time: timeSchema,
           pageUrl: z.url(),
-          status: z.enum(["Success", "Partial Failure", "Failure", "Deployed"]),
+          timePrecision: z.enum(["exact", "hour", "date", "month", "quarter", "year"]),
+          result: z
+            .enum(["Success", "Partial Failure", "Failure", "Deployed"])
+            .nullable()
+            .describe("Null if the launch time has passed but the source has no result yet"),
         }),
       )
-      .describe("Launches in the last 3 days with a known result, most recent first"),
+      .describe("Launches in the last 3 days, most recent first"),
   }),
   path: "/launches",
   queryHint: `The source limits requests per IP address, so you may be able to query it from your own network now: ${UPCOMING_URL}`,
@@ -72,29 +89,21 @@ export const launches = defineResource({
     return {
       updatedAt: schedule.updatedAt.toISOString(),
       nextLaunchId: schedule.next?.id ?? null,
-      launches: schedule.upcoming.map(({ net, precision, ...launch }) => {
-        const timePrecision = getLaunchTimePrecision(precision);
-        const hasTime = timePrecision === "exact" || timePrecision === "hour";
-        return {
-          ...launch,
-          // 只確定到日期時維持世界時，換算後日期可能會變
-          time: hasTime ? net.toISOString() : toLocalIso(net, "UTC"),
-          timePrecision,
-          pageUrl: getLaunchPageUrl(launch.id),
-        };
-      }),
-      recentLaunches: schedule.recent.map(
-        ({ id, rocket, mission, provider, location, net, status }) => ({
-          id,
-          rocket,
-          mission,
-          provider,
-          location,
-          time: net.toISOString(),
-          pageUrl: getLaunchPageUrl(id),
-          status: status as "Success" | "Partial Failure" | "Failure" | "Deployed",
-        }),
-      ),
+      launches: schedule.upcoming.map(({ net, precision, ...launch }) => ({
+        ...launch,
+        ...getTime({ net, precision }),
+        pageUrl: getLaunchPageUrl(launch.id),
+      })),
+      recentLaunches: schedule.recent.map((launch) => ({
+        id: launch.id,
+        rocket: launch.rocket,
+        mission: launch.mission,
+        provider: launch.provider,
+        location: launch.location,
+        ...getTime(launch),
+        pageUrl: getLaunchPageUrl(launch.id),
+        result: hasResult(launch) ? (launch.status as LaunchResult) : null,
+      })),
     };
   },
 });

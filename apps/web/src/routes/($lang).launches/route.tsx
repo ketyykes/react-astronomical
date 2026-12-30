@@ -7,12 +7,12 @@ import { resolveCity } from "@/lib/cities";
 import { getCountdownTarget } from "@/lib/launch-time";
 import { getLaunchSchedule } from "@/lib/launches.server";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
-import { getTaiwanSatellite } from "@/lib/taiwan-satellite";
 import resources from "@/locales";
+
+import type { Route } from "./+types/route";
 import "@/locales/texts/cities";
 import "@/locales/texts/launches";
 
-import type { Route } from "./+types/route";
 import { LaunchAnswer, MissingLaunches } from "./components/launch-answer";
 import { LaunchCountdown } from "./components/launch-countdown";
 import { LaunchFaq } from "./components/launch-faq";
@@ -21,6 +21,7 @@ import { LaunchSource } from "./components/launch-source";
 import { NextLaunchFacts } from "./components/next-launch-facts";
 import { RecentLaunches } from "./components/recent-launches";
 import { TaiwanSatellites } from "./components/taiwan-satellites";
+import { getTaiwanSatellite } from "./taiwan-satellite";
 import { useLaunchSchedule } from "./use-launch-schedule";
 
 export async function loader({ url }: Route.LoaderArgs) {

@@ -4,20 +4,22 @@ import { ContentSection } from "@/components/content-section";
 import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
-import type { TaiwanSatellite } from "@/lib/taiwan-satellite";
 
-import { formatLaunchTime, getStatusName } from "./format-launch";
+import type { TaiwanSatellite } from "../taiwan-satellite";
+import { formatLaunchMoment, getStatusName } from "./format-launch";
 
 /** 台灣下一顆衛星的發射時間；時間取自同一份發射資料，來源沒有列出時才用公布的目標月份 */
 export function TaiwanSatellites({ satellite, city }: { satellite: TaiwanSatellite; city: City }) {
-  const { t } = useTranslation("launches");
+  const { t } = useTranslation(["launches", "cities"]);
   const { locale } = useLocale();
 
   function getAnswer() {
     if (!("launch" in satellite)) return t(`taiwan.${satellite.kind}`);
     const { kind, launch } = satellite;
-    const { date, time } = formatLaunchTime(t, launch, locale, city.timeZone);
-    return t(`taiwan.${kind}`, { date, time, status: getStatusName(t, launch.status) });
+    return t(`taiwan.${kind}`, {
+      when: formatLaunchMoment(t, launch, locale, city.timeZone, t(`cities:${city.id}`)),
+      status: getStatusName(t, launch.status),
+    });
   }
 
   return (

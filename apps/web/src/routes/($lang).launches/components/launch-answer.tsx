@@ -5,7 +5,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { getLaunchPageUrl, type Launch } from "@/lib/launches";
 
-import { formatNextLaunchTime, getSiteName } from "./format-launch";
+import { formatNextLaunchTime, getSiteName, parseMission } from "./format-launch";
 
 /** 開頭的答案：下一次發射的時間、火箭、發射場與任務；next 為 null 代表近期的時間都還沒確定 */
 export function LaunchAnswer({ next, city }: { next: Launch | null; city: City }) {
@@ -18,11 +18,12 @@ export function LaunchAnswer({ next, city }: { next: Launch | null; city: City }
     );
   }
 
+  const { name, isUnnumbered } = parseMission(next.mission);
   const values = {
     when: formatNextLaunchTime(t, next, locale, city.timeZone, t(`cities:${city.id}`)),
     rocket: next.rocket,
     site: getSiteName(t, next.location),
-    mission: next.mission,
+    mission: name,
   };
 
   return (
@@ -30,10 +31,11 @@ export function LaunchAnswer({ next, city }: { next: Launch | null; city: City }
       <p className="text-lg leading-relaxed wrap-anywhere">
         <Trans
           t={t}
-          i18nKey={next.mission ? "answer.next" : "answer.nextWithoutMission"}
+          i18nKey={name ? "answer.next" : "answer.nextWithoutMission"}
           values={values}
           components={{ original: <span lang="en" /> }}
         />
+        {isUnnumbered && t("answer.unnumbered")}
       </p>
       <p>
         <SourceLink href={getLaunchPageUrl(next.id)}>{t("answer.watch")}</SourceLink>

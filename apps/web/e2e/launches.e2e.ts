@@ -111,7 +111,7 @@ test("launch_list_items_are_complete", async ({ page }) => {
 test("countdown_follows_the_answer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/launches");
-  await expect(page.getByRole("link", { name: /^看這次發射的直播/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /^這次發射的最新消息/ })).toHaveAttribute(
     "href",
     "https://spacelaunchnow.app/launch/next",
   );
@@ -122,7 +122,7 @@ test("countdown_follows_the_answer", async ({ page }) => {
     "這次發射的細節",
     "最近 3 天的發射結果",
     "後續發射",
-    "台灣的衛星什麼時候發射？",
+    "福衛八號第二顆什麼時候發射？",
   ]);
 });
 

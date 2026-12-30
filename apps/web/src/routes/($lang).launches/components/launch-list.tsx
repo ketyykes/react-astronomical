@@ -1,14 +1,15 @@
 import { useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { formatMonth } from "@/lib/format-time";
 import { getLaunchTimePrecision } from "@/lib/launch-time";
-import type { Launch } from "@/lib/launches";
-import { carriesTaiwanSatellite } from "@/lib/taiwan-satellite";
+import { getLaunchPageUrl, type Launch } from "@/lib/launches";
 
 import { groupLaunches } from "../launch-groups";
+import { carriesTaiwanSatellite } from "../taiwan-satellite";
 import { formatLaunchTime, getOrbitName, getSiteName } from "./format-launch";
 import { LaunchStatus } from "./launch-status";
 import { MissionName } from "./mission-name";
@@ -73,7 +74,7 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
       </p>
       <div className="min-w-0 space-y-1 wrap-anywhere">
         <p className="font-bold text-pretty">
-          {mission ? <MissionName mission={mission} /> : t("list.unknownMission")}
+          <MissionName mission={mission} />
         </p>
         <p lang="en" className="flex flex-wrap gap-x-4 text-sm">
           <span>{rocket} </span>
@@ -83,6 +84,11 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
           <span>{getSiteName(t, location)} </span>
           {orbit && <span>{getOrbitName(t, orbit)}</span>}
         </p>
+        {status === "In Flight" && (
+          <p className="text-sm">
+            <SourceLink href={getLaunchPageUrl(launch.id)}>{t("list.follow")}</SourceLink>
+          </p>
+        )}
         {carriesTaiwanSatellite(launch) && <p className="text-sm">{t("list.taiwan")}</p>}
       </div>
       <p className="col-start-2 mt-2 text-sm wrap-anywhere sm:col-start-3 sm:mt-0.5 sm:min-w-24">

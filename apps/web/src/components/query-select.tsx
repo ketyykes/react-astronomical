@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Form, useNavigation, useSearchParams, useSubmit } from "react-router";
 
@@ -27,13 +27,6 @@ export function QuerySelect({
   const otherParams = [...searchParams].filter(([key]) => key !== name && key !== resetParam);
   const selectRef = useRef<HTMLSelectElement>(null);
 
-  // 上一頁、下一頁，或選擇後的換頁被取消時，讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
-  useEffect(() => {
-    if (selectRef.current && !isNavigating) {
-      selectRef.current.value = value;
-    }
-  }, [value, isNavigating]);
-
   function change(selected: string) {
     // 其他控制項剛改變網址、畫面還沒跟上時，表單裡的隱藏欄位是舊的，因此以目前的網址為準
     const params = new URLSearchParams(window.location.search);
@@ -42,6 +35,23 @@ export function QuerySelect({
     // 指定目前的頁面，網址的 # 才不會留下來，換選項後又捲到那裡
     void submit(params, { action: window.location.pathname, preventScrollReset: true });
   }
+
+  const chooseEarly = useEffectEvent(() => {
+    const selected = selectRef.current?.value;
+    if (selected && selected !== value) change(selected);
+  });
+
+  // 程式碼載入完之前選的沒有人處理，這時補上；要在下面的 effect 之前，否則會先被還原
+  useEffect(() => chooseEarly(), []);
+
+  // 上一頁、下一頁，或選擇後的換頁被取消時，讓選單跟著網址；不用 key 重新掛載，避免鍵盤焦點遺失
+  const isMounted = useRef(false);
+  useEffect(() => {
+    if (isMounted.current && selectRef.current && !isNavigating) {
+      selectRef.current.value = value;
+    }
+    isMounted.current = true;
+  }, [value, isNavigating]);
 
   return (
     <Form method="get" className="flex flex-wrap items-center gap-3">

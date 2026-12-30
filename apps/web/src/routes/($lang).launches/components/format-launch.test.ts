@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import resources from "@/locales/all.server";
 
-import { getOrbitName, getSiteName, getStatusName } from "./format-launch";
+import { getOrbitName, getSiteName, getStatusName, parseMission } from "./format-launch";
 
 const i18n = i18next.createInstance();
 await i18n.init({ lng: "zh-TW", resources, interpolation: { escapeValue: false } });
@@ -21,5 +21,19 @@ test("unknown_names_are_shown_verbatim", () => {
     expect(getSiteName(t, original)).toBe(original);
     expect(getStatusName(t, original)).toBe(original);
     expect(getOrbitName(t, original)).toBe(original);
+  }
+});
+
+test("unnumbered_missions_are_cleaned", () => {
+  expect(parseMission("SatNet LEO Group TBD?")).toEqual({
+    name: "SatNet LEO Group",
+    isUnnumbered: true,
+  });
+  expect(parseMission("Starlink Group 15-19")).toEqual({
+    name: "Starlink Group 15-19",
+    isUnnumbered: false,
+  });
+  for (const mission of ["TBD?", "TBD", null]) {
+    expect(parseMission(mission)).toEqual({ name: null, isUnnumbered: false });
   }
 });

@@ -149,11 +149,21 @@ test("recent_results_are_separated", () => {
     createLaunch("old", "2027-01-12T11:00:00Z", "MIN", "Success"),
     createLaunch("failure", "2027-01-13T12:00:00Z", "MIN", "Failure"),
     createLaunch("success", "2027-01-15T11:50:00Z", "MIN", "Success"),
-    // 時間已過但來源還沒有結果
+    // 剛到時刻的仍在後續發射；過了一小時還沒有結果的，移到最近的發射
     createLaunch("waiting", "2027-01-15T11:55:00Z"),
+    createLaunch("inFlight", "2027-01-15T10:30:00Z", "MIN", "In Flight"),
+    createLaunch("noResult", "2027-01-15T10:00:00Z"),
+    // 暫停或只確定到日期的，不知道有沒有發射
+    createLaunch("hold", "2027-01-15T10:00:00Z", "MIN", "Hold"),
+    createLaunch("day", "2027-01-13T00:00:00Z", "DAY"),
     createLaunch("next", "2027-01-16T00:00:00Z"),
   ];
 
-  expect(getIds(getRecentLaunches(launches, NOW, 3))).toEqual(["success", "failure"]);
+  expect(getIds(getRecentLaunches(launches, NOW, 3))).toEqual([
+    "success",
+    "inFlight",
+    "noResult",
+    "failure",
+  ]);
   expect(getIds(getUpcomingLaunches(launches, NOW))).toEqual(["waiting", "next"]);
 });

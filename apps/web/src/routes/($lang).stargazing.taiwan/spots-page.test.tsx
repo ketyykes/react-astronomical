@@ -65,8 +65,8 @@ function getAnswer(...args: Parameters<typeof render>): string {
 const all = (cloud: number) => Array<number>(80).fill(cloud);
 
 test("spots_page_answers_first", () => {
-  expect(getAnswer({ xiaofengkou: all(10), longpan: all(20), dasyueshan: all(0) })).toMatch(
-    /^今晚首選小風口（花蓮縣秀林鄉）：1月7日 18:1\d 到隔天 05:4\d，平均雲量 10%。另外還有 1 個可以直接去的地點也適合。這段時間月亮不在天上，沒有月光干擾。去小風口之前：在合歡山國際暗空公園裡/,
+  expect(getAnswer({ ogasawara: all(10), longpan: all(20), dasyueshan: all(0) })).toMatch(
+    /^今晚首選小笠原山（嘉義縣阿里山鄉）：1月7日 18:1\d 到隔天 05:4\d，平均雲量 10%。另外還有 1 個可以直接去的地點也適合。這段時間月亮不在天上，沒有月光干擾。去小笠原山之前：阿里山國家森林遊樂區/,
   );
   expect(getAnswer({ dapochi: all(50) })).toMatch(/^今晚要看運氣，機會最大的是大坡池/);
 
@@ -76,16 +76,24 @@ test("spots_page_answers_first", () => {
     /^今晚可以直接去的地點都不適合觀星，雲太多。可以等 1月8日 晚上的塔塔加：18:1\d 到隔天 05:[45]\d，平均雲量 10%。去塔塔加之前：/,
   );
   expect(getAnswer({ dasyueshan: all(0) })).toMatch(
-    /^今晚可以直接去的地點都不適合觀星，雲太多。目前的預報裡，後面的晚上也沒有適合的地點。這是雲量預報/,
+    /^今晚可以直接去的地點都不適合觀星，雲太多。要住宿或先確認的地點裡，大雪山今晚適合。/,
   );
+  expect(getAnswer({}, { fallback: all(95) })).toMatch(
+    /雲太多。(後面的晚上還沒有完整的預報|目前的預報裡，後面的晚上也沒有適合的地點)。這裡只比較雲量/,
+  );
+  // 只有幾個地點有預報時，不說全部都不適合
+  expect(getAnswer({ qingtiangang: all(95) }, { fallback: null })).toMatch(
+    /^今晚有預報的地點都不適合觀星，雲太多；另外 7 個可以直接去的地點沒有預報。後面的晚上還沒有完整的預報。/,
+  );
+
   // 預報沒有涵蓋今晚時，不說雲太多
   expect(getAnswer({}, { fallback: [95, 95] })).toMatch(/^現在沒有雲量預報，沒辦法比較哪裡適合。/);
   expect(getAnswer({}, { fallback: null })).toMatch(/^現在沒有雲量預報，沒辦法比較哪裡適合。/);
   expect(getAnswer({ longpan: all(5) }, { now: "2027-01-08T06:10:00+08:00" })).toMatch(
-    /^今晚天黑的時段已經過了，先看下一晚。下一晚首選龍磐公園（屏東縣恆春鎮）：1月8日/,
+    /^今晚快天亮了，先看下一晚。下一晚首選龍磐公園（屏東縣恆春鎮）：1月8日/,
   );
 
-  expect(getAnswer({ longpan: all(5), tataka: all(9) }, { locale: "en" })).toMatch(
+  expect(getAnswer({ longpan: all(5), tataka: all(29) }, { locale: "en" })).toMatch(
     /^The best choice tonight is Longpan Park \(Hengchun, Pingtung\): January 7, 18:1\d to 05:4\d the next day, with 5% cloud cover on average\. 1 other spot you can go straight to is good as well\./,
   );
   for (const answer of [getAnswer({}), getAnswer({ longpan: all(5) }, { locale: "en" })]) {
@@ -100,10 +108,12 @@ test("spots_page_lists_access", () => {
     html.indexOf('data-testid="spots-limited"'),
   );
   const limited = html.slice(html.indexOf('data-testid="spots-limited"'), html.indexOf("常見問題"));
-  expect(open.match(/<h3/g)).toHaveLength(10);
-  expect(limited.match(/<h3/g)).toHaveLength(6);
+  // 合歡山的兩處在雪季歸到要先確認的那一組
+  expect(open.match(/<h3/g)).toHaveLength(8);
+  expect(limited.match(/<h3/g)).toHaveLength(8);
   expect(open).toContain("每天 17:30 到隔天 07:00 封閉");
   expect(limited).toContain("17:00 以後不能入園");
+  expect(limited.match(/路面結冰或積雪時/g)).toHaveLength(2);
   expect(html).toContain("2026年12月30日查證過");
 
   // 沒有預報的地點照常列出

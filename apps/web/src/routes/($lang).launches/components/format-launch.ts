@@ -72,8 +72,35 @@ export function formatNextLaunchTime(
   }
 }
 
+/** 句子裡的時間，任何精度都可以；有時刻時寫出是哪個城市的時間 */
+export function formatLaunchMoment(
+  t: TFunction<"launches">,
+  launch: Launch,
+  locale: Locale,
+  timeZone: string,
+  city: string,
+): string {
+  const precision = getLaunchTimePrecision(launch.precision);
+  if (precision === "exact" || precision === "hour") {
+    return formatNextLaunchTime(t, launch, locale, timeZone, city);
+  }
+  return t("time.date", { date: formatLaunchTime(t, launch, locale, timeZone).date });
+}
+
 function getHour(date: Date, locale: Locale, timeZone: string): string {
   return formatTime(date, locale, timeZone).slice(0, 2);
+}
+
+// 來源以「TBD?」表示編號還沒公布，例如「SatNet LEO Group TBD?」
+const UNNUMBERED = /\s*\bTBD\?*$/;
+
+/** 任務名稱與編號是否未定；只有「TBD?」時沒有名稱 */
+export function parseMission(mission: string | null): {
+  name: string | null;
+  isUnnumbered: boolean;
+} {
+  const name = mission?.replace(UNNUMBERED, "") ?? null;
+  return { name: name || null, isUnnumbered: Boolean(name) && name !== mission };
 }
 
 // 以下的原文不可放進 defaultValue，否則其中的 {{…}}、$t(…) 會被 i18next 當成樣板處理

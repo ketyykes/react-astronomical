@@ -10,8 +10,10 @@ import type {
   SpotNight,
   SpotNights,
 } from "@/lib/stargazing-spots/spot-nights.server";
-import { SPOTS_CHECKED_ON, type StargazingSpot } from "@/lib/stargazing-spots/spots";
+import { type SpotAccess, SPOTS_CHECKED_ON } from "@/lib/stargazing-spots/spots";
 import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
+
+import { getSpotNotice } from "../spot-notice";
 
 const toNoon = (date: string) => new Date(`${date}T12:00:00+08:00`);
 
@@ -20,7 +22,7 @@ export function SpotsList({
   access,
   nights: { startsTonight, spots },
 }: {
-  access: StargazingSpot["access"];
+  access: SpotAccess;
   nights: SpotNights;
 }) {
   const { t } = useTranslation("stargazing-spots");
@@ -39,7 +41,7 @@ export function SpotsList({
     >
       <ul data-testid={`spots-${access}`} className="border-t border-foreground">
         {spots
-          .filter(({ spot }) => spot.access === access)
+          .filter((item) => item.access === access)
           .map((item) => (
             <SpotRow key={item.spot.id} item={item} startsTonight={startsTonight} />
           ))}
@@ -48,14 +50,10 @@ export function SpotsList({
   );
 }
 
-function SpotRow({
-  item: { spot, nights },
-  startsTonight,
-}: {
-  item: SpotForecast;
-  startsTonight: boolean;
-}) {
+function SpotRow({ item, startsTonight }: { item: SpotForecast; startsTonight: boolean }) {
   const { t } = useTranslation("stargazing-spots");
+  const { locale } = useLocale();
+  const { spot, nights } = item;
   const name = t(`spots.${spot.id}.name`);
 
   return (
@@ -74,7 +72,7 @@ function SpotRow({
           <NightCell key={night.date} night={night} isTonight={startsTonight && index === 0} />
         ))}
       </dl>
-      <p className="text-sm leading-relaxed text-pretty">{t(`spots.${spot.id}.notice`)}</p>
+      <p className="text-sm leading-relaxed text-pretty">{getSpotNotice(t, item, locale)}</p>
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <SourceLink href={spot.noticeUrl}>
           {t("list.official")}
