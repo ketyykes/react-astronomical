@@ -49,7 +49,7 @@ export default {
     lunar: "{{city}}下一次看得到的月食是 <event>{{date}}的{{kind}}</event>，{{detail}}。",
     isBloodMoon: "全食時月亮會變成暗紅色，就是常說的「血月」。",
     bloodMoon:
-      "看得到「血月」（月全食）的下一次是 <event>{{date}}</event>，月亮變成暗紅色的時間約 {{duration}}。",
+      "下一次看得到「血月」（月全食）要等 <event>{{date}}</event>，月亮變成暗紅色的時間約 {{duration}}。",
     noBloodMoon: "到 2050 年為止都看不到「血月」（月全食）。",
     lunarNone: "到 2050 年為止，{{city}}都看不到月全食或月偏食。",
     lunarDetail: {
