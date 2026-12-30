@@ -42,6 +42,8 @@ export default {
         "Where the eight planets are around the Sun on any day from 1900 to 2100, with their distances from the Sun and Earth and the light time.",
       asteroids:
         "Known asteroids that will come within 10 times the distance to the Moon in the next 60 days, with the time of closest approach, distance, speed and estimated size, all with uncertainties. The data comes from NASA JPL and is updated at most about every 12 hours. An empty list means none is known, not that none will come.",
+      exoplanets:
+        "How many exoplanets are confirmed, the nearest ones, and those closest to Earth in size and starlight, from the NASA Exoplanet Archive. Whether any of them has air, water or life is unknown.",
       iss: "Passes of the International Space Station visible to the naked eye in the next 7 days, with times, directions and altitudes, plus where the station is now. Responses may be cached for up to 5 minutes, so read the position as of currentPosition.asOf.",
       aurora:
         "Aurora forecast for 18 popular destinations: the chance on each of the next three nights with darkness, clouds and moonlight, the Kp index now and for three days, warnings in effect, the aurora probability for the coming hour and a 27-day outlook, plus the season, monthly cloud cover and Kp needed for planning a trip. Compiled from NOAA Space Weather Prediction Center and other public data; not an official forecast. Choose with place; there is no city parameter.",
@@ -49,6 +51,8 @@ export default {
         "Upcoming rocket launches worldwide, with the time, rocket, mission and launch site.",
       probes: "Current distance, signal time and speed of the Voyagers, Pioneers and New Horizons.",
       mars: "The current distance and brightness of Mars, its next oppositions and the next launch windows.",
+      "landing-sites":
+        "Every soft landing on the Moon or Mars: date, agency, coordinates, place, outcome and current status. Choose with body, moon or mars. Crashes and failed missions are not included; the list is kept by hand and was last checked on dataDate.",
       history:
         "What happened in space on a given month and day, with the year, a description and the source. The list is a selection: when nothing is listed for the day, events is empty, and next gives the following day that has events.",
       birthday:
@@ -67,10 +71,11 @@ export default {
     title: "Parameters",
     note: "All of them are optional except date for birthday. A misspelled name or code returns 400 instead of falling back to a default.",
     descriptions: {
-      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes, Mars, asteroids and space history list the same things for every city, but times are still given in local time for it.",
+      city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes, Mars, asteroids, exoplanets, landing sites and space history list the same things for every city, but times are still given in local time for it.",
       place:
         "Aurora destination, yellowknife by default; others include tromso, reykjavik and hobart. The OpenAPI document lists every code. Times are given in local time for it.",
       spot: "Sunrise or sunset spot, such as alishan, sun-moon-lake or gaomei. Leave it out for every place; the codes are in the id field of the response.",
+      body: "Which world landing-sites covers, moon (default) or mars.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
