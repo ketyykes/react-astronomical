@@ -63,21 +63,29 @@ export default {
     link: "In the Chinese lunar calendar it was {{lunar}}: see the dates for the next few years",
     date: "Chinese lunar calendar: {{lunar}}",
     day: "{{weekday}}, {{date}}",
-    today: "Today is your lunar birthday.",
-    next: "Your next lunar birthday is {{date}}.",
+    today: "Today is your lunar birthday{{note}}.",
+    next: "Your next lunar birthday is <day>{{date}}</day>{{note}}.",
     later: "After that",
-    shortMonth: "No day 30 that month, so day 29",
+    shortMonth: " (no day 30 that month, so day 29)",
     sameDay: {
       title: "When do both birthdays fall on the same day?",
+      today_one:
+        "Today is that day. You turn {{count}}, and the Moon's phase is close to what it was the night you were born.",
+      today_other:
+        "Today is that day. You turn {{count}}, and the Moon's phase is close to what it was the night you were born.",
       next_one:
-        "The next time is {{date}}, when you turn {{count}}. The Moon will look about as full as it did the night you were born.",
+        "The next time is {{date}}{{note}}, when you turn {{count}}. The Moon's phase will be close to what it was the night you were born.",
       next_other:
-        "The next time is {{date}}, when you turn {{count}}. The Moon will look about as full as it did the night you were born.",
-      all_one: "It happens once up to {{year}}: {{list}}.",
-      all_other: "It happens {{count}} times up to {{year}}: {{list}}.",
+        "The next time is {{date}}{{note}}, when you turn {{count}}. The Moon's phase will be close to what it was the night you were born.",
+      untilHundred: "From birth to your 100th birthday in {{year}}",
+      untilData: "From birth to {{year}}, where our lunar calendar data ends",
+      all_one: "{{until}}, it happens once: {{list}}.",
+      all_other: "{{until}}, it happens {{count}} times: {{list}}.",
       item_one: "age {{count}} ({{year}})",
       item_other: "age {{count}} ({{year}})",
-      none: "Up to {{year}}, your calendar birthday and your lunar birthday never fall on the same day.",
+      shortItem_one: "age {{count}} ({{year}}, on day 29)",
+      shortItem_other: "age {{count}} ({{year}}, on day 29)",
+      none: "{{until}}, there is no year when they fall on the same day.",
     },
     moonLink: "See what the Moon looked like that night, and when it rose and set",
     leap: "You were born in {{leapMonth}}, which does not come every year. These dates use {{leapMonth}} in years that have it and {{month}} in years that don't. That is a common choice, not a fixed rule.",
@@ -179,7 +187,7 @@ export default {
     sameDay: {
       question: "Do calendar and lunar birthdays really match every 19 years?",
       answer:
-        "Not always. Nineteen years and 235 cycles of the Moon <metonic>differ by only about 2 hours</metonic>, and the Chinese lunar calendar <leap>adds seven leap months in 19 years</leap>, so dates and Moon phases nearly repeat every 19 years. But calendars count whole days, so the match is often off by one. By our lunar calendar data, about 57% of people born from 1940 to 2000 get an exact match on their 19th birthday.",
+        "Not always. Nineteen years and 235 cycles of the Moon <metonic>differ by only about 2 hours</metonic>, and the Chinese lunar calendar has <leap>about seven leap months in 19 years</leap>, so dates and Moon phases nearly repeat every 19 years. But calendars count whole days, so the match is often off by one. By our lunar calendar data, about 57% of people born from 1940 to 2000 get an exact match on their 19th birthday.",
     },
     ages: {
       question: "How is my age on another planet worked out?",

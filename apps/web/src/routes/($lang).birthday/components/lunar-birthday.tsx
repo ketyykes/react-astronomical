@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
@@ -23,8 +23,25 @@ export function LunarBirthday({ sky, today }: { sky: BirthdaySky; today: string 
       date: formatFullDate(new Date(date), locale, "UTC"),
       weekday: getFormatter(locale, { timeZone: "UTC", weekday: "long" }).format(new Date(date)),
     });
+  // 三十日出生，遇到只有 29 天的月份時標明
+  const getNote = (isShortMonth: boolean) => (isShortMonth ? t("lunar.shortMonth") : "");
+
   const [next, ...later] = upcoming;
-  const nextSameDay = sameDays.find(({ date }) => date > sky.date && date >= today);
+  const nextSameDay = sameDays.find(({ date }) => date >= today);
+  const isHundred = lastYear === Number(sky.date.slice(0, 4)) + 100;
+  const until = t(isHundred ? "lunar.sameDay.untilHundred" : "lunar.sameDay.untilData", {
+    year: lastYear,
+  });
+
+  function formatSameDays(): string {
+    const items = sameDays.map(({ date, age, isShortMonth }) =>
+      t(isShortMonth ? "lunar.sameDay.shortItem" : "lunar.sameDay.item", {
+        count: age,
+        year: date.slice(0, 4),
+      }),
+    );
+    return new Intl.ListFormat(locale).format(items);
+  }
 
   const rules: string[] = [];
   if (lunar.isLeap) {
@@ -42,9 +59,16 @@ export function LunarBirthday({ sky, today }: { sky: BirthdaySky; today: string 
         </h3>
         {next && (
           <p className="mt-3 max-w-prose text-lg leading-relaxed text-pretty">
-            {next.date === today
-              ? t("lunar.today")
-              : t("lunar.next", { date: formatDay(next.date) })}
+            {next.date === today ? (
+              t("lunar.today", { note: getNote(next.isShortMonth) })
+            ) : (
+              <Trans
+                t={t}
+                i18nKey="lunar.next"
+                values={{ date: formatDay(next.date), note: getNote(next.isShortMonth) }}
+                components={{ day: <time dateTime={next.date} /> }}
+              />
+            )}
           </p>
         )}
         {later.length > 0 && (
@@ -52,14 +76,9 @@ export function LunarBirthday({ sky, today }: { sky: BirthdaySky; today: string 
             <h4 className="mt-8 font-bold">{t("lunar.later")}</h4>
             <ul className="mt-3 border-t border-foreground">
               {later.map(({ date, isShortMonth }) => (
-                <li
-                  key={date}
-                  className="flex flex-wrap justify-between gap-x-5 border-b py-3 tabular-nums"
-                >
+                <li key={date} className="border-b py-3 tabular-nums">
                   <time dateTime={date}>{formatDay(date)}</time>
-                  {isShortMonth && (
-                    <span className="text-muted-foreground">{t("lunar.shortMonth")}</span>
-                  )}
+                  <span className="text-muted-foreground">{getNote(isShortMonth)}</span>
                 </li>
               ))}
             </ul>
@@ -69,27 +88,18 @@ export function LunarBirthday({ sky, today }: { sky: BirthdaySky; today: string 
         <div className="mt-2 max-w-prose space-y-3 leading-relaxed text-pretty">
           {nextSameDay && (
             <p>
-              {t("lunar.sameDay.next", {
+              {t(nextSameDay.date === today ? "lunar.sameDay.today" : "lunar.sameDay.next", {
                 date: formatFullDate(new Date(nextSameDay.date), locale, "UTC"),
+                note: getNote(nextSameDay.isShortMonth),
                 count: nextSameDay.age,
               })}
             </p>
           )}
-          {/* 只有一次而且還沒到，上一句已經寫了 */}
-          {(sameDays.length > 1 || (sameDays.length === 1 && !nextSameDay)) && (
-            <p>
-              {t("lunar.sameDay.all", {
-                year: lastYear,
-                count: sameDays.length,
-                list: new Intl.ListFormat(locale).format(
-                  sameDays.map(({ date, age }) =>
-                    t("lunar.sameDay.item", { count: age, year: date.slice(0, 4) }),
-                  ),
-                ),
-              })}
-            </p>
-          )}
-          {sameDays.length === 0 && <p>{t("lunar.sameDay.none", { year: lastYear })}</p>}
+          <p>
+            {sameDays.length > 0
+              ? t("lunar.sameDay.all", { until, count: sameDays.length, list: formatSameDays() })
+              : t("lunar.sameDay.none", { until })}
+          </p>
           <p>
             <Link
               to={getCityPath(`/moon?date=${sky.date}`)}

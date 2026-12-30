@@ -37,7 +37,10 @@ function getLunarText(date: string, { now = "2026-12-31", locale = "zh-TW" as Lo
   );
   expect(html).toContain('href="#lunar-birthday"');
   const section = html.slice(html.indexOf('id="lunar-birthday"'));
-  const text = section.slice(0, section.indexOf("</section>")).replace(/<[^>]+>/g, "|");
+  const text = section
+    .slice(0, section.indexOf("</section>"))
+    .replace(/<\/?(time|span)[^>]*>/g, "")
+    .replace(/<[^>]+>/g, "|");
   // 沒有缺字，也沒有沒填的變數
   expect(text).not.toMatch(/\{\{|lunar\.|undefined/);
   return text;
@@ -62,11 +65,18 @@ test("lunar_birthday_explains_special_dates", () => {
   expect(leap).toContain("有的年份用閏八月，沒有的年份用八月");
   // 三十日出生
   const thirtieth = getLunarText("1984-02-01");
-  expect(thirtieth).toContain("那個月沒有三十，用廿九");
-  // 到 100 歲都不會同一天
+  expect(thirtieth).toContain("2027年2月5日星期五（那個月沒有三十，用廿九）。");
+  expect(thirtieth).toContain("2049年2月1日（那個月沒有三十，用廿九），那天滿 65 歲");
+  expect(thirtieth).toContain("滿 65 歲（2049 年，用廿九）");
+  // 今天剛好兩個生日同一天
+  const today = getLunarText("1988-12-31");
+  expect(today).toContain("今天就是同一天，你滿 38 歲");
+  expect(today).not.toContain("下一次同一天");
+  // 到 100 歲都不會同一天，以及 2000 年後出生只算到 2100 年
   expect(getLunarText("1944-07-20")).toContain(
-    "到 2044 年為止，你的國曆生日和農曆生日都不會落在同一天。",
+    "到滿 100 歲的 2044 年為止，沒有一年是國曆和農曆生日同一天。",
   );
+  expect(getLunarText("2020-08-17")).toContain("到農曆資料最後的 2100 年為止");
   // 剛出生的人與兩種語系的各種日期都寫得出來
   for (const locale of ["zh-TW", "en"] as const) {
     for (const date of ["2026-12-31", "2000-02-29", "1900-01-01", "1984-02-01", "1995-10-09"]) {

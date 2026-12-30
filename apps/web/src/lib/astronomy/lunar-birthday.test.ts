@@ -67,11 +67,20 @@ test("same_day_birthdays_are_found_year_by_year", () => {
 
   const { sameDays, lastYear } = getLunarBirthday("1995-08-17", "2026-12-31");
   expect(lastYear).toBe(2095);
-  expect(sameDays.length).toBeGreaterThan(0);
-  for (const { date, age } of sameDays) {
-    expect(date).toBe(`${1995 + age}-08-17`);
-    expect(toLunarDate(date)).toMatchObject({ month: 7, day: 22, isLeap: false });
-  }
+  // 每一年都換算一次，不能漏掉
+  const expected = Array.from({ length: 100 }, (_, index) => index + 1).filter((age) => {
+    const { month, day, isLeap } = toLunarDate(`${1995 + age}-08-17`);
+    return month === 7 && day === 22 && !isLeap;
+  });
+  expect(sameDays.map(({ age }) => age)).toEqual(expected);
+  expect(expected).toEqual([19, 65, 76, 95]);
+  expect(sameDays[0]).toEqual({ date: "2014-08-17", age: 19, isShortMonth: false });
+  // 三十日出生：2049 年那天是廿九，要標明
+  expect(getLunarBirthday("1984-02-01", "2026-12-31").sameDays[0]).toEqual({
+    date: "2049-02-01",
+    age: 65,
+    isShortMonth: true,
+  });
   // 有人到 100 歲都不會
   expect(getAges("1944-07-20")).toEqual([]);
   // 只有閏年才有 2 月 29 日
@@ -84,7 +93,7 @@ test("same_day_birthdays_are_found_year_by_year", () => {
 });
 
 test("nineteenth_birthday_matches_for_57_percent", () => {
-  // 常見問題裡的數字：1940 到 2000 年出生的人；每 11 天取一天，全部計算是 56.8%
+  // 常見問題裡的數字：1940 到 2000 年出生的人；每 11 天取一天，全部計算是 56.7%
   let total = 0;
   let matches = 0;
   for (let date = "1940-01-01"; date <= "2000-12-31"; date = addDays(date, 11)) {

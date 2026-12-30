@@ -27,6 +27,13 @@ const ERROR_MESSAGES: Record<BirthdayError, string> = {
   future: "The date is in the future",
 };
 
+const lunarBirthdayDateSchema = z.object({
+  date: z.iso.date().describe("Gregorian date"),
+  isShortMonth: z
+    .boolean()
+    .describe("Born on day 30, but the month has only 29 days, so day 29 is used"),
+});
+
 const starSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -101,19 +108,12 @@ export const birthday = defineResource({
       .object({
         lunarDate: lunarDateSchema,
         upcoming: z
-          .array(
-            z.object({
-              date: z.iso.date().describe("Gregorian date"),
-              isShortMonth: z
-                .boolean()
-                .describe("Born on day 30, but the month has only 29 days, so day 29 is used"),
-            }),
-          )
+          .array(lunarBirthdayDateSchema)
           .describe(
             "The next five lunar birthdays from today in the city, up to 2100. A leap-month birthday uses the same leap month in years that have it and the regular month in other years",
           ),
         sameDayBirthdays: z
-          .array(z.object({ date: z.iso.date(), age: z.number() }))
+          .array(lunarBirthdayDateSchema.extend({ age: z.number() }))
           .describe(
             "Past and future birthdays that fall on the lunar birthday of that year, up to lastYear",
           ),

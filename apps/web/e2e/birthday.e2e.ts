@@ -265,7 +265,7 @@ test("birthday_resource_matches_page", async ({ page, request, baseURL }) => {
   await expect(lunar).toContainText("農曆七月廿二");
   expect(data.lunarBirthday.lunarDate).toEqual({ month: 7, day: 22, isLeapMonth: false });
   expect(data.lunarBirthday.upcoming).toHaveLength(5);
-  for (const { date } of data.lunarBirthday.upcoming.slice(1)) {
+  for (const { date } of data.lunarBirthday.upcoming) {
     await expect(lunar.locator(`time[datetime="${date}"]`)).toBeVisible();
   }
   for (const { age } of data.lunarBirthday.sameDayBirthdays) {
