@@ -27,8 +27,8 @@ export default {
     tagline: "When the Sun really appears, with the mountains in front taken into account.",
   },
   "sun-street-sunsets": {
-    title: "When the Sun sets down the street",
-    tagline: "Dates and times for 8 streets in Taiwan, in any year.",
+    title: "Street sunsets in Taiwan",
+    tagline: "Dates and times for 8 streets, from 2025 to 2050.",
   },
   constellations: {
     title: "The 88 constellations",

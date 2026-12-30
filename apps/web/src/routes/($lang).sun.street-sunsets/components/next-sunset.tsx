@@ -10,7 +10,7 @@ import {
 } from "@/lib/astronomy/street-sunsets";
 import { addDays } from "@/lib/calendar-date";
 import { getDirectionKey } from "@/lib/direction";
-import { formatFullDate, getLocalDate } from "@/lib/format-time";
+import { formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
 import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
 import { SunsetDays } from "./sunset-days";
@@ -25,7 +25,7 @@ export function NextSunset({ upcoming, now }: { upcoming: StreetSunset[]; now: D
 
   const candidates = upcoming.flatMap((event) => {
     const day = getNextDay(event, current);
-    return day ? [{ ...event, date: day.date }] : [];
+    return day ? [{ ...event, ...day }] : [];
   });
   // 頁面開著好幾個月才會沒有，那時候不寫結論
   if (candidates.length === 0) return null;
@@ -33,9 +33,14 @@ export function NextSunset({ upcoming, now }: { upcoming: StreetSunset[]; now: D
   const date = candidates.map((event) => event.date).sort()[0];
   const events = candidates.filter((event) => event.date === date);
   const today = getLocalDate(new Date(current), TAIWAN_TIME_ZONE);
+  const isSoon = date === today || date === addDays(today, 1);
   const places = events
-    .map(({ street }) =>
-      t("answer.place", { name: t(`streets.${street}.name`), place: t(`streets.${street}.place`) }),
+    .map(({ street, time }) =>
+      t(isSoon ? "answer.placeAt" : "answer.place", {
+        name: t(`streets.${street}.name`),
+        place: t(`streets.${street}.place`),
+        time: formatTime(new Date(time), locale, TAIWAN_TIME_ZONE),
+      }),
     )
     .join(t("answer.separator"));
 
@@ -58,13 +63,14 @@ export function NextSunset({ upcoming, now }: { upcoming: StreetSunset[]; now: D
               {t("answer.look", {
                 section: t(`streets.${street}.section`),
                 direction: t(`common:directions.${getDirectionKey(azimuth)}`),
-                minutes: VIEW_MINUTES,
               })}
             </p>
           </div>
         );
       })}
-      <p className="text-sm text-muted-foreground">{t("answer.weather")}</p>
+      <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+        {t("answer.tips", { minutes: VIEW_MINUTES })}
+      </p>
     </div>
   );
 }

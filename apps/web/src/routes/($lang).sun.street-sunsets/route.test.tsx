@@ -50,9 +50,13 @@ test("answer_names_next_sunset", () => {
 });
 
 test("answer_follows_the_three_days", () => {
-  expect(render("2027-08-06T20:00:00").answer).toContain("明天傍晚看得到懸日，在台北市的峨眉街。");
+  expect(render("2027-08-06T20:00:00").answer).toContain(
+    "明天傍晚看得到懸日，在台北市的峨眉街（18:10 前後）。",
+  );
   // 8 月 8 日的時刻是 18:13，時段到 18:23
-  expect(render("2027-08-08T12:00:00").answer).toContain("今天傍晚看得到懸日，在台北市的峨眉街。");
+  expect(render("2027-08-08T12:00:00").answer).toContain(
+    "今天傍晚看得到懸日，在台北市的峨眉街（18:13 前後）。",
+  );
   expect(render("2027-08-08T18:22:00").answer).toContain("今天傍晚");
   expect(render("2027-08-08T18:25:00").answer).toContain("明天傍晚");
   expect(render("2027-08-09T18:30:00").answer).toContain(
@@ -80,6 +84,13 @@ test("year_can_be_changed", () => {
   // 頭尾的年份只有一邊的連結
   expect(render("2026-12-31T12:00:00", { year: "2025" }).html).not.toContain("year=2024");
   expect(render("2026-12-31T12:00:00", { year: "2050" }).html).not.toContain("year=2051");
+});
+
+test("default_year_stays_in_range", () => {
+  // 2050 年的最後一次結束後，下一次在 2051 年，超出可以查的範圍
+  const { answer, loaderData } = render("2050-12-15T12:00:00");
+  expect(answer).toContain("2051年1月");
+  expect(loaderData.year).toBe(2050);
 });
 
 test("english_answer", () => {

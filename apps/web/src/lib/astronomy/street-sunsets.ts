@@ -5,31 +5,37 @@ import { TAIWAN_TIME_ZONE } from "@/lib/sun-spots/spot-format";
 
 /**
  * 中央氣象署預報懸日的街道，順序和預報相同。座標是概略位置，差 1 公里時刻只差 2 秒。
- * azimuth 是往夕陽看過去的方位，由氣象署 2025 到 2027 年公布的時刻反推，三年都相同。
- * minAltitudes 是上半年與下半年，太陽到達街道方位時最低的高度（度，不含大氣折射），低於這個高度的日子氣象署不列入。
- * 氣象署沒有公布怎麼選出三天，這是用同樣三年的日期校準的
+ * azimuth 是往夕陽看過去的方位，由氣象署公布的時刻反推，2021、2024 到 2027 年都相同。
+ * minAltitudes 是上半年與下半年，太陽到達街道方位時最低的高度（度，不含大氣折射），低於這個高度的日子不列入。
+ * 氣象署沒有公布怎麼選出三天，這是用公布的日期校準的：2025 年起全部符合，再取和前兩年也最符合的範圍的中間值
  */
 export const STREETS = [
-  { id: "nanping", latitude: 25.017, longitude: 121.3, azimuth: 245, minAltitudes: [2.5, 2.75] },
-  { id: "jingguo", latitude: 24.349, longitude: 120.622, azimuth: 247, minAltitudes: [0.55, 0.85] },
-  { id: "qingnian", latitude: 22.627, longitude: 120.318, azimuth: 250, minAltitudes: [2.7, 2.6] },
+  { id: "nanping", latitude: 25.017, longitude: 121.3, azimuth: 245, minAltitudes: [2.53, 2.8] },
+  { id: "jingguo", latitude: 24.349, longitude: 120.622, azimuth: 247, minAltitudes: [0.57, 0.91] },
+  { id: "qingnian", latitude: 22.627, longitude: 120.318, azimuth: 250, minAltitudes: [2.68, 2.7] },
   {
     id: "minzu-nantou",
     latitude: 23.913,
     longitude: 120.684,
     azimuth: 250,
-    minAltitudes: [2.4, 2.45],
+    minAltitudes: [2.46, 2.47],
   },
   {
     id: "minzu-chiayi",
     latitude: 23.481,
     longitude: 120.449,
     azimuth: 265,
-    minAltitudes: [2.5, 2.45],
+    minAltitudes: [2.47, 2.45],
   },
-  { id: "gongyi", latitude: 24.144, longitude: 120.663, azimuth: 270, minAltitudes: [1.25, 2] },
-  { id: "zhongxiao", latitude: 25.046, longitude: 121.525, azimuth: 285, minAltitudes: [2.6, 2.5] },
-  { id: "emei", latitude: 25.045, longitude: 121.506, azimuth: 286, minAltitudes: [2.35, 2.7] },
+  { id: "gongyi", latitude: 24.144, longitude: 120.663, azimuth: 270, minAltitudes: [1.26, 2.13] },
+  {
+    id: "zhongxiao",
+    latitude: 25.046,
+    longitude: 121.525,
+    azimuth: 285,
+    minAltitudes: [2.51, 2.48],
+  },
+  { id: "emei", latitude: 25.045, longitude: 121.506, azimuth: 286, minAltitudes: [2.34, 2.64] },
 ] as const;
 
 export type Street = (typeof STREETS)[number];
@@ -112,4 +118,9 @@ export function getUpcomingStreetSunsets(now: Date): StreetSunset[] {
 /** 這次懸日裡下一個還看得到的日子；三天都過了時為 undefined */
 export function getNextDay({ days }: StreetSunset, now: number) {
   return days.find(({ time }) => time + VIEW_MINUTES * MINUTE >= now);
+}
+
+/** 沒有指定年份時的年份：下一次懸日的那一年，不超過可以查的範圍 */
+export function getDefaultStreetYear([next]: StreetSunset[]): number {
+  return Math.min(Number(next.days[0].date.slice(0, 4)), LAST_STREET_YEAR);
 }

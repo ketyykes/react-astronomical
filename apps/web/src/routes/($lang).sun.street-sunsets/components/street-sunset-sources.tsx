@@ -5,7 +5,14 @@ import { SourceLink } from "@/components/source-link";
 
 import { CWA_FORECASTS } from "../sources";
 
-const SOURCES = { ...CWA_FORECASTS, annual: "https://newtalk.tw/news/view/2020-10-26/484803" };
+// 這篇報導附上 2021 年的整年預報
+const FORECAST_NEWS = "https://newtalk.tw/news/view/2020-10-26/484803";
+const SOURCES = {
+  ...CWA_FORECASTS,
+  y2021: FORECAST_NEWS,
+  y2024: "https://n.yam.com/Article/20240105928140",
+  annual: FORECAST_NEWS,
+};
 
 export function StreetSunsetSources() {
   const { t } = useTranslation("street-sunsets");

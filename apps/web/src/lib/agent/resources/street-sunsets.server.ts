@@ -3,6 +3,7 @@ import z from "zod";
 import { commonInput, defineResource, timeSchema } from "@/lib/agent/define-resource.server";
 import {
   FIRST_STREET_YEAR,
+  getDefaultStreetYear,
   getStreetSunsets,
   getUpcomingStreetSunsets,
   LAST_STREET_YEAR,
@@ -14,7 +15,7 @@ export const streetSunsets = defineResource({
   slug: "street-sunsets",
   toolName: "get_street_sunsets",
   title: "Street sunsets in Taiwan",
-  description: `The days on which the setting Sun lines up with a street in Taiwan (懸日, like Manhattanhenge), for the 8 streets covered by the Central Weather Administration, in any year from ${FIRST_STREET_YEAR} to ${LAST_STREET_YEAR}. Each street has two events a year of three days each. Calculated, not an official forecast: dates match the administration's for 2025 to 2027 and may differ by one day in other years. Clouds and new buildings are not included.`,
+  description: `The days on which the setting Sun lines up with a street in Taiwan (懸日, like Manhattanhenge), for the 8 streets covered by the Central Weather Administration, in any year from ${FIRST_STREET_YEAR} to ${LAST_STREET_YEAR}. Each street has two events a year of three days each. Calculated, not an official forecast: dates match the administration's for 2025 to 2027, and in other years can differ by one day. Clouds and new buildings are not included.`,
   input: z.strictObject({
     year: z.coerce
       .number()
@@ -55,13 +56,12 @@ export const streetSunsets = defineResource({
   getDetailPath: ({ year }) => (year ? `/sun/street-sunsets?year=${year}` : undefined),
   sources: [
     {
-      name: "Central Weather Administration, Taiwan: 2025 to 2027 forecasts (street directions, and used to check the calculated dates)",
+      name: "Central Weather Administration, Taiwan: forecasts for 2025 to 2027 (street directions, and used to check the calculated dates)",
       url: "https://www.cwa.gov.tw/Data/astronomy/2027_hanging_sun_forecast.pdf",
     },
   ],
   load({ year: yearInput, lang }) {
-    const [next] = getUpcomingStreetSunsets(new Date());
-    const year = yearInput ?? Number(next.days[0].date.slice(0, 4));
+    const year = yearInput ?? getDefaultStreetYear(getUpcomingStreetSunsets(new Date()));
     const texts = resources[lang]["street-sunsets"].streets;
     return {
       year,

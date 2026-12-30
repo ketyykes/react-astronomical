@@ -29,7 +29,7 @@ export default {
       moon: { name: "Moon", note: "When it is up, phases and full moons" },
       sun: { name: "Sunrise and sunset", note: "Times for any day, and when it gets dark" },
       sunSpots: { name: "Sunrise spots", note: "When the Sun appears at places in Taiwan" },
-      streetSunsets: { name: "Street sunsets", note: "When the Sun sets down a street" },
+      streetSunsets: { name: "Street sunsets", note: "When the Sun lines up with a road" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },
       iss: { name: "Space station", note: "When it passes over you" },
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },
