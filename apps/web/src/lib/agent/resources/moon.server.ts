@@ -97,7 +97,7 @@ export const moon = defineResource({
               separationDegrees: z
                 .number()
                 .describe("From the centre of the Moon, seen from the city"),
-              side: moonSideSchema,
+              side: moonSideSchema.nullable(),
               isHiddenByMoon: z.boolean().describe("The Moon covers it at that time"),
             }),
           )
@@ -179,7 +179,7 @@ export const moon = defineResource({
           time: neighbor.time.toISOString(),
           separationDegrees: round(neighbor.separation, 1),
           side: neighbor.side,
-          isHiddenByMoon: neighbor.isHidden,
+          isHiddenByMoon: neighbor.side === null,
         })),
       },
       upcomingPhases: getUpcomingQuarters(now, UPCOMING_QUARTERS).map(({ name, time }) => ({

@@ -74,10 +74,7 @@ export type YearEvent =
     })
   | (BaseEvent & PlanetEvent)
   // begin 是看得到時最靠近的一刻
-  | (BaseEvent & { type: "moonApproach" } & Pick<
-        MoonApproach,
-        "planet" | "separation" | "isHidden"
-      >)
+  | (BaseEvent & { type: "moonApproach" } & Pick<MoonApproach, "planet" | "separation" | "side">)
   | (BaseEvent & { type: "season"; season: SeasonName });
 
 const DAY = 86_400_000;
@@ -184,17 +181,15 @@ function getPlanetYearEvents(from: Date, to: Date, city: City) {
 }
 
 function getMoonApproachEvents(from: Date, to: Date, city: City) {
-  return getNotableApproaches(from, to, city).map(
-    ({ planet, date, time, separation, isHidden }) => ({
-      type: "moonApproach" as const,
-      id: `moon-${planet}-${date}`,
-      begin: time,
-      path: `/moon?date=${date}`,
-      planet,
-      separation,
-      isHidden,
-    }),
-  );
+  return getNotableApproaches(from, to, city).map(({ planet, date, time, separation, side }) => ({
+    type: "moonApproach" as const,
+    id: `moon-${planet}-${date}`,
+    begin: time,
+    path: `/moon?date=${date}`,
+    planet,
+    separation,
+    side,
+  }));
 }
 
 function getSeasonEvents(year: number, { timeZone }: City) {

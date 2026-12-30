@@ -59,7 +59,7 @@ export default {
       opposition:
         "{{planet}} reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once a year.",
       moonApproach:
-        "Closest at {{time}} on {{date}} ({{city}} time), about {{separation}}° apart as seen from {{city}}; the full Moon is about 0.5° wide. Find the Moon first, and the bright star beside it is {{planet}}.",
+        "Closest at {{time}} on {{date}} ({{city}} time). Find the Moon first: {{planet}} is about {{separation}}° {{side}}. The full Moon is about 0.5° wide.",
       moonHidesPlanet:
         "The Moon hides {{planet}} for a while; at {{time}} on {{date}} ({{city}} time) it is behind the Moon.",
       conjunctionMorning:

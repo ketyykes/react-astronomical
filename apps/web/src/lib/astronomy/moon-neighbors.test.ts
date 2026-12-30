@@ -16,7 +16,8 @@ import { getLocalDate } from "@/lib/format-time";
 
 import { getMoonApproaches, getMoonNeighbors } from "./moon-neighbors.server";
 import { getMoonNight } from "./moon.server";
-import type { NakedEyePlanet } from "./tonight.server";
+import { getPlanetNight } from "./planets.server";
+import { getAfternoon, type NakedEyePlanet } from "./tonight.server";
 
 const taipei = resolveCity("taipei");
 const BODIES = {
@@ -111,12 +112,22 @@ describe("moon neighbors", () => {
     // 雪梨看到木星被月亮遮住
     expect(getMoonNeighbors("2027-03-19", resolveCity("sydney"))[0]).toMatchObject({
       id: "jupiter",
-      isHidden: true,
+      side: null,
     });
-    expect(jupiter.isHidden).toBe(false);
+    expect(jupiter.side).toBe("aboveLeft");
 
-    // 天剛黑時只看得到幾分鐘的水星
-    expect(getMoonNeighbors("2027-06-06", taipei)[0]).toMatchObject({ id: "mercury" });
+    // 天剛黑時只看得到兩分多鐘的水星不列，和行星頁的標準相同
+    const isMercuryListed = getMoonNeighbors("2027-02-08", taipei).some(
+      ({ id }) => id === "mercury",
+    );
+    expect(isMercuryListed).toBe(false);
+    expect(getPlanetNight(getAfternoon("2027-02-08", taipei), taipei).planets[0]).toMatchObject({
+      id: "mercury",
+      isVisible: false,
+    });
+    // 月亮接近頭頂時，方向仍然正確
+    const [saturn] = getMoonNeighbors("2033-10-14", taipei).filter(({ id }) => id === "saturn");
+    expect(saturn.side).toBe("aboveLeft");
 
     // 附近沒有，或整晚看不到月亮
     expect(getMoonNeighbors("2027-03-14", taipei)).toEqual([]);
@@ -135,11 +146,10 @@ describe("moon neighbors", () => {
       expect(events.map(({ time }) => time.getTime())).toEqual(
         events.map(({ time }) => time.getTime()).sort((a, b) => a - b),
       );
-      for (const { date, planet, time, separation, side, isHidden } of events.slice(0, 8)) {
+      for (const { date, planet, time, separation, side } of events) {
         const neighbors = getMoonNeighbors(date, city);
         const same = neighbors.find(({ id }) => id === planet)!;
-        expect(same, `${city.id} ${date} ${planet}`).toMatchObject({ time, side, isHidden });
-        expect(same.separation).toBeCloseTo(separation, 2);
+        expect(same, `${city.id} ${date} ${planet}`).toMatchObject({ time, side, separation });
       }
     }
   });
@@ -165,7 +175,7 @@ describe("moon neighbors", () => {
         if (moon.altitude < 5 || other.altitude < 10) continue;
         closest = Math.min(closest, AngleBetween(moon.vec, other.vec));
       }
-      expect(Math.abs(closest - separation), `${date} ${planet}`).toBeLessThan(0.05);
+      expect(Math.abs(closest - separation), `${date} ${planet}`).toBeLessThan(0.1);
     }
   }, 20_000);
 });

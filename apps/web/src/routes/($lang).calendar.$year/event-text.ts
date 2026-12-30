@@ -224,12 +224,19 @@ function getOppositionDetails(event: OppositionEvent, options: TextOptions): str
   return t(`calendar:details.${planet === "mars" ? "marsOpposition" : "opposition"}`, { period });
 }
 
-/** 月亮幾點最靠近行星、相距多遠；半夜到中午之間寫清晨，才不會看錯是哪一晚 */
-function getMoonApproachDetails(event: MoonApproachEvent, options: TextOptions): string {
+/** 半夜以後寫凌晨或清晨，才不會看錯是哪一晚 */
+function getNightTime(date: Date, options: TextOptions): string {
   const { t, locale, city } = options;
-  const time = formatTime(event.begin, locale, city.timeZone);
-  return t(`calendar:details.${event.isHidden ? "moonHidesPlanet" : "moonApproach"}`, {
-    time: getHour(event.begin, options) < 12 ? t("calendar:details.beforeDawn", { time }) : time,
+  const time = formatTime(date, locale, city.timeZone);
+  if (isEarly(date, options)) return t("calendar:details.afterMidnight", { time });
+  return getHour(date, options) < 12 ? t("calendar:details.beforeDawn", { time }) : time;
+}
+
+/** 月亮幾點最靠近行星、相距多遠 */
+function getMoonApproachDetails(event: MoonApproachEvent, options: TextOptions): string {
+  const { t, locale } = options;
+  return t(`calendar:details.${event.side === null ? "moonHidesPlanet" : "moonApproach"}`, {
+    time: getNightTime(event.begin, options),
     degrees: formatNumber(event.separation, locale, 1),
   });
 }

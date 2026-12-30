@@ -126,6 +126,7 @@ export default {
     conjunction: "{{look}}，最近時相距約 {{degrees}} 度",
     moonApproach: "{{time}} 最靠近，相距 {{degrees}} 度",
     moonHidesPlanet: "會被月亮遮住一段時間，{{time}} 在月亮後面",
+    afterMidnight: "凌晨 {{time}}",
     beforeDawn: "清晨 {{time}}",
     elongation: "{{look}}，離太陽約 {{degrees}} 度",
     planetHidden: {

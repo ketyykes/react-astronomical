@@ -52,7 +52,7 @@ export default {
       opposition:
         "{{planet}}衝的時刻是 {{date}} {{time}}（{{city}}時間），這時地球剛好在太陽和{{planet}}之間。這一晚 {{begin}} 到 {{end}} 看得到{{planet}}，也是約一年一次最亮的時候。",
       moonApproach:
-        "{{date}} {{time}}（{{city}}時間）最靠近，從{{city}}看相距約 {{separation}} 度；滿月的寬度約 0.5 度。先找到月亮，旁邊那顆亮星就是{{planet}}。",
+        "{{date}} {{time}}（{{city}}時間）最靠近。先找到月亮，{{planet}}在它的{{side}}約 {{separation}} 度；滿月的寬度約 0.5 度。",
       moonHidesPlanet:
         "{{planet}}會被月亮遮住一段時間，{{date}} {{time}}（{{city}}時間）在月亮後面。",
       conjunctionMorning:

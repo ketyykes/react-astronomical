@@ -74,13 +74,15 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   }
 
   if (event.type === "moonApproach") {
-    const planet = i18n.getFixedT(locale, "sky")(`planets.${event.planet}`);
-    const key = event.isHidden ? "moonHidesPlanet" : "moonApproach";
+    const sky = i18n.getFixedT(locale, "sky");
+    const planet = sky(`planets.${event.planet}`);
+    const key = event.side === null ? "moonHidesPlanet" : "moonApproach";
     return {
       summary: t("moonApproach", { planet }),
       description: t(`calendar.description.${key}`, {
         ...values,
         planet,
+        side: event.side && sky(`moonSides.${event.side}`),
         separation: formatNumber(event.separation, locale, 1),
       }),
     };

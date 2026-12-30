@@ -24,8 +24,8 @@ export function findMoonApproaches(): Record<string, ApproachRecord[]> {
           const record: ApproachRecord = [
             PLANETS.indexOf(id),
             time.getTime() / 60_000,
-            Number(separation.toFixed(2)),
-            MOON_SIDES.indexOf(side),
+            separation,
+            side === null ? -1 : MOON_SIDES.indexOf(side),
           ];
           const last = previous.get(id);
           if (last === undefined) {

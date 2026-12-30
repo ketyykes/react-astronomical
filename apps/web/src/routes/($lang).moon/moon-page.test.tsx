@@ -169,18 +169,18 @@ test("moon_page_names_the_neighbor", () => {
     return toText(html.slice(html.indexOf(">", start) + 1, html.indexOf("</a>", start)));
   };
   expect(getNeighbors("date=2027-03-19")).toMatch(
-    /^月亮旁邊是木星：18:2\d 最靠近，在月亮左上方 1.6 度。附近還有火星（.方 4.\d 度）和軒轅十四（.+ \d(.\d)? 度）。伸直手臂，一個拳頭大約 10 度。\| 看那一刻的星圖$/,
+    /^離月亮最近的是木星：18:2\d 最靠近，在月亮左上方 1.6 度。附近還有火星（2\d:\d\d 在.方 4.\d 度）和軒轅十四（隔天 03:\d\d 在.+ \d.\d 度）。伸直手臂，一個拳頭大約 10 度。\| 看那一刻的星圖$/,
   );
   // 清晨才最靠近
-  expect(getNeighbors("date=2027-03-04")).toContain("月亮旁邊是金星：隔天 04:5");
+  expect(getNeighbors("date=2027-03-04")).toContain("離月亮最近的是金星：隔天 04:5");
   // 雪梨看到木星被遮住
   expect(getNeighbors("date=2027-03-19&city=sydney")).toMatch(
     /^木星會被月亮遮住一段時間，2\d:\d\d 在月亮後面。/,
   );
   expect(getNeighbors("date=2027-03-19", { locale: "en" })).toMatch(
-    /^Next to the Moon is Jupiter: closest at 18:2\d, 1.6° to its upper left. Also nearby: Mars \(.+\) and Regulus \(.+\)\./,
+    /^Nearest to the Moon is Jupiter: closest at 18:2\d, 1.6° to its upper left. Also nearby: Mars \(.+\) and Regulus \(.+\)\./,
   );
   // 附近沒有時照實說；看不到月亮時不寫
-  expect(render("date=2027-03-14").html).toContain("沒有肉眼看得到的行星，也沒有特別亮的恆星");
+  expect(render("date=2027-03-14").html).toContain("沒有肉眼看得到的行星，也沒有一等星");
   expect(render("date=2027-09-01").html).not.toContain('data-testid="moon-neighbors"');
 });

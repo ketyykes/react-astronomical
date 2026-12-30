@@ -234,7 +234,7 @@ export const planets = defineResource({
           date: z.iso.date().describe("The night that starts on this local date"),
           time: timeSchema.describe("Closest while both can be seen that night"),
           separationDegrees: z.number().describe("From the centre of the Moon, seen from the city"),
-          side: moonSideSchema,
+          side: moonSideSchema.nullable(),
           moonIlluminationFraction: z.number(),
           isHiddenByMoon: z.boolean().describe("The Moon covers the planet at that time"),
         }),
@@ -266,7 +266,7 @@ export const planets = defineResource({
         separationDegrees: round(approach.separation, 1),
         side: approach.side,
         moonIlluminationFraction: round(approach.illumination, 3),
-        isHiddenByMoon: approach.isHidden,
+        isHiddenByMoon: approach.side === null,
       })),
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };

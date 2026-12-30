@@ -69,10 +69,7 @@ export type SkyEvent = BaseEvent &
     | { type: "marsOpposition"; id: string; magnitude: number }
     | { type: "fullMoon"; id: string }
     // time 是那個城市看得到時最靠近的一刻
-    | ({ type: "moonApproach"; id: string } & Pick<
-        MoonApproach,
-        "planet" | "separation" | "isHidden"
-      >)
+    | ({ type: "moonApproach"; id: string } & Pick<MoonApproach, "planet" | "separation" | "side">)
   );
 
 const HOUR = 3_600_000;
@@ -274,19 +271,17 @@ function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
 
 // after 至 to 之間，月亮特別靠近行星的時刻
 function getMoonApproachEvents(after: Date, to: Date, city: City): SkyEvent[] {
-  return getNotableApproaches(after, to, city).map(
-    ({ planet, date, time, separation, isHidden }) => ({
-      type: "moonApproach",
-      id: `moon-${planet}-${date}`,
-      time,
-      begin: new Date(time.getTime() - CONJUNCTION_VIEW_MARGIN),
-      end: new Date(time.getTime() + CONJUNCTION_VIEW_MARGIN),
-      path: `/moon?date=${date}`,
-      planet,
-      separation,
-      isHidden,
-    }),
-  );
+  return getNotableApproaches(after, to, city).map(({ planet, date, time, separation, side }) => ({
+    type: "moonApproach",
+    id: `moon-${planet}-${date}`,
+    time,
+    begin: new Date(time.getTime() - CONJUNCTION_VIEW_MARGIN),
+    end: new Date(time.getTime() + CONJUNCTION_VIEW_MARGIN),
+    path: `/moon?date=${date}`,
+    planet,
+    separation,
+    side,
+  }));
 }
 
 // 在 from 之後才結束、且在 latest（含）前開始的天象，依開始觀賞的時間排序
