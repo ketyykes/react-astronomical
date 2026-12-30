@@ -91,7 +91,7 @@ export default {
   },
   list: {
     title: "How to find each planet",
-    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, “middle of the night” that it only climbs high enough around midnight, and “all night” that it is up for at least 80% of the dark hours.",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, or “before midnight to dawn” if it is already high enough before midnight, “middle of the night” that it only climbs high enough around midnight, and “all night” that it is up for at least 80% of the dark hours.",
     cloudNote:
       "Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
     telescope:
@@ -100,6 +100,7 @@ export default {
       evening: "Evening",
       allNight: "All night",
       midnight: "Middle of the night",
+      lateNight: "before midnight to dawn",
       morning: "Early morning",
     },
     hidden: "Not visible this night",

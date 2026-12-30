@@ -77,8 +77,9 @@ describe("天象時間表", () => {
           hours: (end.getTime() - begin.getTime()) / HOUR,
         }));
     };
-    // 連到開始的那一晚，清晨的相合是前一天
+    // 衝連到那一晚，相合連到看得到那一刻的星空
     const night = (date: string) => ({ path: `/planets?date=${date}` });
+    const sky = (date: string) => ({ path: expect.stringMatching(`^/sky\\?date=${date}&time=`) });
 
     // 8 月 26 日金星與木星相合時離太陽太近；大距、天王星衝與海王星衝只列在行星頁
     const inTaipei = getPlanetEvents("taipei");
@@ -86,20 +87,20 @@ describe("天象時間表", () => {
       { id: "jupiter-opposition-2027-02-11", ...night("2027-02-11"), date: "2027-02-11" },
       {
         id: "mars-jupiter-conjunction-2027-03-31",
-        ...night("2027-03-31"),
+        ...sky("2027-03-31"),
         date: "2027-03-31",
         hours: 1,
       },
       {
         id: "venus-saturn-conjunction-2027-05-07",
-        ...night("2027-05-07"),
+        ...sky("2027-05-08"),
         date: "2027-05-08",
         hours: 1,
       },
       { id: "saturn-opposition-2027-10-18", ...night("2027-10-18"), date: "2027-10-18" },
       {
         id: "venus-mars-conjunction-2027-11-25",
-        ...night("2027-11-25"),
+        ...sky("2027-11-25"),
         date: "2027-11-25",
         hours: 1,
       },
@@ -110,7 +111,7 @@ describe("天象時間表", () => {
     // 倫敦的 5 月與 11 月相合都太低；兩次衝的時刻在當地深夜，屬於前一天晚上
     expect(getPlanetEvents("london")).toMatchObject([
       { id: "jupiter-opposition-2027-02-11", ...night("2027-02-10"), date: "2027-02-10" },
-      { id: "mars-jupiter-conjunction-2027-03-31", ...night("2027-03-31"), date: "2027-03-31" },
+      { id: "mars-jupiter-conjunction-2027-03-31", ...sky("2027-03-31"), date: "2027-03-31" },
       { id: "saturn-opposition-2027-10-18", ...night("2027-10-17"), date: "2027-10-17" },
     ]);
   });

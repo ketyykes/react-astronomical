@@ -182,8 +182,8 @@ test("aurora_api_matches_the_page", async () => {
     expect(values).toHaveLength(12);
   }
   // 從三天預報之後開始，同一天才不會有兩種 Kp
-  expect(data.outlook.days).toHaveLength(16);
-  expect(data.outlook.days[0].date).toBe("2027-01-01");
+  expect(data.outlook.days).toHaveLength(17);
+  expect(data.outlook.days[0].date).toBe("2026-12-31");
 
   // 省略地點時使用黃刀鎮；不接受 city，避免誤以為回傳的是該城市的資料
   const fallback = await (await load()).json();

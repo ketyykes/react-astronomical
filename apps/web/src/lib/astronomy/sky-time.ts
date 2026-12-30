@@ -47,3 +47,9 @@ export function getNoonToNoon({ date, time }: LocalMoment, timeZone: string) {
     end: toInstant({ date: addDays(day, 1), time: "12:00" }, timeZone),
   };
 }
+
+/** 時刻所在的那一晚（正午到隔天正午）開始的日期 */
+export function getNightDate(time: number, timeZone: string): string {
+  const moment = toLocalMoment(time, timeZone);
+  return moment.time < "12:00" ? addDays(moment.date, -1) : moment.date;
+}

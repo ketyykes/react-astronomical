@@ -170,7 +170,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <NightTimeline night={night} now={now} city={city} />
-      <PlanetList planets={planets} isTonight={outlook !== null} city={city} />
+      <PlanetList planets={planets} isTonight={outlook !== null} nightDate={date} city={city} />
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
       <Retrogrades retrogrades={retrogrades} now={now} city={city} />

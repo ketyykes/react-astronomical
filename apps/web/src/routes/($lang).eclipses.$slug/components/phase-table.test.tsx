@@ -46,7 +46,13 @@ function render(kind: "total" | "annular", locale: Locale): string {
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter initialEntries={[locale === "en" ? "/en" : "/"]}>
-        <PhaseTable localType={view?.type ?? eclipse} phases={phases} isVisible city={city} />
+        <PhaseTable
+          isStreamedSoon
+          localType={view?.type ?? eclipse}
+          phases={phases}
+          isVisible
+          city={city}
+        />
       </MemoryRouter>
     </I18nextProvider>,
   );

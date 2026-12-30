@@ -173,7 +173,7 @@ describe("行事曆訂閱", () => {
     expect(conjunction).toContain("清晨 04:49（台北時間）往東方看，仰角約 11 度");
     expect(conjunction).toContain("最接近的時刻是 5月8日 02:40，相距約 0.6 度");
     expect(conjunction).toContain(
-      "URL:https://example.com/planets?date=2027-05-07&city=taipei\r\n",
+      "URL:https://example.com/sky?date=2027-05-08&time=04%3A49&city=taipei\r\n",
     );
 
     // 從開始看得到時起，佔 3 小時

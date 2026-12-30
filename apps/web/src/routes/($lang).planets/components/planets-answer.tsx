@@ -5,6 +5,8 @@ import type { PlanetNight, VisiblePlanetNight } from "@/lib/astronomy/planets.se
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
+import { getPlanetGroup } from "../planet-text";
+
 const GROUPS = ["evening", "allNight", "midnight", "lateNight", "morning"] as const;
 
 /** 那天晚上有哪些肉眼可見的行星，依傍晚到清晨分組；沒有其他結論時就是第一句話 */
@@ -31,11 +33,8 @@ export function PlanetsAnswer({
   const listFormatter = new Intl.ListFormat(locale);
   const nightDate = night.sunset ?? now;
 
-  /** 清晨看得到、但半夜前就升得夠高的另成一組，才不會讓人以為要等到清晨 */
-  function getGroup({ period, start }: VisiblePlanetNight): (typeof GROUPS)[number] {
-    const isUpBeforeMidnight = getLocalDate(start, timeZone) === getLocalDate(nightDate, timeZone);
-    return period === "morning" && isUpBeforeMidnight ? "lateNight" : period;
-  }
+  const getGroup = (planet: VisiblePlanetNight) =>
+    getPlanetGroup(planet, getLocalDate(nightDate, timeZone), timeZone);
 
   function getName(planet: VisiblePlanetNight): string {
     const { id, start, end } = planet;

@@ -13,17 +13,14 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
-import {
-  getNotableApproaches,
-  type MoonApproach,
-  getNightDate,
-} from "@/lib/astronomy/moon-neighbors.server";
+import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { isSuperMoon } from "@/lib/astronomy/moon-year.server";
 import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   type ConjunctionRecord,
   getPlanetEvents,
   type PlanetEvent,
+  getPlanetEventPath,
 } from "@/lib/astronomy/planet-events.server";
 import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon, toMinute } from "@/lib/astronomy/tonight.server";
@@ -175,9 +172,7 @@ function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
   }
   const { type, time } = event;
   const date = time.toISOString().slice(0, 10);
-  // 時刻在清晨時，屬於前一天開始的那一晚
-  const best = event.type === "conjunction" ? event.view.bestTime : event.view.start;
-  const path = `/planets?date=${getNightDate(best.getTime(), city)}`;
+  const path = getPlanetEventPath(event, city);
 
   if (event.type === "conjunction") {
     const { planets, separation, view } = event;

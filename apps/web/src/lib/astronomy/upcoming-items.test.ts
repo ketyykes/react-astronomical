@@ -64,7 +64,7 @@ describe("首頁的天象預告", () => {
       planets: ["venus", "saturn"],
       when: "tonight",
       isMorning: true,
-      path: "/planets?date=2027-05-07",
+      path: "/sky?date=2027-05-08&time=04%3A49",
     });
     expect(formatTime(conjunction.time, "zh-TW", taipei.timeZone)).toBe("04:49");
     expect("azimuth" in conjunction && conjunction.azimuth).toBeCloseTo(88, 0);

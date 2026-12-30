@@ -236,7 +236,7 @@ export const aurora = defineResource({
       })
       .nullable()
       .describe(
-        "Remaining days of the 27-day outlook, which follows the Sun's rotation and gets less reliable further ahead; null if the source is unavailable or outdated",
+        "Remaining days of the 27-day outlook that the three-day Kp forecast does not fully cover, which follows the Sun's rotation and gets less reliable further ahead; null if the source is unavailable or outdated",
       ),
   }),
   path: "/aurora",
