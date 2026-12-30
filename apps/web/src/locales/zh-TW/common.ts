@@ -21,7 +21,7 @@ export default {
       home: { name: "今晚的星空", note: "此刻的星圖、日落與全黑時刻" },
       stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
-      moon: { name: "月相", note: "今天的月亮與每月月曆" },
+      moon: { name: "月相", note: "今晚幾點看得到、月出與農曆" },
       sun: { name: "日出日落", note: "任何一天幾點日出、幾點天黑" },
       sunSpots: { name: "看日出的地點", note: "阿里山、合歡山幾點看得到太陽" },
       constellations: { name: "星座", note: "今晚看得到的，以及全部 88 個" },

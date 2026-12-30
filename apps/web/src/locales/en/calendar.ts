@@ -8,6 +8,7 @@ export default {
   },
   year: {
     title: "{{year}} astronomy calendar",
+    fullMoons: "Full moons and supermoons in {{year}}",
     meta: {
       title: "{{year}} astronomy calendar: eclipses, meteor showers and full moons",
       description:

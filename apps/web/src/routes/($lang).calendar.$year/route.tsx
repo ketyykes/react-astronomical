@@ -1,5 +1,4 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { data, Link } from "react-router";
 
@@ -7,6 +6,7 @@ import { AdjacentLinks } from "@/components/adjacent-links";
 import { CalendarLinks } from "@/components/calendar-links";
 import { CityPicker } from "@/components/city-picker";
 import { ContentSection } from "@/components/content-section";
+import { YearNavigation } from "@/components/year-navigation";
 import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
@@ -85,6 +85,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 export default function YearCalendar({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["calendar", "cities"]);
   const { year, city, summary, highlights, months, page } = loaderData;
+  const getCityPath = useCityPath();
   const previousYear = parseCalendarYear(String(year - 1));
   const nextYear = parseCalendarYear(String(year + 1));
 
@@ -96,11 +97,22 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
         </h1>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 print:hidden">
           <CityPicker cityId={city.id} />
-          <YearNavigation previousYear={previousYear} nextYear={nextYear} />
+          <YearNavigation
+            label={t("navigation.switch")}
+            path="/calendar"
+            previousYear={previousYear}
+            nextYear={nextYear}
+          />
         </div>
         <p className="max-w-prose pt-4 text-lg leading-relaxed text-pretty print:max-w-none print:pt-0 print:text-xs">
           {summary}
         </p>
+        <Link
+          to={getCityPath(`/moon/${year}`)}
+          className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2 print:hidden"
+        >
+          {t("year.fullMoons", { year })}
+        </Link>
       </div>
       <Highlights year={year} events={highlights} city={city} />
       <MonthList months={months} city={city} />
@@ -134,40 +146,5 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
         />
       </div>
     </div>
-  );
-}
-
-/** 標題下方的前後年份，不必捲到頁尾就能切換 */
-function YearNavigation({
-  previousYear,
-  nextYear,
-}: {
-  previousYear: number | null;
-  nextYear: number | null;
-}) {
-  const { t } = useTranslation("calendar");
-  const getCityPath = useCityPath();
-  const linkClass =
-    "flex h-11 items-center gap-1 border border-input px-3 tabular-nums outline-none not-first:-ml-px hover:bg-muted focus-visible:z-10 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
-
-  return (
-    <nav aria-label={t("navigation.switch")} className="flex">
-      {previousYear && (
-        <Link
-          to={getCityPath(`/calendar/${previousYear}`)}
-          preventScrollReset
-          className={linkClass}
-        >
-          <ChevronLeft aria-hidden className="size-4" />
-          {previousYear}
-        </Link>
-      )}
-      {nextYear && (
-        <Link to={getCityPath(`/calendar/${nextYear}`)} preventScrollReset className={linkClass}>
-          {nextYear}
-          <ChevronRight aria-hidden className="size-4" />
-        </Link>
-      )}
-    </nav>
   );
 }

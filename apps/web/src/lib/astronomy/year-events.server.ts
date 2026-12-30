@@ -1,4 +1,4 @@
-import { type AstroTime, Libration, SearchMoonPhase, Seasons } from "astronomy-engine";
+import { type AstroTime, Seasons } from "astronomy-engine";
 
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getLocalEclipse } from "@/lib/astronomy/eclipse-simulation.server";
@@ -9,6 +9,7 @@ import {
   getShowerNight,
   type ShowerNight,
 } from "@/lib/astronomy/meteor-showers.server";
+import { getMoonYear } from "@/lib/astronomy/moon-year.server";
 import {
   getPlanetEvents,
   getViewingDate,
@@ -150,30 +151,17 @@ function getShowerEvents(year: number, city: City) {
   });
 }
 
-function getFullMoonEvents(year: number, { timeZone }: City) {
-  const moons: { time: AstroTime; month: string; distanceKm: number }[] = [];
-  let time = SearchMoonPhase(180, new Date(Date.UTC(year, 0, 1) - DAY), 40);
+function getFullMoonEvents(year: number, city: City) {
+  const { fullMoons, largest, smallest } = getMoonYear(year, city);
+  const widerPercent = Math.round((smallest.distanceKm / largest.distanceKm - 1) * 100);
 
-  while (time && time.date.getTime() < Date.UTC(year + 1, 0, 1) + DAY) {
-    const month = getLocalDate(time.date, timeZone).slice(0, 7);
-    if (month.startsWith(`${year}-`)) {
-      moons.push({ time, month, distanceKm: Libration(time).dist_km });
-    }
-    // 兩次滿月相隔約 29.5 天
-    time = SearchMoonPhase(180, time.AddDays(20), 40);
-  }
-
-  const distances = moons.map(({ distanceKm }) => distanceKm);
-  const nearest = Math.min(...distances);
-  const widerPercent = Math.round((Math.max(...distances) / nearest - 1) * 100);
-
-  return moons.map(({ time, month, distanceKm }) => ({
+  return fullMoons.map((fullMoon) => ({
     type: "fullMoon" as const,
-    id: `full-moon-${time.date.toISOString().slice(0, 10)}`,
-    begin: time.date,
-    path: `/moon?month=${month}`,
-    distanceKm,
-    widerPercent: distanceKm === nearest ? widerPercent : null,
+    id: `full-moon-${fullMoon.time.toISOString().slice(0, 10)}`,
+    begin: fullMoon.time,
+    path: `/moon?date=${fullMoon.date}`,
+    distanceKm: fullMoon.distanceKm,
+    widerPercent: fullMoon === largest ? widerPercent : null,
   }));
 }
 

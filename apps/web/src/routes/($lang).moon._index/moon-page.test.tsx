@@ -1,0 +1,160 @@
+import i18next from "i18next";
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { expect, test } from "vite-plus/test";
+
+import type { Locale } from "@/i18n/config";
+import resources from "@/locales/all.server";
+
+import { getMoonPage } from "./moon-page.server";
+import Moon from "./route";
+
+const EVENING = "2026-12-30T20:00:00+08:00";
+
+/** 某個時刻開啟月相頁；search 是網址參數 */
+function render(search = "", { now = EVENING, locale = "zh-TW" as Locale } = {}) {
+  const page = getMoonPage(new Date(now), new URLSearchParams(search));
+  const loaderData = { ...page, monthName: page.calendar.month, title: "" };
+  const props = { loaderData } as unknown as ComponentProps<typeof Moon>;
+
+  const i18n = i18next.createInstance();
+  void i18n.use(initReactI18next).init({
+    lng: locale,
+    resources,
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  });
+  const path = `${locale === "en" ? "/en" : ""}/moon`;
+  const router = createMemoryRouter([{ path, element: <Moon {...props} /> }], {
+    initialEntries: [`${path}?${search}`],
+  });
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>,
+  );
+  const toText = (part: string) =>
+    part
+      .replaceAll("</p>", "|")
+      .replaceAll(/<[^>]+>/g, " ")
+      .replaceAll("&#x27;", "'")
+      .replaceAll(/\s+/g, " ")
+      .replaceAll(" |", "|")
+      .trim();
+  const getSection = (title: string) => {
+    const start = html.indexOf("<section", html.lastIndexOf("</section>", html.indexOf(title)));
+    return html.slice(start, html.indexOf("</section>", start));
+  };
+  const answer = html.slice(html.indexOf('data-testid="moon-answer"'));
+  return {
+    html,
+    title: toText(html.slice(html.indexOf("<h1"), html.indexOf("</h1>"))),
+    answer: toText(answer.slice(answer.indexOf(">") + 1, answer.indexOf("<a "))),
+    facts: toText(html.slice(html.indexOf("<dl"), html.indexOf("</dl>"))),
+    getSection,
+    toText,
+  };
+}
+
+test("night_visibility_answers_first", () => {
+  // 天文館年鑑：下一次朔 1 月 8 日 04:24、望 1 月 22 日 20:17
+  const tonight = render();
+  expect(tonight.title).toBe("台北 今晚的月亮");
+  expect(tonight.answer).toMatch(
+    /^接近下弦月，23:5\d 升起後看得到。\| 農曆十一月廿二。現在（20:00）月亮在地平線下，月面有 5\d% 被照亮。\| 下一次新月是 2027年1月8日 04:24，還有 9 天。\| 下一次滿月是 2027年1月22日 20:17，還有 23 天。\|$/,
+  );
+
+  const getHeadline = (date: string, options = {}) =>
+    render(`date=${date}`, options).answer.split("|")[0];
+  expect(getHeadline("2027-09-15")).toBe("接近滿月，整晚看得到。");
+  expect(getHeadline("2027-09-16")).toMatch(
+    /^滿月，1[78]:\d\d 升起後看得到。$|^滿月，整晚看得到。$/,
+  );
+  expect(getHeadline("2027-01-15")).toMatch(/^接近上弦月，傍晚就看得到，23:5\d 落下。$/);
+  expect(getHeadline("2027-01-16")).toMatch(/^上弦月，傍晚就看得到，隔天 00:5\d 落下。$/);
+  expect(getHeadline("2027-01-31")).toMatch(/^殘月，隔天 02:2\d 升起後看得到。$/);
+  expect(getHeadline("2027-01-09")).toMatch(/^眉月，日落後在西邊低空，18:3\d 落下。$/);
+  expect(getHeadline("2027-01-06")).toMatch(/^殘月，隔天 06:1\d 升起，日出前在東邊低空。$/);
+  expect(getHeadline("2027-01-08")).toBe("新月，整晚看不到。");
+  expect(getHeadline("2027-01-07")).toBe("接近新月，整晚看不到。");
+
+  const en = { locale: "en" as Locale };
+  expect(getHeadline("2027-09-15", en)).toBe("close to full moon, up all night.");
+  expect(getHeadline("2027-01-16", en)).toMatch(
+    /^first quarter, visible from dusk until it sets at 00:5\d the next day\.$/,
+  );
+  expect(render("", en).answer).toMatch(
+    /In the Chinese lunar calendar it is day 22 of month 11\. Right now \(20:00\) the Moon is below the horizon and 5\d% lit\.\|/,
+  );
+});
+
+test("night_after_midnight_keeps_the_same_night", () => {
+  // 過了午夜仍是同一晚，時刻以現在的日期為準，不寫隔天
+  const { answer, title } = render("", { now: "2026-12-31T00:20:00+08:00" });
+  expect(title).toBe("台北 今晚的月亮");
+  expect(answer).toMatch(/^接近下弦月，12月30日 23:5\d 升起後看得到。\|/);
+  expect(answer).toContain("農曆十一月廿二。現在（00:20）");
+  // 日出後換成今天晚上
+  expect(render("", { now: "2026-12-31T07:00:00+08:00" }).answer).toContain("農曆十一月廿三。");
+});
+
+test("mid_autumn_shows_when_the_moon_is_fullest", () => {
+  const { title, answer, facts } = render("date=2027-09-15");
+  expect(title).toBe("台北 2027年9月15日 的月亮");
+  expect(answer).toContain("農曆八月十五，中秋節。|");
+  expect(answer).toContain("滿月是 2027年9月16日 07:03，也就是隔天。|");
+  expect(answer).toContain("新月是 2027年9月30日 10:36，15 天後。|");
+  // 看的是其他日期，不說現在
+  expect(answer).not.toContain("現在");
+  expect(facts).toMatch(
+    /照亮比例 100% 月出 17:27 9月15日 升到最高 23:3\d 9月15日 仰角 \d\d° 月落 05:4\d 9月16日 與地球的距離 \d{3},\d{3} 公里/,
+  );
+
+  expect(render("date=2027-09-16").answer).toContain("滿月是 2027年9月16日 07:03，就在這一天。|");
+  expect(render("date=2028-07-06").answer).toContain("農曆閏五月十四。|");
+  // 無效的日期等於沒有指定
+  expect(render("date=2027-02-30").title).toBe("台北 今晚的月亮");
+});
+
+test("calendar_links_every_day_with_its_lunar_date", () => {
+  const { getSection, toText } = render("month=2027-02&city=tokyo");
+  const calendar = getSection("2027-02的月相");
+  expect(calendar.match(/href="\/moon\?city=tokyo&amp;date=2027-02-\d\d"/g)).toHaveLength(28);
+  expect(toText(calendar)).toMatch(/5 廿九 .*6 春節 .*7 初二 .*20 元宵節 /);
+
+  // 今晚不必帶日期；選的那一天有標示
+  const current = render("date=2026-12-05").getSection("2026-12的月相");
+  expect(current).toContain('href="/moon"');
+  expect(current).not.toContain("date=2026-12-30");
+  expect(current.match(/aria-current="date"/g)).toHaveLength(1);
+  expect(toText(current)).toMatch(/ 9 十一月 /);
+
+  // 英文不寫農曆
+  const english = render("month=2027-02", { locale: "en" }).getSection("Moon phases in 2027-02");
+  expect(toText(english)).not.toMatch(/New Year|month 1/);
+});
+
+test("month_lists_moonrise_and_moonset", () => {
+  const { getSection, toText } = render("month=2027-01");
+  const rows = getSection("2027-01的月出與月落")
+    .split("<tr")
+    .slice(2)
+    .map((row) => toText(row.slice(row.indexOf(">") + 1)));
+  expect(rows).toHaveLength(31);
+  // 天文館年鑑：1 月 1 日 00:47、12:15
+  expect(rows[0]).toMatch(/^1月1日 週五 00:4[678] 12:1[456] 3\d%$/);
+  expect(rows[15]).toMatch(/^1月16日 週六 11:2[345] 沒有 5\d%$/);
+  expect(rows[28]).toMatch(/^1月29日 週五 沒有 10:\d\d 4\d%$/);
+});
+
+test("page_links_to_yearly_full_moons", () => {
+  const { html } = render("city=tokyo");
+  expect(html).toContain('href="/moon/2026?city=tokyo"');
+  expect(html).toContain('href="/moon/2027?city=tokyo"');
+  expect(render("month=2050-12").html).toContain('href="/moon/2050"');
+  expect(render("month=2050-12").html).not.toContain('href="/moon/2051"');
+  // 只有 2026 到 2050 年有整年的頁面
+  expect(render("month=1995-03").html).toContain('href="/moon/2026"');
+});

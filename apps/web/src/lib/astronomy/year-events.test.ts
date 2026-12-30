@@ -70,7 +70,7 @@ describe("整年天象", () => {
     expect(fullMoons.map(({ date }) => date)).toEqual(
       getFullMoonDates(taipei.timeZone).filter((date) => date.startsWith("2027")),
     );
-    expect(fullMoons[0]).toMatchObject({ date: "2027-01-22", path: "/moon?month=2027-01" });
+    expect(fullMoons[0]).toMatchObject({ date: "2027-01-22", path: "/moon?date=2027-01-22" });
 
     // 日期與行星頁相同
     const planetEvents = events.filter(

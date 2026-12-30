@@ -29,7 +29,9 @@ export default {
         "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years.",
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
-      moon: "The Moon's current phase, distance, rise and set, the next principal phases, and a phase calendar for one month.",
+      moon: "When the Moon is up on any night: phase, illumination, Chinese lunar date, moonrise and moonset, plus the Moon right now, the next principal phases, and a calendar for one month. Terrain and weather are not included.",
+      "full-moons":
+        "Every full and new moon of one year from 2026 to 2050, with time, lunar date and distance, and with supermoons, blue moons, the largest and smallest full moon, the Mid-Autumn Festival and eclipses marked.",
       sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       "sun-spots":
         "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather. Use spot for a single place; there is no city parameter.",
@@ -64,14 +66,15 @@ export default {
     descriptions: {
       city: "Observing city, taipei by default. Available codes: {{cities}}. Launches, probes, Mars, asteroids and space history list the same things for every city, but times are still given in local time for it.",
       place:
-        "Aurora destination, yellowknife by default. The other codes are fairbanks, reykjavik, tromso, abisko, rovaniemi, queenstown and hobart. Times are given in local time for it.",
+        "Aurora destination, yellowknife by default; others include tromso, reykjavik and hobart. The OpenAPI document lists every code. Times are given in local time for it.",
       spot: "Sunrise or sunset spot, such as alishan, sun-moon-lake or gaomei. Leave it out for every place; the codes are in the id field of the response.",
       lang: "Language of the names and of the page to cite: zh-TW (default) or en.",
       id: "Constellation id: the IAU abbreviation in lowercase, such as ori for Orion. Leave it out for a summary of all 88.",
       limit: "How many events to list, from 1 to 20. The default is 5.",
       month:
-        "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the current month in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
+        "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the month of date, or the current month in the city without a date.",
+      year: "Year for full-moons, from 2026 to 2050. The default is the current year in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {

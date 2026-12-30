@@ -120,8 +120,8 @@ export function getHorizontalPosition(body: Body, date: Date, observer: Observer
   return { altitude, azimuth };
 }
 
-export function getMoonPhaseName(date: Date): MoonPhaseName {
-  const angle = MoonPhase(date);
+/** 月相角（度，0 新月、180 滿月）的名稱；朔弦望前後約半天都算 */
+export function getPhaseName(angle: number): MoonPhaseName {
   const nearestPrincipal = Math.round(angle / 90);
 
   if (Math.abs(angle - nearestPrincipal * 90) <= PRINCIPAL_PHASE_TOLERANCE) {
@@ -193,7 +193,7 @@ function getMoon(now: Date, nightStart: Date, observer: Observer): NightTimes["m
   const searchRiseSet = (direction: 1 | -1) =>
     toMinute(SearchRiseSet(Body.Moon, observer, direction, nightStart, 1));
   return {
-    phase: getMoonPhaseName(now),
+    phase: getPhaseName(MoonPhase(now)),
     illumination: Illumination(Body.Moon, now).phase_fraction,
     moonrise: searchRiseSet(1),
     moonset: searchRiseSet(-1),

@@ -1,4 +1,4 @@
-import { Body, Observer, SearchAltitude, SearchMoonPhase } from "astronomy-engine";
+import { Body, Observer, SearchAltitude } from "astronomy-engine";
 
 import type { Eclipse } from "@/lib/astronomy/eclipse-catalog-builder";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
@@ -13,6 +13,7 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
+import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   type ConjunctionRecord,
   getPlanetEvents,
@@ -251,19 +252,16 @@ function getMarsOppositionEvents(after: Date, city: City): SkyEvent[] {
 // 滿月時刻在 after 至 to 之間的滿月
 function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
   const events: SkyEvent[] = [];
-  let found = SearchMoonPhase(180, after, 40);
-
-  while (found && found.date <= to) {
-    const time = found.date;
+  for (const { name, time } of getQuarters(after)) {
+    if (time > to) break;
+    if (name !== "full") continue;
     events.push({
       type: "fullMoon",
       id: `full-moon-${time.toISOString().slice(0, 10)}`,
       time,
       ...getDarkNight(time, city),
-      path: `/moon?month=${getLocalDate(time, city.timeZone).slice(0, 7)}`,
+      path: `/moon?date=${getLocalDate(time, city.timeZone)}`,
     });
-    // 兩次滿月相隔約 29.5 天
-    found = SearchMoonPhase(180, new Date(time.getTime() + 20 * DAY), 40);
   }
   return events;
 }
