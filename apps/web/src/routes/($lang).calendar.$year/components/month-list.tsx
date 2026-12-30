@@ -70,7 +70,7 @@ function EventRow({ event, city }: { event: YearEvent; city: City }) {
     <Link
       to={getCityPath(event.path)}
       className={cn(
-        "group grid grid-cols-[3.5rem_1fr] gap-x-3 py-3 outline-ring focus-visible:outline-2 print:grid-cols-[2.75rem_1fr] print:gap-x-1 print:py-px print:leading-tight print:text-[8pt]",
+        "group grid grid-cols-[3.5rem_1fr] gap-x-3 py-3 outline-ring focus-visible:outline-2 print:grid-cols-[2.75rem_1fr] print:gap-x-1 print:py-px print:leading-tight print:text-[7.5pt]",
         // 夜視主題的次要文字太暗，看不到的只取消粗體
         !isVisible(event) && "text-muted-foreground in-[.night]:text-foreground",
       )}
@@ -80,13 +80,13 @@ function EventRow({ event, city }: { event: YearEvent; city: City }) {
         <span className="sr-only print:hidden">{fullFormatter.format(new Date(event.date))}</span>
         <span
           aria-hidden
-          className="block text-2xl leading-none tabular-nums print:inline print:text-[8pt] print:font-bold"
+          className="block text-2xl leading-none tabular-nums print:inline print:text-[7.5pt] print:font-bold"
         >
           {Number(event.date.slice(-2))}
         </span>{" "}
         <span
           aria-hidden
-          className="mt-1 block text-sm text-muted-foreground print:inline print:text-[8pt]"
+          className="mt-1 block text-sm text-muted-foreground print:inline print:text-[7.5pt]"
         >
           {weekdayFormatter.format(new Date(event.date))}
         </span>
@@ -101,7 +101,7 @@ function EventRow({ event, city }: { event: YearEvent; city: City }) {
         >
           {getEventName(event, t)}
         </span>{" "}
-        <span className="text-sm leading-relaxed text-pretty tabular-nums print:leading-tight print:text-[8pt]">
+        <span className="text-sm leading-relaxed text-pretty tabular-nums print:leading-tight print:text-[7.5pt]">
           {getEventDetails(event, { t, locale, city })}
         </span>
       </span>

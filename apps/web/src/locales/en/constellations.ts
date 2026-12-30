@@ -179,7 +179,7 @@ export default {
     hidden: {
       low: "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:
-        "You can't see {{name}} from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
+        "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
       belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
       latitude: "You need to be {{place}} to see it well.",
       cities: "Cities on this site where you can see it: <cities/>.",
@@ -227,7 +227,7 @@ export default {
       // 中文星名的由來，只有中文版顯示
       names: "",
       betelgeuse:
-        "The distance to Betelgeuse is not settled: recent studies range from <near>about 550</near> to <far>about 720 light-years</far>.",
+        "The table uses the HYG catalog. The distance to Betelgeuse is not settled, and recent studies put it farther away, from <near>about 550</near> to <far>about 720 light-years</far>.",
       unknown: "Stars marked “—” are too far away for a reliable distance.",
       name: "Name",
       designation: "Label",

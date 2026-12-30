@@ -167,7 +167,9 @@ export function getUpcomingYears(now: Date, city: City, visibleOnly: boolean) {
       if (visibleOnly) continue;
     }
 
-    const time = toWholeMinute(getBestTime(eclipse, city.id));
+    // 看不到的只列日期，不取整分：2027 年 2 月日環食在台灣是 23:59:33，取整後會變成隔天
+    const bestTime = getBestTime(eclipse, city.id);
+    const time = visibility === "none" ? bestTime : toWholeMinute(bestTime);
     const year = yearFormatter.format(time);
     if (years.at(-1)?.year !== year) {
       years.push({ year, eclipses: [] });

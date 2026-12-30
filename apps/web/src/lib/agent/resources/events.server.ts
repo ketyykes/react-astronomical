@@ -89,7 +89,7 @@ export const events = defineResource({
             ),
           name: z.string(),
           peakTime: timeSchema.describe(
-            "Exact moment of the event, which can be outside the viewing period",
+            "Moment of the event to the nearest minute, which can be outside the viewing period",
           ),
           viewFrom: timeSchema.describe("Start of the period to watch from the city"),
           viewUntil: timeSchema,

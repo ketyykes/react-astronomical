@@ -1008,7 +1008,7 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       en: {
         title: "FORMOSAT-7 launches on a Falcon Heavy",
         description:
-          "Six weather satellites built by Taiwan and the United States to follow FORMOSAT-3, launched from Florida. They fly over low latitudes, adding observations of the tropics that help typhoon forecasts.",
+          "A joint Taiwan–US mission of six weather satellites to follow FORMOSAT-3, launched from Florida. They fly over low latitudes, adding observations of the tropics that help typhoon forecasts.",
       },
     },
   },

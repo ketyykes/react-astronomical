@@ -120,6 +120,7 @@ export default {
       clear: "預報那時候的雲量是 {{cover}}%，看得到太陽的機會很大。",
       mixed: "預報那時候的雲量是 {{cover}}%，看不看得到要碰運氣。",
       cloudy: "預報那時候的雲量是 {{cover}}%，可能看不到太陽。",
+      updated: "雲量是 {{date}} {{time}} 更新的預報。",
       pending: "雲量預報要到大約兩天前才有。",
     },
     skyline: {
