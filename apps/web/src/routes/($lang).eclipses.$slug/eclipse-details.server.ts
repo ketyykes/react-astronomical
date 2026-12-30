@@ -12,6 +12,7 @@ import {
   getVisibility,
   isPeakHidden,
 } from "@/lib/eclipse-format";
+import { getGlobalContacts } from "@/lib/eclipse-map/besselian";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
 import { toWholeMinute } from "@/lib/format-time";
 
@@ -135,6 +136,20 @@ function getView(eclipse: Eclipse, city: City): EclipseView | null {
   };
 }
 
+/** 當地看不到的日食列出全球的起訖，看直播時可以對照 */
+function getGlobalTimes({ slug, kind }: Eclipse): Partial<Record<Contact, string>> {
+  const map = findEclipseMap(slug);
+  if (!map) return {};
+  const { partial, central } = getGlobalContacts(map.elements, kind !== "partial");
+  const toIso = (time: number) => new Date(time).toISOString();
+  return {
+    partialBegin: toIso(partial.begin),
+    totalBegin: central ? toIso(central.begin) : undefined,
+    totalEnd: central ? toIso(central.end) : undefined,
+    partialEnd: toIso(partial.end),
+  };
+}
+
 function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): EclipsePhase[] {
   const times: Partial<Record<EclipsePhase["id"], string>> = {};
   if (eclipse.type === "lunar") {
@@ -146,6 +161,8 @@ function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): Ecli
       times.totalBegin = solarView.totalBegin;
       times.totalEnd = solarView.totalEnd;
       times.partialEnd = solarView.end;
+    } else {
+      Object.assign(times, getGlobalTimes(eclipse));
     }
     // 當地食甚在地平線下時，改由日出或日落那一列說明
     if (!solarView || !isPeakHidden(solarView)) {

@@ -315,6 +315,8 @@ export function getEventName(event: YearEvent, t: CalendarText): string {
       return t("events:upcoming.meteorShower", { name: t(`meteors:names.${event.shower}`) });
     case "fullMoon":
       return t("events:fullMoon");
+    case "newMoon":
+      return t("calendar:newMoon");
     case "opposition":
       return t("events:opposition", { planet: t(`planets:names.${event.planet}`) });
     case "moonApproach":
@@ -344,6 +346,8 @@ export function getEventDetails(event: YearEvent, options: TextOptions): string 
       return getShowerDetails(event, options);
     case "fullMoon":
       return getFullMoonDetails(event, options);
+    case "newMoon":
+      return t("calendar:details.newMoon");
     case "opposition":
       return getOppositionDetails(event, options);
     case "moonApproach":

@@ -75,6 +75,11 @@ export default {
       answer:
         "You do not need a telescope to watch a meteor shower; your eyes are the best tool. Meteors can appear anywhere in the sky, and a telescope shows too small a patch. Find an open spot away from street lights, lie back and give your eyes 20 to 30 minutes to adapt without looking at your phone.",
     },
+    fireball: {
+      question: "I just saw something bright and slow. Was it a meteor?",
+      answer:
+        "Think about how long it lasted. Even a brilliant fireball <monash>is usually gone within seconds</monash>. If you had time to get your phone out while it crossed much of the sky and broke into pieces, it was most likely a satellite or rocket stage falling back into the atmosphere. A steady light that never breaks up may be the <iss>International Space Station</iss>, and a neat line of lights is a batch of newly launched <iss>Starlink satellites</iss>.",
+    },
     zhr: {
       question: "What is ZHR?",
       answer:

@@ -16,6 +16,7 @@ const QUESTIONS = {
     nasa: "https://www.nasa.gov/mission/expedition-75/",
     blog: "https://www.nasa.gov/blogs/spacestation/2026/12/29/astronauts-complete-spacewalk-restore-station-cooling-functionality/",
   },
+  tiangong: { space: "https://www.space.com/how-to-see-track-chinese-space-station-tiangong" },
   plane: { spot: "https://www.nasa.gov/spot-the-station/" },
   vanish: { faq: NASA_FAQ },
   gaps: { faq: NASA_FAQ },

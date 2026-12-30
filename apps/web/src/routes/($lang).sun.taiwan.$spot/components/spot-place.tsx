@@ -1,7 +1,8 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { getSpotPath } from "@/lib/sun-spots/spot-format";
 
@@ -31,6 +32,17 @@ export function SpotPlace({
           {/* 附近就差很多的地點，寫出差多少 */}
           {id === "wuling" || id === "waiao" ? t(`spot.place.nearby.${id}`) : t("spot.place.note")}
         </p>
+        {id === "alishan" && (
+          <p>
+            <Trans
+              t={t}
+              i18nKey="spot.place.train"
+              components={{
+                train: <SourceLink href="https://afrts.forest.gov.tw/TI01_2.aspx" />,
+              }}
+            />
+          </p>
+        )}
         <p>
           <Link
             to={getCityPath(getSpotPath(selectedDate))}

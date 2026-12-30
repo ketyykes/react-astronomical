@@ -11,6 +11,7 @@ import {
 } from "@/lib/astronomy/meteor-showers.server";
 import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { getMoonYear } from "@/lib/astronomy/moon-year.server";
+import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   getPlanetEvents,
   getViewingDate,
@@ -75,6 +76,7 @@ export type YearEvent =
       // 這一年離地球最近的滿月，看起來比最小的滿月寬多少百分比；其他滿月為 null
       widerPercent: number | null;
     })
+  | (BaseEvent & { type: "newMoon" })
   | (BaseEvent & PlanetEvent)
   // begin 是看得到時最靠近的一刻
   | (BaseEvent & { type: "moonApproach" } & Pick<MoonApproach, "planet" | "separation" | "side">)
@@ -176,6 +178,22 @@ function getFullMoonEvents(year: number, city: City) {
   }));
 }
 
+function getNewMoonEvents(from: Date, to: Date, { timeZone }: City) {
+  const events = [];
+  for (const { name, time } of getQuarters(from)) {
+    if (time > to) break;
+    if (name !== "new") continue;
+    const date = getLocalDate(time, timeZone);
+    events.push({
+      type: "newMoon" as const,
+      id: `new-moon-${date}`,
+      begin: time,
+      path: `/moon?date=${date}`,
+    });
+  }
+  return events;
+}
+
 function getPlanetYearEvents(from: Date, to: Date, city: City) {
   return [...getPlanetEvents(from, to, city)].map((event) => {
     const planets = event.type === "conjunction" ? event.planets : [event.planet];
@@ -228,6 +246,7 @@ export function getYearEvents(year: number, city: City): YearEvent[] {
     ...getEclipses(from, to).map((eclipse) => getEclipseEvent(eclipse, city)),
     ...getShowerEvents(year, city),
     ...getFullMoonEvents(year, city),
+    ...getNewMoonEvents(from, to, city),
     ...getPlanetYearEvents(from, to, city),
     ...getMoonApproachEvents(from, to, city),
     ...getSeasonEvents(year, city),

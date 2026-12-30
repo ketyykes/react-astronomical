@@ -639,6 +639,23 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
     },
   },
   {
+    id: "formosat-3",
+    date: "2006-04-15",
+    source: "https://www.eoportal.org/satellite-missions/formosat-3",
+    text: {
+      "zh-TW": {
+        title: "福衛三號六顆衛星一起升空",
+        description:
+          "台灣與美國合作的福衛三號從加州發射，六顆衛星接收 GPS 訊號穿過大氣時的偏折，推算氣溫、氣壓與水氣，用來改進天氣預報。發射時加州還是 4 月 14 日。",
+      },
+      en: {
+        title: "Six FORMOSAT-3 satellites launch together",
+        description:
+          "A joint mission of Taiwan and the United States, launched from California. The six satellites measured how GPS signals bend through the atmosphere to work out temperature, pressure and moisture for weather forecasts. It was still April 14 in California.",
+      },
+    },
+  },
+  {
     id: "salyut-1",
     date: "1971-04-19",
     source: `${WIKIPEDIA}/Salyut_1`,
@@ -751,6 +768,23 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
       en: {
         title: "China launches the first module of its space station",
         description: "Tianhe, the core of the Tiangong station, has living quarters for three.",
+      },
+    },
+  },
+  {
+    id: "taylor-wang",
+    date: "1985-04-29",
+    source: `${WIKIPEDIA}/Taylor_Wang`,
+    text: {
+      "zh-TW": {
+        title: "王贛駿成為第一位上太空的華人",
+        description:
+          "在台灣長大的物理學家王贛駿，搭太空梭挑戰者號升空，在太空實驗室研究失重時液滴的變化。儀器一開始故障，他在太空中親手修好。",
+      },
+      en: {
+        title: "Taylor Wang becomes the first person of Chinese origin in space",
+        description:
+          "Raised in Taiwan, the physicist flew on the space shuttle Challenger to study how drops of liquid behave in weightlessness. His instrument failed at first, and he repaired it in orbit.",
       },
     },
   },
@@ -958,6 +992,23 @@ export const HISTORY_EVENTS: readonly HistoryEvent[] = [
         title: "Sally Ride becomes the first American woman in space",
         description:
           "She flew a six-day mission on the shuttle Challenger, twenty years after Valentina Tereshkova.",
+      },
+    },
+  },
+  {
+    id: "formosat-7",
+    date: "2019-06-25",
+    source: `${WIKIPEDIA}/COSMIC-2`,
+    text: {
+      "zh-TW": {
+        title: "福衛七號搭獵鷹重型火箭升空",
+        description:
+          "接替福衛三號的六顆氣象衛星，由台灣與美國合作，從佛羅里達州發射。它們繞著低緯度飛行，加強觀測熱帶地區，對颱風預報特別有用。",
+      },
+      en: {
+        title: "FORMOSAT-7 launches on a Falcon Heavy",
+        description:
+          "Six weather satellites built by Taiwan and the United States to follow FORMOSAT-3, launched from Florida. They fly over low latitudes, adding observations of the tropics that help typhoon forecasts.",
       },
     },
   },

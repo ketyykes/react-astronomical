@@ -134,6 +134,11 @@ export default {
       answer:
         "The rising Moon looks huge because of an illusion; it is not actually any bigger. Take one photo when it is low and another when it is high, with the same zoom, and the Moon is just as wide in both. People have noticed this for thousands of years, and there is <illusion>still no agreed explanation</illusion>.",
     },
+    color: {
+      question: "Why does the Moon sometimes look yellow or orange?",
+      answer:
+        "Because it is low in the sky. Near the horizon, moonlight passes through much more air, <sky>which scatters the blue light away and leaves the yellow and red</sky>, just as with a setting Sun. It turns white again as it climbs. Dust or haze makes the color deeper.",
+    },
     eclipses: {
       question: "Why isn't there a lunar eclipse at every full moon?",
       answer:

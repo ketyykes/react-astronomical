@@ -54,6 +54,8 @@ const MIN_VISIBLE_OBSCURATION = 0.005;
 // 各地從初虧到食甚都不到 2.5 小時；全食與環食的一半不到 15 分鐘
 const MAX_PARTIAL_HOURS = 2.5;
 const MAX_CENTRAL_HOURS = 0.25;
+// 半影碰到地球的時間，食甚前後各不到 3.5 小時
+const MAX_GLOBAL_HOURS = 3.5;
 const HORIZON_STEP = 1 / 12;
 const OUTLINE_POINTS = 72;
 
@@ -329,4 +331,31 @@ export function getLocalCircumstances(
     }
   }
   return view;
+}
+
+/** 地球從哪一刻起、到哪一刻止碰到月影，以離食甚的小時數表示 */
+function getShadowPeriod(elements: BesselianElements, getRadius: (moment: Moment) => number) {
+  // 月影邊緣到地球邊緣的距離，碰到時為負；地球略扁，南北方向要換算
+  const isTouching = (hours: number) => {
+    const moment = getMoment(elements, hours);
+    const flattened = Math.hypot(moment.sinD, POLAR_RATIO * moment.cosD);
+    return Math.hypot(moment.x, moment.y / flattened) < 1 + getRadius(moment);
+  };
+  return {
+    begin: findChange(isTouching, 0, -MAX_GLOBAL_HOURS),
+    end: findChange(isTouching, 0, MAX_GLOBAL_HOURS),
+  };
+}
+
+/** 全球最早與最晚看得到日食、全食或環食的時刻（毫秒）；central 為 false 時沒有全食與環食 */
+export function getGlobalContacts(elements: BesselianElements, isCentral: boolean) {
+  const peak = Date.parse(elements.peak);
+  const toTimes = ({ begin, end }: { begin: number; end: number }) => ({
+    begin: peak + begin * HOUR,
+    end: peak + end * HOUR,
+  });
+  return {
+    partial: toTimes(getShadowPeriod(elements, ({ l1 }) => l1)),
+    central: isCentral ? toTimes(getShadowPeriod(elements, ({ l2 }) => Math.abs(l2))) : null,
+  };
 }
