@@ -42,7 +42,10 @@ test("history_page_lists_whole_year", async ({ browser, baseURL }) => {
   );
 
   const landing = page.locator("#apollo-11-landing");
-  await year.getByRole("heading", { level: 3, name: "7月", exact: true }).click();
+  // 七月時這個月份已經展開，再點會收合
+  if (!(await landing.isVisible())) {
+    await year.getByRole("heading", { level: 3, name: "7月", exact: true }).click();
+  }
   await expect(landing.locator("time")).toHaveText("7月20日 1969");
   await expect(landing.getByRole("link", { name: "維基百科" })).toHaveAttribute(
     "href",

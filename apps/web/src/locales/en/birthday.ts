@@ -7,20 +7,24 @@ export default {
   meta: {
     title: "The sky the night you were born | Birthday star chart",
     description:
-      "Enter your birthday and birthplace to see the stars, Moon and planets that night, your age on seven other planets, and the star whose light set out soon after you were born.",
+      "Enter your birthday and birthplace to see the stars, Moon and planets that night, the dates of your Chinese lunar birthday, your age on seven other planets, and the star whose light set out soon after you were born.",
     resultTitle: "{{date}}: the sky over {{city}}",
     resultDescription:
-      "The star chart, Moon phase and visible planets over {{city}} on the night of {{date}}, plus ages on other planets and a birthday star.",
+      "The star chart, Moon phase and visible planets over {{city}} on the night of {{date}}, plus the Chinese lunar birthday, ages on other planets and a birthday star.",
   },
   name: "Birthday sky",
   title: "The sky the night you were born",
   resultTitle: "{{date}}: the sky over {{city}}",
   intro:
-    "Pick your birthday and the city you were born in to see what was up there that night, and how old you are on other planets.",
+    "Pick your birthday and the city you were born in to see what was up there that night, when your Chinese lunar birthday falls, and how old you are on other planets.",
   preview: {
     chart: {
       title: "That night's star chart",
       text: "The stars, Moon and planets overhead at 9 in the evening.",
+    },
+    lunar: {
+      title: "Your lunar birthday",
+      text: "Its dates over the next few years, and when it falls on your calendar birthday.",
     },
     ages: {
       title: "Your age on other planets",
@@ -52,6 +56,43 @@ export default {
     planets: "Visible that night: {{planets}}.",
     noPlanets: "No planets were easy to see that night.",
     sun: "On that day the Sun was in front of <constellation>{{name}}</constellation>. That is the astronomical constellation, and its dates differ from the signs in astrology.",
+  },
+  lunar: {
+    title: "Your lunar birthday",
+    note: "Dates in the Chinese lunar calendar follow the Moon, so they fall on a different calendar day each year.",
+    link: "In the Chinese lunar calendar it was {{lunar}}: see the dates for the next few years",
+    date: "Chinese lunar calendar: {{lunar}}",
+    day: "{{weekday}}, {{date}}",
+    today: "Today is your lunar birthday{{note}}.",
+    next: "Your next lunar birthday is <day>{{date}}</day>{{note}}.",
+    later: "After that",
+    shortMonth: " (no day 30 that month, so day 29)",
+    sameDay: {
+      title: "When do both birthdays fall on the same day?",
+      today_one:
+        "Today is that day. You turn {{count}}, and the Moon's phase is close to what it was the night you were born.",
+      today_other:
+        "Today is that day. You turn {{count}}, and the Moon's phase is close to what it was the night you were born.",
+      next_one:
+        "The next time is {{date}}{{note}}, when you turn {{count}}. The Moon's phase will be close to what it was the night you were born.",
+      next_other:
+        "The next time is {{date}}{{note}}, when you turn {{count}}. The Moon's phase will be close to what it was the night you were born.",
+      untilHundred: "From birth to your 100th birthday in {{year}}",
+      untilData: "From birth to {{year}}, where our lunar calendar data ends",
+      all_one: "{{until}}, it happens once: {{list}}.",
+      all_other: "{{until}}, it happens {{count}} times: {{list}}.",
+      item_one: "age {{count}} ({{year}})",
+      item_other: "age {{count}} ({{year}})",
+      shortItem_one: "age {{count}} ({{year}}, on day 29)",
+      shortItem_other: "age {{count}} ({{year}}, on day 29)",
+      none: "{{until}}, there is no year when they fall on the same day.",
+    },
+    moonLink: "See what the Moon looked like that night, and when it rose and set",
+    leap: "You were born in {{leapMonth}}, which does not come every year. These dates use {{leapMonth}} in years that have it and {{month}} in years that don't. That is a common choice, not a fixed rule.",
+    thirtieth:
+      "Lunar months have 29 or 30 days. In years when that month has no day 30, day 29 is used.",
+    midnight:
+      "The lunar date is for the calendar day you entered. The custom of counting births after 11 pm as the next day is not applied.",
   },
   chart: {
     label: "Star chart for {{city}}, {{date}}, {{time}}",
@@ -143,6 +184,11 @@ export default {
   },
   faq: {
     title: "FAQ",
+    sameDay: {
+      question: "Do calendar and lunar birthdays really match every 19 years?",
+      answer:
+        "Not always. Nineteen years and 235 cycles of the Moon <metonic>differ by only about 2 hours</metonic>, and the Chinese lunar calendar has <leap>about seven leap months in 19 years</leap>, so dates and Moon phases nearly repeat every 19 years. But calendars count whole days, so the match is often off by one. By our lunar calendar data, about 57% of people born from 1940 to 2000 get an exact match on their 19th birthday.",
+    },
     ages: {
       question: "How is my age on another planet worked out?",
       answer:
@@ -162,6 +208,8 @@ export default {
   sources: {
     title: "Sources and limits",
     sky: "The chart, Moon and planets are calculated with <engine>Astronomy Engine</engine>. Weather, light pollution and terrain are not included, so the real view that night may have been different.",
+    lunar:
+      "Lunar dates follow the <hko>Hong Kong Observatory's calendar conversion tables</hko> and run to the end of 2100. The same lunar calendar applies in every city.",
     periods:
       "Orbital periods are the sidereal periods in <nasa>NASA's planetary fact sheets</nasa>.",
     stars:

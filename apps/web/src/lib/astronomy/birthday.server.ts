@@ -8,6 +8,7 @@ import {
 } from "astronomy-engine";
 
 import { BIRTHDAY_STARS, type BirthdayStar } from "@/lib/astronomy/birthday-stars";
+import { getLunarBirthday, type LunarBirthday } from "@/lib/astronomy/lunar-birthday";
 import { getMoonState, type MoonState } from "@/lib/astronomy/moon.server";
 import type { PlanetId } from "@/lib/astronomy/planets.server";
 import {
@@ -62,6 +63,8 @@ export interface BirthdaySky {
   isTwilightAllNight: boolean;
   // 星圖時刻的月相
   moon: MoonState;
+  // 農曆日期、接下來的農曆生日，以及和國曆生日同一天的年份
+  lunarBirthday: LunarBirthday;
   // 當晚天黑期間看得到的行星，依最佳時刻排列；不一定在星圖時刻就看得到
   planets: VisiblePlanet[];
   // 當天正午太陽實際所在的星座
@@ -169,6 +172,7 @@ export function getBirthdaySky(date: string, city: City, now: Date): BirthdaySky
     isTwilightAllNight:
       SearchAltitude(Body.Sun, observer, -1, noon, 1, ASTRONOMICAL_TWILIGHT_SUN_ALTITUDE) === null,
     moon: getMoonState(chartTime),
+    lunarBirthday: getLunarBirthday(date, today),
     planets: getVisiblePlanets(noon, observer),
     sunConstellation: getSunConstellation(noon),
     daysSinceBirth,

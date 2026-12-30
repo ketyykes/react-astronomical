@@ -7,7 +7,10 @@ import {
   constellationSchema,
   defineResource,
   getCityInfo,
+  getLunarDateInfo,
   HYG_CATALOG,
+  LUNAR_CALENDAR,
+  lunarDateSchema,
   moonPhaseSchema,
   round,
   timeSchema,
@@ -23,6 +26,13 @@ const ERROR_MESSAGES: Record<BirthdayError, string> = {
   tooEarly: "The date is too early",
   future: "The date is in the future",
 };
+
+const lunarBirthdayDateSchema = z.object({
+  date: z.iso.date().describe("Gregorian date"),
+  isShortMonth: z
+    .boolean()
+    .describe("Born on day 30, but the month has only 29 days, so day 29 is used"),
+});
 
 const starSchema = z.object({
   id: z.string(),
@@ -63,7 +73,7 @@ export const birthday = defineResource({
   example: { date: "1995-08-17" },
   title: "Birthday sky",
   description:
-    "The evening sky over a city on a birthday (Moon phase, naked-eye planets, the constellation the Sun was really in), the age on seven other planets, and a star whose distance in light-years is close to the age. Requires date. Weather is not included.",
+    "The evening sky over a city on a birthday (Moon phase, naked-eye planets, the constellation the Sun was really in), the Chinese lunar date and the next lunar birthdays, the age on seven other planets, and a star whose distance in light-years is close to the age. Requires date. Weather is not included.",
   input: commonInput
     .extend({
       date: z
@@ -94,6 +104,22 @@ export const birthday = defineResource({
       phaseName: z.string(),
       illuminationFraction: z.number().describe("Lit fraction of the disc, 0 to 1"),
     }),
+    lunarBirthday: z
+      .object({
+        lunarDate: lunarDateSchema,
+        upcoming: z
+          .array(lunarBirthdayDateSchema)
+          .describe(
+            "The next five lunar birthdays from today in the city, up to 2100. A leap-month birthday uses the same leap month in years that have it and the regular month in other years",
+          ),
+        sameDayBirthdays: z
+          .array(lunarBirthdayDateSchema.extend({ age: z.number() }))
+          .describe(
+            "Past and future birthdays that fall on the lunar birthday of that year, up to lastYear",
+          ),
+        lastYear: z.number().describe("Year of the 100th birthday, or 2100 if that is earlier"),
+      })
+      .describe("Chinese lunar birthday, converted from the calendar day of birth"),
     visiblePlanets: z
       .array(
         z.object({
@@ -137,14 +163,12 @@ export const birthday = defineResource({
       url: "https://nssdc.gsfc.nasa.gov/planetary/planetfact.html",
     },
     HYG_CATALOG,
+    LUNAR_CALENDAR,
   ],
   load({ city: cityId, lang, date }) {
     const city = resolveCity(cityId);
-    const { chart, moon, planets, sunConstellation, star, ...result } = getBirthdaySky(
-      date,
-      city,
-      new Date(),
-    );
+    const { chart, moon, lunarBirthday, planets, sunConstellation, star, ...result } =
+      getBirthdaySky(date, city, new Date());
     const { sky, planets: planetTexts, birthday: birthdayTexts } = resources[lang];
 
     return {
@@ -156,6 +180,12 @@ export const birthday = defineResource({
         phase: moon.phase,
         phaseName: sky.moonPhases[moon.phase],
         illuminationFraction: round(moon.illumination, 3),
+      },
+      lunarBirthday: {
+        lunarDate: getLunarDateInfo(lunarBirthday.lunar),
+        upcoming: lunarBirthday.upcoming,
+        sameDayBirthdays: lunarBirthday.sameDays,
+        lastYear: lunarBirthday.lastYear,
       },
       visiblePlanets: planets.map((planet) => ({
         id: planet.id,

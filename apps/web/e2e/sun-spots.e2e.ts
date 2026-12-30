@@ -56,13 +56,15 @@ test("list_changes_date", async ({ page, browser, baseURL }) => {
   await page.getByRole("button", { name: "後一天" }).click();
   await expect(page).toHaveURL(/\?date=\d{4}-01-02$/);
   await expect(answer).toContainText(/^(\d{4}年1月2日|明天)/);
-  // 按了「下一次」馬上按後一天，是從下一次往後
+  // 按了「下一次」馬上按後一天，是從下一次往後；先換到過去的日期，才分得出有沒有換
+  await getField(page).fill("2025-06-20");
+  await expect(answer).toContainText("2025年6月20日");
   await page.getByRole("link", { name: "下一次" }).click();
   const nextDate = await getField(page).inputValue();
   await page.getByRole("button", { name: "後一天" }).click();
   const dayAfter = new Date(Date.parse(nextDate) + 86_400_000).toISOString().slice(0, 10);
   await expect(page).toHaveURL(new RegExp(`\\?date=${dayAfter}$`));
-  expect(nextDate).not.toMatch(/-01-02$/);
+  expect(nextDate).not.toBe("2025-06-20");
   await page.unroute(/\.data/);
 
   // 在新分頁開啟元旦時，這一頁的日期不變

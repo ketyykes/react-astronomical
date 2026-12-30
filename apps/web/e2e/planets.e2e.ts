@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { findCity } from "./fixtures/find-city";
+import { optionalYear } from "./fixtures/optional-year";
 import { getOutlook } from "./fixtures/outlook";
 
 const PLANETS = ["水星", "金星", "火星", "木星", "土星", "天王星", "海王星"];
@@ -323,7 +324,7 @@ test("planet_date_is_shareable", async ({ page }) => {
     await field.fill("2027-02-19");
     await expect(page).toHaveURL("/planets?city=tokyo&date=2027-02-19", { timeout: 1000 });
   }).toPass();
-  await expect(title).toHaveText("東京2027年2月19日看得到哪些行星？");
+  await expect(title).toHaveText(optionalYear("東京2027年2月19日看得到哪些行星？"));
   const mars = getPlanetItems(page).nth(PLANETS.indexOf("火星"));
   await expect(mars).toContainText("整夜");
   await expect(mars).not.toContainText("雲量");
@@ -368,8 +369,10 @@ test("planet_seasons_link_to_the_first_night", async ({ page }) => {
 
   // 水星一年有好幾段，一定有還沒開始的；開始那一晚看得到水星，前一晚看不到
   const link = section.getByRole("listitem").filter({ hasText: "水星" }).getByRole("link").first();
+  const start = new URLSearchParams((await link.getAttribute("href"))!.split("?")[1]).get("date")!;
   await link.click();
   await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByLabel("哪一天晚上")).toHaveValue(start);
   const mercury = getPlanetItems(page).first();
   await expect(mercury).toContainText("位置最高");
   // hydrate 之前的點擊不會有反應，因此重試到日期改變為止
