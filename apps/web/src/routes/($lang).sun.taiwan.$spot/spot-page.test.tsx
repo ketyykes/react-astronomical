@@ -219,3 +219,10 @@ test("place_warns_about_nearby_spots", () => {
   expect(toText(render("waiao", { date: NEW_YEAR }).html)).toContain("那裡 6:37 就看得到太陽。");
   expect(toText(render("yushan").html)).toContain("換個位置，時刻就可能差好幾分鐘。");
 });
+
+test("year_table_moves_to_next_year_in_december", () => {
+  const getYear = (date: string) =>
+    getSpotDetails(getSpot("alishan")!, new Date(AFTERNOON), date, null).year.year;
+  expect(getYear("2026-11-30")).toBe(2026);
+  expect(getYear("2026-12-01")).toBe(2027);
+});

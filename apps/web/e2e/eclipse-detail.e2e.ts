@@ -69,6 +69,14 @@ test.describe("所選城市的可見情形", () => {
     await expect(rows).toHaveText([/階段/, /^初虧.*09:03/, /^食甚.*10:00.*40°/, /^復圓.*10:59/]);
   });
 
+  test("hidden_taiwan_cities_share_one_row", async ({ page }) => {
+    await page.goto(SOLAR);
+    const table = page.getByRole("table", { name: "各城市看得到嗎" });
+    await expect(table.getByRole("row", { name: "台灣各地" })).toContainText("看不到");
+    await expect(table.getByRole("link", { name: "高雄" })).toHaveCount(0);
+    await expect(table.getByRole("link", { name: "倫敦" })).toBeVisible();
+  });
+
   test("eclipse_page_explains_when_not_visible", async ({ page, request }) => {
     const html = await (await request.get(SOLAR)).text();
     expect(getText(html)).toContain("台北看不到這次日全食。");
