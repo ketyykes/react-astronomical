@@ -44,9 +44,21 @@ export default {
     },
     low_one: "{{planets}}貼近地平線，不容易看到。",
     low_other: "{{planets}}貼近地平線，不容易看到。",
+    brightest: "最亮的星是{{name}}，在{{place}}，仰角 {{altitude}} 度。",
     // 白天與曙暮光時，這一天接下來夠暗的時刻
     later: "要到 {{time}} 天色才夠暗，可以把時間往後拉。",
     earlier: "這一晚已經過了，可以把時間往前拉。",
+  },
+  brightest: {
+    title: "最亮的是哪幾顆？",
+    note: "由亮到暗排列。低空的星光穿過較厚的大氣，看起來比較暗，排名已經算進去；大氣的狀況每晚不同，亮度接近的兩顆可能對調。右邊的數字是沒有變暗之前的亮度（視星等），愈小愈亮。",
+    // 方位與「頭頂附近」
+    side: "{{direction}}方",
+    overhead: "頭頂附近",
+    position: "{{place}}，仰角 {{altitude}} 度",
+    magnitude: "{{magnitude}} 等",
+    moving:
+      "這裡不含月亮。如果看到的亮點會移動，多半是飛機或人造衛星；很亮又不閃的，可能是<iss>國際太空站</iss>。",
   },
   around: {
     title: "朝哪邊看",
@@ -88,6 +100,8 @@ export default {
     title: "資料來源與限制",
     stars:
       "恆星與星座連線來自 <celestial>d3-celestial</celestial>，太陽、月亮與行星的位置由 <engine>Astronomy Engine</engine> 計算。拖曳時間時，由瀏覽器依地球自轉推算，和直接計算的結果相差不到 0.02 度。",
+    brightness:
+      "恆星的亮度來自 <hyg>HYG 恆星目錄</hyg>，行星的亮度由 Astronomy Engine 計算。低空變暗的程度用<extinction>海平面的平均值</extinction>，每個大氣質量 0.28 等。參宿四、心宿二這類會變光的恆星，用的是平均亮度。",
     limits:
       "沒有算進大氣折射、恆星本身的移動、地形和天氣。今晚雲多不多，可以看<stargazing>觀星天氣</stargazing>；每顆行星今晚幾點最好看，可以看<planets>行星</planets>。",
   },

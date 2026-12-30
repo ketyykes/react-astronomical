@@ -1,5 +1,6 @@
+import type { StarId } from "@/lib/astronomy/bright-stars";
 import type { MoonSide } from "@/lib/astronomy/moon-neighbors.server";
-import type { ConstellationId, NamedStarId } from "@/lib/astronomy/sky-chart.server";
+import type { ConstellationId } from "@/lib/astronomy/sky-chart.server";
 import type { MoonPhaseName, NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import type { NightWindowKind } from "@/lib/night-window";
 
@@ -111,6 +112,10 @@ export default {
     altair: "牛郎星",
     deneb: "天津四",
     fomalhaut: "北落師門",
+    rigilKentaurus: "南門二",
+    hadar: "馬腹一",
+    acrux: "十字架二",
+    mimosa: "十字架三",
   },
 } satisfies {
   orientation: string;
@@ -125,5 +130,5 @@ export default {
   briefBreak: string;
   constellations: Record<ConstellationId, string>;
   moonSides: Record<MoonSide, string>;
-  stars: Record<NamedStarId, string>;
+  stars: Record<StarId, string>;
 };

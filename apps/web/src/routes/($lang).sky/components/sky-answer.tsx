@@ -7,6 +7,8 @@ import { findDarkness, type SkyView } from "@/lib/astronomy/sky-view";
 import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
+import { useBrightText } from "../use-bright-text";
+
 /** 第一個畫面的答案：那一刻看得到哪些行星、有沒有月光，以及天色夠不夠暗 */
 export function SkyAnswer({
   view,
@@ -24,7 +26,8 @@ export function SkyAnswer({
 }) {
   const { t } = useTranslation(["sky-chart", "sky"]);
   const { locale } = useLocale();
-  const { light, planets, lowPlanets, isMoonUp, moonIllumination } = view;
+  const getBrightText = useBrightText();
+  const { light, brightest, planets, lowPlanets, isMoonUp, moonIllumination } = view;
   const formatPlanets = (ids: SkyView["planets"]) =>
     new Intl.ListFormat(locale).format(ids.map((id) => t(`sky:planets.${id}`)));
 
@@ -53,6 +56,9 @@ export function SkyAnswer({
       ? t("answer.moon.up", { percent: Math.round(moonIllumination * 100) })
       : t("answer.moon.down");
     const details = [getLightText(light)];
+    if (brightest.length > 0) {
+      details.push(t("answer.brightest", getBrightText(brightest[0])));
+    }
     if (lowPlanets.length > 0) {
       details.push(
         t("answer.low", { count: lowPlanets.length, planets: formatPlanets(lowPlanets) }),

@@ -1,8 +1,10 @@
 // 某個時刻朝哪邊看得到什麼；瀏覽器拖曳時間時使用，不可匯入天文函式庫
-import type { ConstellationId, NamedStarId } from "@/lib/astronomy/sky-chart.server";
+import { SOUTHERN_STARS, STAR_MAGNITUDES, type StarId } from "@/lib/astronomy/bright-stars";
+import type { ConstellationId } from "@/lib/astronomy/sky-chart.server";
 import {
   getBodyPosition,
   getMoonLight,
+  getPlanetMagnitude,
   getStarPosition,
   PLANETS,
   type SkyFrame,
@@ -21,9 +23,11 @@ export type SkyItem = SkyDirection &
   (
     | { kind: "planet"; id: NakedEyePlanet }
     | { kind: "moon"; id: "moon" }
-    | { kind: "star"; id: NamedStarId }
+    | { kind: "star"; id: StarId }
     | { kind: "constellation"; id: ConstellationId }
   );
+
+export type BrightItem = Extract<SkyItem, { kind: "planet" | "star" }> & { magnitude: number };
 
 export const SKY_SIDES = ["overhead", "e", "s", "w", "n"] as const;
 export type SkySide = (typeof SKY_SIDES)[number];
@@ -37,6 +41,8 @@ export interface SkyView {
   // 月面上緣在不在地平線上
   isMoonUp: boolean;
   moonIllumination: number;
+  // 看起來最亮的行星與恆星，由亮到暗；天色不夠暗時是空的
+  brightest: BrightItem[];
   // 每個方位看得到的東西：行星、月亮、亮星、星座，各自由高到低。天色不夠暗時是空的
   sides: Record<SkySide, SkyItem[]>;
 }
@@ -49,6 +55,9 @@ const MIN_ALTITUDE = 10;
 const MIN_CONSTELLATION_ALTITUDE = 20;
 const OVERHEAD_ALTITUDE = 65;
 const MINUTE = 60_000;
+const BRIGHTEST_COUNT = 5;
+// 海平面平均的大氣消光，每個大氣質量減弱幾等（Green 1992，ICQ 14, 55）
+const EXTINCTION = 0.28;
 
 export function getSkyLight(frame: SkyFrame, time: number): SkyLight {
   const { altitude } = getBodyPosition(frame, "sun", time);
@@ -77,9 +86,9 @@ export function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyI
     ...getBodyPosition(frame, id, time),
   }));
   const moon: SkyItem = { kind: "moon", id: "moon", ...getBodyPosition(frame, "moon", time) };
-  const stars = data.namedStars.map(([id, ra, dec]): SkyItem => ({
+  const stars = [...data.namedStars, ...SOUTHERN_STARS].map(([id, ra, dec]): SkyItem => ({
     kind: "star",
-    id: id as NamedStarId,
+    id: id as StarId,
     ...getStarPosition(frame, ra, dec, time),
   }));
   const constellations = data.constellationLabels.map(([id, ra, dec]): SkyItem => ({
@@ -90,6 +99,27 @@ export function getSkyItems(data: StarData, frame: SkyFrame, time: number): SkyI
   return [planets, [moon], stars, constellations].flatMap((items) =>
     items.sort((a, b) => b.altitude - a.altitude),
   );
+}
+
+/** 光穿過大氣後減弱幾等，愈低愈多；大氣質量用 Rozenberg 公式，和消光的數值出自同一篇 */
+function getExtinction(altitude: number): number {
+  const sine = Math.sin((altitude * Math.PI) / 180);
+  return EXTINCTION / (sine + 0.025 * Math.exp(-11 * sine));
+}
+
+/** 看起來最亮的幾顆行星與恆星，由亮到暗；magnitude 是沒有減弱的視星等 */
+function getBrightest(items: SkyItem[], frame: SkyFrame, time: number): BrightItem[] {
+  const getApparent = ({ magnitude, altitude }: BrightItem) => magnitude + getExtinction(altitude);
+  return items
+    .flatMap((item): BrightItem[] => {
+      if (item.kind === "planet") {
+        return [{ ...item, magnitude: getPlanetMagnitude(frame, item.id, time) }];
+      }
+      if (item.kind === "star") return [{ ...item, magnitude: STAR_MAGNITUDES[item.id] }];
+      return [];
+    })
+    .sort((a, b) => getApparent(a) - getApparent(b))
+    .slice(0, BRIGHTEST_COUNT);
 }
 
 /** 月面上緣在不在地平線上 */
@@ -112,6 +142,7 @@ export function getSkyView(data: StarData, frame: SkyFrame, time: number): SkyVi
     lowPlanets: getPlanets(allItems.filter((item) => item.altitude >= 0 && !isHighEnough(item))),
     isMoonUp: isMoonUp(frame, time),
     moonIllumination: getMoonLight(frame, time).illumination,
+    brightest: getBrightest(items, frame, time),
     sides,
   };
 }

@@ -45,8 +45,19 @@ export default {
     },
     low_one: "{{planets}} is close to the horizon and hard to see.",
     low_other: "{{planets}} are close to the horizon and hard to see.",
+    brightest: "The brightest one is {{name}}, {{altitude}}° up {{place}}.",
     later: "It gets dark enough at {{time}}, so drag the time forward.",
     earlier: "This night is already over, so drag the time back.",
+  },
+  brightest: {
+    title: "Which ones are the brightest?",
+    note: "Listed from brightest to faintest. Light from low in the sky passes through more air and looks dimmer, and the order already allows for that. The air differs from night to night, so two of similar brightness may swap places. The numbers on the right are magnitudes before any dimming; smaller means brighter.",
+    side: "in the {{direction}}",
+    overhead: "nearly overhead",
+    position: "{{altitude}}° up {{place}}",
+    magnitude: "magnitude {{magnitude}}",
+    moving:
+      "The Moon is not included. If the light is moving, it is most likely a plane or a satellite; a very bright one that does not blink may be the <iss>International Space Station</iss>.",
   },
   around: {
     title: "Where to look",
@@ -88,6 +99,8 @@ export default {
     title: "Sources and limits",
     stars:
       "Stars and constellation lines come from <celestial>d3-celestial</celestial>, and the positions of the Sun, Moon and planets from <engine>Astronomy Engine</engine>. When you drag the time, your browser works out the sky from Earth's rotation; the result is within 0.02° of a direct calculation.",
+    brightness:
+      "Star brightness comes from the <hyg>HYG star catalog</hyg>, and planet brightness from Astronomy Engine. Dimming near the horizon uses the <extinction>average for sea level</extinction>, 0.28 magnitudes per air mass. For variable stars such as Betelgeuse and Antares, the average brightness is used.",
     limits:
       "Refraction, the motion of the stars themselves, terrain and weather are not included. For clouds tonight, check the <stargazing>stargazing forecast</stargazing>; for the best time to see each planet tonight, check <planets>planets</planets>.",
   },

@@ -21,6 +21,7 @@ import {
 import {
   getSkyItems,
   getSkyLight,
+  getSkyView,
   isHighEnough,
   isMoonUp,
   type SkyItem,
@@ -100,6 +101,11 @@ export const sky = defineResource({
     }),
     planets: z.array(itemSchema).describe("Naked-eye planets above the horizon, highest first"),
     stars: z.array(itemSchema).describe("Named bright stars above the horizon, highest first"),
+    brightest: z
+      .array(z.object({ id: z.string(), name: z.string(), magnitude: z.number(), ...position }))
+      .describe(
+        "Up to five planets and stars that look brightest at least 10 degrees up, brightest first, allowing for dimming near the horizon; magnitude is without that dimming. Empty while light is day or bright",
+      ),
     constellations: z
       .array(itemSchema)
       .describe(
@@ -140,6 +146,13 @@ export const sky = defineResource({
         item.kind === "planet" ? toItem(item, planets[item.id]) : [],
       ),
       stars: items.flatMap((item) => (item.kind === "star" ? toItem(item, stars[item.id]) : [])),
+      brightest: getSkyView(starData as unknown as StarData, frame, time).brightest.map((item) => ({
+        id: item.id,
+        name: item.kind === "planet" ? planets[item.id] : stars[item.id],
+        magnitude: round(item.magnitude, 2),
+        altitudeDegrees: round(item.altitude),
+        azimuthDegrees: round(item.azimuth) % 360,
+      })),
       constellations: items.flatMap((item) =>
         item.kind === "constellation" ? toItem(item, constellations[item.id]) : [],
       ),

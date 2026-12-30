@@ -106,5 +106,9 @@ export default {
     altair: "Altair",
     deneb: "Deneb",
     fomalhaut: "Fomalhaut",
+    rigilKentaurus: "Alpha Centauri",
+    hadar: "Hadar",
+    acrux: "Acrux",
+    mimosa: "Mimosa",
   },
 } satisfies typeof zhTW;

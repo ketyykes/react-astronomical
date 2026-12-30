@@ -18,6 +18,7 @@ import "@/locales/texts/sky";
 import "@/locales/texts/sky-chart";
 
 import type { Route } from "./+types/route";
+import { BrightestList } from "./components/brightest-list";
 import { LookAround } from "./components/look-around";
 import { MomentForm } from "./components/moment-form";
 import { SkyAnswer } from "./components/sky-answer";
@@ -153,6 +154,7 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
           />
         </div>
       </div>
+      <BrightestList view={view} />
       <LookAround view={view} />
       <SkyFaq />
       <SkySources />

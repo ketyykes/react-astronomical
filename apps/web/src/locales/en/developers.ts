@@ -23,7 +23,7 @@ export default {
     descriptions: {
       tonight:
         "Tonight's sunset, darkness and sunrise, the Moon phase and the planets you can see.",
-      sky: "The sky at a given moment: how dark it is, whether the Moon is up, and the planets, bright stars and constellations above the horizon, with altitude and direction. Terrain, light pollution and weather are not included.",
+      sky: "The sky at a given moment: how dark it is, whether the Moon is up, and the planets, bright stars and constellations above the horizon, with altitude and direction, plus the five that look brightest. Terrain, light pollution and weather are not included.",
       events:
         "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, the Moon passing a planet, and Mars, Jupiter and Saturn oppositions.",
       eclipses:
