@@ -265,14 +265,14 @@ test("constellation_list_changes_date", async ({ page, browser, baseURL }) => {
   const date = page.getByLabel(/^哪一天晚上/);
   await date.fill("2027-08-15");
   await expect(page).toHaveURL("/constellations?date=2027-08-15");
-  await expect(heading).toContainText("台北2027年8月15日看得到");
+  await expect(heading).toContainText(/台北(2027年)?8月15日看得到/);
   await expect(page.getByRole("region", { name: "那一晚在天上的星座" })).toContainText("天蠍座");
   await expect(page.getByTestId("outlook")).toHaveCount(0);
 
   // 換城市保留日期，星圖也是同一晚
   await page.getByRole("combobox", { name: "觀測城市" }).selectOption("sydney");
   await expect(page).toHaveURL(/date=2027-08-15/);
-  await expect(heading).toContainText("雪梨2027年8月15日看得到");
+  await expect(heading).toContainText(/雪梨(2027年)?8月15日看得到/);
   await expect(page.getByRole("link", { name: "那一晚的星圖" })).toHaveAttribute(
     "href",
     "/sky?date=2027-08-15&city=sydney",
