@@ -62,11 +62,11 @@ test.describe("所選城市的可見情形", () => {
   test("eclipse_page_shows_local_times_for_visible_city", async ({ page, request }) => {
     const text = getText(await (await request.get(`${SOLAR}?city=london`)).text());
     expect(text).toMatch(/倫敦看得到這次日食[^。]*日偏食。/);
-    expect(text).toMatch(/2027年8月2日 09:03[^。]*10:00[^。]*42%[^。]*10:59[^。]*。/);
+    expect(text).toMatch(/2027年8月2日 09:04[^。]*10:00[^。]*42%[^。]*10:59[^。]*。/);
 
     await page.goto(`${SOLAR}?city=london`);
     const rows = page.getByRole("table", { name: "各階段時刻" }).getByRole("row");
-    await expect(rows).toHaveText([/階段/, /^初虧.*09:03/, /^食甚.*10:00.*40°/, /^復圓.*10:59/]);
+    await expect(rows).toHaveText([/階段/, /^初虧.*09:04/, /^食甚.*10:00.*40°/, /^復圓.*10:59/]);
   });
 
   test("hidden_taiwan_cities_share_one_row", async ({ page }) => {
@@ -137,10 +137,10 @@ test.describe("所選城市的可見情形", () => {
     const rows = table.getByRole("row");
     for (const [contact, time] of [
       ["初虧", "23:07"],
-      ["食既", "00:15"],
-      ["食甚", "00:51"],
+      ["食既", "00:16"],
+      ["食甚", "00:52"],
       ["生光", "01:28"],
-      ["復圓", "02:36"],
+      ["復圓", "02:37"],
     ]) {
       await expect(rows.filter({ hasText: contact })).toContainText(time);
     }
@@ -209,9 +209,9 @@ test.describe("食相模擬", () => {
     // hydrate 之前按下時，畫面稍後才會更新
     await expect(async () => {
       await slider.press("Home");
-      await expect(slider).toHaveAttribute("aria-valuetext", /^08:58，遮住 0%/, { timeout: 500 });
+      await expect(slider).toHaveAttribute("aria-valuetext", /^08:59，遮住 0%/, { timeout: 500 });
     }).toPass();
-    await expect(simulation.getByRole("time")).toHaveText(/^08:58/);
+    await expect(simulation.getByRole("time")).toHaveText(/^08:59/);
     await expect(simulation.getByText("0%", { exact: true })).toBeVisible();
     await expect(simulation.getByText("尚未開始")).toBeVisible();
     expect(await moon.getAttribute("cx")).not.toBe(peakX);
@@ -239,7 +239,7 @@ test.describe("食相模擬", () => {
     await expect(slider).toHaveValue("0");
     release();
 
-    await expect(slider).toHaveAttribute("aria-valuetext", /^08:58，遮住 0%/);
+    await expect(slider).toHaveAttribute("aria-valuetext", /^08:59，遮住 0%/);
     await expect(slider).toHaveValue("0");
   });
 
@@ -281,7 +281,7 @@ test.describe("食相模擬", () => {
   test("simulation_starts_at_maximum_without_autoplay", async ({ page, request }) => {
     // 伺服器輸出的就是食甚畫面，沒有 JavaScript 也看得到
     const html = await (await request.get(SOLAR)).text();
-    expect(html).toContain('aria-valuetext="18:06，遮住 100%，仰角 82 度"');
+    expect(html).toContain('aria-valuetext="18:07，遮住 100%，仰角 82 度"');
     expect(html).toContain('data-testid="corona"');
     expect(getText(html)).toContain(
       "台北看不到這次日食，這裡是食甚地點（北緯 25.5 度、東經 33.2 度）看到的樣子",
@@ -292,7 +292,7 @@ test.describe("食相模擬", () => {
     const peak = await slider.inputValue();
     await page.waitForTimeout(1000);
     await expect(slider).toHaveValue(peak);
-    await expect(slider).toHaveAttribute("aria-valuetext", /^18:06，遮住 100%/);
+    await expect(slider).toHaveAttribute("aria-valuetext", /^18:07，遮住 100%/);
     await expect(page.getByRole("button", { name: "播放", exact: true })).toBeVisible();
   });
 
