@@ -65,7 +65,7 @@ export function Retrogrades({
           >
             <dt className="font-bold">{t(`names.${key}`)}</dt>
             {/* 只在空格處換行，窄螢幕才不會把「28日」拆成兩行 */}
-            <dd className="space-y-1 break-keep tabular-nums">
+            <dd className="space-y-1 tabular-nums min-[22.4rem]:break-keep">
               {periods.map((period) => (
                 <p key={period.start.toISOString()}>
                   {t(

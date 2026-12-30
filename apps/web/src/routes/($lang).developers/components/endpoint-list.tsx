@@ -49,7 +49,7 @@ export function EndpointList({ endpoints }: { endpoints: Endpoint[] }) {
                   href={`/api/v1/${slug}?${new URLSearchParams({ ...example, lang: locale })}`}
                   className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
                 >
-                  <code className="font-bold">/api/v1/{slug}</code>
+                  <code className="font-bold wrap-anywhere">/api/v1/{slug}</code>
                 </a>
               </p>
               <p className="mt-2 leading-relaxed text-pretty">

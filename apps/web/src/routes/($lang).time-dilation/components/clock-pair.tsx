@@ -30,7 +30,7 @@ export function ClockPair({
         <Clock name={t(`calculator.reference.${mode}`)} time={referenceTime} turns={1} />
         <Clock name={t("calculator.you")} time={travelerTime} turns={1 / factor} isTraveler />
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 max-[22.4rem]:flex-wrap">
         <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
           {t(`calculator.clocks.${mode}`)}
         </p>

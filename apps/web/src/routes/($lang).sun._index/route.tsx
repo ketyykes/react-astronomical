@@ -92,7 +92,7 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
     <div className="space-y-12 lg:space-y-16">
       <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance min-[22.4rem]:break-keep sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
               i18nKey={currentTime === null ? "title.other" : "title.today"}

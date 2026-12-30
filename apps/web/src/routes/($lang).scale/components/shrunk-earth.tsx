@@ -47,7 +47,7 @@ export function ShrunkEarth() {
         {shrinkNeighbors(meters).map(({ id, from, size, distance }) => (
           <div
             key={id}
-            className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b py-3 sm:grid-cols-[1fr_1fr_1.2fr]"
+            className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b py-3 max-[22.4rem]:grid-cols-1 sm:grid-cols-[1fr_1fr_1.2fr]"
           >
             <dt className="text-lg font-bold">{t(`shrunk.neighbors.${id}`)}</dt>
             <dd className="text-2xl max-sm:text-right">{formatLength(t, size, locale, 2)}</dd>{" "}

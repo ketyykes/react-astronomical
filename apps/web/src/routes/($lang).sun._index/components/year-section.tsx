@@ -255,7 +255,7 @@ function Extremes({ extremes, city }: { extremes: YearExtremes; city: City }) {
   return (
     <dl
       data-testid="sun-extremes"
-      className="mt-6 grid grid-cols-2 gap-x-6 border-t border-foreground tabular-nums"
+      className="mt-6 grid grid-cols-2 gap-x-6 border-t border-foreground tabular-nums max-[22.4rem]:grid-cols-1"
     >
       {items.map(({ key, getValue }) => {
         const day = extremes[key];

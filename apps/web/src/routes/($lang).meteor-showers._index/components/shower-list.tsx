@@ -61,13 +61,13 @@ function ShowerRow({ shower, city }: { shower: UpcomingShower; city: City }) {
   return (
     <Link
       to={getCityPath(`/meteor-showers/${id}`)}
-      className="group grid grid-cols-[4.5rem_1fr_1rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2"
+      className="group grid grid-cols-[4.5rem_minmax(0,1fr)_1rem] items-center gap-x-3 py-3 outline-ring focus-visible:outline-2"
     >
       <time dateTime={peak.toISOString()} className="self-start whitespace-nowrap tabular-nums">
         {formatDate(peak, locale, city.timeZone, "short")}
       </time>{" "}
       <span className="grid gap-y-1">
-        <span className="font-bold underline decoration-transparent underline-offset-4 group-hover:decoration-current">
+        <span className="font-bold wrap-anywhere underline decoration-transparent underline-offset-4 group-hover:decoration-current">
           {t(`names.${id}`)}
         </span>{" "}
         <span className="flex flex-wrap gap-x-4 text-sm tabular-nums">
