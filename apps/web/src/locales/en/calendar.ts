@@ -87,6 +87,15 @@ export default {
   solarTerms: {
     title: "The 24 solar terms of {{year}}",
     note: "Local time in {{city}}. The traditional East Asian calendar marks a term each time the Sun moves 15° along the ecliptic, so the dates shift by less than two days from year to year. Calculated by this site; within 1 minute of Taiwan's Central Weather Administration.",
+    southern: "The names follow the seasons of the northern hemisphere, the reverse of those here.",
+    now: {
+      today: "Today is {{name}}; the exact moment is <nowrap>{{time}}</nowrap>.",
+      since: "The current solar term is {{name}}, which began on <nowrap>{{date}}</nowrap>.",
+      tomorrow:
+        "Next is {{name}}, which begins tomorrow, <nowrap>{{date}}</nowrap>, at <nowrap>{{time}}</nowrap>.",
+      next: "Next is {{name}} on <nowrap>{{date}}</nowrap> at <nowrap>{{time}}</nowrap>, <nowrap>in {{days}} days</nowrap>.",
+    },
+    current: "now",
     names: {
       minorCold: "Minor Cold",
       majorCold: "Major Cold",

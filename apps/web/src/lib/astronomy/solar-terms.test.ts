@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { CALENDAR_YEARS } from "@/lib/astronomy/year-events";
 
-import { getSolarTerms } from "./solar-terms.server";
+import { getSolarTerms, getSolarTermsOn } from "./solar-terms.server";
 
 test("solar_terms_match_official_almanac", () => {
   // 中央氣象署 2027 年日曆資料表，台灣時間
@@ -20,4 +20,27 @@ test("solar_terms_match_official_almanac", () => {
 
 test("every_calendar_year_has_solar_terms", () => {
   for (const year of CALENDAR_YEARS) expect(getSolarTerms(year), `${year}`).toHaveLength(24);
+});
+
+test("current_and_next_term_follow_the_local_date", () => {
+  const TAIPEI = "Asia/Taipei";
+  // 冬至在前一年，下一個在隔年
+  expect(getSolarTermsOn("2026-12-31", TAIPEI)).toMatchObject({
+    current: { id: "winterSolstice", date: "2026-12-22" },
+    next: { id: "minorCold", date: "2027-01-05" },
+  });
+  // 交節在晚上 10 點，那一整天都算
+  expect(getSolarTermsOn("2027-01-05", TAIPEI)).toMatchObject({
+    current: { id: "minorCold", date: "2027-01-05" },
+    next: { id: "majorCold", date: "2027-01-20" },
+  });
+  // 同一個時刻，紐約是前一天
+  expect(getSolarTermsOn("2027-02-03", "America/New_York")?.current).toMatchObject({
+    id: "startOfSpring",
+    date: "2027-02-03",
+  });
+  // 資料只有 2026 到 2035 年，缺前一個或下一個時不寫
+  expect(getSolarTermsOn("2026-01-01", TAIPEI)).toBeNull();
+  expect(getSolarTermsOn("2035-12-31", TAIPEI)).toBeNull();
+  expect(getSolarTermsOn("1990-06-01", TAIPEI)).toBeNull();
 });

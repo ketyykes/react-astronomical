@@ -33,7 +33,7 @@ export default {
       moon: "When the Moon is up on any night: phase, illumination, Chinese lunar date, moonrise and moonset, and the planets and bright stars beside it, plus the Moon right now, the next principal phases, and a calendar for one month. Terrain and weather are not included.",
       "full-moons":
         "Every full and new moon of one year from 2026 to 2050, with time, lunar date and distance, and with supermoons, blue moons, the largest and smallest full moon, the Mid-Autumn Festival and eclipses marked.",
-      sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
+      sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun, plus the current and next of the 24 solar terms. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       "sun-spots":
         "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather, closures or opening hours; each has an official page. Use spot for a single place; there is no city parameter.",
       planets:

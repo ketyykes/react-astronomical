@@ -131,7 +131,7 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
       <DayLight day={day} city={city} now={currentTime} />
       <YearSection year={year} date={date} city={city} onChange={setDate} />
       <MonthTable date={date} city={city} />
-      <SunFaq />
+      <SunFaq thisYear={Number(today.slice(0, 4))} />
       <SunSources />
     </div>
   );

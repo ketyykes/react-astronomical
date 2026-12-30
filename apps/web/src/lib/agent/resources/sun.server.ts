@@ -9,16 +9,30 @@ import {
   round,
   timeSchema,
 } from "@/lib/agent/define-resource.server";
+import {
+  getSolarTermsOn,
+  SOLAR_TERM_IDS,
+  type SolarTerm,
+} from "@/lib/astronomy/solar-terms.server";
 import { getSunDay } from "@/lib/astronomy/sun-times";
 import { addDays, FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
+import resources from "@/locales/all.server";
 
 const MINUTE = 60_000;
 
 const twilightTime = timeSchema.nullable();
 const periodSchema = z.object({ start: timeSchema, end: timeSchema });
 const hourSchema = z.object({ morning: periodSchema, evening: periodSchema });
+
+const solarTermSchema = z.object({
+  id: z.enum(SOLAR_TERM_IDS),
+  name: z.string(),
+  time: timeSchema.describe(
+    "Exact moment the term begins. The term is counted from the start of that local date",
+  ),
+});
 
 const toIso = (time: number) => new Date(time).toISOString();
 const toIsoOrNull = (time: number | null) => (time === null ? null : toIso(time));
@@ -28,7 +42,7 @@ export const sun = defineResource({
   toolName: "get_sun_times",
   title: "Sunrise and sunset",
   description:
-    "Sunrise, sunset, solar noon, day length, twilight, golden hour and blue hour in a city on any date from 1900 to 2100, with the direction of the rising and setting Sun. Use it for questions such as when it gets dark, when the first light of a day is, or how long a day is. Times are rounded to the nearest minute and assume a flat horizon at sea level: mountains, buildings, elevation and weather are not included.",
+    "Sunrise, sunset, solar noon, day length, twilight, golden hour and blue hour in a city on any date from 1900 to 2100, with the direction of the rising and setting Sun, and the current and next of the 24 solar terms. Use it for questions such as when it gets dark, when the first light of a day is, or how long a day is. Times are rounded to the nearest minute and assume a flat horizon at sea level: mountains, buildings, elevation and weather are not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -74,6 +88,12 @@ export const sun = defineResource({
     blueHour: hourSchema.describe(
       "While the Sun is between 4 and 6 degrees below the horizon. There is no official definition",
     ),
+    solarTerm: z
+      .object({ current: solarTermSchema, next: solarTermSchema })
+      .nullable()
+      .describe(
+        "The traditional East Asian solar term (one of 24) that date falls in, and the next one; null before the first term of 2026 (about 5 January) and from the December solstice of 2035",
+      ),
   }),
   path: "/sun",
   sources: [
@@ -87,6 +107,12 @@ export const sun = defineResource({
     const city = resolveCity(cityId);
     const day = getSunDay(date ?? getLocalDate(new Date(), city.timeZone), city);
     const { morning, evening, daylight } = day;
+    const terms = getSolarTermsOn(day.date, city.timeZone);
+    const toSolarTerm = ({ id, time }: SolarTerm) => ({
+      id,
+      name: resources[lang].calendar.solarTerms.names[id],
+      time: time.toISOString(),
+    });
     const previous = getSunDay(addDays(day.date, -1), city);
 
     return {
@@ -117,6 +143,7 @@ export const sun = defineResource({
         morning: { start: toIso(morning.civil!), end: toIso(morning.blue!) },
         evening: { start: toIso(evening.blue!), end: toIso(evening.civil!) },
       },
+      solarTerm: terms && { current: toSolarTerm(terms.current), next: toSolarTerm(terms.next) },
     };
   },
 });

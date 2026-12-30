@@ -3,7 +3,7 @@ import { useLocale } from "@/hooks/use-locale";
 
 const USNO_DEFINITIONS = "https://aa.usno.navy.mil/faq/RST_defs";
 
-const QUESTIONS = {
+const getQuestions = (thisYear: number) => ({
   firstLight: { museum: "https://health.tvbs.com.tw/nutrition/367859" },
   definition: {
     usno: USNO_DEFINITIONS,
@@ -17,17 +17,21 @@ const QUESTIONS = {
       "https://www.photopills.com/articles/understanding-golden-hour-blue-hour-and-twilights",
   },
   dark: { usno: USNO_DEFINITIONS },
-  solstice: { usno: "https://aa.usno.navy.mil/faq/rs_solstices" },
-};
+  solstice: {
+    usno: "https://aa.usno.navy.mil/faq/rs_solstices",
+    terms: `/calendar/${thisYear}#solar-terms`,
+  },
+});
 
-// 英文版換成同一份資料的英文頁
-const ENGLISH_QUESTIONS = {
-  ...QUESTIONS,
-  firstLight: { museum: USNO_DEFINITIONS },
-  definition: { ...QUESTIONS.definition, hko: QUESTIONS.definition.hko.replace("/tc/", "/en/") },
-};
-
-export function SunFaq() {
+/** thisYear 用在節氣的連結：12 月查的是今年的冬至，不用下一年的 */
+export function SunFaq({ thisYear }: { thisYear: number }) {
   const { locale } = useLocale();
-  return <FaqSection namespace="sun" questions={locale === "en" ? ENGLISH_QUESTIONS : QUESTIONS} />;
+  const questions = getQuestions(thisYear);
+  // 英文版換成同一份資料的英文頁
+  const englishQuestions = {
+    ...questions,
+    firstLight: { museum: USNO_DEFINITIONS },
+    definition: { ...questions.definition, hko: questions.definition.hko.replace("/tc/", "/en/") },
+  };
+  return <FaqSection namespace="sun" questions={locale === "en" ? englishQuestions : questions} />;
 }
