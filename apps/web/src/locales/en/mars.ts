@@ -37,6 +37,11 @@ export default {
     opposition:
       "The next Mars opposition is on {{date}} (UTC), when Earth passes between the Sun and Mars. Within a few days of that date, Mars is at its closest and brightest, about {{distance}} away.",
   },
+  photo: {
+    alt: "The whole of Mars: orange ground, a white cap at the north pole, and the long gash of Valles Marineris below the middle",
+    caption:
+      "A mosaic of Viking images with enhanced color contrast. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: <source>NASA/JPL/USGS</source>",
+  },
   scale: {
     label:
       "Distances drawn to scale: Mars is {{distance}} from Earth now and will be about {{distanceAtOpposition}} away at opposition on {{date}}. The scale runs to 400 million km",
@@ -47,22 +52,43 @@ export default {
     tick: "{{millionKm}}M",
   },
   now: {
-    title: "Is now a good time to see Mars?",
+    title: "When to see Mars",
     viewing: {
       rising:
-        "Yes, now is a good time to see Mars. It outshines almost every star and will keep getting brighter until around its opposition on {{date}}.",
+        "Yes, now is a good time to see Mars. It outshines almost every star and will keep getting brighter until around its opposition on <date>{{date}}</date>.",
+      peak: "Now is the time to see Mars. Opposition was only recently, so it is bright and easy to find, and it will stay that way for a few weeks.",
       fading:
         "Now is still a good time to see Mars, but don't wait too long. Opposition has passed, and although Mars still outshines almost every star, it is getting dimmer.",
-      fair: "You can see Mars now, but this is not its best. It looks like an ordinary bright star and will be much brighter around its opposition on {{date}}.",
+      fair: "You can see Mars now, but this is not its best. It looks like an ordinary bright star and will be much brighter around its opposition on <date>{{date}}</date>.",
+      brief:
+        "This is not a good time to see Mars. It is close to the Sun and only visible for a short while just after dusk or before dawn, low in the sky. The next best time is around its opposition on <date>{{date}}</date>.",
+      low: "You can't see Mars from {{city}} at the moment, because it stays too low after dark. The next best time is around its opposition on <date>{{date}}</date>.",
       hidden:
-        "Now is not a good time to see Mars. It is too close to the Sun in the sky and gets lost in twilight. The next best time is around its opposition on {{date}}.",
+        "Now is not a good time to see Mars. It is too close to the Sun in the sky and gets lost in twilight. The next best time is around its opposition on <date>{{date}}</date>.",
     },
     magnitude: "Magnitude",
     magnitudeNote: "Lower is brighter. Sirius, the brightest star at night, is about −1.5",
     diameter: "Apparent diameter",
     diameterNote: "About 1/{{ratio}} of the full moon",
     constellation: "Constellation",
-    tonight: "To find out when Mars is up in your city, check <tonight>tonight's sky</tonight>.",
+    tonight: {
+      visible:
+        "Tonight you can see Mars from {{city}} during this time: {{window}}. It is highest at {{time}}, {{position}}.",
+      over: "Tonight's time for seeing Mars from {{city}} has passed ({{window}}). Try around the same time tomorrow night.",
+    },
+    opposition: {
+      visible:
+        "On the night of opposition, {{date}}, you can see it from {{city}} from {{window}}. It is highest at {{time}}, {{position}}.",
+      hidden: "On the night of opposition, {{date}}, it stays too low to see from {{city}}.",
+    },
+    brighterThanSirius: "It will outshine Sirius, the brightest star in the night sky.",
+    fainterThanSirius:
+      "It will be only slightly fainter than Sirius, the brightest star in the night sky.",
+    anyNight: "It also looks good for a month before and after, so any clear night will do.",
+    direction: "about {{altitude}}° up in the {{direction}}",
+    overhead: "almost overhead",
+    links:
+      "For other dates, see <planets>Planets</planets>. Clouds are not taken into account here.",
   },
   orbit: {
     title: "Watch Earth catch up with Mars",
@@ -92,6 +118,26 @@ export default {
     distanceValue: "{{millionKm}}",
     magnitude: "Magnitude",
     diameter: "Diameter (arcsec)",
+  },
+  missions: {
+    title: "What is at Mars now?",
+    note: "Checked on December 30, 2026.",
+    enroute: {
+      title: "On the way",
+      text: "Japan's <mmx>Martian Moons eXploration (MMX) launched on October 20, 2026</mmx>. It <mmxPlan>arrives in August 2027</mmxPlan> to collect samples from the moon Phobos and <mmxReturn>return them to Earth in 2031</mmxReturn>. NASA's two <escapade>ESCAPADE spacecraft enter Mars orbit on September 7 and 9, 2027</escapade>, to study how the solar wind strips away the atmosphere.",
+    },
+    surface: {
+      title: "On the ground",
+      text: "Two NASA rovers. <curiosity>On December 23, 2026, Curiosity became the longest-operating mission on the surface of Mars</curiosity>, and <perseverance>Perseverance went back to science in December after a radio fault</perseverance>. Their pictures are published as they arrive: see the latest from <curiosityPhotos>Curiosity</curiosityPhotos> and <perseverancePhotos>Perseverance</perseverancePhotos> on NASA's website.",
+    },
+    orbit: {
+      title: "In orbit",
+      text: "NASA's <mro>Mars Reconnaissance Orbiter</mro>, Europe's <express>Mars Express</express> and <tgo>Trace Gas Orbiter</tgo>, and the UAE's <hope>Hope</hope>. We found no recent official news of China's Tianwen-1; amateur radio stations <tianwen>picked up what looked like a safe mode signal in August 2026, followed by normal telemetry</tianwen>.",
+    },
+    ended: {
+      title: "Ended in 2026",
+      text: "NASA's <odyssey>Mars Odyssey ended on December 7</odyssey> after 25 years of work. <maven>MAVEN went silent in December 2025 and was declared over in June 2026</maven>.",
+    },
   },
   windows: {
     title: "When is the next good time to leave for Mars?",
@@ -133,7 +179,17 @@ export default {
       "MTC is the Martian counterpart of Universal Time, measured at the prime meridian of Mars. It splits a Mars day into 24 Martian hours, so each of its seconds is slightly longer than a second on Earth.",
   },
   faq: {
-    title: "Why going to Mars is hard",
+    title: "Common questions",
+    moonSize: {
+      question: "Will Mars look as big as the Moon?",
+      answer:
+        "No, not in any year. Even at its closest, Mars looks less than 1/70 as wide as the full Moon, and to the naked eye it is just a very bright red dot. The claim has gone around since 2003. <hoax>It was originally about Mars seen through a telescope looking as large as the Moon does to the naked eye</hoax>.",
+    },
+    telescope: {
+      question: "Do you need a telescope to see Mars?",
+      answer:
+        "No. Around opposition you can see it with the naked eye as a very bright, reddish star. To make out dark and light areas on its surface you need a telescope, ideally within a few weeks of opposition, because <nasa>that is when Mars is closest and appears biggest and brightest</nasa>.",
+    },
     visited: {
       question: "Has anyone been to Mars?",
       answer:

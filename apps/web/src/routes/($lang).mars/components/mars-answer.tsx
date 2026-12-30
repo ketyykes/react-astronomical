@@ -21,7 +21,7 @@ export function MarsAnswer({
   const getCityPath = useCityPath();
 
   return (
-    <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
+    <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty lg:row-span-2">
       <p>
         {t("answer.now", {
           distance: formatDistance(t, distanceKm, locale),
