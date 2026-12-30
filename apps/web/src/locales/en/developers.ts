@@ -27,7 +27,7 @@ export default {
       events:
         "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, the Moon passing a planet, and Mars, Jupiter and Saturn oppositions.",
       eclipses:
-        "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years.",
+        "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years and the next total and annular solar eclipse there before 2200.",
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
       moon: "When the Moon is up on any night: phase, illumination, Chinese lunar date, moonrise and moonset, and the planets and bright stars beside it, plus the Moon right now, the next principal phases, and a calendar for one month. Terrain and weather are not included.",
