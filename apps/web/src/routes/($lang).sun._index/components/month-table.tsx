@@ -53,7 +53,7 @@ export function MonthTable({ date, city }: { date: string; city: City }) {
                 aria-current={current === date ? "date" : undefined}
                 className="border-b aria-[current=date]:bg-secondary aria-[current=date]:font-bold"
               >
-                <th scope="row" className="py-2 text-left font-[inherit] whitespace-nowrap">
+                <th scope="row" className="py-2 text-left [font-weight:inherit] whitespace-nowrap">
                   <time dateTime={current}>{formatDate(time, locale, "UTC", "short")}</time>{" "}
                   <span className="text-sm text-muted-foreground max-[23.4rem]:sr-only">
                     {weekday.format(time)}
