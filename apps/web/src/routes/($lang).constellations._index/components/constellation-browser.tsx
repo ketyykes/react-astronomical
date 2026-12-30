@@ -19,13 +19,22 @@ import { findMatches } from "../find-matches";
 import { ConstellationRow, StarMarker } from "./constellation-row";
 
 /** 篩選框與分組的星座；沒有 JavaScript 時不顯示篩選框，星座全部列出 */
-export function ConstellationBrowser({ list, city }: { list: ConstellationList; city: City }) {
+export function ConstellationBrowser({
+  list,
+  city,
+  isTonight,
+}: {
+  list: ConstellationList;
+  city: City;
+  isTonight: boolean;
+}) {
   const { t } = useTranslation(["constellations", "common", "cities"]);
   const { locale } = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const [query, setQuery] = useState("");
   const cityName = t(`cities:${city.id}`);
+  const night = t(isTonight ? "night.tonight" : "night.other");
 
   // hydrate 之前輸入的，以及按上一頁時瀏覽器還原的文字
   useEffect(() => {
@@ -142,13 +151,13 @@ export function ConstellationBrowser({ list, city }: { list: ConstellationList; 
         </p>
       </div>
       <ListSection
-        title={t("list.tonight.title")}
-        note={t("list.tonight.note", { city: cityName })}
+        title={t("list.tonight.title", { night })}
+        note={t("list.tonight.note", { city: cityName, night })}
         groups={tonightGroups}
       />
       <ListSection
         title={t("list.later.title")}
-        note={t("list.later.note", { city: cityName })}
+        note={t("list.later.note", { city: cityName, night })}
         groups={laterGroups}
       />
       <ListSection

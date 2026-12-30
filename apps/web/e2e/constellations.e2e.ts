@@ -256,3 +256,40 @@ test("constellations_start_with_big_triangles", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "基本資料" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /值得看的天體/ })).toHaveCount(0);
 });
+
+test("constellation_list_changes_date", async ({ page, browser, baseURL }) => {
+  await page.goto("/constellations", { waitUntil: "networkidle" });
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toContainText("台北今晚看得到");
+
+  const date = page.getByLabel(/^哪一天晚上/);
+  await date.fill("2027-08-15");
+  await expect(page).toHaveURL("/constellations?date=2027-08-15");
+  await expect(heading).toContainText("台北2027年8月15日看得到");
+  await expect(page.getByRole("region", { name: "那一晚在天上的星座" })).toContainText("天蠍座");
+  await expect(page.getByTestId("outlook")).toHaveCount(0);
+
+  // 換城市保留日期，星圖也是同一晚
+  await page.getByRole("combobox", { name: "觀測城市" }).selectOption("sydney");
+  await expect(page).toHaveURL(/date=2027-08-15/);
+  await expect(heading).toContainText("雪梨2027年8月15日看得到");
+  await expect(page.getByRole("link", { name: "那一晚的星圖" })).toHaveAttribute(
+    "href",
+    "/sky?date=2027-08-15&city=sydney",
+  );
+
+  await page.getByRole("button", { name: "今晚", exact: true }).click();
+  await expect(page).toHaveURL("/constellations?city=sydney");
+  await expect(heading).toContainText("雪梨今晚看得到");
+  await expectNoOverflow(page);
+
+  // 沒有 JavaScript 時以表單送出
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const plainPage = await context.newPage();
+  await plainPage.goto("/en/constellations?city=london");
+  await plainPage.getByLabel(/^Night of/).fill("2027-01-10");
+  await plainPage.getByRole("button", { name: "Show" }).click();
+  await expect(plainPage).toHaveURL(/city=london&date=2027-01-10/);
+  await expect(plainPage.getByRole("heading", { level: 1 })).toContainText("on January 10");
+  await context.close();
+});

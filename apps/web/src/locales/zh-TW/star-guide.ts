@@ -2,11 +2,11 @@
 export default {
   patterns: {
     title: "先從大三角開始認",
-    note: "時刻與方向以{{city}}今晚為準，月份以晚上 9 點為準，沒有算進雲量。大三角由亮星組成，秋季四邊形的星比較暗。",
+    note: "時刻與方向以{{city}}{{night}}為準，月份以晚上 9 點為準，沒有算進雲量。大三角由亮星組成，秋季四邊形的星比較暗。",
     stars: "組成的星",
     tonight: "{{time}} 最適合看，在{{direction}}方，仰角約 {{altitude}} 度。",
     tonightOverhead: "{{time}} 最適合看，幾乎在頭頂。",
-    later: "今晚看不到，下一個適合的月份是 {{month}}。",
+    later: "{{night}}看不到，下一個適合的月份是 {{month}}。",
     hidden: "在{{city}}看不到完整的圖形。",
     names: {
       "winter-triangle": "冬季大三角",
@@ -28,8 +28,8 @@ export default {
       telescope: "要用天文望遠鏡。",
     },
     tonight: {
-      title: "今晚有哪些星雲與星團可以看？",
-      note: "今晚在{{city}}升到仰角 30 度以上的星雲、星團與星系，由容易到難，肉眼、雙筒望遠鏡與天文望遠鏡各列兩個。多半很暗，最好到沒有光害、沒有月光的地方看。",
+      title: "{{night}}有哪些星雲與星團可以看？",
+      note: "{{night}}在{{city}}升到仰角 30 度以上的星雲、星團與星系，由容易到難，肉眼、雙筒望遠鏡與天文望遠鏡各列兩個。多半很暗，最好到沒有光害、沒有月光的地方看。",
       highest: "{{time}} 最高，在{{direction}}方，仰角約 {{altitude}} 度。",
       highestOverhead: "{{time}} 最高，幾乎在頭頂。",
     },

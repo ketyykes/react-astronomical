@@ -58,7 +58,7 @@ export default {
       birthday:
         "The sky on the night of a birthday: Moon phase, visible planets and the constellation the Sun was in, plus ages on seven planets and a birthday star. The date is required.",
       constellations:
-        "Whether you can see each of the 88 constellations from the city, the best months, and when and where each is highest tonight. Pass id for a single one to also get its bright stars, nearby constellations, area and the latitudes that can see it.",
+        "Whether you can see each of the 88 constellations from the city, the best months, and when and where each is highest tonight or on the night of date. Pass id for a single one to also get its bright stars, nearby constellations, area and the latitudes that can see it.",
       "milky-way":
         "Whether the brightest part of the Milky Way, its center, is visible on a night: hours, direction, altitude and moonlight, the reason if it is not, and the next night when it is. Weather and light pollution are not included.",
       stargazing:
@@ -83,7 +83,7 @@ export default {
         "Month of the calendar as YYYY-MM, from 1900-01 to 2100-12. The default is the month of date, or the current month in the city without a date.",
       time: "Time for sky as HH:MM on a 24-hour clock. Use it with date; the default is 21:00.",
       year: "Year for full-moons, from 2026 to 2050. The default is the current year in the city.",
-      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon and planets it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For sky it is the date of the moment, defaulting to now. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
+      date: "Date as YYYY-MM-DD, from 1900-01-01. For birthday it is the date of birth: required, no later than today in the city. For sun it is the local date and for solar-system the date of the planet positions: both up to 2100-12-31, defaulting to today in the city. For sun-spots it is the date in Taiwan, also up to 2100-12-31, defaulting to the next sunrise or sunset at each place. For moon, planets and constellations it is the night that starts on that date, up to 2100-12-31, defaulting to tonight. For sky it is the date of the moment, defaulting to now. For milky-way it is the night to check: from tonight to 365 days later, defaulting to tonight. For history it is only the month and day as MM-DD, also defaulting to today in the city.",
     },
   },
   format: {

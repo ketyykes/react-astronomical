@@ -132,7 +132,7 @@ test("openapi_lists_all_resources", async () => {
   expect(getParameterNames("moon")).toEqual(["city", "lang", "date", "month"]);
   expect(getParameterNames("full-moons")).toEqual(["city", "lang", "year"]);
   expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
-  expect(getParameterNames("constellations")).toEqual(["city", "lang", "id"]);
+  expect(getParameterNames("constellations")).toEqual(["city", "lang", "date", "id"]);
   expect(getParameterNames("aurora")).toEqual(["place", "lang"]);
   expect(getParameterNames("events")).toEqual(["city", "lang", "limit"]);
 });

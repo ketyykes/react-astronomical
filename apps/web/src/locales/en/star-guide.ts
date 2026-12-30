@@ -3,11 +3,11 @@ import type zhTW from "../zh-TW/star-guide";
 export default {
   patterns: {
     title: "Start with the big triangles",
-    note: "Times and directions are for {{city}} tonight and months are for 9 pm, not counting clouds. The triangles are made of bright stars; those of the Great Square are fainter.",
+    note: "Times and directions are for {{city}} {{night}} and months are for 9 pm, not counting clouds. The triangles are made of bright stars; those of the Great Square are fainter.",
     stars: "Its stars",
     tonight: "Best at {{time}}, {{direction}}, about {{altitude}}° up.",
     tonightOverhead: "Best at {{time}}, almost overhead.",
-    later: "Not visible tonight. The next good month is {{month}}.",
+    later: "Not visible {{night}}. The next good month is {{month}}.",
     hidden: "The whole pattern is never visible from {{city}}.",
     names: {
       "winter-triangle": "Winter Triangle",
@@ -29,8 +29,8 @@ export default {
       telescope: "You need a telescope.",
     },
     tonight: {
-      title: "Which nebulae and clusters can I see tonight?",
-      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} tonight, easiest first: two each for the eye, binoculars and a telescope. Most are faint, so go somewhere without light pollution or moonlight.",
+      title: "Which nebulae and clusters can I see {{night}}?",
+      note: "Nebulae, clusters and galaxies that climb above 30° in {{city}} {{night}}, easiest first: two each for the eye, binoculars and a telescope. Most are faint, so go somewhere without light pollution or moonlight.",
       highest: "Highest at {{time}}, {{direction}}, about {{altitude}}° up.",
       highestOverhead: "Highest at {{time}}, almost overhead.",
     },

@@ -6,21 +6,35 @@ import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
 import { getDirectionKey } from "@/lib/direction";
-import { formatDate, formatTime } from "@/lib/format-time";
+import { formatDate, formatFullDate, formatTime } from "@/lib/format-time";
 
 import type { ConstellationList } from "../constellation-list.server";
 
 /** 結論之後的說明：今晚有幾個星座升得夠高，以及最容易認的幾個 */
-export function ListAnswer({ list, city }: { list: ConstellationList; city: City }) {
+export function ListAnswer({
+  list,
+  city,
+  date,
+}: {
+  list: ConstellationList;
+  city: City;
+  // 不是今晚時所選的日期
+  date: string | null;
+}) {
   const { t } = useTranslation(["constellations", "cities"]);
   const { locale } = useLocale();
   const getCityPath = useCityPath();
+  const night = t(date === null ? "night.tonight" : "night.other");
 
   return (
     <div className="max-w-prose space-y-4 text-lg leading-relaxed text-pretty">
       <p>
         {t("list.answer", {
-          date: formatDate(list.nightStart, locale, city.timeZone),
+          date: (date === null ? formatDate : formatFullDate)(
+            list.nightStart,
+            locale,
+            city.timeZone,
+          ),
           city: t(`cities:${city.id}`),
           count: list.tonightCount,
         })}
@@ -36,12 +50,19 @@ export function ListAnswer({ list, city }: { list: ConstellationList; city: City
           />
         )}
       </p>
-      <p>{t("list.scope")}</p>
+      <p>{t("list.scope", { night })}</p>
       <p>
         <Trans
           t={t}
           i18nKey="list.milkyWay"
+          values={{ night }}
           components={{
+            sky: (
+              <Link
+                to={getCityPath(date === null ? "/sky" : `/sky?date=${date}`)}
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
             milkyWay: (
               <Link
                 to={getCityPath("/milky-way")}

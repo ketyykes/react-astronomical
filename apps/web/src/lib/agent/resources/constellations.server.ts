@@ -23,6 +23,8 @@ import {
   type ConstellationVisibility,
   getConstellationVisibilities,
 } from "@/lib/astronomy/constellations.server";
+import { getAfternoon } from "@/lib/astronomy/tonight.server";
+import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales/all.server";
 import { getStarName } from "@/locales/star-names.server";
@@ -60,14 +62,14 @@ const summarySchema = z.object({
   tonight: z
     .object({
       bestTime: timeSchema.describe(
-        "When it is highest tonight: its center, or the first of visibleStars if partial",
+        "When it is highest during the night: its center, or the first of visibleStars if partial",
       ),
       altitudeDegrees: z.number(),
       azimuthDegrees: z.number().describe("0 north, 90 east"),
     })
     .nullable()
     .describe(
-      "Highest position tonight while the Sun is at least 12 degrees below the horizon; null if it stays below 10 degrees all night",
+      "Highest position during the night of date (tonight by default) while the Sun is at least 12 degrees below the horizon; null if it stays below 10 degrees all night",
     ),
 });
 
@@ -140,8 +142,16 @@ export const constellations = defineResource({
   toolName: "get_constellations",
   title: "Constellations",
   description:
-    "Whether and when each of the 88 constellations can be seen from a city: the best months, and when and where it is highest tonight. Use it for when or where to look for a constellation, which ones are up tonight, or why one cannot be seen from a place. Pass id for a single constellation; this also returns its bright stars and neighbors. These are the astronomical constellations, not astrology signs. For the constellation the Sun was in on a birthday, use get_birthday_sky instead.",
+    "Whether and when each of the 88 constellations can be seen from a city: the best months, and when and where it is highest tonight or on any night from 1900 to 2100. Use it for when or where to look for a constellation, which ones are up on a night, or why one cannot be seen from a place. Pass id for a single constellation; this also returns its bright stars and neighbors. These are the astronomical constellations, not astrology signs. For the constellation the Sun was in on a birthday, use get_birthday_sky instead.",
   input: commonInput.extend({
+    date: z
+      .string()
+      .refine(isSelectableDate, `Expected YYYY-MM-DD from ${FIRST_DATE} to ${LAST_DATE}`)
+      .meta({ format: "date" })
+      .optional()
+      .describe(
+        `Local date as YYYY-MM-DD, from ${FIRST_DATE} to ${LAST_DATE}; the night that starts on it is used for tonight. Defaults to tonight in the city.`,
+      ),
     id: z
       .enum(CONSTELLATION_IDS)
       .optional()
@@ -167,9 +177,12 @@ export const constellations = defineResource({
     HYG_CATALOG,
     ASTRONOMY_ENGINE,
   ],
-  load({ city: cityId, lang, id }) {
+  load({ city: cityId, lang, id, date }) {
     const city = resolveCity(cityId);
-    const visibilities = getConstellationVisibilities(new Date(), city);
+    const visibilities = getConstellationVisibilities(
+      date === undefined ? new Date() : getAfternoon(date, city),
+      city,
+    );
     const items = CONSTELLATIONS.map((constellation, index) => ({
       constellation,
       visibility: visibilities[index],
