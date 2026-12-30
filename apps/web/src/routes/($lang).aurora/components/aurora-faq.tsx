@@ -17,6 +17,9 @@ const QUESTIONS = {
   },
   kp: { tips, scale: scales, limit },
   when: { midnight: tips },
+  cycle: {
+    met: "https://www.metoffice.gov.uk/blog/2026/declining-phase-for-suns-activity-but-whats-next",
+  },
   color: {
     eye: "https://www.spaceweather.gov/content/aurora-tutorial",
     height: "https://science.nasa.gov/sun/auroras/",

@@ -13,7 +13,7 @@ export function MoonAnswer({ page }: { page: MoonPage }) {
   const { t } = useTranslation(["moon", "sky", "cities"]);
   const { t: tLunar } = useTranslation("lunar");
   const { locale } = useLocale();
-  const { city, now, today, night, current, nextQuarters } = page;
+  const { city, now, today, night, current, nextQuarters, superMoon } = page;
   const { timeZone } = city;
   // 今晚的時刻以今天為準，過了午夜就不寫隔天
   const reference = current ? today : night.date;
@@ -31,6 +31,10 @@ export function MoonAnswer({ page }: { page: MoonPage }) {
       ? t("answer.festival", { lunar, festival: tLunar(`festivals.${festival}`) })
       : t("answer.lunar", { lunar }),
   ];
+  if (superMoon) {
+    const { year, isLargest } = superMoon;
+    details.push(t(isLargest ? "answer.largest" : "answer.super", { year }));
+  }
   if (current) {
     details.push(
       t(current.isUp ? "answer.now.up" : "answer.now.down", {

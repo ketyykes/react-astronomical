@@ -226,9 +226,9 @@ export default {
   },
   outlook: {
     title: "接下來幾週的展望",
-    note: "每格是那一天預估最高的 Kp，日期以世界時為準。愈遠愈不準，太陽突然爆發也沒辦法提早這麼久知道。",
-    answer: "NOAA 在 {{issued}}預估，到 {{end}}為止最高是 Kp {{kp}}，在 {{days}}。",
-    answerMany: "NOAA 在 {{issued}}預估，到 {{end}}為止最高是 Kp {{kp}}，共有 {{count}} 天。",
+    note: "每格是那一天預估最高的 Kp，日期以世界時為準。愈遠愈不準，太陽突然爆發也沒辦法提早這麼久知道。更近的日子看上面的三天預報。",
+    answer: "NOAA 在 {{issued}}預估，{{start}}到 {{end}}最高是 Kp {{kp}}，在 {{days}}。",
+    answerMany: "NOAA 在 {{issued}}預估，{{start}}到 {{end}}最高是 Kp {{kp}}，共有 {{count}} 天。",
     range: "{{start}}到 {{end}}",
     highest: "預估最高的日子",
     rotation:
@@ -261,6 +261,11 @@ export default {
       question: "晚上幾點看最好？",
       answer:
         "當地晚上 10 點到凌晨 2 點最好，<midnight>極光在午夜前後一兩小時最活躍</midnight>。活動強的時候，傍晚和清晨也可能出現。",
+    },
+    cycle: {
+      question: "太陽活動的高峰過了，現在看極光還好嗎？",
+      answer:
+        "還是看得到。<met>英國氣象局說這一輪的高峰大約在 2024 到 2025 年</met>，之後慢慢減弱，但過去最強的太空天氣事件常出現在高峰之後。在黃刀鎮這類極光帶下的地方，平靜的晚上也有機會；受影響比較大的是平常看不到的中緯度地區。",
     },
     color: {
       question: "肉眼看得到照片裡的顏色嗎？",

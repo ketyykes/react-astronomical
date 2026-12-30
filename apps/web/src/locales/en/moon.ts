@@ -39,6 +39,9 @@ export default {
     },
     lunar: "In the Chinese lunar calendar it is {{lunar}}.",
     festival: "It is {{festival}}, {{lunar}} in the Chinese lunar calendar.",
+    largest:
+      "It is the largest full moon of {{year}} and a supermoon, slightly bigger and brighter than usual.",
+    super: "It is a supermoon, slightly bigger and brighter than usual.",
     next: "The next {{phase}} is on {{date}} at {{time}}, {{countdown}}.",
     today: "later today",
     tomorrow: "tomorrow",

@@ -92,9 +92,9 @@ test("aurora_sources_fail_independently", async () => {
   });
   expect(complete.kp?.periods).toHaveLength(81);
   expect(complete.map?.places.tromso.poleward).toBeGreaterThan(0);
-  // 展望只列今天以後的日期
-  expect(complete.outlook?.days[0].date).toBe("2026-12-28");
-  expect(complete.outlook?.days).toHaveLength(20);
+  // 展望從三天預報之後開始，同一天才不會有兩種 Kp
+  expect(complete.outlook?.days[0].date).toBe("2026-12-31");
+  expect(complete.outlook?.days).toHaveLength(17);
   expect(complete.nights).toHaveLength(3);
   expect(complete.nowcast).toMatchObject({ kp: 1.33, peak: { kp: 4 } });
   // 只有還沒結束的預警
@@ -122,7 +122,10 @@ test("aurora_sources_fail_independently", async () => {
       const label = `${name} ${reason}`;
       expect(forecast[name], label).toBeNull();
       for (const other of SOURCES) {
-        if (other !== name) {
+        // 拿不到三天預報時，展望從今天開始
+        if (name === "kp" && other === "outlook") {
+          expect(forecast.outlook?.days, label).toHaveLength(20);
+        } else if (other !== name) {
           expect(forecast[other], label).toEqual(complete[other]);
         }
       }

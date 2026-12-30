@@ -176,13 +176,16 @@ export default {
         "Tonight ({{date}}), {{name}} is highest just before dawn: at {{time}} it is almost overhead, about {{altitude}}° up.",
       none: "You can't see {{name}} tonight ({{date}}). The next good month is {{month}}.",
     },
+    // 只在台灣的城市顯示，時刻與仰角以台北和高雄計算
+    canopusInTaiwan:
+      "Canopus, the brightest star in Carina and the second brightest in the night sky, is <wiki>known in Chinese as the Old Man of the South Pole, a symbol of long life</wiki>. From Taiwan you can see it around Lunar New Year, low and due south: at about 11:30 pm in early January, just after 9 pm in early February and 7:30 pm in early March. It is about 12° up from Taipei and 15° from Kaohsiung, so you need a clear view to the south.",
     hidden: {
       low: "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, too close to the horizon.",
       grazing:
         "{{name}} is very hard to see from {{city}}: at its highest, its center is only {{height}} up, almost on the horizon.",
       belowHorizon: "You can't see {{name}} from {{city}}: its center is always below the horizon.",
       latitude: "You need to be {{place}} to see it well.",
-      cities: "Cities on this site where you can see it: <cities/>.",
+      cities: "Cities on this site where you can see it include <cities/>.",
       cruxInTaiwan:
         "In Taiwan the best chance is from <spots>Kenting</spots> or Lanyu, with open sea to the south: all four main stars rise, the highest to about 11° and the lowest to about 5°. It is highest, due south, around 1 am in mid-March, 11 pm in mid-April and 9 pm in mid-May. The southern horizon has to be free of cloud and haze.",
     },

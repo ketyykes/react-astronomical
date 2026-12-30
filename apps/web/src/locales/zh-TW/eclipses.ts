@@ -354,6 +354,7 @@ export default {
     ring: { totalBegin: "環食始", totalEnd: "環食終" },
     phases: {
       title: "各階段時刻",
+      live: "想看直播，<live>timeanddate 會轉播多數的日食與月食</live>，頁面上列出接下來會播哪幾次。",
       // 當地看不到時，全球最早與最晚看得到的時刻
       global: {
         partialBegin: "最早有地方開始缺角",

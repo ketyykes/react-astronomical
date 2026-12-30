@@ -5,7 +5,9 @@ import type { PlanetNight, VisiblePlanetNight } from "@/lib/astronomy/planets.se
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
-const PERIODS = ["evening", "allNight", "midnight", "morning"] as const;
+import { getPlanetGroup } from "../planet-text";
+
+const GROUPS = ["evening", "allNight", "midnight", "lateNight", "morning"] as const;
 
 /** 那天晚上有哪些肉眼可見的行星，依傍晚到清晨分組；沒有其他結論時就是第一句話 */
 export function PlanetsAnswer({
@@ -31,30 +33,34 @@ export function PlanetsAnswer({
   const listFormatter = new Intl.ListFormat(locale);
   const nightDate = night.sunset ?? now;
 
-  function getName({ id, period, start, end }: VisiblePlanetNight): string {
+  const getGroup = (planet: VisiblePlanetNight) =>
+    getPlanetGroup(planet, getLocalDate(nightDate, timeZone), timeZone);
+
+  function getName(planet: VisiblePlanetNight): string {
+    const { id, start, end } = planet;
     const values = {
       planet: t(`names.${id}`),
       start: formatTime(start, locale, timeZone),
       end: formatTime(end, locale, timeZone),
     };
-    if (period === "midnight") {
+    const group = getGroup(planet);
+    if (group === "midnight") {
       return t("answer.during", values);
     }
-    const isUpBeforeMidnight = getLocalDate(start, timeZone) === getLocalDate(nightDate, timeZone);
-    if (period === "morning" && isUpBeforeMidnight) {
-      return t("answer.since", values);
-    }
-    return values.planet;
+    return group === "lateNight" ? t("answer.since", values) : values.planet;
   }
 
   const values = {
     city: t(`cities:${city.id}`),
     date: formatDate(nightDate, locale, timeZone),
   };
-  const groups = PERIODS.flatMap((period) => {
-    const planets = nakedEye.filter((planet) => planet.period === period);
+  const groups = GROUPS.flatMap((group) => {
+    const planets = nakedEye
+      .filter((planet) => getGroup(planet) === group)
+      // 標出從幾點開始的，由早到晚
+      .sort((a, b) => (group === "lateNight" ? a.start.getTime() - b.start.getTime() : 0));
     return planets.length > 0
-      ? t(`answer.groups.${period}`, { planets: listFormatter.format(planets.map(getName)) })
+      ? t(`answer.groups.${group}`, { planets: listFormatter.format(planets.map(getName)) })
       : [];
   });
 

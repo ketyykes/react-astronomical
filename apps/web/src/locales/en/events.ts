@@ -14,6 +14,7 @@ export default {
     tomorrow: "Tomorrow",
     days: "days",
     meteorShower: "{{name}} meteor shower",
+    superMoon: "Full moon (supermoon)",
     details: {
       meteorShower: "Best {{begin}}–{{end}}, about {{rate}} per hour in a dark sky",
       solar: "Deepest at {{time}}, with {{percent}}% of the Sun covered",

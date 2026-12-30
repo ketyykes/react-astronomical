@@ -137,7 +137,7 @@ export default {
       title: "How to watch",
       dark: {
         title: "Get away from lights",
-        text: "Find an open spot without street lights. A mountain site can show several times as many meteors as a city center.",
+        text: "Find an open spot without street lights. A mountain site can show several times as many meteors as a city center. Check the <weather>stargazing weather</weather> first, or compare the clouds at <spots>stargazing spots in Taiwan</spots>.",
       },
       adapt: {
         title: "Let your eyes adapt",
@@ -158,7 +158,10 @@ export default {
       activeRange: "{{from}} to {{to}}",
       zhr: "ZHR",
       zhrRange: "{{zhr}} (about {{min}} to {{max}} in recent decades)",
-      zhrNote: "Meteors per hour with the radiant overhead and no light pollution at all",
+      zhrNote:
+        "Meteors per hour with the radiant overhead and no light pollution at all; the hourly numbers in the news are usually this ideal figure, and you will see fewer",
+      source:
+        "Dates, ZHR and speed come from <imo>the International Meteor Organization's 2027 calendar</imo>.",
       speed: "Meteor speed",
       speedValue: "{{speed}} km/s, {{word}}",
       slow: "slow",

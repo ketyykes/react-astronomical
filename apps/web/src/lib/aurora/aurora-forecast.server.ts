@@ -130,12 +130,17 @@ function selectMap(map: AuroraMap | null, now: Date): AuroraMap | null {
   return isOutdated ? null : map;
 }
 
-function selectOutlook(outlook: Outlook | null, now: Date): Outlook | null {
+function selectOutlook(outlook: Outlook | null, now: Date, kp: KpForecast | null): Outlook | null {
   if (!outlook || now.getTime() - outlook.issuedAt.getTime() > OUTLOOK_MAX_AGE_MS) {
     return null;
   }
+  // 三天預報比較新，整天都涵蓋的日子以它為準；最後一天通常只有開頭 3 小時，仍列在展望
+  const firstUncovered = kp?.periods.at(-1)?.end.toISOString().slice(0, 10) ?? "";
   const today = getLocalDate(now, "UTC");
-  return { ...outlook, days: outlook.days.filter(({ date }) => date >= today) };
+  return {
+    ...outlook,
+    days: outlook.days.filter(({ date }) => date >= today && date >= firstUncovered),
+  };
 }
 
 // 測試以此建立互不影響的快取；其他地方一律使用 getAuroraForecast
@@ -163,7 +168,7 @@ export function createAuroraForecastLoader() {
       nowcast,
       warnings,
       map: selectMap(map, now),
-      outlook: selectOutlook(outlook, now),
+      outlook: selectOutlook(outlook, now, kp),
       weatherUpdatedAt: weather?.updatedAt ?? null,
       nights: getAuroraNights(now, place, kp?.periods ?? null, {
         nowcast,

@@ -556,7 +556,7 @@ describe("極光頁", () => {
     expect(withoutMap).toContain("極光機率地圖暫時取不到");
     expect(withoutMap).toContain("現在的地磁活動");
     expect(withoutMap).toContain(
-      "NOAA 在 12月21日預估，到 1月16日為止最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
+      "NOAA 在 12月21日預估，12月28日到 1月16日最高是 Kp 4，在 12月31日和1月10日到 1月11日。",
     );
     expect(withoutMap).not.toContain("模型算出");
 

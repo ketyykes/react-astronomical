@@ -14,11 +14,13 @@ import {
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
 import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
+import { isSuperMoon } from "@/lib/astronomy/moon-year.server";
 import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   type ConjunctionRecord,
   getPlanetEvents,
   type PlanetEvent,
+  getPlanetEventPath,
 } from "@/lib/astronomy/planet-events.server";
 import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
 import { DARK_SKY_SUN_ALTITUDE, getLatestNoon, toMinute } from "@/lib/astronomy/tonight.server";
@@ -67,7 +69,7 @@ export type SkyEvent = BaseEvent &
         magnitude: number;
       }
     | { type: "marsOpposition"; id: string; magnitude: number }
-    | { type: "fullMoon"; id: string }
+    | { type: "fullMoon"; id: string; isSuper: boolean }
     // time 是那個城市看得到時最靠近的一刻
     | ({ type: "moonApproach"; id: string } & Pick<MoonApproach, "planet" | "separation" | "side">)
   );
@@ -164,13 +166,13 @@ function getDarkNight(time: Date, city: City): { begin: Date; end: Date } {
 }
 
 // 看得到的行星相合、木星衝與土星衝；其餘行星大事只列在行星頁，火星衝另外處理
-function getPlanetSkyEvent(event: PlanetEvent): SkyEvent | null {
+function getPlanetSkyEvent(event: PlanetEvent, city: City): SkyEvent | null {
   if (event.type === "elongation" || !event.view.isVisible) {
     return null;
   }
   const { type, time } = event;
   const date = time.toISOString().slice(0, 10);
-  const path = "/planets";
+  const path = getPlanetEventPath(event, city);
 
   if (event.type === "conjunction") {
     const { planets, separation, view } = event;
@@ -219,7 +221,7 @@ function* getCandidates(after: Date, to: Date, city: City): Generator<Candidate>
   function* getPlanetCandidates(start: Date, end: Date): Generator<Candidate> {
     // getPlanetEvents 包含起點，加 1 毫秒避免重複
     for (const event of getPlanetEvents(new Date(start.getTime() + 1), end, city)) {
-      yield { time: event.time, getEvent: () => getPlanetSkyEvent(event) };
+      yield { time: event.time, getEvent: () => getPlanetSkyEvent(event, city) };
     }
   }
 
@@ -255,7 +257,7 @@ function getMarsOppositionEvents(after: Date, city: City): SkyEvent[] {
 // 滿月時刻在 after 至 to 之間的滿月
 function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
   const events: SkyEvent[] = [];
-  for (const { name, time } of getQuarters(after)) {
+  for (const { index, name, time } of getQuarters(after)) {
     if (time > to) break;
     if (name !== "full") continue;
     events.push({
@@ -264,6 +266,7 @@ function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
       time,
       ...getDarkNight(time, city),
       path: `/moon?date=${getLocalDate(time, city.timeZone)}`,
+      isSuper: isSuperMoon(index),
     });
   }
   return events;

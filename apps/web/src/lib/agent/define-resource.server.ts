@@ -122,9 +122,11 @@ export const lunarDateSchema = z
   .describe("Date in the Chinese lunar calendar");
 
 export const lunarFestivalSchema = z
-  .enum(["newYear", "lantern", "midAutumn"])
+  .enum(["newYearEve", "newYear", "lantern", "midAutumn"])
   .nullable()
-  .describe("Lunar New Year, Lantern Festival or Mid-Autumn Festival on this date");
+  .describe(
+    "Lunar New Year's Eve, Lunar New Year, Lantern Festival or Mid-Autumn Festival on this date",
+  );
 
 export function getLunarDateInfo({
   month,

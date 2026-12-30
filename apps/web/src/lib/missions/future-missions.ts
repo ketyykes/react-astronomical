@@ -56,7 +56,7 @@ export const FUTURE_MISSIONS = [
     order: "2027-06",
     topics: ["moon", "launches"],
     until: "2027-12-31",
-    sourceUrl: "https://www.nasa.gov/humans-in-space/artemis/",
+    sourceUrl: "https://www.skyatnightmagazine.com/news/artemis-iii-december-2026-update",
   },
   {
     id: "artemis-iv",

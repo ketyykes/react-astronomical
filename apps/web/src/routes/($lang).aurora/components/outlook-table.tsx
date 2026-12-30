@@ -58,6 +58,7 @@ export function OutlookTable({ outlook }: { outlook: Outlook | null }) {
       <p className="leading-relaxed text-pretty">
         {t(ranges.length > MAX_RANGES ? "outlook.answerMany" : "outlook.answer", {
           issued: formatDay(issuedAt.toISOString().slice(0, 10), locale),
+          start: formatDay(days[0].date, locale),
           end: formatDay(days.at(-1)!.date, locale),
           kp: highest,
           days: new Intl.ListFormat(locale).format(ranges),

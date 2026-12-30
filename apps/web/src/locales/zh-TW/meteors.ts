@@ -135,7 +135,7 @@ export default {
       title: "怎麼看",
       dark: {
         title: "避開光害",
-        text: "找沒有路燈、視野開闊的地方。從市中心移到高山，看到的顆數可以差好幾倍。",
+        text: "找沒有路燈、視野開闊的地方。從市中心移到高山，看到的顆數可以差好幾倍。出發前先看<weather>觀星天氣</weather>，也可以比較<spots>台灣觀星地點</spots>的雲量。",
       },
       adapt: {
         title: "讓眼睛適應黑暗",
@@ -156,7 +156,9 @@ export default {
       activeRange: "{{from}}到 {{to}}",
       zhr: "ZHR",
       zhrRange: "{{zhr}}（近年約 {{min}}–{{max}}）",
-      zhrNote: "輻射點在頭頂、天空完全沒有光害時的每小時流星數",
+      zhrNote:
+        "輻射點在頭頂、天空完全沒有光害時的每小時流星數；新聞寫的「每小時幾顆」多半是這種理想值，實際看到的比較少",
+      source: "活動期間、ZHR 與速度整理自<imo>國際流星組織的 2027 年流星雨曆</imo>。",
       speed: "流星速度",
       speedValue: "每秒 {{speed}} 公里，{{word}}",
       slow: "偏慢",

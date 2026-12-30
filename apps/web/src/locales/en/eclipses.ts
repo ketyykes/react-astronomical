@@ -381,6 +381,7 @@ export default {
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
     phases: {
       title: "Times of each phase",
+      live: "To watch online, <live>timeanddate streams most eclipses</live>; the page lists which ones are coming up.",
       // 當地看不到時，全球最早與最晚看得到的時刻
       global: {
         partialBegin: "First place to see the partial eclipse begin",

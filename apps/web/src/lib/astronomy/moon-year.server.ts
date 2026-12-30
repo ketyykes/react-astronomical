@@ -50,6 +50,11 @@ const distances = new Map(
   ]),
 );
 
+/** 這次滿月（getQuarters 的 index）是不是超級月亮；資料涵蓋的年份以外一律當作不是 */
+export function isSuperMoon(index: number): boolean {
+  return distances.get(index)?.isSuper ?? false;
+}
+
 /** 藍月：同一個月的第二次滿月 */
 export function isBlueMoon(fullMoons: FullMoon[], index: number): boolean {
   return fullMoons[index - 1]?.date.slice(0, 7) === fullMoons[index].date.slice(0, 7);

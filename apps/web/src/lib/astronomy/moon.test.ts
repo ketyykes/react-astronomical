@@ -263,7 +263,11 @@ describe("月曆", () => {
       getMoonMonth(month, taipei).days.flatMap(({ date, festival }) =>
         festival ? [`${date} ${festival}`] : [],
       );
-    expect(getFestivals("2027-02")).toEqual(["2027-02-06 newYear", "2027-02-20 lantern"]);
+    expect(getFestivals("2027-02")).toEqual([
+      "2027-02-05 newYearEve",
+      "2027-02-06 newYear",
+      "2027-02-20 lantern",
+    ]);
     expect(getFestivals("2027-09")).toEqual(["2027-09-15 midAutumn"]);
     expect(getMoonMonth("2028-07", taipei).days[5].lunar).toMatchObject({
       month: 5,

@@ -1,7 +1,8 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import type { City } from "@/lib/cities";
 import type { EclipseType } from "@/lib/eclipse-format";
 
@@ -13,12 +14,15 @@ export function PhaseTable({
   localType,
   phases,
   isVisible,
+  isStreamedSoon,
   city,
 }: {
   // 所選城市看到的類型，看不到時為全球類型
   localType: EclipseType;
   phases: EclipsePhase[];
   isVisible: boolean;
+  // 直播頁已經列出或即將列出這一次
+  isStreamedSoon: boolean;
   city: City;
 }) {
   const { t } = useTranslation(["eclipses", "cities"]);
@@ -117,6 +121,15 @@ export function PhaseTable({
           })}
         </tbody>
       </table>
+      {!isVisible && isStreamedSoon && kind !== "penumbral" && (
+        <p className="mt-4 text-sm leading-relaxed text-pretty">
+          <Trans
+            t={t}
+            i18nKey="detail.phases.live"
+            components={{ live: <SourceLink href="https://www.timeanddate.com/live/" /> }}
+          />
+        </p>
+      )}
     </ContentSection>
   );
 }

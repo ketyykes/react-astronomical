@@ -40,7 +40,7 @@ export default {
   photo: {
     alt: "整顆火星：橘紅色的地面、北極的白色極冠，中間偏下一道長長的水手號峽谷",
     caption:
-      "由維京號拍的照片拼成，顏色對比經過加強。白色是北極的極冠，下方的長痕是水手號峽谷。影像：<source>NASA/JPL/USGS</source>",
+      "由維京號拍的照片拼成，顏色對比經過加強。白色是北極的極冠，下方的長痕是水手號峽谷。影像：<nasa>NASA/JPL/USGS</nasa>",
   },
   scale: {
     label:
