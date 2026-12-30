@@ -82,7 +82,7 @@ export default {
     terms:
       "At opposition a planet is directly opposite the Sun and up all night. At greatest elongation Mercury or Venus appears farthest from the Sun, which makes it easier to find.",
     safety:
-      "Watch a solar eclipse only through eclipse glasses that meet ISO 12312-2; ordinary sunglasses are not safe.",
+      "Watch a solar eclipse only through eclipse glasses that meet ISO 12312-2; ordinary sunglasses are not safe. Never search near the Sun for a planet with a telescope or binoculars.",
   },
   solarTerms: {
     title: "The 24 solar terms of {{year}}",

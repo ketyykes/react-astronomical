@@ -7,7 +7,7 @@ export default {
   meta: {
     title: "How far is Mars right now? Next opposition and launch windows",
     description:
-      "How far Mars is from Earth right now, how long a signal takes, whether it is a good time to see it, the next five oppositions, the next launch windows to Mars, and why radiation, landing and getting home are so hard.",
+      "How far Mars is from Earth right now, how long a signal takes, whether it is a good time to see it, the next five oppositions, the next launch windows to Mars, and why radiation and getting home are so hard.",
   },
   name: "Mars",
   title: "Going to Mars",
@@ -205,7 +205,6 @@ export default {
       answer:
         "A round trip to Mars would expose you to an estimated 1 sievert of radiation. That figure is <rad>based on Curiosity's measurements</rad> and assumes 180 days there, 500 days on Mars and 180 days back, with each part adding about a third. One sievert is associated with <risk>a 5% increase</risk> in the risk of fatal cancer. The actual dose depends on solar activity and the spacecraft's shielding.",
     },
-
     return: {
       question: "Could you come straight back from Mars?",
       answer:

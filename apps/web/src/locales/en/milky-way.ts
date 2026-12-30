@@ -128,7 +128,6 @@ export default {
       answer:
         "From a dark enough place, yes, with no telescope, once your eyes have <eyes>adapted for 20 to 30 minutes</eyes>. From a city, no: its lights brighten the sky and drown the Milky Way out. A bright Moon does the same, which is why this site counts only the hours without moonlight.",
     },
-
     winter: {
       question: "Why can’t I see it in the northern winter?",
       answer:

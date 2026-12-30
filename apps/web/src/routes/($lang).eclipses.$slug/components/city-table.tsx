@@ -22,6 +22,7 @@ export function CityTable({
   // 台灣的城市都看不到時合併成一列，看得到的才不會被擠到下面
   const taiwan = cities.filter(({ timeZone }) => timeZone === "Asia/Taipei");
   const isTaiwanHidden = taiwan.every(({ visibility }) => visibility === "none");
+  const isTaiwanCurrent = taiwan.some(({ id }) => id === currentId);
   const rows = isTaiwanHidden ? cities.filter((city) => !taiwan.includes(city)) : cities;
 
   return (
@@ -39,10 +40,16 @@ export function CityTable({
         </thead>
         <tbody>
           {isTaiwanHidden && (
-            <tr className="border-b text-muted-foreground *:py-3 *:align-baseline *:not-last:pr-3">
+            <tr
+              className={cn(
+                "border-b text-muted-foreground *:py-3 *:align-baseline *:not-last:pr-3",
+                isTaiwanCurrent && "font-bold",
+              )}
+            >
               <th
                 scope="row"
-                className={taiwan.some(({ id }) => id === currentId) ? "font-bold" : "font-normal"}
+                aria-current={isTaiwanCurrent ? "true" : undefined}
+                className={cn(!isTaiwanCurrent && "font-normal")}
               >
                 {t("detail.cities.taiwan")}
               </th>

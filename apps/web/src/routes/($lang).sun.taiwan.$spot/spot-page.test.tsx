@@ -222,8 +222,10 @@ test("place_warns_about_nearby_spots", () => {
 });
 
 test("year_table_moves_to_next_year_in_december", () => {
-  const getYear = (date: string) =>
-    getSpotDetails(getSpot("alishan")!, new Date(AFTERNOON), date, null).year.year;
-  expect(getYear("2026-11-30")).toBe(2026);
-  expect(getYear("2026-12-01")).toBe(2027);
+  const getYear = (now: string, date: string | null = null) =>
+    getSpotDetails(getSpot("alishan")!, new Date(now), date, null).year.year;
+  expect(getYear("2026-11-20T12:00:00+08:00")).toBe(2026);
+  expect(getYear("2026-12-05T12:00:00+08:00")).toBe(2027);
+  // 自己選的日期列那一年
+  expect(getYear(AFTERNOON, "2020-12-15")).toBe(2020);
 });

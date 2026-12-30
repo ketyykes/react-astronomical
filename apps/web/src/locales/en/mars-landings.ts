@@ -4,7 +4,7 @@ export default {
   meta: {
     title: "Mars landing sites: where every lander is and which still work",
     description:
-      "Turn a globe of Mars to see every soft landing, from Viking, Spirit and Opportunity to Curiosity, Perseverance and Zhurong, with dates, coordinates, what each one did and its status. Plus: why landing on Mars is hard, and whether anyone has been there.",
+      "Turn a globe of Mars to see every soft landing, from Viking, Spirit and Opportunity to Curiosity, Perseverance and Zhurong, with dates, coordinates, what each one did and its status. Plus: why landing on Mars is hard.",
   },
   name: "Mars landing sites",
   title: "Mars landing sites",
@@ -24,7 +24,7 @@ export default {
     hard: {
       question: "Why is it so hard to land on Mars?",
       answer:
-        "Because the Martian atmosphere is <thin>too thin for a parachute to do the job alone</thin>, yet thick enough to burn up a spacecraft. It takes a heat shield, a parachute and rockets. The trip from the top of the atmosphere to the ground lasts only about seven minutes, usually less time than a signal needs to reach Earth, so nobody can steer from here. That is why it is called the <terror>“seven minutes of terror”</terror>.",
+        "Because the Martian atmosphere is <thin>too thin for a parachute to do the job alone</thin>, yet thick enough to burn up a spacecraft. It takes a heat shield, a parachute and rockets. The trip from the top of the atmosphere to the ground lasts only about seven minutes, usually less time than a signal needs to reach Earth, so nobody can steer from here. That is why it is called the <terror>“seven minutes of terror”</terror>. The heaviest landers so far weighed about 1 metric ton. <heavy>Crewed missions need more than 20</heavy>, which calls for new ways to land.",
     },
   },
   sources: {

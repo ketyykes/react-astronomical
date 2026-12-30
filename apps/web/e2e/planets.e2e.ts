@@ -250,10 +250,6 @@ test("planet_events_warn_about_sun", async ({ page }) => {
     expect(dates).toEqual([...dates].sort());
   }
 
-  for (const text of texts.filter((text) => text.includes("離太陽太近"))) {
-    expect(text).toMatch(/看不到.*不要用望遠鏡或雙筒望遠鏡找/);
-  }
-
   if (hiddenCount > 0) {
     await expect(hidden.first()).toBeHidden();
     await details.getByText(`在台北看不到的 ${hiddenCount} 項`).click();
