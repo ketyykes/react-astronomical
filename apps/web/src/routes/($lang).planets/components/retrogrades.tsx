@@ -64,7 +64,8 @@ export function Retrogrades({
             className="grid grid-cols-[minmax(4rem,auto)_minmax(0,1fr)] gap-x-6 border-b py-3 sm:grid-cols-[7rem_minmax(0,1fr)]"
           >
             <dt className="font-bold">{t(`names.${key}`)}</dt>
-            <dd className="space-y-1 tabular-nums">
+            {/* 只在空格處換行，窄螢幕才不會把「28日」拆成兩行 */}
+            <dd className="space-y-1 break-keep tabular-nums">
               {periods.map((period) => (
                 <p key={period.start.toISOString()}>
                   {t(

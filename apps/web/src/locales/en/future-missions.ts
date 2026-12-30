@@ -148,7 +148,7 @@ export default {
     lucy: {
       name: "Lucy",
       when: "August 11, 2027",
-      text: "NASA’s spacecraft flies past Eurybates in Jupiter’s orbit, the first visit to a Trojan asteroid, and the next one on September 14.",
+      text: "NASA’s spacecraft flies past Eurybates in Jupiter’s orbit, the first visit to a Trojan asteroid, and the next one on September 14. Dates are in US Eastern Time.",
     },
     ramses: {
       name: "Ramses",

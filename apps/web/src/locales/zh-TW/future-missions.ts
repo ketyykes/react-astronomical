@@ -103,7 +103,7 @@ export default {
     bepicolombo: {
       name: "貝皮可倫坡號",
       when: "2027年4月",
-      text: "歐洲和日本，2026 年 11 月進入水星軌道，這時開始科學觀測。",
+      text: "歐洲和日本，2026 年 11 月已進入水星軌道，2027 年 4 月開始科學觀測。",
     },
     plato: {
       name: "柏拉圖號",
@@ -147,8 +147,8 @@ export default {
     },
     lucy: {
       name: "露西號",
-      when: "2027年8月11日",
-      text: "NASA，飛掠木星軌道上的小行星 Eurybates，是第一次造訪特洛伊小行星；9 月 14 日再飛掠下一顆。",
+      when: "2027年8月12日",
+      text: "NASA，飛掠木星軌道上的小行星 Eurybates，是第一次造訪特洛伊小行星；9 月 15 日再飛掠下一顆。日期是台灣時間。",
     },
     ramses: {
       name: "Ramses",
