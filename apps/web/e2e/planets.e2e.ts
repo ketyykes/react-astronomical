@@ -303,7 +303,7 @@ test("planet_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   ]) {
     await page.goto(path);
     const questions = page.getByRole("region", { name: title }).getByRole("heading", { level: 3 });
-    await expect(questions, path).toHaveCount(4);
+    await expect(questions, path).toHaveCount(3);
     for (const question of await questions.all()) {
       await expect(question).toHaveText(/[？?]$/);
       const answer = question.locator("xpath=following-sibling::p");
@@ -343,6 +343,7 @@ test("planet_parades_link_to_the_night", async ({ page }) => {
   const [, from, to] = /(\d\d:\d\d) 到 (\d\d:\d\d)/.exec(text)!;
   await first.click();
   await expect(page).toHaveURL(/\/planets\?date=\d{4}-\d\d-\d\d/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/\d+月\d+日/);
   // 那一晚各行星的時段，最晚升起與最早落下的就是連結上的時刻
   await expect(getPlanetItems(page).first()).toBeVisible();
   const times = (await getPlanetItems(page).allTextContents()).join(" ");

@@ -41,7 +41,7 @@ test("parades_answer_for_the_city", () => {
   // 連到那一晚的行星頁
   expect(taipei.html).toMatch(/href="\/planets\?date=2028-0[67]-\d\d"/);
   // 中途換了行星時分段寫
-  expect(taipei.text).toContain("2028年10月15日到 10月22日：水星、金星、火星和土星");
+  expect(taipei.text).toContain("10月15日到 10月22日：水星、金星、火星和土星");
   expect(taipei.html.match(/<h3/g)).toHaveLength(4);
 
   const london = render("london");

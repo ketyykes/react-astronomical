@@ -27,6 +27,12 @@ function formatPeriod(t: TFunction<"planets">, locale: Locale, start: string, en
   });
 }
 
+/** 標題已經寫出年份，分段時只寫月日 */
+function formatDays(t: TFunction<"planets">, locale: Locale, start: string, end: string): string {
+  const [from, to] = [start, end].map((date) => formatDate(toDate(date), locale, "UTC"));
+  return start === end ? from : t("parades.range", { start: from, end: to });
+}
+
 const getMinutes = ({ start, end }: { start: string; end: string }) =>
   Math.round((Date.parse(end) - Date.parse(start)) / MINUTE);
 
@@ -112,7 +118,7 @@ function ParadeRow({
           return (
             <li key={start} className="leading-relaxed text-pretty">
               {segments.length > 1 &&
-                t("parades.segment", { period: formatPeriod(t, locale, start, end) })}
+                t("parades.segment", { period: formatDays(t, locale, start, end) })}
               {new Intl.ListFormat(locale).format(planets.map((id) => t(`names.${id}`)))}{" "}
               <Link
                 to={getCityPath(`/planets?date=${best.night}`)}

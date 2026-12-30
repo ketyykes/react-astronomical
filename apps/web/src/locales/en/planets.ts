@@ -189,7 +189,7 @@ export default {
     neverComplete: "All five are never 10° up at once in {{city}} before the end of 2035.",
     none: "Four or more naked-eye planets are never up at once in {{city}} before the end of 2035.",
     explain:
-      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <nasa>they always appear along a line</nasa>. We count only Mercury, Venus, Mars, Jupiter and Saturn, in a dark enough sky, with each at least 10° up at the same time for 5 minutes or more. News reports often include Uranus and Neptune, which need a telescope, or planets right at the horizon, so they list many more.",
+      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <nasa>they always appear along a line</nasa>. We count only Mercury, Venus, Mars, Jupiter and Saturn, in a dark enough sky, with each at least 10° up at the same time for 5 minutes or more. News reports often include Uranus and Neptune, which need binoculars or a telescope, or planets right at the horizon, so they list more of them.",
     sessions: { evening: "after sunset", morning: "before sunrise" },
     range: "{{start}} to {{end}}",
     segment: "{{period}}: ",
