@@ -115,12 +115,35 @@ export default {
       tooBrief:
         "At least 10° above the horizon for less than 5 minutes while the sky is dark enough.",
     },
+    next: {
+      beforeMidnight: "Next visible from <night>{{date}}</night>, before midnight.",
+      afterMidnight: "Next visible from <night>{{date}}</night>, after midnight.",
+    },
     magnitude: "Magnitude",
     magnitudeValue: "{{magnitude}}",
     constellation: "Constellation",
     equipment: "Use",
     cloud: "Cloud",
     equipments: { nakedEye: "naked eye", binoculars: "binoculars or a telescope" },
+  },
+  seasons: {
+    title: "When can you see each planet?",
+    note: "Calculated for {{city}} over the next year, up to {{end}}, by the same rule as the list above: at least 10° up for 5 minutes or more in a dark enough sky, not counting clouds. Mercury and Venus are only up within a few hours of dusk or dawn. Dates after midnight are for that morning, and their links open the night that began the evening before.",
+    label:
+      "Planet timeline for {{city}} over the next year. The horizontal axis is the months; bars show when each of the five naked-eye planets can be seen before and after midnight. The exact dates are listed below.",
+    sessions: { beforeMidnight: "Before midnight", afterMidnight: "After midnight" },
+    legend: {
+      beforeMidnight: "Upper: visible before midnight",
+      afterMidnight: "Lower: visible after midnight",
+    },
+    whole: "all year",
+    until: "until <day>{{end}}</day>",
+    since: "from <night>{{start}}</night>",
+    range: "<night>{{start}}</night> to <day>{{end}}</day>",
+    single: "<night>{{start}}</night>",
+    separator: ";",
+    never: "not visible",
+    none: "No night in this period gives you 5 minutes or more: it rarely gets 10° up while the sky is dark enough.",
   },
   approaches: {
     title: "When the Moon passes the planets",
@@ -232,7 +255,7 @@ export default {
   sources: {
     title: "Sources and limits",
     engine:
-      "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events were calculated in advance with the same tool. Retrograde periods are calculated in advance in the same way, as the time a planet moves from east to west along the ecliptic as seen from the center of Earth.",
+      "Planet positions, brightness and the times they are up are calculated for your city by <engine>Astronomy Engine</engine> when you open the page. The times of planet events, alignments and the periods over the next year were calculated in advance with the same tool. Retrograde periods are calculated in advance in the same way, as the time a planet moves from east to west along the ecliptic as seen from the center of Earth.",
     rules:
       "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
     weather:

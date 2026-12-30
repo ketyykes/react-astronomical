@@ -12,6 +12,7 @@ import { getTonightDate } from "@/lib/astronomy/moon.server";
 import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetParades } from "@/lib/astronomy/planet-parades.server";
+import { getNextSeasons, getPlanetSeasons } from "@/lib/astronomy/planet-seasons.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getRetrogrades } from "@/lib/astronomy/retrogrades.server";
 import {
@@ -38,6 +39,7 @@ import { PlanetEvents } from "./components/planet-events";
 import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
 import { PlanetParades } from "./components/planet-parades";
+import { PlanetSeasons } from "./components/planet-seasons";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
 import { Retrogrades } from "./components/retrogrades";
@@ -69,6 +71,8 @@ export async function loader({ url }: Route.LoaderArgs) {
       events: getUpcomingPlanetEvents(now, city),
       retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
       parades: getPlanetParades(now, city, PARADE_COUNT),
+      seasons: getPlanetSeasons(tonight, city),
+      nextSeasons: getNextSeasons(night, date, city),
     };
   }
 
@@ -92,6 +96,8 @@ export async function loader({ url }: Route.LoaderArgs) {
     events,
     retrogrades: getRetrogrades(now, MERCURY_RETROGRADES),
     parades: getPlanetParades(now, city, PARADE_COUNT),
+    seasons: getPlanetSeasons(tonight, city),
+    nextSeasons: getNextSeasons(night, date, city),
   };
 }
 
@@ -129,6 +135,8 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
     events,
     retrogrades,
     parades,
+    seasons,
+    nextSeasons,
   } = loaderData;
   const getCityPath = useCityPath();
   const [selected, setDate] = useDateParam(date, tonight);
@@ -189,7 +197,14 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <NightTimeline night={night} now={now} city={city} />
-      <PlanetList planets={planets} isTonight={outlook !== null} nightDate={date} city={city} />
+      <PlanetList
+        planets={planets}
+        nextSeasons={nextSeasons}
+        isTonight={outlook !== null}
+        nightDate={date}
+        city={city}
+      />
+      {seasons && <PlanetSeasons seasons={seasons} city={city} />}
       <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
       <PlanetParades parades={parades} now={now} city={city} />

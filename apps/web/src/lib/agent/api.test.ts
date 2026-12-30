@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { moon } from "@/lib/agent/resources/moon.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
+import { getPlanetSeasons } from "@/lib/astronomy/planet-seasons.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getTonight } from "@/lib/astronomy/tonight.server";
+import { addDays } from "@/lib/calendar-date";
 import { CITIES, resolveCity } from "@/lib/cities";
 import { toLocalIso } from "@/lib/format-time";
 import { action, loader } from "@/routes/api.v1.$";
@@ -82,6 +84,30 @@ describe("公開 API", () => {
     });
 
     expect(data.planets).toHaveLength(7);
+    // 午夜後的日期是當天早上
+    const { beforeMidnight, afterMidnight } = getPlanetSeasons("2026-12-27", city)!.planets[4];
+    const saturn = { planet: "saturn", name: "Saturn" };
+    expect(
+      data.visibleSeasons.filter((item: { planet: string }) => item.planet === "saturn"),
+    ).toEqual([
+      ...beforeMidnight.map(({ first, last, hasStarted, continues }) => ({
+        ...saturn,
+        session: "beforeMidnight",
+        start: first,
+        end: last,
+        startsEarlier: hasStarted,
+        endsLater: continues,
+      })),
+      ...afterMidnight.map(({ first, last, hasStarted, continues }) => ({
+        ...saturn,
+        session: "afterMidnight",
+        start: addDays(first, 1),
+        end: addDays(last, 1),
+        startsEarlier: hasStarted,
+        endsLater: continues,
+      })),
+    ]);
+    expect(beforeMidnight.map(({ hasStarted }) => hasStarted)).toEqual([true, false]);
     expect(data.planets).toMatchObject(
       night.planets.map((planet) => {
         const { id, equipment, isVisible } = planet;

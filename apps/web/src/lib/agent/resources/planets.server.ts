@@ -13,15 +13,17 @@ import {
   timeSchema,
   toIso,
 } from "@/lib/agent/define-resource.server";
+import { getTonightDate } from "@/lib/astronomy/moon.server";
 import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import {
   getUpcomingPlanetEvents,
   type UpcomingPlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
 import { getPlanetParades } from "@/lib/astronomy/planet-parades.server";
+import { getPlanetSeasons, type SeasonSession } from "@/lib/astronomy/planet-seasons.server";
 import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server";
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
-import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
+import { addDays, FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { roundToMinute } from "@/lib/format-time";
 import resources from "@/locales/all.server";
@@ -208,7 +210,7 @@ export const planets = defineResource({
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months, the next nights when the Moon passes close to a planet, and the next planetary alignments (planet parades). A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
+    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months, the next nights when the Moon passes close to a planet, the next planetary alignments (planet parades), and the months in which each naked-eye planet can be seen. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -271,6 +273,25 @@ export const planets = defineResource({
       .describe(
         "Next best chance to see all five naked-eye planets at least 10 degrees up at the same time, often for only a few minutes, so not part of alignments; null if there is none before the end of 2035",
       ),
+    visibleSeasons: z
+      .array(
+        z.object({
+          planet: z.enum(["mercury", "venus", "mars", "jupiter", "saturn"]),
+          name: z.string(),
+          session: z
+            .enum(["beforeMidnight", "afterMidnight"])
+            .describe("Part of the night, split at local midnight; a planet up all night has both"),
+          start: z.iso
+            .date()
+            .describe("First local date; for afterMidnight, the day of that morning"),
+          end: z.iso.date(),
+          startsEarlier: z.boolean().describe("It could already be seen the night before start"),
+          endsLater: z.boolean().describe("It can still be seen the night after end"),
+        }),
+      )
+      .describe(
+        "When each naked-eye planet can be seen over the next 12 months, by the same rule as planets. A planet missing from the list has no night with 5 minutes or more at least 10 degrees up in a dark enough sky. Data end on 2035-12-31, so nothing is known after that",
+      ),
     events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
   }),
   path: "/planets",
@@ -316,6 +337,20 @@ export const planets = defineResource({
         start: toRoundedIso(complete.start),
         end: toRoundedIso(complete.end),
       },
+      visibleSeasons: (getPlanetSeasons(getTonightDate(now, city), city)?.planets ?? []).flatMap(
+        ({ id, beforeMidnight, afterMidnight }) =>
+          Object.entries({ beforeMidnight, afterMidnight }).flatMap(([session, spans]) =>
+            spans.map(({ first, last, hasStarted, continues }) => ({
+              planet: id,
+              name: resources[lang].planets.names[id],
+              session: session as SeasonSession,
+              start: session === "afterMidnight" ? addDays(first, 1) : first,
+              end: session === "afterMidnight" ? addDays(last, 1) : last,
+              startsEarlier: hasStarted,
+              endsLater: continues,
+            })),
+          ),
+      ),
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };
   },

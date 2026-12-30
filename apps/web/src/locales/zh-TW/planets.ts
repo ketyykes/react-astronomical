@@ -113,12 +113,33 @@ export default {
       tooLow: "天色夠暗的時候位置太低，仰角不到 10 度。",
       tooBrief: "天色夠暗的時候，仰角 10 度以上的時間不到 5 分鐘。",
     },
+    // 看不到時，之後最早看得到的那一晚
+    next: {
+      beforeMidnight: "下一次從 <night>{{date}}</night>起，在午夜前看得到。",
+      afterMidnight: "下一次從 <night>{{date}}</night>起，在午夜後看得到。",
+    },
     magnitude: "亮度",
     magnitudeValue: "{{magnitude}} 等",
     constellation: "星座",
     equipment: "器材",
     cloud: "雲量",
     equipments: { nakedEye: "肉眼", binoculars: "雙筒望遠鏡以上" },
+  },
+  seasons: {
+    title: "每顆行星什麼時候看得到？",
+    note: "依{{city}}計算接下來一年，到 {{end}}為止。標準和上面的清單相同：天色夠暗、仰角 10 度以上至少 5 分鐘，沒有算進雲量。水星和金星只在天黑後或天亮前的幾小時內看得到。午夜後的日期是當天早上，連結會打開前一天開始的那一晚。",
+    label:
+      "{{city}}接下來一年的行星時間軸，橫軸是月份，畫出五顆肉眼行星在午夜前與午夜後看得到的期間。詳細日期列在下方。",
+    sessions: { beforeMidnight: "午夜前", afterMidnight: "午夜後" },
+    legend: { beforeMidnight: "上：午夜前看得到", afterMidnight: "下：午夜後看得到" },
+    whole: "整年",
+    until: "到 <day>{{end}}</day>",
+    since: "<night>{{start}}</night>起",
+    range: "<night>{{start}}</night>到 <day>{{end}}</day>",
+    single: "<night>{{start}}</night>",
+    separator: "、",
+    never: "看不到",
+    none: "這段期間沒有看得到 5 分鐘以上的晚上，天色夠暗時多半升不到 10 度。",
   },
   // 接下來月亮靠近行星
   approaches: {
@@ -223,7 +244,7 @@ export default {
   sources: {
     title: "資料來源與限制",
     engine:
-      "行星的位置、亮度與在天上的時段，由 <engine>Astronomy Engine</engine> 在開啟頁面時依城市計算；行星大事與逆行的時刻也用它事先算好；逆行是指從地心看，行星在黃道上由東往西移動的期間。",
+      "行星的位置、亮度與在天上的時段，由 <engine>Astronomy Engine</engine> 在開啟頁面時依城市計算；行星大事、逆行、連珠與一年內看得到的期間也用它事先算好；逆行是指從地心看，行星在黃道上由東往西移動的期間。",
     rules:
       "「在天上」是指仰角至少 10 度，而且天色夠暗：肉眼行星以太陽低於地平線 6 度為準，天王星和海王星以低於 18 度（天色全暗）為準。整晚在天上不到 5 分鐘的行星當作看不到。亮度是視星等，數字越小越亮。相合只列五顆肉眼行星之間小於 5 度的。",
     weather:
