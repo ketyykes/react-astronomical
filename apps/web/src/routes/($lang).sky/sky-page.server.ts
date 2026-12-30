@@ -2,7 +2,7 @@ import { getChartTime } from "@/lib/astronomy/sky-chart.server";
 import { drawSky, type StarData } from "@/lib/astronomy/sky-frame";
 import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
 import { getNoonToNoon, parseMoment, toInstant, toLocalMoment } from "@/lib/astronomy/sky-time";
-import { getSkyView } from "@/lib/astronomy/sky-view";
+import { findDarkness, getSkyLight, getSkyView, isDarkEnough } from "@/lib/astronomy/sky-view";
 // 恆星與星座資料取自 d3-celestial，授權見 star-data.LICENSE
 import starData from "@/lib/astronomy/star-data.json";
 import { resolveCity } from "@/lib/cities";
@@ -12,10 +12,14 @@ export function getSkyPage(now: Date, params: URLSearchParams) {
   const city = resolveCity(params.get("city"));
   const requested = parseMoment(params);
   const fallback = getChartTime(now, city);
-  const time = requested ? toInstant(requested, city.timeZone) : fallback.time.getTime();
+  let time = requested ? toInstant(requested, city.timeZone) : fallback.time.getTime();
   const { start, end } = getNoonToNoon(toLocalMoment(time, city.timeZone), city.timeZone);
 
   const frame = createSkyFrame(start, end, city);
+  // 只有日期時看晚上 9 點；夏天緯度高的地方那時天還亮，改看天色夠暗的時候
+  if (requested && !params.has("time") && !isDarkEnough(getSkyLight(frame, time))) {
+    time = findDarkness(frame, time) ?? time;
+  }
   const stars = starData as unknown as StarData;
   return {
     city,

@@ -13,17 +13,28 @@ export function SkyAnswer({
   frame,
   time,
   city,
+  isSettled,
 }: {
   view: SkyView;
   frame: SkyFrame;
   time: number;
   city: City;
+  // 拖曳與播放途中不通知螢幕報讀器
+  isSettled: boolean;
 }) {
   const { t } = useTranslation(["sky-chart", "sky"]);
   const { locale } = useLocale();
   const { light, planets, lowPlanets, isMoonUp, moonIllumination } = view;
   const formatPlanets = (ids: SkyView["planets"]) =>
     new Intl.ListFormat(locale).format(ids.map((id) => t(`sky:planets.${id}`)));
+
+  function getLightText(darkness: "dusk" | "dark" | "night"): string {
+    if (darkness === "dusk") {
+      return t(planets.length > 0 ? "answer.light.dusk" : "answer.light.duskStars");
+    }
+    const isMoonlit = isMoonUp && moonIllumination >= MOON_LIMIT;
+    return t(isMoonlit ? `answer.moonlit.${darkness}` : `answer.light.${darkness}`);
+  }
 
   function getTexts(): { headline: string; detail: string } {
     if (light === "day" || light === "bright") {
@@ -41,10 +52,7 @@ export function SkyAnswer({
     const moon = isMoonUp
       ? t("answer.moon.up", { percent: Math.round(moonIllumination * 100) })
       : t("answer.moon.down");
-    const isMoonlit = isMoonUp && moonIllumination >= MOON_LIMIT;
-    const details = [
-      t(isMoonlit && light !== "dusk" ? `answer.moonlit.${light}` : `answer.light.${light}`),
-    ];
+    const details = [getLightText(light)];
     if (lowPlanets.length > 0) {
       details.push(
         t("answer.low", { count: lowPlanets.length, planets: formatPlanets(lowPlanets) }),
@@ -61,7 +69,12 @@ export function SkyAnswer({
 
   const { headline, detail } = getTexts();
   return (
-    <div data-testid="sky-answer" className="space-y-3">
+    <div
+      data-testid="sky-answer"
+      aria-live={isSettled ? "polite" : "off"}
+      // 窄畫面的滑桿在下方，保留高度，拖曳時才不會上下跳
+      className="space-y-3 max-lg:min-h-36"
+    >
       <p className="text-2xl leading-snug font-bold text-balance tabular-nums">{headline}</p>
       <p className="text-lg leading-relaxed text-pretty tabular-nums">{detail}</p>
     </div>

@@ -23,6 +23,8 @@ export default {
     slider: "Drag the time",
     play: "Play",
     pause: "Pause",
+    failed:
+      "The star data did not load, so the chart still shows the earlier time. Please reload the page.",
   },
   answer: {
     day: "The Sun is still up, so no stars are visible.",
@@ -33,6 +35,7 @@ export default {
     moon: { up: "with the Moon {{percent}}% lit", down: "with no moonlight" },
     light: {
       dusk: "It is dark enough for planets and the brightest stars.",
+      duskStars: "It is dark enough for the brightest stars.",
       dark: "It is dark, and most constellations are visible.",
       night: "The sky is fully dark, the best time for stars.",
     },

@@ -118,6 +118,79 @@ test("sky_can_be_played", async ({ page }) => {
   await expect(page).toHaveURL(/time=(2[1-3]|0\d)%3A\d\d/);
 });
 
+test("now_link_and_back_stop_playback", async ({ page }) => {
+  const title = page.getByRole("heading", { level: 1 });
+  const play = page.getByRole("button", { name: "播放" });
+  for (const search of ["", `?${EVENING}`]) {
+    await page.goto(`/sky${search}`, { waitUntil: "networkidle" });
+    await play.click();
+    await expect(page.getByRole("button", { name: "暫停" })).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.getByRole("link", { name: "現在" }).click();
+    await expect(play).toBeVisible();
+    await expect(page).toHaveURL("/sky");
+    await expect(title).not.toContainText("2027年1月1日");
+    const now = await title.innerText();
+    await page.waitForTimeout(900);
+    expect(await title.innerText()).toBe(now);
+    await expect(page).toHaveURL("/sky");
+  }
+  // 拖曳後馬上按現在，也以現在為準
+  const now = await title.innerText();
+  await drag(page, 120);
+  await page.getByRole("link", { name: "現在" }).click();
+  await page.waitForTimeout(900);
+  expect(await title.innerText()).toBe(now);
+  await expect(page).toHaveURL("/sky");
+});
+
+test("playback_stops_at_the_end_of_the_day", async ({ page }) => {
+  await page.goto("/sky?date=2027-01-02&time=10%3A30", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "播放" }).click();
+  await expect(page).toHaveURL("/sky?date=2027-01-02&time=11%3A55");
+  await page.waitForTimeout(800);
+  await expect(page.getByRole("button", { name: "播放" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北2027年1月2日 11:55 的星空");
+  // 停在終點時，再按一次從頭開始
+  await page.getByRole("button", { name: "播放" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("2027年1月1日");
+});
+
+test("dragging_while_loading_keeps_the_new_date", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}`, { waitUntil: "networkidle" });
+  await page.route("**/*.data*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "後一天" }).click();
+  await page.waitForTimeout(600);
+  await drag(page, 30);
+  await expect(page).toHaveURL("/sky?date=2027-01-02&time=21%3A30", { timeout: 10_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("台北2027年1月2日 21:30 的星空");
+});
+
+test("dragging_stays_inside_the_supported_dates", async ({ page }) => {
+  const title = page.getByRole("heading", { level: 1 });
+  await page.goto("/sky?date=2100-12-31&time=21%3A00", { waitUntil: "networkidle" });
+  await drag(page, 300);
+  await expect(title).toHaveText("台北2100年12月31日 23:55 的星空");
+  await expect(page).toHaveURL("/sky?date=2100-12-31&time=23%3A55");
+  await page.goto("/sky?date=1900-01-01&time=03%3A00", { waitUntil: "networkidle" });
+  await drag(page, -300);
+  await expect(title).toHaveText("台北1900年1月1日 00:00 的星空");
+  await expect(page).toHaveURL("/sky?date=1900-01-01&time=00%3A00");
+});
+
+test("city_can_change_while_playing", async ({ page }) => {
+  await page.goto(`/sky?${EVENING}`, { waitUntil: "networkidle" });
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.getByRole("button", { name: "播放" }).click();
+  await page.waitForTimeout(500);
+  await page.getByLabel("觀測城市").selectOption("tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("東京", { timeout: 3000 });
+});
+
 test("sky_page_works_without_script", async ({ browser, baseURL, request }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();

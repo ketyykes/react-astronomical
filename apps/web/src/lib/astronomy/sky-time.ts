@@ -8,11 +8,19 @@ export interface LocalMoment {
   time: string;
 }
 
-/** 當地時刻換算成毫秒；日光節約時間跳過的時刻，用調整後的時刻 */
+const DAY = 86_400_000;
+/** 時間滑桿一格是幾毫秒 */
+export const SKY_TIME_STEP = 5 * 60_000;
+
+/** 當地時刻換算成毫秒；日光節約時間跳過的時刻往後移，重複的時刻取第一次 */
 export function toInstant({ date, time }: LocalMoment, timeZone: string): number {
   const getOffset = createOffsetReader(timeZone);
   const clock = Date.parse(`${date}T${time}:00Z`);
-  return clock - getOffset(clock - getOffset(clock));
+  // 調整時鐘前後的時差；大多數日子兩者相同
+  const [before, after] = [clock - DAY, clock + DAY].map((near) => clock - getOffset(near));
+  const isBefore = clock - getOffset(before) === before;
+  const isAfter = clock - getOffset(after) === after;
+  return isAfter && !isBefore ? after : before;
 }
 
 export function toLocalMoment(instant: number, timeZone: string): LocalMoment {
@@ -20,7 +28,7 @@ export function toLocalMoment(instant: number, timeZone: string): LocalMoment {
   return { date: getLocalDate(date, timeZone), time: formatTime(date, "en", timeZone) };
 }
 
-// 只指定日期時，看那天晚上的這個時刻
+// 只指定日期時，看那天晚上的這個時刻；天色還不夠暗時由頁面往後延
 export const DEFAULT_SKY_TIME = "21:00";
 
 /** 網址的 date 與 time；沒有日期，或任何一個無效時為 null */

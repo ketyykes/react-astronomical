@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigation, useSearchParams } from "react-router";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useSearchWriter } from "@/hooks/use-search-writer";
-import { type LocalMoment, parseMoment, toInstant, toLocalMoment } from "@/lib/astronomy/sky-time";
+import {
+  type LocalMoment,
+  parseMoment,
+  SKY_TIME_STEP,
+  toInstant,
+  toLocalMoment,
+} from "@/lib/astronomy/sky-time";
+import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 
 import type { SkyPage } from "./sky-page.server";
 
@@ -27,10 +34,11 @@ interface Selection {
 export function useSkyTime(page: SkyPage) {
   const { frame, city } = page;
   const [searchParams] = useSearchParams();
-  const requested = parseMoment(searchParams);
+  const requested = searchParams.has("time") ? parseMoment(searchParams) : null;
+  // 沒有寫時刻時，由伺服器決定
   const urlTime = requested ? toInstant(requested, city.timeZone) : page.time;
 
-  const { location: destination } = useNavigation();
+  const { state, location: destination } = useNavigation();
   const urlMoment = `${searchParams.get("date")} ${searchParams.get("time")}`;
   const [lastUrlMoment, setLastUrlMoment] = useState(urlMoment);
   const hasChanged = urlMoment !== lastUrlMoment;
@@ -48,33 +56,69 @@ export function useSkyTime(page: SkyPage) {
     target = toInstant(toLocalMoment(selected.time, selected.timeZone), city.timeZone);
   }
   // 新的一天還沒載入時，先看目前這一天的同一個時刻
-  const time =
-    target >= frame.start && target <= frame.end
-      ? target
-      : frame.start + ((((target - frame.start) % DAY) + DAY) % DAY);
+  const isLoaded = target >= frame.start && target < frame.end;
+  const time = isLoaded ? target : frame.start + ((((target - frame.start) % DAY) + DAY) % DAY);
+
+  // 終點的正午屬於下一天，因此停在前一格；頭尾兩天只到能查的日期為止
+  const first = Math.max(
+    frame.start,
+    toInstant({ date: FIRST_DATE, time: "00:00" }, city.timeZone),
+  );
+  const last =
+    Math.min(frame.end, toInstant({ date: LAST_DATE, time: "23:59" }, city.timeZone) + MINUTE) -
+    SKY_TIME_STEP;
+
   const [isStarted, setIsStarted] = useState(false);
   const [isReduced, setIsReduced] = useState(false);
   const [waited, setWaited] = useState(0);
-  const isPlaying = isStarted && time < frame.end;
+  // 換頁途中先暫停
+  const isPlaying = isStarted && isLoaded && state === "idle";
 
-  function select(next: number) {
+  // 播放時每一格都重畫，較慢的裝置會讓換頁遲遲完成不了，因此點連結、換城市或上一頁時就停
+  useEffect(() => {
+    if (!isStarted) return;
+    const stop = (event: Event) => {
+      const isLink = event.target instanceof Element && event.target.closest("a") !== null;
+      if (event.type !== "click" || isLink) setIsStarted(false);
+    };
+    const controller = new AbortController();
+    for (const type of ["click", "change", "popstate"]) {
+      window.addEventListener(type, stop, { capture: true, signal: controller.signal });
+    }
+    return () => controller.abort();
+  }, [isStarted]);
+
+  /** 以畫面上的時刻移動；新的一天還沒載入時，日期仍是剛選的那一天 */
+  function shift(next: number, isPlayback = false) {
     setSelected({
-      time: next,
+      time: target + Math.min(Math.max(next, first), last) - time,
       timeZone: city.timeZone,
-      pendingSearch: destination && new URLSearchParams(destination.search).toString(),
+      pendingSearch: isPlayback ? undefined : getPendingSearch(),
     });
   }
 
-  const setTime = (next: number) => select(Math.min(Math.max(next, frame.start), frame.end));
+  function getPendingSearch(): string | undefined {
+    return destination && new URLSearchParams(destination.search).toString();
+  }
 
   function moveTo(next: number) {
     setIsStarted(false);
-    setTime(Math.round(next / MINUTE) * MINUTE);
+    shift(Math.round(next / MINUTE) * MINUTE);
   }
 
   function setMoment(next: LocalMoment) {
     setIsStarted(false);
-    select(toInstant(next, city.timeZone));
+    setSelected({
+      time: toInstant(next, city.timeZone),
+      timeZone: city.timeZone,
+      pendingSearch: getPendingSearch(),
+    });
+  }
+
+  /** 改以網址為準；按「現在」時網址可能不會改變，要自己清除 */
+  function reset() {
+    setIsStarted(false);
+    setSelected(null);
   }
 
   const moment = toLocalMoment(target, city.timeZone);
@@ -90,29 +134,34 @@ export function useSkyTime(page: SkyPage) {
   const isChanged = Math.abs(target - urlTime) >= MINUTE;
   // 剛選好時刻就換城市時，網址的時刻還沒更新也沒有改變，要保留剛選的
   useSearchWriter(isPlaying || !isChanged ? null : getSearch(), () => {
-    if (hasChanged && searchParams.toString() !== selected?.pendingSearch) {
-      setIsStarted(false);
-      setSelected(null);
-    }
+    if (hasChanged && searchParams.toString() !== selected?.pendingSearch) reset();
   });
+
+  function play(elapsed: number) {
+    if (time + elapsed >= last) {
+      moveTo(last);
+      return;
+    }
+    shift(time + elapsed, true);
+  }
 
   useAnimationFrame(isPlaying, (elapsed) => {
     if (!isReduced) {
-      setTime(time + (elapsed / 1000) * PLAY_RATE);
+      play((elapsed / 1000) * PLAY_RATE);
       return;
     }
     const total = waited + elapsed;
     setWaited(total % REDUCED_INTERVAL);
-    if (total >= REDUCED_INTERVAL) setTime(time + REDUCED_STEP);
+    if (total >= REDUCED_INTERVAL) play(REDUCED_STEP);
   });
 
   function togglePlay() {
-    if (isPlaying) {
+    if (isStarted) {
       moveTo(time);
       return;
     }
     // 已經在終點時從頭開始
-    if (time >= frame.end) setTime(frame.start);
+    if (time >= last) shift(first);
     setIsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setWaited(0);
     setIsStarted(true);
@@ -120,11 +169,14 @@ export function useSkyTime(page: SkyPage) {
 
   return {
     time,
+    last,
     moment,
+    // 停手後、網址也更新了；這時才通知螢幕報讀器
+    isSettled: !isChanged,
+    isPlaying: isStarted,
     setMoment,
-    isPlaying,
-
     moveTo,
+    reset,
     togglePlay,
   };
 }

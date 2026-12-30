@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { RangeSlider } from "@/components/range-slider";
 import { useLocale } from "@/hooks/use-locale";
 import type { SkyFrame } from "@/lib/astronomy/sky-frame";
+import { SKY_TIME_STEP } from "@/lib/astronomy/sky-time";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime } from "@/lib/format-time";
 
@@ -13,7 +14,6 @@ import type { SkyTime } from "../use-sky-time";
 import { LightBand } from "./light-band";
 
 const HOUR = 3_600_000;
-const STEP = 5 * 60_000;
 const LABEL_INTERVAL = 6;
 
 const Band = memo(LightBand);
@@ -24,20 +24,24 @@ export function TimeControls({
   skyTime,
   city,
   onPrepare,
+  hasFailed,
 }: {
   frame: SkyFrame;
   skyTime: SkyTime;
   city: City;
   // 快要拖曳了，先下載恆星資料
   onPrepare: () => void;
+  // 恆星資料下載失敗，星圖停在原本的時刻
+  hasFailed: boolean;
 }) {
   const { t } = useTranslation("sky-chart");
   const { locale } = useLocale();
   const sliderRef = useRef<HTMLInputElement>(null);
-  const { time, isPlaying, moveTo, togglePlay } = skyTime;
+  const { time, last, isPlaying, moveTo, togglePlay } = skyTime;
   const { start, end } = frame;
   // 滑桿每格 5 分鐘，會自己對齊到最近的一格
-  const position = start + Math.round((time - start) / STEP) * STEP;
+  const steps = Math.round((Math.min(time, last) - start) / SKY_TIME_STEP);
+  const position = start + steps * SKY_TIME_STEP;
 
   // hydrate 之前滑桿可能已經改變，讓畫面跟上
   useEffect(() => {
@@ -79,8 +83,9 @@ export function TimeControls({
       <RangeSlider
         ref={sliderRef}
         min={start}
-        max={end}
-        step={STEP}
+        // 終點的正午屬於下一天
+        max={end - SKY_TIME_STEP}
+        step={SKY_TIME_STEP}
         value={position}
         onChange={(event) => moveTo(event.currentTarget.valueAsNumber)}
         onPointerEnter={onPrepare}
@@ -102,6 +107,9 @@ export function TimeControls({
           </span>
         ))}
       </div>
+      <p role="status" className="text-sm text-pretty">
+        {hasFailed && t("controls.failed")}
+      </p>
     </div>
   );
 }
