@@ -137,7 +137,10 @@ function getNextBloodMoon(now: Date, cityId: CityId): NextLunarEclipse | null {
   for (const eclipse of getAllEclipses()) {
     if (eclipse.type !== "lunar" || eclipse.kind !== "total") continue;
     const next = toNextLunar(eclipse, cityId);
-    if (next && next.fullSeconds > 0 && next.visibleEnd > now) return next;
+    const { totalEnd } = eclipse.contacts;
+    // 全食結束後月亮就不再是暗紅色，即使偏食還在進行
+    const isUpcoming = totalEnd !== undefined && Date.parse(totalEnd) > now.getTime();
+    if (next && next.fullSeconds > 0 && isUpcoming && next.visibleEnd > now) return next;
   }
   return null;
 }

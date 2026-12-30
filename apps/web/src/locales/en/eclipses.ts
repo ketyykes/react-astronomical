@@ -48,7 +48,7 @@ export default {
       "The next lunar eclipse visible from {{city}} is the <event>{{kind}} on {{date}}</event>: {{detail}}.",
     isBloodMoon: "During totality the Moon turns dark red, often called a “blood moon”.",
     bloodMoon:
-      "The next “blood moon” (total lunar eclipse) you can see is on <event>{{date}}</event>, when the Moon turns dark red for about {{duration}}.",
+      "The next “blood moon” (total lunar eclipse) you can see is on <event>{{date}}</event>, with a dark red Moon in view for about {{duration}}.",
     noBloodMoon: "No “blood moon” (total lunar eclipse) is visible through 2050.",
     lunarNone: "No total or partial lunar eclipse is visible from {{city}} through 2050.",
     lunarDetail: {
