@@ -16,7 +16,10 @@ export function useCityPath() {
     if (!city) {
       return localizedPath;
     }
+    // 錨點要留在查詢參數後面
+    const [pathWithSearch, hash] = localizedPath.split("#");
     const separator = path.includes("?") ? "&" : "?";
-    return `${localizedPath}${separator}${new URLSearchParams({ city })}`;
+    const cityPath = `${pathWithSearch}${separator}${new URLSearchParams({ city })}`;
+    return hash === undefined ? cityPath : `${cityPath}#${hash}`;
   };
 }

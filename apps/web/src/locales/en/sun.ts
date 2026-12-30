@@ -172,7 +172,7 @@ export default {
     solstice: {
       question: "Why isn't the earliest sunset on the shortest day?",
       answer:
-        "Because clocks and the Sun do not keep the same time. From mid-November to early February, <usno>the Sun is due south a few seconds to half a minute later each day</usno>, which pushes both sunrise and sunset later. How far apart they are depends on latitude. In Taipei the earliest sunset is in late November and the latest sunrise is in mid-January, while the shortest day is the winter solstice.",
+        "Because clocks and the Sun do not keep the same time. From mid-November to early February, <usno>the Sun is due south a few seconds to half a minute later each day</usno>, which pushes both sunrise and sunset later. How far apart they are depends on latitude. In Taipei the earliest sunset is in late November and the latest sunrise is in mid-January, while the shortest day is the winter solstice. Its date is listed with the other <terms>solar terms</terms>.",
     },
   },
   sources: {

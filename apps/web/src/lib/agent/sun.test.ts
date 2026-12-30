@@ -53,6 +53,10 @@ test("sun_api_returns_times", async () => {
       morning: { start: "2027-01-01T06:14:00+08:00", end: "2027-01-01T06:23:00+08:00" },
       evening: { start: "2027-01-01T17:31:00+08:00", end: "2027-01-01T17:40:00+08:00" },
     },
+    solarTerm: {
+      current: { id: "winterSolstice", name: "冬至", time: "2026-12-22T04:50:00+08:00" },
+      next: { id: "minorCold", name: "小寒", time: "2027-01-05T22:10:00+08:00" },
+    },
   });
   expect(data.changeFromPreviousDaySeconds).toBeGreaterThan(15);
   expect(data.changeFromPreviousDaySeconds).toBeLessThan(25);

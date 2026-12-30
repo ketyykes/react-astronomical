@@ -259,3 +259,21 @@ test("year_pages_are_indexed_and_linked", async ({ page, request, baseURL }) => 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${year} 年天象`);
   await expectSection(page, "天象", "整年天象");
 });
+
+test("current_solar_term_is_shown", async ({ page }) => {
+  const year = getCurrentYear("Asia/Taipei");
+  await page.goto("/sun?city=taipei");
+  await page.getByRole("link", { name: "二十四節氣" }).click();
+  await expect(page).toHaveURL(`/calendar/${year}?city=taipei#solar-terms`);
+  const section = page.getByRole("region", { name: `${year} 年二十四節氣` });
+  await expect(section.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(section).toContainText(/(今天是|現在的節氣是)[\u4e00-\u9fff]{2}，/);
+  await expect(section).toContainText(/下一個是[\u4e00-\u9fff]{2}，.*(就是明天|還有 \d+ 天)/);
+  await expect(section.getByRole("listitem")).toHaveCount(24);
+
+  // 其他年份沒有「現在」
+  await page.goto("/calendar/2031");
+  await expect(page.getByRole("region", { name: "2031 年二十四節氣" })).not.toContainText(
+    /現在|今天/,
+  );
+});

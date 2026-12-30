@@ -23,5 +23,8 @@ describe("保留語系與城市的站內路徑", () => {
     expect(getPath("/moon", "/?city=tokyo")).toBe("/moon?city=tokyo");
     expect(getPath("/moon?month=2027-02", "/?city=tokyo")).toBe("/moon?month=2027-02&city=tokyo");
     expect(getPath("/moon?month=2027-02", "/")).toBe("/moon?month=2027-02");
+    // 錨點留在最後
+    expect(getPath("/moon#times", "/en?city=tokyo")).toBe("/en/moon?city=tokyo#times");
+    expect(getPath("/moon#times", "/")).toBe("/moon#times");
   });
 });

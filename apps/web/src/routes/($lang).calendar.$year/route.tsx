@@ -10,9 +10,10 @@ import { YearNavigation } from "@/components/year-navigation";
 import { useCityPath } from "@/hooks/use-city-path";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getI18nInstance } from "@/i18n/middleware";
-import { getSolarTerms } from "@/lib/astronomy/solar-terms.server";
-import { parseCalendarYear } from "@/lib/astronomy/year-events";
+import { getSolarTerms, getSolarTermsOn } from "@/lib/astronomy/solar-terms.server";
+import { getCalendarYear, parseCalendarYear } from "@/lib/astronomy/year-events";
 import { resolveCity } from "@/lib/cities";
+import { getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getRegionName } from "@/lib/world/region";
 import resources from "@/locales";
@@ -45,11 +46,17 @@ export function loader({ url, params, context }: Route.LoaderArgs) {
   const calendar = getYearCalendar(year, city, (code) =>
     getRegionName(i18n.getFixedT(locale, "regions"), code, locale),
   );
+  const now = new Date();
+  const today = getLocalDate(now, city.timeZone);
+  // 12 月起預設看下一年，今年與下一年的頁面都寫現在的節氣
+  const isCurrentYear = year === Number(today.slice(0, 4)) || year === getCalendarYear(now, city);
   const [world, inCity] = getSummaryTexts(year, calendar.summary, { t, locale, city });
 
   return {
     ...calendar,
     terms: getSolarTerms(year),
+    today,
+    currentTerms: isCurrentYear ? getSolarTermsOn(today, city.timeZone) : null,
     year,
     city,
     // 英文句子之間需要空格，中文不用
@@ -87,7 +94,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 
 export default function YearCalendar({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["calendar", "cities"]);
-  const { year, city, summary, highlights, months, terms, page } = loaderData;
+  const { year, city, summary, highlights, months, terms, today, currentTerms, page } = loaderData;
   const getCityPath = useCityPath();
   const previousYear = parseCalendarYear(String(year - 1));
   const nextYear = parseCalendarYear(String(year + 1));
@@ -120,7 +127,13 @@ export default function YearCalendar({ loaderData, matches }: Route.ComponentPro
       <Highlights year={year} events={highlights} city={city} />
       <MonthList months={months} city={city} />
       <div className="space-y-12 lg:space-y-16 print:hidden">
-        <SolarTerms year={year} terms={terms} city={city} />
+        <SolarTerms
+          year={year}
+          terms={terms}
+          today={today}
+          currentTerms={currentTerms}
+          city={city}
+        />
         <ContentSection
           title={t("subscribe.title", { city: t(`cities:${city.id}`) })}
           note={t("subscribe.note", { year })}
