@@ -136,6 +136,8 @@ export default {
       "FS-8B, the second FORMOSAT-8 satellite from Taiwan, was launched on SpaceX's Transporter-19 rideshare mission on {{when}}. Result for the rocket: {{status}}.",
     unlisted:
       "In December 2026 the Taiwan Space Agency said it was aiming to launch FS-8B, the second FORMOSAT-8 satellite, in February 2027 on SpaceX's Transporter-19 rideshare mission. The mission is not in the current launch list, so see the agency for the latest news.",
+    unknown:
+      "In December 2026 the Taiwan Space Agency said it was aiming to launch FS-8B, the second FORMOSAT-8 satellite, in February 2027 on SpaceX's Transporter-19 rideshare mission. See the agency for the latest news.",
     program:
       "FORMOSAT-8 satellites photograph the ground from space. <cna>There will be 8 of them, all in orbit by 2031 according to the plan</cna>. The first, named after the filmmaker Chi Po-lin, <focus>was launched on November 29, 2025, and the third could fly on a Vega-C rocket in the first quarter of 2028</focus>. For the latest news, see the <tasa>Taiwan Space Agency</tasa>.",
   },

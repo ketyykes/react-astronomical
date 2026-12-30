@@ -163,7 +163,10 @@ function getEclipseDetails(event: EclipseEvent, options: TextOptions): string {
     );
   }
   if (local.kind === "penumbral") {
-    return t("calendar:details.lunarPenumbral", values);
+    return t(`calendar:details.${local.isPeakHidden ? "lunarPenumbralHidden" : "lunarPenumbral"}`, {
+      ...values,
+      peak: getMoment(local.peak, event, options),
+    });
   }
   return t(`calendar:details.${getLunarKey(local)}`, values);
 }

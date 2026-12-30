@@ -13,6 +13,7 @@ import {
   isPeakHidden,
 } from "@/lib/eclipse-format";
 import { findEclipseMap } from "@/lib/eclipse-map/eclipse-map.server";
+import { toWholeMinute } from "@/lib/format-time";
 
 const MAX_ELSEWHERE_CITIES = 5;
 
@@ -75,7 +76,7 @@ export type EclipseFacts =
 
 function getSummary({ type, kind, slug, peak }: Eclipse): EclipseSummary {
   // type 與 kind 的組合來自同一筆資料，展開後 TypeScript 無法保留兩者的對應
-  return { ...({ type, kind } as EclipseType), slug, peak: new Date(peak) };
+  return { ...({ type, kind } as EclipseType), slug, peak: toWholeMinute(peak) };
 }
 
 // 仰角與方位角（度）；仰角含大氣折射，與資料檔判斷日出日落的方式一致
@@ -102,12 +103,12 @@ function getView(eclipse: Eclipse, city: City): EclipseView | null {
   }
 
   const { visibleBegin, visibleEnd } = cityView;
-  const best = getBestTime(eclipse, city.id);
+  const best = toWholeMinute(getBestTime(eclipse, city.id));
   const common = {
     visibility,
-    begin: new Date(visibleBegin),
+    begin: toWholeMinute(visibleBegin),
     best,
-    end: new Date(visibleEnd),
+    end: toWholeMinute(visibleEnd),
     ...getPosition(eclipse.type, best, city),
   };
 
@@ -161,7 +162,7 @@ function getPhases(eclipse: Eclipse, city: City, view: EclipseView | null): Ecli
   return Object.entries(times)
     .filter((entry): entry is [EclipsePhase["id"], string] => entry[1] !== undefined)
     .map(([id, iso]) => {
-      const time = new Date(iso);
+      const time = toWholeMinute(iso);
       return {
         id,
         time,
@@ -181,7 +182,7 @@ function getCityVisibilities(eclipse: Eclipse): CityVisibility[] {
       visibility,
       obscuration:
         eclipse.type === "solar" ? (eclipse.cities[id]?.obscuration ?? 0) : eclipse.obscuration,
-      time: visibility === "none" ? null : getBestTime(eclipse, id),
+      time: visibility === "none" ? null : toWholeMinute(getBestTime(eclipse, id)),
     };
   });
 }

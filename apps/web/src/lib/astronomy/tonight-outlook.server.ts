@@ -39,6 +39,8 @@ export interface TonightOutlook {
   // 一直多雲，但之後有不到 30 分鐘的放晴
   hasBriefBreak: boolean;
   sunrise: Date | null;
+  // 雲量預報的更新時刻，沒有預報時為 null；各頁快取的時間不同，寫出來才知道是哪一份
+  updatedAt: Date | null;
 }
 
 // up：在天上；later：還沒升得夠高；low：低於 10 度但還沒落下；set：已經落下
@@ -100,6 +102,7 @@ export function getTonightOutlook(
     cloudyFrom: isClearerNow ? cloudyFrom : null,
     hasBriefBreak: briefBreak !== null && briefBreak > now,
     sunrise,
+    updatedAt: forecast?.updatedAt ?? null,
   };
 }
 

@@ -13,7 +13,7 @@ import type {
 } from "@/lib/astronomy/eclipse-simulation.server";
 import type { City } from "@/lib/cities";
 import { getPercent } from "@/lib/eclipse-format";
-import { formatDate, formatTime } from "@/lib/format-time";
+import { formatDate, formatTime, toWholeMinute } from "@/lib/format-time";
 
 import { getPlaceName } from "../eclipse-text";
 import { advance, getMoment, isAnnular, type SimulationPhase } from "../simulation-moment";
@@ -224,7 +224,7 @@ export function EclipseSimulator({
                   {getEventName(key)}
                 </span>{" "}
                 <span className="tabular-nums">
-                  {formatTime(new Date(frames[index].time), locale, city.timeZone)}
+                  {formatTime(toWholeMinute(frames[index].time), locale, city.timeZone)}
                 </span>
               </button>
             </li>

@@ -1,6 +1,8 @@
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { CityLinks } from "@/components/city-links";
+import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
 import { isCrossingMeridian, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
@@ -9,6 +11,9 @@ import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
 import type { ConstellationDetails } from "../constellation-details.server";
 import { getAnswerSentences, getNextMonthText } from "../constellation-text";
+
+const LINK_CLASS =
+  "underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 
 /** 開頭的答案：所選城市何時、往哪裡看，以及今晚看不看得到；每句都可單獨引用 */
 export function ConstellationAnswer({
@@ -20,6 +25,7 @@ export function ConstellationAnswer({
 }) {
   const { t } = useTranslation(["constellations", "common", "cities"]);
   const { locale } = useLocale();
+  const getCityPath = useCityPath();
   const { id, visibility, visibleStars, elsewhere, nightStart, currentMonth } = details;
   const separator = locale === "en" ? " " : "";
 
@@ -42,6 +48,17 @@ export function ConstellationAnswer({
             </>
           )}
         </p>
+        {id === "cru" && city.timeZone === "Asia/Taipei" && (
+          <p className="tabular-nums">
+            <Trans
+              t={t}
+              i18nKey="detail.hidden.cruxInTaiwan"
+              components={{
+                spots: <Link to={getCityPath("/stargazing/taiwan")} className={LINK_CLASS} />,
+              }}
+            />
+          </p>
+        )}
         {visibility.status !== "hidden" && <p className="tabular-nums">{getTonightText()}</p>}
       </div>
       <p className="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">

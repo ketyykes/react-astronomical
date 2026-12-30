@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { getEclipseSimulation } from "@/lib/astronomy/eclipse-simulation.server";
 import { findEclipse, getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { getBestTime } from "@/lib/eclipse-format";
 
 import { getEclipseDetails } from "./eclipse-details.server";
 
@@ -41,7 +42,7 @@ describe("日月食專頁資料", () => {
 
     expect(view).toBeNull();
     expect(phases).toEqual([
-      { id: "peak", time: new Date("2027-08-02T10:06:35Z"), altitude: null, isBest: false },
+      { id: "peak", time: new Date("2027-08-02T10:07:00Z"), altitude: null, isBest: false },
     ]);
   });
 
@@ -86,7 +87,7 @@ describe("日月食專頁資料", () => {
       for (const city of CITIES) {
         const { view } = getEclipseDetails(eclipse, city);
         if (!view) continue;
-        const best = view.best.getTime();
+        const best = getBestTime(eclipse, city.id).getTime();
         if (!coverages.has(best)) {
           const { frames, peakIndex } = getEclipseSimulation(eclipse, city)!;
           coverages.set(best, frames[peakIndex].coverage);

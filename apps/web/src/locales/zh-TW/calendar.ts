@@ -109,6 +109,7 @@ export default {
     lunarSlight: "{{period}} 看得到，但只有邊緣一小角變暗，不容易察覺",
     lunarMoonset: "{{period}} 看得到，{{totalBegin}} 起全食，月亮 {{moonset}} 落下時還沒到食甚",
     lunarPenumbral: "{{time}} 最明顯，但肉眼幾乎看不出來",
+    lunarPenumbralHidden: "看不出來：變化很小，而且 {{peak}} 食甚時月亮在地平線下",
     // 沒有中心線的日偏食，只在南北極附近看得到
     eclipsePolar: "{{city}}看不到，主要在高緯度地區看得到",
     greatest: "{{text}}，時間最長的地方在{{region}}",

@@ -77,6 +77,7 @@ export default {
     noData: "No data",
     dark: "Dark",
     twilight: "Twilight",
+    dawn: "Getting light",
     moonUp: "Up",
     moonDown: "Down",
   },

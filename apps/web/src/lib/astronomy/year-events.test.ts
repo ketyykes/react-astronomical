@@ -91,6 +91,22 @@ describe("整年天象", () => {
     ]);
   });
 
+  test("season_times_match_official_almanac", () => {
+    // 中央氣象署 2027 年日曆資料表：04:25、22:11、14:02、10:42；秋分與本站差 1 分鐘
+    const official = ["04:25", "22:11", "14:02", "10:42"].map((time, index) =>
+      Date.parse(`2027-${["03-21", "06-21", "09-23", "12-22"][index]}T${time}:00+08:00`),
+    );
+    const seasons = getYearEvents(2027, resolveCity("taipei")).filter(
+      ({ type }) => type === "season",
+    );
+    for (const [index, { begin }] of seasons.entries()) {
+      expect(begin.getSeconds()).toBe(0);
+      expect(Math.abs(begin.getTime() - official[index])).toBeLessThanOrEqual(60_000);
+    }
+    expect(seasons[0].begin.getTime()).toBe(official[0]);
+    expect(seasons[1].begin.getTime()).toBe(official[1]);
+  });
+
   test("solar_eclipse_duration_covers_whole_path", () => {
     const getEclipse = (date: string) =>
       getEvents(Number(date.slice(0, 4)), "london").find(({ id }) => id.endsWith(date));

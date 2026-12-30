@@ -120,6 +120,8 @@ export default {
     lunarMoonset:
       "Visible from {{period}}; totality starts at {{totalBegin}}, and the Moon sets at {{moonset}} before maximum eclipse",
     lunarPenumbral: "Deepest at {{time}}, but nearly impossible to notice",
+    lunarPenumbralHidden:
+      "nothing to see: the change is slight, and the Moon is below the horizon at maximum, {{peak}}",
     eclipsePolar: "Not visible from {{city}}, mostly visible at high latitudes",
     greatest: "{{text}}; longest: {{region}}",
     meteorShower: "Best from {{period}}, about {{rate}} per hour in a dark sky, {{moon}}",

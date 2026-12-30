@@ -42,6 +42,7 @@ interface Visit {
   clouds: number[] | null;
   locale?: Locale;
   hasPlanets?: boolean;
+  includesUpdate?: boolean;
 }
 
 /** 某個時刻造訪時的結論與各段文字 */
@@ -51,6 +52,7 @@ function render({
   clouds,
   locale = "zh-TW",
   hasPlanets = true,
+  includesUpdate = false,
 }: Visit) {
   const time = new Date(now);
   const from = Math.floor(time.getTime() / HOUR) * HOUR;
@@ -84,9 +86,10 @@ function render({
       />
     </I18nextProvider>,
   );
-  return [...html.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, text]) =>
-    text.replaceAll(/<[^>]+>/g, "").replaceAll("&#x27;", "'"),
-  );
+  // 結論與說明；預報的更新時間另外測
+  return [...html.matchAll(/<p[^>]*>(.*?)<\/p>/g)]
+    .map(([, text]) => text.replaceAll(/<[^>]+>/g, "").replaceAll("&#x27;", "'"))
+    .filter((text) => includesUpdate || !/更新的預報|forecast updated/.test(text));
 }
 
 // 2026-12-29 的實際預報，從台北 11 點與倫敦凌晨 2 點起
@@ -132,6 +135,15 @@ test("outlook_text_before_dark", () => {
     "今晚在天上的行星有土星、木星、火星和金星。暫時沒有雲量預報。",
   ]);
   expect(render({ ...TAIPEI, clouds: null, hasPlanets: false })).toEqual(["暫時沒有雲量預報。"]);
+});
+
+test("outlook_says_when_the_forecast_was_updated", () => {
+  expect(render({ ...TAIPEI, includesUpdate: true })).toContain(
+    "雲量是 12月29日 11:00 更新的預報。",
+  );
+  expect(render({ ...TAIPEI, clouds: null, includesUpdate: true }).join("")).not.toContain(
+    "更新的預報",
+  );
 });
 
 test("outlook_text_after_dark", () => {

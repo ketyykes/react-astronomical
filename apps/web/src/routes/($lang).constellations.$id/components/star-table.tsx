@@ -1,6 +1,7 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "@/lib/format-number";
@@ -63,6 +64,18 @@ export function StarTable({ details: { id, stars } }: { details: ConstellationDe
           ))}
         </tbody>
       </table>
+      {stars.some((star) => star.id === "betelgeuse") && (
+        <p className="mt-4 text-sm leading-relaxed text-pretty text-muted-foreground">
+          <Trans
+            t={t}
+            i18nKey="detail.stars.betelgeuse"
+            components={{
+              near: <SourceLink href="https://doi.org/10.3847/1538-4357/abb8db" />,
+              far: <SourceLink href="https://doi.org/10.3847/1538-3881/aa6ff9" />,
+            }}
+          />
+        </p>
+      )}
     </ContentSection>
   );
 }

@@ -5,7 +5,7 @@ import type { GeoPoint } from "@/lib/astronomy/iss-track";
 import type { City } from "@/lib/cities";
 import { formatDuration, getPercent } from "@/lib/eclipse-format";
 import { type BesselianElements, getLocalCircumstances } from "@/lib/eclipse-map/besselian";
-import { formatTime } from "@/lib/format-time";
+import { formatTime, toWholeMinute } from "@/lib/format-time";
 
 import type { EclipseView } from "../eclipse-details.server";
 import { getPlaceName } from "../eclipse-text";
@@ -43,9 +43,9 @@ export function PlaceView({
     isCity && cityView
       ? cityView
       : view && {
-          begin: new Date(view.visibleBegin),
-          best: new Date(view.peak),
-          end: new Date(view.visibleEnd),
+          begin: toWholeMinute(view.visibleBegin),
+          best: toWholeMinute(view.peak),
+          end: toWholeMinute(view.visibleEnd),
         };
 
   function getResult(): string {

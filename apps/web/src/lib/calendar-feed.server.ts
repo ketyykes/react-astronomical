@@ -7,7 +7,7 @@ import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { getPercent } from "@/lib/eclipse-format";
 import { formatNumber } from "@/lib/format-number";
-import { formatDate, formatTime } from "@/lib/format-time";
+import { formatDate, formatTime, toWholeMinute } from "@/lib/format-time";
 import resources from "@/locales/all.server";
 
 const DAY = 86_400_000;
@@ -144,7 +144,7 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
   }
 
   let key: "solar" | "lunar" | "lunarHidden" = type;
-  if (type === "lunar" && Date.parse(event.eclipse.peak) !== event.time.getTime()) {
+  if (type === "lunar" && toWholeMinute(event.eclipse.peak).getTime() !== event.time.getTime()) {
     key = "lunarHidden";
   }
   return {

@@ -90,7 +90,7 @@ export default {
   },
   list: {
     title: "How to find each planet",
-    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight.",
+    note: "Times are local to {{city}}. “Up” means at least 10° above the horizon, for 5 minutes or more, while the sky is dark enough; a fist held at arm's length covers about 10°. “Evening” means the planet is mostly up in the first half of the night, “early morning” in the second half, and “middle of the night” that it only climbs high enough around midnight, and “all night” that it is up for at least 80% of the dark hours.",
     cloudNote:
       "Cloud shows the lowest and highest forecast while the planet is up, counting only what is left of the night.",
     telescope:
@@ -207,7 +207,7 @@ export default {
     parade: {
       question: "What is a planet parade, and when is the next one?",
       answer:
-        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, when all five are at least 10° up for only 2 to 5 minutes before dawn. Planets that appear at different times of the same night do not count.",
+        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, when all five are at least 10° up for only 2 to 5 minutes before dawn. That is so brief that Jupiter or Mercury is listed as not visible when you look up those nights. Planets that appear at different times of the same night do not count.",
     },
   },
   sources: {
