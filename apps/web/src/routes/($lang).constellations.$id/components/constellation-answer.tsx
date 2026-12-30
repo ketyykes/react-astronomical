@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { CityLinks } from "@/components/city-links";
+import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
@@ -56,6 +57,15 @@ export function ConstellationAnswer({
               components={{
                 spots: <Link to={getCityPath("/stargazing/taiwan")} className={LINK_CLASS} />,
               }}
+            />
+          </p>
+        )}
+        {id === "car" && city.timeZone === "Asia/Taipei" && (
+          <p className="tabular-nums">
+            <Trans
+              t={t}
+              i18nKey="detail.canopusInTaiwan"
+              components={{ wiki: <SourceLink href="https://zh.wikipedia.org/wiki/老人星" /> }}
             />
           </p>
         )}

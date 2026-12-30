@@ -265,6 +265,11 @@ export default {
       answer:
         "Between 10 pm and 2 am local time. <midnight>The aurora is most active within an hour or two of midnight</midnight>. When activity is strong, it can also show up in the evening and early morning.",
     },
+    cycle: {
+      question: "Is it still worth looking for auroras now that solar maximum has passed?",
+      answer:
+        "Yes. <met>The UK Met Office puts the peak of this cycle in 2024 and 2025</met>, and activity is now slowly declining, but some of the strongest space weather on record came after the peak. Under the auroral oval, in places such as Yellowknife, quiet nights still have a chance; mid-latitudes, which rarely see auroras, are affected more.",
+    },
     color: {
       question: "Will I see the colors in the photos?",
       answer:

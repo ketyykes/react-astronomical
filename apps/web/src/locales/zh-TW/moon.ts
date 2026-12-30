@@ -38,6 +38,8 @@ export default {
     },
     lunar: "農曆{{lunar}}。",
     festival: "農曆{{lunar}}，{{festival}}。",
+    largest: "這是 {{year}} 年最大的滿月，也是超級月亮，看起來比平常的滿月稍大、稍亮。",
+    super: "這次是超級月亮，看起來比平常的滿月稍大、稍亮。",
     next: "下一次{{phase}}是 {{date}} {{time}}，{{countdown}}。",
     today: "就在今天",
     tomorrow: "就是明天",

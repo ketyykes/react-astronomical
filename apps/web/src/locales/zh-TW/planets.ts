@@ -57,9 +57,10 @@ export default {
       evening: "傍晚有{{planets}}",
       allNight: "整夜有{{planets}}",
       midnight: "深夜有{{planets}}",
+      lateNight: "半夜前到清晨有{{planets}}",
       morning: "清晨有{{planets}}",
     },
-    // 清晨那組若在午夜前就升得夠高，標出從幾點開始；深夜那組標出起訖
+    // 半夜前那組標出從幾點開始；深夜那組標出起訖
     since: "{{planet}}（{{start}} 起）",
     during: "{{planet}}（{{start}} 到 {{end}}）",
   },

@@ -35,12 +35,14 @@ describe("首頁的天象預告", () => {
       type: "fullMoon",
       when: "tonight",
       isDaytime: true,
+      isSuper: true,
     });
     // 2027-01-22 20:17 滿月，已經天黑
     expect(getItems("2027-01-21T12:00:00+08:00")[0]).toMatchObject({
       type: "fullMoon",
       when: "tomorrow",
       isDaytime: false,
+      isSuper: true,
     });
   });
 
@@ -62,7 +64,7 @@ describe("首頁的天象預告", () => {
       planets: ["venus", "saturn"],
       when: "tonight",
       isMorning: true,
-      path: "/planets",
+      path: "/planets?date=2027-05-07",
     });
     expect(formatTime(conjunction.time, "zh-TW", taipei.timeZone)).toBe("04:49");
     expect("azimuth" in conjunction && conjunction.azimuth).toBeCloseTo(88, 0);

@@ -25,6 +25,14 @@ export function CityTable({
   const isTaiwanCurrent = taiwan.some(({ id }) => id === currentId);
   const rows = isTaiwanHidden ? cities.filter((city) => !taiwan.includes(city)) : cities;
 
+  if (cities.every(({ visibility }) => visibility === "none")) {
+    return (
+      <ContentSection title={t("detail.cities.title")}>
+        <p className="leading-relaxed text-pretty">{t("detail.cities.none")}</p>
+      </ContentSection>
+    );
+  }
+
   return (
     <ContentSection
       title={t("detail.cities.title")}

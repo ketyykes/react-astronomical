@@ -1,7 +1,8 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import type { City } from "@/lib/cities";
 import type { EclipseType } from "@/lib/eclipse-format";
 
@@ -117,6 +118,15 @@ export function PhaseTable({
           })}
         </tbody>
       </table>
+      {!isVisible && kind !== "penumbral" && (
+        <p className="mt-4 text-sm leading-relaxed text-pretty">
+          <Trans
+            t={t}
+            i18nKey="detail.phases.live"
+            components={{ live: <SourceLink href="https://www.timeanddate.com/live/" /> }}
+          />
+        </p>
+      )}
     </ContentSection>
   );
 }

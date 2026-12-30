@@ -12,7 +12,7 @@ export interface LunarDate {
 }
 
 /** 和月亮有關的節日 */
-export type LunarFestival = "newYear" | "lantern" | "midAutumn";
+export type LunarFestival = "newYearEve" | "newYear" | "lantern" | "midAutumn";
 
 const FESTIVALS: Record<string, LunarFestival> = {
   "1-1": "newYear",
@@ -57,6 +57,8 @@ export function toLunarDate(date: string): LunarDate {
 }
 
 /** 這一天是不是和月亮有關的節日；閏月不算 */
-export function getLunarFestival({ month, day, isLeap }: LunarDate): LunarFestival | null {
+export function getLunarFestival({ year, month, day, isLeap }: LunarDate): LunarFestival | null {
+  // 除夕是一年的最後一天，十二月有時只有 29 天
+  if (month === 12 && day === getLunarYear(year).lengths.at(-1)) return "newYearEve";
   return isLeap ? null : (FESTIVALS[`${month}-${day}`] ?? null);
 }

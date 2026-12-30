@@ -228,7 +228,7 @@ export type ApproachRecord = [number, number, number, number];
 const records = approachData as unknown as Record<CityId, ApproachRecord[]>;
 
 /** 時刻所在的那一晚（正午到隔天正午）開始的日期 */
-function getNightDate(time: number, { timeZone }: City): string {
+export function getNightDate(time: number, { timeZone }: City): string {
   const moment = toLocalMoment(time, timeZone);
   return moment.time < "12:00" ? addDays(moment.date, -1) : moment.date;
 }

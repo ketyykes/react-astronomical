@@ -14,6 +14,7 @@ export default {
     // 接在天數後面
     days: "天後",
     meteorShower: "{{name}}",
+    superMoon: "滿月（超級月亮）",
     details: {
       meteorShower: "{{begin}} 到 {{end}} 最佳，暗空每小時約 {{rate}} 顆",
       solar: "{{time}} 遮得最多，太陽有 {{percent}}% 被遮住",

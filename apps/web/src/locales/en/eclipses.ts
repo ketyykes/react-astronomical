@@ -381,6 +381,7 @@ export default {
     ring: { totalBegin: "Ring starts", totalEnd: "Ring ends" },
     phases: {
       title: "Times of each phase",
+      live: "To watch online, <live>timeanddate streams most eclipses</live>; the page lists which ones are coming up.",
       // 當地看不到時，全球最早與最晚看得到的時刻
       global: {
         partialBegin: "First place to see the partial eclipse begin",
@@ -413,6 +414,7 @@ export default {
     },
     cities: {
       title: "Which cities can see it",
+      none: "None of the cities listed on this site can see it.",
       taiwan: "All of Taiwan",
       noteSolar:
         "Times are local to each city and show when the most of the Sun is covered while it is up. Choose a city for its full timetable.",

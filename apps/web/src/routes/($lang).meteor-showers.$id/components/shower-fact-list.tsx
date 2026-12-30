@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ContentSection } from "@/components/content-section";
+import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
@@ -99,6 +100,15 @@ export function ShowerFactList({ shower }: { shower: MeteorShower }) {
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        <Trans
+          t={t}
+          i18nKey="detail.facts.source"
+          components={{
+            imo: <SourceLink href="https://www.imo.net/files/meteor-shower/cal2027.pdf" />,
+          }}
+        />
+      </p>
     </ContentSection>
   );
 }

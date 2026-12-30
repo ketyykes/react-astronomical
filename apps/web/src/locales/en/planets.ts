@@ -59,6 +59,7 @@ export default {
       evening: "{{planets}} in the evening",
       allNight: "{{planets}} all night",
       midnight: "{{planets}} in the middle of the night",
+      lateNight: "{{planets}} from before midnight until dawn",
       morning: "{{planets}} in the early morning",
     },
     since: "{{planet}} (from {{start}})",

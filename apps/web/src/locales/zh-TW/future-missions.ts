@@ -52,7 +52,7 @@ export default {
     },
     "artemis-iii": {
       name: "阿提米絲三號",
-      when: "2027年",
+      when: "最快2027年6月",
       text: "NASA 和歐洲，四名太空人在地球軌道上練習和登月艙對接，這次不登月。",
     },
     "artemis-iv": {

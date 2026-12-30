@@ -52,7 +52,7 @@ export default {
     },
     "artemis-iii": {
       name: "Artemis III",
-      when: "2027",
+      when: "June 2027 at the earliest",
       text: "Four NASA and ESA astronauts practise docking with lunar landers in Earth orbit. It does not go to the Moon.",
     },
     "artemis-iv": {

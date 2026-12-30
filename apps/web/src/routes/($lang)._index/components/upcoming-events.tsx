@@ -202,7 +202,11 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
   }
   if (event.type === "fullMoon") {
     const detailsKey = event.isDaytime ? "fullMoonDaytime" : "fullMoon";
-    return { name, details: t(`upcoming.details.${detailsKey}`, { time }) };
+    // 只在名稱標出超級月亮，時刻的說法不變
+    return {
+      name: event.isSuper ? t("upcoming.superMoon") : name,
+      details: t(`upcoming.details.${detailsKey}`, { time }),
+    };
   }
   const { type, kind, obscuration } = event;
   const detailsKey = kind === "total" ? (`${type}Total` as const) : type;

@@ -124,7 +124,7 @@ test("calendar_links_every_day_with_its_lunar_date", () => {
   const { getSection, toText } = render("month=2027-02&city=tokyo");
   const calendar = getSection("2027-02的月相");
   expect(calendar.match(/href="\/moon\?city=tokyo&amp;date=2027-02-\d\d"/g)).toHaveLength(28);
-  expect(toText(calendar)).toMatch(/5 廿九 .*6 春節 .*7 初二 .*20 元宵節 /);
+  expect(toText(calendar)).toMatch(/5 除夕 .*6 春節 .*7 初二 .*20 元宵節 /);
 
   // 今晚不必帶日期；選的那一天有標示
   const current = render("date=2026-12-05").getSection("2026-12的月相");
@@ -183,4 +183,14 @@ test("moon_page_names_the_neighbor", () => {
   // 附近沒有時照實說；看不到月亮時不寫
   expect(render("date=2027-03-14").html).toContain("沒有肉眼看得到的行星，也沒有一等星");
   expect(render("date=2027-09-01").html).not.toContain('data-testid="moon-neighbors"');
+});
+
+test("super_moon_is_named_on_its_night", () => {
+  // 2027 年最大的滿月是 1 月 22 日，2 月 21 日也是超級月亮
+  expect(render("date=2027-01-22").answer).toContain("這是 2027 年最大的滿月，也是超級月亮");
+  expect(render("date=2027-02-21").answer).toContain("這次是超級月亮");
+  for (const date of ["2027-01-21", "2027-07-18", "1999-12-22"]) {
+    expect(render(`date=${date}`).answer, date).not.toContain("超級月亮");
+  }
+  expect(render("date=2027-02-05").answer).toContain("農曆十二月廿九，除夕。");
 });

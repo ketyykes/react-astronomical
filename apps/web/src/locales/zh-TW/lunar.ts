@@ -48,5 +48,5 @@ export default {
     "廿九",
     "三十",
   ],
-  festivals: { newYear: "春節", lantern: "元宵節", midAutumn: "中秋節" },
+  festivals: { newYearEve: "除夕", newYear: "春節", lantern: "元宵節", midAutumn: "中秋節" },
 };
