@@ -142,12 +142,9 @@ test("selecting_city_updates_url_and_content", async ({ page }) => {
   const select = page.getByRole("combobox", { name: "觀測城市" });
   const heading = page.getByRole("heading", { level: 1 });
 
-  // 尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
-  await expect(async () => {
-    await select.selectOption("taipei");
-    await select.selectOption("tokyo");
-    await expect(page).toHaveURL("/?city=tokyo", { timeout: 1000 });
-  }).toPass();
+  // 載入完成前的選擇會在載入後補送，不必重試；重試會多留幾筆瀏覽紀錄，上一頁就不是台北
+  await select.selectOption("tokyo");
+  await expect(page).toHaveURL("/?city=tokyo");
   await expect(heading).toContainText("東京");
 
   // 上一頁時選單要跟著網址
