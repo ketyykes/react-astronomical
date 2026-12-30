@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { AURORA_PLACES } from "../src/lib/aurora/places";
 import { CITIES } from "../src/lib/cities";
+import { STARGAZING_SPOTS } from "../src/lib/stargazing-spots/spots";
 import { SUN_SPOTS } from "../src/lib/sun-spots/sun-spots";
 import { WEB_URL } from "./fixtures/servers";
 
@@ -25,6 +26,7 @@ const TOOL_NAMES = [
   "get_solar_system",
   "get_space_history",
   "get_stargazing_forecast",
+  "get_stargazing_spots",
   "get_sun_spots",
   "get_sun_times",
   "get_tonight_sky",
@@ -49,6 +51,7 @@ const LOCATIONS: Record<string, LocationParameter> = {
     default: "yellowknife",
   },
   get_sun_spots: { parameter: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
+  get_stargazing_spots: { parameter: "spot", ids: STARGAZING_SPOTS.map(({ id }) => id) },
 };
 
 /** 記錄 WebMCP 才需要的下載：工具描述與註冊模組 */
