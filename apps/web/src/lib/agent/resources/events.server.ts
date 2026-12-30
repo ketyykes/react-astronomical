@@ -45,6 +45,12 @@ function getDetails(event: SkyEvent, city: City, lang: Locale) {
       separationDegrees: event.separation,
     };
   }
+  if (event.type === "moonApproach") {
+    return {
+      name: events.moonApproach.replace("{{planet}}", sky.planets[event.planet]),
+      separationDegrees: round(event.separation, 1),
+    };
+  }
   if (event.type === "fullMoon") {
     return { name: events.fullMoon };
   }
@@ -57,7 +63,7 @@ export const events = defineResource({
   toolName: "get_sky_events",
   title: "Upcoming sky events",
   description:
-    "The next sky events visible from a city in one time-ordered list: eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions. Use it for open questions such as what is coming up in the sky; use the eclipse, meteor shower or Moon data for details.",
+    "The next sky events visible from a city in one time-ordered list: eclipses, meteor showers, full moons, planet conjunctions, the Moon passing close to a planet, and Mars, Jupiter and Saturn oppositions. Use it for open questions such as what is coming up in the sky; use the eclipse, meteor shower or Moon data for details.",
   input: commonInput.extend({
     limit: z.coerce.number().int().min(1).max(20).default(5).describe("Number of events to return"),
   }),
@@ -76,8 +82,11 @@ export const events = defineResource({
               "opposition",
               "conjunction",
               "fullMoon",
+              "moonApproach",
             ])
-            .describe("opposition covers only Jupiter and Saturn; Mars is marsOpposition"),
+            .describe(
+              "opposition covers only Jupiter and Saturn; Mars is marsOpposition. moonApproach is the Moon within 3 degrees of a naked-eye planet, seen from the city",
+            ),
           name: z.string(),
           peakTime: timeSchema.describe(
             "Exact moment of the event, which can be outside the viewing period",
@@ -100,7 +109,9 @@ export const events = defineResource({
           separationDegrees: z
             .number()
             .optional()
-            .describe("Conjunctions only: angle between the two planets at peakTime"),
+            .describe(
+              "Conjunctions: angle between the two planets at peakTime. Moon approaches: angle from the centre of the Moon; below about 0.25 the Moon hides the planet",
+            ),
         }),
       )
       .describe("In order of viewFrom, including events in progress"),

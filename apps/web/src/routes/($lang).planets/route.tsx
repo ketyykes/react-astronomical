@@ -9,6 +9,7 @@ import { useDateParam } from "@/hooks/use-date-param";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getTonightDate } from "@/lib/astronomy/moon.server";
+import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import {
@@ -22,11 +23,11 @@ import { resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
-import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/planets";
 import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
+import resources from "@/locales";
 
 import type { Route } from "./+types/route";
 import { MoonApproaches } from "./components/moon-approaches";
@@ -36,7 +37,6 @@ import { PlanetFaq } from "./components/planet-faq";
 import { PlanetList } from "./components/planet-list";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
-import { getNextApproaches } from "./next-approaches.server";
 
 const LINK_CLASS =
   "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";

@@ -133,6 +133,9 @@ export default {
     lookMorning: "Look {{direction}} at {{time}}, before sunrise",
     lookEvening: "Look {{direction}} at {{time}}, after sunset",
     conjunction: "{{look}}; about {{degrees}}° apart at their closest",
+    moonApproach: "Closest at {{time}}, {{degrees}}° apart",
+    moonHidesPlanet: "Hidden by the Moon for a while; behind it at {{time}}",
+    beforeDawn: "{{time}} before dawn",
     elongation: "{{look}}; about {{degrees}}° from the Sun",
     planetHidden: {
       nearSun: "Not visible from {{city}}, too close to the Sun",

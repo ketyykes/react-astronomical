@@ -27,6 +27,7 @@ export type UpcomingItem = {
   | { type: "marsOpposition"; magnitude: number; end: Date }
   // isDaytime 表示滿月時刻在白天，要等當天晚上才看得到
   | { type: "fullMoon"; isDaytime: boolean }
+  | { type: "moonApproach"; planet: NakedEyePlanet; separation: number; isHidden: boolean }
 );
 
 function getWhen(
@@ -88,6 +89,10 @@ export function getUpcomingItems(
     }
     if (event.type === "marsOpposition") {
       return { ...base, type: event.type, magnitude: event.magnitude, end: event.end };
+    }
+    if (event.type === "moonApproach") {
+      const { type, planet, separation, isHidden } = event;
+      return { ...base, type, planet, separation, isHidden };
     }
     if (event.type === "fullMoon") {
       return { ...base, type: event.type, isDaytime: event.time < event.begin };

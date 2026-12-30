@@ -63,6 +63,8 @@ const STARS = starData.namedStars.flatMap(([id, ra, dec]) =>
 export const MAX_NEIGHBOR_SEPARATION = 10;
 /** 清單只列比較近的 */
 export const MAX_APPROACH_SEPARATION = 8;
+/** 首頁預告、整年天象與行事曆只列特別近的，才不會擠掉其他天象 */
+export const MAX_EVENT_SEPARATION = 3;
 // 月亮很亮，低一點也看得到
 const MIN_MOON_ALTITUDE = 5;
 // 從地面看和從地心看，最多差 1 度
@@ -126,18 +128,33 @@ export function getMoonNeighbors(date: string, city: City): MoonNeighbor[] {
   );
   if (targets.length === 0) return [];
 
+  const isDark = (time: number) =>
+    getBodyPosition(frame, "sun", time).altitude < DARK_SKY_SUN_ALTITUDE;
   /** 月亮的位置；天還沒黑或月亮太低時為 null */
   function getMoon(time: number): SkyDirection | null {
-    if (getBodyPosition(frame, "sun", time).altitude >= DARK_SKY_SUN_ALTITUDE) return null;
+    if (!isDark(time)) return null;
     const moon = getBodyPosition(frame, "moon", time);
     return moon.altitude < MIN_MOON_ALTITUDE ? null : moon;
   }
 
   const [roughStep, ...fineSteps] = SEARCH_STEPS;
   const roughTimes: { time: number; moon: SkyDirection }[] = [];
-  for (let time = start; time <= end; time += roughStep) {
+  function addRoughTime(time: number) {
     const moon = getMoon(time);
     if (moon) roughTimes.push({ time, moon });
+  }
+  for (let time = start; time <= end; time += roughStep) {
+    addRoughTime(time);
+    const next = time + roughStep;
+    if (isDark(time) === isDark(next)) continue;
+    // 剛天黑就落下、快天亮才升起的，只看得到幾分鐘，要從天黑與天亮的那一分鐘找起
+    let [low, high] = [time, next];
+    while (high - low > MINUTE) {
+      const middle = low + Math.floor((high - low) / 2 / MINUTE) * MINUTE;
+      if (isDark(middle) === isDark(low)) low = middle;
+      else high = middle;
+    }
+    addRoughTime(isDark(low) ? low : high);
   }
 
   const neighbors = targets.flatMap(({ item, getPosition }): MoonNeighbor[] => {

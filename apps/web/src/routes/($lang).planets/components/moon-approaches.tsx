@@ -5,11 +5,10 @@ import { ContentSection } from "@/components/content-section";
 import { PlanetGlyph } from "@/components/planet-glyph";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
+import type { NextApproach } from "@/lib/astronomy/next-approaches.server";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
 import { formatFullDate, formatTime } from "@/lib/format-time";
-
-import type { NextApproach } from "../next-approaches.server";
 
 /** 接下來幾次月亮靠近行星，日期連到那一刻的星圖；資料到 2035 年為止 */
 export function MoonApproaches({ approaches, city }: { approaches: NextApproach[]; city: City }) {

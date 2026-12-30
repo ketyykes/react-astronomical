@@ -115,6 +115,9 @@ describe("moon neighbors", () => {
     });
     expect(jupiter.isHidden).toBe(false);
 
+    // 天剛黑時只看得到幾分鐘的水星
+    expect(getMoonNeighbors("2027-06-06", taipei)[0]).toMatchObject({ id: "mercury" });
+
     // 附近沒有，或整晚看不到月亮
     expect(getMoonNeighbors("2027-03-14", taipei)).toEqual([]);
     expect(getMoonNight("2027-09-01", taipei).visibility.kind).toBe("none");

@@ -124,6 +124,9 @@ export default {
     lookMorning: "清晨 {{time}} 往{{direction}}方看",
     lookEvening: "傍晚 {{time}} 往{{direction}}方看",
     conjunction: "{{look}}，最近時相距約 {{degrees}} 度",
+    moonApproach: "{{time}} 最靠近，相距 {{degrees}} 度",
+    moonHidesPlanet: "會被月亮遮住一段時間，{{time}} 在月亮後面",
+    beforeDawn: "清晨 {{time}}",
     elongation: "{{look}}，離太陽約 {{degrees}} 度",
     planetHidden: {
       nearSun: "{{city}}看不到，離太陽太近",

@@ -129,6 +129,14 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
       </svg>
     );
   }
+  if (event.type === "moonApproach") {
+    return (
+      <svg viewBox="-12 -12 24 24" aria-hidden className={cn("shrink-0", className)}>
+        <circle cx="-3" cy="2" r="7" className="fill-moon" />
+        <circle cx="8" cy="-7" r="2.5" className="fill-planet" />
+      </svg>
+    );
+  }
   if (event.type === "fullMoon") {
     return <MoonDisc phaseAngle={180} flipped={city.latitude < 0} detailed className={className} />;
   }
@@ -179,6 +187,16 @@ function useEventText(event: UpcomingItem, city: City): { name: string; details:
         begin: time,
         end: formatTime(event.end, locale, city.timeZone),
         magnitude: formatMagnitude(event.magnitude),
+      }),
+    };
+  }
+  if (event.type === "moonApproach") {
+    const detailsKey = event.isHidden ? "moonHidesPlanet" : "moonApproach";
+    return {
+      name,
+      details: t(`upcoming.details.${detailsKey}`, {
+        time,
+        separation: formatNumber(event.separation, locale, 1),
       }),
     };
   }

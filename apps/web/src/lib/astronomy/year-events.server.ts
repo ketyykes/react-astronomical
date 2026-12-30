@@ -9,6 +9,11 @@ import {
   getShowerNight,
   type ShowerNight,
 } from "@/lib/astronomy/meteor-showers.server";
+import {
+  getMoonApproaches,
+  MAX_EVENT_SEPARATION,
+  type MoonApproach,
+} from "@/lib/astronomy/moon-neighbors.server";
 import { getMoonYear } from "@/lib/astronomy/moon-year.server";
 import {
   getPlanetEvents,
@@ -72,6 +77,11 @@ export type YearEvent =
       widerPercent: number | null;
     })
   | (BaseEvent & PlanetEvent)
+  // begin 是看得到時最靠近的一刻
+  | (BaseEvent & { type: "moonApproach" } & Pick<
+        MoonApproach,
+        "planet" | "separation" | "isHidden"
+      >)
   | (BaseEvent & { type: "season"; season: SeasonName });
 
 const DAY = 86_400_000;
@@ -177,6 +187,20 @@ function getPlanetYearEvents(from: Date, to: Date, city: City) {
   });
 }
 
+function getMoonApproachEvents(from: Date, to: Date, city: City) {
+  return getMoonApproaches(from, to, city, MAX_EVENT_SEPARATION).map(
+    ({ planet, date, time, separation, isHidden }) => ({
+      type: "moonApproach" as const,
+      id: `moon-${planet}-${date}`,
+      begin: time,
+      path: `/moon?date=${date}`,
+      planet,
+      separation,
+      isHidden,
+    }),
+  );
+}
+
 function getSeasonEvents(year: number, { timeZone }: City) {
   const { mar_equinox, jun_solstice, sep_equinox, dec_solstice } = Seasons(year);
   const seasons: [SeasonName, AstroTime][] = [
@@ -206,6 +230,7 @@ export function getYearEvents(year: number, city: City): YearEvent[] {
     ...getShowerEvents(year, city),
     ...getFullMoonEvents(year, city),
     ...getPlanetYearEvents(from, to, city),
+    ...getMoonApproachEvents(from, to, city),
     ...getSeasonEvents(year, city),
   ]
     .map((event): YearEvent => ({ ...event, date: getLocalDate(event.begin, city.timeZone) }))

@@ -5,6 +5,8 @@ import { getUpcomingEvents } from "@/lib/astronomy/upcoming-events.server";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
+import { getYearEvents } from "./year-events.server";
+
 const HOUR = 3_600_000;
 const taipei = resolveCity("taipei");
 
@@ -178,5 +180,30 @@ describe("天象時間表", () => {
         .map((event) => [event.id, "year" in event ? event.year : null]);
 
     expect(getKeys("2027-02-17T05:00:00Z")).toEqual(getKeys("2026-12-28T00:00:00Z"));
+  });
+
+  test("close_approaches_join_the_events", () => {
+    const events = getUpcomingEvents(new Date("2027-03-01T00:00:00+08:00"), taipei, {
+      until: new Date("2027-03-31T00:00:00+08:00"),
+    }).filter(({ type }) => type === "moonApproach");
+    // 3 月 5 日清晨的金星與 3 月 19 日的木星；3 月 10 日的土星與 3 月 19 日的火星太遠
+    expect(events.map(({ id, path }) => [id, path])).toEqual([
+      ["moon-venus-2027-03-04", "/moon?date=2027-03-04"],
+      ["moon-jupiter-2027-03-19", "/moon?date=2027-03-19"],
+    ]);
+
+    const year = getYearEvents(2027, taipei).filter(({ type }) => type === "moonApproach");
+    expect(year.length).toBeGreaterThanOrEqual(8);
+    expect(year.map(({ date }) => date).slice(0, 3)).toEqual([
+      "2027-01-24",
+      "2027-02-08",
+      "2027-03-05",
+    ]);
+    // 首頁、行事曆與整年天象是同一批
+    const until = new Date("2028-01-01T00:00:00+08:00");
+    const upcoming = getUpcomingEvents(new Date("2027-01-01T00:00:00+08:00"), taipei, { until });
+    expect(upcoming.filter(({ type }) => type === "moonApproach").map(({ id }) => id)).toEqual(
+      year.map(({ id }) => id),
+    );
   });
 });

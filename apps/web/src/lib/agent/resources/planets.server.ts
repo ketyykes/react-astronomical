@@ -8,10 +8,12 @@ import {
   constellationSchema,
   defineResource,
   getCityInfo,
+  moonSideSchema,
   round,
   timeSchema,
   toIso,
 } from "@/lib/agent/define-resource.server";
+import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import {
   getUpcomingPlanetEvents,
   type UpcomingPlanetEvent,
@@ -200,7 +202,7 @@ export const planets = defineResource({
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
+    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months, and the next nights when the Moon passes close to a planet. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -224,6 +226,20 @@ export const planets = defineResource({
     astronomicalDawnStart: time.describe("When full darkness ends; null if there is none"),
     sunrise: time.describe("Sunrise that ends this night"),
     planets: z.array(planetSchema).describe("All seven planets, from Mercury to Neptune"),
+    moonApproaches: z
+      .array(
+        z.object({
+          planet: z.enum(["mercury", "venus", "mars", "jupiter", "saturn"]),
+          name: z.string(),
+          date: z.iso.date().describe("The night that starts on this local date"),
+          time: timeSchema.describe("Closest while both can be seen that night"),
+          separationDegrees: z.number().describe("From the centre of the Moon, seen from the city"),
+          side: moonSideSchema,
+          moonIlluminationFraction: z.number(),
+          isHiddenByMoon: z.boolean().describe("The Moon covers the planet at that time"),
+        }),
+      )
+      .describe("Next six times the Moon passes within 8 degrees of a naked-eye planet"),
     events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
   }),
   path: "/planets",
@@ -242,6 +258,16 @@ export const planets = defineResource({
       astronomicalDawnStart: toIso(night.dawnStart),
       sunrise: toIso(night.sunrise),
       planets: night.planets.map((planet) => toPlanet(planet, lang)),
+      moonApproaches: getNextApproaches(now, city).map((approach) => ({
+        planet: approach.planet,
+        name: resources[lang].planets.names[approach.planet],
+        date: approach.date,
+        time: approach.time.toISOString(),
+        separationDegrees: round(approach.separation, 1),
+        side: approach.side,
+        moonIlluminationFraction: round(approach.illumination, 3),
+        isHiddenByMoon: approach.isHidden,
+      })),
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };
   },
