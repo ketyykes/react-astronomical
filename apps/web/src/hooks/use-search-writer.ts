@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useNavigation, useSearchParams } from "react-router";
 
 // 停手這麼久之後才更新網址
@@ -14,6 +14,8 @@ export function useSearchWriter(nextSearch: string | null, onSearchChange: () =>
   const search = searchParams.toString();
   const [lastSearch, setLastSearch] = useState(search);
   const [writtenSearch, setWrittenSearch] = useState<string | null>(null);
+  // 停手夠久、可以寫入的條件，base 是當時的網址
+  const [due, setDue] = useState<{ base: string; next: string } | null>(null);
 
   // 自己寫入的不算，否則會蓋掉還在拖曳的值
   if (search !== lastSearch) {
@@ -30,13 +32,23 @@ export function useSearchWriter(nextSearch: string | null, onSearchChange: () =>
       return;
     }
     const timer = setTimeout(() => {
-      // 剛點了連結、畫面還沒跟上時，不可用舊的條件蓋掉新網址；畫面更新後若仍需寫入會重新計時
-      if (new URLSearchParams(window.location.search).toString() !== search) {
-        return;
-      }
-      setWrittenSearch(nextSearch);
-      setSearchParams(nextSearch, { replace: true, preventScrollReset: true });
+      // 畫面忙碌時，換頁已經開始而 isNavigating 還沒更新。換頁的狀態以 transition 更新，
+      // 這裡排在它後面，下一次渲染時兩者都已生效，才不會寫入網址而取消換頁
+      startTransition(() => setDue({ base: search, next: nextSearch }));
     }, WRITE_DELAY);
     return () => clearTimeout(timer);
-  }, [nextSearch, search, isNavigating, setSearchParams]);
+  }, [nextSearch, search, isNavigating]);
+
+  useEffect(() => {
+    if (due === null || isNavigating || due.base !== search || due.next !== nextSearch) {
+      return;
+    }
+    // 剛點了連結、畫面還沒跟上時，不可用舊的條件蓋掉新網址；畫面更新後若仍需寫入會重新計時
+    if (new URLSearchParams(window.location.search).toString() !== search) {
+      return;
+    }
+    setDue(null);
+    setWrittenSearch(due.next);
+    setSearchParams(due.next, { replace: true, preventScrollReset: true });
+  }, [due, nextSearch, search, isNavigating, setSearchParams]);
 }
