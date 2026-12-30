@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
+import { getBrightStars } from "@/components/sky-chart/chart-stars";
 import type { Locale } from "@/i18n/config";
 import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
 import { findShower } from "@/lib/astronomy/meteor-showers.server";
@@ -87,6 +88,42 @@ test("guide_star_is_always_named_on_the_chart", () => {
       html.match(new RegExp(`<text[^>]*>${name}</text>`, "g")),
       `${id} ${cityId}`,
     ).toHaveLength(2);
+  }
+});
+
+test("guide_star_name_points_at_the_right_star", () => {
+  // 窄版沒有標南河三，名稱曾經被擠到它旁邊
+  const cases = [
+    ["geminids", "london", "Pollux"],
+    ["geminids", "taipei", "Pollux"],
+    ["leonids", "hong-kong", "Regulus"],
+    ["leonids", "singapore", "Regulus"],
+  ];
+  for (const [id, cityId, name] of cases) {
+    const { chart, guide } = getShowerDetails(
+      findShower(id)!,
+      new Date(),
+      resolveCity(cityId),
+    ).sky!;
+    const others = getBrightStars(chart.stars).filter(
+      ({ x, y }) => Math.hypot(x - guide!.x, y - guide!.y) > 0.5,
+    );
+    const texts = [
+      ...renderHtml(id, cityId, "en").matchAll(
+        /<text x="(\S+)" y="(\S+)"[^>]*text-anchor="(\w+)"[^>]*>([^<]+)</g,
+      ),
+    ];
+    const [narrow] = texts.filter(([, , , , text]) => text === name);
+    const width = name.length * 0.62 * 7.4;
+    const x = Number(narrow[1]);
+    const left = { start: x, middle: x - width / 2, end: x - width }[narrow[3]]!;
+    const getDistance = (star: { x: number; y: number }) =>
+      Math.hypot(
+        Math.max(left - star.x, 0, star.x - left - width),
+        Math.max(Math.abs(star.y - Number(narrow[2])) - 7.4 * 0.6, 0),
+      );
+    const nearest = Math.min(...others.map(getDistance));
+    expect(getDistance(guide!), `${id} ${cityId}`).toBeLessThanOrEqual(nearest);
   }
 });
 

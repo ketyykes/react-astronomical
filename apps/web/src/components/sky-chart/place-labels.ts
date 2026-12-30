@@ -149,7 +149,7 @@ function isMisleading(
   const { left, right, top, bottom } = getBox(label, fontSize);
   const getDistance = ({ x, y }: ChartPoint) => {
     // 星排得很密，中心的距離都差不多，讀者看的是哪顆星最靠近文字的邊緣
-    if (label.kind === "member") {
+    if (label.kind === "member" || label.isRequired) {
       return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
     }
     return Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
@@ -211,7 +211,12 @@ function getFallback(
   const inside = options.filter(({ isInside }) => isInside);
 
   if (inside.length > 0) {
-    return inside.sort((a, b) => a.overlap - b.overlap || a.misleading - b.misleading)[0].candidate;
+    // 旁邊有別的亮星時，指錯星比稍微重疊更糟
+    const byOverlap = inside.sort((a, b) => a.overlap - b.overlap || a.misleading - b.misleading);
+    const [best] = label.isRequired
+      ? byOverlap.sort((a, b) => a.misleading - b.misleading)
+      : byOverlap;
+    return best.candidate;
   }
   return options.sort((a, b) => a.reach - b.reach)[0].candidate;
 }
@@ -219,6 +224,7 @@ function getFallback(
 /**
  * 依序替標籤找位置，避開天體、過境路徑與先放好的標籤；清單越前面越優先。
  * 放得下的位置中，選蓋住最少 stars（肉眼容易看到的恆星）的一個。
+ * brightStars 是圖上最亮的恆星，不管有沒有標名稱；isRequired 的星名不會放得離它們比較近。
  * 找不到位置時省略該標籤，但行星、月亮、路徑的時刻與 isRequired 的標籤一定會顯示。x、y 為文字的垂直中心。
  */
 export function placeLabels(
@@ -226,6 +232,7 @@ export function placeLabels(
   stars: ChartPoint[],
   fontSize: number,
   track: ChartPoint[] = [],
+  brightStars: ChartPoint[] = [],
 ): PlacedLabel[] {
   const occupied = labels
     .filter((label) => label.kind !== "constellation")
@@ -244,10 +251,13 @@ export function placeLabels(
   for (const label of labels) {
     const isRequired = label.isRequired || label.kind === "body" || label.kind === "track";
     // 時刻只與時刻、天體只與天體、星只與星容易讀錯
-    const rivals =
+    const rivals: ChartPoint[] =
       isRequired || label.kind === "member"
         ? labels.filter((other) => other.kind === label.kind && other !== label)
         : [];
+    if (label.isRequired) {
+      rivals.push(...brightStars.filter(({ x, y }) => Math.hypot(x - label.x, y - label.y) > 0.5));
+    }
     const available = getCandidates(label, fontSize).filter((candidate) => {
       const box = getBox(candidate, fontSize);
       return (

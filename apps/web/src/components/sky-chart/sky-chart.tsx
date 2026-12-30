@@ -17,7 +17,7 @@ import { formatTime } from "@/lib/format-time";
 import { ChartFrame } from "./chart-frame";
 import { ChartLabels } from "./chart-labels";
 import { CHART_CAPTION_ID, ChartLinks } from "./chart-links";
-import { ChartStars, getVisibleStars } from "./chart-stars";
+import { ChartStars, getBrightStars, getVisibleStars } from "./chart-stars";
 import { TURN_STYLE } from "./chart-turn";
 import { type ChartLabel, MARKER_RADIUS, type PlacedLabel, placeLabels } from "./place-labels";
 import { getTurningLabels } from "./turning-labels";
@@ -128,6 +128,7 @@ export function SkyChartFigure({
     );
   }
   const visibleStars = getVisibleStars(chart.stars);
+  const brightStars = getBrightStars(chart.stars);
   const isProminent = ({ id, kind }: ChartLabel) =>
     kind === "track" ||
     kind === "body" ||
@@ -135,7 +136,7 @@ export function SkyChartFigure({
     (PROMINENT_NAMES as Set<string>).has(id);
   const prominentLabels = labels.filter(isProminent);
   const getPlacedLabels = (items: ChartLabel[], fontSize: number) => {
-    let placed = placeLabels(items, visibleStars, fontSize, track?.points);
+    let placed = placeLabels(items, visibleStars, fontSize, track?.points, brightStars);
     if (isTurning) {
       // 轉動時放得下的名稱較少，優先保留容易辨認的；星座名稱能放的位置較少，排在可以換邊的恆星前面
       const getRank = (item: PlacedLabel) =>
@@ -167,6 +168,17 @@ export function SkyChartFigure({
             ))}
             {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
             {radiant && <RadiantMarker {...radiant} />}
+            {/* 路標緊鄰輻射點時，不能被標記的短線蓋住 */}
+            {guideStar && (
+              <circle
+                cx={guideStar.x}
+                cy={guideStar.y}
+                r="1.7"
+                strokeWidth="4"
+                vectorEffect="non-scaling-stroke"
+                className="fill-star stroke-sky [paint-order:stroke]"
+              />
+            )}
             {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
             <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
             <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
