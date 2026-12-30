@@ -185,7 +185,7 @@ export default {
     explain:
       "Mercury does not really go backward. It circles the Sun faster than Earth, and each time it overtakes us on the inside, <earthsky>it seems to move the other way against the stars for a while. This is an illusion caused by our point of view</earthsky>, just as a car you overtake seems to slide back. For astronomers it is an ordinary event that happens three or four times a year. Mercury is mostly close to the Sun at these times and hard to see.",
     range: "{{start}} to {{end}}",
-    ongoing: "(retrograde now)",
+    ongoing: "{{start}} to {{end}} (retrograde now)",
   },
   faq: {
     title: "Common questions",

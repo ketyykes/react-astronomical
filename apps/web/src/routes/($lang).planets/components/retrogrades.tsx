@@ -5,7 +5,7 @@ import { SourceLink } from "@/components/source-link";
 import { useLocale } from "@/hooks/use-locale";
 import type { getRetrogrades, Retrograde } from "@/lib/astronomy/retrogrades.server";
 import type { City } from "@/lib/cities";
-import { formatFullDate } from "@/lib/format-time";
+import { formatDate, formatFullDate, getLocalDate } from "@/lib/format-time";
 
 /** 水星目前或下一次的逆行，接下來幾次的日期，以及其他行星的下一次；日期是所選城市的當地日期 */
 export function Retrogrades({
@@ -22,9 +22,14 @@ export function Retrogrades({
   const [current] = mercury;
   if (!current) return null;
 
+  const getYear = (date: Date) => getLocalDate(date, city.timeZone).slice(0, 4);
+  // 同一年結束時不重複寫年份；英文的年份在後面，兩邊都寫比較清楚
   const formatRange = ({ start, end }: Retrograde) => ({
     start: formatFullDate(start, locale, city.timeZone),
-    end: formatFullDate(end, locale, city.timeZone),
+    end:
+      locale === "zh-TW" && getYear(start) === getYear(end)
+        ? formatDate(end, locale, city.timeZone)
+        : formatFullDate(end, locale, city.timeZone),
   });
   const rows = [
     { key: "mercury", periods: mercury },
@@ -62,8 +67,10 @@ export function Retrogrades({
             <dd className="space-y-1 tabular-nums">
               {periods.map((period) => (
                 <p key={period.start.toISOString()}>
-                  {t("retrograde.range", formatRange(period))}
-                  {period.start <= now && ` ${t("retrograde.ongoing")}`}
+                  {t(
+                    period.start <= now ? "retrograde.ongoing" : "retrograde.range",
+                    formatRange(period),
+                  )}
                 </p>
               ))}
             </dd>

@@ -35,16 +35,16 @@ function render(time: string, cityId: CityId = "taipei", locale: Locale = "zh-TW
 
 test("planets_page_explains_retrograde", () => {
   const taipei = render("2026-12-30T12:00:00+08:00");
-  expect(taipei).toContain("下一次水星逆行是 2027年2月10日到 2027年3月3日。");
+  expect(taipei).toContain("下一次水星逆行是 2027年2月10日到 3月3日。");
   expect(taipei).toContain("水星並沒有真的倒退");
-  expect(taipei).toContain("木星2026年12月13日到 2027年4月13日 （正在逆行）");
-  expect(taipei).toContain("火星2027年1月10日到 2027年4月1日");
+  expect(taipei).toContain("木星2026年12月13日到 2027年4月13日（正在逆行）");
+  expect(taipei).toContain("火星2027年1月10日到 4月1日");
 
   // 日期是當地日期
   expect(render("2026-12-30T12:00:00+08:00", "new-york")).toContain(
-    "下一次水星逆行是 2027年2月9日到 2027年3月3日。",
+    "下一次水星逆行是 2027年2月9日到 3月3日。",
   );
-  expect(render("2027-02-20T12:00:00+08:00")).toContain("水星正在逆行，到 2027年3月3日結束。");
+  expect(render("2027-02-20T12:00:00+08:00")).toContain("水星正在逆行，到 3月3日結束。");
   expect(render("2026-12-30T12:00:00+08:00", "taipei", "en")).toContain(
     "Mercury is next retrograde from February 10, 2027 to March 3, 2027.",
   );
