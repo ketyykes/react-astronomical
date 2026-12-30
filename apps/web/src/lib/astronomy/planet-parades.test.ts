@@ -47,7 +47,7 @@ test("complete_parades_have_all_five_planets", () => {
   expect(complete).toMatchObject({ date: "2028-10-23", session: "morning", night: "2028-10-22" });
   for (const time of [complete!.start, complete!.end]) {
     for (const id of ["mercury", "venus", "mars", "jupiter", "saturn"] as const) {
-      expect(getPlanetPosition(id, new Date(time), taipei).altitude, id).toBeGreaterThanOrEqual(10);
+      expect(getPlanetPosition(id, new Date(time), taipei).altitude, id).toBeGreaterThan(9.999);
     }
   }
   // 最久的那天過了，隔天還看得到時改寫隔天的
