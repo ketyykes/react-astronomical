@@ -28,6 +28,8 @@ import { MoonSources } from "./components/moon-sources";
 import { QuarterTable } from "./components/quarter-table";
 import { getMoonPage } from "./moon-page.server";
 
+const LINK_CLASS =
+  "inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
 // 換日期時，月曆也換成那一天的月份
 const DATE_RESETS = ["month"];
 
@@ -103,12 +105,17 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
             onChange={setDate}
           />
           <MoonAnswer page={loaderData} />
-          <Link
-            to={getCityPath("/moon-landings")}
-            className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-          >
-            {t("moon-landings:link")}
-          </Link>
+          <div className="flex flex-col items-start">
+            <Link
+              to={getCityPath(current ? "/sky" : `/sky?date=${night.date}`)}
+              className={LINK_CLASS}
+            >
+              {t("sky")}
+            </Link>
+            <Link to={getCityPath("/moon-landings")} className={LINK_CLASS}>
+              {t("moon-landings:link")}
+            </Link>
+          </div>
         </div>
         <MoonFigure night={night} city={city} />
       </div>

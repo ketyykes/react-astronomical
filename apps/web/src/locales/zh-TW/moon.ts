@@ -7,6 +7,7 @@ export default {
       "今晚幾點看得到月亮、月面亮多少，以及下一次滿月和新月是哪一天。可以查 1900 到 2100 年任何一天的月相、農曆、月出與月落，時刻以你選的城市當地時間表示。",
   },
   name: "月相",
+  sky: "看這一晚的星空",
   title: { tonight: "{{city}}<wbr/>今晚的月亮", other: "{{city}}<wbr/>{{date}}<wbr/>的月亮" },
   controls: {
     label: "選擇日期",

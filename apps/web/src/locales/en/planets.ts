@@ -64,6 +64,7 @@ export default {
     since: "{{planet}} (from {{start}})",
     during: "{{planet}} ({{start}} to {{end}})",
   },
+  sky: "See this night's star chart and drag the time",
   map: "See where the planets are in the solar system now",
   exoplanets: "See every known exoplanet",
   timeline: {

@@ -63,6 +63,7 @@ export default {
     since: "{{planet}}（{{start}} 起）",
     during: "{{planet}}（{{start}} 到 {{end}}）",
   },
+  sky: "看這一晚的星圖，拖曳時間找位置",
   map: "看行星現在在太陽系的哪裡",
   exoplanets: "看所有已知的系外行星",
   timeline: {

@@ -146,6 +146,9 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
             <PlanetsAnswer night={night} now={now} isHeadline={!outlook} city={city} />
           </div>
           <div className="mt-3 flex flex-col items-start">
+            <Link to={getCityPath(outlook ? "/sky" : `/sky?date=${date}`)} className={LINK_CLASS}>
+              {t("sky")}
+            </Link>
             <Link to={getCityPath("/solar-system")} className={LINK_CLASS}>
               {t("map")}
             </Link>

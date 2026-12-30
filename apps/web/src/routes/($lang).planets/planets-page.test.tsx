@@ -65,6 +65,7 @@ test("planets_of_another_night", async () => {
   // 不是今晚，不說今晚、現在與雲量，也不向氣象來源要資料；回到今晚的按鈕與太陽系的連結除外
   expect(text.replace(/ 今晚 |看行星現在在太陽系的哪裡/g, " ")).not.toMatch(/今晚|現在|雲量/);
   expect(fetchWeather).not.toHaveBeenCalled();
+  expect(text).toContain("看這一晚的星圖");
 
   expect(await render("date=1977-08-20&city=london")).toMatch(
     /^倫敦 1977年8月20日 看得到 哪些行星？.*8月20日這一晚，倫敦的天空/,
