@@ -105,6 +105,52 @@ export default {
     years: "一整年的滿月、中秋與超級月亮",
     year: "{{year}} 年",
   },
+  // 月面圖：黑影叫什麼、那一晚照得到哪些
+  surface: {
+    title: "月亮上的黑影是什麼？",
+    label: "月球正面的影像，標出十片月海與四個隕石坑的名稱",
+    orientation: "圖是月球一直朝向地球的這一面。月亮升起和落下的時候，圖案會跟著歪向一邊。",
+    dimmed: "變暗的部分，是這一晚太陽照不到的。",
+    what: "黑影叫做月海，不過裡面沒有水。那是很久以前熔岩流進低窪的盆地，凝固成顏色較深的平原。",
+    lit: {
+      all: "這一晚，圖上的月海全都照得到太陽。",
+      some: "這一晚照得到太陽的是{{seas}}，其他的在暗處。",
+      most: "這一晚，圖上的月海除了{{seas}}，都照得到太陽。",
+      none: "這一晚只照亮月面的邊緣，圖上的月海都在暗處。",
+    },
+    relief: {
+      flat: "陽光從正面照過來，坑洞幾乎沒有影子，想看坑洞可以換一天。",
+      terminator: "用雙筒望遠鏡沿著明暗交界線看，坑洞的影子最長，最有立體感。",
+      craters: "{{craters}}剛好在明暗交界線附近，影子長，用雙筒望遠鏡看最有立體感。",
+    },
+    rabbit:
+      "要找玉兔，先找澄海和寧靜海，那是兔子的頭；豐富海和酒海是垂下來的耳朵，雨海是胸口，雨海南邊的黑影是後腿。每個人看出來的圖案不一樣，也有人看成一張臉。",
+    craterNote:
+      "小圓圈是隕石坑。視力好的人不用望遠鏡，也有機會看到這四個，以及第谷坑和哥白尼坑向外散開的亮紋。",
+    landing:
+      "1969 年，人類第一次登月就降落在寧靜海，<landings>其他任務降落在哪裡</landings>也可以在地圖上看。",
+    source:
+      "影像由 <svs>NASA 月球勘測軌道飛行器</svs>的照片拼成，名稱與位置依<names>國際天文學聯合會核定的地名</names>；黑影與隕石坑的說明依 <nasa>NASA 的觀月指南</nasa>，玉兔的位置依 <rabbit>Astronomy Now</rabbit>。月球會輕微擺動，實際看到的位置會和圖差幾度。",
+    // lines 是圖上的名稱，| 是換行的位置
+    seas: {
+      frigoris: { name: "冷海", lines: "冷海" },
+      imbrium: { name: "雨海", lines: "雨海" },
+      serenitatis: { name: "澄海", lines: "澄海" },
+      procellarum: { name: "風暴洋", lines: "風暴洋" },
+      crisium: { name: "危海", lines: "危海" },
+      tranquillitatis: { name: "寧靜海", lines: "寧靜海" },
+      fecunditatis: { name: "豐富海", lines: "豐富海" },
+      nectaris: { name: "酒海", lines: "酒海" },
+      nubium: { name: "雲海", lines: "雲海" },
+      humorum: { name: "濕海", lines: "濕海" },
+    },
+    craters: {
+      aristarchus: "阿里斯塔克斯坑",
+      copernicus: "哥白尼坑",
+      kepler: "克卜勒坑",
+      tycho: "第谷坑",
+    },
+  },
   faq: {
     title: "常見問題",
     delay: {
