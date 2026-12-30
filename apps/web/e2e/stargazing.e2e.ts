@@ -67,11 +67,14 @@ test("stargazing_html_answers_directly", async ({ request, baseURL }) => {
   expect(text).toMatch(/預報更新時間是 \d{1,2}月\d{1,2}日 \d{2}:\d{2}（台北時間）/);
   expect(text).toMatch(/沒有算進光害、霧霾和空氣透明度/);
 
+  // 假預報的雲量是 87 到 99%；接近天亮時只剩幾個小時，最低值會跟著變
   const tokyo = getText(await getHtml(request, "/stargazing?city=tokyo"));
-  expect(tokyo).toMatch(/東京(今晚|下一晚)不適合觀星：[^。]*雲量都在 8\d% 以上。/);
+  expect(tokyo).toMatch(/東京(今晚|下一晚)不適合觀星：[^。]*雲量都在 (8[7-9]|9\d)% 以上。/);
   const english = await getHtml(request, "/en/stargazing?city=tokyo");
   expect(english).toMatch(/<title>[^<]*Is tonight good for stargazing[^<]*<\/title>/);
-  expect(getText(english)).toMatch(/not good for stargazing in Tokyo[^.]*at or above 8\d%/);
+  expect(getText(english)).toMatch(
+    /not good for stargazing in Tokyo[^.]*at or above (8[7-9]|9\d)%/,
+  );
 });
 
 test("stargazing_hours_are_readable", async ({ browser, baseURL, request }) => {

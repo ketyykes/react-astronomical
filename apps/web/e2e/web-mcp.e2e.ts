@@ -29,6 +29,7 @@ const TOOL_NAMES = [
   "get_space_history",
   "get_stargazing_forecast",
   "get_stargazing_spots",
+  "get_street_sunsets",
   "get_sun_spots",
   "get_sun_times",
   "get_tonight_sky",
@@ -46,7 +47,7 @@ const CITY: LocationParameter = {
   default: "taipei",
 };
 // 不以城市選擇地點的工具；看日出日落的地點省略時列出全部，沒有預設值
-const LOCATIONS: Record<string, LocationParameter> = {
+const LOCATIONS: Record<string, LocationParameter | null> = {
   get_aurora_forecast: {
     parameter: "place",
     ids: AURORA_PLACES.map(({ id }) => id),
@@ -54,6 +55,8 @@ const LOCATIONS: Record<string, LocationParameter> = {
   },
   get_sun_spots: { parameter: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
   get_stargazing_spots: { parameter: "spot", ids: STARGAZING_SPOTS.map(({ id }) => id) },
+  // 只有台灣的街道，沒有地點參數
+  get_street_sunsets: null,
 };
 
 /** 記錄 WebMCP 才需要的下載：工具描述與註冊模組 */
@@ -176,17 +179,20 @@ test("webmcp_registers_tools_when_supported", async ({ page }) => {
     expect(title, name).toBeTruthy();
     expect(description, name).toBeTruthy();
     expect(annotations, name).toEqual({ effectHint: "none", readOnlyHint: true });
-    const { parameter, ids, ...defaults } = LOCATIONS[name] ?? CITY;
+    const location = name in LOCATIONS ? LOCATIONS[name] : CITY;
+    if (location) {
+      const { parameter, ids, ...defaults } = location;
+      expect(inputSchema.properties[parameter], name).toMatchObject({
+        type: "string",
+        description: expect.stringMatching(/./),
+        enum: ids,
+        ...defaults,
+      });
+    } else {
+      expect(inputSchema.properties, name).not.toHaveProperty("city");
+    }
     expect(inputSchema, name).toMatchObject({
       type: "object",
-      properties: {
-        [parameter]: {
-          type: "string",
-          description: expect.stringMatching(/./),
-          enum: ids,
-          ...defaults,
-        },
-      },
       required: name === "get_birthday_sky" ? ["date"] : [],
       additionalProperties: false,
     });

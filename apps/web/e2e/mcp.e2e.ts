@@ -30,6 +30,7 @@ const TOOL_NAMES = [
   "get_space_history",
   "get_stargazing_forecast",
   "get_stargazing_spots",
+  "get_street_sunsets",
   "get_sun_spots",
   "get_sun_times",
   "get_tonight_sky",
@@ -71,6 +72,9 @@ test("mcp_lists_read_only_tools", async () => {
           enum: AURORA_PLACES.map(({ id }) => id),
           default: "yellowknife",
         });
+      } else if (name === "get_street_sunsets") {
+        // 只有台灣的街道，沒有地點參數
+        expect(inputSchema.properties, name).not.toHaveProperty("city");
       } else if (name === "get_sun_spots") {
         // 省略時列出全部，沒有預設值
         expect(inputSchema.properties?.spot, name).toMatchObject({
