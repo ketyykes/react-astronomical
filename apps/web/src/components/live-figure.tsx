@@ -210,7 +210,10 @@ export function LiveFigure<View>({
           )}
         />
         {isLive !== false && action && (
-          <div data-md-skip className="absolute top-3 right-3 noscript:hidden">
+          <div
+            data-md-skip
+            className="absolute inset-x-3 top-3 flex justify-end pointer-events-none *:pointer-events-auto noscript:hidden"
+          >
             {action}
           </div>
         )}
