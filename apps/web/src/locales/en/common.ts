@@ -21,6 +21,7 @@ export default {
     // 選單裡的簡短名稱與說明
     pages: {
       home: { name: "Tonight's sky", note: "A live star chart, sunset and darkness" },
+      sky: { name: "Sky at any time", note: "Pick a date and drag the time" },
       stargazing: { name: "Stargazing forecast", note: "Clouds tonight and the next two nights" },
       planets: { name: "Planets", note: "Which ones are up tonight, and when" },
       moon: { name: "Moon", note: "When it is up, phases and full moons" },

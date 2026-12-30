@@ -8,10 +8,21 @@ export default {
   meta: {
     title: "今晚看得到哪些行星？水星到海王星的時間與方位",
     description:
-      "你的城市今晚看得到哪些行星、幾點往哪個方向找、需不需要望遠鏡，以及未來一年的行星衝、大距與相合。可選台北、高雄、香港、東京、倫敦、紐約等城市。",
+      "你的城市今晚看得到哪些行星、幾點往哪個方向找、需不需要望遠鏡，以及未來一年的行星衝、大距與相合。可以查 1900 到 2100 年任何一晚，也可以換成其他城市。",
   },
   name: "行星",
-  title: "{{city}}今晚看得到<wbr/>哪些行星？",
+  title: {
+    tonight: "{{city}}今晚看得到<wbr/>哪些行星？",
+    other: "{{city}}<wbr/>{{date}}<wbr/>看得到<wbr/>哪些行星？",
+  },
+  controls: {
+    label: "選擇日期",
+    date: "哪一天晚上",
+    previous: "前一天",
+    next: "後一天",
+    current: "今晚",
+    submit: "查詢",
+  },
   names: planetNames,
   // 只列行星會經過的星座
   constellations: {
@@ -52,16 +63,17 @@ export default {
     since: "{{planet}}（{{start}} 起）",
     during: "{{planet}}（{{start}} 到 {{end}}）",
   },
+  sky: "看這一晚的星圖，拖曳時間找位置",
   map: "看行星現在在太陽系的哪裡",
   exoplanets: "看所有已知的系外行星",
   timeline: {
-    title: "今晚從日落到日出",
+    title: "從日落到日出",
     note: "時刻是{{city}}當地時間。",
     sky: "{{sunsetDate}} {{sunset}} 日落，{{duskEnd}} 到 {{dawnStart}} 天色全暗，{{sunriseDate}} {{sunrise}} 日出。",
     skyWithoutDarkness:
       "{{sunsetDate}} {{sunset}} 日落，整夜天色都不會全暗，{{sunriseDate}} {{sunrise}} 日出。",
     label:
-      "{{city}}今晚的行星時間軸，橫軸是日落到日出，畫出{{planets}}在天上的時段。詳細時刻列在下方清單。",
+      "{{city}}的行星時間軸，橫軸是日落到日出，畫出{{planets}}在天上的時段。詳細時刻列在下方清單。",
     sunset: "日落 {{time}}",
     sunrise: "日出 {{time}}",
     now: "現在 {{time}}",
@@ -73,15 +85,17 @@ export default {
       twilight: "天色漸暗或漸亮",
       dark: "天色全暗",
     },
-    hidden: "今晚看不到{{planets}}，原因列在下方清單。",
+    hidden: "這一晚看不到{{planets}}，原因列在下方清單。",
   },
   list: {
-    title: "七顆行星今晚怎麼找",
-    note: "時刻是{{city}}當地時間。「在天上」是指天色夠暗、仰角 10 度以上，而且至少有 5 分鐘；手臂伸直，一個拳頭約 10 度。這段時間偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。雲量是這段時間預報的最低與最高值，夜裡只算剩下的部分。",
+    title: "七顆行星怎麼找",
+    note: "時刻是{{city}}當地時間。「在天上」是指天色夠暗、仰角 10 度以上，而且至少有 5 分鐘；手臂伸直，一個拳頭約 10 度。這段時間偏前半夜標為「傍晚」，偏後半夜標為「清晨」，只有半夜前後升得夠高的標為「深夜」。",
+    // 只有今晚列出雲量
+    cloudNote: "雲量是這段時間預報的最低與最高值，夜裡只算剩下的部分。",
     telescope:
       "五顆肉眼行星都不需要望遠鏡。如果有小型天文望遠鏡，還能看到土星環、木星的四顆大衛星，以及金星像月亮一樣的盈虧。",
     periods: { evening: "傍晚", allNight: "整夜", midnight: "深夜", morning: "清晨" },
-    hidden: "今晚看不到",
+    hidden: "這一晚看不到",
     // 天色夠暗時，還在天上的行星現在的位置
     now: "現在{{position}}",
     when: "<start>{{start}}</start> 到 <end>{{end}}</end> 在天上，<best>{{best}}</best> 位置最高，{{position}}。",

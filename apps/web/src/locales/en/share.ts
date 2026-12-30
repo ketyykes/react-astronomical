@@ -2,6 +2,10 @@ import type zhTW from "../zh-TW/share";
 
 export default {
   home: { title: "Tonight's sky", tagline: "Pick a city and see which stars are overhead." },
+  sky: {
+    title: "The sky at any time",
+    tagline: "Pick a date, drag the time and watch the stars turn.",
+  },
   calendar: {
     title: "Astronomy calendar",
     tagline: "The date of every eclipse, meteor shower and full moon in a year.",

@@ -29,6 +29,7 @@ export default {
   chart: {
     label: "{{city}} {{date}} {{time}} 的星圖",
     moment: "{{date}} {{time}} 的星空。",
+    more: "換日期與時刻，看星空怎麼轉動",
   },
   compass: {
     start: "跟著手機方向轉動",

@@ -7,6 +7,7 @@ export const NAV_CATEGORIES = [
     key: "tonight",
     pages: [
       { path: "/", key: "home" },
+      { path: "/sky", key: "sky" },
       { path: "/stargazing", key: "stargazing" },
       { path: "/planets", key: "planets" },
       { path: "/moon", key: "moon" },

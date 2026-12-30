@@ -2,6 +2,7 @@
 // 圖片由 scripts/generate-share-images.ts 產生，修改後要重新執行
 export default {
   home: { title: "今晚的星空", tagline: "選一個城市，看現在頭頂上有哪些星星。" },
+  sky: { title: "任何時刻的星空", tagline: "選日期、拖曳時間，看星空怎麼轉動。" },
   calendar: { title: "整年天象", tagline: "整年的日食、月食、流星雨和滿月，各在哪一天。" },
   stargazing: { title: "今晚適合觀星嗎？", tagline: "看雲量、天黑和月光，找出最好的時段。" },
   sun: { title: "日出日落時間", tagline: "每一天幾點日出、日落，太陽往哪個方向走。" },

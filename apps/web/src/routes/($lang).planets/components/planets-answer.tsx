@@ -7,8 +7,18 @@ import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
 
 const PERIODS = ["evening", "allNight", "midnight", "morning"] as const;
 
-/** 結論之後的說明：今晚天空有哪些肉眼可見的行星，依傍晚到清晨分組 */
-export function PlanetsAnswer({ night, now, city }: { night: PlanetNight; now: Date; city: City }) {
+/** 那天晚上有哪些肉眼可見的行星，依傍晚到清晨分組；沒有其他結論時就是第一句話 */
+export function PlanetsAnswer({
+  night,
+  now,
+  isHeadline,
+  city,
+}: {
+  night: PlanetNight;
+  now: Date;
+  isHeadline: boolean;
+  city: City;
+}) {
   const { t } = useTranslation(["planets", "cities"]);
   const { locale } = useLocale();
   const { timeZone } = city;
@@ -49,7 +59,13 @@ export function PlanetsAnswer({ night, now, city }: { night: PlanetNight; now: D
   });
 
   return (
-    <p className="max-w-prose text-lg leading-relaxed text-pretty">
+    <p
+      className={
+        isHeadline
+          ? "max-w-prose text-2xl leading-snug font-bold text-pretty"
+          : "max-w-prose text-lg leading-relaxed text-pretty"
+      }
+    >
       {groups.length === 0
         ? t("answer.none", values)
         : t("answer.visible", {

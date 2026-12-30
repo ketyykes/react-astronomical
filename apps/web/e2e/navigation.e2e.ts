@@ -4,6 +4,7 @@ import { expectSection } from "./fixtures/navigation";
 
 const PAGES = [
   "/",
+  "/sky",
   "/stargazing",
   "/planets",
   "/moon",

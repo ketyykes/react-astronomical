@@ -8,6 +8,7 @@ export default {
       "When you can see the Moon tonight, how much of it is lit, and the date of the next full and new moon. Look up the phase, moonrise and moonset for any day from 1900 to 2100, in the local time of your city.",
   },
   name: "Moon phases",
+  sky: "See the sky on this night",
   title: {
     tonight: "Tonight's Moon <wbr/>over {{city}}",
     other: "The Moon over {{city}} <wbr/>on {{date}}",

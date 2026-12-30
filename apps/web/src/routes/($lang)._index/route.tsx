@@ -154,13 +154,23 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
             />
           </p>
         </div>
-        <TurningChart
-          chart={chart}
-          moon={tonight.moon}
-          city={city}
-          label={t("chart.label", { city: t(`cities:${city.id}`), ...chartMoment })}
-          caption={t("chart.moment", chartMoment)}
-        />
+        <div>
+          <TurningChart
+            chart={chart}
+            moon={tonight.moon}
+            city={city}
+            label={t("chart.label", { city: t(`cities:${city.id}`), ...chartMoment })}
+            caption={t("chart.moment", chartMoment)}
+          />
+          <p className="mt-2 text-center">
+            <Link
+              to={getCityPath("/sky")}
+              className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+            >
+              {t("chart.more")}
+            </Link>
+          </p>
+        </div>
       </div>
       <TonightTimes tonight={tonight} city={city} />
       <PlanetTable planets={planets} city={city} />

@@ -11,6 +11,7 @@ import {
   SearchRiseSet,
 } from "astronomy-engine";
 
+import { toInstant } from "@/lib/astronomy/sky-time";
 import type { City } from "@/lib/cities";
 import { getWallClock, roundToMinute } from "@/lib/format-time";
 
@@ -98,6 +99,11 @@ export function getLatestNoon(now: Date, city: City): Date {
   // 正午與現在之間若遇到日光節約時間轉換，估計值會差一小時，依當時的時鐘讀數修正
   const correction = wallNoon - getWallClock(estimate, city.timeZone);
   return new Date(Math.floor((estimate + correction) / 1000) * 1000);
+}
+
+/** 某一天下午的時刻，用來取得那天晚上的觀測夜 */
+export function getAfternoon(date: string, { timeZone }: City): Date {
+  return new Date(toInstant({ date, time: "13:00" }, timeZone));
 }
 
 // 觀測夜的起點（當地正午）；當夜日出後即改用即將到來的觀測夜

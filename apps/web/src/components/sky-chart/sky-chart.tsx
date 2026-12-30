@@ -59,7 +59,7 @@ export function SkyChartFigure({
   isTurning = false,
 }: {
   chart: SkyChart;
-  moon: Tonight["moon"];
+  moon: Pick<Tonight["moon"], "phase" | "illumination">;
   city: City;
   label: string;
   caption: string;
@@ -209,7 +209,12 @@ function TrackLine({ points, start, peak, end }: ChartTrack) {
 }
 
 /** 月相以受光面表示：盈月亮在西側（圖的右邊），虧月相反 */
-function MoonMarker({ x, y, phase, illumination }: { x: number; y: number } & Tonight["moon"]) {
+function MoonMarker({
+  x,
+  y,
+  phase,
+  illumination,
+}: { x: number; y: number } & Pick<Tonight["moon"], "phase" | "illumination">) {
   const isWaning = phase.startsWith("waning") || phase === "lastQuarter";
   const terminator = MOON_RADIUS * Math.abs(1 - 2 * illumination);
   const sweep = illumination > 0.5 ? 1 : 0;
