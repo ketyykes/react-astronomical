@@ -29,7 +29,9 @@ const hourSchema = z.object({ morning: periodSchema, evening: periodSchema });
 const solarTermSchema = z.object({
   id: z.enum(SOLAR_TERM_IDS),
   name: z.string(),
-  time: timeSchema.describe("When the term begins; the whole local date counts as that day"),
+  time: timeSchema.describe(
+    "Exact moment the term begins. The term is counted from the start of that local date",
+  ),
 });
 
 const toIso = (time: number) => new Date(time).toISOString();
@@ -90,7 +92,7 @@ export const sun = defineResource({
       .object({ current: solarTermSchema, next: solarTermSchema })
       .nullable()
       .describe(
-        "The traditional East Asian solar term (one of 24) that date falls in, and the next one; null outside 2026 to 2035",
+        "The traditional East Asian solar term (one of 24) that date falls in, and the next one; null before the first term of 2026 (about 5 January) and from the December solstice of 2035",
       ),
   }),
   path: "/sun",

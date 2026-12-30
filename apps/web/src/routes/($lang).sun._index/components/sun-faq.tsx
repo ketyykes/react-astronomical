@@ -3,7 +3,7 @@ import { useLocale } from "@/hooks/use-locale";
 
 const USNO_DEFINITIONS = "https://aa.usno.navy.mil/faq/RST_defs";
 
-const getQuestions = (calendarYear: number) => ({
+const getQuestions = (thisYear: number) => ({
   firstLight: { museum: "https://health.tvbs.com.tw/nutrition/367859" },
   definition: {
     usno: USNO_DEFINITIONS,
@@ -19,14 +19,14 @@ const getQuestions = (calendarYear: number) => ({
   dark: { usno: USNO_DEFINITIONS },
   solstice: {
     usno: "https://aa.usno.navy.mil/faq/rs_solstices",
-    terms: `/calendar/${calendarYear}#solar-terms`,
+    terms: `/calendar/${thisYear}#solar-terms`,
   },
 });
 
-/** calendarYear 是現在該看哪一年的整年天象 */
-export function SunFaq({ calendarYear }: { calendarYear: number }) {
+/** thisYear 用在節氣的連結：12 月查的是今年的冬至，不用下一年的 */
+export function SunFaq({ thisYear }: { thisYear: number }) {
   const { locale } = useLocale();
-  const questions = getQuestions(calendarYear);
+  const questions = getQuestions(thisYear);
   // 英文版換成同一份資料的英文頁
   const englishQuestions = {
     ...questions,

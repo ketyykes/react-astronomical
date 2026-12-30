@@ -261,7 +261,8 @@ test("year_pages_are_indexed_and_linked", async ({ page, request, baseURL }) => 
 });
 
 test("current_solar_term_is_shown", async ({ page }) => {
-  const year = getCurrentYear("Asia/Taipei");
+  // 12 月要查的是今年的冬至，因此連到今年，不是整年天象預設的下一年
+  const year = new Date().toLocaleDateString("sv", { timeZone: "Asia/Taipei" }).slice(0, 4);
   await page.goto("/sun?city=taipei");
   await page.getByRole("link", { name: "二十四節氣" }).click();
   await expect(page).toHaveURL(`/calendar/${year}?city=taipei#solar-terms`);

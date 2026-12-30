@@ -9,7 +9,6 @@ import { useElapsedMs } from "@/hooks/use-elapsed-ms";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getSunDay, getSunYear } from "@/lib/astronomy/sun-times";
-import { getCalendarYear } from "@/lib/astronomy/year-events";
 import { FIRST_DATE, LAST_DATE } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate, getLocalDate } from "@/lib/format-time";
@@ -132,7 +131,7 @@ export default function Sun({ loaderData: { city, now } }: Route.ComponentProps)
       <DayLight day={day} city={city} now={currentTime} />
       <YearSection year={year} date={date} city={city} onChange={setDate} />
       <MonthTable date={date} city={city} />
-      <SunFaq calendarYear={getCalendarYear(new Date(current), city)} />
+      <SunFaq thisYear={Number(today.slice(0, 4))} />
       <SunSources />
     </div>
   );

@@ -79,12 +79,13 @@ export default {
   solarTerms: {
     title: "{{year}} 年二十四節氣",
     note: "時刻是{{city}}當地時間。太陽在黃道上每走 15 度就是一個節氣，日期每年差不到兩天。由本站計算，和中央氣象署的日曆資料表最多差 1 分鐘。",
+    southern: "節氣的名稱依北半球的季節，南半球正好相反。",
     // 今天所在的節氣與下一個
     now: {
       today: "今天是{{name}}，交節的時刻是 {{time}}。",
-      since: "現在的節氣是{{name}}，從 {{date}}開始。",
-      tomorrow: "下一個是{{name}}，就是明天，{{date}} {{time}}。",
-      next: "下一個是{{name}}，{{date}} {{time}}，還有 {{days}} 天。",
+      since: "現在的節氣是{{name}}，從 <nowrap>{{date}}</nowrap>開始。",
+      tomorrow: "下一個是{{name}}，就是明天，<nowrap>{{date}} {{time}}</nowrap>。",
+      next: "下一個是{{name}}，<nowrap>{{date}} {{time}}</nowrap>，<nowrap>還有 {{days}} 天</nowrap>。",
     },
     current: "現在",
     names: {
