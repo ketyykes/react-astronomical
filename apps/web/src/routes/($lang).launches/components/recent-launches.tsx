@@ -43,7 +43,7 @@ export function RecentLaunches({ launches, city }: { launches: Launch[]; city: C
                   <span className="text-muted-foreground">{getSiteName(t, launch.location)}</span>
                 </p>
               </div>
-              <p className="col-start-2 mt-1 text-sm sm:col-start-3 sm:mt-0.5 sm:min-w-24">
+              <p className="col-start-2 mt-1 text-sm wrap-anywhere sm:col-start-3 sm:mt-0.5 sm:min-w-24">
                 <LaunchStatus status={launch.status} />
               </p>
             </li>

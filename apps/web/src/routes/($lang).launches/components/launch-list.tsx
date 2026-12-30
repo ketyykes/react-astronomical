@@ -85,7 +85,7 @@ function LaunchRow({ launch, city }: { launch: Launch; city: City }) {
         </p>
         {carriesTaiwanSatellite(launch) && <p className="text-sm">{t("list.taiwan")}</p>}
       </div>
-      <p className="col-start-2 mt-2 text-sm sm:col-start-3 sm:mt-0.5 sm:min-w-24">
+      <p className="col-start-2 mt-2 text-sm wrap-anywhere sm:col-start-3 sm:mt-0.5 sm:min-w-24">
         <LaunchStatus status={status} />
       </p>
     </li>
