@@ -148,7 +148,7 @@ export function WormholeView() {
         onTurn={(yaw, pitch) => setPlayback((playback) => turnView(playback, yaw, pitch))}
       />
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-        <dl className="grid w-full grid-cols-[auto_1fr_auto] gap-x-6 tabular-nums sm:w-auto sm:grid-cols-[6rem_14rem_8rem] sm:gap-x-4">
+        <dl className="grid w-full grid-cols-[auto_1fr_auto] gap-x-6 max-[20rem]:grid-cols-1 max-[20rem]:gap-y-3 tabular-nums sm:w-auto sm:grid-cols-[6rem_14rem_8rem] sm:gap-x-4">
           {[
             [t("view.side"), t(`view.sides.${side}`)],
             [t("view.distance"), distanceText],

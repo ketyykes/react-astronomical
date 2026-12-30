@@ -20,10 +20,10 @@ export default {
   },
   experiments: { all: "看每個實驗的說明" },
   maps: {
-    title: "太空地圖",
+    title: "太陽系內外",
     moon: "月球登陸地點",
     mars: "火星登陸地點",
-    solarSystem: "太陽系現在的樣子",
+    solarSystem: "太陽系俯瞰圖",
     exoplanets: "系外行星",
   },
   chart: {

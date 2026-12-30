@@ -148,7 +148,7 @@ export function WeightCalculator() {
                   type="button"
                   aria-pressed={unit === item}
                   onClick={() => changeUnit(item)}
-                  className="h-11 cursor-pointer border px-4 outline-ring not-first:-ml-px hover:bg-secondary focus-visible:z-10 focus-visible:outline-2 aria-pressed:z-10 aria-pressed:border-foreground aria-pressed:font-bold"
+                  className="h-11 cursor-pointer border border-input px-4 outline-ring not-first:-ml-px hover:bg-secondary focus-visible:z-10 focus-visible:outline-2 aria-pressed:z-10 aria-pressed:border-foreground aria-pressed:font-bold"
                 >
                   {t(`weights.units.${item}`)}
                 </button>

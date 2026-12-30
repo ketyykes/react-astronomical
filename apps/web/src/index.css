@@ -39,6 +39,20 @@
   unicode-range: U+0041-005A, U+0061-007A;
 }
 
+/*
+ * 瀏覽器字級放大到手機放不下時：標題的長字換行；表格的時刻與數字不可拆開，改在表格自己的區塊裡左右捲動。
+ * 媒體查詢的 rem 以瀏覽器的預設字級計算，20rem 在一般字級是 320px，最窄的手機也不會套用
+ */
+@media (width < 20rem) {
+  main h1 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  main :has(> table) {
+    overflow-x: auto;
+  }
+}
+
 /* 列印時主題色一律是亮色（見 globals.css），底色再改為白底黑字 */
 @media print {
   @page {

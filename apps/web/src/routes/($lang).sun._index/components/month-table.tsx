@@ -87,7 +87,7 @@ function MonthNavigation({ date }: { date: string }) {
   }
 
   return (
-    <nav aria-label={t("month.navigation")} className="flex print:hidden">
+    <nav aria-label={t("month.navigation")} className="flex max-[20rem]:flex-wrap print:hidden">
       {isSelectableDate(previous) && (
         <Link to={getLink(previous)} preventScrollReset className={LINK_CLASS}>
           <ChevronLeft aria-hidden className="size-4" />

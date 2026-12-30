@@ -61,7 +61,7 @@ function OptionLinks({
       <span aria-hidden className="text-muted-foreground sm:min-w-16 sm:[&:lang(en)]:min-w-28">
         {label}
       </span>
-      <div className="flex">
+      <div className="flex max-[20rem]:flex-wrap">
         {options.map((option) => (
           <Link
             key={option.value}

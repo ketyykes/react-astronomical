@@ -64,16 +64,16 @@ function ProbeItem({ probe, now }: { probe: ProbeStatus; now: Date }) {
           components={{ nasa: <SourceLink href={source} /> }}
         />
       </p>
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 max-[20rem]:grid-cols-1 sm:grid-cols-4">
         <Fact
           label={t("list.earthDistance")}
           note={t(earthRateKmS < 0 ? "list.approaching" : "list.receding", {
             au: formatAu(t, earthDistanceKm, locale),
             rate: formatNumber(Math.abs(earthRateKmS), locale, 1),
           })}
-          className="col-span-2"
+          className="col-span-full sm:col-span-2"
         >
-          <span className="text-2xl whitespace-nowrap">
+          <span className="text-2xl min-[20rem]:whitespace-nowrap">
             <LiveDistance
               km={earthDistanceKm}
               rateKmS={earthRateKmS}

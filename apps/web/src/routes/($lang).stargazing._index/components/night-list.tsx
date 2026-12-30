@@ -74,7 +74,7 @@ function NightRow({
   return (
     <li
       data-testid="stargazing-night"
-      className="grid gap-x-12 gap-y-4 border-b py-6 lg:grid-cols-[19rem_1fr] print:break-inside-avoid"
+      className="grid grid-cols-1 gap-x-12 gap-y-4 border-b py-6 lg:grid-cols-[19rem_1fr] print:break-inside-avoid"
     >
       <div>
         <h3 className="flex flex-wrap items-baseline gap-x-2">

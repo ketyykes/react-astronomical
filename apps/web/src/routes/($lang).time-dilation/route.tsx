@@ -53,7 +53,7 @@ export default function TimeDilation() {
           parent={{ path: "/lab", name: t("common:nav.categories.lab") }}
           current={t("name")}
         />
-        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr]">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t("title")}
           </h1>

@@ -90,7 +90,7 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
         <div className="space-y-3 lg:self-end">
           <Breadcrumbs
             parent={{ path: "/lab", name: t("common:nav.categories.lab") }}

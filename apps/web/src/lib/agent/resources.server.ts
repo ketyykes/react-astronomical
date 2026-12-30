@@ -5,9 +5,11 @@ import { birthday } from "@/lib/agent/resources/birthday.server";
 import { constellations } from "@/lib/agent/resources/constellations.server";
 import { eclipses } from "@/lib/agent/resources/eclipses.server";
 import { events } from "@/lib/agent/resources/events.server";
+import { exoplanets } from "@/lib/agent/resources/exoplanets.server";
 import { fullMoons } from "@/lib/agent/resources/full-moons.server";
 import { history } from "@/lib/agent/resources/history.server";
 import { iss } from "@/lib/agent/resources/iss.server";
+import { landingSites } from "@/lib/agent/resources/landing-sites.server";
 import { launches } from "@/lib/agent/resources/launches.server";
 import { mars } from "@/lib/agent/resources/mars.server";
 import { meteorShowers } from "@/lib/agent/resources/meteor-showers.server";
@@ -37,11 +39,13 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   planets,
   solarSystem,
   asteroids,
+  exoplanets,
   aurora,
   iss,
   launches,
   probes,
   mars,
+  landingSites,
   history,
   birthday,
   constellations,

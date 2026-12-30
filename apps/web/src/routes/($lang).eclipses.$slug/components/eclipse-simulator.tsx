@@ -121,7 +121,7 @@ export function EclipseSimulator({
 
   return (
     <section aria-labelledby={titleId} className="space-y-6 border-t pt-8">
-      <div className="grid gap-x-12 gap-y-3 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-3 lg:grid-cols-[5fr_7fr]">
         <h2 id={titleId} className="text-2xl font-bold">
           {t(`detail.simulation.title.${type}`)}
         </h2>

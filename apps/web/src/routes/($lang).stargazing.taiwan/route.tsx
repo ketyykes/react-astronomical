@@ -54,7 +54,7 @@ export default function StargazingSpots({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
         <div className="space-y-3">
           <Breadcrumbs
             parent={{ path: "/stargazing", name: t("stargazing:name") }}

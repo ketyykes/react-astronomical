@@ -23,14 +23,14 @@ export function ShrunkEarth() {
         <p id={labelId} className="text-sm text-muted-foreground">
           {t("shrunk.label")}
         </p>
-        <div role="group" aria-labelledby={labelId} className="mt-2 flex">
+        <div role="group" aria-labelledby={labelId} className="mt-2 flex max-[20rem]:flex-wrap">
           {MODELS.map((id) => (
             <button
               key={id}
               type="button"
               aria-pressed={model === id}
               onClick={() => setModel(id)}
-              className="h-11 cursor-pointer border px-4 outline-ring not-first:-ml-px hover:bg-secondary focus-visible:z-10 focus-visible:outline-2 aria-pressed:z-10 aria-pressed:border-foreground aria-pressed:font-bold"
+              className="h-11 cursor-pointer border border-input px-4 outline-ring not-first:-ml-px hover:bg-secondary focus-visible:z-10 focus-visible:outline-2 aria-pressed:z-10 aria-pressed:border-foreground aria-pressed:font-bold"
             >
               {t(`shrunk.models.${id}`)}
             </button>
@@ -47,7 +47,7 @@ export function ShrunkEarth() {
         {shrinkNeighbors(meters).map(({ id, from, size, distance }) => (
           <div
             key={id}
-            className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b py-3 sm:grid-cols-[1fr_1fr_1.2fr]"
+            className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b py-3 max-[20rem]:grid-cols-1 sm:grid-cols-[1fr_1fr_1.2fr]"
           >
             <dt className="text-lg font-bold">{t(`shrunk.neighbors.${id}`)}</dt>
             <dd className="text-2xl max-sm:text-right">{formatLength(t, size, locale, 2)}</dd>{" "}

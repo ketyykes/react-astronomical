@@ -43,7 +43,11 @@ export function SunAnswer({ day, city, now }: { day: SunDay; city: City; now: nu
   return (
     <div data-testid="sun-answer" className="space-y-4">
       {/* 換日期或城市時通知螢幕報讀器 */}
-      <dl aria-live="polite" aria-atomic className="grid grid-cols-2 gap-4 tabular-nums">
+      <dl
+        aria-live="polite"
+        aria-atomic
+        className="grid grid-cols-2 gap-4 tabular-nums max-[20rem]:grid-cols-1"
+      >
         {events.map(({ key, time, azimuth }) => (
           <div key={key}>
             <dt className="text-lg">{t(`answer.${key}`)}</dt>

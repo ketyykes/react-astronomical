@@ -79,7 +79,7 @@ export function DilationCalculator({ state }: { state: DilationState }) {
           ))}
         </ul>
       </div>
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
         {mode === "speed" ? (
           <DestinationList trip={trip} getSearch={getSearch} />
         ) : (

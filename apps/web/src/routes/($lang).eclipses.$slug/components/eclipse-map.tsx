@@ -126,13 +126,13 @@ export function EclipseMap({
 
   return (
     <section aria-labelledby={titleId} className="space-y-6 border-t pt-8">
-      <div className="grid gap-x-12 gap-y-3 lg:grid-cols-[5fr_7fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-3 lg:grid-cols-[5fr_7fr]">
         <h2 id={titleId} className="text-2xl font-bold">
           {t("detail.map.title", { kind: kindName })}
         </h2>
         <p className="max-w-prose leading-relaxed text-pretty">{getSummary()}</p>
       </div>
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[7fr_5fr]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[7fr_5fr]">
         <div className="min-w-0 space-y-4">
           <EclipseGlobe
             map={map}

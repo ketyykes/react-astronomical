@@ -10,7 +10,7 @@ import resources from "@/locales/all.server";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, the sky at any time, eclipses, meteor showers, the Moon on any date, every full moon of a year, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
+  "astronomy data for observers in selected cities: tonight's sky, the sky at any time, eclipses, meteor showers, the Moon on any date, every full moon of a year, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, exoplanets, landing sites on the Moon and Mars, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 /** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */
@@ -74,7 +74,7 @@ export const commonInput = z.strictObject({
     .enum(CITIES.map(({ id }) => id))
     .default(DEFAULT_CITY)
     .describe(
-      "Observing city. Local visibility and times are computed for it; launches, probes, mars, asteroids and history list the same things for every city, but their times are still given in local time for it, so always pass the city the user cares about.",
+      "Observing city. Local visibility and times are computed for it; launches, probes, mars, asteroids, exoplanets, landing sites and history list the same things for every city, but their times are still given in local time for it, so always pass the city the user cares about.",
     ),
   lang: z
     .enum(SUPPORTED_LOCALES)

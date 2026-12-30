@@ -70,9 +70,9 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:pt-8">
         <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance break-keep sm:text-5xl sm:leading-tight">
+          <h1 className="text-4xl leading-tight font-bold text-balance min-[20rem]:break-keep sm:text-5xl sm:leading-tight">
             <Trans
               t={t}
               i18nKey="title"
@@ -101,7 +101,7 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
           </p>
         </div>
         <YearChart selection={selection} />
-        <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
+        <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
           <DateField
             date={selection.night.date}
             first={nights[0].date}

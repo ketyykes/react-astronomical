@@ -15,7 +15,7 @@ export function ContentSection({
   return (
     <section
       aria-labelledby={titleId}
-      className="grid gap-x-12 gap-y-6 border-t pt-8 lg:grid-cols-[5fr_7fr]"
+      className="grid grid-cols-1 gap-x-12 gap-y-6 border-t pt-8 lg:grid-cols-[5fr_7fr]"
     >
       {/* 右欄很長時，標題與說明留在畫面上 */}
       <div className="lg:sticky lg:top-8 lg:self-start">

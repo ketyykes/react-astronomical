@@ -60,7 +60,7 @@ export function LandingExplorer({
   return (
     <section
       aria-label={t("explorer")}
-      className="grid gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]"
+      className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]"
     >
       <div>{children}</div>
       <figure ref={figureRef} className="scroll-my-4 lg:row-span-2">

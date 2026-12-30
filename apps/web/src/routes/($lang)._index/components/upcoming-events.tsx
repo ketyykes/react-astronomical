@@ -70,7 +70,7 @@ function EventRow({ event, city }: { event: UpcomingItem; city: City }) {
   return (
     <Link
       to={getCityPath(event.path)}
-      className="group grid grid-cols-[5.5rem_1.75rem_minmax(0,1fr)_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5"
+      className="group grid grid-cols-[5.5rem_1.75rem_minmax(0,1fr)_1rem] items-center gap-x-3 py-4 outline-ring focus-visible:outline-2 sm:grid-cols-[7rem_2.25rem_1fr_1rem] sm:gap-x-5 max-[20rem]:grid-cols-1"
     >
       <span className="whitespace-nowrap">
         <Countdown when={event.when} />{" "}
