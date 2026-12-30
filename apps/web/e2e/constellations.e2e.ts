@@ -77,7 +77,7 @@ test("unknown_constellation_returns_404", async ({ page, request }) => {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   await page.goto("/constellations/xyz?city=london");
-  await page.getByRole("link", { name: "看全部 88 個星座" }).click();
+  await page.getByRole("main").getByRole("link", { name: "星座", exact: true }).click();
   await expect(page).toHaveURL("/constellations?city=london");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("倫敦今晚看得到");
 });
