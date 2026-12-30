@@ -32,26 +32,29 @@ export function LaunchWindows({
         )}
         <p>{t("windows.estimate")}</p>
       </div>
-      <table aria-label={t("windows.table")} className="mt-6 w-full text-left tabular-nums">
-        <thead className="text-xs text-muted-foreground sm:text-sm">
-          <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">
-            <th scope="col">{t("windows.departure")}</th>
-            <th scope="col">{t("windows.arrival")}</th>
-            <th scope="col">{t("windows.flight")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {windows.map(({ date, arrival, flightDays }) => (
-            <tr key={date.toISOString()} className="border-b *:py-3 *:not-last:pr-3">
-              <th scope="row" className="font-bold">
-                {formatMonth(date, locale, "UTC")}
-              </th>
-              <td>{formatMonth(arrival, locale, "UTC")}</td>
-              <td>{t("windows.flightDays", { days: flightDays })}</td>
+      {/* 字級放大到放不下時，只捲動表格 */}
+      <div className="relative mt-6 overflow-x-auto">
+        <table aria-label={t("windows.table")} className="w-full text-left tabular-nums">
+          <thead className="text-xs text-muted-foreground sm:text-sm">
+            <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-3">
+              <th scope="col">{t("windows.departure")}</th>
+              <th scope="col">{t("windows.arrival")}</th>
+              <th scope="col">{t("windows.flight")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {windows.map(({ date, arrival, flightDays }) => (
+              <tr key={date.toISOString()} className="border-b *:py-3 *:not-last:pr-3">
+                <th scope="row" className="font-bold">
+                  {formatMonth(date, locale, "UTC")}
+                </th>
+                <td>{formatMonth(arrival, locale, "UTC")}</td>
+                <td>{t("windows.flightDays", { days: flightDays })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </ContentSection>
   );
 }

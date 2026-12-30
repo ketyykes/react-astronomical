@@ -3,6 +3,12 @@ import { FaqSection } from "@/components/faq-section";
 const PODCAST = "https://www.nasa.gov/podcasts/houston-we-have-a-podcast/mars-is-hard-heres-why/";
 
 const QUESTIONS = {
+  moonSize: {
+    hoax: "https://www.nationalgeographic.com/science/article/100826-science-space-mars-email-two-moons-friday-hoax",
+  },
+  telescope: {
+    nasa: "https://science.nasa.gov/solar-system/skywatching/whats-up-january-2025-skywatching-tips-from-nasa/",
+  },
   visited: {
     robots: "https://science.nasa.gov/mars/facts/",
     record:

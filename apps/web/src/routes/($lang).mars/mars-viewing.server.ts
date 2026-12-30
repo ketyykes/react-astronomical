@@ -1,6 +1,10 @@
 import { AngleFromSun, Body } from "astronomy-engine";
 
 import type { MarsOpposition, MarsStatus } from "@/lib/astronomy/mars.server";
+import { getSinglePlanetNight } from "@/lib/astronomy/planets.server";
+import { getNightStart } from "@/lib/astronomy/tonight.server";
+import type { City } from "@/lib/cities";
+import { getLocalDate } from "@/lib/format-time";
 
 const DAY = 86_400_000;
 // 與太陽的夾角小於這個角度時，火星會被曙暮光蓋過
@@ -25,4 +29,23 @@ export function getMarsViewing(
     return "fair";
   }
   return time.getTime() - now.getTime() < RISING_DAYS * DAY ? "rising" : "fading";
+}
+
+/** 今晚與火星衝那晚的觀看時段；衝離現在還很久時不列，為 null */
+export function getMarsNights(now: Date, opposition: Date, city: City) {
+  const isNear = opposition.getTime() - now.getTime() < RISING_DAYS * DAY;
+  return {
+    tonight: getMarsNight(now, city),
+    opposition: isNear ? getMarsNight(opposition, city) : null,
+  };
+}
+
+export type MarsNight = ReturnType<typeof getMarsNight>;
+
+function getMarsNight(time: Date, city: City) {
+  return {
+    // 入夜當天的當地日期；火星衝在清晨時，屬於前一天晚上
+    date: getLocalDate(getNightStart(time, city), city.timeZone),
+    planet: getSinglePlanetNight("mars", time, city),
+  };
 }

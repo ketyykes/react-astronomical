@@ -60,8 +60,8 @@ test("mars_faq_has_answers_and_sources", async ({ browser, baseURL }) => {
   const page = await context.newPage();
 
   for (const [path, title] of [
-    ["/mars", "上火星的難題"],
-    ["/en/mars", "Why going to Mars is hard"],
+    ["/mars", "常見問題"],
+    ["/en/mars", "Common questions"],
   ]) {
     await page.goto(path);
     const questions = page.getByRole("region", { name: title }).getByRole("heading", { level: 3 });
@@ -293,4 +293,31 @@ test("mars_clock_ticks_silently", async ({ page }) => {
   const first = (await clock.textContent())!;
   await expect(clock).not.toHaveText(first, { timeout: 2000 });
   await expect(spoken).toHaveText(spokenText);
+});
+
+test("mars_page_answers_when_to_look", async ({ page }) => {
+  await page.goto("/mars");
+  const viewing = page.getByRole("region", { name: "什麼時候看火星？" });
+  await expect(viewing).toContainText(/台北今晚.*(看得到火星，\d{2}:\d{2} 最高|看不到火星)/);
+  // 尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
+  const select = page.getByLabel("觀測城市");
+  await expect(async () => {
+    await select.selectOption("taipei");
+    await select.selectOption("tokyo");
+    await expect(page).toHaveURL("/mars?city=tokyo", { timeout: 1_000 });
+  }).toPass();
+  await expect(viewing).toContainText("東京今晚");
+  await expect(viewing.getByRole("link", { name: "行星" })).toHaveAttribute(
+    "href",
+    "/planets?city=tokyo",
+  );
+
+  const missions = page.getByRole("region", { name: "現在誰在火星？" });
+  for (const group of ["正在飛去的", "在地面工作的", "在軌道上的", "2026 年結束的"]) {
+    await expect(missions.getByText(group, { exact: true })).toBeVisible();
+  }
+  for (const link of await missions.getByRole("link").all()) {
+    await expect(link).toHaveAttribute("href", /^https:/);
+  }
+  await expect(page.getByRole("img", { name: /^整顆火星/ })).toBeVisible();
 });
