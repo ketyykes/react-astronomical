@@ -19,9 +19,14 @@ import {
   getLatestNoon,
 } from "@/lib/astronomy/tonight.server";
 import type { City } from "@/lib/cities";
+import { getLocalDate } from "@/lib/format-time";
 
 // 最佳時段的月光影響；none 表示月亮在地平線下或只是細月
 export type MoonInterference = "none" | "mild" | "severe";
+
+/** 三種天空：市中心、郊外、高山暗空 */
+export const SKIES = ["city", "suburb", "dark"] as const;
+export type Sky = (typeof SKIES)[number];
 
 export interface ShowerSample {
   time: Date;
@@ -44,7 +49,9 @@ export interface ShowerNight {
     to: Date;
     // 預估值最高的時刻，以下的顆數與輻射點位置都取自這一刻
     time: Date;
+    // 高山暗空的顆數，和 rates.dark 相同
     rate: number;
+    rates: Record<Sky, number>;
     radiantAltitude: number;
     radiantAzimuth: number;
     interference: MoonInterference;
@@ -79,6 +86,12 @@ const FULL_MOON_MAGNITUDE_LOSS = 2.75;
 const MOON_ILLUMINATION_EXPONENT = 1.5;
 // 月光每多穿過一個大氣質量約減弱 0.15 等，因此月亮高掛時影響幾乎相同，接近地平線才明顯變小
 const MOONLIGHT_EXTINCTION = 0.15;
+
+// 光害損失的極限星等：市中心看得到約 4 等，郊外 5.5 等，高山暗空 6.5 等，依波特爾光害分級
+const SKY_LOSS: Record<Sky, number> = { city: 2.5, suburb: 1, dark: 0 };
+
+// 天空每亮 1 星等，極限星等約損失 0.55 等，所以損失 1 等時天空亮了 10 的 0.4 ÷ 0.55 次方倍
+const BRIGHTNESS_PER_LOSS = 0.4 / 0.55;
 
 // 預估值達到最高值的這個比例以上，就算在最佳時段內
 const BEST_WINDOW_RATIO = 0.8;
@@ -124,6 +137,8 @@ export function findShower(id: string): MeteorShower | null {
 
 interface NightSample extends ShowerSample {
   exactRate: number;
+  // 各種天空的顆數，取整數
+  rates: Record<Sky, number>;
   radiantAzimuth: number;
 }
 
@@ -160,6 +175,12 @@ function getRadiantPosition(shower: MeteorShower, time: Date, observer: Observer
   };
 }
 
+// 兩種光一起照亮天空：先換算成天空的亮度相加，再換算回極限星等的損失
+function addLosses(first: number, second: number): number {
+  const brightness = 10 ** (BRIGHTNESS_PER_LOSS * first) + 10 ** (BRIGHTNESS_PER_LOSS * second) - 1;
+  return Math.log10(brightness) / BRIGHTNESS_PER_LOSS;
+}
+
 // ZHR × sin(輻射點仰角) ÷ r^(6.5 − 極限星等) × 活動衰減。
 // 6.5 是 ZHR 定義所用的理想暗空極限星等，因此指數就是天色造成的星等損失
 function getExpectedRate(
@@ -167,15 +188,17 @@ function getExpectedRate(
   peak: Date,
   sample: Omit<ShowerSample, "rate">,
   moonIllumination: number,
+  sky: Sky = "dark",
 ): number {
   if (sample.radiantAltitude <= 0 || sample.sunAltitude > DARK_SKY_SUN_ALTITUDE) {
     return 0;
   }
-  // 暮光與月光只計較亮的一方
-  const magnitudeLoss = Math.max(
+  // 暮光與月光只計較亮的一方，再加上光害
+  const naturalLoss = Math.max(
     getTwilightLoss(sample.sunAltitude),
     getMoonlightLoss(sample.moonAltitude, moonIllumination),
   );
+  const magnitudeLoss = addLosses(naturalLoss, SKY_LOSS[sky]);
   // 前後一天內以太陽平均速度換算黃經差即可，誤差約 3%
   const longitudeOffset =
     ((sample.time.getTime() - peak.getTime()) / DAY) * (360 / TROPICAL_YEAR_DAYS);
@@ -265,11 +288,17 @@ function sampleNight(
       sunAltitude,
       moonAltitude: getMoonAltitude(time),
     };
-    const exactRate = getExpectedRate(shower, peak, sample, illumination);
+    const getRate = (sky: Sky) => getExpectedRate(shower, peak, sample, illumination, sky);
+    const exactRate = getRate("dark");
     samples.push({
       ...sample,
       rate: Math.round(exactRate),
       exactRate,
+      rates: {
+        city: Math.round(getRate("city")),
+        suburb: Math.round(getRate("suburb")),
+        dark: Math.round(exactRate),
+      },
       radiantAzimuth: radiant.azimuth,
     });
   }
@@ -317,6 +346,7 @@ function getBestWindow(
     to: samples[last].time,
     time: best.time,
     rate: best.rate,
+    rates: best.rates,
     radiantAltitude: best.radiantAltitude,
     radiantAzimuth: best.radiantAzimuth,
     interference: getMoonInterference(samples.slice(first, last + 1), moonIllumination),
@@ -335,17 +365,23 @@ function getCandidateNights(peak: Date, city: City, observer: Observer): Date[] 
   return [noon, getLatestNoon(new Date(adjacent), city)];
 }
 
+// 從 nightStart（當地正午）開始的那一夜
+function evaluateNight(shower: MeteorShower, peak: Date, nightStart: Date, observer: Observer) {
+  const samples = sampleNight(shower, peak, nightStart, observer);
+  const bestIndex = getBestIndex(samples);
+  return { nightStart, samples, bestIndex, best: samples[bestIndex] };
+}
+
 // 離極大最近的觀測夜；有前後兩夜可選時，取最高預估值較高的一夜
 export function getShowerNight(shower: MeteorShower, peak: Date, city: City): ShowerNight {
   const observer = new Observer(city.latitude, city.longitude, 0);
   const [night] = getCandidateNights(peak, city, observer)
-    .map((nightStart) => {
-      const samples = sampleNight(shower, peak, nightStart, observer);
-      const bestIndex = getBestIndex(samples);
-      return { nightStart, samples, bestIndex, best: samples[bestIndex] };
-    })
+    .map((nightStart) => evaluateNight(shower, peak, nightStart, observer))
     .sort((a, b) => b.best.exactRate - a.best.exactRate);
+  return toShowerNight(peak, night);
+}
 
+function toShowerNight(peak: Date, night: ReturnType<typeof evaluateNight>): ShowerNight {
   const { phase_fraction: illumination } = Illumination(Body.Moon, night.best.time);
   return {
     peak,
@@ -383,4 +419,55 @@ export function getUpcomingNights(
     shower,
     ...getUpcomingNight(shower, now, city),
   })).sort((a, b) => a.peak.getTime() - b.peak.getTime());
+}
+
+/** 前後幾晚的比較；nightStart 是當地正午 */
+export type NearbyNight = Pick<ShowerNight, "nightStart" | "best" | "moon">;
+
+/** 最佳的那一夜與前後各 count 夜 */
+export function getNearbyNights(
+  shower: MeteorShower,
+  { peak, nightStart }: Pick<ShowerNight, "peak" | "nightStart">,
+  city: City,
+  count: number,
+): NearbyNight[] {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  return Array.from({ length: 2 * count + 1 }, (_, index) => {
+    // 先移到午夜前後再找當地正午，不受日光節約時間影響
+    const midnight = new Date(nightStart.getTime() + (index - count) * DAY + DAY / 2);
+    const start = getLatestNoon(midnight, city);
+    const night = toShowerNight(peak, evaluateNight(shower, peak, start, observer));
+    return { nightStart: night.nightStart, best: night.best, moon: night.moon };
+  });
+}
+
+/** 從 nightStart 開始的那一夜，活動期間內的流星雨與顆數，由多到少 */
+export function getActiveShowers(
+  nightStart: Date,
+  city: City,
+): { shower: MeteorShower; best: ShowerNight["best"]; moon: ShowerNight["moon"] }[] {
+  const observer = new Observer(city.latitude, city.longitude, 0);
+  const monthDay = getLocalDate(nightStart, city.timeZone).slice(5);
+  const year = nightStart.getUTCFullYear();
+
+  return METEOR_SHOWERS.filter(({ activeFrom, activeTo }) =>
+    // 象限儀座的活動期間跨年
+    activeFrom <= activeTo
+      ? activeFrom <= monthDay && monthDay <= activeTo
+      : monthDay >= activeFrom || monthDay <= activeTo,
+  )
+    .map((shower) => {
+      const [peak] = [year - 1, year, year + 1]
+        .map((value) => getPeakTime(shower, value))
+        .sort(
+          (a, b) =>
+            Math.abs(a.getTime() - nightStart.getTime()) -
+            Math.abs(b.getTime() - nightStart.getTime()),
+        );
+      const night = evaluateNight(shower, peak, nightStart, observer);
+      const { best, moon } = toShowerNight(peak, night);
+      return { shower, best, moon, exactRate: night.best.exactRate };
+    })
+    .sort((a, b) => b.exactRate - a.exactRate)
+    .map(({ shower, best, moon }) => ({ shower, best, moon }));
 }

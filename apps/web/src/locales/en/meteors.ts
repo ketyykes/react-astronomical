@@ -31,23 +31,33 @@ export default {
     outsideWindow: "no moonlight during the best hours",
     mild: "some moonlight interference",
     severe: "strong moonlight interference",
+    short: { none: "None", outsideWindow: "None", mild: "Some", severe: "Strong" },
+  },
+  rate: { about: "about {{count}}", few: "fewer than 1", count: "{{count}}" },
+  tonight: {
+    best: "Tonight is the best night for the <shower>{{name}}</shower>.",
+    good: "You can also see the <shower>{{name}}</shower> tonight, best from {{window}}, with {{rate}} per hour under a dark mountain sky.",
+    few: "Few meteors tonight: the most come from the <shower>{{name}}</shower>, with only {{rate}} per hour even under a dark mountain sky.",
+    active:
+      "No meteor shower is worth waiting for tonight. The <shower>{{name}}</shower> are active but give fewer than 1 per hour.",
+    none: "There is no meteor shower tonight.",
   },
   answer: {
     next: "The next meteor shower is the <shower>{{name}}</shower>, peaking around {{time}} on {{date}} ({{city}} time).",
-    best: "The best time to watch from {{city}} is {{window}}, with about {{rate}} per hour under an ideal dark sky and {{moon}}.",
+    best: "The best time to watch from {{city}} is {{window}}, with {{moon}}. Per hour, expect {{darkRate}} under a dark mountain sky, {{suburbRate}} in the suburbs and {{cityRate}} in a city center.",
     belowHorizon:
       "This shower cannot be seen from {{city}}: its radiant stays below the horizon all night.",
     lowRate: "Fewer than 1 meteor per hour is expected in {{city}}, so it is hard to see.",
     nextVisible:
       "The next shower you can see from {{city}} is the <shower>{{name}}</shower>, best watched from {{window}}.",
-    note: "The peak time is a forecast and may be off by several hours. Counts assume a dark sky without light pollution; you will see far fewer in a city.",
+    note: "The peak time is a forecast and may be off by several hours. Counts are estimates for clear weather: a dark mountain sky shows stars down to magnitude 6.5, the suburbs to about 5.5 and a city center only to about 4.",
     milkyWay: "See which nights the Milky Way is visible",
     clouds: "See tonight's cloud forecast",
   },
   list: {
     title: "Meteor showers in the coming year",
     note: "Dates are the peak date in {{city}}. Hours and counts are the best of the night closest to the peak, estimated for a sky without light pollution.",
-    rate: "about {{rate}} per hour",
+    rate: "about {{rate}} per hour in a dark sky",
     belowHorizon: "Radiant never rises, not visible",
     lowRate: "Fewer than 1 per hour expected",
     illumination: "Moon {{percent}}% lit",
@@ -103,6 +113,16 @@ export default {
       radiantAltitude: "Radiant altitude",
       moonAltitude: "Moon altitude",
       belowHorizon: "Below horizon",
+    },
+    nights: {
+      title: "Which nearby night is best",
+      note: "Each date is the evening the night starts; the best hours can fall after midnight. Counts are hourly estimates for a dark mountain sky and get less reliable further from the peak.",
+      night: "Night of",
+      window: "Best hours",
+      rate: "Per hour",
+      moon: "Moonlight",
+      most: "(most)",
+      none: "Fewer than 1",
     },
     tips: {
       title: "How to watch",

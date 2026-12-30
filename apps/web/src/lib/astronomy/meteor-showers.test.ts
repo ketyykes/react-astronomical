@@ -4,12 +4,15 @@ import { describe, expect, test } from "vite-plus/test";
 import { METEOR_SHOWERS, type MeteorShowerId } from "@/lib/astronomy/meteor-showers";
 import {
   findShower,
+  getActiveShowers,
+  getNearbyNights,
   getNextPeak,
   getPeakTime,
   getShowerNight,
 } from "@/lib/astronomy/meteor-showers.server";
 import { getHorizontalPosition } from "@/lib/astronomy/tonight.server";
 import { type CityId, resolveCity } from "@/lib/cities";
+import { formatTime, getLocalDate } from "@/lib/format-time";
 
 const HOUR = 3_600_000;
 const quadrantids = findShower("quadrantids")!;
@@ -162,5 +165,66 @@ describe("城市觀賞條件", () => {
 
     expect(best).toBeNull();
     expect(moon).toEqual({ illumination: expect.any(Number) });
+  });
+
+  test("rates_depend_on_the_sky", () => {
+    // 新月年份：每差 1 等，顆數差 r 倍
+    const { populationIndex } = findShower("geminids")!;
+    const { rates, rate } = getNight("geminids", 2026).best!;
+    expect(rates.dark).toBe(rate);
+    expect(rates.dark / rates.suburb).toBeCloseTo(populationIndex, 0);
+    expect(rates.dark / rates.city).toBeGreaterThan(populationIndex ** 2.3);
+    expect(rates.dark / rates.city).toBeLessThan(populationIndex ** 2.7);
+
+    // 滿月比郊外的光害亮得多，郊外和暗空差不多；市中心兩種光加在一起，仍然更少
+    const bright = getNight("perseids", 2025).best!;
+    expect(bright.interference).toBe("severe");
+    expect(bright.rates.dark - bright.rates.suburb).toBeLessThanOrEqual(2);
+    expect(bright.rates.city).toBeLessThan(bright.rates.suburb);
+  });
+
+  test("nights_around_the_peak", () => {
+    const taipei = resolveCity("taipei");
+    const night = getNight("quadrantids", 2027);
+    const nights = getNearbyNights(quadrantids, night, taipei, 3);
+    expect(nights.map(({ nightStart }) => getLocalDate(nightStart, "Asia/Taipei"))).toEqual([
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04",
+      "2027-01-05",
+      "2027-01-06",
+    ]);
+    // 極大那晚和原本的計算相同；高峰很短，差一晚就少一半以上
+    expect(nights[3].best).toEqual(night.best);
+    const rates = nights.map(({ best }) => best?.rate ?? 0);
+    expect(rates[2]).toBeLessThan(rates[3] / 2);
+    expect(rates[4]).toBeLessThan(rates[3] / 2);
+
+    // 日光節約時間調整的前後也是當地正午
+    const london = resolveCity("london");
+    const orionids = findShower("orionids")!;
+    const starts = getNearbyNights(orionids, getNight("orionids", 2027, "london"), london, 12);
+    for (const { nightStart } of starts) {
+      expect(formatTime(nightStart, "en", "Europe/London")).toBe("12:00");
+    }
+  });
+
+  test("tonight_adds_active_showers", () => {
+    const taipei = resolveCity("taipei");
+    const getIds = (date: string) =>
+      getActiveShowers(new Date(`${date}T12:00:00+08:00`), taipei).map(({ shower }) => shower.id);
+    // 象限儀座 12 月 28 日到 1 月 12 日
+    expect(getIds("2026-12-27")).toEqual([]);
+    expect(getIds("2026-12-30")).toEqual(["quadrantids"]);
+    expect(getIds("2027-01-12")).toEqual(["quadrantids"]);
+    expect(getIds("2027-01-13")).toEqual([]);
+    expect(getIds("2027-08-13")[0]).toBe("perseids");
+
+    const [peak] = getActiveShowers(new Date("2027-01-03T12:00:00+08:00"), taipei);
+    expect(peak.best).toEqual(getNight("quadrantids", 2027).best);
+    const [early] = getActiveShowers(new Date("2026-12-30T12:00:00+08:00"), taipei);
+    expect(early.best).toBeNull();
   });
 });

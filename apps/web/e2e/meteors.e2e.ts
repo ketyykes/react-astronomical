@@ -16,11 +16,13 @@ test("meteor_list_answers_next_shower", async ({ request, baseURL }) => {
   // 答案隨日期改變，因此只比對句型
   const html = await getHtml(request, "/meteor-showers");
   const text = getText(html);
+  // 第一句話回答今晚
+  expect(text).toMatch(/今晚(就是|也看得到|的流星很少|沒有)[^。]*。/);
   expect(text).toMatch(
     /下一場流星雨是[^，。]+流星雨，極大時刻是 \d{4}年\d{1,2}月\d{1,2}日約 \d{1,2} 時（台北時間）。/,
   );
   expect(text).toMatch(
-    /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*每小時約 \d+ 顆[^。]*月光[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
+    /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*月光[^。]*。每小時的顆數，高山暗空約 \d+ 顆[^。]*市中心[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
   );
   expect(html).toMatch(/<a[^>]*href="\/meteor-showers\/[a-z-]+"[^>]*>[^<]*流星雨<\/a>/);
   expect(html).toMatch(/<a[^>]*href="\/milky-way"[^>]*>看哪一晚看得到銀河<\/a>/);
@@ -48,7 +50,7 @@ test("meteor_list_rows_are_complete", async ({ page }) => {
   for (const row of await rows.all()) {
     await expect(row).toContainText(/流星雨/);
     await expect(row).toContainText(/\d{1,2}月\d{1,2}日/);
-    await expect(row).toContainText(/ZHR \d+ /);
+    await expect(row).not.toContainText("ZHR");
     await expect(row).toContainText(/月光|月面照亮/);
     await expect(row.getByRole("link")).toHaveAttribute(
       "href",
@@ -64,7 +66,7 @@ test("shower_page_answers_when_to_watch", async ({ request, baseURL }) => {
   const html = await getHtml(request, "/meteor-showers/quadrantids");
   const text = getText(html);
   expect(text).toMatch(
-    /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*每小時約 \d+ 顆[^。]*月光[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
+    /台北(最佳觀賞時段是 [^。]*\d{2}:\d{2}[^。]*月光[^。]*。每小時的顆數，高山暗空約 \d+ 顆[^。]*市中心[^。]*|預估每小時不到 1 顆[^。]*|看不到這一場[^。]*)。/,
   );
   expect(text).toMatch(/極大時刻是 \d{4}年1月\d{1,2}日約 \d{1,2} 時（台北時間）。/);
   expect(text).toContain("2003 EH1");
@@ -75,7 +77,7 @@ test("shower_page_answers_when_to_watch", async ({ request, baseURL }) => {
   // 雙子座每年在台北都看得到，因此答案一定有時段、顆數與方位
   const geminids = getText(await getHtml(request, "/meteor-showers/geminids"));
   expect(geminids).toMatch(
-    /台北最佳觀賞時段是 12月\d{1,2}日 \d{2}:\d{2} 到 [^。]*\d{2}:\d{2}，理想暗空下每小時約 \d+ 顆，[^。]*月光[^。]*。\d{2}:\d{2} 左右顆數最多，這時輻射點(在[東西南北]+方|接近頭頂)，仰角約 \d+ 度/,
+    /台北最佳觀賞時段是 12月\d{1,2}日 \d{2}:\d{2} 到 [^。]*\d{2}:\d{2}，[^。]*月光[^。]*。每小時的顆數，高山暗空約 \d+ 顆，郊外約 \d+ 顆，市中心[^。]+。\d{2}:\d{2} 左右顆數最多，這時輻射點(在[東西南北]+方|接近頭頂)，仰角約 \d+ 度/,
   );
 
   // 英仙座的輻射點在雪梨整夜不升起，改列看得到的城市

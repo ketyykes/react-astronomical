@@ -31,21 +31,33 @@ export default {
     outsideWindow: "最佳時段不受月光影響",
     mild: "稍受月光影響",
     severe: "月光影響嚴重",
+    // 表格裡的說法
+    short: { none: "沒有影響", outsideWindow: "沒有影響", mild: "稍受影響", severe: "影響嚴重" },
+  },
+  // 每小時的顆數
+  rate: { about: "約 {{count}} 顆", few: "不到 1 顆", count: "{{count}} 顆" },
+  // 第一句話：今晚有沒有值得看的流星雨
+  tonight: {
+    best: "今晚就是<shower>{{name}}</shower>最好的一晚。",
+    good: "今晚也看得到<shower>{{name}}</shower>，{{window}} 最好，高山暗空每小時{{rate}}。",
+    few: "今晚的流星很少：最多的是<shower>{{name}}</shower>，高山暗空每小時也只有{{rate}}。",
+    active: "今晚沒有值得等的流星雨。<shower>{{name}}</shower>雖然在活動期間，每小時還不到 1 顆。",
+    none: "今晚沒有流星雨。",
   },
   answer: {
     next: "下一場流星雨是<shower>{{name}}</shower>，極大時刻是 {{date}}約 {{hour}} 時（{{city}}時間）。",
-    best: "{{city}}最佳觀賞時段是 {{window}}，理想暗空下每小時約 {{rate}} 顆，{{moon}}。",
+    best: "{{city}}最佳觀賞時段是 {{window}}，{{moon}}。每小時的顆數，高山暗空{{darkRate}}，郊外{{suburbRate}}，市中心{{cityRate}}。",
     belowHorizon: "{{city}}看不到這一場：輻射點整夜在地平線下。",
     lowRate: "{{city}}預估每小時不到 1 顆，很難看到。",
     nextVisible: "{{city}}下一場看得到的是<shower>{{name}}</shower>，最佳觀賞時段是 {{window}}。",
-    note: "極大時刻是預報值，可能有數小時誤差。顆數是沒有光害的理想暗空估計，市區看到的會少很多。",
+    note: "極大時刻是預報值，可能有數小時誤差。顆數是天氣晴朗時的估計：高山暗空看得到 6.5 等的星，郊外 5.5 等，市中心只有 4 等左右。",
     milkyWay: "看哪一晚看得到銀河",
     clouds: "看今晚的雲量預報",
   },
   list: {
     title: "接下來一年的流星雨",
     note: "日期是{{city}}當地的極大日期。時段與顆數是離極大最近那一夜的最佳值，以沒有光害的暗空估計。",
-    rate: "每小時約 {{rate}} 顆",
+    rate: "暗空每小時約 {{rate}} 顆",
     belowHorizon: "輻射點整夜在地平線下，看不到",
     lowRate: "預估每小時不到 1 顆",
     illumination: "月面照亮 {{percent}}%",
@@ -99,6 +111,16 @@ export default {
       radiantAltitude: "輻射點仰角",
       moonAltitude: "月亮仰角",
       belowHorizon: "地平線下",
+    },
+    nights: {
+      title: "前後幾晚哪一晚好",
+      note: "日期是那天晚上開始，最佳時段可能在隔天凌晨；顆數是高山暗空每小時的估計。離極大愈遠，估計愈不準。",
+      night: "哪一晚",
+      window: "最佳時段",
+      rate: "每小時",
+      moon: "月光",
+      most: "最多",
+      none: "不到 1 顆",
     },
     tips: {
       title: "怎麼看",

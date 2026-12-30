@@ -3,6 +3,7 @@ import { Body, Illumination, MoonPhase } from "astronomy-engine";
 import { METEOR_SHOWERS, type MeteorShower } from "@/lib/astronomy/meteor-showers";
 import {
   getFollowingPeak,
+  getNearbyNights,
   getShowerNight,
   getUpcomingNight,
   SAMPLE_INTERVAL,
@@ -14,6 +15,8 @@ import { CITIES, type City, type CityId } from "@/lib/cities";
 const HOUR = 3_600_000;
 const FORECAST_YEARS = 5;
 const MAX_ELSEWHERE_CITIES = 4;
+// 極大前後各列幾晚
+const NEARBY_NIGHTS = 3;
 
 /** 當夜的一個整點 */
 export interface ShowerHour {
@@ -106,6 +109,8 @@ export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
     isRadiantNeverUp,
     hours: getHours(night),
     moonlit: getMoonlitPeriods(samples),
+    // 整夜看不到時不必比較
+    nights: best ? getNearbyNights(shower, night, city, NEARBY_NIGHTS) : [],
     elsewhere: best ? [] : getElsewhere(shower, peak),
     forecasts: getForecasts(shower, peak),
     previous: METEOR_SHOWERS[(index - 1 + count) % count].id,

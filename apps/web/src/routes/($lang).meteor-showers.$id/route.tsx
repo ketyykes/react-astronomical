@@ -16,6 +16,7 @@ import "@/locales/texts/cities";
 import "@/locales/texts/meteors";
 
 import type { Route } from "./+types/route";
+import { NearbyNights } from "./components/nearby-nights";
 import { PeakForecasts } from "./components/peak-forecasts";
 import { RateChart } from "./components/rate-chart";
 import { ShowerAnswer } from "./components/shower-answer";
@@ -94,6 +95,7 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
         </div>
       </div>
       <RateChart details={details} city={city} />
+      {details.nights.length > 0 && <NearbyNights nights={details.nights} city={city} />}
       <WatchingTips />
       <ShowerFactList shower={details.shower} />
       <PeakForecasts forecasts={details.forecasts} city={city} />

@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
-import type { ShowerNight } from "@/lib/astronomy/meteor-showers.server";
+import type { ShowerNight, Sky } from "@/lib/astronomy/meteor-showers.server";
 import { formatDate, formatTime } from "@/lib/format-time";
 
 const HOUR = 3_600_000;
@@ -41,6 +41,16 @@ export function getMoonKey(
   return interference;
 }
 
+/** 三種天空每小時約幾顆的文字；不到 1 顆時不寫 0 */
+export function getSkyRates(t: TFunction<"meteors">, rates: Record<Sky, number>) {
+  const getCount = (count: number) => (count === 0 ? t("rate.few") : t("rate.about", { count }));
+  return {
+    darkRate: getCount(rates.dark),
+    suburbRate: getCount(rates.suburb),
+    cityRate: getCount(rates.city),
+  };
+}
+
 /** 說明所選城市何時看得到、大約幾顆，看不到時說明原因；每句都可單獨引用 */
 export function getViewingText(
   t: TFunction<"meteors">,
@@ -53,7 +63,7 @@ export function getViewingText(
     return t("answer.best", {
       city: cityName,
       window: formatWindow(t, best, locale, timeZone),
-      rate: best.rate,
+      ...getSkyRates(t, best.rates),
       moon: t(`moon.${getMoonKey(best.interference, moon.illumination)}`),
     });
   }
