@@ -24,7 +24,6 @@ import { MonthTimes } from "./components/month-times";
 import { MoonAnswer } from "./components/moon-answer";
 import { MoonFaq } from "./components/moon-faq";
 import { MoonFigure } from "./components/moon-figure";
-import { MoonNeighbors } from "./components/moon-neighbors";
 import { MoonSources } from "./components/moon-sources";
 import { QuarterTable } from "./components/quarter-table";
 import { getMoonPage } from "./moon-page.server";
@@ -65,7 +64,8 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 export default function Moon({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["moon", "cities", "moon-landings"]);
   const { locale } = useLocale();
-  const { city, today, tonight, night, current, quarters, calendar, years, monthName } = loaderData;
+  const { city, today, tonight, night, neighbors, current, quarters, calendar, years, monthName } =
+    loaderData;
   const getCityPath = useCityPath();
   const [date, setDate] = useDateParam(night.date, tonight, DATE_RESETS);
 
@@ -106,14 +106,16 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
             onChange={setDate}
           />
           <MoonAnswer page={loaderData} />
-          <MoonNeighbors page={loaderData} />
           <div className="flex flex-col items-start">
-            <Link
-              to={getCityPath(current ? "/sky" : `/sky?date=${night.date}`)}
-              className={LINK_CLASS}
-            >
-              {t("sky")}
-            </Link>
+            {/* 月亮旁邊有行星或亮星時，上面已經連到那一刻的星圖 */}
+            {!neighbors?.length && (
+              <Link
+                to={getCityPath(current ? "/sky" : `/sky?date=${night.date}`)}
+                className={LINK_CLASS}
+              >
+                {t("sky")}
+              </Link>
+            )}
             <Link to={getCityPath("/moon-landings")} className={LINK_CLASS}>
               {t("moon-landings:link")}
             </Link>

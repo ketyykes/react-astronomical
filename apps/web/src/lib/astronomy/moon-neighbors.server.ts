@@ -63,8 +63,8 @@ const STARS = starData.namedStars.flatMap(([id, ra, dec]) =>
 export const MAX_NEIGHBOR_SEPARATION = 10;
 /** 清單只列比較近的 */
 export const MAX_APPROACH_SEPARATION = 8;
-/** 首頁預告、整年天象與行事曆只列特別近的，才不會擠掉其他天象 */
-export const MAX_EVENT_SEPARATION = 3;
+// 首頁預告、整年天象與行事曆只列特別近的，才不會擠掉其他天象
+const MAX_EVENT_SEPARATION = 3;
 // 月亮很亮，低一點也看得到
 const MIN_MOON_ALTITUDE = 5;
 // 從地面看和從地心看，最多差 1 度
@@ -220,4 +220,11 @@ export function getMoonApproaches(
       },
     ];
   });
+}
+
+/** 值得列進天象清單的：特別近，而且不是水星。水星很低，常常只看得到幾分鐘 */
+export function getNotableApproaches(from: Date, to: Date, city: City): MoonApproach[] {
+  return getMoonApproaches(from, to, city, MAX_EVENT_SEPARATION).filter(
+    ({ planet }) => planet !== "mercury",
+  );
 }

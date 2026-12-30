@@ -25,19 +25,19 @@ export default {
         "Tonight's sunset, darkness and sunrise, the Moon phase and the planets you can see.",
       sky: "The sky at a given moment: how dark it is, whether the Moon is up, and the planets, bright stars and constellations above the horizon, with altitude and direction. Terrain, light pollution and weather are not included.",
       events:
-        "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions.",
+        "The next events you can see, in time order: eclipses, meteor showers, full moons, planet conjunctions, the Moon passing a planet, and Mars, Jupiter and Saturn oppositions.",
       eclipses:
         "The next solar and lunar eclipse you can see, plus what the city sees of every eclipse in the next 10 years.",
       "meteor-showers":
         "The next peak of 13 major meteor showers, with the best viewing hours, meteors per hour and moonlight.",
-      moon: "When the Moon is up on any night: phase, illumination, Chinese lunar date, moonrise and moonset, plus the Moon right now, the next principal phases, and a calendar for one month. Terrain and weather are not included.",
+      moon: "When the Moon is up on any night: phase, illumination, Chinese lunar date, moonrise and moonset, and the planets and bright stars beside it, plus the Moon right now, the next principal phases, and a calendar for one month. Terrain and weather are not included.",
       "full-moons":
         "Every full and new moon of one year from 2026 to 2050, with time, lunar date and distance, and with supermoons, blue moons, the largest and smallest full moon, the Mid-Autumn Festival and eclipses marked.",
       sun: "Sunrise, sunset, day length, twilight, golden hour and blue hour on any date, with the direction of the rising and setting Sun. Times are rounded to the nearest minute and do not account for terrain or elevation.",
       "sun-spots":
         "When the Sun can be seen from 23 sunrise and sunset spots in Taiwan on any date, accounting for the mountains in front and the height of the viewpoint but not the weather. Use spot for a single place; there is no city parameter.",
       planets:
-        "When and where to see each of the seven planets tonight, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them.",
+        "When and where to see each of the seven planets tonight or on any other night, with altitude, brightness and equipment, plus oppositions, elongations and conjunctions in the next 12 months and whether you can see them, and the next nights when the Moon passes a planet.",
       "solar-system":
         "Where the eight planets are around the Sun on any day from 1900 to 2100, with their distances from the Sun and Earth and the light time.",
       asteroids:
@@ -111,7 +111,7 @@ export default {
     title: "Calendar",
     note: "For seeing sky events in the calendar on your phone or computer.",
     description:
-      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons, planet conjunctions, and Mars, Jupiter and Saturn oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
+      "In your calendar app, choose to subscribe by URL and paste the address below. It lists a year of eclipses, meteor showers, full moons, planet conjunctions, the Moon passing a planet, and Mars, Jupiter and Saturn oppositions for the city and keeps itself up to date. Change city and lang in the address for another city or language. The city codes are the same as for the API above, but the calendar falls back to Taipei for a wrong code, whereas the API returns 400.",
     url: "Subscription URL",
   },
   widgets: {

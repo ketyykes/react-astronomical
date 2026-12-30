@@ -9,11 +9,7 @@ import {
   getShowerNight,
   type ShowerNight,
 } from "@/lib/astronomy/meteor-showers.server";
-import {
-  getMoonApproaches,
-  MAX_EVENT_SEPARATION,
-  type MoonApproach,
-} from "@/lib/astronomy/moon-neighbors.server";
+import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { getMoonYear } from "@/lib/astronomy/moon-year.server";
 import {
   getPlanetEvents,
@@ -188,7 +184,7 @@ function getPlanetYearEvents(from: Date, to: Date, city: City) {
 }
 
 function getMoonApproachEvents(from: Date, to: Date, city: City) {
-  return getMoonApproaches(from, to, city, MAX_EVENT_SEPARATION).map(
+  return getNotableApproaches(from, to, city).map(
     ({ planet, date, time, separation, isHidden }) => ({
       type: "moonApproach" as const,
       id: `moon-${planet}-${date}`,

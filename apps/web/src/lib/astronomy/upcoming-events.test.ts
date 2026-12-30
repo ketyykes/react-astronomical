@@ -196,8 +196,8 @@ describe("天象時間表", () => {
     expect(year.length).toBeGreaterThanOrEqual(8);
     expect(year.map(({ date }) => date).slice(0, 3)).toEqual([
       "2027-01-24",
-      "2027-02-08",
       "2027-03-05",
+      "2027-03-19",
     ]);
     // 首頁、行事曆與整年天象是同一批
     const until = new Date("2028-01-01T00:00:00+08:00");

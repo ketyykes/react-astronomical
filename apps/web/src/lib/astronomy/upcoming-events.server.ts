@@ -13,11 +13,7 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
-import {
-  getMoonApproaches,
-  MAX_EVENT_SEPARATION,
-  type MoonApproach,
-} from "@/lib/astronomy/moon-neighbors.server";
+import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   type ConjunctionRecord,
@@ -278,7 +274,7 @@ function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
 
 // after 至 to 之間，月亮特別靠近行星的時刻
 function getMoonApproachEvents(after: Date, to: Date, city: City): SkyEvent[] {
-  return getMoonApproaches(after, to, city, MAX_EVENT_SEPARATION).map(
+  return getNotableApproaches(after, to, city).map(
     ({ planet, date, time, separation, isHidden }) => ({
       type: "moonApproach",
       id: `moon-${planet}-${date}`,

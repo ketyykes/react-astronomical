@@ -85,7 +85,7 @@ export const events = defineResource({
               "moonApproach",
             ])
             .describe(
-              "opposition covers only Jupiter and Saturn; Mars is marsOpposition. moonApproach is the Moon within 3 degrees of a naked-eye planet, seen from the city",
+              "opposition covers only Jupiter and Saturn; Mars is marsOpposition. moonApproach is the Moon within 3 degrees of Venus, Mars, Jupiter or Saturn, seen from the city",
             ),
           name: z.string(),
           peakTime: timeSchema.describe(
