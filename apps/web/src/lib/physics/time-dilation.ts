@@ -35,6 +35,23 @@ export function getTrip(
   return { earthYears, travelerYears: earthYears / getLorentzFactor(beta) };
 }
 
+// 1g（9.80665 m/s²）換成光年與年的單位；兩者相乘後，光速為 1
+const ONE_G = 1.0323;
+
+/**
+ * 前半段以 1g 加速、後半段以 1g 減速並停在目的地的單程時間，相對論火箭的公式：
+ * https://math.ucr.edu/home/baez/physics/Relativity/SR/Rocket/rocket.html
+ */
+export function getAcceleratedTrip(lightYears: number): {
+  earthYears: number;
+  travelerYears: number;
+} {
+  return {
+    earthYears: 2 * Math.sqrt((lightYears / 2) ** 2 + lightYears / ONE_G),
+    travelerYears: (2 / ONE_G) * Math.acosh((ONE_G * lightYears) / 2 + 1),
+  };
+}
+
 // 遠處經過時間 ÷ 當地經過時間 = 1/√(1 − 1/r)
 export function getGravityFactor(radius: number): number {
   return Math.sqrt(radius / (radius - 1));

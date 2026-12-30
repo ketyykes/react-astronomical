@@ -47,7 +47,7 @@ export function formatLightYears(t: T, lightYears: number, locale: Locale): stri
   return t("units.lightYears", { value });
 }
 
-function formatYears(t: T, years: number, locale: Locale): string {
+export function formatYears(t: T, years: number, locale: Locale): string {
   if (years === Infinity) {
     return t("calculator.never");
   }

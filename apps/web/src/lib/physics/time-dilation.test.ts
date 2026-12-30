@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { getGravityFactor, getLorentzFactor, getTrip, parseDilationParams } from "./time-dilation";
+import {
+  getAcceleratedTrip,
+  getGravityFactor,
+  getLorentzFactor,
+  getTrip,
+  parseDilationParams,
+} from "./time-dilation";
 
 const DEFAULTS = { mode: "speed", beta: 0.9, trip: "proxima-centauri", radius: 1.5 };
 const parse = (query: string) => parseDilationParams(new URLSearchParams(query));
@@ -68,4 +74,14 @@ describe("time dilation", () => {
       expect(parse(query), query).toEqual(DEFAULTS);
     }
   });
+});
+
+test("accelerated_trip_matches_published_table", () => {
+  // Baez 的表：4.3、27、30,000、2,000,000 光年，停在目的地時船上經過 3.6、6.6、20、28 年
+  expect(getAcceleratedTrip(4.3).travelerYears).toBeCloseTo(3.6, 1);
+  expect(getAcceleratedTrip(27).travelerYears).toBeCloseTo(6.6, 1);
+  expect(Math.round(getAcceleratedTrip(30_000).travelerYears)).toBe(20);
+  expect(Math.round(getAcceleratedTrip(2_000_000).travelerYears)).toBe(28);
+  // 距離很遠時，大部分時間接近光速，地球上的時間只比光多約 2 年
+  expect(getAcceleratedTrip(26_700).earthYears).toBeCloseTo(26_701.9, 1);
 });

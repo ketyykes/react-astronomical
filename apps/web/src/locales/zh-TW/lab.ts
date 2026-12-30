@@ -6,6 +6,7 @@ export default {
   },
   title: "宇宙實驗室",
   intro: "有些事沒辦法親身體驗，但算得出來。這裡的畫面和數字，都用物理公式和天文資料計算。",
+  adjacent: { label: "其他實驗", previous: "上一個實驗", next: "下一個實驗" },
   experiments: {
     "black-hole": {
       name: "黑洞",

@@ -1,7 +1,5 @@
-import { Button } from "@react-astronomical/ui/components/button";
 import { Checkbox } from "@react-astronomical/ui/components/checkbox";
 import { Label } from "@react-astronomical/ui/components/label";
-import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -71,9 +69,10 @@ export function BlackHoleView() {
     <div className="space-y-8">
       <SpinningFigure
         orbit={view}
-        isSpinning={isSpinning === true}
+        isSpinning={isSpinning}
         isLive={isLive}
         onLiveChange={setIsLive}
+        onToggleSpin={() => setIsSpinning(isSpinning === false)}
         onTurn={(yaw, pitch) => setView((current) => turnView(current, yaw, pitch))}
       />
       <div className="space-y-6">
@@ -117,7 +116,7 @@ export function BlackHoleView() {
             </p>
           ))}
         </div>
-        <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-4 border-t pt-6">
+        <div className="border-t pt-6">
           <div className="max-w-prose space-y-2">
             {isLive !== false && (
               <Label data-md-skip className="min-h-6 gap-3 text-base noscript:hidden">
@@ -138,16 +137,6 @@ export function BlackHoleView() {
               {t("view.doppler.reason")}
             </p>
           </div>
-          {isLive !== false && (
-            <Button
-              variant="outline"
-              onClick={() => setIsSpinning(isSpinning === false)}
-              className="h-11 gap-2 rounded-sm px-4 text-base max-sm:w-full noscript:hidden"
-            >
-              {isSpinning === false ? <Play aria-hidden /> : <Pause aria-hidden />}
-              {t(isSpinning === false ? "view.play" : "view.pause")}
-            </Button>
-          )}
         </div>
       </div>
     </div>

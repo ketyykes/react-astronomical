@@ -57,3 +57,42 @@ test("lab_navigation_covers_experiments", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("宇宙實驗室");
   await expect(page).toHaveURL("/lab");
 });
+
+test("experiments_link_to_next", async ({ page }) => {
+  // 頭尾相接：一直按下一個，會走完六個實驗並回到第一個
+  await page.goto("/black-hole");
+  for (const path of ["wormhole", "time-dilation", "gravity", "scale", "birthday", "black-hole"]) {
+    const next = page
+      .getByRole("navigation", { name: "其他實驗" })
+      .getByRole("link", { name: /^下一個實驗/ });
+    // 網址先換、畫面後換，等連結換好才點
+    await expect(next).toHaveAttribute("href", `/${path}`);
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+  }
+  await page.goto("/en/wormhole");
+  await expect(page.getByRole("link", { name: "Previous experiment Black hole" })).toHaveAttribute(
+    "href",
+    "/en/black-hole",
+  );
+});
+
+test("main_action_is_in_first_view", async ({ page }) => {
+  for (const [width, height] of [
+    // 扣掉瀏覽器工具列後的常見手機高度
+    [390, 664],
+    [1280, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const [path, name] of [
+      ["/wormhole", "穿越蟲洞"],
+      ["/en/wormhole", "Travel through"],
+      ["/black-hole", "暫停旋轉"],
+      ["/en/black-hole", "Pause"],
+    ]) {
+      await page.goto(path);
+      const button = page.getByRole("button", { name });
+      await expect(button, path).toBeInViewport({ ratio: 1 });
+    }
+  }
+});

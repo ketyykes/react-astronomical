@@ -10,6 +10,11 @@ export default {
   title: "Lab",
   intro:
     "Some things you can't experience for yourself, but you can calculate them. The images and numbers here all come from physics and astronomical data.",
+  adjacent: {
+    label: "Other experiments",
+    previous: "Previous experiment",
+    next: "Next experiment",
+  },
   experiments: {
     "black-hole": {
       name: "Black hole",

@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ExperimentLinks } from "@/components/experiment-links";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
@@ -56,6 +57,7 @@ export default function Gravity() {
       <WeightCalculator />
       <GravityFaq />
       <GravityMethod />
+      <ExperimentLinks current="gravity" />
     </div>
   );
 }

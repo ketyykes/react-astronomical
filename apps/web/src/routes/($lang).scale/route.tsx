@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ExperimentLinks } from "@/components/experiment-links";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/physics/cosmic-scale";
@@ -92,6 +93,7 @@ export default function Scale() {
       <ShrunkEarth />
       <ScaleList index={zoom.index} onPick={pickFromList} />
       <ScaleFaq />
+      <ExperimentLinks current="scale" />
     </div>
   );
 }

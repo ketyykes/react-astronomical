@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ExperimentLinks } from "@/components/experiment-links";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
@@ -10,6 +11,7 @@ import resources from "@/locales";
 import "@/locales/texts/time-dilation";
 
 import type { Route } from "./+types/route";
+import { AcceleratedTrips } from "./components/accelerated-trips";
 import { DilationCalculator } from "./components/dilation-calculator";
 import { DilationFaq } from "./components/dilation-faq";
 import { DilationMethod } from "./components/dilation-method";
@@ -78,9 +80,11 @@ export default function TimeDilation() {
         </div>
       </div>
       <DilationCalculator state={state} />
+      <AcceleratedTrips />
       <SatelliteClocks />
       <DilationFaq />
       <DilationMethod />
+      <ExperimentLinks current="time-dilation" />
     </div>
   );
 }
