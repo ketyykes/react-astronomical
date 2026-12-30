@@ -40,7 +40,7 @@ export default {
   photo: {
     alt: "The whole of Mars: orange ground, a white cap at the north pole, and the long gash of Valles Marineris below the middle",
     caption:
-      "A mosaic of Viking images. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: NASA/JPL/USGS",
+      "A mosaic of Viking images with enhanced color contrast. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: <source>NASA/JPL/USGS</source>",
   },
   scale: {
     label:
@@ -56,9 +56,13 @@ export default {
     viewing: {
       rising:
         "Yes, now is a good time to see Mars. It outshines almost every star and will keep getting brighter until around its opposition on <date>{{date}}</date>.",
+      peak: "Now is the time to see Mars. Opposition was only recently, so it is bright and easy to find, and it will stay that way for a few weeks.",
       fading:
         "Now is still a good time to see Mars, but don't wait too long. Opposition has passed, and although Mars still outshines almost every star, it is getting dimmer.",
       fair: "You can see Mars now, but this is not its best. It looks like an ordinary bright star and will be much brighter around its opposition on <date>{{date}}</date>.",
+      brief:
+        "This is not a good time to see Mars. It is close to the Sun and only visible for a short while just after dusk or before dawn, low in the sky. The next best time is around its opposition on <date>{{date}}</date>.",
+      low: "You can't see Mars from {{city}} at the moment, because it stays too low after dark. The next best time is around its opposition on <date>{{date}}</date>.",
       hidden:
         "Now is not a good time to see Mars. It is too close to the Sun in the sky and gets lost in twilight. The next best time is around its opposition on <date>{{date}}</date>.",
     },
@@ -69,19 +73,18 @@ export default {
     constellation: "Constellation",
     tonight: {
       visible:
-        "In {{city}} tonight you can see Mars from {{window}}. It is highest at {{time}}, {{position}}.",
-      hidden:
-        "You can't see Mars from {{city}} tonight: after dark it stays too low or too close to the Sun.",
+        "Tonight you can see Mars from {{city}} during this time: {{window}}. It is highest at {{time}}, {{position}}.",
+      over: "Tonight's time for seeing Mars from {{city}} has passed ({{window}}). Try around the same time tomorrow night.",
     },
     opposition: {
       visible:
-        "On the night of opposition, {{date}}, you can see it in {{city}} from {{window}}. It is highest at {{time}}, {{position}}.",
+        "On the night of opposition, {{date}}, you can see it from {{city}} from {{window}}. It is highest at {{time}}, {{position}}.",
       hidden: "On the night of opposition, {{date}}, it stays too low to see from {{city}}.",
     },
-    brighterThanSirius:
-      "It will outshine Sirius, the brightest star in the night sky. It also looks good for a month before and after, so any clear night will do.",
+    brighterThanSirius: "It will outshine Sirius, the brightest star in the night sky.",
     fainterThanSirius:
-      "It will be only slightly fainter than Sirius, the brightest star in the night sky. It also looks good for a month before and after, so any clear night will do.",
+      "It will be only slightly fainter than Sirius, the brightest star in the night sky.",
+    anyNight: "It also looks good for a month before and after, so any clear night will do.",
     direction: "about {{altitude}}° up in the {{direction}}",
     overhead: "almost overhead",
     links:
@@ -121,7 +124,7 @@ export default {
     note: "Checked on December 30, 2026.",
     enroute: {
       title: "On the way",
-      text: "Japan's <mmx>Martian Moons eXploration (MMX) launched on October 20, 2026</mmx>. It arrives in summer 2027 to collect samples from the moon Phobos and return them to Earth in 2031. NASA's two <escapade>ESCAPADE spacecraft enter Mars orbit on September 7 and 9, 2027</escapade>, to study how the solar wind strips away the atmosphere.",
+      text: "Japan's <mmx>Martian Moons eXploration (MMX) launched on October 20, 2026</mmx>. It <mmxPlan>arrives in August 2027</mmxPlan> to collect samples from the moon Phobos and <mmxReturn>return them to Earth in 2031</mmxReturn>. NASA's two <escapade>ESCAPADE spacecraft enter Mars orbit on September 7 and 9, 2027</escapade>, to study how the solar wind strips away the atmosphere.",
     },
     surface: {
       title: "On the ground",
@@ -129,7 +132,7 @@ export default {
     },
     orbit: {
       title: "In orbit",
-      text: "NASA's <mro>Mars Reconnaissance Orbiter</mro>, Europe's <express>Mars Express</express> and <tgo>Trace Gas Orbiter</tgo>, and the UAE's <hope>Hope</hope>. We found no recent official news of China's Tianwen-1; <tianwen>amateur radio stations still received its signal in March 2026</tianwen>.",
+      text: "NASA's <mro>Mars Reconnaissance Orbiter</mro>, Europe's <express>Mars Express</express> and <tgo>Trace Gas Orbiter</tgo>, and the UAE's <hope>Hope</hope>. We found no recent official news of China's Tianwen-1; amateur radio stations <tianwen>picked up what looked like a safe mode signal in August 2026, followed by normal telemetry</tianwen>.",
     },
     ended: {
       title: "Ended in 2026",

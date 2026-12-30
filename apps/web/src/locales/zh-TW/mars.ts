@@ -6,7 +6,7 @@ export default {
   meta: {
     title: "火星現在多遠？下一次火星衝與出發窗口",
     description:
-      "火星此刻離地球多遠、訊號要走多久、現在適不適合看，接下來五次火星衝的日期與亮度，下一次適合出發去火星的時間，以及輻射、降落與返程等上火星的難題。",
+      "火星此刻離地球多遠、你的城市今晚幾點看得到，接下來五次火星衝的日期與亮度，下一次適合出發去火星的時間，以及輻射、降落與返程等上火星的難題。",
   },
   name: "火星",
   title: "去火星",
@@ -39,7 +39,8 @@ export default {
   },
   photo: {
     alt: "整顆火星：橘紅色的地面、北極的白色極冠，中間偏下一道長長的水手號峽谷",
-    caption: "由維京號拍的照片拼成。白色是北極的極冠，下方的長痕是水手號峽谷。影像：NASA/JPL/USGS",
+    caption:
+      "由維京號拍的照片拼成，顏色對比經過加強。白色是北極的極冠，下方的長痕是水手號峽谷。影像：<source>NASA/JPL/USGS</source>",
   },
   scale: {
     label:
@@ -55,9 +56,13 @@ export default {
     viewing: {
       rising:
         "現在適合看火星。它比絕大多數恆星都亮，而且會愈來愈亮，直到 <date>{{date}}</date>的火星衝前後。",
+      peak: "現在正是看火星的時候。火星衝剛過不久，它又亮又容易找，接下來幾週都很好看。",
       fading:
         "現在還適合看火星，但要把握時間。火星衝已經過了，它仍比絕大多數恆星都亮，之後會愈來愈暗。",
       fair: "現在看得到火星，但不是最好的時候。它只像一顆普通的亮星，等到 <date>{{date}}</date>的火星衝前後會亮得多。",
+      brief:
+        "現在不是看火星的好時候。它離太陽很近，只有天剛黑或天亮前的一小段時間看得到，而且很低；下一次最適合看的時候是 <date>{{date}}</date>的火星衝前後。",
+      low: "現在在{{city}}看不到火星，它天黑以後整晚都太低；下一次最適合看的時候是 <date>{{date}}</date>的火星衝前後。",
       hidden:
         "現在不適合看火星。它在天空中離太陽太近，會被曙光或暮光蓋過；下一次最適合看的時候是 <date>{{date}}</date>的火星衝前後。",
     },
@@ -66,18 +71,20 @@ export default {
     diameter: "視直徑",
     diameterNote: "約是滿月的 1/{{ratio}}",
     constellation: "所在星座",
-    // {{window}} 是不含日期的時段，用 sky 的 nightWindows
+    // {{window}} 是含日期的時段，用 sky 的 windows
     tonight: {
-      visible: "{{city}}今晚 {{window}} 看得到火星，{{time}} 最高，{{position}}。",
-      hidden: "{{city}}今晚看不到火星：天黑以後它整晚都太低，或離太陽太近。",
+      visible: "{{city}}今晚看得到火星的時段是 {{window}}，{{time}} 最高，{{position}}。",
+      over: "{{city}}今晚看得到火星的時段是 {{window}}，已經過了；明晚在差不多的時間再看。",
     },
+    // {{window}} 是不含日期的時段，用 sky 的 nightWindows
     opposition: {
       visible:
-        "火星衝那天是 {{date}}晚上，{{city}} {{window}} 看得到，{{time}} 最高，{{position}}。",
-      hidden: "火星衝那天是 {{date}}晚上，但它在{{city}}整晚都太低，看不到。",
+        "火星衝的那一晚是 {{date}}晚上。在{{city}}，{{window}} 看得到，{{time}} 最高，{{position}}。",
+      hidden: "火星衝的那一晚是 {{date}}晚上，但它在{{city}}整晚都太低，看不到。",
     },
-    brighterThanSirius: "那時它比全天最亮的恆星天狼星還亮。前後一個月都很好看，不必非挑那一晚。",
-    fainterThanSirius: "那時它只比全天最亮的恆星天狼星暗一點。前後一個月都很好看，不必非挑那一晚。",
+    brighterThanSirius: "那時它比全天最亮的恆星天狼星還亮。",
+    fainterThanSirius: "那時它只比全天最亮的恆星天狼星暗一點。",
+    anyNight: "前後一個月都很好看，不必非挑那一晚。",
     direction: "在{{direction}}方，仰角約 {{altitude}} 度",
     overhead: "幾乎在頭頂",
     links: "其他日期幾點看得到，可以查<planets>行星</planets>。這裡沒有算進雲量。",
@@ -112,22 +119,22 @@ export default {
   },
   missions: {
     title: "現在誰在火星？",
-    note: "2026 年 12 月 30 日查證。",
+    note: "2026年12月30日查證。",
     enroute: {
       title: "正在飛去的",
-      text: "日本的<mmx>火星衛星探測計畫（MMX）在 2026 年 10 月 20 日發射</mmx>，2027 年夏季抵達，要到火衛一採樣，2031 年送回地球。美國的兩艘<escapade>ESCAPADE 在 2027 年 9 月 7 日和 9 日進入火星軌道</escapade>，研究太陽風怎麼剝走火星的大氣。",
+      text: "日本的<mmx>火星衛星探測計畫（MMX）在 2026年10月20日發射</mmx>，<mmxPlan>2027年8月抵達</mmxPlan>，要到火衛一採樣，<mmxReturn>2031 年送回地球</mmxReturn>。美國的兩艘<escapade>ESCAPADE 在 2027年9月7日和 9 日進入火星軌道</escapade>，研究太陽風怎麼剝走火星的大氣。",
     },
     surface: {
       title: "在地面工作的",
-      text: "兩輛 NASA 的火星車。<curiosity>好奇號在 2026 年 12 月 23 日成為在火星地表工作最久的任務</curiosity>；<perseverance>毅力號無線電故障後，12 月已恢復科學工作</perseverance>。它們拍的照片傳回來就會公開，可以看<curiosityPhotos>好奇號</curiosityPhotos>和<perseverancePhotos>毅力號</perseverancePhotos>的最新照片（NASA 網站，英文）。",
+      text: "兩輛 NASA 的火星車。<curiosity>好奇號在 2026年12月23日成為在火星地表工作最久的任務</curiosity>；<perseverance>毅力號無線電故障後，12 月已恢復科學工作</perseverance>。它們拍的照片傳回來就會公開，可以看<curiosityPhotos>好奇號</curiosityPhotos>和<perseverancePhotos>毅力號</perseverancePhotos>的最新照片（NASA 網站，英文）。",
     },
     orbit: {
       title: "在軌道上的",
-      text: "NASA 的<mro>火星偵察軌道器</mro>、歐洲的<express>火星快車號</express>和<tgo>微量氣體軌道器</tgo>，以及阿聯的<hope>希望號</hope>。中國的天問一號查不到最近的官方消息，<tianwen>2026 年 3 月業餘電台還收到它的訊號</tianwen>。",
+      text: "NASA 的<mro>火星偵察軌道器</mro>、歐洲的<express>火星快車號</express>和<tgo>微量氣體軌道器</tgo>，以及阿聯的<hope>希望號</hope>。中國的天問一號查不到最近的官方消息；業餘電台<tianwen>在 2026年8月收到它像是進入安全模式的訊號，之後恢復正常</tianwen>。",
     },
     ended: {
       title: "2026 年結束的",
-      text: "NASA 的<odyssey>奧德賽號在 12 月 7 日結束任務</odyssey>，工作了 25 年；<maven>MAVEN 在 2025 年 12 月失聯，2026 年 6 月宣布結束</maven>。",
+      text: "NASA 的<odyssey>奧德賽號在 12月7日結束任務</odyssey>，工作了 25 年；<maven>MAVEN 在 2025年12月失聯，2026年6月宣布結束</maven>。",
     },
   },
   windows: {

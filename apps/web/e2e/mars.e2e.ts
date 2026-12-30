@@ -298,7 +298,7 @@ test("mars_clock_ticks_silently", async ({ page }) => {
 test("mars_page_answers_when_to_look", async ({ page }) => {
   await page.goto("/mars");
   const viewing = page.getByRole("region", { name: "什麼時候看火星？" });
-  await expect(viewing).toContainText(/台北今晚.*(看得到火星，\d{2}:\d{2} 最高|看不到火星)/);
+  await expect(viewing).toContainText(/台北今晚看得到火星的時段是|台北看不到火星|離太陽太近/);
   // 尚未 hydrate 時的選擇不會送出，因此重試到網址改變為止
   const select = page.getByLabel("觀測城市");
   await expect(async () => {
@@ -306,7 +306,7 @@ test("mars_page_answers_when_to_look", async ({ page }) => {
     await select.selectOption("tokyo");
     await expect(page).toHaveURL("/mars?city=tokyo", { timeout: 1_000 });
   }).toPass();
-  await expect(viewing).toContainText("東京今晚");
+  await expect(viewing).toContainText("東京");
   await expect(viewing.getByRole("link", { name: "行星" })).toHaveAttribute(
     "href",
     "/planets?city=tokyo",
