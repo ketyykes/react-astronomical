@@ -240,7 +240,7 @@ test("iss_page_says_where_it_is", async ({ request }) => {
 
   const english = getText(await getHtml(request, "/en/iss?city=new-york"));
   expect(english).toMatch(
-    /Right now over: [A-Z][^.:]+\. At \d{2}:\d{2} New York time, the International Space Station is about 4\d\d km \(2\d\d miles\) above Earth, travelling at about 27,\d00 km\/h/,
+    /Right now over: [A-Z][^.:]+\. At \d{2}:\d{2} New York time, the International Space Station is about 4\d\d km \(2\d\d miles\) above Earth, traveling at about 27,\d00 km\/h/,
   );
 });
 
