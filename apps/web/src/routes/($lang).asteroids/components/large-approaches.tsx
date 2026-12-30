@@ -58,12 +58,14 @@ export function LargeApproaches({ approaches }: { approaches: LargeApproach[] })
                     <SourceLink href={getJplUrl(designation)}>{designation}</SourceLink>
                   )}
                 </th>
-                <td>
+                <td className="whitespace-nowrap">
                   <time dateTime={time}>
                     {formatFullDate(new Date(time), locale, PAGE_TIME_ZONES[locale])}
                   </time>
                 </td>
-                <td>{t("large.lunar", { value: formatLunar(distanceKm) })}</td>
+                <td className="whitespace-nowrap">
+                  {t("large.lunar", { value: formatLunar(distanceKm) })}
+                </td>
                 <td>
                   {diameterMeters.min === diameterMeters.max
                     ? t("large.about", { size: diameterMeters.min })

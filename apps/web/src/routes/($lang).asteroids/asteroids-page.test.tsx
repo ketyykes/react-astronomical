@@ -91,11 +91,11 @@ test("large_approaches_match_jpl", () => {
 
   const page = render([]);
   // 日期是台灣時間，阿波菲斯和下面的說明一致
-  expect(page).toContain("1999 AN102027年8月7日1.0 倍月球距離");
-  expect(page).toContain("阿波菲斯2029年4月14日0.10 倍月球距離約 340 公尺");
-  expect(page).toContain("2028年10月26日2.4 倍月球距離約 704 公尺");
+  expect(page).toContain("1999 AN102027年8月7日1.0 倍0.7 到 1.5 公里");
+  expect(page).toContain("阿波菲斯2029年4月14日0.10 倍約 340 公尺");
+  expect(page).toContain("2028年10月26日2.4 倍約 704 公尺");
   expect(page).toContain("和月球差不多遠，不會撞上地球");
-  expect(render([], "en")).toContain("ApophisApril 13, 20290.10 lunar distances");
+  expect(render([], "en")).toContain("ApophisApril 13, 20290.10about 340 m");
 });
 
 test("past_approaches_are_hidden", () => {

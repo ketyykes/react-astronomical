@@ -572,3 +572,28 @@ test("failed_reload_keeps_page_and_retries", async ({ page }) => {
   await expect(map).toHaveAccessibleName(/國際太空站.*軌跡/);
   await expect(legend).toHaveCount(6);
 });
+
+test("iss_faq_answers_common_questions", async ({ request }) => {
+  for (const [path, expected] of [
+    [
+      "/iss",
+      [
+        ["天上一排整齊的光點是什麼？", "那不是太空站，是剛發射不久的星鏈"],
+        ["現在太空站上有誰？", "到 2026 年 12 月 30 日，有 7 個人"],
+        ["太空站會用到什麼時候？", "NASA 原本計畫用到 2030 年"],
+      ],
+    ],
+    [
+      "/en/iss",
+      [["What is that neat line of lights in the sky?", "That is not the space station"]],
+    ],
+  ] as const) {
+    const html = await (await request.get(path)).text();
+    for (const [question, answer] of expected) {
+      const block = html.slice(html.indexOf(`>${question}<`));
+      const paragraph = block.slice(block.indexOf("<p"), block.indexOf("</p>"));
+      expect(paragraph.replaceAll(/<[^>]+>/g, ""), question).toContain(answer);
+      expect(paragraph, question).toMatch(/<a href="https:\/\//);
+    }
+  }
+});
