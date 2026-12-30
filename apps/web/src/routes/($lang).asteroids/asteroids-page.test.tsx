@@ -7,6 +7,7 @@ import { expect, test } from "vite-plus/test";
 
 import type { Locale } from "@/i18n/config";
 import type { AsteroidApproach } from "@/lib/asteroids/asteroid";
+import { getLargeApproaches, LARGE_APPROACHES } from "@/lib/asteroids/large-approaches";
 import resources from "@/locales/all.server";
 
 import Asteroids from "./route";
@@ -22,13 +23,18 @@ const APPROACH: AsteroidApproach = {
   diameterMeters: { min: 1100, max: 2400 },
 };
 
-function render(approaches: AsteroidApproach[] | null, locale: Locale = "zh-TW"): string {
+function render(
+  approaches: AsteroidApproach[] | null,
+  locale: Locale = "zh-TW",
+  now = NOW,
+): string {
   const i18n = i18next.createInstance();
   void i18n
     .use(initReactI18next)
     .init({ lng: locale, resources, defaultNS: "common", interpolation: { escapeValue: false } });
   const data = approaches && { approaches, updatedAt: NOW };
-  const props = { loaderData: { data } } as unknown as ComponentProps<typeof Asteroids>;
+  const large = getLargeApproaches(now);
+  const props = { loaderData: { data, large } } as unknown as ComponentProps<typeof Asteroids>;
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter initialEntries={[locale === "en" ? "/en/asteroids" : "/asteroids"]}>
@@ -77,4 +83,26 @@ test("empty_list_differs_from_missing_list", () => {
   const missing = render(null);
   expect(missing).toContain("現在暫時拿不到 JPL 的小行星名單");
   expect(missing).not.toContain("沒有已知的小行星");
+});
+
+test("large_approaches_match_jpl", () => {
+  const times = LARGE_APPROACHES.map(({ time }) => Date.parse(time));
+  expect(times).toEqual([...times].sort((a, b) => a - b));
+
+  const page = render([]);
+  // 日期是台灣時間，阿波菲斯和下面的說明一致
+  expect(page).toContain("1999 AN102027年8月7日1.0 倍月球距離");
+  expect(page).toContain("阿波菲斯2029年4月14日0.10 倍月球距離約 340 公尺");
+  expect(page).toContain("2028年10月26日2.4 倍月球距離約 704 公尺");
+  expect(page).toContain("和月球差不多遠，不會撞上地球");
+  expect(render([], "en")).toContain("ApophisApril 13, 20290.10 lunar distances");
+});
+
+test("past_approaches_are_hidden", () => {
+  const page = render([], "zh-TW", new Date("2027-09-01T00:00:00Z"));
+  expect(page).not.toContain("1999 AN10");
+  expect(page).toContain("2001 WN5");
+  expect(page).toContain("2024 YR4 會撞上地球或月球嗎？都不會。");
+  // 全部過去後，整個區塊不顯示
+  expect(render([], "zh-TW", new Date("2037-01-01T00:00:00Z"))).not.toContain("未來十年");
 });

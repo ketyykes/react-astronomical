@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getApproachData } from "@/lib/asteroids/approaches.server";
+import { getLargeApproaches } from "@/lib/asteroids/large-approaches";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/asteroids";
@@ -17,9 +18,10 @@ import { AsteroidAnswer } from "./components/asteroid-answer";
 import { AsteroidFaq } from "./components/asteroid-faq";
 import { AsteroidSources } from "./components/asteroid-sources";
 import { DistanceChart } from "./components/distance-chart";
+import { LargeApproaches } from "./components/large-approaches";
 
 export async function loader() {
-  return { data: await getApproachData() };
+  return { data: await getApproachData(), large: getLargeApproaches(new Date()) };
 }
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -42,7 +44,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
   });
 }
 
-export default function Asteroids({ loaderData: { data } }: Route.ComponentProps) {
+export default function Asteroids({ loaderData: { data, large } }: Route.ComponentProps) {
   const { t } = useTranslation(["asteroids", "planets"]);
   // 指到或聚焦的小行星，圖與清單同時標示
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export default function Asteroids({ loaderData: { data } }: Route.ComponentProps
       {hasChart && (
         <ApproachList approaches={approaches} activeId={activeId} onActivate={setActiveId} />
       )}
+      <LargeApproaches approaches={large} />
       <ApophisSection />
       <AsteroidFaq />
       <AsteroidSources updatedAt={data?.updatedAt ?? null} />
