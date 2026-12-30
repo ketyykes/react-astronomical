@@ -24,6 +24,7 @@ import { MonthTimes } from "./components/month-times";
 import { MoonAnswer } from "./components/moon-answer";
 import { MoonFaq } from "./components/moon-faq";
 import { MoonFigure } from "./components/moon-figure";
+import { MoonNeighbors } from "./components/moon-neighbors";
 import { MoonSources } from "./components/moon-sources";
 import { QuarterTable } from "./components/quarter-table";
 import { getMoonPage } from "./moon-page.server";
@@ -105,6 +106,7 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
             onChange={setDate}
           />
           <MoonAnswer page={loaderData} />
+          <MoonNeighbors page={loaderData} />
           <div className="flex flex-col items-start">
             <Link
               to={getCityPath(current ? "/sky" : `/sky?date=${night.date}`)}

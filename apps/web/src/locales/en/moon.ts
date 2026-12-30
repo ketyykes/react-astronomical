@@ -48,6 +48,15 @@ export default {
     dayAfter: "the next day",
     daysLater: "{{days}} days later",
   },
+  neighbors: {
+    closest: "Next to the Moon is {{name}}: closest at {{time}}, {{separation}}° {{side}}.",
+    hidden: "The Moon hides {{name}} for a while; at {{time}} it is behind the Moon.",
+    others: "Also nearby: {{list}}.",
+    item: "{{name}} ({{separation}}° {{side}})",
+    scale: "A fist at arm's length covers about 10°.",
+    none: "No naked-eye planet or very bright star is within 10° of the Moon on this night.",
+    chart: "See the sky at that moment",
+  },
   disc: {
     label: "The Moon as seen from {{city}}: {{phase}}, {{percent}}% lit",
     southern:
@@ -103,6 +112,11 @@ export default {
       question: "Why can I see the Moon during the day?",
       answer:
         "Seeing the Moon in daylight is normal: on average it is up for half of the daytime, and it is bright enough to stand out against a blue sky. It is easiest to spot in the afternoon around first quarter and in the morning around last quarter. A full moon only rises around sunset and a new moon is too close to the Sun, so you won't see either of those by day.",
+    },
+    neighbor: {
+      question: "What is the bright star next to the Moon?",
+      answer:
+        "Usually a planet. The Moon and the planets follow almost the same path across the sky, so the Moon passes every planet once a month. The brightest is most often Venus or Jupiter, followed by Mars and Saturn. It can also be one of a few bright stars: Aldebaran, Pollux, Regulus, Spica or Antares. The top of this page names the one for the night you choose. They only look close: the Moon is about 384,000 km away, and Venus is about 100 times farther even at its nearest.",
     },
     phases: {
       question: "Why does the Moon have phases?",

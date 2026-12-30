@@ -1,3 +1,4 @@
+import type { MoonSide } from "@/lib/astronomy/moon-neighbors.server";
 import type { ConstellationId, NamedStarId } from "@/lib/astronomy/sky-chart.server";
 import type { MoonPhaseName, NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import type { NightWindowKind } from "@/lib/night-window";
@@ -80,6 +81,17 @@ export default {
     umi: "小熊座",
     vir: "室女座",
   },
+  // 在月亮的哪一邊
+  moonSides: {
+    above: "上方",
+    aboveRight: "右上方",
+    right: "右方",
+    belowRight: "右下方",
+    below: "下方",
+    belowLeft: "左下方",
+    left: "左方",
+    aboveLeft: "左上方",
+  },
   stars: {
     achernar: "水委一",
     polaris: "北極星",
@@ -112,5 +124,6 @@ export default {
   nightWindows: Record<NightWindowKind, string>;
   briefBreak: string;
   constellations: Record<ConstellationId, string>;
+  moonSides: Record<MoonSide, string>;
   stars: Record<NamedStarId, string>;
 };

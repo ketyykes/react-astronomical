@@ -83,3 +83,15 @@ test("tonight_is_the_default", async () => {
   expect(await render("date=2026-12-30")).toBe(tonight);
   expect(await render("date=2027-02-30")).toBe(tonight);
 });
+
+test("planets_page_lists_approaches", async () => {
+  const text = await render();
+  const list = text.slice(text.indexOf("接下來月亮靠近哪顆行星"));
+  // 從 2026 年 12 月 30 日起，依時間排列
+  expect(list).toMatch(/2027年1月14日 2\d:\d\d 土星 在月亮.+ 6\.\d 度，月亮照亮 3\d%。/);
+  expect(list).toMatch(/2027年1月24日 06:1\d 木星 在月亮上方 2\.[45] 度，月亮照亮 9\d%。/);
+  expect(list.indexOf("1月14日")).toBeLessThan(list.indexOf("1月24日"));
+  // 不受選擇的日期影響
+  const other = await render("date=2027-02-19");
+  expect(other.slice(other.indexOf("接下來月亮靠近哪顆行星"))).toBe(list);
+});

@@ -1,3 +1,4 @@
+import { getMoonNeighbors } from "@/lib/astronomy/moon-neighbors.server";
 import { FIRST_MOON_YEAR, LAST_MOON_YEAR } from "@/lib/astronomy/moon-years";
 import {
   createDayStart,
@@ -8,6 +9,7 @@ import {
   getUpcomingQuarters,
   resolveMonth,
 } from "@/lib/astronomy/moon.server";
+import { toLocalMoment } from "@/lib/astronomy/sky-time";
 import { isSelectableDate } from "@/lib/calendar-date";
 import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
@@ -28,6 +30,7 @@ export function getMoonPage(now: Date, params: URLSearchParams) {
   const date = param !== null && isSelectableDate(param) ? param : tonight;
   const isTonight = date === tonight;
   const from = isTonight ? now : new Date(createDayStart(city)(date));
+  const night = getMoonNight(date, city);
   const month = resolveMonth(params.get("month")) ?? date.slice(0, 7);
 
   return {
@@ -35,7 +38,15 @@ export function getMoonPage(now: Date, params: URLSearchParams) {
     now,
     today: getLocalDate(now, city.timeZone),
     tonight,
-    night: getMoonNight(date, city),
+    night,
+    // 整晚看不到月亮時為 null
+    neighbors:
+      night.visibility.kind === "none"
+        ? null
+        : getMoonNeighbors(date, city).map((neighbor) => ({
+            ...neighbor,
+            moment: toLocalMoment(neighbor.time.getTime(), city.timeZone),
+          })),
     // 看的不是今晚時為 null
     current: isTonight ? getMoonNow(now, city) : null,
     // 今晚或選的那一天以後的下一次滿月與新月
