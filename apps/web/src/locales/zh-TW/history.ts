@@ -14,6 +14,8 @@ export default {
     event_other: "{{year}} 年的今天，<event>{{title}}</event>，距今 {{count}} 年。",
     none: "{{date}}沒有收錄的大事，下一則在 {{days}} 天後，{{next}}：",
     noneUntilTomorrow: "{{date}}沒有收錄的大事，下一則就在明天，{{next}}：",
+    previous: "上一則在 {{days}} 天前，{{previous}}：",
+    yesterday: "上一則就在昨天，{{previous}}：",
     next: "{{year}} 年，<event>{{title}}</event>。",
   },
   list: {

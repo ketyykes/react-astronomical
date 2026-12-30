@@ -40,7 +40,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function History({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("history");
-  const { city, date, events, next, list } = loaderData;
+  const { city, date, events, previous, next, list } = loaderData;
   const isToday = events.length > 0;
 
   return (
@@ -56,7 +56,7 @@ export default function History({ loaderData }: Route.ComponentProps) {
             <CityPicker cityId={city.id} label={t("cityLabel")} />
           </div>
         </div>
-        <HistoryAnswer date={date} events={events} next={next} />
+        <HistoryAnswer date={date} events={events} previous={previous} next={next} />
       </div>
       <HistoryYear
         list={list}

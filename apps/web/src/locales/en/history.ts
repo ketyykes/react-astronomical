@@ -15,6 +15,8 @@ export default {
     event_other: "On this day in {{year}}, {{count}} years ago: <event>{{title}}</event>.",
     none: "Nothing is listed for {{date}}. The next entry is in {{days}} days, on {{next}}:",
     noneUntilTomorrow: "Nothing is listed for {{date}}. The next entry is tomorrow, {{next}}:",
+    previous: "The last entry was {{days}} days ago, {{previous}}:",
+    yesterday: "The last entry was yesterday, {{previous}}:",
     next: "<event>{{title}}</event> ({{year}}).",
   },
   list: {

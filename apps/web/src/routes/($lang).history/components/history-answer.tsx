@@ -6,15 +6,23 @@ import { formatDate } from "@/lib/format-time";
 
 import type { HistoryAnswerItem } from "../history-page.server";
 
-/** 開頭的答案：今天的每一則大事；沒有時說明並列出下一個有大事的日子 */
+interface NearbyDay {
+  date: string;
+  days: number;
+  events: HistoryAnswerItem[];
+}
+
+/** 開頭的答案：今天的每一則大事；沒有時說明並列出前後最近有大事的日子 */
 export function HistoryAnswer({
   date,
   events,
+  previous,
   next,
 }: {
   date: string;
   events: HistoryAnswerItem[];
-  next: { date: string; days: number; events: HistoryAnswerItem[] };
+  previous: NearbyDay;
+  next: NearbyDay;
 }) {
   const { t } = useTranslation("history");
   const { locale } = useLocale();
@@ -41,20 +49,33 @@ export function HistoryAnswer({
               next: format(next.date),
             })}
           </p>
-          {next.events.map((event) => (
-            <AnswerItem key={event.id} event={event}>
-              <Trans
-                t={t}
-                i18nKey="answer.next"
-                values={{ year: event.year, title: event.title }}
-                components={{ event: <EventLink id={event.id} /> }}
-              />
-            </AnswerItem>
-          ))}
+          <NearbyEvents events={next.events} />
+          <p className="text-lg leading-relaxed text-pretty">
+            {t(previous.days === 1 ? "answer.yesterday" : "answer.previous", {
+              days: previous.days,
+              previous: format(previous.date),
+            })}
+          </p>
+          <NearbyEvents events={previous.events} />
         </>
       )}
     </div>
   );
+}
+
+function NearbyEvents({ events }: { events: HistoryAnswerItem[] }) {
+  const { t } = useTranslation("history");
+
+  return events.map((event) => (
+    <AnswerItem key={event.id} event={event}>
+      <Trans
+        t={t}
+        i18nKey="answer.next"
+        values={{ year: event.year, title: event.title }}
+        components={{ event: <EventLink id={event.id} /> }}
+      />
+    </AnswerItem>
+  ));
 }
 
 function AnswerItem({ event, children }: { event: HistoryAnswerItem; children: ReactNode }) {
