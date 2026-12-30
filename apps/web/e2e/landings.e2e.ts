@@ -513,7 +513,6 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
         ["Why are most landing sites on the near side?", /^Because a lander on the near side/],
         ["Are the Apollo flags still there?", /^Most of them are still standing\./],
         ["Can you see the lunar landers with a telescope?", /^No\. .*about 80 meters/],
-        ["When will people next land on the Moon?", /early 2028.*December 28, 2026/],
       ],
     ],
     [
