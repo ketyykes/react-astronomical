@@ -5,7 +5,6 @@ import { SOURCES } from "../sources";
 const QUESTIONS = {
   taiwan: {},
   eye: { eyes: SOURCES.eyes },
-  city: { atlas: SOURCES.atlas },
   winter: { winter: SOURCES.winter, ori: "/constellations/ori" },
 };
 

@@ -13,7 +13,7 @@ import type { City } from "@/lib/cities";
 import { formatDuration, getPercent } from "@/lib/eclipse-format";
 import type { EclipseMapView } from "@/lib/eclipse-map/eclipse-map.server";
 import { createGlobeProjection } from "@/lib/eclipse-map/globe-projection";
-import { formatTime } from "@/lib/format-time";
+import { formatTime, toWholeMinute } from "@/lib/format-time";
 
 import type { EclipseView } from "../eclipse-details.server";
 import { getPlaceName } from "../eclipse-text";
@@ -119,7 +119,8 @@ export function EclipseMap({
     return sentences.join(locale === "en" ? " " : "");
   }
 
-  const time = new Date(Date.parse(map.elements.peak) + minute * MINUTE);
+  // 四捨五入到整分，和各階段時刻一致
+  const time = toWholeMinute(Date.parse(map.elements.peak) + minute * MINUTE);
   const universalTime = formatTime(time, locale, "UTC");
   const cityTime = formatTime(time, locale, city.timeZone);
   const kindName = t(`solar.${kind}`);

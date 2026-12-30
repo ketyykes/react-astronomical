@@ -154,7 +154,7 @@ export default {
       morning: "清晨看得到，{{time}} 天色變亮前{{position}}。",
     },
     hidden: {
-      nearSun: "看不到，因為離太陽太近。不要用望遠鏡或雙筒望遠鏡找。",
+      nearSun: "看不到，因為離太陽太近。",
       noDarkness: "在{{city}}看不到，因為這時整夜天色都不會全暗。",
       belowHorizon: "在{{city}}看不到，因為天色夠暗時它在地平線下。",
       tooLow: "在{{city}}看不到，因為天色夠暗時仰角不到 10 度。",

@@ -9,16 +9,7 @@ const QUESTIONS = {
     thin: "https://science.nasa.gov/solar-system/skywatching/night-sky-network/landing-on-mars-a-tricky-feat/",
     terror:
       "https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/",
-  },
-  active: {
-    longest:
-      "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
-    distance:
-      "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-mars-rovers-close-out-year-of-records-new-science/",
-  },
-  people: {
-    robots: "https://science.nasa.gov/mars/facts/",
-    plan: "https://www.nasa.gov/humans-in-space/humans-to-mars/",
+    heavy: "https://www.nasa.gov/wp-content/uploads/2024/12/acr24-mars-edl-challenges.pdf",
   },
 };
 

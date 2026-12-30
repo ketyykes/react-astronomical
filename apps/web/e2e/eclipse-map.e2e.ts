@@ -59,7 +59,7 @@ test("shadow_moves_along_path", async ({ page }) => {
   const play = map.getByRole("button", { name: "播放月影" });
 
   // 食甚時本影在食甚地點
-  await expect(slider).toHaveAttribute("aria-valuetext", "世界時 10:06，台北時間 18:06");
+  await expect(slider).toHaveAttribute("aria-valuetext", "世界時 10:07，台北時間 18:07");
   const longest = await getCenter(map.getByTestId("longest"));
   const atPeak = await getCenter(umbra);
   expect(Math.hypot(atPeak.x - longest.x, atPeak.y - longest.y)).toBeLessThan(6);
@@ -70,7 +70,7 @@ test("shadow_moves_along_path", async ({ page }) => {
   await expect(slider).toHaveValue(initial);
 
   // 半影剛碰到地球時還沒有本影
-  await pressSlider(slider, "Home", /^世界時 07:30/);
+  await pressSlider(slider, "Home", /^世界時 07:31/);
   await expect(umbra).toHaveCount(0);
   await expect(slider).toHaveValue(String(await slider.getAttribute("min")));
 
@@ -107,7 +107,7 @@ test("clicking_map_shows_local_view", async ({ page }) => {
   }).toPass();
   await expect(result).toHaveAttribute("aria-live", "polite");
   await expect(result).toContainText(/北緯 25\.\d 度、東經 33\.\d 度/);
-  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText("10:06");
+  await expect(map.getByRole("row", { name: /^遮最多/ })).toContainText("10:07");
 
   // 方向鍵每次 1 度，按住 Shift 為 5 度
   await marker.focus();

@@ -523,8 +523,6 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
       [
         ["登陸火星成功過幾次？", /^截至 2026 年底有 12 次軟著陸/],
         ["火星為什麼很難登陸？", /^因為火星的大氣太薄.*恐怖七分鐘/],
-        ["目前還有哪些在火星上運作？", /^截至 2026 年 12 月，還在運作的是好奇號和毅力號。/],
-        ["有人去過火星嗎？", /^沒有。/],
       ],
     ],
     [
@@ -538,11 +536,6 @@ test("landing_faq_answers_with_sources", async ({ browser, baseURL }) => {
       [
         ["How many Mars landings have succeeded?", /^As of the end of 2026 .*12 soft landings/],
         ["Why is it so hard to land on Mars?", /^Because the Martian atmosphere is too thin/],
-        [
-          "Which Mars missions are still working on the ground?",
-          /^As of December 2026, Curiosity and Perseverance/,
-        ],
-        ["Has anyone been to Mars?", /^No\. /],
       ],
     ],
   ] as const) {

@@ -107,7 +107,7 @@ export function EclipseSimulator({
     return sentences.join(locale === "en" ? " " : "");
   }
 
-  const time = formatTime(moment.time, locale, city.timeZone);
+  const time = formatTime(toWholeMinute(moment.time), locale, city.timeZone);
   const percent = moment.coverage === 0 ? 0 : getPercent(moment.coverage);
   const altitude = Math.round(moment.altitude);
   const valueText = t(`detail.simulation.value.${type}`, {

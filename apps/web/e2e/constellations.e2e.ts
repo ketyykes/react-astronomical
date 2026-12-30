@@ -61,7 +61,7 @@ test("constellation_page_answers_when_and_where", async ({ page, request, baseUR
 
   // 整個升不高與只看得到一部分的星座
   const crux = await getHtml(request, "/constellations/cru");
-  expect(getText(crux)).toMatch(/在台北看不到南十字座：[^。]*約 5 度，幾乎貼著地平線。/);
+  expect(getText(crux)).toMatch(/在台北很難看到南十字座：[^。]*約 5 度，幾乎貼著地平線。/);
   expect(getText(crux)).toMatch(/要到北緯約 20 度以南才看得清楚/);
   expect(crux).toMatch(/<a[^>]*href="\/constellations\/cru\?city=sydney"/);
   expect(getText(await getHtml(request, "/constellations/cru?city=london"))).toMatch(
@@ -114,7 +114,7 @@ test("constellation_list_groups_by_visibility", async ({ page, request, baseURL 
     /^\/constellations\/[a-z]{3}\?city=taipei$/,
   );
 
-  const hidden = page.getByRole("region", { name: "在台北看不到或看不完整的星座" });
+  const hidden = page.getByRole("region", { name: "在台北很低或看不到的星座" });
   await expect(hidden.getByRole("link", { name: /南極座/ })).toBeVisible();
   await expect(hidden.getByRole("listitem").filter({ hasText: "船底座" })).toContainText(
     "看得到老人星",

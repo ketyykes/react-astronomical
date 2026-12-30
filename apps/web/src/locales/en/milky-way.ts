@@ -124,14 +124,9 @@ export default {
         "The brightest part is visible from about early February to early November. In February you have to wait until around 4 am, and in April until around midnight. Mid-June is the longest, at more than 7 hours. From September, look as soon as it gets dark, because it sets before midnight. Avoid the days around full moon and pick a cloudless night. This is based on our calculations for Taipei and Kaohsiung.",
     },
     eye: {
-      question: "Can you see the Milky Way with the naked eye?",
+      question: "Can you see the Milky Way with the naked eye? What about from a city?",
       answer:
-        "Yes, without a telescope. The sky has to be dark, and your eyes need <eyes>20 to 30 minutes to adapt</eyes>. It looks like a grayish-white band, not as colorful as in photos.",
-    },
-    city: {
-      question: "Can you see the Milky Way from a city?",
-      answer:
-        "No. City light brightens the sky and drowns it out. <atlas>A third of humanity can’t see the Milky Way from where they live</atlas>. A bright Moon has the same effect, so we only count the hours without moonlight.",
+        "From a dark enough place, yes, with no telescope, once your eyes have <eyes>adapted for 20 to 30 minutes</eyes>. From a city, no: its lights brighten the sky and drown the Milky Way out. A bright Moon does the same, which is why this site counts only the hours without moonlight.",
     },
     winter: {
       question: "Why can’t I see it in the northern winter?",
