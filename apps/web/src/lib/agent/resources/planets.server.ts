@@ -18,6 +18,7 @@ import {
   getUpcomingPlanetEvents,
   type UpcomingPlanetEvent,
 } from "@/lib/astronomy/planet-events.server";
+import { getPlanetParades } from "@/lib/astronomy/planet-parades.server";
 import { getPlanetNight, type PlanetNight } from "@/lib/astronomy/planets.server";
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
@@ -197,12 +198,14 @@ function toEvent(event: UpcomingPlanetEvent, lang: Locale): z.input<typeof event
   return { ...base, name: events.names.opposition.replace("{{planet}}", names[event.planet]) };
 }
 
+const ALIGNMENT_COUNT = 4;
+
 export const planets = defineResource({
   slug: "planets",
   toolName: "get_planets",
   title: "Planets",
   description:
-    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months, and the next nights when the Moon passes close to a planet. A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
+    "Which of the seven planets can be seen from a city during the current or coming night, or any night from 1900 to 2100, with when and where to look, plus planet oppositions, greatest elongations and conjunctions in the next 12 months, the next nights when the Moon passes close to a planet, and the next planetary alignments (planet parades). A planet counts as visible when it is at least 10 degrees above the horizon for at least 5 minutes with the Sun at least 6 degrees below it; Uranus and Neptune need a fully dark sky (Sun 18 degrees below) and at least binoculars. Elongations and conjunctions have no minimum time. Weather is not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -240,6 +243,20 @@ export const planets = defineResource({
         }),
       )
       .describe("Next six times the Moon passes within 8 degrees of a naked-eye planet"),
+    alignments: z
+      .array(
+        z.object({
+          session: z.enum(["evening", "morning"]),
+          start: z.iso.date().describe("First local date; for mornings, the day of that morning"),
+          end: z.iso.date(),
+          planets: z.array(z.enum(["mercury", "venus", "mars", "jupiter", "saturn"])),
+          longestStart: timeSchema.describe("Start of the longest time they are all up at once"),
+          longestEnd: timeSchema,
+        }),
+      )
+      .describe(
+        "Next periods, up to the end of 2035, when four or five naked-eye planets are at least 10 degrees up at the same time for at least 5 minutes in a dark enough sky (a planet parade). Back-to-back periods differ in which planets are up. Empty if there are none",
+      ),
     events: z.array(eventSchema).describe("Next 12 months, in order of viewTime"),
   }),
   path: "/planets",
@@ -268,6 +285,17 @@ export const planets = defineResource({
         moonIlluminationFraction: round(approach.illumination, 3),
         isHiddenByMoon: approach.side === null,
       })),
+      alignments: getPlanetParades(now, city, ALIGNMENT_COUNT).parades.flatMap(
+        ({ session, segments }) =>
+          segments.map(({ start, end, planets, best }) => ({
+            session,
+            start,
+            end,
+            planets,
+            longestStart: best.start,
+            longestEnd: best.end,
+          })),
+      ),
       events: getUpcomingPlanetEvents(now, city).map((event) => toEvent(event, lang)),
     };
   },

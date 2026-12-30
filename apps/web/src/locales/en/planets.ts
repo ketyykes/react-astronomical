@@ -9,7 +9,7 @@ export default {
   meta: {
     title: "Which planets can you see tonight? Times and directions by city",
     description:
-      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, and a year of oppositions, elongations and conjunctions. Look up any night from 1900 to 2100 in your city.",
+      "Which planets you can see from your city tonight, when and where to look, whether you need a telescope, a year of oppositions, elongations and conjunctions, and when the next planetary alignment is. Look up any night from 1900 to 2100 in your city.",
   },
   name: "Planets",
   title: {
@@ -178,6 +178,24 @@ export default {
     warning:
       "Never point a telescope or binoculars near the Sun to look for a planet. The moment the Sun enters the view, it causes <safety>instant, severe eye injury</safety>. For planets at dawn or dusk, put the telescope away before sunrise, or wait until the Sun has fully set.",
   },
+  parades: {
+    title: "When is the next planetary alignment?",
+    note: "Calculated for {{city}} up to the end of 2035. Morning dates are the day of that morning. Clouds are not taken into account.",
+    next: "The next time four or more naked-eye planets are up at once in {{city}} is {{period}}, {{session}}.",
+    complete_one:
+      "The best chance to see all five together is {{date}}, {{session}}, for only about {{count}} minute.",
+    complete_other:
+      "The best chance to see all five together is {{date}}, {{session}}, for only about {{count}} minutes.",
+    neverComplete: "All five are never 10° up at once in {{city}} before the end of 2035.",
+    none: "Four or more naked-eye planets are never up at once in {{city}} before the end of 2035.",
+    explain:
+      "A “planetary alignment” or “planet parade” means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <nasa>they always appear along a line</nasa>. We count only Mercury, Venus, Mars, Jupiter and Saturn, in a dark enough sky, with each at least 10° up at the same time for 5 minutes or more. News reports often include Uranus and Neptune, which need a telescope, or planets right at the horizon, so they list many more.",
+    sessions: { evening: "after sunset", morning: "before sunrise" },
+    range: "{{start}} to {{end}}",
+    segment: "{{period}}: ",
+    best_one: "Longest on {{date}}, {{from}} to {{to}} ({{count}} minute)",
+    best_other: "Longest on {{date}}, {{from}} to {{to}} ({{count}} minutes)",
+  },
   retrograde: {
     title: "When is Mercury retrograde?",
     note: "Dates are local to {{city}}. For the other planets, the current or next period is listed.",
@@ -204,11 +222,6 @@ export default {
       question: "Can you see Uranus and Neptune?",
       answer:
         "Yes, but you need equipment. Uranus, at about magnitude 5.7, is just visible to the naked eye only <uranus>under moonless skies free of light pollution, if you know exactly where to look</uranus>. Neptune is fainter still and <neptune>not visible to the naked eye</neptune>. <telescope>NASA recommends a telescope for Uranus and says Neptune absolutely requires one</telescope>. Away from light pollution, experienced observers who know where to look can also spot both <binoculars>through most binoculars</binoculars>, but they look like dim stars, so you need a star chart to tell them apart.",
-    },
-    parade: {
-      question: "What is a planet parade, and when is the next one?",
-      answer:
-        "A “planet parade” or “planetary alignment” usually means several planets in the sky at the same time, not planets forming a straight line in space. The planets orbit the Sun in nearly the same plane, so from Earth <line>they always appear along a line</line>. Seeing four or five naked-eye planets at once <often>typically happens every few years</often> and lasts from several days to several weeks. NASA lists all five for <list>late October 2028, before sunrise</list>; by our calculation, in Taipei that means the mornings of October 22 to 24, when all five are at least 10° up for only 2 to 5 minutes before dawn. That is so brief that Jupiter or Mercury is listed as not visible when you look up those nights. Planets that appear at different times of the same night do not count.",
     },
   },
   sources: {
