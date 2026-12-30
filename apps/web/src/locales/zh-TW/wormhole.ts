@@ -85,6 +85,11 @@ export default {
       answer:
         "黑洞有<horizon>視界</horizon>，進去就出不來；可以穿越的蟲洞<traversable>沒有視界</traversable>，理論上兩個方向都能通過。看起來也不同：黑洞中央是一片黑，蟲洞中央看得到另一側的天空。另外，黑洞已經有觀測證據，蟲洞沒有，而且黑洞<shortcut>不是通往別處的捷徑</shortcut>。",
     },
+    time: {
+      question: "蟲洞可以用來回到過去嗎？",
+      answer:
+        "沒有人知道，但多數物理學家認為不行。1988 年索恩等人發現，如果蟲洞真的能穿越，讓其中一個洞口高速來回移動，利用時間膨脹，<machine>理論上可以做出時間機器</machine>，但最早只能回到機器做好的那一刻。霍金在 1992 年提出，<protection>物理定律會阻止時間機器出現</protection>。這個猜想到現在還沒有得到證明。",
+    },
     computed: {
       question: "這個畫面怎麼算出來的？",
       answer:

@@ -6,6 +6,7 @@ import {
   useRef,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
 
 import { getRadiansPerPixel, type LensRenderer } from "@/lib/webgl/lens-renderer";
@@ -41,6 +42,7 @@ export function LiveFigure<View>({
   label,
   caption,
   hint,
+  action,
   isLive,
   onLiveChange,
   onVisibleChange,
@@ -55,6 +57,8 @@ export function LiveFigure<View>({
   label: string;
   caption: string;
   hint: string;
+  // 疊在右上角的主要操作，不必捲動就看得到
+  action?: ReactNode;
   // null 表示還不知道瀏覽器能不能顯示即時畫面
   isLive: boolean | null;
   onLiveChange: (isLive: boolean) => void;
@@ -205,6 +209,11 @@ export function LiveFigure<View>({
             isLive !== true && "invisible",
           )}
         />
+        {isLive !== false && action && (
+          <div data-md-skip className="absolute top-3 right-3 noscript:hidden">
+            {action}
+          </div>
+        )}
       </div>
       <figcaption className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
         {caption}

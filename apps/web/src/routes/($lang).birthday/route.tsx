@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ExperimentLinks } from "@/components/experiment-links";
 import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
@@ -138,6 +139,7 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
       )}
       <BirthdayFaq />
       <BirthdaySources />
+      <ExperimentLinks current="birthday" />
     </div>
   );
 }

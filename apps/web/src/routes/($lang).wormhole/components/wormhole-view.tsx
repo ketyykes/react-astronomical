@@ -132,6 +132,13 @@ export function WormholeView() {
         label={t("view.label")}
         caption={t("view.caption")}
         hint={t("view.hint")}
+        action={
+          // 最小寬度容得下最長的文字，切換成「暫停」時按鈕才不會移動
+          <Button onClick={toggleTravel} className="h-11 min-w-44 gap-2 rounded-sm px-4 text-base">
+            {isTraveling ? <Pause aria-hidden /> : <Play aria-hidden />}
+            {getTravelLabel()}
+          </Button>
+        }
         isLive={isLive}
         onLiveChange={setIsLive}
         onVisibleChange={setIsVisible}
@@ -156,23 +163,13 @@ export function WormholeView() {
           ))}
         </dl>
         {isLive !== false && (
-          <div className="flex w-full flex-wrap gap-3 sm:w-auto noscript:hidden">
-            <Button
-              variant="outline"
-              onClick={() => start("turn")}
-              className="h-11 flex-1 rounded-sm px-4 text-base"
-            >
-              {t("view.face")}
-            </Button>
-            {/* 最小寬度容得下最長的文字，切換成「暫停」時兩個按鈕才不會移動 */}
-            <Button
-              onClick={toggleTravel}
-              className="h-11 min-w-44 flex-1 gap-2 rounded-sm px-4 text-base"
-            >
-              {isTraveling ? <Pause aria-hidden /> : <Play aria-hidden />}
-              {getTravelLabel()}
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            onClick={() => start("turn")}
+            className="h-11 rounded-sm px-4 text-base max-sm:w-full noscript:hidden"
+          >
+            {t("view.face")}
+          </Button>
         )}
       </div>
       {isLive === false ? (

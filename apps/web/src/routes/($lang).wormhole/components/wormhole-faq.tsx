@@ -16,6 +16,10 @@ const QUESTIONS = {
     traversable: ASTROPHYSICAL_WORMHOLES,
     shortcut: "https://science.nasa.gov/universe/black-holes/",
   },
+  time: {
+    machine: "https://doi.org/10.1103/PhysRevLett.61.1446",
+    protection: "https://doi.org/10.1103/PhysRevD.46.603",
+  },
   computed: {
     metric: VISUALIZING_WORMHOLE,
     exotic: "https://www.spacetimetravel.org/wurmlochflug",

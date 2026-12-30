@@ -95,6 +95,11 @@ export default {
       answer:
         "A black hole has an <horizon>event horizon</horizon>, and nothing that crosses it can get out. A traversable wormhole <traversable>has no horizon</traversable>, so in theory you could pass through in either direction. They would look different, too: the middle of a black hole is dark, while the middle of a wormhole shows the sky on the other side. There is also observational evidence for black holes but not for wormholes, and black holes <shortcut>are not shortcuts to somewhere else</shortcut>.",
     },
+    time: {
+      question: "Could a wormhole take you back in time?",
+      answer:
+        "Nobody knows, but most physicists think not. In 1988 Kip Thorne and colleagues found that if a wormhole could be crossed, moving one mouth back and forth at high speed would use time dilation to <machine>make a time machine in theory</machine>, though it could never go back to before the machine was made. In 1992 Stephen Hawking proposed that <protection>the laws of physics prevent time machines</protection>. That conjecture has not been proved.",
+    },
     computed: {
       question: "How was this image calculated?",
       answer:
