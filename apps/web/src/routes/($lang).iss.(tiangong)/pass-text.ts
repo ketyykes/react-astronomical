@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 
 import type { Locale } from "@/i18n/config";
 import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+import type { StationId } from "@/lib/astronomy/station";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime, getDaysBetween, getLocalDate } from "@/lib/format-time";
@@ -37,12 +38,20 @@ function isSamePoint(a: IssPassPoint, b: IssPassPoint): boolean {
 export function getPassAnswer(
   t: IssText,
   {
+    station,
     pass,
     now,
     city,
     locale,
     isSelected = false,
-  }: { pass: IssPass; now: Date; city: City; locale: Locale; isSelected?: boolean },
+  }: {
+    station: StationId;
+    pass: IssPass;
+    now: Date;
+    city: City;
+    locale: Locale;
+    isSelected?: boolean;
+  },
 ): string {
   const { start, startReason, peak, end, endReason } = pass;
   const { timeZone } = city;
@@ -83,6 +92,7 @@ export function getPassAnswer(
 
   const minutes = getPassMinutes(pass);
   const intro = t(`answer.${introKey}`, {
+    station: t(`station.${station}`),
     city: t(`cities:${city.id}`),
     when,
     duration: minutes === 0 ? t("duration.underMinute") : t("duration.minutes", { count: minutes }),

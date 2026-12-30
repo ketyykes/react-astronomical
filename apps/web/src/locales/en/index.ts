@@ -42,6 +42,7 @@ import stargazingSpots from "./stargazing-spots";
 import streetSunsets from "./street-sunsets";
 import sun from "./sun";
 import sunSpots from "./sun-spots";
+import tiangong from "./tiangong";
 import timeDilation from "./time-dilation";
 import tonight from "./tonight";
 import widgets from "./widgets";
@@ -92,6 +93,7 @@ export default {
   sun,
   "street-sunsets": streetSunsets,
   "sun-spots": sunSpots,
+  tiangong,
   "time-dilation": timeDilation,
   tonight,
   widgets,

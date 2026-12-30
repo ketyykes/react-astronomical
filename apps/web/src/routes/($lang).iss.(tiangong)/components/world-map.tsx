@@ -16,6 +16,7 @@ import {
 import type { City } from "@/lib/cities";
 import land from "@/lib/world/land-path.json";
 
+import { useStation } from "../station-context";
 import { getRemainingMs } from "../track-range";
 
 // 標記以外的部分每秒的變化小到看不出來，隔一段時間才重畫
@@ -53,6 +54,7 @@ function floorTime(time: number, interval: number) {
 /** 由軌跡與時刻（毫秒）畫出太空站的位置、前後各一圈的軌跡與夜晚的範圍；時刻超出軌跡時不畫太空站 */
 export function WorldMap({ track, time, city }: { track: IssTrack; time: number; city: City }) {
   const { t } = useTranslation(["iss", "cities"]);
+  const station = useStation();
   const hasStation = getRemainingMs(track, time) >= 0;
 
   return (
@@ -61,6 +63,7 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         role="img"
         aria-label={t(hasStation ? "now.map.label" : "now.map.labelWithoutStation", {
+          station: station.name,
           city: t(`cities:${city.id}`),
         })}
         className="block w-full border border-foreground bg-background"
@@ -88,7 +91,7 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
           className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
         >
           {hasStation && (
-            <LegendItem text={t("now.map.station")}>
+            <LegendItem text={t("now.map.station", { station: station.name })}>
               <IssMarker className="scale-50" />
             </LegendItem>
           )}

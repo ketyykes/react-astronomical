@@ -6,6 +6,7 @@ export const NO_SOURCES_WEB_PORT = WEB_PORT + 2;
 export const WEB_URL = `http://localhost:${WEB_PORT}`;
 export const LAUNCH_SOURCE_URL = `http://localhost:${SOURCE_PORT}`;
 export const ISS_SOURCE_URL = `${LAUNCH_SOURCE_URL}/iss-tle`;
+export const TIANGONG_SOURCE_URL = `${LAUNCH_SOURCE_URL}/tiangong-tle`;
 export const AURORA_SOURCE_URLS = {
   AURORA_KP_URL: `${LAUNCH_SOURCE_URL}/aurora-kp`,
   AURORA_MAP_URL: `${LAUNCH_SOURCE_URL}/aurora-map`,

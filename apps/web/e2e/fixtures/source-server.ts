@@ -2,7 +2,7 @@ import { createServer, type ServerResponse } from "node:http";
 
 // 發射資料、太空站軌道、極光、小行星與天氣的假來源，前兩者只保留會用到的欄位，
 // 極光見 aurora-sources.ts，小行星見 asteroid-source.ts，天氣見 weather-source.ts。
-// 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles。
+// 發射資料的結構取自 Launch Library 2 的 /2.3.0/launches/upcoming/，軌道取自 wheretheiss.at 的 tles 與 TLE API。
 // 由 Node.js 直接執行，不經過打包
 
 interface LaunchOptions {
@@ -152,21 +152,23 @@ const launches = [
   }),
 ];
 
-// 2026-12-27 的真實根數，只將根數時間換成今天（UTC）零時，避免超過期限而無法預報
+// 2026-12-27 與 30 日的真實根數，只將根數時間換成今天零時與昨天 14 時（UTC），避免超過期限而無法預報
 const ISS_LINE1 = "1 25544U 98067A   26360.66968306  .00005637  00000+0  10664-3 0  9991";
 const ISS_LINE2 = "2 25544  51.6322  67.3895 0006565 170.3643 189.7473 15.50007816601598";
+const TIANGONG_LINE1 = "1 54216U 22143A   26363.57267632  .00005516  00000+0  71589-4 0  9998";
+const TIANGONG_LINE2 = "2 54216  41.4679 214.6157 0006294 167.2380 192.8619 15.59514340309189";
 
-function createIssOrbit() {
+function createOrbit(line1: string, line2: string, date: Date) {
   // 根數時間是兩位數年份加上當年第幾天，1 月 1 日為第 1 天
-  const year = today.getUTCFullYear();
-  const day = (getDate(0).getTime() - Date.UTC(year, 0, 0)) / 86_400_000;
-  const epoch = `${year % 100}${String(day).padStart(3, "0")}.00000000`;
-  const body = ISS_LINE1.replace("26360.66968306", epoch).slice(0, -1);
+  const year = date.getUTCFullYear();
+  const day = (date.getTime() - Date.UTC(year, 0, 0)) / 86_400_000;
+  const epoch = `${year % 100}${day.toFixed(8).padStart(12, "0")}`;
+  const body = line1.replace(/26\d{3}\.\d{8}/, epoch).slice(0, -1);
 
   // 行末的檢查碼：前面的數字相加（減號算 1）後取個位數
   const digits = body.replaceAll("-", "1").replaceAll(/\D/g, "");
   const checksum = [...digits].reduce((sum, digit) => sum + Number(digit), 0) % 10;
-  return { line1: `${body}${checksum}`, line2: ISS_LINE2 };
+  return { line1: `${body}${checksum}`, line2 };
 }
 
 // Node.js 直接執行時需要副檔名，但 TypeScript 不允許匯入 .ts，因此以網址動態載入
@@ -217,7 +219,11 @@ createServer((request, response) => {
   }
   response.writeHead(200, { "Content-Type": "application/json" });
   if (request.url === "/iss-tle") {
-    response.end(JSON.stringify(createIssOrbit()));
+    response.end(JSON.stringify(createOrbit(ISS_LINE1, ISS_LINE2, getDate(0))));
+    return;
+  }
+  if (request.url === "/tiangong-tle") {
+    response.end(JSON.stringify(createOrbit(TIANGONG_LINE1, TIANGONG_LINE2, getDate(-1, 14))));
     return;
   }
   if (request.url === "/asteroids") {

@@ -71,6 +71,10 @@ export default {
     title: "Exoplanets",
     tagline: "Over 6,000 planets beyond the solar system, next to Earth and Jupiter.",
   },
+  "iss-tiangong": {
+    title: "Tiangong space station",
+    tagline: "The next time it crosses your sky, by city.",
+  },
   iss: { title: "Space station", tagline: "When to look up and see it cross your sky." },
   launches: { title: "Rocket launches", tagline: "When and where the next rocket lifts off." },
   probes: {

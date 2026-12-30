@@ -2,6 +2,7 @@ import i18next from "i18next";
 import { expect, test } from "vite-plus/test";
 
 import type { IssPass, IssPassPoint } from "@/lib/astronomy/iss-passes.server";
+import type { StationId } from "@/lib/astronomy/station";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales/all.server";
 
@@ -16,10 +17,12 @@ async function getAnswer(
   locale: "zh-TW" | "en" = "zh-TW",
   now = NOW,
   isSelected = false,
+  station: StationId = "iss",
 ) {
   const i18n = i18next.createInstance();
   await i18n.init({ lng: locale, resources, interpolation: { escapeValue: false } });
   return getPassAnswer(i18n.getFixedT(locale, ["iss", "common", "cities"]), {
+    station,
     pass,
     now,
     city: TAIPEI,
@@ -47,6 +50,15 @@ test("pass_answer_describes_full_pass", async () => {
   );
   expect(await getAnswer(HORIZON_PASS, "en")).toBe(
     "The next time you can see the International Space Station from Taipei is early tomorrow morning (December 28) at 05:41, for about 4 minutes. It rises in the southwest. It is highest at 05:43 in the southeast, 62° up, and sets in the northeast at 05:45.",
+  );
+});
+
+test("pass_answer_names_the_station", async () => {
+  expect(await getAnswer(HORIZON_PASS, "zh-TW", NOW, false, "tiangong")).toContain(
+    "下一次在台北看得到天宮太空站，是",
+  );
+  expect(await getAnswer(HORIZON_PASS, "en", NOW, true, "tiangong")).toContain(
+    "you can see the Tiangong space station from Taipei",
   );
 });
 

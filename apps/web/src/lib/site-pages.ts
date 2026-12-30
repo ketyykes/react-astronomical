@@ -33,6 +33,7 @@ export const PUBLIC_PAGES = [
   { path: "/asteroids", namespace: "asteroids" },
   { path: "/exoplanets", namespace: "exoplanets" },
   { path: "/iss", namespace: "iss" },
+  { path: "/iss/tiangong", namespace: "tiangong" },
   { path: "/launches", namespace: "launches" },
   { path: "/probes", namespace: "probes" },
   { path: "/history", namespace: "history" },

@@ -32,6 +32,7 @@ export default {
       streetSunsets: { name: "Street sunsets", note: "When the Sun lines up with a road" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },
       iss: { name: "Space station", note: "When it passes over you" },
+      tiangong: { name: "Tiangong station", note: "When you can see it next" },
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },
       eclipses: { name: "Eclipses", note: "When the next one is and where to see it" },
       meteors: { name: "Meteor showers", note: "The best night and hours to watch" },

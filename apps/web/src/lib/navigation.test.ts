@@ -50,6 +50,7 @@ test("current_page_includes_its_subpages", () => {
     ["/sun/taiwan", "/sun/taiwan"],
     ["/sun/taiwan/alishan", "/sun/taiwan"],
     ["/sun/street-sunsets", "/sun/street-sunsets"],
+    ["/iss/tiangong", "/iss/tiangong"],
     // 名稱開頭相同但不是子頁
     ["/moon-landings", "/moon-landings"],
     ["/widgets", undefined],

@@ -12,6 +12,7 @@ import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 
 import { getPassMinutes } from "../pass-text";
 import { CHART_ID, getPassParam } from "../selected-pass";
+import { useStation } from "../station-context";
 
 export function PassTable({
   passes,
@@ -26,6 +27,7 @@ export function PassTable({
   city: City;
 }) {
   const { t } = useTranslation(["iss", "cities"]);
+  const station = useStation();
   const getCityPath = useCityPath();
   const highest = passes.reduce((a, b) => (b.peak.altitude > a.peak.altitude ? b : a));
 
@@ -56,7 +58,9 @@ export function PassTable({
               pass={pass}
               cloud={clouds[index]}
               // 下一次是預設值，網址不必指定
-              path={getCityPath(index === 0 ? "/iss" : `/iss?pass=${getPassParam(pass)}`)}
+              path={getCityPath(
+                index === 0 ? station.path : `${station.path}?pass=${getPassParam(pass)}`,
+              )}
               isSelected={index === selectedIndex}
               // 只有一次時不必比較
               isBest={pass === highest && passes.length > 1}

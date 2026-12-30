@@ -9,10 +9,11 @@ import {
   round,
   timeSchema,
 } from "@/lib/agent/define-resource.server";
-import { getIssOrbit } from "@/lib/astronomy/iss-orbit.server";
+import { getStationOrbit } from "@/lib/astronomy/iss-orbit.server";
 import { getIssPasses, type IssPassPoint } from "@/lib/astronomy/iss-passes.server";
 import { getIssPosition } from "@/lib/astronomy/iss-track";
 import { getIssTrack } from "@/lib/astronomy/iss-track.server";
+import { STATION_IDS, STATION_PATHS } from "@/lib/astronomy/station";
 import { resolveCity } from "@/lib/cities";
 import { getRegionCode, getRegionName } from "@/lib/world/region";
 import resources from "@/locales/all.server";
@@ -41,9 +42,15 @@ export const iss = defineResource({
   toolName: "get_iss_passes",
   title: "Visible space station passes",
   description:
-    "Passes of the International Space Station visible to the naked eye from a city in the next 7 days, with when and where to look, plus where the station is now. Use it for when the ISS can be seen or what it is flying over. An empty list means no visible pass, not missing data. Weather is not included.",
-  input: commonInput,
+    "Passes of the International Space Station or China's Tiangong space station visible to the naked eye from a city in the next 7 days, with when and where to look, plus where the station is now. Use it for when a space station can be seen or what it is flying over. An empty list means no visible pass, not missing data. Weather is not included.",
+  input: commonInput.extend({
+    station: z
+      .enum(STATION_IDS)
+      .default("iss")
+      .describe("Which station: iss (International Space Station) or tiangong (China)"),
+  }),
   output: z.object({
+    station: z.enum(STATION_IDS),
     city: citySchema,
     orbitEpoch: timeSchema.describe("Time of the orbital elements used for the prediction"),
     currentPosition: z
@@ -78,13 +85,17 @@ export const iss = defineResource({
       .describe("In time order, including a pass in progress"),
   }),
   path: "/iss",
+  getDetailPath: ({ station }) => STATION_PATHS[station],
   queryHint:
-    "For the current position only, not passes, you can query the source directly: https://api.wheretheiss.at/v1/satellites/25544",
-  sources: [{ name: "Where the ISS at?", url: "https://wheretheiss.at/w/developer" }],
-  async load({ city: cityId, lang }) {
+    "For the current position of the ISS only, not passes, you can query the source directly: https://api.wheretheiss.at/v1/satellites/25544",
+  sources: [
+    { name: "Where the ISS at?", url: "https://wheretheiss.at/w/developer" },
+    { name: "TLE API (Tiangong)", url: "https://tle.ivanstanojevic.me/" },
+  ],
+  async load({ city: cityId, lang, station }) {
     const city = resolveCity(cityId);
     const now = new Date();
-    const orbit = await getIssOrbit(now);
+    const orbit = await getStationOrbit(station, now);
     if (!orbit) {
       return null;
     }
@@ -94,6 +105,7 @@ export const iss = defineResource({
     );
 
     return {
+      station,
       city: getCityInfo(city, lang),
       orbitEpoch: orbit.epoch.toISOString(),
       currentPosition: {
