@@ -81,7 +81,8 @@ function getAngle(a: Vector3, b: Vector3): number {
   return Math.atan2(cross, a.x * b.x + a.y * b.y + a.z * b.z) / DEGREE;
 }
 
-const getSeparation = (from: SkyDirection, to: SkyDirection) =>
+/** 兩個方向相距幾度 */
+export const getSeparation = (from: SkyDirection, to: SkyDirection) =>
   getAngle(toUnitVector(from.azimuth, from.altitude), toUnitVector(to.azimuth, to.altitude));
 
 /** 由月亮指向另一個天體的方向，以朝天頂為上；接近頭頂時也正確 */

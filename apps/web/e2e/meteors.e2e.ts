@@ -88,6 +88,19 @@ test("shower_page_answers_when_to_watch", async ({ request, baseURL }) => {
   expect(sydney).toMatch(/<a[^>]*href="\/en\/meteor-showers\/perseids\?city=[a-z-]+"/);
 });
 
+test("radiant_chart_opens_the_same_moment", async ({ page }) => {
+  await page.goto("/meteor-showers/geminids?city=tokyo");
+  const chart = page.getByRole("img", {
+    name: /^東京 \d{1,2}月\d{1,2}日 \d{2}:\d{2} 的星空，輻射點/,
+  });
+  await expect(chart).toBeVisible();
+  const [, time] = / (\d{2}:\d{2}) 的星空/.exec((await chart.getAttribute("aria-label"))!)!;
+
+  await page.getByRole("link", { name: "看這時候的整片星空" }).click();
+  await expect(page).toHaveURL(/\/sky\?date=\d{4}-12-1\d&time=\d{2}%3A\d{2}&city=tokyo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(time);
+});
+
 test("shower_meta_date_matches_page", async ({ request }) => {
   // 極大時刻在世界時與台北可能是不同日期；雙子座 2027 年即相差一天
   for (const id of ["quadrantids", "perseids", "geminids"]) {

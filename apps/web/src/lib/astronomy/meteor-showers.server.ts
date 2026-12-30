@@ -159,12 +159,14 @@ function getMoonlightLoss(moonAltitude: number, illumination: number): number {
   return Math.max(0, zenithLoss - MOONLIGHT_EXTINCTION * (airMass - 1));
 }
 
-// 輻射點的仰角與方位角（度）。座標為 J2000，需一併換算歲差；
-// 輻射點每日約漂移 1 度，極大夜與表列位置相差很小，因此忽略
-function getRadiantPosition(shower: MeteorShower, time: Date, observer: Observer) {
-  const { ra, dec } = shower.radiant;
+/** 固定在天球上的一點（J2000，度）某個時刻的仰角與方位角（度），已換算歲差 */
+export function getFixedPosition(
+  { ra, dec }: { ra: number; dec: number },
+  time: Date,
+  { latitude, longitude }: Pick<Observer, "latitude" | "longitude">,
+) {
   const { x, y, z } = RotateVector(
-    Rotation_EQJ_HOR(time, observer),
+    Rotation_EQJ_HOR(time, new Observer(latitude, longitude, 0)),
     VectorFromSphere(new Spherical(dec, ra, 1), time),
   );
   // 地平座標的 x 朝北、y 朝西、z 朝天頂
@@ -280,7 +282,7 @@ function sampleNight(
     if (sunAltitude > SUNSET_SUN_ALTITUDE) {
       continue;
     }
-    const radiant = getRadiantPosition(shower, time, observer);
+    const radiant = getFixedPosition(shower.radiant, time, observer);
     const sample = {
       time,
       radiantAltitude: radiant.altitude,

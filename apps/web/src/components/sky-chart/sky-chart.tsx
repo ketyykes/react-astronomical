@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
 import type {
+  ChartPoint,
   ChartTrack,
   ConstellationId,
   NamedStarId,
@@ -16,14 +17,18 @@ import { formatTime } from "@/lib/format-time";
 import { ChartFrame } from "./chart-frame";
 import { ChartLabels } from "./chart-labels";
 import { CHART_CAPTION_ID, ChartLinks } from "./chart-links";
-import { ChartStars, getVisibleStars } from "./chart-stars";
+import { ChartStars, getBrightStars, getVisibleStars } from "./chart-stars";
 import { TURN_STYLE } from "./chart-turn";
-import { type ChartLabel, type PlacedLabel, placeLabels } from "./place-labels";
+import { type ChartLabel, MARKER_RADIUS, type PlacedLabel, placeLabels } from "./place-labels";
 import { getTurningLabels } from "./turning-labels";
 
 const MOON_RADIUS = 2.6;
 
 const ARROW_LENGTH = 8;
+
+// 輻射點的短線由內到外的半徑
+const RADIANT_RADII = [3, 7];
+const RADIANT_EXTRA_RADIUS = RADIANT_RADII[1] - MARKER_RADIUS;
 
 // 星圖太窄時只標示容易辨認的星座與亮星
 const PROMINENT_NAMES = new Set<ConstellationId | NamedStarId>([
@@ -46,6 +51,7 @@ const PROMINENT_NAMES = new Set<ConstellationId | NamedStarId>([
 /**
  * 仰望的全天星圖。label 為圖的無障礙名稱，caption 為圖說的第一句（後面會接方位說明）；
  * track 為過境路徑，時刻以 city 的當地時間標示，文字等價內容由頁面提供。
+ * radiant 為流星雨的輻射點，star 是文字用來說明位置的亮星，圖上一定會標名稱。
  * isTurning 時星圖依 chartRef 上的 CSS 變數 CHART_TURN_VARIABLE 轉動，名稱保持正立。
  */
 export function SkyChartFigure({
@@ -55,6 +61,7 @@ export function SkyChartFigure({
   label,
   caption,
   track,
+  radiant,
   chartRef,
   isTurning = false,
 }: {
@@ -64,11 +71,14 @@ export function SkyChartFigure({
   label: string;
   caption: string;
   track?: ChartTrack;
+  radiant?: ChartPoint & { text: string; star?: ChartPoint & { id: string; text: string } };
   chartRef?: Ref<HTMLDivElement>;
   isTurning?: boolean;
 }) {
   const { t } = useTranslation("sky");
   const { locale } = useLocale();
+
+  const guideStar = radiant?.star;
 
   // 依重要性排列，位置不夠時後面的會被省略
   const labels: ChartLabel[] = [
@@ -77,11 +87,14 @@ export function SkyChartFigure({
       kind: "body" as const,
       text: t(`planets.${item.id}`),
     })),
-    ...chart.namedStars.map((item) => ({
-      ...item,
-      kind: "star" as const,
-      text: t(`stars.${item.id}`),
-    })),
+    ...(guideStar ? [{ ...guideStar, kind: "star" as const, isRequired: true }] : []),
+    ...chart.namedStars
+      .filter(({ id }) => id !== guideStar?.id)
+      .map((item) => ({
+        ...item,
+        kind: "star" as const,
+        text: t(`stars.${item.id}`),
+      })),
     ...chart.constellationLabels.map((item) => ({
       ...item,
       kind: "constellation" as const,
@@ -90,6 +103,11 @@ export function SkyChartFigure({
   ];
   if (chart.moon) {
     labels.unshift({ id: "moon", kind: "body", text: t("moon"), ...chart.moon });
+  }
+  if (radiant) {
+    const { x, y, text } = radiant;
+    const extraRadius = RADIANT_EXTRA_RADIUS;
+    labels.unshift({ id: "radiant", kind: "body", text, x, y, extraRadius });
   }
   if (track) {
     const { start, peak, end } = track;
@@ -110,11 +128,15 @@ export function SkyChartFigure({
     );
   }
   const visibleStars = getVisibleStars(chart.stars);
+  const brightStars = getBrightStars(chart.stars);
   const isProminent = ({ id, kind }: ChartLabel) =>
-    kind === "track" || kind === "body" || (PROMINENT_NAMES as Set<string>).has(id);
+    kind === "track" ||
+    kind === "body" ||
+    id === guideStar?.id ||
+    (PROMINENT_NAMES as Set<string>).has(id);
   const prominentLabels = labels.filter(isProminent);
   const getPlacedLabels = (items: ChartLabel[], fontSize: number) => {
-    let placed = placeLabels(items, visibleStars, fontSize, track?.points);
+    let placed = placeLabels(items, visibleStars, fontSize, track?.points, brightStars);
     if (isTurning) {
       // 轉動時放得下的名稱較少，優先保留容易辨認的；星座名稱能放的位置較少，排在可以換邊的恆星前面
       const getRank = (item: PlacedLabel) =>
@@ -145,6 +167,18 @@ export function SkyChartFigure({
               <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
             ))}
             {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
+            {radiant && <RadiantMarker {...radiant} />}
+            {/* 路標緊鄰輻射點時，不能被標記的短線蓋住 */}
+            {guideStar && (
+              <circle
+                cx={guideStar.x}
+                cy={guideStar.y}
+                r="1.7"
+                strokeWidth="4"
+                vectorEffect="non-scaling-stroke"
+                className="fill-star stroke-sky [paint-order:stroke]"
+              />
+            )}
             {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
             <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
             <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
@@ -205,6 +239,22 @@ function TrackLine({ points, start, peak, end }: ChartTrack) {
         <path {...arrow} />
       </g>
     </>
+  );
+}
+
+/** 流星雨的輻射點：八條向外的短線，中間留空，看得到底下的星 */
+function RadiantMarker({ x, y }: ChartPoint) {
+  const [inner, outer] = RADIANT_RADII;
+  const lines = `M0 ${-outer}V${-inner}M0 ${inner}V${outer}M${-outer} 0H${-inner}M${inner} 0H${outer}`;
+  return (
+    <g transform={`translate(${x} ${y})`} className="fill-none">
+      {["stroke-sky", "stroke-primary"].map((className, index) => (
+        <g key={className} strokeWidth={index === 0 ? 5 : 2.5} className={className}>
+          <path d={lines} vectorEffect="non-scaling-stroke" />
+          <path d={lines} transform="rotate(45)" vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </g>
   );
 }
 

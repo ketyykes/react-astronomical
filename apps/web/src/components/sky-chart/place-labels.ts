@@ -7,6 +7,8 @@ export interface ChartLabel extends ChartPoint {
   kind: "track" | "body" | "star" | "member" | "constellation";
   // 標記比一般天體大多少，名稱跟著往外移
   extraRadius?: number;
+  // 一定要顯示，放不下時選重疊最少的位置；行星、月亮與路徑的時刻不必另外標
+  isRequired?: boolean;
 }
 
 export interface PlacedLabel extends ChartLabel {
@@ -147,7 +149,7 @@ function isMisleading(
   const { left, right, top, bottom } = getBox(label, fontSize);
   const getDistance = ({ x, y }: ChartPoint) => {
     // 星排得很密，中心的距離都差不多，讀者看的是哪顆星最靠近文字的邊緣
-    if (label.kind === "member") {
+    if (label.kind === "member" || label.isRequired) {
       return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
     }
     return Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y);
@@ -172,22 +174,22 @@ function getTrackBoxes(track: ChartPoint[]): Box[] {
 }
 
 // 四個位置都不適合時的退路：加入朝圓心那側的斜上與斜下，先選圓內重疊最少的，一樣少時避開會讀錯的，
-// 都不在圓內才選最靠近圓心的。有過境路徑時更擁擠，再加入離天體較遠的位置
+// 都不在圓內才選最靠近圓心的。有過境路徑或較大的標記時更擁擠，再加入離天體較遠的位置
 function getFallback(
   label: ChartLabel,
   rivals: ChartPoint[],
   occupied: Box[],
   fontSize: number,
-  hasTrack: boolean,
+  isCrowded: boolean,
 ): PlacedLabel {
   const innerAnchor = label.x > 0 ? "end" : "start";
   const candidates = [
     ...getCandidates(label, fontSize),
     ...getDiagonalCandidates(label, fontSize, LABEL_GAP).filter(
-      ({ anchor }) => hasTrack || anchor === innerAnchor,
+      ({ anchor }) => isCrowded || anchor === innerAnchor,
     ),
   ];
-  if (hasTrack) {
+  if (isCrowded) {
     for (const gap of [LABEL_GAP * 2, LABEL_GAP * 3, LABEL_GAP * 4]) {
       candidates.push(
         ...getSideCandidates(label, fontSize, gap),
@@ -209,7 +211,12 @@ function getFallback(
   const inside = options.filter(({ isInside }) => isInside);
 
   if (inside.length > 0) {
-    return inside.sort((a, b) => a.overlap - b.overlap || a.misleading - b.misleading)[0].candidate;
+    // 旁邊有別的亮星時，指錯星比稍微重疊更糟
+    const byOverlap = inside.sort((a, b) => a.overlap - b.overlap || a.misleading - b.misleading);
+    const [best] = label.isRequired
+      ? byOverlap.sort((a, b) => a.misleading - b.misleading)
+      : byOverlap;
+    return best.candidate;
   }
   return options.sort((a, b) => a.reach - b.reach)[0].candidate;
 }
@@ -217,13 +224,15 @@ function getFallback(
 /**
  * 依序替標籤找位置，避開天體、過境路徑與先放好的標籤；清單越前面越優先。
  * 放得下的位置中，選蓋住最少 stars（肉眼容易看到的恆星）的一個。
- * 找不到位置時省略該標籤，但行星、月亮與路徑的時刻一定會顯示。x、y 為文字的垂直中心。
+ * brightStars 是圖上最亮的恆星，不管有沒有標名稱；isRequired 的星名不會放得離它們比較近。
+ * 找不到位置時省略該標籤，但行星、月亮、路徑的時刻與 isRequired 的標籤一定會顯示。x、y 為文字的垂直中心。
  */
 export function placeLabels(
   labels: ChartLabel[],
   stars: ChartPoint[],
   fontSize: number,
   track: ChartPoint[] = [],
+  brightStars: ChartPoint[] = [],
 ): PlacedLabel[] {
   const occupied = labels
     .filter((label) => label.kind !== "constellation")
@@ -237,13 +246,18 @@ export function placeLabels(
     return starBoxes.filter((star) => overlaps(box, star)).length;
   }
 
+  const isCrowded = track.length > 0 || labels.some(({ extraRadius }) => extraRadius);
+
   for (const label of labels) {
-    const isRequired = label.kind === "body" || label.kind === "track";
+    const isRequired = label.isRequired || label.kind === "body" || label.kind === "track";
     // 時刻只與時刻、天體只與天體、星只與星容易讀錯
-    const rivals =
+    const rivals: ChartPoint[] =
       isRequired || label.kind === "member"
         ? labels.filter((other) => other.kind === label.kind && other !== label)
         : [];
+    if (label.isRequired) {
+      rivals.push(...brightStars.filter(({ x, y }) => Math.hypot(x - label.x, y - label.y) > 0.5));
+    }
     const available = getCandidates(label, fontSize).filter((candidate) => {
       const box = getBox(candidate, fontSize);
       return (
@@ -258,7 +272,7 @@ export function placeLabels(
       .sort((a, b) => a.covered - b.covered)
       .map(({ candidate }) => candidate);
     if (!position && isRequired) {
-      position = getFallback(label, rivals, occupied, fontSize, track.length > 0);
+      position = getFallback(label, rivals, occupied, fontSize, isCrowded);
     }
 
     if (position) {

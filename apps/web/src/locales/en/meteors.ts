@@ -1,3 +1,5 @@
+import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
+
 import type zhTW from "../zh-TW/meteors";
 
 export default {
@@ -122,6 +124,38 @@ export default {
       radiantAltitude: "Radiant altitude",
       moonAltitude: "Moon altitude",
       belowHorizon: "Below horizon",
+    },
+    sky: {
+      title: "Where do the meteors come from?",
+      note: "Trace the meteors’ paths back and they roughly meet at one spot, called the radiant. The chart shows the sky over {{city}} at the moment with the most meteors.",
+      radiant: "Radiant",
+      label:
+        "The sky over {{city}} on {{date}} at {{time}}, with the radiant in the {{direction}}, about {{altitude}}° up",
+      labelOverhead:
+        "The sky over {{city}} on {{date}} at {{time}}, with the radiant almost overhead, about {{altitude}}° up",
+      caption: "{{date}}, {{time}}, when numbers are highest.",
+      guide:
+        "The radiant is about {{degrees}}° from {{star}}. Held at arm’s length, your fist is about 10° wide. ",
+      turn: "Outside, turn the chart so that the direction you are facing is at the bottom, and it matches the sky in front of you.",
+      source:
+        "The definition of the radiant follows the <imo>International Meteor Organization</imo>.",
+      link: "See the whole sky at that time",
+      stars: { alkaid: "Alkaid", enif: "Enif", mirfak: "Mirfak" },
+      guides: {
+        quadrantids: "Alkaid, the star at the end of the Big Dipper’s handle",
+        lyrids: "Vega",
+        "eta-aquariids": "Enif in Pegasus",
+        "southern-delta-aquariids": "Fomalhaut",
+        "alpha-capricornids": "Altair",
+        perseids: "Mirfak, the brightest star in Perseus",
+        draconids: "Vega",
+        "southern-taurids": "Aldebaran, the orange star in Taurus",
+        orionids: "Betelgeuse, the orange star in Orion",
+        "northern-taurids": "Aldebaran, the orange star in Taurus",
+        leonids: "Regulus, the brightest star in Leo",
+        geminids: "Pollux, the brightest star in Gemini",
+        ursids: "the North Star",
+      } satisfies Record<MeteorShowerId, string>,
     },
     nights: {
       title: "Which nearby night is best",
