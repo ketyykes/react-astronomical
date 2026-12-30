@@ -146,7 +146,7 @@ export function ScaleExplorer({
           {facts.map(({ label, value }) => (
             <div
               key={label}
-              className="border-b py-3 max-lg:flex max-lg:min-h-13 max-lg:flex-wrap max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:py-1"
+              className="border-b py-3 max-lg:flex max-lg:min-h-13 max-[20rem]:flex-wrap max-lg:items-center max-lg:justify-between max-lg:gap-4 max-lg:py-1"
             >
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="text-xl font-bold max-lg:shrink-0 lg:mt-1">{value}</dd>
