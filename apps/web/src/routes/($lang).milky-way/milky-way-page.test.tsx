@@ -42,7 +42,9 @@ function getAnswer(now: string, cityId: CityId, locale: Locale = "zh-TW"): strin
 test("milky_way_answer_assumes_clear_sky", () => {
   // 時段沒有算進雲量，因此以雲少為前提，並連到雲量預報
   const july = "2027-07-04T18:00:00+08:00";
-  expect(getAnswer(july, "taipei")).toMatch(/^雲少的話，今晚看得到。.*看今晚的雲量預報$/);
+  expect(getAnswer(july, "taipei")).toMatch(
+    /^雲少的話，今晚看得到。.*看今晚的雲量預報 ?今晚台灣哪個觀星地點的雲最少$/,
+  );
   expect(getAnswer(july, "taipei", "en")).toMatch(
     /^Yes, if the sky is clear tonight\. .*See tonight’s cloud forecast$/,
   );

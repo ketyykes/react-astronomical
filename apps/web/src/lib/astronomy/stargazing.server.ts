@@ -335,3 +335,16 @@ export function getStargazing(now: Date, city: City, forecast: WeatherForecast |
 export async function loadStargazing(now: Date, city: City): Promise<Stargazing> {
   return getStargazing(now, city, await getForecast(city, now));
 }
+
+/**
+ * 相近的多個地點今晚起三晚的判斷，順序和 forecasts 相同。天色與月亮只算 sky 這一個地點，
+ * 台灣各地天黑的時刻最多差十分鐘左右，雲量是逐時的，不影響判斷
+ */
+export function getNearbyStargazing(
+  now: Date,
+  sky: City,
+  forecasts: (WeatherForecast | null)[],
+): StargazingNight[][] {
+  const skies = getNightSkies(now, sky, NIGHT_COUNT);
+  return forecasts.map((forecast) => skies.map((night) => rateNight(night, now, forecast)));
+}

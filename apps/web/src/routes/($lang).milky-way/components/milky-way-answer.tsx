@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { TaiwanSpotsLink } from "@/components/taiwan-spots-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import { MIN_CORE_ALTITUDE, type MilkyWayNight } from "@/lib/astronomy/milky-way";
@@ -76,13 +77,14 @@ export function MilkyWayAnswer({
     <Answer>
       <p>{sentences.join(locale === "en" ? " " : "")}</p>
       <p>{t("answer.dark")}</p>
-      <p className="text-base">
+      <p className="flex flex-wrap gap-x-6 gap-y-2 text-base">
         <Link
           to={getCityPath("/stargazing")}
           className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("answer.clouds")}
-        </Link>
+        </Link>{" "}
+        <TaiwanSpotsLink city={city} />
       </p>
     </Answer>
   );

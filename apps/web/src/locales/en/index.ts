@@ -36,6 +36,7 @@ import sky from "./sky";
 import skyChart from "./sky-chart";
 import solarSystem from "./solar-system";
 import stargazing from "./stargazing";
+import stargazingSpots from "./stargazing-spots";
 import sun from "./sun";
 import sunSpots from "./sun-spots";
 import timeDilation from "./time-dilation";
@@ -82,6 +83,7 @@ export default {
   "sky-chart": skyChart,
   "solar-system": solarSystem,
   stargazing,
+  "stargazing-spots": stargazingSpots,
   sun,
   "sun-spots": sunSpots,
   "time-dilation": timeDilation,

@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { TaiwanSpotsLink } from "@/components/taiwan-spots-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useLocale } from "@/hooks/use-locale";
 import type { City } from "@/lib/cities";
@@ -82,7 +83,8 @@ export function NextShower({ showers, city }: { showers: UpcomingShower[]; city:
           className="underline decoration-border underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
           {t("answer.milkyWay")}
-        </Link>
+        </Link>{" "}
+        <TaiwanSpotsLink city={city} />
       </p>
     </div>
   );

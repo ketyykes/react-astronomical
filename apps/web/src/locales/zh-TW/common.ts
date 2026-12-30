@@ -4,6 +4,7 @@ export default {
     tagline: "坐在井底，也看得見整片星空",
   },
   skipToContent: "跳至主要內容",
+  taiwanSpots: "今晚台灣哪個觀星地點的雲最少",
   nav: {
     label: "主要導覽",
     menu: "選單",
@@ -21,6 +22,7 @@ export default {
       home: { name: "今晚的星空", note: "此刻的星圖、日落與全黑時刻" },
       sky: { name: "任何時刻的星空", note: "選日期、拖曳時間看星圖" },
       stargazing: { name: "觀星天氣", note: "今晚與接下來兩晚的雲量" },
+      stargazingSpots: { name: "觀星地點", note: "合歡山、阿里山今晚有沒有雲" },
       planets: { name: "行星", note: "今晚看得到哪幾顆、幾點看" },
       moon: { name: "月相", note: "今晚幾點看得到、月出與農曆" },
       sun: { name: "日出日落", note: "任何一天幾點日出、幾點天黑" },

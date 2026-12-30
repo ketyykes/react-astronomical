@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { AURORA_PLACES } from "@/lib/aurora/places";
 import { CITIES } from "@/lib/cities";
+import { STARGAZING_SPOTS } from "@/lib/stargazing-spots/spots";
 import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import { loader } from "@/routes/openapi[.]json";
 
@@ -30,6 +31,7 @@ const ENDPOINTS = {
   constellations: "get_constellations",
   "milky-way": "get_milky_way",
   stargazing: "get_stargazing_forecast",
+  "stargazing-spots": "get_stargazing_spots",
 };
 
 interface LocationParameter {
@@ -47,6 +49,7 @@ const CITY: LocationParameter = {
 const LOCATIONS: Record<string, LocationParameter> = {
   aurora: { name: "place", ids: AURORA_PLACES.map(({ id }) => id), default: "yellowknife" },
   "sun-spots": { name: "spot", ids: SUN_SPOTS.map(({ id }) => id) },
+  "stargazing-spots": { name: "spot", ids: STARGAZING_SPOTS.map(({ id }) => id) },
 };
 
 test("openapi_lists_all_resources", async () => {

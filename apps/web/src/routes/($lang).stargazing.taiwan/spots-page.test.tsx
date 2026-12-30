@@ -1,0 +1,110 @@
+import i18next from "i18next";
+import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { expect, test } from "vite-plus/test";
+
+import type { Locale } from "@/i18n/config";
+import { getSpotNights } from "@/lib/stargazing-spots/spot-nights.server";
+import { STARGAZING_SPOTS, type StargazingSpotId } from "@/lib/stargazing-spots/spots";
+import resources from "@/locales/all.server";
+
+import StargazingSpots from "./route";
+
+const HOUR = 3_600_000;
+// 新月前後，整晚沒有月亮
+const NOW = "2027-01-07T15:00:00+08:00";
+
+type Clouds = number[] | null;
+
+/** 沒有列出的地點用 fallback；雲量從 now 起逐時排列 */
+function render(
+  clouds: Partial<Record<StargazingSpotId, Clouds>>,
+  { fallback = Array(80).fill(95) as Clouds, now = NOW, locale = "zh-TW" as Locale } = {},
+): string {
+  const start = Date.parse(now);
+  const forecasts = STARGAZING_SPOTS.map(({ id }) => {
+    const values = id in clouds ? clouds[id]! : fallback;
+    return (
+      values && {
+        updatedAt: new Date(start),
+        clouds: new Map(values.map((cloud, index) => [start + index * HOUR, cloud])),
+      }
+    );
+  });
+  const props = { loaderData: getSpotNights(new Date(now), forecasts) } as ComponentProps<
+    typeof StargazingSpots
+  >;
+
+  const i18n = i18next.createInstance();
+  void i18n.use(initReactI18next).init({
+    lng: locale,
+    resources,
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  });
+  const path = locale === "en" ? "/en/stargazing/taiwan" : "/stargazing/taiwan";
+  const router = createMemoryRouter([{ path, element: <StargazingSpots {...props} /> }], {
+    initialEntries: [path],
+  });
+  return renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>,
+  );
+}
+
+function getAnswer(...args: Parameters<typeof render>): string {
+  const html = render(...args);
+  const answer = html.slice(html.indexOf('data-testid="spots-answer"'));
+  return answer.slice(answer.indexOf(">") + 1, answer.indexOf("</div>")).replaceAll(/<[^>]+>/g, "");
+}
+
+const all = (cloud: number) => Array<number>(80).fill(cloud);
+
+test("spots_page_answers_first", () => {
+  expect(getAnswer({ xiaofengkou: all(10), longpan: all(20), dasyueshan: all(0) })).toMatch(
+    /^今晚首選小風口（花蓮縣秀林鄉）：1月7日 18:1\d 到隔天 05:4\d，平均雲量 10%。另外還有 1 個可以直接去的地點也適合。這段時間月亮不在天上，沒有月光干擾。去小風口之前：在合歡山國際暗空公園裡/,
+  );
+  expect(getAnswer({ dapochi: all(50) })).toMatch(/^今晚要看運氣，機會最大的是大坡池/);
+
+  // 今晚都不適合，明晚放晴
+  const tomorrow = [...Array<number>(20).fill(95), ...Array<number>(60).fill(10)];
+  expect(getAnswer({ tataka: tomorrow })).toMatch(
+    /^今晚可以直接去的地點都不適合觀星，雲太多。可以等 1月8日 晚上的塔塔加：1月8日 18:1\d 到隔天 05:4\d，平均雲量 10%。去塔塔加之前：/,
+  );
+  expect(getAnswer({ dasyueshan: all(0) })).toMatch(
+    /^今晚可以直接去的地點都不適合觀星，雲太多。接下來兩晚也沒有適合的地點。這是雲量預報/,
+  );
+  expect(getAnswer({}, { fallback: null })).toMatch(/^現在沒有雲量預報，沒辦法比較哪裡適合。/);
+  expect(getAnswer({ longpan: all(5) }, { now: "2027-01-08T06:10:00+08:00" })).toMatch(
+    /^今晚天黑的時段已經過了，先看下一晚。下一晚首選龍磐公園（屏東縣恆春鎮）：1月8日/,
+  );
+
+  expect(getAnswer({ longpan: all(5), tataka: all(9) }, { locale: "en" })).toMatch(
+    /^The best choice tonight is Longpan Park \(Hengchun, Pingtung\): January 7, 18:1\d to 05:4\d the next day, with 5% cloud cover on average\. 1 other spot you can go straight to is good as well\./,
+  );
+  for (const answer of [getAnswer({}), getAnswer({ longpan: all(5) }, { locale: "en" })]) {
+    expect(answer).not.toMatch(/\{\{|undefined|NaN/);
+  }
+});
+
+test("spots_page_lists_access", () => {
+  const html = render({ lalashan: null });
+  const open = html.slice(
+    html.indexOf('data-testid="spots-open"'),
+    html.indexOf('data-testid="spots-limited"'),
+  );
+  const limited = html.slice(html.indexOf('data-testid="spots-limited"'), html.indexOf("常見問題"));
+  expect(open.match(/<h3/g)).toHaveLength(10);
+  expect(limited.match(/<h3/g)).toHaveLength(6);
+  expect(open).toContain("每天 17:30 到隔天 07:00 封閉");
+  expect(limited).toContain("17:00 以後不能入園");
+  expect(html).toContain("2026年12月30日查證過");
+
+  // 沒有預報的地點照常列出
+  const lalashan = open.slice(open.indexOf("拉拉山"), open.indexOf("小風口"));
+  expect(lalashan.match(/沒有預報/g)).toHaveLength(3);
+  expect(open).toContain("雲量 95% 以上");
+});
