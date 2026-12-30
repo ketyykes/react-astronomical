@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
-import { createLaunchSchedule, type Launch } from "./launches";
+import { createLaunchSchedule, type Launch } from "@/lib/launches";
+
 import { getTaiwanSatellite } from "./taiwan-satellite";
 
 const NOW = new Date("2027-02-10T00:00:00Z");
@@ -32,11 +33,22 @@ test("taiwan_satellite_follows_the_schedule", () => {
   const launched = createLaunch(name, "2027-02-09T18:00:00Z", "Success");
   expect(getStatus([starlink, launched])).toEqual({ kind: "launched", launch: launched });
 
-  // 來源沒有列出，或沒有任何資料
-  expect(getStatus([starlink])).toEqual({ kind: "target" });
-  expect(getTaiwanSatellite(null, NOW)).toEqual({ kind: "target" });
-  expect(getTaiwanSatellite(null, new Date("2027-03-02T00:00:00Z"))).toEqual({ kind: "past" });
+  // 剛到時刻、飛行中，以及過了一小時還沒有結果
+  for (const [net, status] of [
+    ["2027-02-09T23:50:00Z", "Go"],
+    ["2027-02-09T23:50:00Z", "In Flight"],
+    ["2027-02-09T20:00:00Z", "Go"],
+  ]) {
+    const launching = createLaunch(name, net, status);
+    expect(getStatus([starlink, launching]), net).toEqual({ kind: "launching", launch: launching });
+  }
+
+  // 發射超過三天、來源沒有列出，或沒有任何資料
+  const old = createLaunch(name, "2027-02-05T18:00:00Z", "Success");
+  expect(getStatus([starlink, old])).toEqual({ kind: "unlisted" });
+  expect(getStatus([starlink])).toEqual({ kind: "unlisted" });
+  expect(getTaiwanSatellite(null, NOW)).toEqual({ kind: "unlisted" });
   // 編號不同的共乘任務不算
   const other = createLaunch("Transporter 190", "2027-02-20T00:00:00Z");
-  expect(getStatus([other])).toEqual({ kind: "target" });
+  expect(getStatus([other])).toEqual({ kind: "unlisted" });
 });
