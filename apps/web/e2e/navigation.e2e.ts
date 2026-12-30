@@ -170,6 +170,7 @@ test("navigation_marks_current_section", async ({ page }) => {
     ["/eclipses", "天象", "日月食"],
     ["/eclipses/total-solar-eclipse-2027-08-02", "天象", "日月食"],
     ["/moon-landings", "太空任務", "月球登陸地點"],
+    ["/planets/jupiter", "今晚觀星", "行星"],
     ["/en/constellations/ori", "Tonight", "Constellations"],
   ] as const) {
     await page.goto(path);

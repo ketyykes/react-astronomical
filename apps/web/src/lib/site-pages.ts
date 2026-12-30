@@ -3,6 +3,7 @@ import { CONSTELLATION_IDS } from "@/lib/astronomy/constellation-ids";
 import { getAllEclipses } from "@/lib/astronomy/eclipses.server";
 import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
 import { CALENDAR_YEARS } from "@/lib/astronomy/year-events";
+import { PLANET_PAGE_IDS } from "@/lib/planet-path";
 import { SUN_SPOTS } from "@/lib/sun-spots/sun-spots";
 import type resources from "@/locales";
 
@@ -51,12 +52,13 @@ export const PUBLIC_PAGES = [
   namespace: keyof (typeof resources)[Locale];
 }[];
 
-/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象與滿月、每個星座、每一次日月食、每一場流星雨與看日出日落的地點的專頁，sitemap 由此產生 */
+/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象與滿月、火星以外的每顆行星、每個星座、每一次日月食、每一場流星雨與看日出日落的地點的專頁，sitemap 由此產生 */
 export function getSitePaths(): string[] {
   return [
     ...PUBLIC_PAGES.map(({ path }) => path).filter((path) => path !== "/calendar"),
     // 滿月的頁面到 2050 年都有，只列出和整年天象相同的年份
     ...CALENDAR_YEARS.flatMap((year) => [`/calendar/${year}`, `/moon/${year}`]),
+    ...PLANET_PAGE_IDS.map((id) => `/planets/${id}`),
     ...CONSTELLATION_IDS.map((id) => `/constellations/${id}`),
     ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
     ...METEOR_SHOWERS.map(({ id }) => `/meteor-showers/${id}`),

@@ -4,8 +4,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { PlanetNight, VisiblePlanetNight } from "@/lib/astronomy/planets.server";
 import type { City } from "@/lib/cities";
 import { formatDate, formatTime, getLocalDate } from "@/lib/format-time";
-
-import { getPlanetGroup } from "../planet-text";
+import { getPlanetGroup } from "@/lib/planet-text";
 
 const GROUPS = ["evening", "allNight", "midnight", "lateNight", "morning"] as const;
 

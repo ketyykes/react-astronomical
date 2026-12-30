@@ -14,9 +14,9 @@ import { addDays } from "@/lib/calendar-date";
 import type { City } from "@/lib/cities";
 import { formatNumber } from "@/lib/format-number";
 import { formatDate, formatFullDate, formatTime, getLocalDate } from "@/lib/format-time";
+import { getPlanetPath } from "@/lib/planet-path";
+import { getPlanetGroup, getPositionText } from "@/lib/planet-text";
 import type resources from "@/locales";
-
-import { getPlanetGroup, getPositionText } from "../planet-text";
 
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
 
@@ -28,7 +28,7 @@ export function PlanetList({
   city,
 }: {
   planets: (PlanetTonight | HiddenPlanetNight)[];
-  // 看不到的肉眼行星，下一次看得到的那一晚
+  // 看不到的行星，下一次看得到的那一晚
   nextSeasons: NextSeasons;
   // 那一晚開始的日期
   nightDate: string;
@@ -54,11 +54,7 @@ export function PlanetList({
               {planet.isVisible ? (
                 <VisiblePlanet planet={planet} nightDate={nightDate} city={city} />
               ) : (
-                <HiddenPlanet
-                  planet={planet}
-                  next={(nextSeasons as Partial<Record<PlanetId, NextSeason>>)[planet.id]}
-                  nightDate={nightDate}
-                />
+                <HiddenPlanet planet={planet} next={nextSeasons[planet.id]} nightDate={nightDate} />
               )}
             </div>
           </li>
@@ -94,7 +90,7 @@ function VisiblePlanet({
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-lg font-bold">{t(`names.${id}`)}</h3>{" "}
+        <PlanetName id={id} />{" "}
         <span className="text-sm">
           {t(`list.periods.${getPlanetGroup(planet, nightDate, timeZone)}`)}
         </span>
@@ -181,8 +177,7 @@ function HiddenPlanet({
   return (
     <div className="text-muted-foreground">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-lg font-bold">{t(`names.${id}`)}</h3>{" "}
-        <span className="text-sm">{t("list.hidden")}</span>
+        <PlanetName id={id} /> <span className="text-sm">{t("list.hidden")}</span>
       </div>
       <p className="mt-1 leading-relaxed text-pretty">
         {t(`list.reasons.${reason}`)}
@@ -206,5 +201,21 @@ function HiddenPlanet({
         )}
       </p>
     </div>
+  );
+}
+
+function PlanetName({ id }: { id: PlanetId }) {
+  const { t } = useTranslation("planets");
+  const getCityPath = useCityPath();
+
+  return (
+    <h3 className="text-lg font-bold">
+      <Link
+        to={getCityPath(getPlanetPath(id))}
+        className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+      >
+        {t(`names.${id}`)}
+      </Link>
+    </h3>
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { getNextOppositions } from "@/lib/astronomy/mars.server";
 import {
+  getNextHighlights,
   getPlanetEvents,
   getUpcomingPlanetEvents,
   type PlanetEvent,
@@ -273,4 +274,27 @@ describe("未來 12 個月的行星大事", () => {
       );
     }
   });
+});
+
+test("next_highlights_of_one_planet", () => {
+  const taipei = resolveCity("taipei");
+  const now = new Date("2026-12-31T03:00:00+08:00");
+  const jupiter = getNextHighlights("jupiter", now, taipei, 5);
+  expect(jupiter).toHaveLength(5);
+  expect(jupiter.every(({ type, planet }) => type === "opposition" && planet === "jupiter")).toBe(
+    true,
+  );
+  expect(getLocalDate(jupiter[0].time, taipei.timeZone)).toBe("2027-02-11");
+
+  // 內行星只有大距，不會混進和其他行星相合
+  const venus = getNextHighlights("venus", now, taipei, 5);
+  expect(venus.every(({ type }) => type === "elongation")).toBe(true);
+  // 2027 年 1 月 3 日金星西大距
+  expect(getLocalDate(venus[0].time, taipei.timeZone)).toBe("2027-01-04");
+
+  // 衝的那一晚還沒過完時仍列出來，天亮以後才換成下一次
+  const night = getNextHighlights("jupiter", new Date("2027-02-12T04:00:00+08:00"), taipei, 1);
+  expect(night[0].time).toEqual(jupiter[0].time);
+  const after = getNextHighlights("jupiter", new Date("2027-02-12T12:00:00+08:00"), taipei, 1);
+  expect(after[0].time).toEqual(jupiter[1].time);
 });

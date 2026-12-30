@@ -239,7 +239,8 @@ function getLabelPoint(
 
 type Shape = ReturnType<typeof getCatalog>["shapes"][number];
 
-function getNeighbors(shapes: Shape[], id: IauConstellationId, project: Project) {
+// id 是主角星座，不算在內；沒有主角時為 null
+function getNeighbors(shapes: Shape[], id: IauConstellationId | null, project: Project) {
   const neighbors = shapes
     .filter((shape) => shape.id !== id)
     .map((shape) => ({ shape, ...clipLines(shape.lines, project) }))
@@ -256,6 +257,54 @@ function getNeighbors(shapes: Shape[], id: IauConstellationId, project: Project)
         const point = getLabelPoint(segments, rings);
         return point ? [{ id: shape.id, ...point }] : [];
       }),
+  };
+}
+
+export interface FinderChart {
+  radiusDegrees: number;
+  // 由亮到暗，和 ConstellationChart 相同
+  stars: SkyChart["stars"];
+  lines: string;
+  // 圖上有名字的亮星，由亮到暗
+  namedStars: ({ id: string; magnitude: number } & ChartPoint)[];
+  constellations: ConstellationChart["neighborLabels"];
+}
+
+/**
+ * 以天上任意一點為中心的星圖，找天王星與海王星用。
+ * northAngle 是天北極在圖上的方向，從正上方順時針算（度），圖才能和抬頭看到的方向一致
+ */
+export function getFinderChart(
+  { rightAscension, declination }: { rightAscension: number; declination: number },
+  northAngle: number,
+  radiusDegrees: number,
+): FinderChart {
+  const { starGroups, shapes } = getCatalog();
+  const northUp = createProjection(rightAscension, declination, radiusDegrees);
+  const [sin, cos] = [Math.sin(northAngle * DEGREE), Math.cos(northAngle * DEGREE)];
+  const project: Project = (star) => {
+    const point = northUp(star);
+    return point && { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos };
+  };
+  const { lines, labels } = getNeighbors(shapes, null, project);
+
+  return {
+    radiusDegrees,
+    stars: starGroups.map((points, magnitude) => ({
+      magnitude,
+      path: buildStarPath(points, project),
+    })),
+    lines,
+    namedStars: constellationData.constellations
+      .flatMap(({ stars }) => stars)
+      .flatMap((star) => {
+        const point = project(toPoint3(star[5] as number, star[6] as number));
+        return point && isInside(point)
+          ? [{ id: star[0] as string, magnitude: star[3] as number, ...truncate(point) }]
+          : [];
+      })
+      .sort((a, b) => a.magnitude - b.magnitude),
+    constellations: labels,
   };
 }
 

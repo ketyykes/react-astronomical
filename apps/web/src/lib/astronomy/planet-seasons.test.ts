@@ -5,7 +5,7 @@ import { CITIES, resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
 import { getNextSeason, getPlanetSeasons } from "./planet-seasons.server";
-import { getPlanetNight } from "./planets.server";
+import { getPlanetNight, getSinglePlanetNight } from "./planets.server";
 import { getAfternoon } from "./tonight.server";
 
 const TAIPEI = resolveCity("taipei");
@@ -81,4 +81,24 @@ test("next_season_after_a_hidden_night", () => {
   // 資料涵蓋之前與之後不寫
   expect(getNextSeason("venus", "2020-07-01", TAIPEI)).toBeNull();
   expect(getNextSeason("venus", "2035-12-31", TAIPEI)).toBeNull();
+});
+
+test("telescope_planets_have_a_next_season_too", () => {
+  for (const [cityId, id] of [
+    ["taipei", "uranus"],
+    ["taipei", "neptune"],
+    ["sydney", "uranus"],
+    // 夏季整夜天色都不會全暗
+    ["london", "neptune"],
+  ] as const) {
+    const city = resolveCity(cityId);
+    const isVisible = (night: string) =>
+      getSinglePlanetNight(id, getAfternoon(night, city), city).isVisible;
+    const hidden = Array.from({ length: 73 }, (_, index) => addDays("2027-01-01", index * 5)).find(
+      (night) => !isVisible(night),
+    )!;
+    const { night } = getNextSeason(id, hidden, city)!;
+    expect(isVisible(night), `${cityId} ${id} ${night}`).toBe(true);
+    expect(isVisible(addDays(night, -1)), `${cityId} ${id} ${night}`).toBe(false);
+  }
 });

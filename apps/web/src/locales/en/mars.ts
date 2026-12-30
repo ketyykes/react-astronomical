@@ -191,6 +191,7 @@ export default {
         "You usually could not come straight back from Mars, because you have to wait for the planets to line up again. The <wait>window for the trip home</wait> opens about a year after you land. With the flights there and back, the whole mission takes <total>roughly three years</total>.",
     },
   },
+  adjacent: { label: "Other planets", previous: "Next planet inward", next: "Next planet outward" },
   sources: {
     title: "Sources",
     positions:

@@ -4,6 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   type ConstellationChart,
   getConstellationChart,
+  getFinderChart,
 } from "@/lib/astronomy/constellation-chart.server";
 import constellationData from "@/lib/astronomy/constellation-data.json";
 import { CONSTELLATION_IDS, type IauConstellationId } from "@/lib/astronomy/constellation-ids";
@@ -166,4 +167,29 @@ describe("星座的星圖", () => {
     expect(Math.min(...counts)).toBeGreaterThan(8);
     expect(Math.max(...counts)).toBeLessThan(900);
   });
+});
+
+test("finder_chart_is_centered_and_turned", () => {
+  // 參宿四的位置，獵戶座在圖的範圍內
+  const betelgeuse = { rightAscension: 88.793, declination: 7.407 };
+  const northUp = getFinderChart(betelgeuse, 0, 12);
+  const [brightest] = northUp.namedStars;
+  // 最亮的有名恆星就是參宿四，在正中央
+  expect(Math.hypot(brightest.x, brightest.y)).toBeLessThan(0.5);
+  expect(northUp.constellations.map(({ id }) => id)).toContain("ori");
+  expect(northUp.lines).not.toBe("");
+
+  // 參宿五在參宿四的西南方（北朝上時在右下），天北極轉到右邊時跟著順時針轉 90 度
+  const bellatrix = CONSTELLATIONS.find(({ id }) => id === "ori")!.stars.find(
+    ({ rightAscension }) => Math.abs(rightAscension - 81.28) < 0.1,
+  )!;
+  const find = (chart: typeof northUp) => chart.namedStars.find(({ id }) => id === bellatrix.id)!;
+  const before = find(northUp);
+  expect(before.x).toBeGreaterThan(0);
+  expect(before.y).toBeGreaterThan(0);
+  const after = find(getFinderChart(betelgeuse, 90, 12));
+  expect(after.x).toBeCloseTo(-before.y, 0);
+  expect(after.y).toBeCloseTo(before.x, 0);
+  // 兩星相距約 7.5 度，圖的半徑是 12 度
+  expect((Math.hypot(before.x, before.y) / 100) * 12).toBeCloseTo(7.5, 0);
 });

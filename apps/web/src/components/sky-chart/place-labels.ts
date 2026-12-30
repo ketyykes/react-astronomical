@@ -5,6 +5,8 @@ export interface ChartLabel extends ChartPoint {
   text: string;
   // member 是星座頁上主角星座的星，比全天星圖的 star 多幾個候選位置
   kind: "track" | "body" | "star" | "member" | "constellation";
+  // 標記比一般天體大多少，名稱跟著往外移
+  extraRadius?: number;
 }
 
 export interface PlacedLabel extends ChartLabel {
@@ -81,7 +83,7 @@ export function getCandidates(label: ChartLabel, fontSize: number): PlacedLabel[
     return offsets.map(([dx, dy]) => ({ ...label, x: x + dx, y: y + dy, anchor: "middle" }));
   }
 
-  const sides = getSideCandidates(label, fontSize, LABEL_GAP);
+  const sides = getSideCandidates(label, fontSize, LABEL_GAP + (label.extraRadius ?? 0));
   // 路徑會佔去標記兩側的位置，多考慮四個斜角
   if (label.kind === "track") {
     return [...sides, ...getDiagonalCandidates(label, fontSize, LABEL_GAP)];
@@ -225,7 +227,7 @@ export function placeLabels(
 ): PlacedLabel[] {
   const occupied = labels
     .filter((label) => label.kind !== "constellation")
-    .map((label) => getMarkerBox(label, MARKER_RADIUS))
+    .map((label) => getMarkerBox(label, MARKER_RADIUS + (label.extraRadius ?? 0)))
     .concat(getTrackBoxes(track));
   const starBoxes = stars.map((star) => getMarkerBox(star, STAR_RADIUS));
   const placed: PlacedLabel[] = [];

@@ -150,6 +150,29 @@ export function* getPlanetEvents(from: Date, to: Date, city: City): Generator<Pl
   }
 }
 
+/** 一顆行星接下來幾次的衝或大距，從還沒過完的那一晚算起 */
+export function getNextHighlights(planet: PlanetId, now: Date, city: City, count: number) {
+  const nightStart = getNightStart(now, city);
+  // 觀賞夜可能比事件的時刻晚，先多取幾天再篩
+  const from = nightStart.getTime() - MAX_VIEW_OFFSET_DAYS * DAY;
+  return records
+    .filter(
+      (record): record is OppositionRecord | ElongationRecord =>
+        record.type !== "conjunction" &&
+        record.planet === planet &&
+        Date.parse(record.time) >= from,
+    )
+    .slice(0, count + 1)
+    .map((record) => {
+      const event = getLocalEvent(record, city) as Exclude<PlanetEvent, { type: "conjunction" }>;
+      return { ...event, date: getViewingDate(event) };
+    })
+    .filter(({ date, time }) => date >= nightStart || time >= nightStart)
+    .slice(0, count);
+}
+
+export type PlanetHighlight = ReturnType<typeof getNextHighlights>[number];
+
 // date 是在當地觀賞的時刻，看不到時為事件本身的時刻
 export type UpcomingPlanetEvent = PlanetEvent & { date: Date };
 
