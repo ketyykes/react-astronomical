@@ -77,6 +77,16 @@ export default {
     umi: "Ursa Minor",
     vir: "Virgo",
   },
+  moonSides: {
+    above: "above it",
+    aboveRight: "to its upper right",
+    right: "to its right",
+    belowRight: "to its lower right",
+    below: "below it",
+    belowLeft: "to its lower left",
+    left: "to its left",
+    aboveLeft: "to its upper left",
+  },
   stars: {
     achernar: "Achernar",
     polaris: "Polaris",

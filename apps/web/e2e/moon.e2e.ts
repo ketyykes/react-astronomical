@@ -274,3 +274,24 @@ test("full_moon_year_is_linked_and_indexed", async ({ page, request, baseURL }) 
   );
   expect(english).toContain(`<meta property="og:image" content="${baseURL}/og/moon.en.jpg"/>`);
 });
+
+test("approach_opens_the_sky", async ({ page }) => {
+  // 月相頁：那一刻的星圖
+  await page.goto("/moon?date=2027-03-19&city=tokyo");
+  const neighbors = page.getByTestId("moon-neighbors");
+  await expect(neighbors).toContainText("離月亮最近的是木星");
+  await neighbors.getByRole("link", { name: "看那一刻的星圖" }).click();
+  await expect(page).toHaveURL(/\/sky\?date=2027-03-19&time=1\d%3A\d\d&city=tokyo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("東京2027年3月19日");
+
+  // 行星頁：清單上的日期與時刻，和星圖的相同
+  await page.goto("/planets?city=tokyo");
+  const section = page.getByRole("region", { name: "接下來月亮靠近哪顆行星" });
+  await expect(section.getByRole("listitem")).toHaveCount(6);
+  const link = section.getByRole("link").first();
+  const moment = await link.innerText();
+  await link.click();
+  await expect(page).toHaveURL(/\/sky\?/);
+  const [, date, time] = moment.match(/^(?:\d{4}年)?(\d+月\d+日) (\d\d:\d\d)$/)!;
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(`${date} ${time}`);
+});

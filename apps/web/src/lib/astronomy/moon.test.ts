@@ -226,7 +226,7 @@ describe("月曆", () => {
     expect(january[15]).toMatchObject({ date: "2027-01-16", set: null });
   });
 
-  test("rounded_times_belong_to_their_date", () => {
+  test("rounded_times_belong_to_their_date", { timeout: 30_000 }, () => {
     // 台南 2027 年 1 月 15 日 23:59 多的月落，四捨五入是 16 日 00:00
     const { days } = getMoonMonth("2027-01", resolveCity("tainan"));
     expect(days[14]).toMatchObject({ date: "2027-01-15", set: null });

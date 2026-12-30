@@ -23,6 +23,9 @@ export function getEventName(
   if (event.type === "marsOpposition") {
     return t("marsOpposition");
   }
+  if (event.type === "moonApproach") {
+    return t("moonApproach", { planet: t(`sky:planets.${event.planet}`) });
+  }
   if (event.type === "fullMoon") {
     return t("fullMoon");
   }

@@ -135,3 +135,29 @@ test("full_moons_api_lists_a_year", async () => {
     expect((await load("full-moons", search)).status, search).toBe(400);
   }
 });
+
+test("api_lists_moon_neighbors", async () => {
+  const { night } = (await load("moon", "?date=2027-03-19")).data;
+  expect(night.neighbors[0]).toMatchObject({
+    kind: "planet",
+    id: "jupiter",
+    name: "木星",
+    side: "aboveLeft",
+    separationDegrees: 1.6,
+    isHiddenByMoon: false,
+  });
+  expect(night.neighbors[0].time).toMatch(/^2027-03-19T18:2\d:00\+08:00$/);
+  expect(night.neighbors.map(({ id }: { id: string }) => id)).toEqual([
+    "jupiter",
+    "mars",
+    "regulus",
+  ]);
+  expect((await load("moon", "?date=2027-09-01")).data.night.neighbors).toEqual([]);
+
+  const { moonApproaches } = (await load("planets", "?lang=en")).data;
+  expect(moonApproaches).toHaveLength(6);
+  expect(moonApproaches[0]).toMatchObject({ planet: "saturn", name: "Saturn", date: "2027-01-14" });
+  const [, jupiter] = moonApproaches;
+  expect(jupiter).toMatchObject({ planet: "jupiter", side: "above", isHiddenByMoon: false });
+  expect(jupiter.time).toMatch(/^2027-01-24T06:1\d:00\+08:00$/);
+});

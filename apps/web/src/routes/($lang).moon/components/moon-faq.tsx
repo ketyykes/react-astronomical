@@ -3,6 +3,7 @@ import { FaqSection } from "@/components/faq-section";
 const QUESTIONS = {
   delay: {},
   daytime: {},
+  neighbor: {},
   phases: {},
   quarters: {},
   illusion: {

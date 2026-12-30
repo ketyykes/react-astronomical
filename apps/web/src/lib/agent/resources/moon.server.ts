@@ -11,10 +11,12 @@ import {
   lunarDateSchema,
   lunarFestivalSchema,
   moonPhaseSchema,
+  moonSideSchema,
   round,
   timeSchema,
   toIso,
 } from "@/lib/agent/define-resource.server";
+import { getMoonNeighbors } from "@/lib/astronomy/moon-neighbors.server";
 import {
   getDayPhase,
   getMoonMonth,
@@ -35,7 +37,7 @@ export const moon = defineResource({
   toolName: "get_moon",
   title: "Moon phases, moonrise and moonset",
   description:
-    "When the Moon can be seen on a night, its phase, illumination, moonrise and moonset, the Chinese lunar date, the Moon right now, the next principal phases, and a daily calendar for one month. Use it for tonight or any date from 1900 to 2100, for the next full or new moon, and for moonrise or moonset times. Times are rounded to the nearest minute and assume a flat horizon: mountains, buildings and weather are not included.",
+    "When the Moon can be seen on a night, its phase, illumination, moonrise and moonset, the planets and bright stars beside it, the Chinese lunar date, the Moon right now, the next principal phases, and a daily calendar for one month. Use it for what the bright star next to the Moon is, for tonight or any date from 1900 to 2100, for the next full or new moon, and for moonrise or moonset times. Times are rounded to the nearest minute and assume a flat horizon: mountains, buildings and weather are not included.",
   input: commonInput.extend({
     date: z
       .string()
@@ -83,6 +85,25 @@ export const moon = defineResource({
         highest: timeSchema.describe("When the Moon crosses the meridian after that moonrise"),
         highestAltitudeDegrees: z.number(),
         moonset: timeSchema.describe("The moonset after that moonrise"),
+        neighbors: z
+          .array(
+            z.object({
+              kind: z.enum(["planet", "star"]),
+              id: z.string(),
+              name: z.string(),
+              time: timeSchema.describe(
+                "When they are closest while both can be seen that night: Sun at least 6 degrees below the horizon, Moon at least 5 and the planet or star at least 10 degrees up",
+              ),
+              separationDegrees: z
+                .number()
+                .describe("From the centre of the Moon, seen from the city"),
+              side: moonSideSchema.nullable(),
+              isHiddenByMoon: z.boolean().describe("The Moon covers it at that time"),
+            }),
+          )
+          .describe(
+            "Naked-eye planets, and Aldebaran, Pollux, Regulus, Spica and Antares, within 10 degrees of the Moon, nearest first. Empty if there are none or the Moon is not visible",
+          ),
       })
       .describe("The Moon on the requested night"),
     upcomingPhases: z
@@ -148,6 +169,18 @@ export const moon = defineResource({
         highest: night.transit.toISOString(),
         highestAltitudeDegrees: round(night.transitAltitude),
         moonset: night.set.toISOString(),
+        neighbors: getMoonNeighbors(night.date, city).map((neighbor) => ({
+          kind: neighbor.kind,
+          id: neighbor.id,
+          name:
+            neighbor.kind === "planet"
+              ? resources[lang].sky.planets[neighbor.id]
+              : resources[lang].sky.stars[neighbor.id],
+          time: neighbor.time.toISOString(),
+          separationDegrees: round(neighbor.separation, 1),
+          side: neighbor.side,
+          isHiddenByMoon: neighbor.side === null,
+        })),
       },
       upcomingPhases: getUpcomingQuarters(now, UPCOMING_QUARTERS).map(({ name, time }) => ({
         phase: name,

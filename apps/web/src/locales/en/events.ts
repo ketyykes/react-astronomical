@@ -5,9 +5,10 @@ export default {
   marsOpposition: "Mars at opposition",
   opposition: "{{planet}} at opposition",
   conjunction: "{{first}} and {{second}} close together",
+  moonApproach: "Moon near {{planet}}",
   upcoming: {
     title: "Coming up in the sky",
-    note: "Shown in {{city}} local time, with only the eclipses and planet conjunctions you can see from there. Meteor counts assume a dark sky without light pollution; expect far fewer in a city.",
+    note: "Shown in {{city}} local time, with only the eclipses, planet conjunctions and Moon–planet pairings you can see from there. Meteor counts assume a dark sky without light pollution; expect far fewer in a city.",
     today: "Today",
     tonight: "Tonight",
     tomorrow: "Tomorrow",
@@ -25,6 +26,8 @@ export default {
         "Visible {{begin}}–{{end}} at magnitude {{magnitude}}, as bright as it gets about once every two years",
       opposition:
         "Visible {{begin}}–{{end}} at magnitude {{magnitude}}, as bright as it gets about once a year",
+      moonApproach: "Closest at {{time}}, {{separation}}° apart",
+      moonHidesPlanet: "Hidden by the Moon for a while; behind it at {{time}}",
       conjunctionMorning:
         "Look {{direction}} at {{time}}, before sunrise; about {{separation}}° apart at their closest",
       conjunctionEvening:
@@ -55,6 +58,10 @@ export default {
         "Mars reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once every two years.",
       opposition:
         "{{planet}} reaches opposition at {{time}} on {{date}} ({{city}} time), when Earth passes between it and the Sun. It is visible from {{begin}} to {{end}} this night and as bright as it gets about once a year.",
+      moonApproach:
+        "Closest at {{time}} on {{date}} ({{city}} time). Find the Moon first: {{planet}} is about {{separation}}° {{side}}. The full Moon is about 0.5° wide.",
+      moonHidesPlanet:
+        "The Moon hides {{planet}} for a while; at {{time}} on {{date}} ({{city}} time) it is behind the Moon.",
       conjunctionMorning:
         "Look {{direction}} at {{viewTime}} ({{city}} time), before sunrise, about {{altitude}}° above the horizon. The two planets are closest at {{time}} on {{date}}, about {{separation}}° apart; the full Moon is about 0.5° wide.",
       conjunctionEvening:

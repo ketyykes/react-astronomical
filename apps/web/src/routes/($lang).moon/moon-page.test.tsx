@@ -51,7 +51,7 @@ function render(search = "", { now = EVENING, locale = "zh-TW" as Locale } = {})
   return {
     html,
     title: toText(html.slice(html.indexOf("<h1"), html.indexOf("</h1>"))),
-    answer: toText(answer.slice(answer.indexOf(">") + 1, answer.indexOf("<a "))),
+    answer: toText(answer.slice(answer.indexOf(">") + 1, answer.indexOf("</div>"))),
     facts: toText(html.slice(html.indexOf("<dl"), html.indexOf("</dl>"))),
     getSection,
     toText,
@@ -63,7 +63,7 @@ test("night_visibility_answers_first", () => {
   const tonight = render();
   expect(tonight.title).toBe("台北 今晚的月亮");
   expect(tonight.answer).toMatch(
-    /^接近下弦月，23:5\d 升起後看得到。\| 農曆十一月廿二。現在（20:00）月亮在地平線下，月面有 5\d% 被照亮。\| 下一次新月是 2027年1月8日 04:24，還有 9 天。\| 下一次滿月是 2027年1月22日 20:17，還有 23 天。\|$/,
+    /^接近下弦月，23:5\d 升起後看得到。\| 農曆十一月廿二。現在（20:00）月亮在地平線下，月面有 5\d% 被照亮。\| 這一晚月亮旁邊 10 度內，沒有[^|]+\| 下一次新月是 2027年1月8日 04:24，還有 9 天。\| 下一次滿月是 2027年1月22日 20:17，還有 23 天。\|$/,
   );
 
   const getHeadline = (date: string, options = {}) =>
@@ -159,4 +159,28 @@ test("page_links_to_yearly_full_moons", () => {
   expect(render("month=2050-12").html).not.toContain('href="/moon/2051"');
   // 只有 2026 到 2050 年有整年的頁面
   expect(render("month=1995-03").html).toContain('href="/moon/2026"');
+});
+
+test("moon_page_names_the_neighbor", () => {
+  const getNeighbors = (search: string, options = {}) => {
+    const { html, toText } = render(search, options);
+    const start = html.indexOf('data-testid="moon-neighbors"');
+    if (start < 0) return null;
+    return toText(html.slice(html.indexOf(">", start) + 1, html.indexOf("</a>", start)));
+  };
+  expect(getNeighbors("date=2027-03-19")).toMatch(
+    /^離月亮最近的是木星：18:2\d 最靠近，在月亮左上方 1.6 度。附近還有火星（2\d:\d\d 在.方 4.\d 度）和軒轅十四（隔天 03:\d\d 在.+ \d.\d 度）。伸直手臂，一個拳頭大約 10 度。\| 看那一刻的星圖$/,
+  );
+  // 清晨才最靠近
+  expect(getNeighbors("date=2027-03-04")).toContain("離月亮最近的是金星：隔天 04:5");
+  // 雪梨看到木星被遮住
+  expect(getNeighbors("date=2027-03-19&city=sydney")).toMatch(
+    /^木星會被月亮遮住一段時間，2\d:\d\d 在月亮後面。/,
+  );
+  expect(getNeighbors("date=2027-03-19", { locale: "en" })).toMatch(
+    /^Nearest to the Moon is Jupiter: closest at 18:2\d, 1.6° to its upper left. Also nearby: Mars \(.+\) and Regulus \(.+\)\./,
+  );
+  // 附近沒有時照實說；看不到月亮時不寫
+  expect(render("date=2027-03-14").html).toContain("沒有肉眼看得到的行星，也沒有一等星");
+  expect(render("date=2027-09-01").html).not.toContain('data-testid="moon-neighbors"');
 });

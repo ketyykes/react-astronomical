@@ -34,6 +34,7 @@ type FullMoonEvent = Extract<YearEvent, { type: "fullMoon" }>;
 type ShowerEvent = Extract<YearEvent, { type: "meteorShower" }>;
 type ConjunctionEvent = Extract<YearEvent, { type: "conjunction" }>;
 type ElongationEvent = Extract<YearEvent, { type: "elongation" }>;
+type MoonApproachEvent = Extract<YearEvent, { type: "moonApproach" }>;
 type OppositionEvent = Extract<YearEvent, { type: "opposition" }>;
 
 // 幾點以前算前一夜的延續
@@ -110,7 +111,6 @@ function getHiddenText({ eclipse, elsewhere }: EclipseEvent, options: TextOption
   return t("calendar:elsewhere.some", { city: cityName, places });
 }
 
-/** 距離取到百公里，顯示的數字才不會比計算更精確 */
 /** 看得到的日食或月食各句共用的內容 */
 function getLocalValues(event: EclipseEvent, options: TextOptions) {
   const { t, city } = options;
@@ -224,6 +224,23 @@ function getOppositionDetails(event: OppositionEvent, options: TextOptions): str
   return t(`calendar:details.${planet === "mars" ? "marsOpposition" : "opposition"}`, { period });
 }
 
+/** 半夜以後寫凌晨或清晨，才不會看錯是哪一晚 */
+function getNightTime(date: Date, options: TextOptions): string {
+  const { t, locale, city } = options;
+  const time = formatTime(date, locale, city.timeZone);
+  if (isEarly(date, options)) return t("calendar:details.afterMidnight", { time });
+  return getHour(date, options) < 12 ? t("calendar:details.beforeDawn", { time }) : time;
+}
+
+/** 月亮幾點最靠近行星、相距多遠 */
+function getMoonApproachDetails(event: MoonApproachEvent, options: TextOptions): string {
+  const { t, locale } = options;
+  return t(`calendar:details.${event.side === null ? "moonHidesPlanet" : "moonApproach"}`, {
+    time: getNightTime(event.begin, options),
+    degrees: formatNumber(event.separation, locale, 1),
+  });
+}
+
 /** 相合或大距在黃昏或黎明往哪裡看；看不到時說明原因 */
 function getTwilightText(
   { view }: ConjunctionEvent | ElongationEvent,
@@ -297,6 +314,8 @@ export function getEventName(event: YearEvent, t: CalendarText): string {
       return t("events:fullMoon");
     case "opposition":
       return t("events:opposition", { planet: t(`planets:names.${event.planet}`) });
+    case "moonApproach":
+      return t("events:moonApproach", { planet: t(`planets:names.${event.planet}`) });
     case "conjunction":
       return t("events:conjunction", {
         first: t(`planets:names.${event.planets[0]}`),
@@ -324,6 +343,8 @@ export function getEventDetails(event: YearEvent, options: TextOptions): string 
       return getFullMoonDetails(event, options);
     case "opposition":
       return getOppositionDetails(event, options);
+    case "moonApproach":
+      return getMoonApproachDetails(event, options);
     case "conjunction":
     case "elongation":
       return getTwilightDetails(event, options);

@@ -2,6 +2,7 @@ import z from "zod";
 
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
 import type { LunarDate } from "@/lib/astronomy/lunar-calendar";
+import { MOON_SIDES } from "@/lib/astronomy/moon-neighbors.server";
 import { RETRY_COOLDOWN_MS } from "@/lib/cached-source";
 import { CITIES, type City, resolveCity } from "@/lib/cities";
 import { toLocalIso } from "@/lib/format-time";
@@ -93,6 +94,12 @@ export const constellationSchema = z.object({
   id: z.string().describe("IAU abbreviation in lowercase"),
   name: z.string(),
 });
+
+export const moonSideSchema = z
+  .enum(MOON_SIDES)
+  .describe(
+    "Direction from the Moon as seen at that time, with the horizon level; null when the Moon hides it",
+  );
 
 export const moonPhaseSchema = z.enum([
   "new",

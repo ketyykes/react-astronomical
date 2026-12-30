@@ -6,6 +6,7 @@ import { formatLunarDate } from "@/lib/lunar-format";
 
 import { formatMoment, getPhaseText, type MoonText } from "../moon-format";
 import type { MoonPage } from "../moon-page.server";
+import { MoonNeighbors } from "./moon-neighbors";
 
 /** 第一個畫面的答案：晚上什麼時候看得到月亮，再說明農曆、現在的樣子與下一次滿月、新月 */
 export function MoonAnswer({ page }: { page: MoonPage }) {
@@ -51,6 +52,7 @@ export function MoonAnswer({ page }: { page: MoonPage }) {
       <p className="text-lg leading-relaxed text-pretty">
         {details.join(locale === "en" ? " " : "")}
       </p>
+      <MoonNeighbors page={page} />
       {nextQuarters.map(({ name, time }) => (
         <p key={name} className="text-lg leading-relaxed text-pretty">
           {t(current ? "answer.next" : "answer.following", {

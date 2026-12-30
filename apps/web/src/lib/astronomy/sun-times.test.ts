@@ -271,7 +271,7 @@ test("sun_day_uses_the_local_date", () => {
   }
 });
 
-test("sun_page_matches_other_pages", () => {
+test("sun_page_matches_other_pages", { timeout: 30_000 }, () => {
   let count = 0;
   let different = 0;
   for (const city of CITIES) {

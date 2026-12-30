@@ -13,6 +13,7 @@ import {
   getShowerNight,
   type MoonInterference,
 } from "@/lib/astronomy/meteor-showers.server";
+import { getNotableApproaches, type MoonApproach } from "@/lib/astronomy/moon-neighbors.server";
 import { getQuarters } from "@/lib/astronomy/moon.server";
 import {
   type ConjunctionRecord,
@@ -67,11 +68,13 @@ export type SkyEvent = BaseEvent &
       }
     | { type: "marsOpposition"; id: string; magnitude: number }
     | { type: "fullMoon"; id: string }
+    // time 是那個城市看得到時最靠近的一刻
+    | ({ type: "moonApproach"; id: string } & Pick<MoonApproach, "planet" | "separation" | "side">)
   );
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-// 相合在觀賞時刻前後各留的時間
+// 相合與月亮靠近行星，在觀賞時刻前後各留的時間
 const CONJUNCTION_VIEW_MARGIN = HOUR / 2;
 // 依筆數查詢時，每次往後多算的期間
 const STEP = 31 * DAY;
@@ -266,6 +269,21 @@ function getFullMoonEvents(after: Date, to: Date, city: City): SkyEvent[] {
   return events;
 }
 
+// after 至 to 之間，月亮特別靠近行星的時刻
+function getMoonApproachEvents(after: Date, to: Date, city: City): SkyEvent[] {
+  return getNotableApproaches(after, to, city).map(({ planet, date, time, separation, side }) => ({
+    type: "moonApproach",
+    id: `moon-${planet}-${date}`,
+    time,
+    begin: new Date(time.getTime() - CONJUNCTION_VIEW_MARGIN),
+    end: new Date(time.getTime() + CONJUNCTION_VIEW_MARGIN),
+    path: `/moon?date=${date}`,
+    planet,
+    separation,
+    side,
+  }));
+}
+
 // 在 from 之後才結束、且在 latest（含）前開始的天象，依開始觀賞的時間排序
 function selectEvents(events: SkyEvent[], from: Date, latest: Date): SkyEvent[] {
   return events
@@ -286,6 +304,8 @@ export function getUpcomingEvents(
   for (;;) {
     const to = new Date(horizon.getTime() + MARGIN);
     events.push(...getFullMoonEvents(searched, to, city));
+    // 包含起點，加 1 毫秒避免和前一段重複
+    events.push(...getMoonApproachEvents(new Date(searched.getTime() + 1), to, city));
 
     // 早已結束的不必算觀賞時段
     const after = new Date(Math.max(searched.getTime(), from.getTime() - VIEW_SPAN));

@@ -73,6 +73,21 @@ function getText(event: SkyEvent, city: City, locale: Locale) {
     return { summary: t(event.type), description: t(`calendar.description.${event.type}`, values) };
   }
 
+  if (event.type === "moonApproach") {
+    const sky = i18n.getFixedT(locale, "sky");
+    const planet = sky(`planets.${event.planet}`);
+    const key = event.side === null ? "moonHidesPlanet" : "moonApproach";
+    return {
+      summary: t("moonApproach", { planet }),
+      description: t(`calendar.description.${key}`, {
+        ...values,
+        planet,
+        side: event.side && sky(`moonSides.${event.side}`),
+        separation: formatNumber(event.separation, locale, 1),
+      }),
+    };
+  }
+
   if (event.type === "opposition" || event.type === "marsOpposition") {
     const planetId = event.type === "opposition" ? event.planet : "mars";
     const planet = i18n.getFixedT(locale, "sky")(`planets.${planetId}`);

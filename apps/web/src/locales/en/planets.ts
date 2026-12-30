@@ -120,6 +120,12 @@ export default {
     cloud: "Cloud",
     equipments: { nakedEye: "naked eye", binoculars: "binoculars or a telescope" },
   },
+  approaches: {
+    title: "When the Moon passes the planets",
+    note: "You can find a planet without knowing any constellations: find the Moon, then look in the direction given. Only passes within 8° that can be seen from {{city}} are listed, with the time they are closest on that night; a fist at arm's length covers about 10°. Choose a date to see the sky at that moment.",
+    item: "{{separation}}° from the Moon, {{side}}; the Moon is {{percent}}% lit.",
+    hidden: "The Moon hides it for a while; the Moon is {{percent}}% lit.",
+  },
   events: {
     title: "Planet events in the next 12 months",
     note: "At opposition, an outer planet is directly opposite the Sun. At greatest elongation, Mercury or Venus appears farthest from the Sun. In a conjunction, two planets appear close together. Elongations and conjunctions only need to be 10° up at dusk or dawn, so some can be seen for just a few minutes. Dates are the best day to look from {{city}}; for events you can't see, they are the local date of the event itself.",

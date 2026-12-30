@@ -9,6 +9,7 @@ import { useDateParam } from "@/hooks/use-date-param";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getTonightDate } from "@/lib/astronomy/moon.server";
+import { getNextApproaches } from "@/lib/astronomy/next-approaches.server";
 import { getUpcomingPlanetEvents } from "@/lib/astronomy/planet-events.server";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import {
@@ -22,13 +23,14 @@ import { resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
-import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/planets";
 import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
+import resources from "@/locales";
 
 import type { Route } from "./+types/route";
+import { MoonApproaches } from "./components/moon-approaches";
 import { NightTimeline } from "./components/night-timeline";
 import { PlanetEvents } from "./components/planet-events";
 import { PlanetFaq } from "./components/planet-faq";
@@ -56,6 +58,7 @@ export async function loader({ url }: Route.LoaderArgs) {
       // 雲量只有未來幾天的預報，其他日期不寫
       outlook: null,
       planets: getPlanetsWithoutState(night.planets),
+      approaches: getNextApproaches(now, city),
       events: getUpcomingPlanetEvents(now, city),
     };
   }
@@ -76,6 +79,7 @@ export async function loader({ url }: Route.LoaderArgs) {
     night,
     outlook,
     planets: getPlanetsTonight(now, city, night.planets, outlook, forecast),
+    approaches: getNextApproaches(now, city),
     events,
   };
 }
@@ -102,7 +106,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function Planets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["planets", "cities"]);
   const { locale } = useLocale();
-  const { city, now, tonight, date, night, outlook, planets, events } = loaderData;
+  const { city, now, tonight, date, night, outlook, planets, approaches, events } = loaderData;
   const getCityPath = useCityPath();
   const [selected, setDate] = useDateParam(date, tonight);
 
@@ -160,6 +164,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
       </div>
       <NightTimeline night={night} now={now} city={city} />
       <PlanetList planets={planets} isTonight={outlook !== null} city={city} />
+      <MoonApproaches approaches={approaches} city={city} />
       <PlanetEvents events={events} city={city} />
       <PlanetFaq />
       <PlanetSources />
