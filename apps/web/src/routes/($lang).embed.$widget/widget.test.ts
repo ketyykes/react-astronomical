@@ -83,8 +83,7 @@ describe("嵌入小工具", () => {
       const html = await (await getWidget("moon", search, locale)).text();
       const { moonPhases } = resources[locale].sky;
 
-      expect(getText(html), now).toContain(moonPhases[page.moon.phase]);
-      expect(getText(html), now).toContain(`${Math.round(page.moon.illumination * 100)}%`);
+      expect(getText(html), now).toContain(`${Math.round(page.current!.illumination * 100)}%`);
       for (const name of ["new", "full"] as const) {
         const { time } = page.quarters.find((quarter) => quarter.name === name)!;
         const date = formatDate(time, locale, page.city.timeZone, "short");

@@ -19,12 +19,14 @@ import lab from "./lab";
 import landings from "./landings";
 import launches from "./launches";
 import login from "./login";
+import lunar from "./lunar";
 import mars from "./mars";
 import marsLandings from "./mars-landings";
 import meteors from "./meteors";
 import milkyWay from "./milky-way";
 import moon from "./moon";
 import moonLandings from "./moon-landings";
+import moonYear from "./moon-year";
 import planets from "./planets";
 import probes from "./probes";
 import regions from "./regions";
@@ -66,8 +68,10 @@ export default {
   "mars-landings": marsLandings,
   meteors,
   "milky-way": milkyWay,
+  lunar,
   moon,
   "moon-landings": moonLandings,
+  "moon-year": moonYear,
   planets,
   probes,
   regions,

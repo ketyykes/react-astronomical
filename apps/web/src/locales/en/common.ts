@@ -23,7 +23,7 @@ export default {
       home: { name: "Tonight's sky", note: "A live star chart, sunset and darkness" },
       stargazing: { name: "Stargazing forecast", note: "Clouds tonight and the next two nights" },
       planets: { name: "Planets", note: "Which ones are up tonight, and when" },
-      moon: { name: "Moon", note: "Phase today and a monthly calendar" },
+      moon: { name: "Moon", note: "When it is up, phases and full moons" },
       sun: { name: "Sunrise and sunset", note: "Times for any day, and when it gets dark" },
       sunSpots: { name: "Sunrise spots", note: "When the Sun appears at places in Taiwan" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },

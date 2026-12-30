@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** 亮面中心相對於月面中心的水平位置（px）：正值亮在右側，負值亮在左側 */
 async function getLitOffset(disc: Locator) {
@@ -15,7 +15,10 @@ test("moon_page_answers_next_quarters", async ({ request, baseURL }) => {
   const html = await response.text();
 
   // 答案隨日期改變，因此只比對句型
-  expect(html).toMatch(/東京時間 \d+月\d+日 \d{2}:\d{2}，[^。]+，月面有 \d+% 被照亮。/);
+  expect(html).toMatch(
+    />(接近)?[^<，。]+，(整晚看得到|整晚看不到|[^<。]*\d{2}:\d{2} (升起|落下)[^<。]*)。</,
+  );
+  expect(html).toMatch(/現在（\d{2}:\d{2}）月亮(在天上|在地平線下)，月面有 \d+% 被照亮。/);
   for (const name of ["滿月", "新月"]) {
     expect(html).toMatch(
       new RegExp(
@@ -28,47 +31,80 @@ test("moon_page_answers_next_quarters", async ({ request, baseURL }) => {
 
 test("moon_disc_flips_in_southern_hemisphere", async ({ page }) => {
   const hero = page.getByRole("img", { name: /看到的月面/ });
-  // 1 月 12 日是眉月，兩地的亮面都只有一側
-  const crescent = page
-    .getByRole("cell")
-    .filter({ has: page.locator('time[datetime="2027-01-12"]') })
-    .getByRole("img", { name: /眉月/ });
   const note = page.getByText("上下左右都相反");
 
-  await page.goto("/moon?month=2027-01");
+  // 1 月 12 日是眉月，兩地的亮面都只有一側
+  await page.goto("/moon?date=2027-01-12");
+  const crescent = page
+    .getByRole("table", { name: "2027年1月的月相" })
+    .getByRole("link", { name: /^12 .*眉月/ })
+    .getByRole("img");
   await expect(note).toHaveCount(0);
-  const taipeiHero = await getLitOffset(hero);
+  expect(await getLitOffset(hero)).toBeGreaterThan(20);
   expect(await getLitOffset(crescent)).toBeGreaterThan(2);
 
-  await page.goto("/moon?month=2027-01&city=sydney");
+  await page.goto("/moon?date=2027-01-12&city=sydney");
   await expect(note).toBeVisible();
-  expect(Math.abs(taipeiHero + (await getLitOffset(hero)))).toBeLessThan(1);
+  expect(await getLitOffset(hero)).toBeLessThan(-20);
   expect(await getLitOffset(crescent)).toBeLessThan(-2);
 });
 
 test("month_calendar_shows_every_day", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/moon?month=2027-01");
-  const table = page.getByRole("region", { name: "2027年1月的月相" }).getByRole("table");
-  const days = table.getByRole("cell").filter({ has: page.locator("time") });
+  const table = page.getByRole("table", { name: "2027年1月的月相" });
+  const days = table.getByRole("link");
 
   await expect(table.getByRole("columnheader")).toHaveCount(7);
   await expect(days).toHaveCount(31);
   await expect(days.getByRole("img", { name: /照亮 \d+%$/ })).toHaveCount(31);
-  await expect(days.nth(21)).toHaveText(/滿月\s*20:1[5-9]$/);
+  await expect(days.nth(21)).toHaveText(/^22\s*十五\s*照亮 100%\s*滿月\s*20:17$/);
   await expect(table.getByText("滿月", { exact: true })).toHaveCount(1);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  for (const day of await days.all()) {
+    const { width, height } = (await day.boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThan(40);
+  }
 
-  // 未指定月份時顯示本月，並標示今天
+  const times = page.getByRole("table", { name: "2027年1月的月出與月落" });
+  await expect(times.getByRole("row")).toHaveCount(32);
+  await expect(times.getByText("沒有", { exact: true })).toHaveCount(2);
+
+  // 未指定月份時顯示本月，並標示今晚
   await page.goto("/moon");
-  await expect(page.locator('td[aria-current="date"]')).toHaveCount(1);
+  await expect(page.locator('td a[aria-current="date"]')).toHaveCount(1);
+  await expect(page.locator('tr[aria-current="date"]')).toHaveCount(1);
+});
+
+test("moon_page_fits_small_screens", async ({ playwright, baseURL }) => {
+  // 以瀏覽器的預設字級放大，樣式的斷點才會跟著改變；24px 是一般的 1.5 倍
+  for (const [width, fontSize] of [
+    [320, 16],
+    [360, 24],
+  ]) {
+    const browser = await playwright.chromium.launch({
+      args: [`--blink-settings=defaultFontSize=${fontSize}`],
+    });
+    const page = await browser.newPage({ baseURL, viewport: { width, height: 740 } });
+    for (const path of [
+      "/moon?date=2027-09-15",
+      "/en/moon?date=2027-09-15&city=los-angeles",
+      "/moon/2027",
+      "/en/moon/2028?city=los-angeles",
+    ]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveCSS("font-size", `${fontSize}px`);
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, `${path} ${width} ${fontSize}`).toBeLessThanOrEqual(width);
+    }
+    await browser.close();
+  }
 });
 
 test("month_navigation_keeps_city", async ({ page }) => {
   await page.goto("/moon?month=2027-01&city=tokyo");
 
   await page.getByRole("link", { name: "下個月" }).click();
-  await expect(page).toHaveURL("/moon?month=2027-02&city=tokyo");
+  await expect(page).toHaveURL("/moon?city=tokyo&month=2027-02");
   await expect(page.getByRole("heading", { name: "2027年2月的月相" })).toBeVisible();
 
   const currentMonth = page.getByRole("link", { name: "本月" });
@@ -81,4 +117,160 @@ test("month_navigation_keeps_city", async ({ page }) => {
   await page.getByRole("button", { name: "前往" }).click();
   await expect(page).toHaveURL("/moon?city=tokyo&month=1995-03");
   await expect(page.getByRole("heading", { name: "1995年3月的月相" })).toBeVisible();
+});
+
+test("selected_date_is_shareable", async ({ page, request }) => {
+  const title = page.getByRole("heading", { level: 1 });
+  const answer = page.getByTestId("moon-answer");
+
+  // 看著別的月份時換日期，月曆跟著換
+  await page.goto("/moon?month=2027-02&city=taipei");
+  const field = page.getByLabel("日期", { exact: true });
+  await expect(async () => {
+    await field.fill("2027-09-15");
+    await expect(page).toHaveURL("/moon?city=taipei&date=2027-09-15", { timeout: 1000 });
+  }).toPass();
+  await expect(title).toHaveText("台北2027年9月15日的月亮");
+  await expect(answer).toContainText("接近滿月，整晚看得到。");
+  await expect(answer).toContainText("農曆八月十五，中秋節。");
+  await expect(answer).toContainText("滿月是 2027年9月16日 07:03，也就是隔天。");
+  await expect(page.getByRole("heading", { name: "2027年9月的月相" })).toBeVisible();
+
+  await page.getByRole("button", { name: "後一天" }).click();
+  await expect(page).toHaveURL("/moon?city=taipei&date=2027-09-16");
+  await expect(answer).toContainText("就在這一天");
+
+  await page.getByRole("form", { name: "選擇日期" }).getByRole("button", { name: "今晚" }).click();
+  await expect(page).toHaveURL("/moon?city=taipei");
+  await expect(title).toHaveText("台北今晚的月亮");
+
+  // 沒有 JavaScript 也能用網址看；無效的日期等於沒有指定
+  const html = await (await request.get("/moon?date=2028-07-06")).text();
+  expect(html).toContain("農曆閏五月十四。");
+  expect(await (await request.get("/moon?date=2027-02-30")).text()).toContain("今晚的月亮");
+});
+
+/** 換頁資料晚一點才回來 */
+async function slowDown(page: Page, delay: number) {
+  await page.route("**/*.data*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    await route.continue();
+  });
+}
+
+test("slow_network_keeps_the_chosen_date", async ({ page }) => {
+  await page.goto("/moon?date=2027-03-01", { waitUntil: "networkidle" });
+  await slowDown(page, 220);
+  const title = page.getByRole("heading", { level: 1 });
+
+  // 邊打字邊換頁：月、日、年都要留下來（瀏覽器的日期格式是月/日/年）
+  await page.getByLabel("日期", { exact: true }).focus();
+  await page.keyboard.type("12252027", { delay: 260 });
+  await expect(title).toHaveText("台北2027年12月25日的月亮");
+  await expect(page).toHaveURL("/moon?date=2027-12-25");
+  await expect(page.getByLabel("日期", { exact: true })).toHaveValue("2027-12-25");
+
+  // 連按後一天，一天都不能少
+  const next = page.getByRole("button", { name: "後一天" });
+  for (let count = 0; count < 10; count += 1) {
+    await next.click();
+    await page.waitForTimeout(120);
+  }
+  await expect(title).toHaveText("台北2028年1月4日的月亮");
+  await expect(page).toHaveURL("/moon?date=2028-01-04");
+});
+
+test("city_and_date_can_change_together", async ({ page }) => {
+  await page.goto("/moon?city=tokyo&date=2027-03-01", { waitUntil: "networkidle" });
+  await slowDown(page, 500);
+  const title = page.getByRole("heading", { level: 1 });
+  const city = page.getByLabel("觀測城市");
+  const next = page.getByRole("button", { name: "後一天" });
+
+  await city.selectOption("london");
+  await page.waitForTimeout(200);
+  await next.click();
+  await expect(title).toHaveText("倫敦2027年3月2日的月亮");
+  await expect(city).toHaveValue("london");
+
+  await next.click();
+  await city.selectOption("sydney");
+  await expect(title).toHaveText("雪梨2027年3月3日的月亮");
+  await expect(page).toHaveURL(/city=sydney/);
+  await expect(page).toHaveURL(/date=2027-03-03/);
+
+  // 點月曆的連結，還沒載入完就換日期：以後面選的為準
+  await page
+    .getByRole("table", { name: /2027年3月/ })
+    .first()
+    .getByRole("link", { name: /^20/ })
+    .click();
+  await page.waitForTimeout(150);
+  await next.click();
+  await expect(title).toHaveText("雪梨2027年3月4日的月亮");
+});
+
+test("calendar_day_opens_that_date", async ({ page }) => {
+  await page.goto("/moon?month=2027-09&city=tokyo");
+  const answer = page.getByTestId("moon-answer");
+  await page
+    .getByRole("table", { name: "2027年9月的月相" })
+    .getByRole("link", { name: /^15 中秋節/ })
+    .click();
+
+  await expect(page).toHaveURL("/moon?city=tokyo&date=2027-09-15");
+  await expect(answer).toContainText("中秋節。");
+  // 結論在最上面，要捲回去才看得到
+  await expect(answer).toBeInViewport();
+  await expect(page.locator('td a[aria-current="date"]')).toHaveText(/^15/);
+
+  await page
+    .getByRole("table", { name: "接下來的新月與滿月" })
+    .getByRole("row", { name: /滿月/ })
+    .first()
+    .getByRole("link")
+    .click();
+  await expect(answer).toContainText(/滿月是 [^。]+，就在這一天。/);
+});
+
+test("full_moon_year_is_linked_and_indexed", async ({ page, request, baseURL }) => {
+  await page.goto("/moon?month=2027-09&city=tokyo");
+  await page.getByRole("link", { name: "2027 年", exact: true }).click();
+  await expect(page).toHaveURL("/moon/2027?city=tokyo");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("2027 年的滿月");
+  const answer = page.getByTestId("moon-year-answer");
+  await expect(answer).toContainText("2027 年有 12 次滿月，最大的是 1月22日。");
+  await expect(page.getByRole("table", { name: "每一次滿月" }).getByRole("row")).toHaveCount(13);
+
+  await page.getByRole("navigation", { name: "切換年份" }).getByRole("link").last().click();
+  await expect(page).toHaveURL("/moon/2028?city=tokyo");
+  await expect(answer).toContainText("2028 年有");
+
+  // 日期連到那一天的月亮，月食連到專頁
+  const table = page.getByRole("table", { name: "每一次滿月" });
+  await expect(table.getByRole("link", { name: /月偏食/ }).first()).toHaveAttribute(
+    "href",
+    "/eclipses/partial-lunar-eclipse-2028-01-12?city=tokyo",
+  );
+  await table.getByRole("link", { name: "1月12日" }).click();
+  await expect(page).toHaveURL("/moon?date=2028-01-12&city=tokyo");
+
+  await page.goto("/calendar/2027");
+  await page.getByRole("link", { name: "2027 年的滿月、中秋與超級月亮" }).click();
+  await expect(page).toHaveURL("/moon/2027");
+
+  for (const path of ["/moon/2025", "/moon/2051", "/moon/abc"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const english = await (await request.get("/en/moon/2027")).text();
+  for (const year of [2026, 2035]) {
+    expect(sitemap).toContain(`<loc>${baseURL}/moon/${year}</loc>`);
+  }
+  expect(sitemap).not.toContain("/moon/2036");
+  expect(english).toContain(`<link rel="canonical" href="${baseURL}/en/moon/2027"/>`);
+  expect(english).toContain(
+    "<title>Full moons in 2027: dates, times, supermoons and lunar eclipses",
+  );
+  expect(english).toContain(`<meta property="og:image" content="${baseURL}/og/moon.en.jpg"/>`);
 });

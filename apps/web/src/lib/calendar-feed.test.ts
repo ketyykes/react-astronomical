@@ -96,7 +96,7 @@ describe("行事曆訂閱", () => {
 
     expect(body).toContain("SUMMARY:Quadrantids: best viewing hours");
     expect(body).toContain("URL:https://example.com/en/meteor-showers/quadrantids?city=london");
-    expect(body).toContain("URL:https://example.com/en/moon?month=2027-01&city=london");
+    expect(body).toContain("URL:https://example.com/en/moon?date=2027-01-22&city=london");
     expect(body).toContain("ISO 12312-2");
     expect(body).toContain("SUMMARY:Partial solar eclipse (");
     expect(body).toContain("DESCRIPTION:Expected rate: about ");
@@ -131,7 +131,7 @@ describe("行事曆訂閱", () => {
     expect(fullMoonEnd - fullMoonBegin).toBe(3 * 3_600_000);
     expect(new Date(fullMoonBegin).toISOString()).toMatch(/^2027-02-21T10:/);
     expect(fullMoon).toContain("2月21日 07:24（台北時間）");
-    expect(fullMoon).toContain("URL:https://example.com/moon?month=2027-02&city=taipei\r\n");
+    expect(fullMoon).toContain("URL:https://example.com/moon?date=2027-02-21&city=taipei\r\n");
   });
 
   test("short_opposition_ends_when_planet_is_no_longer_visible", () => {

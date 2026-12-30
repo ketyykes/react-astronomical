@@ -2,20 +2,50 @@ import type zhTW from "../zh-TW/moon";
 
 export default {
   meta: {
-    title: "Moon phases | Tonight's Moon, full moon times and calendar",
-    monthTitle: "Moon phase tonight, {{month}} calendar and full moon times",
+    title: "Moon phases | When the Moon is up tonight, moonrise and calendar",
+    monthTitle: "Moon tonight: when it is up, phases, moonrise and moonset in {{month}}",
     description:
-      "Today's Moon phase, how much of it is lit, moonrise and moonset, and the date and time of the next full and new moon. Includes a Moon phase calendar for every month from 1900 to 2100, in the local time of your city.",
+      "When you can see the Moon tonight, how much of it is lit, and the date of the next full and new moon. Look up the phase, moonrise and moonset for any day from 1900 to 2100, in the local time of your city.",
   },
   name: "Moon phases",
-  title: "Tonight's Moon over {{city}}",
+  title: {
+    tonight: "Tonight's Moon <wbr/>over {{city}}",
+    other: "The Moon over {{city}} <wbr/>on {{date}}",
+  },
+  controls: {
+    label: "Choose a date",
+    date: "Date",
+    previous: "Previous day",
+    next: "Next day",
+    current: "Tonight",
+    submit: "Show",
+  },
   answer: {
-    now: "At {{time}} on {{date}} in {{city}}, the Moon is in its {{phase}} phase, {{percent}}% lit.",
-    near: "At {{time}} on {{date}} in {{city}}, the Moon is close to {{phase}}, {{percent}}% lit.",
+    near: "close to {{phase}}",
+    visibility: {
+      all: "{{phase}}, up all night.",
+      afterRise: "{{phase}}, visible after it rises at {{time}}.",
+      beforeSet: "{{phase}}, visible from dusk until it sets at {{time}}.",
+      dawn: "{{phase}}, low in the east before sunrise, rising at {{time}}.",
+      dusk: "{{phase}}, low in the west after sunset, setting at {{time}}.",
+      none: "{{phase}}, not visible all night.",
+    },
+    nextDay: "{{time}} the next day",
+    onDate: "{{time}} on {{date}}",
+    now: {
+      up: "Right now ({{time}}) the Moon is above the horizon and {{percent}}% lit.",
+      down: "Right now ({{time}}) the Moon is below the horizon and {{percent}}% lit.",
+    },
+    lunar: "In the Chinese lunar calendar it is {{lunar}}.",
+    festival: "It is {{festival}}, {{lunar}} in the Chinese lunar calendar.",
     next: "The next {{phase}} is on {{date}} at {{time}}, {{countdown}}.",
     today: "later today",
     tomorrow: "tomorrow",
     days: "{{days}} days from now",
+    following: "The {{phase}} is on {{date}} at {{time}}, {{countdown}}.",
+    sameDay: "on this day",
+    dayAfter: "the next day",
+    daysLater: "{{days}} days later",
   },
   disc: {
     label: "The Moon as seen from {{city}}: {{phase}}, {{percent}}% lit",
@@ -24,15 +54,16 @@ export default {
   },
   facts: {
     illumination: "Illuminated",
+    rise: "Moonrise",
+    transit: "Highest",
+    altitude: "{{altitude}}° up",
+    set: "Moonset",
     distance: "Distance from Earth",
     kilometers: "{{distance}} km",
-    moonrise: "Moonrise tonight",
-    moonset: "Moonset tonight",
-    none: "Not tonight",
   },
   calendar: {
     title: "Moon phases in {{month}}",
-    note: "Each Moon is drawn as it looks at 9 pm in {{city}}. New moon, first quarter, full moon and last quarter also show their local time.",
+    note: "Each Moon is drawn as it looks at 9 pm in {{city}}. New moon, first quarter, full moon and last quarter also show their local time. Select a day to see its Moon.",
     navigation: "Change month",
     previous: "Previous",
     current: "This month",
@@ -42,29 +73,64 @@ export default {
     day: "{{phase}}, {{percent}}% lit",
     quarterDay: "{{percent}}% lit",
   },
+  times: {
+    title: "Moonrise and moonset in {{month}}",
+    note: "Listed by local date in {{city}}, with how much of the Moon is lit at 9 pm. The Moon rises about 50 minutes later each day on average, so about one day a month has no moonrise and one has no moonset.",
+    date: "Date",
+    rise: "Rises",
+    set: "Sets",
+    illumination: "Lit",
+    none: "None",
+  },
   quarters: {
     title: "Upcoming new and full moons",
     note: "Includes first and last quarters, in {{city}} local time.",
     phase: "Phase",
     date: "Date",
     time: "Time",
+    years: "Every full moon and supermoon of the year",
+    year: "{{year}}",
   },
   faq: {
     title: "Common questions",
+    delay: {
+      question: "Why does the Moon rise later every day?",
+      answer:
+        "The Moon rises about 50 minutes later each day because it moves east along its orbit, so after one full rotation Earth has to keep turning for a while to catch up. That is why the Moon is somewhere else at the same time each night. A new moon rises and sets with the Sun, so you can't see it all night; a full moon rises around sunset and sets around sunrise; a few days later you have to wait until midnight. In Taiwan the delay is about 30 to 70 minutes a day, and it varies more the farther you are from the equator.",
+    },
+    daytime: {
+      question: "Why can I see the Moon during the day?",
+      answer:
+        "Seeing the Moon in daylight is normal: on average it is up for half of the daytime, and it is bright enough to stand out against a blue sky. It is easiest to spot in the afternoon around first quarter and in the morning around last quarter. A full moon only rises around sunset and a new moon is too close to the Sun, so you won't see either of those by day.",
+    },
     phases: {
       question: "Why does the Moon have phases?",
       answer:
         "The Moon has phases because it orbits Earth, so the amount of its sunlit side that we can see keeps changing. The Moon gives off no light of its own, but half of it is always lit by the Sun. When the Moon is in the same direction as the Sun, the lit half faces away from us and we have a new moon; when it is in the opposite direction, the whole lit half faces us and we have a full moon. Going from one new moon to the next takes about 29.5 days on average. Earth's shadow has nothing to do with the phases; when the Moon enters that shadow, it is a lunar eclipse.",
-    },
-    eclipses: {
-      question: "Why isn't there a lunar eclipse at every full moon?",
-      answer:
-        "There isn't a lunar eclipse at every full moon because the Moon's orbit is tilted by about 5° relative to Earth's, so the Moon passes above or below Earth's shadow at most full moons. It only enters the shadow when a full moon happens near the points where the two orbital planes cross, which is about every six months. To find the next one you can see, check the <eclipses>solar and lunar eclipse dates</eclipses>.",
     },
     quarters: {
       question: "How do you tell a first quarter moon from a last quarter moon?",
       answer:
         "The easiest way to tell a first quarter moon from a last quarter moon is by the time: a first quarter moon is high in the sky around sunset and sets around midnight, while a last quarter moon rises around midnight and is high around sunrise. The shape depends on your hemisphere. Facing south in the Northern Hemisphere, the right half is lit at first quarter and the left half at last quarter; facing north in the Southern Hemisphere, it is the other way around.",
     },
+    illusion: {
+      question: "Why does the Moon look so big when it rises?",
+      answer:
+        "The rising Moon looks huge because of an illusion; it is not actually any bigger. Take one photo when it is low and another when it is high, with the same zoom, and the Moon is just as wide in both. People have noticed this for thousands of years, and there is <illusion>still no agreed explanation</illusion>.",
+    },
+    eclipses: {
+      question: "Why isn't there a lunar eclipse at every full moon?",
+      answer:
+        "There isn't a lunar eclipse at every full moon because the Moon's orbit is tilted by about 5° relative to Earth's, so the Moon passes above or below Earth's shadow at most full moons. It only enters the shadow when a full moon happens near the points where the two orbital planes cross, which is about every six months. To find the next one you can see, check the <eclipses>solar and lunar eclipse dates</eclipses>.",
+    },
+  },
+  sources: {
+    title: "Sources and limits",
+    engine:
+      "The times of new, full and quarter moons come from <engine>Astronomy Engine</engine>. Daily phases, moonrise and moonset use the formulas in Jean Meeus's Astronomical Algorithms. For 2027 the phase times are identical to the <almanac>almanac of the Taipei Astronomical Museum</almanac>, and moonrise and moonset in Taipei match it to within 1 minute.",
+    lunar:
+      "Lunar dates follow the <hko>Hong Kong Observatory's calendar conversion tables</hko>, checked for every day from 1901 to 2100. The same lunar calendar applies in every city.",
+    limits:
+      "Moonrise and moonset are when the top edge of the Moon touches a flat horizon. Behind hills or buildings it appears later and disappears earlier. Weather is not included, so check the <stargazing>stargazing forecast</stargazing> for clouds.",
   },
 } satisfies typeof zhTW;

@@ -19,7 +19,7 @@ describe("天象時間表", () => {
       year: 2027,
       path: "/meteor-showers/quadrantids",
     });
-    expect(events[1]).toMatchObject({ type: "fullMoon", path: "/moon?month=2027-01" });
+    expect(events[1]).toMatchObject({ type: "fullMoon", path: "/moon?date=2027-01-22" });
     expect(getLocalDate(events[1].time, taipei.timeZone)).toBe("2027-01-22");
     const begins = events.map((event) => event.begin.getTime());
     expect(begins).toEqual([...begins].sort((a, b) => a - b));
@@ -127,16 +127,16 @@ describe("天象時間表", () => {
     expect(getFirst("2027-11-25T18:10:00+08:00")).not.toBe("venus-mars-conjunction-2027-11-25");
   });
 
-  test("full_moon_links_to_its_month", () => {
+  test("full_moon_links_to_its_date", () => {
     const getFullMoonPaths = (from: string, cityId: string) =>
       getUpcomingEvents(new Date(from), resolveCity(cityId), { count: 5 })
         .filter((event) => event.type === "fullMoon")
         .map((event) => event.path);
 
-    expect(getFullMoonPaths("2027-02-01T00:00:00Z", "taipei")[0]).toBe("/moon?month=2027-02");
+    expect(getFullMoonPaths("2027-02-01T00:00:00Z", "taipei")[0]).toBe("/moon?date=2027-02-21");
     // 滿月在世界時 2028-12-31 16:48，台北已是 2029 年 1 月 1 日，倫敦還是 12 月
-    expect(getFullMoonPaths("2028-12-20T00:00:00Z", "taipei")[0]).toBe("/moon?month=2029-01");
-    expect(getFullMoonPaths("2028-12-20T00:00:00Z", "london")[0]).toBe("/moon?month=2028-12");
+    expect(getFullMoonPaths("2028-12-20T00:00:00Z", "taipei")[0]).toBe("/moon?date=2029-01-01");
+    expect(getFullMoonPaths("2028-12-20T00:00:00Z", "london")[0]).toBe("/moon?date=2028-12-31");
   });
 
   test("daytime_full_moon_is_listed_until_next_dawn", () => {

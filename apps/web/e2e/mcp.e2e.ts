@@ -13,6 +13,7 @@ const TOOL_NAMES = [
   "get_constellations",
   "get_deep_space_probes",
   "get_eclipses",
+  "get_full_moons",
   "get_iss_passes",
   "get_mars",
   "get_meteor_showers",

@@ -1,6 +1,7 @@
 import z from "zod";
 
 import { DEFAULT_LOCALE, localizePath, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import type { LunarDate } from "@/lib/astronomy/lunar-calendar";
 import { RETRY_COOLDOWN_MS } from "@/lib/cached-source";
 import { CITIES, type City, resolveCity } from "@/lib/cities";
 import { toLocalIso } from "@/lib/format-time";
@@ -8,7 +9,7 @@ import resources from "@/locales/all.server";
 
 /** API、OpenAPI 與 MCP 共用的說明文字 */
 export const DATA_SCOPE =
-  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
+  "astronomy data for observers in selected cities: tonight's sky, eclipses, meteor showers, the Moon on any date, every full moon of a year, sunrise and sunset on any date, when the Sun can be seen from popular sunrise and sunset spots in Taiwan, the planets, space station passes, rocket launches, deep space probes, Mars, events in space history by month and day, the sky, planet ages and star for a birthday, planet positions around the Sun on any date, asteroids passing close to Earth, the 88 constellations, and when the Milky Way is visible, plus a cloud forecast that rates the next three nights for stargazing and an aurora forecast for popular aurora destinations";
 export const CALCULATION_FAILED_MESSAGE =
   "Something went wrong while computing the data. Try again later.";
 /** 外部來源失敗後會冷卻一段時間，提早重試也拿不到資料 */
@@ -104,9 +105,36 @@ export const moonPhaseSchema = z.enum([
   "waningCrescent",
 ]);
 
+/** 農曆日期，每個城市都用同一份農曆 */
+export const lunarDateSchema = z
+  .object({
+    month: z.number(),
+    day: z.number(),
+    isLeapMonth: z.boolean(),
+  })
+  .describe("Date in the Chinese lunar calendar");
+
+export const lunarFestivalSchema = z
+  .enum(["newYear", "lantern", "midAutumn"])
+  .nullable()
+  .describe("Lunar New Year, Lantern Festival or Mid-Autumn Festival on this date");
+
+export function getLunarDateInfo({
+  month,
+  day,
+  isLeap,
+}: LunarDate): z.input<typeof lunarDateSchema> {
+  return { month, day, isLeapMonth: isLeap };
+}
+
 export const ASTRONOMY_ENGINE: Source = {
   name: "Astronomy Engine",
   url: "https://github.com/cosinekitty/astronomy",
+};
+
+export const LUNAR_CALENDAR: Source = {
+  name: "Hong Kong Observatory: Gregorian-Lunar calendar conversion table",
+  url: "https://www.hko.gov.hk/en/gts/time/conversion.htm",
 };
 
 export const HYG_CATALOG: Source = {

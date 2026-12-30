@@ -48,11 +48,12 @@ export const PUBLIC_PAGES = [
   namespace: keyof (typeof resources)[Locale];
 }[];
 
-/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象、每個星座、每一次日月食、每一場流星雨與看日出日落的地點的專頁，sitemap 由此產生 */
+/** 所有可被收錄的路徑（不含語系前綴），包含每一年的整年天象與滿月、每個星座、每一次日月食、每一場流星雨與看日出日落的地點的專頁，sitemap 由此產生 */
 export function getSitePaths(): string[] {
   return [
     ...PUBLIC_PAGES.map(({ path }) => path).filter((path) => path !== "/calendar"),
-    ...CALENDAR_YEARS.map((year) => `/calendar/${year}`),
+    // 滿月的頁面到 2050 年都有，只列出和整年天象相同的年份
+    ...CALENDAR_YEARS.flatMap((year) => [`/calendar/${year}`, `/moon/${year}`]),
     ...CONSTELLATION_IDS.map((id) => `/constellations/${id}`),
     ...getAllEclipses().map(({ slug }) => `/eclipses/${slug}`),
     ...METEOR_SHOWERS.map(({ id }) => `/meteor-showers/${id}`),

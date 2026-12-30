@@ -13,6 +13,7 @@ const ENDPOINTS = {
   eclipses: "get_eclipses",
   "meteor-showers": "get_meteor_showers",
   moon: "get_moon",
+  "full-moons": "get_full_moons",
   sun: "get_sun_times",
   "sun-spots": "get_sun_spots",
   planets: "get_planets",
@@ -122,7 +123,8 @@ test("openapi_lists_all_resources", async () => {
 
   const getParameterNames = (slug: string) =>
     document.paths[`/api/v1/${slug}`].get.parameters.map(({ name }: { name: string }) => name);
-  expect(getParameterNames("moon")).toEqual(["city", "lang", "month"]);
+  expect(getParameterNames("moon")).toEqual(["city", "lang", "date", "month"]);
+  expect(getParameterNames("full-moons")).toEqual(["city", "lang", "year"]);
   expect(getParameterNames("solar-system")).toEqual(["city", "lang", "date"]);
   expect(getParameterNames("constellations")).toEqual(["city", "lang", "id"]);
   expect(getParameterNames("aurora")).toEqual(["place", "lang"]);

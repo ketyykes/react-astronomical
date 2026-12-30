@@ -5,6 +5,7 @@ import { birthday } from "@/lib/agent/resources/birthday.server";
 import { constellations } from "@/lib/agent/resources/constellations.server";
 import { eclipses } from "@/lib/agent/resources/eclipses.server";
 import { events } from "@/lib/agent/resources/events.server";
+import { fullMoons } from "@/lib/agent/resources/full-moons.server";
 import { history } from "@/lib/agent/resources/history.server";
 import { iss } from "@/lib/agent/resources/iss.server";
 import { launches } from "@/lib/agent/resources/launches.server";
@@ -27,6 +28,7 @@ export const AGENT_RESOURCES: readonly AgentResource[] = [
   eclipses,
   meteorShowers,
   moon,
+  fullMoons,
   sun,
   sunSpots,
   planets,

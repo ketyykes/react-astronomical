@@ -222,10 +222,10 @@ describe("公開 API", () => {
     expect(error.details).toEqual([{ parameter: "location", message: expect.any(String) }]);
 
     // 各端點列出自己的參數，並與其他錯誤一起回報
-    const { details } = await getError("moon", "?city=atlantis&date=2027-01&year=2027");
+    const { details } = await getError("moon", "?city=atlantis&day=1&year=2027");
     expect(details).toEqual([
       { parameter: "city", message: expect.any(String) },
-      { parameter: "date", message: expect.stringContaining("month") },
+      { parameter: "day", message: expect.stringContaining("month") },
       { parameter: "year", message: expect.stringContaining("month") },
     ]);
   });

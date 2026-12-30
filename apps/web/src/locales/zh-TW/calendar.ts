@@ -7,6 +7,7 @@ export default {
   },
   year: {
     title: "{{year}} 年天象",
+    fullMoons: "{{year}} 年的滿月、中秋與超級月亮",
     meta: {
       title: "{{year}} 年天象：日食、月食、流星雨日期",
       description:

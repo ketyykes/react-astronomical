@@ -17,7 +17,7 @@ const TIME_SENSITIVE_PATH = /^\/(iss|launches)(\/|$)/;
 // 內容與現在的時刻無關，只有重新部署才會改變；加入頁面前先確認 loader 與元件都沒有用到現在的時間
 const TIMELESS_POLICY: CachePolicy = { freshMs: 24 * 60 * MINUTE, maxAgeMs: 24 * 60 * MINUTE };
 const TIMELESS_PATH =
-  /^\/(lab|black-hole|wormhole|time-dilation|gravity|scale|exoplanets|developers|widgets)(\/|$)/;
+  /^\/(lab|black-hole|wormhole|time-dilation|gravity|scale|exoplanets|developers|widgets|moon\/\d+)(\/|$)/;
 // 重新產生失敗時，寧可用半小時內的內容，也不顯示錯誤頁
 const ERROR_FALLBACK_MS = 30 * MINUTE;
 

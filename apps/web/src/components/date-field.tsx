@@ -26,6 +26,7 @@ export function DateField({
   last,
   current,
   labels,
+  resets = [],
   onChange,
   onDraft,
   className,
@@ -37,6 +38,8 @@ export function DateField({
   // 今天或今晚的日期；沒有時不顯示回到今天的按鈕
   current?: string;
   labels: DateFieldLabels;
+  // 沒有 JavaScript 時，換日期要一併拿掉的網址參數
+  resets?: string[];
   onChange: (date: string) => void;
   // 輸入到一半、還不是可用的日期時呼叫
   onDraft?: () => void;
@@ -47,7 +50,9 @@ export function DateField({
   const [searchParams] = useSearchParams();
   // 輸入到一半的日期，直接寫回欄位會打斷輸入；date 是輸入時選的日期，之後由別處改變時就不再使用
   const [draft, setDraft] = useState<{ value: string; date: string } | null>(null);
-  const otherParams = [...searchParams].filter(([name]) => name !== "date");
+  const otherParams = [...searchParams].filter(
+    ([name]) => name !== "date" && !resets.includes(name),
+  );
 
   function changeDate(value: string) {
     if (!isSelectableDate(value) || value < first || value > last) {
