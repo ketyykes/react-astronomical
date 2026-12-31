@@ -6,9 +6,10 @@
 .well-rim,
 .well-mouth {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  /* 不用 translate 置中：前面的文字多一行時，瀏覽器會把整段位移也算成版面跳動 */
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
   aspect-ratio: 1;
   max-width: none;
 }
@@ -17,7 +18,7 @@
   /* 井壁往外、往下淡入頁面底色，標題與內文才好讀；亮色的石縫較明顯，淡得較早 */
   --near: 0.95;
   --far: 0.55;
-  width: calc(100% * 4 * 200 / 230);
+  --size: calc(100% * 4 * 200 / 230);
   mask-image:
     linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.4) 65%, transparent 72%),
     radial-gradient(
@@ -34,10 +35,10 @@
   background: color-mix(in oklab, var(--background) 45%, transparent);
 }
 .well-rim {
-  width: calc(100% * 1.25 * 200 / 230);
+  --size: calc(100% * 1.25 * 200 / 230);
 }
 .well-mouth {
-  width: calc(100% * 200 / 230);
+  --size: calc(100% * 200 / 230);
   border-radius: 50%;
 }
 
