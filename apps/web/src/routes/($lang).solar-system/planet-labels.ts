@@ -48,7 +48,7 @@ const FAR_TURN = 60;
 const FAR_TURN_WEIGHT = 5;
 
 /** 伺服器無法量測文字，以字寬估計：中文為全形，拉丁字母取 B612 的偏寬值 */
-function estimateWidth(text: string, fontSize: number): number {
+export function estimateWidth(text: string, fontSize: number): number {
   return [...text].reduce((sum, char) => sum + (char > "\u2e7f" ? 1 : 0.62), 0) * fontSize;
 }
 

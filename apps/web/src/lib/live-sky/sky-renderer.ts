@@ -1,5 +1,3 @@
-import milkyWayUrl from "@/assets/sky/milky-way.webp";
-import starsUrl from "@/assets/sky/stars.bin?url";
 import {
   getBodyPosition,
   getMoonLight,
@@ -10,9 +8,9 @@ import {
 } from "@/lib/astronomy/sky-frame";
 import { rotate, toUnitVector, type SkyRotation } from "@/lib/astronomy/sky-geometry";
 import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
+import { type SkyAssets, STAR_COLOR } from "@/lib/live-sky/sky-assets";
 import { getSkyColors } from "@/lib/live-sky/sky-colors";
-import { decodeStars } from "@/lib/live-sky/stars";
-import { createProgram } from "@/lib/webgl/program";
+import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
 export interface LiveSkyView {
   frame: SkyFrame;
@@ -33,11 +31,6 @@ export interface LiveSkyRenderer {
   // 每個 CSS 像素最多畫幾個點
   setMaxPixelRatio: (ratio: number) => void;
   destroy: () => void;
-}
-
-interface Assets {
-  stars: Float32Array;
-  milkyWay: ImageBitmap;
 }
 
 // 星軌相鄰兩點之間，天空最多轉動的時間；相當於 0.15 度
@@ -159,14 +152,7 @@ uniform bool uIsTrail;
 out vec3 vColor;
 out float vAlpha, vGlow, vReach;
 
-// 色指數換成色溫（Ballesteros 2012），再近似成顏色
-vec3 getColor(float colorIndex) {
-  float t = 46.0 * (1.0 / (0.92 * colorIndex + 1.7) + 1.0 / (0.92 * colorIndex + 0.62));
-  vec3 color = t <= 66.0
-    ? vec3(1.0, 0.39008 * log(t) - 0.63184, 0.5432 * log(t - 10.0) - 1.19625)
-    : vec3(1.292936 * pow(t - 60.0, -0.1332), 1.12989 * pow(t - 60.0, -0.0755), 1.0);
-  return pow(clamp(color, 0.0, 1.0), vec3(1.5));
-}
+${STAR_COLOR}
 
 void main() {
   vec3 direction = uRotation * vec3(cos(aStar.y) * cos(aStar.x), cos(aStar.y) * sin(aStar.x), sin(aStar.y));
@@ -241,46 +227,10 @@ void main() {
   color = vec4(vec3(1.0, 0.96, 0.84) * lit, mix(0.35, 1.0, lit)) * edge;
 }`;
 
-let pendingAssets: Promise<Assets> | null = null;
-
-/** 下載恆星與銀河；失敗時下次再試 */
-export function loadSkyAssets(): Promise<Assets> {
-  pendingAssets ??= Promise.all([loadStars(), loadMilkyWay()]).then(
-    ([stars, milkyWay]) => ({ stars, milkyWay }),
-    (error: unknown) => {
-      pendingAssets = null;
-      throw error;
-    },
-  );
-  return pendingAssets;
-}
-
-async function loadStars() {
-  const response = await fetch(starsUrl);
-  if (!response.ok) throw new Error(`恆星資料回傳 ${response.status}`);
-  return decodeStars(await response.arrayBuffer());
-}
-
-async function loadMilkyWay() {
-  const response = await fetch(milkyWayUrl);
-  if (!response.ok) throw new Error(`銀河的圖回傳 ${response.status}`);
-  // 解碼不佔用主執行緒
-  return createImageBitmap(await response.blob());
-}
-
-/** 等著色器在背景編譯完；瀏覽器不支援時直接繼續，由之後的查詢等它 */
-async function waitForPrograms(gl: WebGL2RenderingContext, programs: WebGLProgram[]) {
-  const extension = gl.getExtension("KHR_parallel_shader_compile");
-  if (!extension) return;
-  const isDone = () =>
-    programs.every((program) => gl.getProgramParameter(program, extension.COMPLETION_STATUS_KHR));
-  while (!isDone()) await new Promise((resolve) => setTimeout(resolve, 16));
-}
-
 /** 在正方形的 canvas 畫出井口的星空，內切圓是地平線；無法繪製或裝置太慢時為 null */
 export async function createSkyRenderer(
   canvas: HTMLCanvasElement,
-  { stars, milkyWay }: Assets,
+  { stars, milkyWay }: SkyAssets,
   // 訪客自己選擇開啟時，沒有顯示卡加速也照樣畫
   isForced: boolean,
 ): Promise<LiveSkyRenderer | null> {
@@ -301,16 +251,17 @@ export async function createSkyRenderer(
   await waitForPrograms(gl, programs);
   if (programs.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
-  const getUniforms = <Name extends string>(program: WebGLProgram, names: Name[]) =>
-    Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) as Record<
-      Name,
-      WebGLUniformLocation | null
-    >;
-  const sky = getUniforms(skyProgram, ["uRotation", "uSun", "uZenith", "uHorizon", "uNight"]);
-  const clouds = getUniforms(cloudProgram, ["uNight", "uClock", "uCloud"]);
-  const star = getUniforms(starProgram, ["uRotation", "uClock", "uScale", "uLimit", "uIsTrail"]);
-  const layer = getUniforms(layerProgram, ["uStrength"]);
-  const moon = getUniforms(moonProgram, ["uMoon", "uSize", "uPhase"]);
+  const sky = getUniforms(gl, skyProgram, ["uRotation", "uSun", "uZenith", "uHorizon", "uNight"]);
+  const clouds = getUniforms(gl, cloudProgram, ["uNight", "uClock", "uCloud"]);
+  const star = getUniforms(gl, starProgram, [
+    "uRotation",
+    "uClock",
+    "uScale",
+    "uLimit",
+    "uIsTrail",
+  ]);
+  const layer = getUniforms(gl, layerProgram, ["uStrength"]);
+  const moon = getUniforms(gl, moonProgram, ["uMoon", "uSize", "uPhase"]);
 
   const createPoints = (data: Float32Array | number, usage: number) => {
     const array = gl.createVertexArray();

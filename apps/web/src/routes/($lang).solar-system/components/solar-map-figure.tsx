@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { type ReactNode, type RefObject, useId } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -8,33 +8,43 @@ import { getEclipticConstellation } from "@/lib/astronomy/ecliptic-constellation
 import { getExtremes, getPlanetPositions, type PlanetPosition } from "@/lib/astronomy/solar-system";
 import { formatFullDate } from "@/lib/format-time";
 
-import { getOrbits } from "../map-scale";
+import type { PlanetOrbit } from "../map-scale";
 import { getNoon } from "../solar-system-date";
+import type { Orrery } from "../use-orrery";
+import { OrreryCaption, OrreryFocusPicker, OrreryStage } from "./orrery-controls";
 import { SolarMap } from "./solar-map";
 
 export const MAP_SCALES = ["compressed", "true"] as const;
 
 export type MapScale = (typeof MAP_SCALES)[number];
 
-/** 俯瞰圖與距離比例的切換 */
+/** 太陽系的圖、距離比例的切換與靠近看哪顆行星 */
 export function SolarMapFigure({
   day,
   positions,
+  orbits,
+  trueness,
   scale,
   onScaleChange,
+  mapRef,
+  orrery,
+  isPlaying,
 }: {
   day: number;
   positions: PlanetPosition[];
+  orbits: PlanetOrbit[];
+  trueness: number;
   scale: MapScale;
   onScaleChange: (scale: MapScale) => void;
+  mapRef: RefObject<SVGSVGElement | null>;
+  orrery: Orrery;
+  isPlaying: boolean;
 }) {
   const { t } = useTranslation(["solar-system", "sky"]);
   const { locale } = useLocale();
   const labelId = useId();
   const descriptionId = useId();
   const date = getNoon(day);
-  const year = date.getUTCFullYear();
-  const orbits = useMemo(() => getOrbits(new Date(Date.UTC(year, 6))), [year]);
 
   const directions = getPlanetPositions(date).map(({ id, longitude }) =>
     t("map.direction", {
@@ -45,14 +55,21 @@ export function SolarMapFigure({
 
   return (
     <div className="@container mx-auto w-full max-w-160">
-      <SolarMap
-        positions={positions}
-        orbits={orbits}
-        nearest={getExtremes(positions).nearest.id}
-        isTrueScale={scale === "true"}
-        label={t("map.label", { date: formatFullDate(date, locale, "UTC") })}
-        descriptionId={descriptionId}
-      />
+      <div className="relative">
+        <SolarMap
+          ref={mapRef}
+          positions={positions}
+          orbits={orbits}
+          nearest={getExtremes(positions).nearest.id}
+          trueness={trueness}
+          pose={orrery.pose}
+          isCloseUp={orrery.focus !== null}
+          label={t("map.label", { date: formatFullDate(date, locale, "UTC") })}
+          descriptionId={descriptionId}
+        />
+        <OrreryStage orrery={orrery} mapRef={mapRef} />
+        <OrreryCaption focus={orrery.focus} day={day} isPlaying={isPlaying} />
+      </div>
       <p id={descriptionId} className="sr-only">
         {t("map.directions", { planets: new Intl.ListFormat(locale).format(directions) })}
       </p>
@@ -77,19 +94,21 @@ export function SolarMapFigure({
           ))}
         </div>
       </div>
+      <OrreryFocusPicker orrery={orrery} />
     </div>
   );
 }
 
 /** 圖說；手機上放在日期控制之後，調整日期時才看得到圖 */
-export function SolarMapNotes({ scale }: { scale: MapScale }) {
-  const { t } = useTranslation(["solar-system", "planets"]);
+export function SolarMapNotes({ scale, children }: { scale: MapScale; children: ReactNode }) {
+  const { t } = useTranslation("solar-system");
   const getCityPath = useCityPath();
 
   return (
     <div className="@container mx-auto w-full max-w-160 space-y-3 text-sm leading-relaxed text-pretty text-muted-foreground">
       <p>{t(`map.notes.${scale}`)}</p>
       <p>{t("map.caption")}</p>
+      {children}
       {/* 圖夠寬時才會標出星座 */}
       <p className="hidden @min-[32.5rem]:block">
         <Trans
@@ -118,7 +137,7 @@ export function SolarMapNotes({ scale }: { scale: MapScale }) {
           to={getCityPath("/exoplanets")}
           className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
         >
-          {t("planets:exoplanets")}
+          {t("exoplanets")}
         </Link>
       </p>
     </div>

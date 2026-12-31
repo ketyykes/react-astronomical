@@ -1,34 +1,8 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import {
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
 
-import { getRadiansPerPixel, type LensRenderer } from "@/lib/webgl/lens-renderer";
-
-const KEY_STEP = (4 * Math.PI) / 180;
-// 方向鍵對應的水平與垂直轉動
-const KEY_TURNS: Record<string, [number, number]> = {
-  ArrowLeft: [-KEY_STEP, 0],
-  ArrowRight: [KEY_STEP, 0],
-  ArrowUp: [0, KEY_STEP],
-  ArrowDown: [0, -KEY_STEP],
-};
-
-// 觸控移動超過這個距離（像素）才判斷是橫向拖曳還是直向捲動
-const TOUCH_THRESHOLD = 8;
-
-interface Drag {
-  x: number;
-  y: number;
-  // 滑鼠一按下就能轉動；觸控要先確認是橫向拖曳
-  isTurning: boolean;
-}
+import { useTurnDrag } from "@/hooks/use-turn-drag";
+import type { LensRenderer } from "@/lib/webgl/lens-renderer";
 
 /**
  * 可以拖曳與用方向鍵操作的即時畫面，只在畫面需要改變時重繪；
@@ -70,7 +44,7 @@ export function LiveFigure<View>({
   const stageRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<LensRenderer<View> | null>(null);
   const isVisibleRef = useRef(true);
-  const dragRef = useRef<Drag | null>(null);
+  const turnHandlers = useTurnDrag(onTurn);
 
   // 離開視窗時不繪製，回來時再補畫
   const drawLatest = useEffectEvent(() => {
@@ -134,52 +108,6 @@ export function LiveFigure<View>({
     return () => cancelAnimationFrame(request);
   }, [view]);
 
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.isPrimary && event.button === 0) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      dragRef.current = {
-        x: event.clientX,
-        y: event.clientY,
-        isTurning: event.pointerType === "mouse",
-      };
-    }
-  }
-
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const previous = dragRef.current;
-    if (!previous || !event.isPrimary) {
-      return;
-    }
-    const x = event.clientX - previous.x;
-    const y = event.clientY - previous.y;
-    if (!previous.isTurning && Math.hypot(x, y) < TOUCH_THRESHOLD) {
-      return;
-    }
-    // 直向手勢是在捲動頁面，瀏覽器接手之前也不能轉動
-    if (!previous.isTurning && Math.abs(x) <= Math.abs(y)) {
-      endDrag();
-      return;
-    }
-    dragRef.current = { x: event.clientX, y: event.clientY, isTurning: true };
-    // 確認是橫向拖曳之前的移動不算，畫面才不會跳一下
-    if (previous.isTurning) {
-      const scale = getRadiansPerPixel(event.currentTarget.clientHeight);
-      onTurn(-x * scale, y * scale);
-    }
-  }
-
-  function endDrag() {
-    dragRef.current = null;
-  }
-
-  function handleKeyDown(event: KeyboardEvent) {
-    const turn = KEY_TURNS[event.key];
-    if (turn) {
-      event.preventDefault();
-      onTurn(...turn);
-    }
-  }
-
   return (
     <figure>
       <div className="relative aspect-square max-h-[80svh] w-full bg-black sm:aspect-video">
@@ -198,11 +126,7 @@ export function LiveFigure<View>({
           aria-label={label}
           aria-describedby={hintId}
           tabIndex={0}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onKeyDown={handleKeyDown}
+          {...turnHandlers}
           // 直向滑動仍用來捲動頁面、雙指仍可縮放，橫向拖曳才轉動
           className={cn(
             "absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing",

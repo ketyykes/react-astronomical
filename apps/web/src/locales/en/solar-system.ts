@@ -34,6 +34,14 @@ export default {
       true: "Orbits are drawn at their true distances, so the four inner planets crowd the center. The solar system is mostly empty: at this scale, even the Sun would be less than one pixel wide.",
     },
   },
+  orrery: {
+    label: "3D solar system. Use the arrow keys to look around",
+    focus: "Look closer",
+    all: "Overview",
+    fromEarth: "{{distance}} from Earth. Its light takes {{time}} to reach us",
+    fromSun: "{{distance}} from the Sun. Sunlight takes {{time}} to get here",
+    hint: "You are looking from above at an angle, which is why the orbits look flat. Drag the picture or use the arrow keys to look around, and tap a planet to get closer. The close-ups are simulated views, not what you would see from Earth. Positions, tilts and the sunlit sides are calculated for the date. Sizes are enlarged, and the speed of rotation, the orbit colors and the Sun's glow are illustrative.",
+  },
   controls: {
     label: "Choose a date",
     slider: "Date",
@@ -56,6 +64,7 @@ export default {
     distanceValue: "{{millionKm}}",
   },
   asteroids: "See which asteroids are coming close to Earth",
+  exoplanets: "See every known exoplanet",
   faq: {
     title: "Common questions",
     align: {
@@ -78,6 +87,8 @@ export default {
     title: "Sources and limits",
     positions:
       "Planet positions are calculated from the <jpl>approximate orbital elements published by NASA's Jet Propulsion Laboratory (JPL)</jpl>. From 1900 to 2100, directions are within 0.5 degrees and distances within 1%.",
+    surfaces:
+      "The surfaces of the Sun and planets are from <textures>Solar System Scope</textures> (<license>CC BY 4.0</license>, based on NASA imagery, scaled down for this site). Mars is from the <mars>US Geological Survey's Viking mosaic</mars>. Neptune is toned down to follow a <neptune>reanalysis of Voyager 2 images</neptune>: it is really about as blue as Uranus. The tilts come from the <poles>International Astronomical Union's report</poles>, and the Milky Way behind them from <milkyWay>NASA's star map</milkyWay>.",
     distances:
       "Distances are straight lines between the two planets at the same moment and do not allow for the time light spends on the way. If you need more precise positions, for example to find a planet with a telescope, use an ephemeris.",
   },

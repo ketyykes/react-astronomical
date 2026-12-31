@@ -9,14 +9,12 @@ import { resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
-import "@/locales/texts/planets";
 import "@/locales/texts/sky";
 import "@/locales/texts/solar-system";
 
 import type { Route } from "./+types/route";
-import { DateControls } from "./components/date-controls";
 import { DistanceTable } from "./components/distance-table";
-import { type MapScale, SolarMapFigure, SolarMapNotes } from "./components/solar-map-figure";
+import { SolarHero } from "./components/solar-hero";
 import { SolarSystemFaq } from "./components/solar-system-faq";
 import { SolarSystemSources } from "./components/solar-system-sources";
 import { getAnswer } from "./format-solar-system";
@@ -60,8 +58,7 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
   const { t } = useTranslation("solar-system");
   const { locale } = useLocale();
   const selection = useSelectedDay(today);
-  const [scale, setScale] = useState<MapScale>("compressed");
-  const { day, position, urlDay } = selection;
+  const { day, urlDay } = selection;
   const getDayAnswer = (value: number) =>
     getAnswer(t, value, getPlanetPositions(getNoon(value)), locale);
   // 剛開啟頁面時不播報，日期寫入網址後才播報；播放中不會寫入，因此也不會播報
@@ -73,34 +70,20 @@ export default function SolarSystem({ loaderData: { today } }: Route.ComponentPr
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto]">
-        <div className="space-y-3 lg:pt-8">
-          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
-            {t("title")}
-          </h1>
-          {/* 內距放在外層，預留的高度才剛好是整數行 */}
-          <div className="pt-3">
-            <p className="min-h-[3lh] max-w-prose [&:lang(en)]:min-h-[5lh] sm:[&:lang(en)]:min-h-[4lh] text-lg leading-relaxed text-pretty tabular-nums">
-              {getDayAnswer(day)}
-            </p>
-          </div>
-          <p role="status" className="sr-only">
-            {hasChanged && getDayAnswer(urlDay)}
+      <SolarHero selection={selection}>
+        <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+          {t("title")}
+        </h1>
+        {/* 內距放在外層，預留的高度才剛好是整數行 */}
+        <div className="pt-3">
+          <p className="min-h-[3lh] max-w-prose [&:lang(en)]:min-h-[5lh] sm:[&:lang(en)]:min-h-[4lh] text-lg leading-relaxed text-pretty tabular-nums">
+            {getDayAnswer(day)}
           </p>
         </div>
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <SolarMapFigure
-            day={day}
-            positions={getPlanetPositions(getNoon(position))}
-            scale={scale}
-            onScaleChange={setScale}
-          />
-        </div>
-        <DateControls selection={selection} />
-        <div className="lg:col-start-2 lg:-mt-5">
-          <SolarMapNotes scale={scale} />
-        </div>
-      </div>
+        <p role="status" className="sr-only">
+          {hasChanged && getDayAnswer(urlDay)}
+        </p>
+      </SolarHero>
       <DistanceTable day={day} />
       <SolarSystemFaq />
       <SolarSystemSources />

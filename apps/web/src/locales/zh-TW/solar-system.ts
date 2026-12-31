@@ -23,7 +23,7 @@ export default {
     directions: "從太陽看出去的方向：{{planets}}。",
     direction: "{{planet}}在{{constellation}}",
     caption:
-      "從太陽系北方往下看，中央是太陽，行星逆時針繞行。太陽與行星的大小不按比例。從地球畫出的線，連到離它最近的行星。",
+      "中央是太陽；從北方往下看，行星逆時針繞行。太陽與行星的大小不按比例。從地球畫出的線，連到離它最近的行星。",
     ring: "外圈是黃道上的<constellations>星座</constellations>：從太陽往地球的方向看出去，就是這時候半夜的星空。",
     scale: "距離比例",
     scales: { compressed: "壓縮距離", true: "真實距離" },
@@ -31,6 +31,14 @@ export default {
       compressed: "圖上的距離不按比例，外側的行星往內拉近了，順序與從太陽看過去的方向不變。",
       true: "軌道照真實距離畫，內側四顆行星全擠在中央。太陽系大多是空的：照這個比例，連太陽都不到一個像素寬。",
     },
+  },
+  orrery: {
+    label: "立體太陽系，可以用方向鍵環繞",
+    focus: "靠近看",
+    all: "全景",
+    fromEarth: "離地球 {{distance}}，光要走 {{time}}",
+    fromSun: "離太陽 {{distance}}，陽光要走 {{time}}",
+    hint: "這裡是從斜上方看，軌道看起來才是扁的。拖曳畫面或按方向鍵可以環繞，點行星可以靠近看；靠近看是模擬的視角，不是從地球看到的樣子。行星的位置、傾斜與受光的一面依日期計算；大小放大過，自轉的速度、軌道的顏色與太陽的光暈是示意。",
   },
   controls: {
     label: "選擇日期",
@@ -54,6 +62,7 @@ export default {
     distanceValue: "{{hundredMillionKm}}",
   },
   asteroids: "看接下來會接近地球的小行星",
+  exoplanets: "看所有已知的系外行星",
   faq: {
     title: "常見問題",
     align: {
@@ -76,6 +85,8 @@ export default {
     title: "資料來源與限制",
     positions:
       "行星的位置用 <jpl>NASA 噴射推進實驗室（JPL）公布的近似軌道根數</jpl>計算，1900 到 2100 年間，方向誤差不到 0.5 度，距離誤差不到 1%。",
+    surfaces:
+      "行星與太陽的表面影像取自 <textures>Solar System Scope</textures>（<license>CC BY 4.0</license>，依 NASA 的影像製作，本站縮小使用），火星取自<mars>美國地質調查局的維京號影像</mars>。海王星依<neptune>重新處理航海家 2 號影像的研究</neptune>調淡，它其實和天王星差不多藍。行星傾斜的方向取自<poles>國際天文學聯合會的報告</poles>，背景的銀河取自 <milkyWay>NASA 的恆星地圖</milkyWay>。",
     distances:
       "距離是同一時刻兩顆行星之間的直線距離，沒有計入光在路上的時間。需要更精確的位置，例如用望遠鏡找行星時，請改用星曆。",
   },

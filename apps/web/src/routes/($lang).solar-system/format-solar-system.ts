@@ -20,7 +20,7 @@ export function getDistanceValues(au: number, locale: Locale) {
   };
 }
 
-function formatDistance(t: TFunction<"solar-system">, au: number, locale: Locale): string {
+export function formatDistance(t: TFunction<"solar-system">, au: number, locale: Locale): string {
   const key = au * KM_PER_AU < KM_PER_BILLION ? "units.distance" : "units.distanceLarge";
   return t(key, getDistanceValues(au, locale));
 }
