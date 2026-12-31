@@ -13,6 +13,7 @@ import { useLocation } from "react-router";
 
 import { NAV_CATEGORIES } from "@/lib/navigation";
 
+import { EffectsButton } from "./effects-button";
 import { NavLinks } from "./nav-links";
 import { NightModeButton } from "./night-mode-button";
 
@@ -58,10 +59,16 @@ export function MobileNav() {
             <XIcon className="size-5" />
           </SheetClose>
         </div>
-        <NightModeButton
-          onToggle={() => setIsOpen(false)}
-          className="mx-5 mb-4 justify-start font-bold"
-        />
+        <div className="mx-5 mb-4 flex flex-wrap gap-2">
+          <NightModeButton
+            onToggle={() => setIsOpen(false)}
+            className="grow justify-start font-bold"
+          />
+          <EffectsButton
+            onToggle={() => setIsOpen(false)}
+            className="grow justify-start font-bold"
+          />
+        </div>
         <nav aria-label={t("nav.label")} className="space-y-4 px-5 pb-6">
           {NAV_CATEGORIES.map((category) => (
             <section key={category.key}>

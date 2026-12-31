@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { RangeSlider } from "@/components/range-slider";
+import { useEffects } from "@/hooks/use-effects";
 
 import { DISTANCE, ELEVATION, START_VIEW, turnView } from "../orbit-view";
 import { SpinningFigure } from "./spinning-figure";
@@ -23,11 +24,16 @@ export function BlackHoleView() {
   // null 表示還不知道瀏覽器能不能顯示即時畫面
   const [isLive, setIsLive] = useState<boolean | null>(null);
   const [currentView, setView] = useState(START_VIEW);
-  // null 表示還不知道系統是否偏好減少動態
+  // null 表示還不知道特效是否開啟；特效關閉時停著，按下播放才轉動
   const [isSpinning, setIsSpinning] = useState<boolean | null>(null);
 
+  const effects = useEffects();
+
   useEffect(() => {
-    setIsSpinning(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (effects !== null) setIsSpinning(effects === "on");
+  }, [effects]);
+
+  useEffect(() => {
     // hydrate 之前滑桿可能已經被移動，讓畫面跟上
     const elevation = elevationRef.current?.valueAsNumber ?? START_VIEW.elevation;
     const distance = distanceRef.current?.valueAsNumber ?? START_VIEW.distance;

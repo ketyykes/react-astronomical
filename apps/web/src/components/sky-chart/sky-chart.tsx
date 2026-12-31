@@ -1,5 +1,5 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLocale } from "@/hooks/use-locale";
@@ -15,7 +15,7 @@ import type { City } from "@/lib/cities";
 import { formatTime } from "@/lib/format-time";
 
 import { ChartFrame } from "./chart-frame";
-import { ChartLabels } from "./chart-labels";
+import { ChartLabels, WELL_GROUP_STYLE } from "./chart-labels";
 import { CHART_CAPTION_ID, ChartLinks } from "./chart-links";
 import { ChartStars, getBrightStars, getVisibleStars } from "./chart-stars";
 import { TURN_STYLE } from "./chart-turn";
@@ -52,7 +52,9 @@ const PROMINENT_NAMES = new Set<ConstellationId | NamedStarId>([
  * 仰望的全天星圖。label 為圖的無障礙名稱，caption 為圖說的第一句（後面會接方位說明）；
  * track 為過境路徑，時刻以 city 的當地時間標示，文字等價內容由頁面提供。
  * radiant 為流星雨的輻射點，star 是文字用來說明位置的亮星，圖上一定會標名稱。
- * isTurning 時星圖依 chartRef 上的 CSS 變數 CHART_TURN_VARIABLE 轉動，名稱保持正立。
+ * isInWell 時疊在首頁的井口上：不畫底色與外圈，固定使用深色；外層的 group/well 有 data-live 時恆星由即時畫面繪製，
+ * 有 data-playing 時隱藏圖上的標示。
+ * isTurning 時星圖依外層的 CSS 變數 CHART_TURN_VARIABLE 轉動，名稱保持正立。
  */
 export function SkyChartFigure({
   chart,
@@ -62,7 +64,7 @@ export function SkyChartFigure({
   caption,
   track,
   radiant,
-  chartRef,
+  isInWell = false,
   isTurning = false,
 }: {
   chart: SkyChart;
@@ -72,7 +74,7 @@ export function SkyChartFigure({
   caption: string;
   track?: ChartTrack;
   radiant?: ChartPoint & { text: string; star?: ChartPoint & { id: string; text: string } };
-  chartRef?: Ref<HTMLDivElement>;
+  isInWell?: boolean;
   isTurning?: boolean;
 }) {
   const { t } = useTranslation("sky");
@@ -144,7 +146,7 @@ export function SkyChartFigure({
       placed.sort((a, b) => getRank(a) - getRank(b));
       placed = getTurningLabels(items, placed, fontSize);
     }
-    return { labels: placed, fontSize, isTurning };
+    return { labels: placed, fontSize, isTurning, isInWell };
   };
   const narrow = getPlacedLabels(prominentLabels, 7.4);
   const wide = getPlacedLabels(labels, 4.5);
@@ -152,33 +154,35 @@ export function SkyChartFigure({
   return (
     <figure className="@container mx-auto w-full max-w-160">
       {/* 轉動時連結的外框會超出四角，裁掉才不會讓頁面可以橫向捲動 */}
-      <div ref={chartRef} className={cn("relative", isTurning && "overflow-clip")}>
+      <div className={cn("relative", isTurning && "overflow-clip")}>
         <svg viewBox="-115 -115 230 230" role="img" aria-label={label} className="block w-full">
           <TurningGroup isTurning={isTurning}>
-            <ChartFrame />
-            <path
-              d={chart.constellationLines}
-              vectorEffect="non-scaling-stroke"
-              className="fill-none stroke-constellation"
-            />
-            <ChartStars stars={chart.stars} />
-            {track && <TrackLine {...track} />}
-            {chart.planets.map(({ id, x, y }) => (
-              <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
-            ))}
-            {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
-            {radiant && <RadiantMarker {...radiant} />}
-            {/* 路標緊鄰輻射點時，不能被標記的短線蓋住 */}
-            {guideStar && (
-              <circle
-                cx={guideStar.x}
-                cy={guideStar.y}
-                r="1.7"
-                strokeWidth="4"
+            {!isInWell && <ChartFrame />}
+            <NightGroup isInWell={isInWell}>
+              <path
+                d={chart.constellationLines}
                 vectorEffect="non-scaling-stroke"
-                className="fill-star stroke-sky [paint-order:stroke]"
+                className="fill-none stroke-constellation"
               />
-            )}
+              <ChartStars stars={chart.stars} />
+              {track && <TrackLine {...track} />}
+              {chart.planets.map(({ id, x, y }) => (
+                <circle key={id} cx={x} cy={y} r="2" className="fill-planet stroke-sky" />
+              ))}
+              {chart.moon && <MoonMarker {...chart.moon} {...moon} />}
+              {radiant && <RadiantMarker {...radiant} />}
+              {/* 路標緊鄰輻射點時，不能被標記的短線蓋住 */}
+              {guideStar && (
+                <circle
+                  cx={guideStar.x}
+                  cy={guideStar.y}
+                  r="1.7"
+                  strokeWidth="4"
+                  vectorEffect="non-scaling-stroke"
+                  className="fill-star stroke-sky [paint-order:stroke]"
+                />
+              )}
+            </NightGroup>
             {/* 字級以星圖座標為單位，寬度不同時各用一組，確保文字夠大且不重疊 */}
             <ChartLabels {...narrow} className="@min-[32.5rem]:hidden" />
             <ChartLabels {...wide} className="hidden @min-[32.5rem]:block" />
@@ -193,7 +197,7 @@ export function SkyChartFigure({
         className="mt-3 outline-none text-center text-sm text-balance text-muted-foreground"
       >
         {/* 寬度不夠時在兩句之間換行 */}
-        <span className="inline-block">{caption}</span>{" "}
+        <span className="inline-block group-data-playing/well:invisible">{caption}</span>{" "}
         <span className="inline-block">{t(isTurning ? "turningOrientation" : "orientation")}</span>
       </figcaption>
     </figure>
@@ -202,6 +206,11 @@ export function SkyChartFigure({
 
 function TurningGroup({ isTurning, children }: { isTurning: boolean; children: ReactNode }) {
   return isTurning ? <g style={TURN_STYLE}>{children}</g> : children;
+}
+
+/** 井口裡的標示，固定使用深色主題 */
+function NightGroup({ isInWell, children }: { isInWell: boolean; children: ReactNode }) {
+  return isInWell ? <g className={WELL_GROUP_STYLE}>{children}</g> : children;
 }
 
 /** 過境路徑：起點與最高點為圓點，終點為箭頭，指向行進方向 */

@@ -36,6 +36,14 @@ export default {
     moment: "The sky at {{time}} on {{date}}.",
     more: "Change the date and time, and watch the sky turn",
   },
+  live: {
+    play: "Fast-forward to dawn",
+    stop: "Back to the chart",
+    ended: "Fast-forward finished. Dawn is near.",
+    milkyWay: "The Milky Way is drawn brighter than it looks to the eye.",
+    cloud:
+      "Clouds follow the current {{cloud}}% forecast; their shapes and positions are illustrative.",
+  },
   compass: {
     start: "Turn with my phone",
     stop: "Stop turning",

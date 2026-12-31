@@ -94,7 +94,7 @@ export default {
     note: "Times come from astronomical algorithms and, unless noted, do not account for terrain or weather.",
   },
   theme: {
-    label: "Change theme",
+    label: "Change theme and effects",
     light: "Light",
     dark: "Dark",
     system: "System",
@@ -102,6 +102,18 @@ export default {
     nightNote: "Red light is gentler on dark-adapted eyes; dim your screen too",
     enterNight: "Switch to night vision (red)",
     leaveNight: "Turn off night vision",
+  },
+  effects: {
+    label: "Motion effects",
+    turnOn: "Turn on effects",
+    turnOff: "Turn off effects",
+    note: {
+      on: "Live-drawn sky and animations; turn off to save power or if things feel slow",
+      off: "Showing still images with the same content",
+      reduced: "Off by default because your system asks for reduced motion",
+      saving: "Off by default because your browser is saving data",
+      slow: "Turned off automatically because this device was struggling",
+    },
   },
   liveView: {
     unsupported:

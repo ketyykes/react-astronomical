@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { isMotionReduced } from "@/hooks/use-effects";
 import { useSearchWriter } from "@/hooks/use-search-writer";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
 
@@ -86,7 +87,7 @@ export function useSelectedDay(todayDate: string) {
     if (position >= last) {
       setPosition(first);
     }
-    setIsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setIsReduced(isMotionReduced());
     setWaited(0);
     setIsStarted(true);
   }

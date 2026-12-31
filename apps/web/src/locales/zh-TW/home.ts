@@ -31,6 +31,13 @@ export default {
     moment: "{{date}} {{time}} 的星空。",
     more: "換日期與時刻，看星空怎麼轉動",
   },
+  live: {
+    play: "快轉到天亮",
+    stop: "回到星圖",
+    ended: "快轉結束，天快亮了。",
+    milkyWay: "銀河調得比肉眼看到的亮。",
+    cloud: "雲依目前的預報雲量 {{cloud}}% 畫成，形狀與位置是示意。",
+  },
   compass: {
     start: "跟著手機方向轉動",
     stop: "停止轉動",

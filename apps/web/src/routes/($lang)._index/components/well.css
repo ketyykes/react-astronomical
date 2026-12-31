@@ -1,0 +1,69 @@
+/*
+ * 從井底看到的石砌井壁與井緣。.well 與星圖同寬、同中心，井口（地平線）的半徑是寬度的 100 / 230；
+ * 影像由 scripts/generate-well.ts 產生，邊緣的半徑（井口為 1）：井壁 4、井緣 1.25
+ */
+.well-wall,
+.well-rim,
+.well-mouth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  max-width: none;
+}
+
+.well-wall {
+  /* 井壁往外、往下淡入頁面底色，標題與內文才好讀；亮色的石縫較明顯，淡得較早 */
+  --near: 0.62;
+  width: calc(100% * 4 * 200 / 230);
+  mask-image:
+    linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.4) 65%, transparent 72%),
+    radial-gradient(
+      closest-side,
+      #000 30%,
+      rgb(0 0 0 / var(--near)) 38%,
+      rgb(0 0 0 / 0.4) 72%,
+      transparent
+    );
+  mask-composite: intersect;
+}
+.well-rim {
+  width: calc(100% * 1.25 * 200 / 230);
+}
+.well-mouth {
+  width: calc(100% * 200 / 230);
+  border-radius: 50%;
+}
+
+:is(.dark, .night) .well-wall {
+  --near: 1;
+}
+/* 純紅對黑的對比上限只有 5.25:1，夜視時石頭要很暗，字才讀得清楚 */
+.night .well-wall {
+  opacity: 0.3;
+}
+.night .well-rim {
+  opacity: 0.4;
+}
+
+/* 往下捲動時井壁由身邊往下退，像往井口升上去 */
+@supports (animation-timeline: scroll()) {
+  [data-effects="on"] .well-wall {
+    animation: well-rise linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+}
+@keyframes well-rise {
+  to {
+    scale: 1.25;
+  }
+}
+
+/* 列印時不印井壁，星圖的底色照印 */
+@media print {
+  .well-wall {
+    display: none;
+  }
+}

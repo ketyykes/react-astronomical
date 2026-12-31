@@ -90,7 +90,7 @@ export default {
     note: "時刻由天文演算法計算，除非另外註明，未考慮地形與天氣。",
   },
   theme: {
-    label: "切換主題",
+    label: "切換主題與特效",
     light: "亮色",
     dark: "暗色",
     system: "跟隨系統",
@@ -98,6 +98,18 @@ export default {
     nightNote: "紅光較不影響眼睛適應黑暗，記得也調低螢幕亮度",
     enterNight: "切到夜視（紅光）",
     leaveNight: "關閉夜視",
+  },
+  effects: {
+    label: "動態特效",
+    turnOn: "開啟特效",
+    turnOff: "關閉特效",
+    note: {
+      on: "即時繪製的星空與動畫；想省電或畫面不順時可以關閉",
+      off: "目前是靜態畫面，內容相同",
+      reduced: "系統設定了減少動態效果，因此預設關閉",
+      saving: "瀏覽器開啟了省流量，因此預設關閉",
+      slow: "這台裝置播放起來不順，因此自動關閉",
+    },
   },
   liveView: {
     unsupported: "你的瀏覽器無法顯示即時畫面（需要 WebGL 2），上面是同一個畫面的靜態圖。",
