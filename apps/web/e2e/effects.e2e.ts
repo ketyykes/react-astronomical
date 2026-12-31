@@ -45,11 +45,11 @@ async function openLiveHome(page: Page, path = "/") {
 // hydration 完成前的點擊不會開啟選單，因此重試
 async function openThemeMenu(page: Page) {
   await expect(async () => {
-    const menu = page.getByRole("menu");
-    if (!(await menu.isVisible())) {
-      await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
+    const button = page.getByRole("button", { name: "切換主題", includeHidden: true });
+    if ((await button.getAttribute("aria-expanded")) !== "true") {
+      await button.click({ timeout: 1000 });
     }
-    await expect(menu).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("menu")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000 });
 }
 
@@ -187,6 +187,19 @@ test("well_is_static_and_dark_in_every_theme", async ({ page }) => {
 });
 
 test("live_stars_match_the_chart", async ({ page, request }) => {
+  // 雲會遮住星，把畫雲的雲量改成沒有雲
+  await page.addInitScript(() => {
+    const { getUniformLocation, uniform1f } = WebGL2RenderingContext.prototype;
+    const clouds = new WeakSet<WebGLUniformLocation>();
+    WebGL2RenderingContext.prototype.getUniformLocation = function (program, name) {
+      const location = getUniformLocation.call(this, program, name);
+      if (location && name === "uCloud") clouds.add(location);
+      return location;
+    };
+    WebGL2RenderingContext.prototype.uniform1f = function (location, value) {
+      uniform1f.call(this, location, location && clouds.has(location) ? -1 : value);
+    };
+  });
   await openLiveHome(page, `/?city=${await findCity(request, "dark")}`);
   await page.waitForTimeout(4000);
   // 只留下即時畫面，在星圖標示的亮星附近找最亮的點

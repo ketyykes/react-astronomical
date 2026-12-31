@@ -162,7 +162,10 @@ export function SkyChartFigure({
               <path
                 d={chart.constellationLines}
                 vectorEffect="non-scaling-stroke"
-                className="fill-none stroke-constellation"
+                className={cn(
+                  "fill-none stroke-constellation",
+                  isInWell && "opacity-(--line-opacity)",
+                )}
               />
               <ChartStars stars={chart.stars} />
               {track && <TrackLine {...track} />}

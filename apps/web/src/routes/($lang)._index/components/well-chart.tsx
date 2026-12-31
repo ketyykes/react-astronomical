@@ -1,5 +1,5 @@
 import { Button } from "@react-astronomical/ui/components/button";
-import { type ComponentProps, memo, useRef } from "react";
+import { type ComponentProps, type CSSProperties, memo, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -122,6 +122,8 @@ export function WellChart({
       data-well
       data-live={live.isLive || undefined}
       data-playing={!isStill || undefined}
+      // 雲愈多，連線愈淡，不和看不見的星搶眼
+      style={{ "--line-opacity": live.isLive ? 0.75 - (cloud ?? 0) / 250 : 0.75 } as CSSProperties}
       className="group/well relative"
     >
       {/* 直接寫在 HTML 裡，不必多等一個樣式檔，文字才不會比較晚出現 */}
@@ -174,15 +176,22 @@ export function WellChart({
       <p aria-live="polite" className="sr-only">
         {live.phase === "ended" && t("live.ended")}
       </p>
-      <p className="mx-auto mt-1 max-w-prose text-center text-sm text-balance text-muted-foreground not-effects:hidden">
-        <Trans
-          t={t}
-          i18nKey="live.milkyWay"
-          components={{
-            source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" />,
-          }}
-        />
-        {cloud !== null && cloud > 0 && ` ${t("live.cloud", { cloud })}`}
+      <p className="mx-auto mt-3 max-w-prose text-center text-sm text-muted-foreground not-effects:hidden">
+        <span className="inline-block">
+          <Trans
+            t={t}
+            i18nKey="live.milkyWay"
+            components={{
+              source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" />,
+            }}
+          />
+        </span>
+        {cloud !== null && cloud > 0 && (
+          <>
+            {" "}
+            <span className="inline-block">{t("live.cloud", { cloud })}</span>
+          </>
+        )}
       </p>
 
       {/* 觸控裝置先預留按鈕的高度，hydration 後出現時版面不會跳動 */}

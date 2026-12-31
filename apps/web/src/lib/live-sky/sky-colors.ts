@@ -1,7 +1,7 @@
 type Color = [number, number, number];
 
 // 線性光的 RGB：太陽低於地平線 16 度以上（全黑）與 6 度時，天頂與地平線的天色
-const NIGHT = { zenith: [0.004, 0.008, 0.022], horizon: [0.014, 0.025, 0.052] } satisfies Colors;
+const NIGHT = { zenith: [0.002, 0.004, 0.012], horizon: [0.007, 0.014, 0.032] } satisfies Colors;
 const DUSK = { zenith: [0.014, 0.042, 0.125], horizon: [0.045, 0.1, 0.22] } satisfies Colors;
 
 interface Colors {

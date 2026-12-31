@@ -79,7 +79,7 @@ export function PlacedTexts({
     <g
       strokeWidth={fontSize / 4}
       strokeLinejoin="round"
-      className="stroke-sky [paint-order:stroke]"
+      className="stroke-sky [paint-order:stroke] in-data-well:[stroke-opacity:0.55]"
     >
       {labels.map(({ id, text, x, y, anchor, kind, pivot = { x, y } }) => (
         <text

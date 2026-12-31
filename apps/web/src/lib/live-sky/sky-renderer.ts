@@ -43,6 +43,8 @@ interface Assets {
 // 星軌相鄰兩點之間，天空最多轉動的時間；相當於 0.15 度
 const TRAIL_STEP = 36_000;
 const MAX_TRAIL_STEPS = 60;
+// 雲的邊緣柔和，用較低的解析度畫就夠
+const CLOUD_SIZE = 384;
 // 快轉時行星的色指數（B−V），取自表 3 的參考值：https://doi.org/10.1016/j.icarus.2016.09.023
 const PLANET_COLOR_INDEXES: Record<NakedEyePlanet, number> = {
   mercury: 0.97,
@@ -65,12 +67,50 @@ const SKY_FRAGMENT = `#version 300 es
 precision highp float;
 uniform mat3 uRotation;
 uniform vec3 uSun, uZenith, uHorizon;
-uniform float uNight, uClock, uCloud;
+uniform float uNight;
 uniform sampler2D uMilkyWay;
 in vec2 vPosition;
 out vec4 color;
 
 const float PI = 3.14159265;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+void main() {
+  // 星圖投影的反算：圖上的位置換成地平座標的方向（x 北、y 西、z 天頂）
+  vec2 position = vPosition / max(1.0, length(vPosition));
+  float squared = dot(position, position);
+  float z = (1.0 - squared) / (1.0 + squared);
+  vec3 direction = vec3(position.y * (1.0 + z), position.x * (1.0 + z), z);
+
+  vec3 light = mix(uHorizon, uZenith, pow(z, 0.45));
+  // 太陽在地平線下的方位較亮
+  float toSun = dot(normalize(direction.xy + 1e-5), normalize(uSun.xy));
+  float dusk = smoothstep(-0.31, -0.09, uSun.z);
+  light += pow(max(0.0, toSun * 0.5 + 0.5), 3.0) * exp(-z * 7.0) * dusk * vec3(0.6, 0.23, 0.1);
+
+  // 銀河的圖是 J2000 赤道座標，赤經 0 度在中央、往左遞增；矩陣的反矩陣就是轉置
+  vec3 equatorial = direction * uRotation;
+  vec2 uv = vec2(fract(0.5 - atan(equatorial.y, equatorial.x) / (2.0 * PI)),
+                 0.5 - asin(clamp(equatorial.z, -1.0, 1.0)) / PI);
+  vec3 milkyWay = pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.2));
+  light += milkyWay * mix(0.12, 1.25, uNight) * smoothstep(0.0, 0.43, z + 0.08);
+
+  // 井緣的影子
+  light *= mix(1.0, 0.5, smoothstep(0.93, 1.0, length(vPosition)));
+  // 少量雜訊避免漸層出現色帶
+  color = vec4(pow(light, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+}`;
+
+const CLOUD_FRAGMENT = `#version 300 es
+precision highp float;
+uniform float uNight, uClock, uCloud;
+in vec2 vPosition;
+out vec4 color;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -94,36 +134,20 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  // 星圖投影的反算：圖上的位置換成地平座標的方向（x 北、y 西、z 天頂）
-  vec2 position = vPosition / max(1.0, length(vPosition));
-  float squared = dot(position, position);
+  float squared = min(1.0, dot(vPosition, vPosition));
   float z = (1.0 - squared) / (1.0 + squared);
-  vec3 direction = vec3(position.y * (1.0 + z), position.x * (1.0 + z), z);
-
-  vec3 light = mix(uHorizon, uZenith, pow(z, 0.45));
-  // 太陽在地平線下的方位較亮
-  float toSun = dot(normalize(direction.xy + 1e-5), normalize(uSun.xy));
-  float dusk = smoothstep(-0.31, -0.09, uSun.z);
-  light += pow(max(0.0, toSun * 0.5 + 0.5), 3.0) * exp(-z * 7.0) * dusk * vec3(0.6, 0.23, 0.1);
-
-  // 銀河的圖是 J2000 赤道座標，赤經 0 度在中央、往左遞增；矩陣的反矩陣就是轉置
-  vec3 equatorial = direction * uRotation;
-  vec2 uv = vec2(fract(0.5 - atan(equatorial.y, equatorial.x) / (2.0 * PI)),
-                 0.5 - asin(clamp(equatorial.z, -1.0, 1.0)) / PI);
-  vec3 milkyWay = pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.2));
-  light += milkyWay * mix(0.12, 1.25, uNight) * smoothstep(0.0, 0.43, z + 0.08);
-
-  if (uCloud > 0.0) {
-    vec2 p = direction.xy / (z + 0.35) * 1.6 + vec2(0.008, 0.003) * uClock;
-    float density = fbm(p + fbm(p * 1.7) * 0.6) * 1.35;
-    float cover = 1.0 - uCloud * 0.75;
-    float alpha = smoothstep(cover - 0.12, cover + 0.28, density) * smoothstep(0.0, 0.2, z + 0.08);
-    light = mix(light, mix(vec3(0.03, 0.045, 0.085), vec3(0.09, 0.115, 0.17), fbm(p * 2.3)), alpha * 0.5);
-  }
-  // 井緣的影子
-  light *= mix(1.0, 0.5, smoothstep(0.93, 1.0, length(vPosition)));
-  // 少量雜訊避免漸層出現色帶
-  color = vec4(pow(light, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+  // 雲在同一個高度的平面上，愈靠近地平線看起來愈小
+  vec2 p = vPosition * (1.0 + z) / (z + 0.5) * 1.9 + vec2(0.01, 0.004) * uClock;
+  vec2 warped = p + 1.5 * vec2(fbm(p * 0.9), fbm(p * 0.9 + 5.2));
+  float density = fbm(warped);
+  float gap = mix(0.6, 0.03, uCloud);
+  float alpha = smoothstep(gap, gap + 0.2, density);
+  // 朝光的一側較亮，看得出一團一團的厚度
+  float relief = density - fbm(warped + vec2(0.22, 0.3));
+  float shine = clamp(0.26 + relief * 2.8 + (density - 0.45) * 1.3, 0.0, 1.0);
+  vec3 cloud = mix(vec3(0.045, 0.06, 0.1), vec3(0.34, 0.38, 0.47), shine) * mix(1.35, 1.0, uNight);
+  // 最厚的地方仍透出一點亮星，才對得上圖上的名稱
+  color = vec4(cloud, 1.0) * alpha * 0.86;
 }`;
 
 const STAR_VERTEX = `#version 300 es
@@ -164,7 +188,7 @@ void main() {
   float flux = pow(10.0, -0.4 * (magnitude - 1.0)) * twinkle;
   vGlow = uIsTrail ? 0.0 : clamp(pow(flux, 0.5) * 0.55, 0.0, 1.0);
   vReach = vGlow > 0.12 ? 5.0 : 2.2;
-  gl_PointSize = uScale * (uIsTrail ? 1.3 : 1.1 + 2.6 * pow(flux, 0.34)) * vReach;
+  gl_PointSize = uScale * (uIsTrail ? 1.3 : 1.2 + 3.5 * pow(flux, 0.36)) * vReach;
   vAlpha = clamp(pow(flux, 0.36) * 1.15, 0.0, 1.5) * visible * (uIsTrail ? 0.5 : 1.0);
   vColor = getColor(aStar.w);
 }`;
@@ -183,14 +207,15 @@ void main() {
   color = vec4((mix(vColor, vec3(1.0), core * 0.55) * core + vColor * halo) * vAlpha, 1.0);
 }`;
 
-const TRAIL_FRAGMENT = `#version 300 es
+/** 把另外畫好的一層（星軌或雲）疊上來 */
+const LAYER_FRAGMENT = `#version 300 es
 precision mediump float;
-uniform sampler2D uTrail;
+uniform sampler2D uLayer;
 uniform float uStrength;
 in vec2 vPosition;
 out vec4 color;
 void main() {
-  color = vec4(texture(uTrail, vPosition * 0.5 + 0.5).rgb * uStrength, 1.0);
+  color = texture(uLayer, vPosition * 0.5 + 0.5) * uStrength;
 }`;
 
 const MOON_VERTEX = `#version 300 es
@@ -269,9 +294,10 @@ export async function createSkyRenderer(
 
   const skyProgram = createProgram(gl, SCREEN_VERTEX, SKY_FRAGMENT);
   const starProgram = createProgram(gl, STAR_VERTEX, STAR_FRAGMENT);
-  const trailProgram = createProgram(gl, SCREEN_VERTEX, TRAIL_FRAGMENT);
+  const cloudProgram = createProgram(gl, SCREEN_VERTEX, CLOUD_FRAGMENT);
+  const layerProgram = createProgram(gl, SCREEN_VERTEX, LAYER_FRAGMENT);
   const moonProgram = createProgram(gl, MOON_VERTEX, MOON_FRAGMENT);
-  const programs = [skyProgram, starProgram, trailProgram, moonProgram];
+  const programs = [skyProgram, cloudProgram, starProgram, layerProgram, moonProgram];
   await waitForPrograms(gl, programs);
   if (programs.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
@@ -280,17 +306,10 @@ export async function createSkyRenderer(
       Name,
       WebGLUniformLocation | null
     >;
-  const sky = getUniforms(skyProgram, [
-    "uRotation",
-    "uSun",
-    "uZenith",
-    "uHorizon",
-    "uNight",
-    "uClock",
-    "uCloud",
-  ]);
+  const sky = getUniforms(skyProgram, ["uRotation", "uSun", "uZenith", "uHorizon", "uNight"]);
+  const clouds = getUniforms(cloudProgram, ["uNight", "uClock", "uCloud"]);
   const star = getUniforms(starProgram, ["uRotation", "uClock", "uScale", "uLimit", "uIsTrail"]);
-  const trail = getUniforms(trailProgram, ["uStrength"]);
+  const layer = getUniforms(layerProgram, ["uStrength"]);
   const moon = getUniforms(moonProgram, ["uMoon", "uSize", "uPhase"]);
 
   const createPoints = (data: Float32Array | number, usage: number) => {
@@ -322,6 +341,22 @@ export async function createSkyRenderer(
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, milkyWay);
   const trailTexture = createTexture(gl.CLAMP_TO_EDGE);
   const trailBuffer = gl.createFramebuffer();
+  const cloudTexture = createTexture(gl.CLAMP_TO_EDGE);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA8,
+    CLOUD_SIZE,
+    CLOUD_SIZE,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    null,
+  );
+  const cloudBuffer = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, cloudBuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cloudTexture, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
   let maxPixelRatio = 2;
   let size = 0;
@@ -379,9 +414,30 @@ export async function createSkyRenderer(
     trailTime = time;
 
     // 天亮時星軌跟著變淡
-    gl!.useProgram(trailProgram);
-    gl!.uniform1f(trail.uStrength, 0.45 + 0.55 * night);
+    gl!.useProgram(layerProgram);
+    gl!.uniform1f(layer.uStrength, 0.45 + 0.55 * night);
     gl!.bindTexture(gl!.TEXTURE_2D, trailTexture);
+    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+  }
+
+  /** 雲蓋在星星前面 */
+  function drawClouds(cloud: number, clock: number, night: number) {
+    gl!.disable(gl!.BLEND);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, cloudBuffer);
+    gl!.viewport(0, 0, CLOUD_SIZE, CLOUD_SIZE);
+    gl!.useProgram(cloudProgram);
+    gl!.uniform1f(clouds.uNight, night);
+    gl!.uniform1f(clouds.uClock, clock);
+    gl!.uniform1f(clouds.uCloud, cloud);
+    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+    gl!.viewport(0, 0, size, size);
+
+    gl!.enable(gl!.BLEND);
+    gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+    gl!.useProgram(layerProgram);
+    gl!.uniform1f(layer.uStrength, 1);
+    gl!.bindTexture(gl!.TEXTURE_2D, cloudTexture);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
   }
 
@@ -434,9 +490,7 @@ export async function createSkyRenderer(
       const scale = pixelRatio * Math.max(1, Math.min(1.5, canvas.clientWidth / 440));
       // 天色愈亮，看得到的星愈少：太陽低於 16 度時到 6.5 等，7 度時剩 2 等
       const skyLimit = Math.min(6.5, 6.5 - 0.5 * (sunPosition.altitude + 16));
-      // 雲愈多，看得到的暗星愈少
-      const cloudLimit = isFastForward ? skyLimit : skyLimit - cloud * 1.5;
-      const limit = -2 + (cloudLimit + 2) * reveal;
+      const limit = -2 + (skyLimit + 2) * reveal;
 
       gl.disable(gl.BLEND);
       gl.useProgram(skyProgram);
@@ -446,8 +500,6 @@ export async function createSkyRenderer(
       gl.uniform3fv(sky.uZenith, zenith);
       gl.uniform3fv(sky.uHorizon, horizon);
       gl.uniform1f(sky.uNight, night);
-      gl.uniform1f(sky.uClock, clock);
-      gl.uniform1f(sky.uCloud, isFastForward ? 0 : cloud);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.enable(gl.BLEND);
@@ -458,6 +510,8 @@ export async function createSkyRenderer(
       if (isFastForward) {
         drawPlanets(frame, time, rotation);
         drawMoon(frame, time);
+      } else if (cloud > 0) {
+        drawClouds(cloud * reveal, clock, night);
       }
     },
     setMaxPixelRatio(ratio) {
