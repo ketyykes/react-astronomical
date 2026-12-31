@@ -41,9 +41,10 @@ export function useLiveSky(
   stageRef: RefObject<HTMLElement | null>,
   { frame, cloud, onTime }: { frame: SkyFrame; cloud: number; onTime: (time: number) => void },
 ) {
-  const isOn = useEffects() === "on";
+  const effects = useEffects();
+  const isOn = effects === "on";
   const [isLive, setIsLive] = useState(false);
-  // 特效開著，但瀏覽器畫不出來或資料下載失敗
+  // 開始之後才發現畫不出來、跑不動或資料下載失敗
   const [isUnavailable, setIsUnavailable] = useState(false);
   const [phase, setPhase] = useState<LiveSkyPhase>("still");
   const playedRef = useRef(0);
@@ -103,8 +104,12 @@ export function useLiveSky(
         const sorted = samples.slice(WARM_UP_COUNT).sort((a, b) => a - b);
         samples = [];
         if (sorted[SAMPLE_COUNT / 2] <= MAX_FRAME_MS) return;
-        if (isLowered || window.devicePixelRatio <= 1) reportSlowEffects();
-        else renderer!.setMaxPixelRatio(1);
+        if (isLowered || window.devicePixelRatio <= 1) {
+          setIsUnavailable(true);
+          reportSlowEffects();
+          return;
+        }
+        renderer!.setMaxPixelRatio(1);
         isLowered = true;
       };
 
@@ -122,6 +127,7 @@ export function useLiveSky(
     }
 
     async function start() {
+      setIsUnavailable(false);
       try {
         await whenIdle(signal);
         if (signal.aborted) return;
@@ -178,7 +184,6 @@ export function useLiveSky(
       canvas.remove();
       renderer?.destroy();
       setIsLive(false);
-      setIsUnavailable(false);
     };
   }, [isOn, stageRef]);
 
@@ -189,9 +194,9 @@ export function useLiveSky(
 
   return {
     isLive,
-    isUnavailable,
+    isUnavailable: isUnavailable && effects !== "off",
     phase,
-    canPlay: end !== null && !isUnavailable,
+    canPlay: end !== null,
     play,
     stop: () => setPhase("still"),
   };

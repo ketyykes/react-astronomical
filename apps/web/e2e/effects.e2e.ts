@@ -291,12 +291,17 @@ test("printed_home_has_stars_instead_of_the_live_sky", async ({ page }) => {
   await expect(stars).toHaveCSS("opacity", "1");
 });
 
-test("failed_download_keeps_the_still_chart", async ({ page }) => {
+test("failed_download_keeps_the_still_chart_and_layout", async ({ page }) => {
   await page.route(/stars.*\.bin/, (route) => route.abort());
   await chooseEffects(page, "on");
+  const failed = page.waitForEvent("requestfailed", (request) => /stars/.test(request.url()));
   await page.goto("/");
-  const note = page.getByText("調得比肉眼看到的亮");
-  await expect(note).toHaveCount(0, { timeout: LIVE_TIMEOUT });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  await failed;
+  // 收起說明與按鈕時保留位置，正在讀的內容才不會跳動
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+  await expect(page.getByText("調得比肉眼看到的亮")).toBeHidden();
   await expect(page.getByRole("button", { name: "快轉到天亮" })).toHaveCount(0);
   await expect(page.locator("[data-well] .stroke-star")).toHaveCSS("opacity", "1");
 });
