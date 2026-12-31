@@ -100,6 +100,8 @@ test("mobile_menu_has_effects_button", async ({ page }) => {
 });
 
 test("other_tabs_follow_the_switch", async ({ page, context }) => {
+  // 沒有選擇時，忙碌的機器會先自動關閉，按下開關反而變成開啟
+  await chooseEffects(page, "on");
   await page.goto("/moon");
   const other = await context.newPage();
   await other.goto("/moon");
