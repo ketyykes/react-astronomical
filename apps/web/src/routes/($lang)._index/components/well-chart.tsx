@@ -1,6 +1,6 @@
 import { Button } from "@react-astronomical/ui/components/button";
 import { type ComponentProps, memo, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import rimDark from "@/assets/well/rim-dark.webp";
@@ -11,6 +11,7 @@ import wallSmallDark from "@/assets/well/wall-small-dark.webp";
 import wallSmallLight from "@/assets/well/wall-small-light.webp";
 import { CHART_TURN_VARIABLE, TURN_STYLE } from "@/components/sky-chart/chart-turn";
 import { SkyChartFigure } from "@/components/sky-chart/sky-chart";
+import { SourceLink } from "@/components/source-link";
 import { useCityPath } from "@/hooks/use-city-path";
 import { useCompass } from "@/hooks/use-compass";
 import { useLocale } from "@/hooks/use-locale";
@@ -47,7 +48,7 @@ function Stone() {
           alt=""
           loading="lazy"
           fetchPriority="high"
-          className="well-wall not-dark:hidden"
+          className="well-wall hidden dark:block"
         />
       </picture>
     </>
@@ -58,7 +59,7 @@ function Rim() {
   return (
     <>
       <img src={rimLight} alt="" loading="lazy" className="well-rim dark:hidden" />
-      <img src={rimDark} alt="" loading="lazy" className="well-rim not-dark:hidden" />
+      <img src={rimDark} alt="" loading="lazy" className="well-rim hidden dark:block" />
     </>
   );
 }
@@ -170,11 +171,17 @@ export function WellChart({
           {t("chart.more")}
         </Link>
       </div>
-      <p role="status" className="sr-only">
+      <p aria-live="polite" className="sr-only">
         {live.phase === "ended" && t("live.ended")}
       </p>
       <p className="mx-auto mt-1 max-w-prose text-center text-sm text-balance text-muted-foreground not-effects:hidden">
-        {t("live.milkyWay")}
+        <Trans
+          t={t}
+          i18nKey="live.milkyWay"
+          components={{
+            source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" />,
+          }}
+        />
         {cloud !== null && cloud > 0 && ` ${t("live.cloud", { cloud })}`}
       </p>
 

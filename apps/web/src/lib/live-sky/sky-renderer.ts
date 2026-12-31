@@ -43,13 +43,13 @@ interface Assets {
 // 星軌相鄰兩點之間，天空最多轉動的時間；相當於 0.15 度
 const TRAIL_STEP = 36_000;
 const MAX_TRAIL_STEPS = 60;
-// 快轉時行星的色指數，近似值：https://doi.org/10.1016/j.icarus.2016.09.023
+// 快轉時行星的色指數（B−V），取自表 3 的參考值：https://doi.org/10.1016/j.icarus.2016.09.023
 const PLANET_COLOR_INDEXES: Record<NakedEyePlanet, number> = {
   mercury: 0.97,
-  venus: 0.81,
-  mars: 1.43,
-  jupiter: 0.87,
-  saturn: 1.09,
+  venus: 0.7,
+  mars: 1.36,
+  jupiter: 0.86,
+  saturn: 1.07,
 };
 // 與星圖的月亮相同，以地平線的半徑為 1
 const MOON_RADIUS = 0.026;

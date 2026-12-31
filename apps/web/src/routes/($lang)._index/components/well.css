@@ -15,7 +15,8 @@
 
 .well-wall {
   /* 井壁往外、往下淡入頁面底色，標題與內文才好讀；亮色的石縫較明顯，淡得較早 */
-  --near: 0.62;
+  --near: 0.95;
+  --far: 0.55;
   width: calc(100% * 4 * 200 / 230);
   mask-image:
     linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.4) 65%, transparent 72%),
@@ -23,10 +24,14 @@
       closest-side,
       #000 30%,
       rgb(0 0 0 / var(--near)) 38%,
-      rgb(0 0 0 / 0.4) 72%,
+      rgb(0 0 0 / var(--far)) 72%,
       transparent
     );
   mask-composite: intersect;
+}
+/* 頁首的選單壓在井緣旁最暗的石縫上 */
+:root:has([data-well]) header {
+  background: color-mix(in oklab, var(--background) 45%, transparent);
 }
 .well-rim {
   width: calc(100% * 1.25 * 200 / 230);
@@ -38,6 +43,11 @@
 
 :is(.dark, .night) .well-wall {
   --near: 1;
+  --far: 0.4;
+}
+/* 亮色的次要文字壓在石壁上，要比其他頁深，對比才有 4.5:1 */
+:root:not(.dark, .night):has([data-well]) {
+  --muted-foreground: oklch(0.33 0.045 260);
 }
 /* 純紅對黑的對比上限只有 5.25:1，夜視時石頭要很暗，字才讀得清楚 */
 .night .well-wall {

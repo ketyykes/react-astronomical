@@ -45,8 +45,11 @@ async function openLiveHome(page: Page, path = "/") {
 // hydration 完成前的點擊不會開啟選單，因此重試
 async function openThemeMenu(page: Page) {
   await expect(async () => {
-    await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
-    await expect(page.getByRole("menu")).toBeVisible({ timeout: 1000 });
+    const menu = page.getByRole("menu");
+    if (!(await menu.isVisible())) {
+      await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
+    }
+    await expect(menu).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000 });
 }
 
@@ -150,8 +153,7 @@ test("home_is_complete_without_javascript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  const wall = page.locator(".well-wall");
-  await expect(wall).toHaveCSS("background-image", /wall/);
+  await expect(page.locator(".well-wall:visible")).toHaveJSProperty("complete", true);
   await expect(page.getByRole("img", { name: /的星圖$/ })).toBeVisible();
   await expect(page.getByTestId("outlook")).toBeVisible();
   await expect(page.getByRole("button", { name: /特效|快轉|夜視/ })).toHaveCount(0);
@@ -165,8 +167,8 @@ test("well_is_static_and_dark_in_every_theme", async ({ page }) => {
   for (const theme of ["light", "dark", "night"]) {
     await page.evaluate((value) => localStorage.setItem("theme", value), theme);
     await page.reload();
-    await expect(page.locator(".well-wall")).toHaveCSS(
-      "background-image",
+    await expect(page.locator(".well-wall:visible")).toHaveAttribute(
+      "src",
       theme === "light" ? /light/ : /dark/,
     );
     const [zenith] = await page
@@ -178,7 +180,7 @@ test("well_is_static_and_dark_in_every_theme", async ({ page }) => {
   // 手機先看到結論，不必捲動就看得到井口的上緣，也不能左右捲動
   await page.setViewportSize({ width: 390, height: 844 });
   const outlook = (await page.getByTestId("outlook").boundingBox())!;
-  const rim = (await page.locator(".well-rim").boundingBox())!;
+  const rim = (await page.locator(".well-rim:visible").boundingBox())!;
   expect(outlook.y + outlook.height).toBeLessThan(rim.y + 40);
   expect(rim.y).toBeLessThan(844 - 100);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

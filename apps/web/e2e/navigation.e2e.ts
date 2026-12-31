@@ -238,7 +238,7 @@ test("mobile_menu_traps_and_restores_focus", async ({ page }) => {
   await expect(button).toBeFocused();
 
   await button.click();
-  await menu.getByRole("button", { name: "關閉" }).click();
+  await menu.getByRole("button", { name: "關閉", exact: true }).click();
   await expect(menu).toHaveCount(0);
   await expect(button).toBeFocused();
 
