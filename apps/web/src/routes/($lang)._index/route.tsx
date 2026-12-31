@@ -9,6 +9,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, localizePath, parseLocalePrefix, SUPPORTED_LOCALES } from "@/i18n/config";
 import { getPlanetNight } from "@/lib/astronomy/planets.server";
 import { getSkyChart } from "@/lib/astronomy/sky-chart.server";
+import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
 import { getPlanetsTonight, getTonightOutlook } from "@/lib/astronomy/tonight-outlook.server";
 import { getTonightMoon } from "@/lib/astronomy/tonight.server";
 import { getUpcomingItems } from "@/lib/astronomy/upcoming-items.server";
@@ -22,11 +23,10 @@ import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
-import "@/locales/texts/eclipses";
+import "@/locales/texts/event-names";
 import "@/locales/texts/events";
 import "@/locales/texts/home";
 import "@/locales/texts/lab";
-import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
 
@@ -37,10 +37,11 @@ import { PlanetTable } from "./components/planet-table";
 import { SpaceMaps } from "./components/space-maps";
 import { TonightSummary } from "./components/tonight-summary";
 import { TonightTimes } from "./components/tonight-times";
-import { TurningChart } from "./components/turning-chart";
 import { UpcomingEvents } from "./components/upcoming-events";
+import { WellChart } from "./components/well-chart";
 
 const EVENT_COUNT = 5;
+const DAY_MS = 86_400_000;
 
 export async function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
@@ -56,6 +57,7 @@ export async function loader({ url, params }: Route.LoaderArgs) {
   // 同一天有多則時，首頁只放最早的一則
   const [event] = isToday ? history.events : history.next.events;
   const chart = getSkyChart(now, city);
+  const chartStart = chart.time.getTime();
   const events = getUpcomingItems(now, city, night.sunrise, EVENT_COUNT);
 
   const forecast = await pendingForecast;
@@ -74,6 +76,7 @@ export async function loader({ url, params }: Route.LoaderArgs) {
     outlook,
     planets: getNakedEyePlanets(planets),
     chart,
+    frame: createSkyFrame(chartStart, chartStart + DAY_MS, city),
     events,
     calendarYear: getCalendarYear(now, city),
     history: { isToday, id: event.id, date: event.date, title: event.text[locale].title },
@@ -107,7 +110,8 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Home({ loaderData, matches }: Route.ComponentProps) {
   const { t } = useTranslation(["home", "cities"]);
-  const { city, tonight, outlook, planets, chart, events, calendarYear, history } = loaderData;
+  const { city, tonight, outlook, planets, chart, frame, events, calendarYear, history } =
+    loaderData;
   const { locale } = useLocale();
   const getCityPath = useCityPath();
   const chartMoment = {
@@ -118,14 +122,28 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
-        <div className="space-y-6">
+      {/* 手機先說結論，再看井口，最後是摘要；桌機的文字分成上下兩塊，都在星圖左邊 */}
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-y-6">
+        <div className="space-y-6 lg:row-start-2">
           <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
             {t(titleKey, { city: t(`cities:${city.id}`) })}
           </h1>
           <CityPicker cityId={city.id} />
           <TonightOutlook outlook={outlook} planets={planets} city={city} />
           {chart.isLive && <NightModeButton />}
+        </div>
+        <div className="max-sm:-mx-3 lg:col-start-2 lg:row-span-4 lg:row-start-1">
+          <WellChart
+            chart={chart}
+            frame={frame}
+            cloud={chart.isLive ? outlook.cloud : null}
+            moon={tonight.moon}
+            city={city}
+            label={t("chart.label", { city: t(`cities:${city.id}`), ...chartMoment })}
+            caption={t("chart.moment", chartMoment)}
+          />
+        </div>
+        <div className="space-y-6 lg:row-start-3">
           <TonightSummary tonight={tonight} city={city} />
           <p>
             <Trans
@@ -152,23 +170,6 @@ export default function Home({ loaderData, matches }: Route.ComponentProps) {
                 ),
               }}
             />
-          </p>
-        </div>
-        <div>
-          <TurningChart
-            chart={chart}
-            moon={tonight.moon}
-            city={city}
-            label={t("chart.label", { city: t(`cities:${city.id}`), ...chartMoment })}
-            caption={t("chart.moment", chartMoment)}
-          />
-          <p className="mt-2 text-center">
-            <Link
-              to={getCityPath("/sky")}
-              className="inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
-            >
-              {t("chart.more")}
-            </Link>
           </p>
         </div>
       </div>

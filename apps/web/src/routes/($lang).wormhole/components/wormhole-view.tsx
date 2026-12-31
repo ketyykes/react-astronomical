@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { LiveFigure } from "@/components/live-figure";
 import { RangeSlider } from "@/components/range-slider";
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { isMotionReduced } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
 import { formatNumber } from "@/lib/format-number";
 import { getCriticalAngle } from "@/lib/physics/wormhole";
@@ -66,8 +67,9 @@ export function WormholeView() {
   function play(next: Motion) {
     setIsPaused(false);
     // 偏好減少動態時直接跳到終點
-    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setPlayback((playback) => advance({ ...playback, motion: next }, isReduced ? Infinity : 0));
+    setPlayback((playback) =>
+      advance({ ...playback, motion: next }, isMotionReduced() ? Infinity : 0),
+    );
   }
 
   function start(kind: Motion["kind"]) {

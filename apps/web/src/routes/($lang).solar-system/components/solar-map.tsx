@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { hasEffects } from "@/hooks/use-effects";
 import { ECLIPTIC_CONSTELLATIONS } from "@/lib/astronomy/ecliptic-constellations";
 import type { PlanetPosition, SolarSystemPlanetId } from "@/lib/astronomy/solar-system";
 
@@ -103,13 +104,13 @@ export function SolarMap({
   );
 }
 
-/** 0 是壓縮距離，1 是真實距離；偏好減少動態時直接切換 */
+/** 0 是壓縮距離，1 是真實距離；特效關閉時直接切換 */
 function useTrueness(isTrueScale: boolean): number {
   const target = isTrueScale ? 1 : 0;
   const [progress, setProgress] = useState<number>(target);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!hasEffects()) {
       setProgress(target);
     }
   }, [target]);

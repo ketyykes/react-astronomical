@@ -19,7 +19,7 @@ export function SpinningFigure({
   onTurn,
 }: {
   orbit: OrbitView;
-  // null 表示還不知道系統是否偏好減少動態
+  // null 表示還不知道特效是否開啟
   isSpinning: boolean | null;
   isLive: boolean | null;
   onLiveChange: (isLive: boolean) => void;

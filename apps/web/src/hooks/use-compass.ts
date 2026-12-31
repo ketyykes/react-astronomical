@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 
+import { isMotionReduced } from "@/hooks/use-effects";
 import { createHeadingReader, smoothHeading, snapHeading } from "@/lib/heading";
 
 type CompassStatus = "off" | "requesting" | "waiting" | "raised" | "on" | "denied" | "unavailable";
@@ -49,8 +50,7 @@ export function useCompass(onHeading: (heading: number) => void) {
     if (!isListening) {
       return;
     }
-    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = isReduced ? REDUCED_STEP : 1;
+    const step = isMotionReduced() ? REDUCED_STEP : 1;
     let shown: number | null = null;
     let stopListening = () => {};
 

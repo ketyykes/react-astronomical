@@ -1,8 +1,6 @@
-import type {
-  LunarEclipse,
-  LunarEclipseKind,
-  SolarEclipseKind,
-} from "@/lib/astronomy/eclipse-catalog-builder";
+import type { LunarEclipse } from "@/lib/astronomy/eclipse-catalog-builder";
+
+import eventNames from "./event-names";
 
 export default {
   meta: {
@@ -11,17 +9,8 @@ export default {
       "未來 10 年每一次日食與月食的日期、類型與可見情形。選擇台北、香港、東京、倫敦、紐約等城市，直接查到下一次看得到的是哪一天、會遮住多少，以及下一次血月是什麼時候。",
   },
   title: "日食與月食",
-  solar: {
-    total: "日全食",
-    annular: "日環食",
-    hybrid: "全環食",
-    partial: "日偏食",
-  },
-  lunar: {
-    total: "月全食",
-    partial: "月偏食",
-    penumbral: "半影月食",
-  },
+  solar: eventNames.solar,
+  lunar: eventNames.lunar,
   contacts: {
     penumbralBegin: "半影食始",
     partialBegin: "初虧",
@@ -462,8 +451,6 @@ export default {
     },
   },
 } satisfies {
-  solar: Record<SolarEclipseKind, string>;
-  lunar: Record<LunarEclipseKind, string>;
   contacts: Record<"peak" | keyof LunarEclipse["contacts"], string>;
   [key: string]: unknown;
 };

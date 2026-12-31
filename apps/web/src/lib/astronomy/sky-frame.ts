@@ -59,7 +59,8 @@ function interpolate(samples: Vector3[], place: number): Vector3 {
   return result;
 }
 
-function getRotation({ rotation, latitude, start }: SkyFrame, time: number): SkyRotation {
+/** 某個時刻的旋轉矩陣 */
+export function getRotation({ rotation, latitude, start }: SkyFrame, time: number): SkyRotation {
   return advanceRotation(rotation, latitude, time - start);
 }
 

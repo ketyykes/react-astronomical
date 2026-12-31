@@ -44,7 +44,7 @@ export function JumpContest() {
           </h2>
           <p className="mt-3 max-w-prose leading-relaxed text-pretty">{t("jump.note")}</p>
         </div>
-        <div className="flex items-center gap-4 motion-reduce:hidden noscript:hidden">
+        <div className="flex items-center gap-4 not-effects:motion-reduce:hidden noscript:hidden">
           <Button
             onClick={() => setSeconds(-PAUSE)}
             disabled={isPlaying}

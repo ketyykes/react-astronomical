@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
+import { hasEffects } from "@/hooks/use-effects";
 import type { LandingMission } from "@/lib/landings/landing-page.server";
 import type { GlobeBody } from "@/lib/landings/subsolar.server";
 import {
@@ -228,7 +229,8 @@ export function Globe({
     const stage = stageRef.current!;
     // 釋放過的環境無法在同一個 canvas 重建，因此每次掛載都建立新的
     const canvas = document.createElement("canvas");
-    canvas.className = "absolute inset-0 size-full animate-in fade-in duration-300";
+    canvas.className =
+      "absolute inset-0 size-full effects:animate-in effects:fade-in effects:duration-300";
     const controller = new AbortController();
     let isStarted = false;
     let isLost = false;
@@ -311,7 +313,7 @@ export function Globe({
   const turnToSelected = useEffectEvent(() => {
     const from = centerRef.current;
     const { depth } = project(selected, from);
-    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isStill = !hasEffects();
     if (isStill || !rendererRef.current) {
       turnRef.current = null;
       centerRef.current = selected;

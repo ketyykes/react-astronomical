@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -36,11 +37,13 @@ export function ChartLinks({
   labels,
   fontSize,
   className,
+  isInWell = false,
   isTurning = false,
 }: {
   labels: PlacedLabel[];
   fontSize: number;
   className: string;
+  isInWell?: boolean;
   isTurning?: boolean;
 }) {
   const { t } = useTranslation("sky");
@@ -69,7 +72,10 @@ export function ChartLinks({
   );
 
   return (
-    <nav aria-label={t("chartLinks.label")} className={className}>
+    <nav
+      aria-label={t("chartLinks.label")}
+      className={cn(className, isInWell && "dark group-data-playing/well:invisible")}
+    >
       <a
         href={`#${CHART_CAPTION_ID}`}
         className="sr-only bg-primary text-sm text-primary-foreground focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-10 focus:px-4 focus:py-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring"

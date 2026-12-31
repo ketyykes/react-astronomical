@@ -53,7 +53,10 @@ function collectHydrationErrors(page: Page) {
 // hydration 完成前的點擊不會開啟選單，因此重試
 async function openThemeMenu(page: Page) {
   await expect(async () => {
-    await page.getByRole("button", { name: "切換主題" }).click({ timeout: 1000 });
+    const button = page.getByRole("button", { name: "切換主題", includeHidden: true });
+    if ((await button.getAttribute("aria-expanded")) !== "true") {
+      await button.click({ timeout: 1000 });
+    }
     await expect(page.getByRole("menu")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000 });
 }

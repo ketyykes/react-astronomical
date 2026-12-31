@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { hasEffects } from "@/hooks/use-effects";
 import { useSearchWriter } from "@/hooks/use-search-writer";
 import {
   clampZoom,
@@ -67,11 +68,11 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
     onDrawRef.current(position, thumb, target);
   }
 
-  /** 移到指定的縮放值；偏好減少動態時直接到位 */
+  /** 移到指定的縮放值；特效關閉時直接到位 */
   function moveTo(zoom: number, stiffness: number) {
     targetRef.current = clampZoom(zoom);
     stiffnessRef.current = stiffness;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!hasEffects()) {
       motionRef.current = { position: targetRef.current, velocity: 0 };
       draw();
     }

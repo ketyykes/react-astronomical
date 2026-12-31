@@ -1,6 +1,7 @@
 import type { MeteorShowerId } from "@/lib/astronomy/meteor-showers";
 
 import type zhTW from "../zh-TW/meteors";
+import eventNames from "./event-names";
 
 export default {
   meta: {
@@ -9,21 +10,7 @@ export default {
       "Peak time, best viewing hours, expected meteors per hour and moonlight for the next meteor shower. Pick Taipei, Hong Kong, Tokyo, Sydney, London and more to see the 13 major showers of the coming year.",
   },
   title: "Meteor showers",
-  names: {
-    quadrantids: "Quadrantids",
-    lyrids: "Lyrids",
-    "eta-aquariids": "Eta Aquariids",
-    "southern-delta-aquariids": "Southern Delta Aquariids",
-    "alpha-capricornids": "Alpha Capricornids",
-    perseids: "Perseids",
-    draconids: "Draconids",
-    "southern-taurids": "Southern Taurids",
-    orionids: "Orionids",
-    "northern-taurids": "Northern Taurids",
-    leonids: "Leonids",
-    geminids: "Geminids",
-    ursids: "Ursids",
-  },
+  names: eventNames.meteorShowers,
   window: {
     sameDay: "{{from}} to {{to}} on {{fromDate}}",
     overnight: "{{from}} on {{fromDate}} to {{to}} on {{toDate}}",

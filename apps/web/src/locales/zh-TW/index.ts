@@ -9,6 +9,7 @@ import constellations from "./constellations";
 import dashboard from "./dashboard";
 import developers from "./developers";
 import eclipses from "./eclipses";
+import eventNames from "./event-names";
 import events from "./events";
 import exoplanets from "./exoplanets";
 import gravity from "./gravity";
@@ -60,6 +61,7 @@ export default {
   dashboard,
   developers,
   eclipses,
+  "event-names": eventNames,
   events,
   exoplanets,
   "star-guide": starGuide,

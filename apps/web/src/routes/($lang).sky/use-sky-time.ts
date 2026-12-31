@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigation, useSearchParams } from "react-router";
 
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
+import { isMotionReduced } from "@/hooks/use-effects";
 import { useSearchWriter } from "@/hooks/use-search-writer";
 import {
   type LocalMoment,
@@ -162,7 +163,7 @@ export function useSkyTime(page: SkyPage) {
     }
     // 已經在終點時從頭開始
     if (time >= last) shift(first);
-    setIsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setIsReduced(isMotionReduced());
     setWaited(0);
     setIsStarted(true);
   }

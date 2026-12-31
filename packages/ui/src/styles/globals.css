@@ -17,6 +17,9 @@
     }
   }
 }
+/* 訪客沒有關閉特效，也沒有因為減少動態、省流量或跑不動而停用；不執行 JavaScript 時一律不成立 */
+@custom-variant effects (&:is([data-effects="on"] *));
+
 @custom-variant dark-theme {
   &:is(.dark:not(:root)) {
     @slot;
@@ -205,4 +208,16 @@
   html {
     @apply font-sans;
   }
+}
+
+/* 特效關閉時，選單直接出現與收起 */
+[data-effects="off"]
+  :is(
+    [data-slot^="navigation-menu"],
+    [data-slot="navigation-menu"] svg,
+    [data-slot^="sheet"],
+    [data-slot^="dropdown-menu"]
+  ) {
+  animation: none !important;
+  transition: none !important;
 }

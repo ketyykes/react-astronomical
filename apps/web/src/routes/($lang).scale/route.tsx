@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ExperimentLinks } from "@/components/experiment-links";
+import { hasEffects } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/physics/cosmic-scale";
@@ -67,7 +68,7 @@ export default function Scale() {
   function pickFromList(index: number) {
     zoom.goTo(index);
     figureRef.current!.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: hasEffects() ? "smooth" : "auto",
       block: "nearest",
     });
   }

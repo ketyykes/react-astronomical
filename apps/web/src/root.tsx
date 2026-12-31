@@ -1,6 +1,5 @@
 import regularFont from "@fontsource/b612/files/b612-latin-400-normal.woff2?url";
 import boldFont from "@fontsource/b612/files/b612-latin-700-normal.woff2?url";
-import { Toaster } from "@react-astronomical/ui/components/sonner";
 import { useTranslation } from "react-i18next";
 import {
   isRouteErrorResponse,
@@ -15,12 +14,14 @@ import {
 
 import "./index.css";
 import type { Route } from "./+types/root";
+import { DeferredToaster } from "./components/deferred-toaster";
 import { RelatedPages } from "./components/related-pages";
 import { ALL_PAGES_ID, SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import { ThemeProvider } from "./components/theme-provider";
 import { WebMcp } from "./components/web-mcp";
 import { useCityPath } from "./hooks/use-city-path";
+import { EFFECTS_SCRIPT } from "./hooks/use-effects";
 import { NIGHT_THEME_COLOR } from "./hooks/use-night-mode";
 import { CITY_SCRIPT, useHasCity } from "./hooks/use-remembered-city";
 import { stripLocalePrefix } from "./i18n/config";
@@ -67,7 +68,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         {/* 換頁時不可以新增 script，因此一律保留，沒有城市的頁面內容是空的 */}
         <script dangerouslySetInnerHTML={{ __html: hasCity ? CITY_SCRIPT : "" }} />
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + EFFECTS_SCRIPT }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
@@ -88,15 +89,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </a>
           <SiteHeader />
           {/* 全站唯一的 main，頁面內不要再加；tabIndex 讓跳至主要內容連結能移動焦點 */}
-          <main
-            id="content"
-            tabIndex={-1}
-            className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6"
-          >
-            {children}
-          </main>
+          {/* 首頁的井壁比視窗寬，超出左右的部分裁掉；其他頁不裁，才看得出不該有的溢出 */}
+          <div className="flex flex-1 flex-col has-[[data-well]]:overflow-x-clip">
+            <main
+              id="content"
+              tabIndex={-1}
+              className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6"
+            >
+              {children}
+            </main>
+          </div>
           <SiteFooter />
-          <Toaster richColors />
+          <DeferredToaster />
         </ThemeProvider>
         <WebMcp />
         <ScrollRestoration />

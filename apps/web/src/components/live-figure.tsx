@@ -85,7 +85,7 @@ export function LiveFigure<View>({
     const stage = stageRef.current!;
     // 釋放過的環境無法在同一個 canvas 重建，因此每次掛載都建立新的
     const canvas = document.createElement("canvas");
-    canvas.className = "block size-full animate-in fade-in duration-500";
+    canvas.className = "block size-full effects:animate-in effects:fade-in effects:duration-500";
 
     const start = () => {
       rendererRef.current = createRenderer(canvas);
