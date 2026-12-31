@@ -4,11 +4,11 @@ import type { UpcomingItem } from "@/lib/astronomy/upcoming-items.server";
 
 /** 天象的名稱；英文的日月食以小寫開頭，單獨顯示時由樣式改成大寫 */
 export function getEventName(
-  t: TFunction<["events", "meteors", "eclipses", "sky"]>,
+  t: TFunction<["events", "event-names", "sky"]>,
   event: UpcomingItem,
 ): string {
   if (event.type === "meteorShower") {
-    return t("upcoming.meteorShower", { name: t(`meteors:names.${event.id}`) });
+    return t("upcoming.meteorShower", { name: t(`event-names:meteorShowers.${event.id}`) });
   }
   if (event.type === "conjunction") {
     const [first, second] = event.planets;
@@ -30,6 +30,6 @@ export function getEventName(
     return t("fullMoon");
   }
   return event.type === "solar"
-    ? t(`eclipses:solar.${event.kind}`)
-    : t(`eclipses:lunar.${event.kind}`);
+    ? t(`event-names:solar.${event.kind}`)
+    : t(`event-names:lunar.${event.kind}`);
 }

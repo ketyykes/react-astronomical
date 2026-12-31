@@ -1,4 +1,5 @@
 import type zhTW from "../zh-TW/eclipses";
+import eventNames from "./event-names";
 
 export default {
   meta: {
@@ -7,17 +8,8 @@ export default {
       "Every solar and lunar eclipse of the next 10 years, with its date, type and visibility. Pick a city such as Taipei, Tokyo, London or New York to see which one you can watch next, how much is covered and when the next blood moon is.",
   },
   title: "Solar and lunar eclipses",
-  solar: {
-    total: "total solar eclipse",
-    annular: "annular solar eclipse",
-    hybrid: "hybrid solar eclipse",
-    partial: "partial solar eclipse",
-  },
-  lunar: {
-    total: "total lunar eclipse",
-    partial: "partial lunar eclipse",
-    penumbral: "penumbral lunar eclipse",
-  },
+  solar: eventNames.solar,
+  lunar: eventNames.lunar,
   contacts: {
     penumbralBegin: "Penumbral phase begins",
     partialBegin: "First contact (partial phase begins)",

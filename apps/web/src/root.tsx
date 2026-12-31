@@ -1,6 +1,5 @@
 import regularFont from "@fontsource/b612/files/b612-latin-400-normal.woff2?url";
 import boldFont from "@fontsource/b612/files/b612-latin-700-normal.woff2?url";
-import { Toaster } from "@react-astronomical/ui/components/sonner";
 import { useTranslation } from "react-i18next";
 import {
   isRouteErrorResponse,
@@ -15,6 +14,7 @@ import {
 
 import "./index.css";
 import type { Route } from "./+types/root";
+import { DeferredToaster } from "./components/deferred-toaster";
 import { RelatedPages } from "./components/related-pages";
 import { ALL_PAGES_ID, SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
@@ -100,7 +100,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </main>
           </div>
           <SiteFooter />
-          <Toaster richColors />
+          <DeferredToaster />
         </ThemeProvider>
         <WebMcp />
         <ScrollRestoration />

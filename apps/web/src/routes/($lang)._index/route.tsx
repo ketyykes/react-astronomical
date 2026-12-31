@@ -23,11 +23,10 @@ import { WARM_UP_ORIGIN } from "@/lib/warm-up-origin";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
 import resources from "@/locales";
 import "@/locales/texts/cities";
-import "@/locales/texts/eclipses";
+import "@/locales/texts/event-names";
 import "@/locales/texts/events";
 import "@/locales/texts/home";
 import "@/locales/texts/lab";
-import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
 

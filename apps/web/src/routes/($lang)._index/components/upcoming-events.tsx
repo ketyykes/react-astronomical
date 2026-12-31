@@ -144,7 +144,7 @@ function EventGlyph({ event, city }: { event: UpcomingItem; city: City }) {
 }
 
 function useEventText(event: UpcomingItem, city: City): { name: string; details: string } {
-  const { t } = useTranslation(["events", "meteors", "eclipses", "sky", "common"]);
+  const { t } = useTranslation(["events", "event-names", "sky", "common"]);
   const { locale } = useLocale();
   const name = getEventName(t, event);
   const time = formatTime(event.time, locale, city.timeZone);
