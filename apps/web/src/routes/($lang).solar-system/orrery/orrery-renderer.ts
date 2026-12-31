@@ -9,20 +9,18 @@ import uranusUrl from "@/assets/planets/uranus.webp";
 import venusUrl from "@/assets/planets/venus.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
 import type { SolarSystemPlanetId } from "@/lib/astronomy/solar-system";
+import { createDeepSky, createSurfaceTexture } from "@/lib/live-sky/deep-sky";
 import type { SkyAssets } from "@/lib/live-sky/sky-assets";
+import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
 import { OUTER_AU, OUTER_RADIUS, type PlanetOrbit } from "../map-scale";
 import { dot, FOCAL, getAxes, type Pose, project, type Vector3 } from "./camera";
 import {
-  BACKDROP_FRAGMENT,
-  BACKDROP_VERTEX,
   BODY_VERTEX,
   ORBIT_FRAGMENT,
   ORBIT_VERTEX,
   PLANET_FRAGMENT,
-  STAR_FRAGMENT,
-  STAR_VERTEX,
   SUN_FRAGMENT,
 } from "./orrery-shaders";
 import { getPole, PLANET_BODIES } from "./planet-bodies";
@@ -85,12 +83,6 @@ export interface OrreryRenderer extends LiveRenderer {
   draw: (view: OrreryView) => void;
 }
 
-async function loadImage(url: string): Promise<ImageBitmap> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} 回傳 ${response.status}`);
-  return createImageBitmap(await response.blob());
-}
-
 export async function loadSurfaces(): Promise<Pick<OrreryAssets, "surfaces" | "ring">> {
   const [ring, ...images] = await Promise.all([
     loadImage(ringUrl),
@@ -119,6 +111,11 @@ function getBodyAxes(pole: Vector3, angle: number): [Vector3, Vector3, Vector3] 
   return [prime, cross(pole, prime), pole];
 }
 
+/** 黃道座標換到赤道座標，黃赤交角 23.44 度 */
+function toEquatorial([x, y, z]: Vector3): Vector3 {
+  return [x, 0.9174821 * y - 0.3977772 * z, 0.3977772 * y + 0.9174821 * z];
+}
+
 /** 建立立體太陽系的繪製器；無法繪製或裝置太慢時為 null */
 export async function createOrreryRenderer(
   canvas: HTMLCanvasElement,
@@ -133,20 +130,19 @@ export async function createOrreryRenderer(
   });
   if (!gl) return null;
 
-  const backdropProgram = createProgram(gl, BACKDROP_VERTEX, BACKDROP_FRAGMENT);
-  const starProgram = createProgram(gl, STAR_VERTEX, STAR_FRAGMENT);
+  const sky = createDeepSky(gl, { stars, milkyWay });
   const orbitProgram = createProgram(gl, ORBIT_VERTEX, ORBIT_FRAGMENT);
   const planetProgram = createProgram(gl, BODY_VERTEX, PLANET_FRAGMENT);
   const sunProgram = createProgram(gl, BODY_VERTEX, SUN_FRAGMENT);
-  const programs = [backdropProgram, starProgram, orbitProgram, planetProgram, sunProgram];
-  await waitForPrograms(gl, programs);
-  if (programs.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
+  const programs = [orbitProgram, planetProgram, sunProgram];
+  const allPrograms = [...sky.programs, ...programs];
+  await waitForPrograms(gl, allPrograms);
+  if (allPrograms.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
   const camera = programs.map((program) => ({
     program,
     ...getUniforms(gl, program, ["uAxes", "uCenter", "uUnit", "uFocal"]),
   }));
-  const star = getUniforms(gl, starProgram, ["uScale"]);
   const orbit = getUniforms(gl, orbitProgram, [
     "uTarget",
     "uDistance",
@@ -181,34 +177,16 @@ export async function createOrreryRenderer(
     "uGlow",
   ]);
 
-  const createTexture = (image: ImageBitmap, wrap: number) => {
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    return texture;
-  };
-  const milkyWayTexture = createTexture(milkyWay, gl.REPEAT);
-  const ringTexture = createTexture(ring, gl.CLAMP_TO_EDGE);
+  const drawSky = sky.setUp();
+  const ringTexture = createSurfaceTexture(gl, ring, gl.CLAMP_TO_EDGE);
   const surfaceTextures = Object.fromEntries(
-    BODY_IDS.map((id) => [id, createTexture(surfaces[id], gl.REPEAT)]),
+    BODY_IDS.map((id) => [id, createSurfaceTexture(gl, surfaces[id], gl.REPEAT)]),
   ) as Record<BodyId, WebGLTexture>;
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, ringTexture);
   gl.activeTexture(gl.TEXTURE0);
   gl.useProgram(planetProgram);
   gl.uniform1i(planet.uRing, 1);
-
-  const starArray = gl.createVertexArray();
-  gl.bindVertexArray(starArray);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, stars, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
   const emptyArray = gl.createVertexArray();
   const orbitLines = new Map<
@@ -331,27 +309,23 @@ export async function createOrreryRenderer(
       const { pose, frame } = view;
       const { right, up, toward } = getAxes(pose);
       const { clientWidth, clientHeight } = canvas;
+      const center: [number, number] = [
+        (2 * frame.x) / clientWidth - 1,
+        1 - (2 * frame.y) / clientHeight,
+      ];
+      const unit: [number, number] = [
+        (2 * frame.unit) / clientWidth,
+        (2 * frame.unit) / clientHeight,
+      ];
+      const axes = [right, up, toward];
+      drawSky({ axes: axes.flatMap(toEquatorial), center, unit, focal: FOCAL, ratio, glow: 1 });
       for (const { program, uAxes, uCenter, uUnit, uFocal } of camera) {
         gl.useProgram(program);
-        gl.uniformMatrix3fv(uAxes, false, [...right, ...up, ...toward]);
-        gl.uniform2f(uCenter, (2 * frame.x) / clientWidth - 1, 1 - (2 * frame.y) / clientHeight);
-        gl.uniform2f(uUnit, (2 * frame.unit) / clientWidth, (2 * frame.unit) / clientHeight);
+        gl.uniformMatrix3fv(uAxes, false, axes.flat());
+        gl.uniform2fv(uCenter, center);
+        gl.uniform2fv(uUnit, unit);
         gl.uniform1f(uFocal, FOCAL);
       }
-
-      gl.disable(gl.BLEND);
-      gl.useProgram(backdropProgram);
-      gl.bindVertexArray(emptyArray);
-      gl.bindTexture(gl.TEXTURE_2D, milkyWayTexture);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      // 顏色都已經乘上不透明度；光（不透明度為 0）會直接加上去
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(starProgram);
-      gl.uniform1f(star.uScale, ratio);
-      gl.bindVertexArray(starArray);
-      gl.drawArrays(gl.POINTS, 0, stars.length / 4);
 
       drawOrbits(view);
       drawBodies(view);

@@ -23,9 +23,13 @@ interface Drag {
 
 /**
  * 用拖曳與方向鍵轉動畫面。元素要設 touch-pan-y：直向滑動仍是捲動頁面，橫向拖曳才轉動。
- * onTurn 的單位是弧度；按右、上方向鍵或往左、往下拖曳時為正
+ * onTurn 的單位是弧度；按右、上方向鍵或往左、往下拖曳時為正。
+ * getScale 是拖曳一個像素轉動的弧度，預設依透視的視角
  */
-export function useTurnDrag(onTurn: (yaw: number, pitch: number) => void) {
+export function useTurnDrag(
+  onTurn: (yaw: number, pitch: number) => void,
+  getScale = (element: HTMLElement) => getRadiansPerPixel(element.clientHeight),
+) {
   const dragRef = useRef<Drag | null>(null);
 
   function endDrag() {
@@ -61,7 +65,7 @@ export function useTurnDrag(onTurn: (yaw: number, pitch: number) => void) {
       dragRef.current = { x: event.clientX, y: event.clientY, isTurning: true };
       // 確認是橫向拖曳之前的移動不算，畫面才不會跳一下
       if (previous.isTurning) {
-        const scale = getRadiansPerPixel(event.currentTarget.clientHeight);
+        const scale = getScale(event.currentTarget);
         onTurn(-x * scale, y * scale);
       }
     },

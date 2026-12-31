@@ -18,6 +18,7 @@ import land from "@/lib/world/land-path.json";
 
 import { useStation } from "../station-context";
 import { getRemainingMs } from "../track-range";
+import { CityMarker, IssMarker } from "./markers";
 
 // 標記以外的部分每秒的變化小到看不出來，隔一段時間才重畫
 const NIGHT_INTERVAL = 60_000;
@@ -74,6 +75,7 @@ export function WorldMap({ track, time, city }: { track: IssTrack; time: number;
         <Land />
         {hasStation && <Tracks track={track} time={floorTime(time, TRACK_INTERVAL)} />}
         <g transform={getTransform(projectToMap(city))}>
+          {/* 標記的原尺寸供窄螢幕使用，寬地圖與圖例再縮小，實際看到的大小才會相近 */}
           <CityMarker className="@min-[32rem]:scale-55" />
         </g>
         {hasStation && (
@@ -175,27 +177,6 @@ function TrackLine({
       strokeLinejoin="round"
       strokeDasharray={isPast ? PAST_DASHES : undefined}
       className={TRACK_STYLE}
-    />
-  );
-}
-
-// 標記的原尺寸供窄螢幕的地圖使用，寬地圖與圖例再縮小，實際看到的大小才會相近
-
-function IssMarker({ className }: { className: string }) {
-  return (
-    <g className={className}>
-      <circle r="17" strokeWidth="2.5" className="fill-planet/20 stroke-planet" />
-      <circle r="8" className="fill-planet" />
-    </g>
-  );
-}
-
-function CityMarker({ className }: { className: string }) {
-  return (
-    <path
-      d="M0 -11L11 0L0 11L-11 0Z"
-      strokeWidth="3.5"
-      className={cn("fill-secondary stroke-foreground", className)}
     />
   );
 }

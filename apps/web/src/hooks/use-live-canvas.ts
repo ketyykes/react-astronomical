@@ -29,6 +29,22 @@ function whenIdle(signal: AbortSignal): Promise<void> {
   });
 }
 
+/** 離畫面不到半個視窗高時才開始，頁面下方的畫面沒捲到就不必下載 */
+function whenNear(element: Element, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)!.isIntersecting) return;
+        observer.disconnect();
+        resolve();
+      },
+      { rootMargin: "50% 0px" },
+    );
+    observer.observe(element);
+    signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+  });
+}
+
 /**
  * 特效開啟時，在 stageRef 裡放一張持續繪製的 canvas；看不見時停止，
  * 裝置跑不動時先降低解析度，仍然太慢就改用底下的靜態畫面
@@ -112,6 +128,8 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
       setIsUnavailable(false);
       try {
         await whenIdle(signal);
+        if (signal.aborted) return;
+        await whenNear(stage, signal);
         if (signal.aborted) return;
         const created = await createRenderer(canvas, hasChosenEffects());
         if (signal.aborted) {

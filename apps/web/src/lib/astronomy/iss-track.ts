@@ -135,8 +135,13 @@ export function splitTrack(track: IssTrack, from: number, to: number): MapPoint[
   return segments;
 }
 
+/** 格林威治恆星時（度）：春分點相對於經度 0 度的角度 */
+export function getSiderealAngle(time: number): number {
+  return 280.46062 + (360.98564737 * (time - J2000)) / DAY;
+}
+
 // 太陽直射點，取自 Astronomical Almanac 的簡易公式，誤差約 0.01 度
-function getSubsolarPoint(time: number): GeoPoint {
+export function getSubsolarPoint(time: number): GeoPoint {
   const days = (time - J2000) / DAY;
   const anomaly = (357.528 + 0.9856003 * days) * RADIANS;
   const eclipticLongitude =
@@ -147,10 +152,9 @@ function getSubsolarPoint(time: number): GeoPoint {
   const rightAscension =
     Math.atan2(Math.cos(obliquity) * Math.sin(eclipticLongitude), Math.cos(eclipticLongitude)) /
     RADIANS;
-  const siderealAngle = 280.46062 + 360.98564737 * days;
   return {
     latitude: Math.asin(Math.sin(obliquity) * Math.sin(eclipticLongitude)) / RADIANS,
-    longitude: normalizeLongitude(rightAscension - siderealAngle),
+    longitude: normalizeLongitude(rightAscension - getSiderealAngle(time)),
   };
 }
 
