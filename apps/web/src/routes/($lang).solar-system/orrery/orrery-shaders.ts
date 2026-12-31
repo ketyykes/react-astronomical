@@ -1,83 +1,8 @@
-import { STAR_COLOR } from "@/lib/live-sky/sky-assets";
-
 // 鏡頭：uCenter 是太陽系的中心在畫面上的位置、uUnit 是一個單位的大小（都以裁切空間表示）
 const CAMERA = `
 uniform mat3 uAxes;
 uniform vec2 uCenter, uUnit;
 uniform float uFocal;`;
-
-export const BACKDROP_VERTEX = `#version 300 es
-${CAMERA}
-out vec3 vDirection;
-void main() {
-  vec2 position = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
-  gl_Position = vec4(position, 0.0, 1.0);
-  // 矩陣的三欄依序是右、上與朝向鏡頭的方向
-  vDirection = uAxes * vec3((position - uCenter) / uUnit, -uFocal);
-}`;
-
-// 黃道座標換到赤道座標，黃赤交角 23.44 度
-const TO_EQUATORIAL = `
-const mat3 TO_EQUATORIAL = mat3(1.0, 0.0, 0.0, 0.0, 0.9174821, 0.3977772, 0.0, -0.3977772, 0.9174821);`;
-
-export const BACKDROP_FRAGMENT = `#version 300 es
-precision highp float;
-uniform sampler2D uMilkyWay;
-in vec3 vDirection;
-out vec4 color;
-const float PI = 3.14159265;
-${TO_EQUATORIAL}
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-void main() {
-  vec3 direction = TO_EQUATORIAL * normalize(vDirection);
-  vec2 uv = vec2(fract(0.5 - atan(direction.y, direction.x) / (2.0 * PI)),
-                 0.5 - asin(clamp(direction.z, -1.0, 1.0)) / PI);
-  vec3 light = vec3(0.0009, 0.0016, 0.005) + pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.6)) * vec3(0.34, 0.37, 0.46);
-  color = vec4(pow(light, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
-}`;
-
-export const STAR_VERTEX = `#version 300 es
-// 赤經、赤緯（弧度）、視星等、色指數
-layout(location = 0) in vec4 aStar;
-${CAMERA}
-uniform float uScale;
-out vec3 vColor;
-out float vAlpha;
-${TO_EQUATORIAL}
-
-${STAR_COLOR}
-
-void main() {
-  vec3 equatorial = vec3(cos(aStar.y) * cos(aStar.x), cos(aStar.y) * sin(aStar.x), sin(aStar.y));
-  // 都是正交矩陣，反過來乘就是反矩陣
-  vec3 view = (equatorial * TO_EQUATORIAL) * uAxes;
-  gl_PointSize = 0.0;
-  gl_Position = vec4(9.0);
-  if (view.z > -0.05) return;
-  gl_Position = vec4(uCenter + view.xy / -view.z * uFocal * uUnit, 0.0, 1.0);
-  float flux = pow(10.0, -0.4 * (aStar.z - 1.0));
-  gl_PointSize = uScale * (2.4 + 3.6 * pow(flux, 0.36));
-  // 最亮的星也不能像一顆沒有名稱的行星
-  vAlpha = clamp(pow(flux, 0.33) * 1.5, 0.0, 0.85);
-  vColor = getColor(aStar.w);
-}`;
-
-export const STAR_FRAGMENT = `#version 300 es
-precision mediump float;
-in vec3 vColor;
-in float vAlpha;
-out vec4 color;
-void main() {
-  float radius = length(gl_PointCoord * 2.0 - 1.0);
-  float core = exp(-radius * radius * 5.0) - 0.0067;
-  color = vec4(max(0.0, core) * vAlpha * mix(vColor, vec3(1.0), core * 0.4), 0.0);
-}`;
 
 /** 軌道是有寬度的線：每一段四個角，在畫面上往兩側撐開 */
 export const ORBIT_VERTEX = `#version 300 es

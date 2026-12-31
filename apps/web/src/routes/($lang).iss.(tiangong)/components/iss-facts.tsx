@@ -24,7 +24,7 @@ export function IssFacts({
   const formatKm = (km: number) => t("now.facts.km", { value: formatNumber(km, locale) });
 
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:effects:gap-x-3">
       <Fact label={t("now.facts.region")}>{regionName}</Fact>
       <Fact label={t("now.facts.coordinates")}>
         {/* 固定分成兩行，數字變長時才不會忽然換行而推動下方內容 */}
@@ -57,7 +57,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-lg tabular-nums">{children}</dd>
+      <dd className="mt-1 text-lg tabular-nums lg:effects:text-base">{children}</dd>
     </div>
   );
 }

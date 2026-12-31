@@ -1,6 +1,7 @@
 import reliefUrl from "@/assets/moon/relief.webp";
 import surfaceUrl from "@/assets/moon/surface.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
+import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
 import type { MoonView } from "../moon-view";
@@ -11,12 +12,6 @@ const RADIAN = Math.PI / 180;
 export interface MoonRenderer extends LiveRenderer {
   // extent 是畫布的一半等於幾個月球半徑
   draw: (view: MoonView, options: { extent: number; isFlipped: boolean }) => void;
-}
-
-async function loadImage(url: string): Promise<ImageBitmap> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} 回傳 ${response.status}`);
-  return createImageBitmap(await response.blob());
 }
 
 /** 建立月面的繪製器；無法繪製時為 null */

@@ -74,8 +74,9 @@ export default {
     backToNext: "Back to the next pass",
   },
   passes: {
+    link: "See passes in the next 7 days",
     title: "Passes in the next 7 days",
-    note: "Pick a date to see that pass on the star chart above. Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°, and straight overhead is 90°.",
+    note: "Pick a date to see that pass on the star chart at the top of the page. Times are local to {{city}}. Degrees show the height above the horizon: a fist held at arm's length covers about 10°, and straight overhead is 90°.",
     date: "Date",
     start: "Start",
     peak: "Highest",
@@ -114,6 +115,15 @@ export default {
       next: "Next orbit",
       day: "Day",
       night: "Night",
+    },
+    globe: {
+      label: "Rotatable 3D globe. Drag or use the arrow keys to turn it",
+      play: "Play the next orbit",
+      stop: "Back to now",
+      return: "Back to the station",
+      playing: "Playing: {{answer}}",
+      caption:
+        "Drag to turn the globe. The solid line is the next orbit and the dashed line is the past one, dimmer where the station is in Earth's shadow. The height above the ground is to scale, so seen at an angle the track is offset from the places right below it. The station's dot is enlarged, and playing an orbit takes about 30 seconds. Day and night are shown as they are at that moment, and the bright patch on the sea is reflected sunlight. Clouds are left out, and city lights, the sea color and the glow of the air are adjusted.",
     },
     facts: {
       region: "Region",
@@ -184,7 +194,7 @@ export default {
     data: "Pass times and the current position are calculated from orbit data provided by <issData>Where the ISS at?</issData>, dated {{date}} at {{time}} ({{city}} time).",
     changes:
       "The space station adjusts its orbit from time to time, which changes its pass times, so check this page again before you go out.",
-    map: "The world map and region names are based on public domain data from <naturalEarth>Natural Earth</naturalEarth>. Regions are looked up on a grid of squares about 200 km wide, so near a coast or border the name may be that of the region next door.",
+    map: "The world map and region names are based on public domain data from <naturalEarth>Natural Earth</naturalEarth>. The surface and night lights of the 3D globe are from <textures>Solar System Scope</textures> (<license>CC BY 4.0</license>, based on NASA imagery, scaled down and recolored for this site). Regions are looked up on a grid of squares about 200 km wide, so near a coast or border the name may be that of the region next door.",
     limits:
       "Only passes at least 10° above the horizon, in a dark sky and with the station in sunlight are listed. Brightness is not predicted, and apart from the cloud forecast in the list, weather, terrain and buildings are not taken into account.",
   },

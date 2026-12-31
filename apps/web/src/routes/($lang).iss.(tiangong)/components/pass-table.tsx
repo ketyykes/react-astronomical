@@ -14,6 +14,8 @@ import { getPassMinutes } from "../pass-text";
 import { CHART_ID, getPassParam } from "../selected-pass";
 import { useStation } from "../station-context";
 
+export const PASSES_ID = "passes";
+
 export function PassTable({
   passes,
   clouds,
@@ -32,65 +34,67 @@ export function PassTable({
   const highest = passes.reduce((a, b) => (b.peak.altitude > a.peak.altitude ? b : a));
 
   return (
-    <ContentSection
-      title={t("passes.title")}
-      note={t("passes.note", { city: t(`cities:${city.id}`) })}
-    >
-      <table
-        aria-label={t("passes.title")}
-        className="w-full text-left text-sm tabular-nums sm:text-base"
+    <div id={PASSES_ID} className="scroll-mt-4">
+      <ContentSection
+        title={t("passes.title")}
+        note={t("passes.note", { city: t(`cities:${city.id}`) })}
       >
-        <thead className="text-xs text-muted-foreground sm:text-sm">
-          <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-2">
-            <th scope="col">{t("passes.date")}</th>
-            <th scope="col">{t("passes.start")}</th>
-            <th scope="col">{t("passes.peak")}</th>
-            <th scope="col">{t("passes.end")}</th>
-            <th scope="col" className="text-right">
-              {t("passes.duration")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {passes.map((pass, index) => (
-            <PassRow
-              key={pass.start.time.toISOString()}
-              pass={pass}
-              cloud={clouds[index]}
-              // 下一次是預設值，網址不必指定
-              path={getCityPath(
-                index === 0 ? station.path : `${station.path}?pass=${getPassParam(pass)}`,
-              )}
-              isSelected={index === selectedIndex}
-              // 只有一次時不必比較
-              isBest={pass === highest && passes.length > 1}
-              city={city}
-            />
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-6 text-sm leading-relaxed text-pretty text-muted-foreground">
-        {t("passes.legend")}
-      </p>
-      <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
-        <Trans
-          t={t}
-          i18nKey="passes.cloudNote"
-          components={{
-            met: (
-              <SourceLink href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" />
-            ),
-            license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
-            stargazing: (
-              <Link
-                to={getCityPath("/stargazing")}
-                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+        <table
+          aria-label={t("passes.title")}
+          className="w-full text-left text-sm tabular-nums sm:text-base"
+        >
+          <thead className="text-xs text-muted-foreground sm:text-sm">
+            <tr className="border-b border-foreground *:pb-2 *:font-normal *:not-last:pr-2">
+              <th scope="col">{t("passes.date")}</th>
+              <th scope="col">{t("passes.start")}</th>
+              <th scope="col">{t("passes.peak")}</th>
+              <th scope="col">{t("passes.end")}</th>
+              <th scope="col" className="text-right">
+                {t("passes.duration")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {passes.map((pass, index) => (
+              <PassRow
+                key={pass.start.time.toISOString()}
+                pass={pass}
+                cloud={clouds[index]}
+                // 下一次是預設值，網址不必指定
+                path={getCityPath(
+                  index === 0 ? station.path : `${station.path}?pass=${getPassParam(pass)}`,
+                )}
+                isSelected={index === selectedIndex}
+                // 只有一次時不必比較
+                isBest={pass === highest && passes.length > 1}
+                city={city}
               />
-            ),
-          }}
-        />
-      </p>
-    </ContentSection>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-6 text-sm leading-relaxed text-pretty text-muted-foreground">
+          {t("passes.legend")}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">
+          <Trans
+            t={t}
+            i18nKey="passes.cloudNote"
+            components={{
+              met: (
+                <SourceLink href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" />
+              ),
+              license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
+              stargazing: (
+                <Link
+                  to={getCityPath("/stargazing")}
+                  className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+                />
+              ),
+            }}
+          />
+        </p>
+      </ContentSection>
+    </div>
   );
 }
 

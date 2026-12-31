@@ -164,14 +164,6 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
             answer
           )}
         </div>
-        {forecast && forecast.passes.length > 0 && (
-          <PassTable
-            passes={forecast.passes}
-            clouds={forecast.clouds}
-            selectedIndex={forecast.selectedIndex}
-            city={city}
-          />
-        )}
         {forecast && (
           <IssNow
             track={forecast.track}
@@ -179,6 +171,14 @@ export default function Iss({ loaderData }: Route.ComponentProps) {
             now={now}
             city={city}
             onReload={handleReload}
+          />
+        )}
+        {forecast && forecast.passes.length > 0 && (
+          <PassTable
+            passes={forecast.passes}
+            clouds={forecast.clouds}
+            selectedIndex={forecast.selectedIndex}
+            city={city}
           />
         )}
         {isTiangong ? <TiangongFaq /> : <IssFaq />}

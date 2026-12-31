@@ -11,6 +11,7 @@ import type { City } from "@/lib/cities";
 import { getPassAnswer } from "../pass-text";
 import { useStation } from "../station-context";
 import { NOW_ID } from "./iss-now";
+import { PASSES_ID } from "./pass-table";
 
 const LINK_CLASS =
   "inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
@@ -54,6 +55,11 @@ export function IssAnswer({
     <div className="space-y-2">
       <p className="max-w-prose text-lg leading-relaxed text-pretty">{getAnswer()}</p>
       <div className="flex flex-wrap gap-x-6">
+        {passes && passes.length > 0 && (
+          <a href={`#${PASSES_ID}`} className={LINK_CLASS}>
+            {t("passes.link")}
+          </a>
+        )}
         {/* 沒有軌道資料時頁面上沒有目前位置 */}
         {passes && (
           <a href={`#${NOW_ID}`} className={LINK_CLASS}>
