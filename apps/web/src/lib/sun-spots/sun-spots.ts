@@ -122,9 +122,9 @@ export const SUN_SPOTS = [
   {
     id: "ludao",
     kind: "sunrise",
-    latitude: 22.63691,
-    longitude: 121.50407,
-    officialUrl: "https://www.eastcoast-nsa.gov.tw/zh-tw/attractions/detail/95/",
+    latitude: 22.63525,
+    longitude: 121.50661,
+    officialUrl: "https://www.eastcoast-nsa.gov.tw/zh-tw/attractions/detail/73/",
   },
   {
     id: "lanyu",

@@ -142,7 +142,7 @@ export default {
     nearest: {
       question: "Where is the closest black hole to Earth?",
       answer:
-        "The closest one known is <cfa>Gaia BH1, about 1,600 light-years away in Ophiuchus</cfa>. It has about 10 times the Sun's mass and does not affect Earth. It is not feeding and gives off no light; it was found in 2022 from the wobble of the star beside it. Many more are thought to be hiding in the Milky Way, so a closer one may still turn up.",
+        "In December 2026, the European Space Agency announced <esa>Gaia BH21, about 650 light-years away and the closest one known at the time</esa>. The previous record holder was <cfa>Gaia BH1, about 1,600 light-years away</cfa>, announced in 2022. Later that month, <preprint>a preprint, a paper not yet reviewed by other experts, reported an even closer one, Gaia BH27, at about 420 light-years</preprint>. Each has about 9 or 10 times the Sun's mass and does not affect Earth, and each was found from the wobble of the star beside it. Many more are thought to be hiding in the Milky Way, so a closer one may still turn up.",
     },
     sun: {
       question: "Will the Sun become a black hole?",

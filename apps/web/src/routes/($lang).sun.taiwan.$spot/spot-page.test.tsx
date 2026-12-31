@@ -219,9 +219,11 @@ test("links_keep_the_selected_date", () => {
 test("place_warns_about_nearby_spots", () => {
   const { html, toText } = render("wuling", { date: NEW_YEAR });
   expect(toText(html)).toContain(
-    "旁邊的停車場，兩端差很多：以 2027 年元旦來說，西南角大約 7:13 就看得到太陽，東北角要到 7:32 左右。",
+    "旁邊的停車場，兩端差很多：以元旦來說，西南角大約 7:13 就看得到太陽，東北角要到 7:32 左右。",
   );
-  expect(toText(render("waiao", { date: NEW_YEAR }).html)).toContain("那裡 6:37 就看得到太陽。");
+  expect(toText(render("waiao", { date: NEW_YEAR }).html)).toContain(
+    "那裡大約 6:37 就看得到太陽。",
+  );
   expect(toText(render("yushan").html)).toContain("換個位置，時刻就可能差好幾分鐘。");
 });
 

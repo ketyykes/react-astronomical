@@ -6,6 +6,7 @@ import { useLocale } from "@/hooks/use-locale";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
 
 import { formatRadiusValue, formatValue, getDisplayName } from "../exoplanet-text";
+import { useResearchDate } from "../use-research-date";
 import { Fact, getLongest } from "./fact";
 import { isNotable, NotableText } from "./notable-text";
 
@@ -65,10 +66,9 @@ export function PlanetDetails({ planet, ref }: { planet: Exoplanet; ref: Ref<HTM
       <div aria-hidden data-md-skip className="invisible min-w-0">
         <p className="text-2xl font-bold">{t("noData")}</p>
         <p className="mt-3 leading-relaxed text-pretty">
-          {getLongest(Object.values(t("notable.planets", { returnObjects: true }))).replace(
-            /<[^>]+>/g,
-            "",
-          )}
+          {getLongest(
+            Object.values(t("notable.planets", { returnObjects: true, date: useResearchDate() })),
+          ).replace(/<[^>]+>/g, "")}
         </p>
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
           <Fact label={t("details.distance")}>

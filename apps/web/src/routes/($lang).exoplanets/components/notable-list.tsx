@@ -6,6 +6,7 @@ import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
 import { NOTABLE_IDS } from "@/lib/exoplanets/notable";
 
 import { formatValue, getDisplayName } from "../exoplanet-text";
+import { useResearchDate } from "../use-research-date";
 import { NotableText } from "./notable-text";
 import { PlanetLink } from "./planet-link";
 
@@ -15,7 +16,10 @@ export function NotableList({ planets, selectedId }: { planets: Exoplanet[]; sel
   const { locale } = useLocale();
 
   return (
-    <ContentSection title={t("notable.title")} note={t("notable.note")}>
+    <ContentSection
+      title={t("notable.title")}
+      note={t("notable.note", { date: useResearchDate() })}
+    >
       <ul className="border-t border-foreground">
         {NOTABLE_IDS.map((id) => {
           const { name, distance } = planets.find((planet) => planet.id === id)!;

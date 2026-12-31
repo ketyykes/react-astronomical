@@ -204,13 +204,6 @@ export default {
       parent: "Parent body",
       radiant: "Radiant location",
     },
-    // 只適用某一年的預測，鍵是流星雨與極大的年份
-    predictions: {
-      "quadrantids-2027":
-        "Numbers may be a little higher than usual in 2027: a model cited in <imo>the International Meteor Organization's calendar</imo> has the stream shifted slightly towards the Sun, which might raise activity, though it gives no figure. This is a prediction and may not come true.",
-      "perseids-2027":
-        "Numbers may be 10 to 20 percent higher than usual in 2027: calculations cited in <imo>the International Meteor Organization's calendar</imo> show Jupiter's gravity has shifted this part of the stream closer to Earth's orbit, and 2028 may be stronger still. This is a prediction and may not come true.",
-    },
     intros: {
       quadrantids:
         "The Quadrantids are named after Quadrans Muralis, a constellation that is no longer in use. Their peak is short, usually only a few hours, so it matters a lot whether it falls late at night where you are.",

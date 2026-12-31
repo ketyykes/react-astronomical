@@ -64,7 +64,7 @@ test("exoplanet_page_works_without_javascript", async ({ browser, request, baseU
     expect(color === "rgba(0, 0, 0, 0)").toBe(isHollow);
   }
   await expect(getFact(page, "體重")).toHaveText("大小或質量還沒有可靠的測量");
-  await expect(page.getByText(/目前不知道有沒有大氣或水/).first()).toBeVisible();
+  await expect(page.getByText(/截至 2026年12月，還不知道它們有沒有大氣或水/).first()).toBeVisible();
   const notable = page.getByRole("region", { name: NOTABLE });
   await expect(notable.getByRole("heading", { level: 3 })).toHaveCount(12);
 
@@ -333,7 +333,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
       [
         ["系外行星是怎麼找到的？", /^大多是看恆星有沒有定期變暗。/],
         ["「候選」和「已確認」差在哪裡？", /^候選行星是看起來很像/],
-        ["有第二個地球嗎？", /^還沒有找到。/],
+        ["有第二個地球嗎？", /^截至 2026年12月，還沒有找到。/],
         ["我們去得了系外行星嗎？", /^以現在的技術去不了。.*7 萬 5 千年/],
         ["系外行星的名字為什麼這麼奇怪？", /^因為多半直接用恆星的編號。/],
       ],
@@ -349,7 +349,7 @@ test("exoplanet_sources_are_acknowledged", async ({ browser, baseURL }) => {
           "What is the difference between a candidate and a confirmed planet?",
           /^A candidate is a signal/,
         ],
-        ["Is there a second Earth?", /^None has been found\./],
+        ["Is there a second Earth?", /^As of December 2026, none has been found\./],
         ["Could we travel to an exoplanet?", /^Not with today's technology\..*75,000 years/],
         ["Why do exoplanets have such strange names?", /^Because most are simply named after/],
       ],

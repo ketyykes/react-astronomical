@@ -152,6 +152,19 @@ test("spot_page_works", async ({ page }) => {
   }
 });
 
+test("new_year_answer_and_ludao_use_the_calculated_times", async ({ page }) => {
+  await page.goto("/sun/taiwan");
+  const faq = page.getByRole("region", { name: "常見問題" });
+  await expect(faq).toContainText(/\d{4} 年元旦最早的，山上是玉山，06:27；平地是蘭嶼，06:32；/);
+  await expect(faq.getByRole("link", { name: "中央氣象署的全年時刻表" })).toBeVisible();
+
+  // 綠島以不必購票的草原計算，不是溫泉
+  await page.goto("/sun/taiwan/ludao?date=2027-01-01");
+  await expect(getAnswer(page)).toContainText("06:33");
+  await expect(page.getByRole("main")).toContainText("帆船鼻大草原");
+  await expect(page.getByRole("main")).not.toContainText("朝日溫泉");
+});
+
 test("day_names_change_after_midnight", async ({ page }) => {
   await page.clock.install();
   await page.goto("/sun/taiwan/alishan");

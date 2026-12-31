@@ -264,7 +264,10 @@ test("black_hole_faq_answers_directly", async ({ page }) => {
         ["黑洞真的存在嗎？", /^存在，[^。]*重力波[^。]*影像/],
         ["掉進黑洞真的會被拉成麵條嗎？", /^會，/],
         ["從外面看，掉進黑洞的人會怎樣？", /^會愈來愈慢/],
-        ["離地球最近的黑洞在哪裡？", /^已知最近的是 Gaia BH1.*1,600 光年/],
+        [
+          "離地球最近的黑洞在哪裡？",
+          /^歐洲太空總署在 2026 年 12 月公布的 Gaia BH21，離我們約 650 光年/,
+        ],
         ["太陽會變成黑洞嗎？", /^不會，/],
         ["黑洞會把所有東西都吸進去嗎？", /^不會，/],
         ["這個畫面有哪些簡化？", /^[^。]*不自轉[^。]*顏色與亮度[^。]*光子環/],
@@ -277,7 +280,10 @@ test("black_hole_faq_answers_directly", async ({ page }) => {
         ["Do black holes really exist?", /^Yes\. [^.]*gravitational waves[^.]*images/],
         ["Would a black hole really stretch you like a noodle?", /^Yes, /],
         ["What would someone watching from outside see?", /^They would see you slow down/],
-        ["Where is the closest black hole to Earth?", /^The closest one known is Gaia BH1/],
+        [
+          "Where is the closest black hole to Earth?",
+          /^In December 2026, .* Gaia BH21, about 650 light-years away/,
+        ],
         ["Will the Sun become a black hole?", /^No\. /],
         ["Do black holes suck in everything?", /^No\. /],
         [

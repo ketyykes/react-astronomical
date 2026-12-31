@@ -127,7 +127,7 @@ export default {
     certified: {
       question: "Which places in Taiwan have a dark sky certification?",
       answer:
-        "Two, in different categories. <hehuan>Hehuan Mountain became an International Dark Sky Park in 2019</hehuan>, and both Yuanfeng and Xiaofengkou are in it. <lalashan>Lalashan is an Urban Night Sky Place</lalashan>, a category for sites near cities that work to reduce light pollution, so it does not mean the sky is as dark as at Hehuan Mountain.",
+        "Certifications are given by DarkSky International, and the up-to-date list is on <places>its official website</places>. <types>There is more than one category</types>: some are for remote places with very dark skies, others for sites near cities that work to reduce light pollution. So two certified places are not always equally dark.",
     },
     when: {
       question: "When is the best time to go?",
@@ -137,7 +137,7 @@ export default {
     lights: {
       question: "Can I use a flashlight?",
       answer:
-        "Yes, but use a dim red light and point it at the ground. Your eyes need time in the dark before they see faint stars, and white light makes you and everyone around you start again. Hehuan Mountain has written rules: <hehuan>outside lights off within 3 minutes of parking, and flashlights no brighter than 500 lumens at 3000K or below</hehuan>. The night vision mode on this site turns the screen dark red.",
+        "Yes, but use a dim red light and point it at the ground. Your eyes need time in the dark before they see faint stars, and white light makes you and everyone around you start again. Hehuan Mountain has its own rules for car lights and flashlights, so read <hehuan>Nantou County's regulations</hehuan> (in Chinese) before you go. The night vision mode on this site turns the screen dark red.",
     },
   },
   sources: {

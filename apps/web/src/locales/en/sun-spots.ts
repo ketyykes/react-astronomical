@@ -23,7 +23,7 @@ export default {
     sanxiantai: { name: "Sanxiantai", place: "the shore by the visitor area" },
     taimali: { name: "Taimali", place: "Millennium Dawn Memorial Park" },
     longpan: { name: "Longpan Park", place: "the edge of the grassland in Kenting" },
-    ludao: { name: "Green Island", place: "Zhaori Hot Spring" },
+    ludao: { name: "Green Island", place: "Fanchuanbi grassland" },
     lanyu: { name: "Orchid Island", place: "Dongqing Bay" },
     tamsui: { name: "Tamsui", place: "Lover's Bridge at Fisherman's Wharf" },
     gaomei: { name: "Gaomei Wetlands", place: "the start of the boardwalk" },
@@ -169,9 +169,9 @@ export default {
       note: "Where mountains or an island are in front, a different spot can change the time by several minutes.",
       nearby: {
         wuling:
-          "The two ends of the parking lot next to it are far apart in time. On New Year's Day 2027, the Sun appears at about 7:13 from the southwest corner, but not until about 7:32 from the northeast corner.",
+          "The two ends of the parking lot next to it are far apart in time. On New Year's Day, the Sun appears at about 7:13 from the southwest corner, but not until about 7:32 from the northeast corner.",
         waiao:
-          "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day 2027, the Sun appears there at 6:37.",
+          "On the beach by the Wai'ao visitor center, farther south, Guishan Island is not in the way around New Year. On New Year's Day, the Sun appears there at about 6:37.",
       },
       train:
         "Many people take the narrow-gauge train up to Zhushan for sunrise. Its departure follows the sunrise and changes daily, so check <train>the times announced by the railway</train>.",
@@ -184,12 +184,12 @@ export default {
     first: {
       question: "Where in Taiwan is the first sunrise of the year?",
       answer:
-        "<museum>According to the Taipei Astronomical Museum</museum>, the first sunrise of 2027 is at 6:28 on Maxishan in Hualien, 3,443 m high and hard to reach. Hongtoushan on Orchid Island follows at 6:29. The first on low ground on the main island is Longpan Park in Kenting, at 6:33. This page also includes the extra bending of light when you look down from a height, so Yushan comes out at 6:27. Maxishan would be about a minute earlier this way, too.",
+        "On New Year's Day {{year}}, the earliest of the {{count}} places listed here is {{high}} in the mountains, at {{highTime}}. On low ground it is {{low}}, at {{lowTime}}, and on low ground on the main island {{mainland}}, at {{mainlandTime}}. High mountains not listed here may be earlier. For other places, see <cwa>the year-round tables of the Central Weather Administration</cwa>. The <museum>Taipei Astronomical Museum</museum> also publishes a map of the first light each December.",
     },
     news: {
       question: "Why are these times later than the ones in the news?",
       answer:
-        "News reports usually allow for the altitude, but not for the mountains in front. For Alishan on New Year's Day 2027, <news>the reported time is 6:31</news>. But Yushan is in the way: <railway>the forest railway expects the Sun to appear at Zhushan at 7:05</railway>, the same as calculated here.",
+        "News reports usually allow for the altitude, but not for the mountains in front. At Alishan, for example, Yushan is in the way: on New Year's Day the Sun does not appear until {{alishanTime}}, {{minutes}} minutes later than over a flat horizon. That is close to <railway>the forest railway's sunrise table for Zhushan</railway>.",
     },
     arrive: {
       question: "How early should I get there?",

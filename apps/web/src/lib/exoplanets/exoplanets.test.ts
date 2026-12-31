@@ -154,8 +154,23 @@ test("similar_planets_state_limits", () => {
   const distances = summary.similar.map((id) => find(id).distance!);
   expect(distances).toEqual([...distances].sort((a, b) => a - b));
 
-  expect(resources["zh-TW"].exoplanets.similar.note).toContain("不知道有沒有大氣或水");
+  expect(resources["zh-TW"].exoplanets.similar.note).toContain("不知道它們有沒有大氣或水");
   expect(resources.en.exoplanets.similar.note).toMatch(/not known whether .* atmosphere or water/);
+  // 還沒有定論的研究都寫明截至何時；選取一顆行星時會單獨顯示它的說明
+  for (const { exoplanets } of Object.values(resources)) {
+    const { planets } = exoplanets.notable;
+    const texts = [
+      exoplanets.similar.note,
+      exoplanets.notable.note,
+      exoplanets.faq.second.answer,
+      planets["proxima-cen-b"],
+      planets["trappist-1-e"],
+      planets["k2-18-b"],
+      planets["55-cnc-e"],
+      planets["lhs-1140-b"],
+    ];
+    for (const text of texts) expect(text).toContain("{{date}}");
+  }
   // 不可寫成已經知道適合居住
   expect(JSON.stringify(resources["zh-TW"].exoplanets)).not.toMatch(/適居|宜居|適合居住/);
   expect(JSON.stringify(resources.en.exoplanets)).not.toMatch(/habitable|Earth 2\.0|livable/i);

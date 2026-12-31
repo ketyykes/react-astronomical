@@ -10,6 +10,11 @@ const PATTERNS = [
   /第 ?\d+ 遠征隊|Expedition \d/,
   /阿提米絲[三四]號|Artemis (III|IV)\b/,
   /\bMMX\b|福衛八號|FS-8B|Transporter-\d/,
+  // 只適用某一年的預測與時刻
+  /20\d\d 年元旦|New Year's Day 20\d\d|sunrise of 20\d\d|一到兩成|10 to 20 percent/,
+  // 規定與認證名單
+  /500 流明|3000K|500 lumens|國際暗空公園|Dark Sky Park/,
+  /高峰過了|now that solar maximum|已知最近的是|The closest one known/,
   /checked on (January|December) \d|you can go straight to|best choice|crew of|closed (from|for|until)/,
 ];
 

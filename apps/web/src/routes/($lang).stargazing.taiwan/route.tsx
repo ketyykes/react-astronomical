@@ -15,11 +15,11 @@ import { SpotsAnswer } from "./components/spots-answer";
 import { SpotsList } from "./components/spots-list";
 import { SpotsSources } from "./components/spots-sources";
 
-const PARK_RULES = "https://saao.nantou.gov.tw/spots-detail2.htm";
+const PARK_RULES = "https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000555";
 const QUESTIONS = {
   certified: {
-    hehuan: "https://darksky.org/places/hehuan-mountain-dark-sky-park/",
-    lalashan: "https://darksky.org/places/lalashan-rra/",
+    places: "https://darksky.org/what-we-do/international-dark-sky-places/all-places/",
+    types: "https://darksky.org/what-we-do/international-dark-sky-places/",
   },
   when: { moon: "/moon", milkyWay: "/milky-way", meteors: "/meteor-showers" },
   lights: { hehuan: PARK_RULES },
