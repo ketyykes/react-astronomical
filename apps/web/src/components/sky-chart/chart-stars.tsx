@@ -10,7 +10,7 @@ const BRIGHT_GROUPS = 2;
 export function ChartStars({ stars }: { stars: SkyChart["stars"] }) {
   return (
     <g
-      className="fill-none stroke-star effects:transition-opacity effects:duration-1000 group-data-live/well:opacity-0"
+      className="fill-none stroke-star effects:transition-opacity effects:duration-1000 group-data-live/well:opacity-0 print:opacity-100!"
       strokeLinecap="round"
     >
       {stars.map(({ magnitude, path }, index) => (

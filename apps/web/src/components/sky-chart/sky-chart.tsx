@@ -200,7 +200,9 @@ export function SkyChartFigure({
         className="mt-3 outline-none text-center text-sm text-balance text-muted-foreground"
       >
         {/* 寬度不夠時在兩句之間換行 */}
-        <span className="inline-block group-data-playing/well:invisible">{caption}</span>{" "}
+        <span className="inline-block group-data-playing/well:invisible print:visible!">
+          {caption}
+        </span>{" "}
         <span className="inline-block">{t(isTurning ? "turningOrientation" : "orientation")}</span>
       </figcaption>
     </figure>

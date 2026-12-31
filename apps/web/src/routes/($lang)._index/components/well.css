@@ -71,9 +71,10 @@
   }
 }
 
-/* 列印時不印井壁，星圖的底色照印 */
+/* 列印時不印石頭，星圖的底色照印 */
 @media print {
-  .well-wall {
+  .well-wall,
+  .well-rim {
     display: none;
   }
 }

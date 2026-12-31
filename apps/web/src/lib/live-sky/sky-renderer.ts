@@ -98,7 +98,7 @@ void main() {
   vec2 uv = vec2(fract(0.5 - atan(equatorial.y, equatorial.x) / (2.0 * PI)),
                  0.5 - asin(clamp(equatorial.z, -1.0, 1.0)) / PI);
   vec3 milkyWay = pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.2));
-  light += milkyWay * mix(0.12, 1.25, uNight) * smoothstep(0.0, 0.43, z + 0.08);
+  light += milkyWay * mix(0.1, 1.25, uNight * uNight) * smoothstep(0.0, 0.43, z + 0.08);
 
   // 井緣的影子
   light *= mix(1.0, 0.5, smoothstep(0.93, 1.0, length(vPosition)));
@@ -170,7 +170,7 @@ vec3 getColor(float colorIndex) {
 
 void main() {
   vec3 direction = uRotation * vec3(cos(aStar.y) * cos(aStar.x), cos(aStar.y) * sin(aStar.x), sin(aStar.y));
-  float visible = smoothstep(uLimit + 0.5, uLimit - 0.5, aStar.z);
+  float visible = 1.0 - smoothstep(uLimit - 0.5, uLimit + 0.5, aStar.z);
   if (direction.z < 0.0 || visible == 0.0) {
     gl_Position = vec4(9.0);
     gl_PointSize = 0.0;
@@ -234,7 +234,7 @@ out vec4 color;
 void main() {
   vec2 p = gl_PointCoord * 2.0 - 1.0;
   float radius = length(p);
-  float edge = smoothstep(1.0, 1.0 - 3.0 / uSize, radius);
+  float edge = 1.0 - smoothstep(1.0 - 3.0 / uSize, 1.0, radius);
   float depth = sqrt(max(0.0, 1.0 - dot(p, p)));
   float lit = smoothstep(-0.05, 0.05, p.x * sin(uPhase) - depth * cos(uPhase));
   // 沒被照亮的部分透出一點天色
@@ -396,7 +396,9 @@ export async function createSkyRenderer(
   function extendTrail(frame: SkyFrame, time: number, scale: number, limit: number, night: number) {
     if (trailTime === null || time < trailTime) startTrail(frame.start);
     const from = trailTime!;
-    const steps = Math.min(MAX_TRAIL_STEPS, Math.ceil((time - from) / TRAIL_STEP));
+    // 重新開始畫時，一格畫不完的留到後面幾格，線才不會變成虛線
+    const to = Math.min(time, from + MAX_TRAIL_STEPS * TRAIL_STEP);
+    const steps = Math.ceil((to - from) / TRAIL_STEP);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, trailBuffer);
     gl!.useProgram(starProgram);
     gl!.bindVertexArray(starPoints.array);
@@ -405,13 +407,13 @@ export async function createSkyRenderer(
     gl!.uniform1f(star.uScale, scale);
     gl!.uniform1f(star.uLimit, Math.min(4.5, limit));
     for (let step = 1; step <= steps; step += 1) {
-      const rotation = getRotation(frame, from + ((time - from) * step) / steps);
+      const rotation = getRotation(frame, from + ((to - from) * step) / steps);
       gl!.uniformMatrix3fv(star.uRotation, true, rotation);
       gl!.drawArrays(gl!.POINTS, 0, brightCount);
     }
     gl!.blendEquation(gl!.FUNC_ADD);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
-    trailTime = time;
+    trailTime = to;
 
     // 天亮時星軌跟著變淡
     gl!.useProgram(layerProgram);

@@ -16,7 +16,7 @@ const RIM_RADIUS = 105.8;
 
 /** 井口裡的標示固定使用深色主題，快轉時淡出 */
 export const WELL_GROUP_STYLE =
-  "dark effects:transition-opacity effects:duration-500 group-data-playing/well:opacity-0";
+  "dark effects:transition-opacity effects:duration-500 group-data-playing/well:opacity-0 print:opacity-100!";
 
 /** 圖外的四個方位與已經排好位置的名稱；字級以星圖座標為單位。星圖會轉動時加上 isTurning，文字保持正立 */
 export function ChartLabels({

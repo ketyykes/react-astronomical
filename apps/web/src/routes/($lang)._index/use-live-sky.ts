@@ -43,6 +43,8 @@ export function useLiveSky(
 ) {
   const isOn = useEffects() === "on";
   const [isLive, setIsLive] = useState(false);
+  // 特效開著，但瀏覽器畫不出來或資料下載失敗
+  const [isUnavailable, setIsUnavailable] = useState(false);
   const [phase, setPhase] = useState<LiveSkyPhase>("still");
   const playedRef = useRef(0);
   const end = getFastForwardEnd(frame);
@@ -80,7 +82,8 @@ export function useLiveSky(
     const { signal } = controller;
     // 釋放過的環境無法在同一個 canvas 重建，因此每次都建立新的
     const canvas = document.createElement("canvas");
-    canvas.className = "absolute inset-0 size-full rounded-full animate-in fade-in duration-1000";
+    canvas.className =
+      "absolute inset-0 size-full rounded-full animate-in fade-in duration-1000 print:hidden";
     let renderer: LiveSkyRenderer | null = null;
     let request = 0;
     let isVisible = true;
@@ -133,10 +136,12 @@ export function useLiveSky(
         renderer = created;
       } catch {
         // 資料下載失敗時維持靜態畫面
+        if (!signal.aborted) setIsUnavailable(true);
         return;
       }
       if (!renderer) {
         reportSlowEffects();
+        setIsUnavailable(true);
         return;
       }
       stage.append(canvas);
@@ -160,8 +165,8 @@ export function useLiveSky(
     void start();
 
     // 看不到井口時不繪製
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
+    const observer = new IntersectionObserver((entries) => {
+      isVisible = entries.at(-1)!.isIntersecting;
       run();
     });
     observer.observe(stage);
@@ -173,6 +178,7 @@ export function useLiveSky(
       canvas.remove();
       renderer?.destroy();
       setIsLive(false);
+      setIsUnavailable(false);
     };
   }, [isOn, stageRef]);
 
@@ -181,5 +187,12 @@ export function useLiveSky(
     setPhase("playing");
   }
 
-  return { isLive, phase, canPlay: end !== null, play, stop: () => setPhase("still") };
+  return {
+    isLive,
+    isUnavailable,
+    phase,
+    canPlay: end !== null && !isUnavailable,
+    play,
+    stop: () => setPhase("still"),
+  };
 }

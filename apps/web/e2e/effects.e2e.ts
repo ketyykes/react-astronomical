@@ -157,7 +157,8 @@ test("home_is_complete_without_javascript", async ({ browser }) => {
   await expect(page.getByRole("img", { name: /的星圖$/ })).toBeVisible();
   await expect(page.getByTestId("outlook")).toBeVisible();
   await expect(page.getByRole("button", { name: /特效|快轉|夜視/ })).toHaveCount(0);
-  await expect(page.getByText("銀河調得比肉眼看到的亮")).toBeHidden();
+  await expect(page.getByText("調得比肉眼看到的亮")).toHaveCount(1);
+  await expect(page.getByText("調得比肉眼看到的亮")).toBeHidden();
   await context.close();
 });
 
@@ -271,6 +272,42 @@ test("black_hole_is_still_until_played_when_effects_are_off", async ({ page }) =
   await expect(page.locator("canvas")).toBeVisible({ timeout: LIVE_TIMEOUT });
   const play = page.getByRole("button", { name: "播放旋轉" });
   await expect(play).toBeVisible();
+  const canvas = page.locator("canvas");
+  await page.waitForTimeout(1500);
+  const still = await canvas.screenshot();
+  await page.waitForTimeout(1000);
+  expect(still.equals(await canvas.screenshot())).toBe(true);
   await play.click();
   await expect(play).toBeHidden();
+  await expect.poll(async () => still.equals(await canvas.screenshot())).toBe(false);
+});
+
+test("printed_home_has_stars_instead_of_the_live_sky", async ({ page }) => {
+  await openLiveHome(page);
+  const stars = page.locator("[data-well] .stroke-star");
+  await expect(stars).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("[data-well] canvas")).toBeHidden();
+  await expect(stars).toHaveCSS("opacity", "1");
+});
+
+test("failed_download_keeps_the_still_chart", async ({ page }) => {
+  await page.route(/stars.*\.bin/, (route) => route.abort());
+  await chooseEffects(page, "on");
+  await page.goto("/");
+  const note = page.getByText("調得比肉眼看到的亮");
+  await expect(note).toHaveCount(0, { timeout: LIVE_TIMEOUT });
+  await expect(page.getByRole("button", { name: "快轉到天亮" })).toHaveCount(0);
+  await expect(page.locator("[data-well] .stroke-star")).toHaveCSS("opacity", "1");
+});
+
+test("menus_open_at_once_when_effects_are_off", async ({ page }) => {
+  await chooseEffects(page, "off");
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "今晚觀星" });
+  await expect(async () => {
+    await trigger.click({ timeout: 1000 });
+    await expect(trigger).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
+  }).toPass();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

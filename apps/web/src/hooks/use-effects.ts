@@ -68,16 +68,20 @@ function handleStorage({ key }: StorageEvent) {
   }
 }
 
+// 每次查詢都是新的物件，要留著同一個才能取消監聽
+let reducedQuery: MediaQueryList | null = null;
+
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
-    window.matchMedia(REDUCED_QUERY).addEventListener("change", update);
+    reducedQuery ??= window.matchMedia(REDUCED_QUERY);
+    reducedQuery.addEventListener("change", update);
     window.addEventListener("storage", handleStorage);
   }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
-      window.matchMedia(REDUCED_QUERY).removeEventListener("change", update);
+      reducedQuery?.removeEventListener("change", update);
       window.removeEventListener("storage", handleStorage);
     }
   };

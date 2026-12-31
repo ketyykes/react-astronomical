@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 
 const OUTPUT = fileURLToPath(new URL("../src/assets/well/", import.meta.url));
 
-/** 半徑以井口（星圖的地平線）為 1；extent 是影像邊緣的半徑，要與 components/well/well.css 相同 */
+/** 半徑以井口（星圖的地平線）為 1；extent 是影像邊緣的半徑，要與 routes/($lang)._index/components/well.css 相同 */
 const IMAGES = [
   { name: "wall", part: 0, size: 2000, extent: 4, quality: 0.45 },
   { name: "wall-small", part: 0, size: 1100, extent: 4, quality: 0.45 },

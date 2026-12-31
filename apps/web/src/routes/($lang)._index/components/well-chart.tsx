@@ -1,4 +1,5 @@
 import { Button } from "@react-astronomical/ui/components/button";
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { type ComponentProps, type CSSProperties, memo, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -147,23 +148,33 @@ export function WellChart({
         </div>
       </div>
       <Figure {...props} isInWell isTurning={isTurning} />
+      {/* 快轉時圖上的名稱會隱藏，時刻寫在井口下半部，不影響版面 */}
+      {!isStill && (
+        <div className="dark pointer-events-none absolute inset-x-0 top-0 mx-auto flex aspect-square max-w-160 items-end justify-center pb-[19%] print:hidden">
+          <p
+            ref={clockRef}
+            aria-hidden
+            className="text-3xl font-bold text-foreground tabular-nums [text-shadow:0_0_0.5em_var(--sky),0_0_0.25em_var(--sky)]"
+          >
+            {formatTime(new Date(frame.start), locale, timeZone)}
+          </p>
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {live.canPlay && (
-          <div className="flex items-center gap-4 not-effects:hidden">
+          <div className="not-effects:hidden">
             <Button
               variant="outline"
               onClick={isStill ? live.play : live.stop}
               // 即時畫面準備好之前先留位置，出現時版面才不會跳動
-              className={live.isLive ? "h-11 px-4 text-base" : "invisible h-11 px-4 text-base"}
+              className={cn(
+                "h-auto min-h-11 px-4 py-2 text-base whitespace-normal",
+                !live.isLive && "invisible",
+              )}
             >
               {t(isStill ? "live.play" : "live.stop")}
             </Button>
-            {!isStill && (
-              <p ref={clockRef} aria-hidden className="text-xl font-bold tabular-nums">
-                {formatTime(new Date(frame.start), locale, timeZone)}
-              </p>
-            )}
           </div>
         )}
         <Link
@@ -176,23 +187,32 @@ export function WellChart({
       <p aria-live="polite" className="sr-only">
         {live.phase === "ended" && t("live.ended")}
       </p>
-      <p className="mx-auto mt-3 max-w-prose text-center text-sm text-muted-foreground not-effects:hidden">
-        <span className="inline-block">
-          <Trans
-            t={t}
-            i18nKey="live.milkyWay"
-            components={{
-              source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" />,
-            }}
-          />
-        </span>
-        {cloud !== null && cloud > 0 && (
-          <>
-            {" "}
-            <span className="inline-block">{t("live.cloud", { cloud })}</span>
-          </>
-        )}
-      </p>
+      {!live.isUnavailable && (
+        // 即時畫面出現之前先留位置
+        <p
+          className={cn(
+            "mx-auto mt-3 max-w-prose text-center text-sm text-muted-foreground not-effects:hidden",
+            !live.isLive && "invisible",
+          )}
+        >
+          <span className="inline-block">
+            <Trans
+              t={t}
+              i18nKey="live.milkyWay"
+              components={{ source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" /> }}
+            />
+          </span>
+          {cloud !== null && cloud > 0 && (
+            <>
+              {" "}
+              {/* 快轉時不畫雲 */}
+              <span className={cn("inline-block", !isStill && "invisible")}>
+                {t("live.cloud", { cloud })}
+              </span>
+            </>
+          )}
+        </p>
+      )}
 
       {/* 觸控裝置先預留按鈕的高度，hydration 後出現時版面不會跳動 */}
       <div className="mx-auto mt-4 hidden max-w-prose text-center pointer-coarse:block noscript:hidden">
