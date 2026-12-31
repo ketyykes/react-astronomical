@@ -8,7 +8,6 @@ export default {
   },
   name: "Moon landing sites",
   title: "Moon landing sites",
-  link: "See where every Moon landing came down",
   answer:
     "As of {{date}}, {{count}} missions have made soft landings on the Moon. {{crewed}} of them carried people, and {{tipped}} tipped over after touching down. The latest was {{latest}} on {{latestDate}}.",
   scope:

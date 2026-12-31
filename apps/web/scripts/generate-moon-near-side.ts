@@ -1,5 +1,5 @@
 // 由月球貼圖 public/globe/moon.webp 投影出從地球看到的正面 public/moon-near-side.webp，北方朝上、天平動為零
-// 需要 ImageMagick 的 convert（含 WebP 支援），不需要網路：
+// 需要 ImageMagick 的 convert 與 ffmpeg（含 WebP 支援），不需要網路：
 // node apps/web/scripts/generate-moon-near-side.ts
 import { execFileSync } from "node:child_process";
 import { statSync } from "node:fs";
@@ -49,22 +49,12 @@ for (let row = 0; row < RENDER_SIZE; row += 1) {
 }
 
 const output = getPath("moon-near-side.webp");
-execFileSync(
+const size = `${RENDER_SIZE}x${RENDER_SIZE}`;
+const png = execFileSync(
   "convert",
-  [
-    "-size",
-    `${RENDER_SIZE}x${RENDER_SIZE}`,
-    "-depth",
-    "8",
-    "rgba:-",
-    "-resize",
-    `${SIZE}x${SIZE}`,
-    "-quality",
-    "70",
-    "-define",
-    "webp:method=6",
-    output,
-  ],
+  ["-size", size, "-depth", "8", "rgba:-", "-resize", `${SIZE}x${SIZE}`, "png:-"],
   { input: pixels },
 );
+const options = ["-c:v", "libwebp", "-quality", "40", "-compression_level", "6"];
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "-", ...options, output], { input: png });
 console.log(`moon-near-side.webp　${Math.round(statSync(output).size / 1024)} KB`);

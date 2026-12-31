@@ -64,14 +64,14 @@ export function QuerySelect({
       <label htmlFor={name} className="text-muted-foreground">
         {label}
       </label>
-      <div className="relative max-w-full">
+      <div className="relative max-w-full min-w-[min(10rem,100%)]">
         <select
           ref={selectRef}
           id={name}
           name={name}
           defaultValue={value}
           onChange={(event) => change(event.currentTarget.value)}
-          className="h-11 w-full min-w-40 appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 [&_:is(option,optgroup)]:bg-background [&_:is(option,optgroup)]:text-foreground"
+          className="h-11 w-full appearance-none rounded-sm border border-input bg-background pr-10 pl-3 text-base text-foreground outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 [&_:is(option,optgroup)]:bg-background [&_:is(option,optgroup)]:text-foreground"
         >
           {children}
         </select>

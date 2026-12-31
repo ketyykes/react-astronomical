@@ -2,11 +2,11 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { optionalYear } from "./fixtures/optional-year";
 
-/** 亮面中心相對於月面中心的水平位置（px）：正值亮在右側，負值亮在左側 */
-async function getLitOffset(disc: Locator) {
+/** 亮面或暗面的中心，在月面中心右邊多少像素 */
+async function getOffset(disc: Locator, part: "moon-lit" | "moon-shade") {
   const [discBox, litBox] = await Promise.all([
     disc.boundingBox(),
-    disc.getByTestId("moon-lit").boundingBox(),
+    disc.getByTestId(part).boundingBox(),
   ]);
   return litBox!.x + litBox!.width / 2 - (discBox!.x + discBox!.width / 2);
 }
@@ -42,14 +42,14 @@ test("moon_disc_flips_in_southern_hemisphere", async ({ page }) => {
     .getByRole("link", { name: /^12 .*眉月/ })
     .getByRole("img");
   await expect(note).toHaveCount(0);
-  expect(await getLitOffset(hero)).toBeGreaterThan(20);
-  expect(await getLitOffset(crescent)).toBeGreaterThan(2);
+  expect(await getOffset(hero, "moon-shade")).toBeLessThan(-10);
+  expect(await getOffset(crescent, "moon-lit")).toBeGreaterThan(2);
 
   await page.goto("/moon?date=2027-01-12&city=sydney");
   // 上方的示意圖與下方的月面圖各說明一次
   await expect(note).toHaveCount(2);
-  expect(await getLitOffset(hero)).toBeLessThan(-20);
-  expect(await getLitOffset(crescent)).toBeLessThan(-2);
+  expect(await getOffset(hero, "moon-shade")).toBeGreaterThan(10);
+  expect(await getOffset(crescent, "moon-lit")).toBeLessThan(-2);
 });
 
 test("month_calendar_shows_every_day", async ({ page }) => {
@@ -330,7 +330,9 @@ test("dark_patches_are_named_without_script", async ({ browser, baseURL }) => {
     "除了雨海、風暴洋、雲海和濕海，都照得到太陽",
   );
   // 影像確實載入，且和名稱疊在同一個位置
-  const image = page.locator('img[src="/moon-near-side.webp"]');
+  const image = page
+    .getByRole("region", { name: "月亮上的黑影是什麼？" })
+    .locator('img[src="/moon-near-side.webp"]');
   await expect
     .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
     .toBe(720);

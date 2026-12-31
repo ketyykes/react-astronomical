@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -15,7 +16,6 @@ import resources from "@/locales";
 import "@/locales/texts/cities";
 import "@/locales/texts/lunar";
 import "@/locales/texts/moon";
-import "@/locales/texts/moon-landings";
 import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
@@ -23,7 +23,7 @@ import { MonthCalendar } from "./components/month-calendar";
 import { MonthTimes } from "./components/month-times";
 import { MoonAnswer } from "./components/moon-answer";
 import { MoonFaq } from "./components/moon-faq";
-import { MoonFigure } from "./components/moon-figure";
+import { MoonHero } from "./components/moon-hero";
 import { MoonSources } from "./components/moon-sources";
 import { MOON_SURFACE_ID, MoonSurface } from "./components/moon-surface";
 import { QuarterTable } from "./components/quarter-table";
@@ -63,12 +63,26 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 }
 
 export default function Moon({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation(["moon", "cities", "moon-landings"]);
+  const { t } = useTranslation(["moon", "cities"]);
   const { locale } = useLocale();
   const { city, today, tonight, night, neighbors, current, quarters, calendar, years, monthName } =
     loaderData;
   const getCityPath = useCityPath();
   const [date, setDate] = useDateParam(night.date, tonight, DATE_RESETS);
+
+  // 從播放的控制項換到另一天時，按鈕會消失，焦點移到新的答案
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const isOpeningRef = useRef(false);
+  useEffect(() => {
+    if (!isOpeningRef.current) return;
+    isOpeningRef.current = false;
+    headingRef.current?.focus();
+  }, [night.date]);
+
+  function openDate(value: string) {
+    isOpeningRef.current = true;
+    setDate(value);
+  }
 
   const formatTitleDate = () => {
     const time = new Date(night.date);
@@ -79,34 +93,11 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
-        <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance break-keep wrap-anywhere sm:text-5xl sm:leading-tight">
-            <Trans
-              t={t}
-              i18nKey={current ? "title.tonight" : "title.other"}
-              values={{ city: t(`cities:${city.id}`), date: formatTitleDate() }}
-              components={{ wbr: <wbr /> }}
-            />
-          </h1>
-          <CityPicker cityId={city.id} />
-          <DateField
-            date={date}
-            first={FIRST_DATE}
-            last={LAST_DATE}
-            current={tonight}
-            labels={{
-              group: t("controls.label"),
-              date: t("controls.date"),
-              previous: t("controls.previous"),
-              next: t("controls.next"),
-              current: t("controls.current"),
-              submit: t("controls.submit"),
-            }}
-            resets={DATE_RESETS}
-            onChange={setDate}
-          />
-          <MoonAnswer page={loaderData} />
+      <MoonHero
+        page={loaderData}
+        isPending={date !== night.date}
+        onSelect={openDate}
+        links={
           <div className="flex flex-col items-start">
             {/* 月亮旁邊有行星或亮星時，上面已經連到那一刻的星圖 */}
             {!neighbors?.length && (
@@ -121,12 +112,42 @@ export default function Moon({ loaderData }: Route.ComponentProps) {
               {t("surface.title")}
             </a>
             <Link to={getCityPath("/moon-landings")} className={LINK_CLASS}>
-              {t("moon-landings:link")}
+              {t("landings")}
             </Link>
           </div>
-        </div>
-        <MoonFigure night={night} city={city} />
-      </div>
+        }
+      >
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="scroll-mt-24 outline-none text-4xl leading-tight font-bold text-balance break-keep wrap-anywhere sm:text-5xl sm:leading-tight"
+        >
+          <Trans
+            t={t}
+            i18nKey={current ? "title.tonight" : "title.other"}
+            values={{ city: t(`cities:${city.id}`), date: formatTitleDate() }}
+            components={{ wbr: <wbr /> }}
+          />
+        </h1>
+        <CityPicker cityId={city.id} />
+        <DateField
+          date={date}
+          first={FIRST_DATE}
+          last={LAST_DATE}
+          current={tonight}
+          labels={{
+            group: t("controls.label"),
+            date: t("controls.date"),
+            previous: t("controls.previous"),
+            next: t("controls.next"),
+            current: t("controls.current"),
+            submit: t("controls.submit"),
+          }}
+          resets={DATE_RESETS}
+          onChange={setDate}
+        />
+        <MoonAnswer page={loaderData} />
+      </MoonHero>
       <MonthCalendar
         calendar={calendar}
         monthName={monthName}
