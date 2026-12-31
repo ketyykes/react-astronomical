@@ -1,5 +1,7 @@
 import { FaqSection } from "@/components/faq-section";
 
+import { useResearchDate } from "../use-research-date";
+
 const FACTS = "https://science.nasa.gov/exoplanets/facts/";
 
 const QUESTIONS = {
@@ -16,5 +18,7 @@ const QUESTIONS = {
 };
 
 export function ExoplanetFaq() {
-  return <FaqSection namespace="exoplanets" questions={QUESTIONS} />;
+  return (
+    <FaqSection namespace="exoplanets" questions={QUESTIONS} values={{ date: useResearchDate() }} />
+  );
 }

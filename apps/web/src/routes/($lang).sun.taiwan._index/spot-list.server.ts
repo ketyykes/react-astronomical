@@ -67,6 +67,30 @@ function getItem({
   };
 }
 
+// 不在台灣本島上
+const OFFSHORE: SunSpotId[] = ["ludao", "lanyu"];
+
+/** 元旦最早看得到日出的地點，山上、平地與本島的平地各一個，以及常被拿來和新聞比較的阿里山 */
+function getNewYearSunrise(date: string) {
+  const entries = SPOTS.filter(({ kind }) => kind === "sunrise")
+    .map((spot) => ({ spot, sighting: getSighting(spot, date) }))
+    .sort((a, b) => a.sighting.exactTime - b.sighting.exactTime);
+  // 每一種地形都一定有
+  const find = (isMatch: (spot: Spot) => boolean) => {
+    const { spot, sighting } = entries.find((entry) => isMatch(entry.spot))!;
+    return { id: spot.id, time: sighting.time, delay: getDelay(spot, sighting) };
+  };
+  return {
+    count: entries.length,
+    high: find(({ elevation }) => elevation >= HIGHLAND),
+    low: find(({ elevation }) => elevation < HIGHLAND),
+    mainland: find(({ id, elevation }) => elevation < HIGHLAND && !OFFSHORE.includes(id)),
+    alishan: find(({ id }) => id === "alishan"),
+  };
+}
+
+export type NewYearSunrise = ReturnType<typeof getNewYearSunrise>;
+
 type LoadForecast = (spot: Spot, now: Date) => Promise<WeatherForecast | null>;
 
 async function getGroup(
@@ -107,7 +131,9 @@ export async function getSpotList(
 ) {
   const date = param !== null && isSelectableDate(param) ? param : null;
   const today = getLocalDate(now, TAIWAN_TIME_ZONE);
-  const newYear = `${today.slice(0, 4)}-01-01`;
+  const thisNewYear = `${today.slice(0, 4)}-01-01`;
+  // 今天或之後的第一個元旦
+  const newYear = today === thisNewYear ? today : `${Number(today.slice(0, 4)) + 1}-01-01`;
   const [sunrise, sunset] = await Promise.all([
     getGroup("sunrise", now, date, loadForecast),
     // 日落只有 7 個地點，雲量在各自的專頁；少取幾份，伺服器時間才夠
@@ -122,8 +148,8 @@ export async function getSpotList(
       SPOTS.filter(({ kind }) => kind === "sunrise"),
       now,
     ),
-    // 今天或之後的第一個元旦
-    newYear: today === newYear ? newYear : `${Number(today.slice(0, 4)) + 1}-01-01`,
+    newYear,
+    newYearSunrise: getNewYearSunrise(newYear),
     sunrise,
     sunset,
   };

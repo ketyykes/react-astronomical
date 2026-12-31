@@ -205,3 +205,25 @@ test("list_leaves_closures_to_the_official_pages", async () => {
     expect(text).not.toMatch(/預計到|封路|開園|管制資訊|要先申請|查證過/);
   }
 });
+
+test("first_sunrise_answer_follows_the_next_new_year", async () => {
+  // 選了其他日期，仍然寫下一個元旦
+  const { text } = await render("2026-12-31T12:00:00+08:00", { date: "2026-06-21" });
+  expect(text).toContain(
+    "這裡列的 16 個地點裡，2027 年元旦最早的，山上是玉山，06:27；平地是蘭嶼，06:32；本島的平地是龍磐公園，06:33。",
+  );
+  expect(text).toContain("元旦要到 07:05 才看得到太陽，比平坦的地平線晚 26 分鐘");
+
+  // 元旦當天還是今年
+  expect((await render("2027-01-01T05:00:00+08:00")).text).toContain(
+    "2027 年元旦最早的，山上是玉山",
+  );
+
+  // 過了元旦就換成下一年，不必有人修改
+  expect((await render("2027-01-02T12:00:00+08:00")).text).toContain(
+    "2028 年元旦最早的，山上是玉山",
+  );
+  const english = (await render("2030-05-01T12:00:00+08:00", { locale: "en" })).text;
+  expect(english).toContain("On New Year's Day 2031, the earliest of the 16 places listed here");
+  expect(english).not.toContain("{{");
+});

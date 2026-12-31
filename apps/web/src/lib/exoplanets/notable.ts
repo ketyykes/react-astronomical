@@ -1,3 +1,6 @@
+/** 最後一次查證行星研究現況的日期，例如有沒有大氣；真的重新查證過才能改 */
+export const RESEARCH_DATE = "2026-12-31";
+
 /** 有代表性的行星，依頁面上的順序；說明在語系檔 exoplanets 的 notable.planets */
 export const NOTABLE_IDS = [
   "proxima-cen-b",

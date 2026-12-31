@@ -135,32 +135,32 @@ export default {
   },
   similar: {
     title: "Closest to Earth in size and starlight",
-    note: "Only size and starlight are compared. It is not known whether any of these planets has an atmosphere or water. The size must be measured and be 0.8 to 1.25 times Earth's. The starlight must be between what Mars (0.43) and Venus (1.91) get. Disputed planets are left out.",
+    note: "Only size and starlight are compared. As of {{date}}, it is not known whether any of these planets has an atmosphere or water. The size must be measured and be 0.8 to 1.25 times Earth's. The starlight must be between what Mars (0.43) and Venus (1.91) get. Disputed planets are left out.",
   },
   notable: {
     title: "Planets worth knowing",
-    note: "Some were firsts, some are extreme and some are still being worked out.",
+    note: "Some were firsts, some are extreme and some are still being worked out. The research is described as of {{date}}.",
     planets: {
       "proxima-cen-b":
-        "The closest exoplanet to us, found in 2016 from <eso>a tiny back-and-forth wobble of its star</eso>. The star has strong flares, and nobody knows yet whether the planet has an atmosphere.",
+        "The closest exoplanet to us, found in 2016 from <eso>a tiny back-and-forth wobble of its star</eso>. The star has strong flares, and as of {{date}}, nobody knows whether the planet has an atmosphere.",
       "51-peg-b":
         "The first planet found around a Sun-like star. It was announced in 1995 and earned its discoverers a share of the <nobel>2019 Nobel Prize in Physics</nobel>. It is a gas giant like Jupiter, but it circles its star in just over four days.",
       "psr-b1257-12-c":
         "One of <nasa>the first exoplanets ever confirmed</nasa>, announced in 1992. It doesn't orbit an ordinary star but a pulsar, an extremely dense object that spins very fast.",
       "trappist-1-e":
-        "Its star has seven planets about the size of Earth, and this is the fourth one out. The Webb telescope is <webb>still checking whether it has an atmosphere</webb>, with no firm answer so far.",
+        "Its star has seven planets about the size of Earth, and this is the fourth one out. The Webb telescope has been <webb>checking whether it has an atmosphere</webb>, with no firm answer as of {{date}}.",
       "kepler-186-f":
         "When it was announced in 2014, it was the first <first>Earth-size planet at a temperature that could allow liquid water</first>. Later work found the evidence too weak, so <doubt>whether it is a planet at all is disputed</doubt>.",
       "k2-18-b":
-        "Its atmosphere contains <webb>methane and carbon dioxide</webb>. In 2025 one team reported possible signs of a molecule linked to life, but <doubt>others who reanalyzed the data found the evidence insufficient</doubt>. No life has been found, and more observations are needed.",
+        "Its atmosphere contains <webb>methane and carbon dioxide</webb>. In 2025 one team reported possible signs of a molecule linked to life, but <doubt>others who reanalyzed the data found the evidence insufficient</doubt>. This is not a discovery of life, and as of {{date}}, more observations are needed.",
       "55-cnc-e":
-        "A year here lasts less than 18 hours, and the surface is <esa>probably an ocean of magma</esa>. Webb observations published in 2024 suggest that it may have an atmosphere.",
+        "A year here lasts less than 18 hours, and the surface is <esa>probably an ocean of magma</esa>. Webb observations published in 2024 suggest that it may have an atmosphere. As of {{date}}, there is no agreement on what it is made of.",
       "hd-189733-b":
         "A deep blue gas giant, though the blue doesn't come from oceans. Winds blow at about 7,000 km/h, and <nasa>it may rain glass, sideways</nasa>.",
       "kepler-16-b":
         "It <doyle>orbits two stars at once</doyle>, so its sky has two suns. It is close to Saturn in size and mass and takes 229 days to go around.",
       "lhs-1140-b":
-        "It is 1.7 times as wide as Earth but less dense than a rocky planet should be. It may hold a lot of water. Early Webb observations <webb>argue against a hydrogen-rich atmosphere</webb>, and it is not yet clear whether it has one at all.",
+        "It is 1.7 times as wide as Earth but less dense than a rocky planet should be. It may hold a lot of water. Webb observations <webb>argue against a hydrogen-rich atmosphere</webb>. In 2026 one team reported <helium>helium escaping from its atmosphere</helium>, but <doubt>Webb, observing at other times, did not see it</doubt>. As of {{date}}, it is not clear whether the planet has an atmosphere at all.",
       "toi-700-e":
         "Only slightly smaller than Earth. <tess>Both it and its larger neighbor TOI-700 d could be at the right temperature for liquid water</tess>, if they have a suitable atmosphere.",
       "wasp-12-b":
@@ -182,7 +182,7 @@ export default {
     second: {
       question: "Is there a second Earth?",
       answer:
-        "None has been found. A few planets are close to Earth in size and in the starlight they get, but nobody knows whether they have an atmosphere or water. The Webb telescope is observing one of them, <webb>TRAPPIST-1 e</webb>, and has found no definite atmosphere so far.",
+        "As of {{date}}, none has been found. A few planets are close to Earth in size and in the starlight they get, but nobody knows whether they have an atmosphere or water. The Webb telescope has observed one of them, <webb>TRAPPIST-1 e</webb>, without finding a definite atmosphere.",
     },
     travel: {
       question: "Could we travel to an exoplanet?",

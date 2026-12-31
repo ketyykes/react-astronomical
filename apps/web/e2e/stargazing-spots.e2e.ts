@@ -10,6 +10,16 @@ test("spots_page_is_linked_and_indexed", async ({ page, request }) => {
   await expect(page.getByTestId("spots").getByRole("listitem")).toHaveCount(16);
   await expect(page.getByTestId("spots").getByRole("link", { name: /官方公告$/ })).toHaveCount(16);
 
+  // 認證名單與燈光規定只留官方連結
+  const faq = page.getByRole("region", { name: "常見問題" });
+  await expect(faq.getByRole("link", { name: "協會的官方網站" })).toHaveAttribute(
+    "href",
+    /^https:\/\/darksky\.org\//,
+  );
+  await expect(
+    faq.getByRole("link", { name: "南投縣的合歡山暗空公園管理自治條例" }),
+  ).toHaveAttribute("href", /^https:\/\/glrs\.nantou\.gov\.tw\//);
+
   // 其他頁面只有選台灣的城市時才連過來
   for (const path of ["/stargazing", "/milky-way", "/meteor-showers"]) {
     await page.goto(path);

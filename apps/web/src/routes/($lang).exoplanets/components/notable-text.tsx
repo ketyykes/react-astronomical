@@ -3,6 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { SourceLink } from "@/components/source-link";
 import { NOTABLE_IDS, type NotableId } from "@/lib/exoplanets/notable";
 
+import { useResearchDate } from "../use-research-date";
+
 const ARXIV = "https://arxiv.org/abs";
 
 // 說明裡各標籤的來源
@@ -25,7 +27,11 @@ const SOURCES: Record<NotableId, Record<string, string>> = {
   },
   "hd-189733-b": { nasa: "https://science.nasa.gov/resource/blue-and-bizarre/" },
   "kepler-16-b": { doyle: `${ARXIV}/1109.3432` },
-  "lhs-1140-b": { webb: `${ARXIV}/2406.15136` },
+  "lhs-1140-b": {
+    webb: `${ARXIV}/2406.15136`,
+    helium: `${ARXIV}/2607.14326`,
+    doubt: `${ARXIV}/2608.13470`,
+  },
   "toi-700-e": {
     tess: "https://www.nasa.gov/universe/nasas-tess-discovers-planetary-systems-second-earth-size-world/",
   },
@@ -42,11 +48,13 @@ export function isNotable(id: string): id is NotableId {
 /** 代表性行星的說明，附來源連結 */
 export function NotableText({ id }: { id: NotableId }) {
   const { t } = useTranslation("exoplanets");
+  const date = useResearchDate();
 
   return (
     <Trans
       t={t}
       i18nKey={`notable.planets.${id}`}
+      values={{ date }}
       components={Object.fromEntries(
         Object.entries(SOURCES[id]).map(([tag, href]) => [
           tag,

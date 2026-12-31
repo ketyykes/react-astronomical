@@ -24,6 +24,7 @@ import { PlanetTable } from "./components/planet-table";
 import { StandingThere } from "./components/standing-there";
 import { formatValue, getDisplayName } from "./exoplanet-text";
 import { useAllExoplanets } from "./use-all-exoplanets";
+import { useResearchDate } from "./use-research-date";
 import { useSelectedPlanet } from "./use-selected-planet";
 
 export function loader() {
@@ -155,7 +156,7 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
       />
       <PlanetTable
         title={t("similar.title")}
-        note={t("similar.note")}
+        note={t("similar.note", { date: useResearchDate() })}
         planets={getPlanets(similar)}
         selectedId={selected.id}
       />
