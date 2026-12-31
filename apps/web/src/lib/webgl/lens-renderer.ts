@@ -8,14 +8,13 @@ import {
   VIEW_FRAGMENT,
 } from "./lens-shaders";
 import { createProgram } from "./program";
+import { getRadiansPerPixel } from "./view-angle";
 
 export { createProgram };
 
 // 另一側的星雲沒有細小的結構，解析度可以減半
 const NEAR_SKY_SIZE = 512;
 const FAR_SKY_SIZE = 256;
-// 垂直視角 62 度
-const HALF_VIEW = Math.tan((31 * Math.PI) / 180);
 const MAX_PIXEL_RATIO = 1.5;
 // 慢速裝置改用較低的解析度與較少的星點
 const REDUCED_PIXEL_SCALE = 0.5;
@@ -79,11 +78,6 @@ export interface LensOptions<View, Table extends DeflectionTable> {
   slowFrame: number;
   // 貼圖使用 TEXTURE3 起的單元
   createOverlay?: (gl: WebGL2RenderingContext) => LensOverlay<View, Table>;
-}
-
-/** 畫面中央每個像素涵蓋的角度（弧度） */
-export function getRadiansPerPixel(height: number): number {
-  return (2 * HALF_VIEW) / height;
 }
 
 /** 均勻分布在天球上的星點，由顯眼到不顯眼排列；同一個種子的星空永遠相同 */

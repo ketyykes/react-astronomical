@@ -89,8 +89,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </a>
           <SiteHeader />
           {/* 全站唯一的 main，頁面內不要再加；tabIndex 讓跳至主要內容連結能移動焦點 */}
-          {/* 首頁的井壁比視窗寬，超出左右的部分裁掉；其他頁不裁，才看得出不該有的溢出 */}
-          <div className="flex flex-1 flex-col has-[[data-well]]:overflow-x-clip">
+          {/* 首頁的井壁與滿版的區塊（data-bleed）比內容寬，超出左右的部分裁掉；其他頁不裁，才看得出不該有的溢出 */}
+          <div className="flex flex-1 flex-col has-[[data-well],[data-bleed]]:overflow-x-clip">
             <main
               id="content"
               tabIndex={-1}

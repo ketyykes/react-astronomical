@@ -4,7 +4,8 @@
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-/* 整頁的深色與夜視主題只用在螢幕，列印一律是亮色；固定使用深色的區塊（元素本身有 .dark）印出來仍是深色 */
+/* 整頁的深色與夜視主題只用在螢幕，列印一律是亮色；固定使用深色的區塊（元素本身有 .dark）印出來仍是深色，
+   只有滿版的頁首（data-bleed）不印底色，改用亮色 */
 @custom-variant dark {
   @media screen {
     &:is(.dark *, .night *) {
@@ -12,7 +13,7 @@
     }
   }
   @media print {
-    &:is(.dark:not(:root) *) {
+    &:is(.dark:not(:root, [data-bleed]) *) {
       @slot;
     }
   }
@@ -21,11 +22,11 @@
 @custom-variant effects (&:is([data-effects="on"] *));
 
 @custom-variant dark-theme {
-  &:is(.dark:not(:root)) {
+  &:is(.dark:not(:root, [data-bleed])) {
     @slot;
   }
   @media screen {
-    &:is(:root.dark, :root.night) {
+    &:is(:root.dark, :root.night, .dark[data-bleed]) {
       @slot;
     }
   }

@@ -6,11 +6,13 @@ import {
   type SolarSystemPlanetId,
 } from "@/lib/astronomy/solar-system";
 
+import type { Vector3 } from "./orrery/camera";
+
 // 圖的座標：太陽在原點，海王星軌道半徑約 94，外圈半徑 100
 export const RING_RADIUS = 100;
-const OUTER_RADIUS = 94;
+export const OUTER_RADIUS = 94;
 // 海王星最遠約 30.34 天文單位
-const OUTER_AU = 30.4;
+export const OUTER_AU = 30.4;
 
 export interface MapPoint {
   x: number;
@@ -46,6 +48,15 @@ export function projectToMap({ x, y }: Pick<HeliocentricPoint, "x" | "y">, truen
   const radius = OUTER_RADIUS * (distance / OUTER_AU) ** (0.5 + trueness / 2);
   // 從北方往下看，黃經逆時針增加，因此 y 軸相反
   return { x: (x / distance) * radius, y: (-y / distance) * radius };
+}
+
+/** 立體畫面的位置：y 軸為黃經 90 度、z 軸為黃道北方，離黃道面的高度用同一個比例縮放 */
+export function getMapVector(
+  position: Pick<HeliocentricPoint, "x" | "y" | "latitude">,
+  trueness: number,
+): Vector3 {
+  const { x, y } = projectToMap(position, trueness);
+  return [x, -y, Math.hypot(x, y) * Math.tan((position.latitude * Math.PI) / 180)];
 }
 
 export function getMarkerRadius(id: SolarSystemPlanetId | "sun", trueness: number): number {
