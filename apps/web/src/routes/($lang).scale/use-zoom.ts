@@ -1,4 +1,11 @@
-import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "react-router";
 
 import { hasEffects } from "@/hooks/use-effects";
@@ -103,7 +110,8 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
   useEffect(() => {
     onDrawRef.current = onDraw;
   });
-  useEffect(
+  // 元素移除之前就要停下來，否則可能還會再畫一格
+  useLayoutEffect(
     () => () => {
       cancelAnimationFrame(requestRef.current);
       requestRef.current = 0;

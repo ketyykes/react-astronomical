@@ -97,6 +97,8 @@ export function WellChart({
     },
   });
   const isStill = live.phase === "still";
+  // 特效關閉時不留位置；畫到一半才發現裝置跑不動時留著，正在讀的內容才不會跳動
+  const automaticClass = live.isUnavailable ? undefined : "not-effects:hidden";
 
   // 每秒更新數十次，直接改 CSS 變數而不重新渲染；原圖南方在下，因此面向南方時不用轉
   const { isSupported, status, direction, start, stop } = useCompass((heading) => {
@@ -163,7 +165,7 @@ export function WellChart({
 
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {live.canPlay && (
-          <div className="not-effects:hidden">
+          <div className={automaticClass}>
             <Button
               variant="outline"
               onClick={isStill ? live.play : live.stop}
@@ -187,32 +189,31 @@ export function WellChart({
       <p aria-live="polite" className="sr-only">
         {live.phase === "ended" && t("live.ended")}
       </p>
-      {!live.isUnavailable && (
-        // 即時畫面出現之前先留位置
-        <p
-          className={cn(
-            "mx-auto mt-3 max-w-prose text-center text-sm text-muted-foreground not-effects:hidden",
-            !live.isLive && "invisible",
-          )}
-        >
-          <span className="inline-block">
-            <Trans
-              t={t}
-              i18nKey="live.milkyWay"
-              components={{ source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" /> }}
-            />
-          </span>
-          {cloud !== null && cloud > 0 && (
-            <>
-              {" "}
-              {/* 快轉時不畫雲 */}
-              <span className={cn("inline-block", !isStill && "invisible")}>
-                {t("live.cloud", { cloud })}
-              </span>
-            </>
-          )}
-        </p>
-      )}
+      {/* 即時畫面出現之前先留位置 */}
+      <p
+        className={cn(
+          "mx-auto mt-3 max-w-prose text-center text-sm text-muted-foreground",
+          automaticClass,
+          !live.isLive && "invisible",
+        )}
+      >
+        <span className="inline-block">
+          <Trans
+            t={t}
+            i18nKey="live.milkyWay"
+            components={{ source: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" /> }}
+          />
+        </span>
+        {cloud !== null && cloud > 0 && (
+          <>
+            {" "}
+            {/* 快轉時不畫雲 */}
+            <span className={cn("inline-block", !isStill && "invisible")}>
+              {t("live.cloud", { cloud })}
+            </span>
+          </>
+        )}
+      </p>
 
       {/* 觸控裝置先預留按鈕的高度，hydration 後出現時版面不會跳動 */}
       <div className="mx-auto mt-4 hidden max-w-prose text-center pointer-coarse:block noscript:hidden">
