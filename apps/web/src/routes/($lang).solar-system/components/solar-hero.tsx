@@ -2,6 +2,7 @@ import { cn } from "@react-astronomical/ui/lib/utils";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { DeepSpace } from "@/components/deep-space";
 import { getPlanetPositions } from "@/lib/astronomy/solar-system";
 
 import { getOrbits } from "../map-scale";
@@ -17,7 +18,7 @@ const MASK = {
   maskImage: "linear-gradient(to bottom, transparent, #000 7%, #000 86%, transparent)",
 };
 
-/** 頁首：文字答案、太陽系的圖與日期控制。太空是黑的，因此所有主題都用深色 */
+/** 頁首：文字答案、太陽系的圖與日期控制 */
 export function SolarHero({
   selection,
   children,
@@ -38,50 +39,48 @@ export function SolarHero({
   const orrery = useOrrery(stageRef, mapRef, { positions, orbits, trueness, isPlaying });
 
   return (
-    <div
-      data-bleed
-      data-live={orrery.isLive || undefined}
-      className="dark group/orrery relative scheme-dark print:scheme-light -mt-8 pt-8 pb-10 text-foreground"
+    <DeepSpace
+      isLive={orrery.isLive}
+      backdrop={
+        <>
+          <div ref={stageRef} style={MASK} className="absolute inset-0" />
+          {/* 寬螢幕的文字在左邊，那裡的星空要暗一點才好讀 */}
+          <div
+            aria-hidden
+            className="absolute inset-0 hidden bg-linear-to-r from-background/70 from-25% to-transparent to-50% lg:block"
+          />
+        </>
+      }
+      className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto]"
     >
-      {/* 比內容寬，超出的部分由外層裁掉 */}
-      <div className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 bg-background print:hidden">
-        <div ref={stageRef} style={MASK} className="absolute inset-0" />
-        {/* 寬螢幕的文字在左邊，那裡的星空要暗一點才好讀 */}
-        <div
-          aria-hidden
-          className="absolute inset-0 hidden bg-linear-to-r from-background/70 from-25% to-transparent to-50% lg:block"
+      <div className="space-y-3 lg:pt-8">{children}</div>
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <SolarMapFigure
+          day={day}
+          positions={positions}
+          orbits={orbits}
+          trueness={trueness}
+          scale={scale}
+          onScaleChange={setScale}
+          mapRef={mapRef}
+          isPlaying={isPlaying}
+          orrery={orrery}
         />
       </div>
-      <div className="relative grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto]">
-        <div className="space-y-3 lg:pt-8">{children}</div>
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <SolarMapFigure
-            day={day}
-            positions={positions}
-            orbits={orbits}
-            trueness={trueness}
-            scale={scale}
-            onScaleChange={setScale}
-            mapRef={mapRef}
-            isPlaying={isPlaying}
-            orrery={orrery}
-          />
-        </div>
-        <DateControls selection={selection} />
-        <div className="lg:col-start-2 lg:-mt-5">
-          <SolarMapNotes scale={scale}>
-            <p
-              data-md-skip
-              className={cn(
-                !orrery.isUnavailable && "not-effects:hidden",
-                !orrery.isLive && "invisible",
-              )}
-            >
-              {t("orrery.hint")}
-            </p>
-          </SolarMapNotes>
-        </div>
+      <DateControls selection={selection} />
+      <div className="lg:col-start-2 lg:-mt-5">
+        <SolarMapNotes scale={scale}>
+          <p
+            data-md-skip
+            className={cn(
+              !orrery.isUnavailable && "not-effects:hidden",
+              !orrery.isLive && "invisible",
+            )}
+          >
+            {t("orrery.hint")}
+          </p>
+        </SolarMapNotes>
       </div>
-    </div>
+    </DeepSpace>
   );
 }

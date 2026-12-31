@@ -72,7 +72,7 @@ export function SolarMap({
       aria-describedby={descriptionId}
       className="block w-full overflow-visible @min-[32.5rem]:p-[2.4%]"
     >
-      <g className="effects:transition-opacity effects:duration-700 group-data-live/orrery:opacity-0 print:opacity-100! print:transition-none!">
+      <g className="effects:transition-opacity effects:duration-700 group-data-live/space:opacity-0 print:opacity-100! print:transition-none!">
         <FlatMap positions={positions} orbits={orbits} nearest={nearest} trueness={trueness} />
       </g>
       {pose && !isCloseUp && pose.distance > MIN_LABEL_DISTANCE && (
@@ -395,7 +395,7 @@ function MapLabels({
         textAnchor="middle"
         strokeWidth={fontSize / 3}
         strokeLinejoin="round"
-        className="fill-foreground stroke-sky [paint-order:stroke] group-data-live/orrery:[stroke-opacity:0.5]"
+        className="fill-foreground stroke-sky [paint-order:stroke] group-data-live/space:[stroke-opacity:0.5]"
       >
         {labels.map(({ id, text, x, y }) => (
           <text

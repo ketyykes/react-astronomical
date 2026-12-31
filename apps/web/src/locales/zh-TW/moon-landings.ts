@@ -6,7 +6,6 @@ export default {
   },
   name: "月球登陸地點",
   title: "月球登陸地點",
-  link: "看每一次登陸月球的地點",
   answer:
     "截至 {{date}}，共有 {{count}} 次任務在月球上軟著陸，其中 {{crewed}} 次載人，{{tipped}} 次著陸後傾倒。最近一次是 {{latestDate}}的{{latest}}。",
   scope: "軟著陸是指減速後才接觸地面，直接撞上月面的任務不列入。",

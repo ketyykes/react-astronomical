@@ -16,6 +16,7 @@ import { isSelectableDate } from "@/lib/calendar-date";
 import { type City, resolveCity } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 
+import { getMoonMonthViews } from "./moon-month.server";
 import { getMoonSurface } from "./moon-surface.server";
 
 const UPCOMING_QUARTERS = 8;
@@ -67,6 +68,8 @@ export function getMoonPage(now: Date, params: URLSearchParams) {
       night.visibility.kind === "none"
         ? null
         : getMoonSurface(new Date(getEvening(date, createDayStart(city))), night.phaseAngle),
+    // 從這一天起一個月，每天晚上的月面
+    views: getMoonMonthViews(date, city),
     // 看的不是今晚時為 null
     current: isTonight ? getMoonNow(now, city) : null,
     // 今晚或選的那一天以後的下一次滿月與新月

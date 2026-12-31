@@ -8,6 +8,7 @@ export default {
   },
   name: "月相",
   sky: "看這一晚的星空",
+  landings: "看每一次登陸月球的地點",
   title: { tonight: "{{city}}<wbr/>今晚的月亮", other: "{{city}}<wbr/>{{date}}<wbr/>的月亮" },
   controls: {
     label: "選擇日期",
@@ -65,6 +66,16 @@ export default {
   disc: {
     label: "{{city}}看到的月面：{{phase}}，照亮 {{percent}}%",
     southern: "這是南半球看到的方向，和北半球相比，上下左右都相反。",
+  },
+  // 即時的月面：播放從那天起的一個月
+  month: {
+    title: "接下來一個月的月亮",
+    slider: "看哪一晚",
+    play: "播放一個月",
+    pause: "暫停",
+    night: "{{date}}晚上 9 點，照亮 {{percent}}%",
+    open: "看這一天的月亮",
+    hint: "明暗界線、輕微的擺動與遠近造成的大小變化都依時刻計算。月亮升起和落下時會歪向一邊，這裡固定不轉；暗面的微光調亮了，光暈是示意。",
   },
   facts: {
     illumination: "照亮比例",
@@ -200,6 +211,8 @@ export default {
       "朔弦望的時刻由 <engine>Astronomy Engine</engine> 算出；每天的月相、月出與月落用 Jean Meeus《Astronomical Algorithms》的公式計算。2027 年的朔弦望和<almanac>臺北市立天文科學教育館的天文年鑑</almanac>完全相同，台北的月出與月落相差不超過 1 分鐘。",
     lunar:
       "農曆依照<hko>香港天文台的公曆與農曆日期對照表</hko>，1901 到 2100 年每一天都核對過，全世界的城市都使用同一份農曆。",
+    surface:
+      "即時的月面用 <kit>NASA 科學視覺化工作室的月球貼圖</kit>繪製：影像由月球勘測軌道衛星的廣角相機拍攝，坑洞的明暗與影子依同一顆衛星的雷射高度計資料計算。",
     limits:
       "月出與月落以月亮的上緣碰到平坦的地平線為準；有山或大樓時，會晚一點升起、早一點落下。這裡沒有算進天氣，雲多不多可以看<stargazing>觀星天氣</stargazing>。",
   },

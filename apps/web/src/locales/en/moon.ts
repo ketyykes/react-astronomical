@@ -9,6 +9,7 @@ export default {
   },
   name: "Moon phases",
   sky: "See the sky on this night",
+  landings: "See where every Moon landing came down",
   title: {
     tonight: "Tonight's Moon <wbr/>over {{city}}",
     other: "The Moon over {{city}} <wbr/>on {{date}}",
@@ -65,6 +66,15 @@ export default {
     label: "The Moon as seen from {{city}}: {{phase}}, {{percent}}% lit",
     southern:
       "Shown as it looks from the Southern Hemisphere, upside down compared with the northern view.",
+  },
+  month: {
+    title: "The Moon over the coming month",
+    slider: "Choose a night",
+    play: "Play a month",
+    pause: "Pause",
+    night: "{{date}}, 9 p.m., {{percent}}% lit",
+    open: "See the Moon on this date",
+    hint: "The line between light and dark, the slight wobble and the change in size with distance are calculated for each moment. The Moon tilts as it rises and sets, but not in this picture. The faint light on the dark side is brightened, and the glow is for illustration.",
   },
   facts: {
     illumination: "Illuminated",
@@ -203,6 +213,8 @@ export default {
       "The times of new, full and quarter moons come from <engine>Astronomy Engine</engine>. Daily phases, moonrise and moonset use the formulas in Jean Meeus's Astronomical Algorithms. For 2027 the phase times are identical to the <almanac>almanac of the Taipei Astronomical Museum</almanac>, and moonrise and moonset in Taipei match it to within 1 minute.",
     lunar:
       "Lunar dates follow the <hko>Hong Kong Observatory's calendar conversion tables</hko>, checked for every day from 1901 to 2100. The same lunar calendar applies in every city.",
+    surface:
+      "The live Moon is drawn with <kit>maps from NASA's Scientific Visualization Studio</kit>. The image comes from the Lunar Reconnaissance Orbiter's wide-angle camera, and the shading and shadows of the craters are calculated from the same spacecraft's laser altimeter data.",
     limits:
       "Moonrise and moonset are when the top edge of the Moon touches a flat horizon. Behind hills or buildings it appears later and disappears earlier. Weather is not included, so check the <stargazing>stargazing forecast</stargazing> for clouds.",
   },

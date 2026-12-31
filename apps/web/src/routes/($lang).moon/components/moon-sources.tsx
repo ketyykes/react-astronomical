@@ -16,6 +16,7 @@ export function MoonSources() {
     engine: <SourceLink href={sources.engine} />,
     almanac: <SourceLink href={sources.almanac} />,
     hko: <SourceLink href={sources.hko} />,
+    kit: <SourceLink href="https://svs.gsfc.nasa.gov/4720" />,
     stargazing: (
       <Link
         to={getCityPath("/stargazing")}
@@ -27,7 +28,7 @@ export function MoonSources() {
   return (
     <ContentSection title={t("sources.title")}>
       <div className="max-w-prose space-y-3 leading-relaxed text-pretty">
-        {(["engine", "lunar", "limits"] as const).map((key) => (
+        {(["engine", "lunar", "surface", "limits"] as const).map((key) => (
           <p key={key}>
             <Trans t={t} i18nKey={`sources.${key}`} components={components} />
           </p>
