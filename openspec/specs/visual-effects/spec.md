@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change open-well-sky. Update Purpose after archive.
+定義全站動態特效的開關、自動改用靜態畫面的條件，以及沒有特效時仍要完整的內容，讓每一頁的即時畫面都遵守同一套規則。
 
 ## Requirements
 
