@@ -22,6 +22,6 @@
 
 ## Impact
 
-- 新增 `src/assets/mars/`：整顆的地形 130 KB；五個地方各約 300 至 700 KB，按下時才下載。不新增套件。
-- 取代 `public/mars.webp`（29 KB → 65 KB）。
+- 新增 `src/assets/mars/`：整顆的地形 103 KB；五個地方各約 200 至 580 KB，按下時才下載。不新增套件。
+- 取代 `public/mars.webp`（大小不變，480 → 720 像素）。
 - 太陽直射點的計算抽出共用的 `getFacingPoint`。

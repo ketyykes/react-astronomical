@@ -1,5 +1,5 @@
 // 重新產生火星頁的靜態圖 public/mars.webp：水手號峽谷那一面，和即時畫面一開始的鏡頭相同
-// 需要 ImageMagick 的 convert（含 WebP 支援），影像取自 public/globe/mars.webp：
+// 需要 ImageMagick 的 convert（含 WebP 支援）與 ffmpeg（含 libwebp），影像取自 public/globe/mars.webp：
 // node apps/web/scripts/generate-mars-photo.ts
 import { execFileSync } from "node:child_process";
 import { statSync } from "node:fs";
@@ -13,7 +13,7 @@ const { module } = await runnerImport<typeof import("@/routes/($lang).mars/live-
 );
 const { getCamera, getFocalLength, PHOTO_POSE } = module;
 
-const SIZE = 960;
+const SIZE = 720;
 const SOURCE = { width: 2048, height: 1024 };
 const source = fileURLToPath(new URL("../public/globe/mars.webp", import.meta.url));
 const output = fileURLToPath(new URL("../public/mars.webp", import.meta.url));
@@ -72,20 +72,17 @@ for (let row = 0; row < SIZE; row++) {
   }
 }
 
-execFileSync(
-  "convert",
-  [
-    "-size",
-    `${SIZE}x${SIZE}`,
-    "-depth",
-    "8",
-    "rgba:-",
-    "-quality",
-    "70",
-    "-define",
-    "webp:method=6",
-    output,
-  ],
-  { input: pixels },
-);
+const input = [
+  "-f",
+  "rawvideo",
+  "-pixel_format",
+  "rgba",
+  "-video_size",
+  `${SIZE}x${SIZE}`,
+  "-i",
+  "-",
+];
+// 手機上是最大的一張圖，壓小一點才不會拖慢頁面
+const options = ["-quality", "45", "-compression_level", "6"];
+execFileSync("ffmpeg", ["-v", "error", "-y", ...input, ...options, output], { input: pixels });
 console.log(`mars.webp　${Math.round(statSync(output).size / 1024)} KB`);

@@ -45,8 +45,10 @@ export function MarsHero({ disc, children }: { disc: MarsDisc; children: ReactNo
             <img
               src="/mars.webp"
               alt={t("photo.alt")}
-              width={960}
-              height={960}
+              width={720}
+              height={720}
+              // 文字答案先出現，不等圖片解碼
+              decoding="async"
               className="size-full group-data-live/space:opacity-0 group-data-live/space:transition-opacity group-data-live/space:duration-700 print:opacity-100!"
             />
           </div>
