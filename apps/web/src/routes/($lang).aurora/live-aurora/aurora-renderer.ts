@@ -1,11 +1,12 @@
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
-import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
-import { type GeoPoint, getAxes } from "@/lib/webgl/globe-view";
+import { getSkyAxes } from "@/lib/live-sky/sky-axes";
+import { getViewAxes, type ViewDirection } from "@/lib/live-sky/view-direction";
+import type { GeoPoint } from "@/lib/webgl/globe-view";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
-import { type AuroraBand, getViewAxes, type ViewDirection } from "./aurora-scene";
+import type { AuroraBand } from "./aurora-scene";
 import { AURORA_FRAGMENT, SCENE_FRAGMENT, SCREEN_VERTEX } from "./aurora-shaders";
 
 // 極光很柔和，用較低的解析度畫再放大；每個 CSS 像素畫幾個點
@@ -107,18 +108,8 @@ export async function createAuroraRenderer(
       const focal = viewHeight * FOCAL;
       const axes = getViewAxes(view);
 
-      // 東、北、天頂換成星空的座標：經度加上恆星時就是赤經
-      const local = getAxes({
-        latitude: place.latitude,
-        longitude: place.longitude + getSiderealAngle(time),
-      });
-      const basis = [local.right, local.up, local.toward];
       drawSky({
-        axes: axes.flatMap((vector) =>
-          [0, 1, 2].map((axis) =>
-            vector.reduce((sum, value, index) => sum + value * basis[index][axis], 0),
-          ),
-        ),
+        axes: getSkyAxes(view, place, time),
         center: middle,
         unit,
         focal,

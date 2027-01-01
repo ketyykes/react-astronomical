@@ -1,0 +1,46 @@
+import { expect, test } from "vite-plus/test";
+
+import { getMilkyWayNights, YEAR_NIGHTS } from "@/lib/astronomy/milky-way";
+import { CITIES, resolveCity } from "@/lib/cities";
+
+import { getHorizon, getShownSky, getStartView, placeDirection } from "./milky-way-scene";
+
+const getNights = (city: string) => getMilkyWayNights("2027-01-01", YEAR_NIGHTS, resolveCity(city));
+
+test("hidden_nights_show_the_next_visible_night", () => {
+  const nights = getNights("taipei");
+  const next = nights.findIndex(({ best }) => best);
+  // 1 月 1 日看不到，改畫之後最近的一晚
+  expect(nights[0].best).toBeNull();
+  expect(getShownSky(nights, 0).date).toBe(nights[next].date);
+
+  const july = nights.findIndex(({ date }) => date === "2027-07-02");
+  const { best } = nights[july];
+  expect(getShownSky(nights, july)).toEqual({
+    date: "2027-07-02",
+    time: best!.time,
+    core: { altitude: best!.altitude, azimuth: best!.azimuth },
+  });
+});
+
+test("core_starts_inside_the_picture_above_the_ground", () => {
+  for (const city of CITIES) {
+    const nights = getNights(city.id);
+    for (let index = 0; index < nights.length; index += 20) {
+      const shown = getShownSky(nights, index);
+      const view = getStartView(shown, city.latitude);
+      if (!shown.core) continue;
+      const place = placeDirection(view, shown.core)!;
+      expect(Math.abs(place.x), city.id).toBeLessThan(0.01);
+      expect(Math.abs(place.y), city.id).toBeLessThan(32);
+      expect(place.y, city.id).toBeLessThan(getHorizon(view));
+    }
+  }
+});
+
+test("turning_right_moves_the_core_left", () => {
+  const core = { azimuth: 180, altitude: 30 };
+  expect(placeDirection({ azimuth: 190, altitude: 30 }, core)!.x).toBeLessThan(-10);
+  expect(placeDirection({ azimuth: 180, altitude: 40 }, core)!.y).toBeGreaterThan(10);
+  expect(placeDirection({ azimuth: 0, altitude: 30 }, core)).toBeNull();
+});

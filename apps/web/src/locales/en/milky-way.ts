@@ -35,6 +35,17 @@ export default {
     sun: "the center is too close to the Sun’s direction, so it isn’t high enough once the sky is dark",
     moon: "the moonlight is too bright",
   },
+  sky: {
+    title: "Where the Milky Way is when you look up",
+    core: "Galactic center",
+    label: "The Milky Way from the chosen city. Drag or use the arrow keys to look around",
+    still:
+      "Looking south from Taipei on an early July night, when the galactic center is at its highest.",
+    live: "Looking {{direction}} from {{city}} at {{time}} on {{date}}, when the galactic center is at its highest for that night. Drag to look around, or pick another night in the chart below. For nights when the galactic center stays too low, this shows the next night it can be seen.",
+    liveLow:
+      "Looking {{direction}} from {{city}} at {{time}} on {{date}}. The galactic center stays low here all year, so what you see is the rest of the Milky Way. Drag to look around.",
+    note: "The positions of the stars, the Milky Way, and the horizon are calculated. The Milky Way is <map>a NASA image built from star catalogs</map>; it is brighter than what your eyes see, and it has color. The hills are made up, and the Moon, planets, and light pollution are not shown.",
+  },
   chart: {
     title: "When to look, every night for 12 months",
     label:

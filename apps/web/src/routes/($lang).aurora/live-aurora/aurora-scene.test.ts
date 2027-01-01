@@ -2,15 +2,9 @@ import { expect, test } from "vite-plus/test";
 
 import { AURORA_PLACES, resolveAuroraPlace } from "@/lib/aurora/places";
 import { getReach } from "@/lib/aurora/reach";
+import { getDirectionName, getViewAxes, turnHead } from "@/lib/live-sky/view-direction";
 
-import {
-  getAuroraBand,
-  getDirectionName,
-  getElevation,
-  getStartView,
-  getViewAxes,
-  turnHead,
-} from "./aurora-scene";
+import { getAuroraBand, getElevation, getStartView } from "./aurora-scene";
 
 const yellowknife = resolveAuroraPlace("yellowknife");
 const hobart = resolveAuroraPlace("hobart");

@@ -33,8 +33,8 @@ void main() {
   color = vec4(pow(light, vec3(1.0 / 2.2)), 1.0);
 }`;
 
-// 銀河很模糊，先畫在較小的圖上再放大，才不必每個像素都換算方向；小圖每色 10 位元，放大時加的雜訊才有作用
-const BACKDROP_SHRINK = 4;
+// 銀河很模糊，先畫在較小的圖上再放大，才不必每個像素都換算方向；銀河是主角的頁面另外指定；小圖每色 10 位元，放大時加的雜訊才有作用
+const DEFAULT_SHRINK = 4;
 
 const COPY_VERTEX = `#version 300 es
 out vec2 vPosition;
@@ -109,7 +109,11 @@ export interface DeepSkyView {
 }
 
 /** 太空頁面的背景：真實的恆星與銀河。先等 programs 編譯完再呼叫 setUp */
-export function createDeepSky(gl: WebGL2RenderingContext, { stars, milkyWay }: SkyAssets) {
+export function createDeepSky(
+  gl: WebGL2RenderingContext,
+  { stars, milkyWay }: SkyAssets,
+  shrink = DEFAULT_SHRINK,
+) {
   const backdropProgram = createProgram(gl, BACKDROP_VERTEX, BACKDROP_FRAGMENT);
   const copyProgram = createProgram(gl, COPY_VERTEX, COPY_FRAGMENT);
   const starProgram = createProgram(gl, STAR_VERTEX, STAR_FRAGMENT);
@@ -152,8 +156,8 @@ export function createDeepSky(gl: WebGL2RenderingContext, { stars, milkyWay }: S
           gl.uniform1f(uFocal, focal);
         }
         const { drawingBufferWidth, drawingBufferHeight } = gl;
-        const width = Math.ceil(drawingBufferWidth / ratio / BACKDROP_SHRINK);
-        const height = Math.ceil(drawingBufferHeight / ratio / BACKDROP_SHRINK);
+        const width = Math.ceil(drawingBufferWidth / ratio / shrink);
+        const height = Math.ceil(drawingBufferHeight / ratio / shrink);
         gl.activeTexture(gl.TEXTURE0);
         if (size !== `${width}x${height}`) {
           size = `${width}x${height}`;

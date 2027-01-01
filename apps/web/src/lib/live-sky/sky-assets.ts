@@ -22,7 +22,7 @@ let pendingAssets: Promise<SkyAssets> | null = null;
 
 /** 下載恆星與銀河；失敗時下次再試 */
 export function loadSkyAssets(): Promise<SkyAssets> {
-  pendingAssets ??= Promise.all([loadStars(), loadMilkyWay()]).then(
+  pendingAssets ??= Promise.all([loadStars(), loadMilkyWay(milkyWayUrl)]).then(
     ([stars, milkyWay]) => ({ stars, milkyWay }),
     (error: unknown) => {
       pendingAssets = null;
@@ -32,14 +32,14 @@ export function loadSkyAssets(): Promise<SkyAssets> {
   return pendingAssets;
 }
 
-async function loadStars() {
+export async function loadStars() {
   const response = await fetch(starsUrl);
   if (!response.ok) throw new Error(`恆星資料回傳 ${response.status}`);
   return decodeStars(await response.arrayBuffer());
 }
 
-async function loadMilkyWay() {
-  const response = await fetch(milkyWayUrl);
+export async function loadMilkyWay(url: string) {
+  const response = await fetch(url);
   if (!response.ok) throw new Error(`銀河的圖回傳 ${response.status}`);
   // 解碼不佔用主執行緒
   return createImageBitmap(await response.blob());
