@@ -26,11 +26,12 @@ import { MarsAnswer } from "./components/mars-answer";
 import { MarsCalculator } from "./components/mars-calculator";
 import { MarsClock } from "./components/mars-clock";
 import { MarsFaq } from "./components/mars-faq";
+import { MarsHero } from "./components/mars-hero";
 import { MarsNow } from "./components/mars-now";
-import { MarsPhoto } from "./components/mars-photo";
 import { MarsSources } from "./components/mars-sources";
 import { OppositionTable } from "./components/opposition-table";
 import { OrbitExplorer } from "./components/orbit-explorer";
+import { getMarsDisc } from "./mars-disc.server";
 import { getMarsNights, getMarsViewing } from "./mars-viewing.server";
 
 const DAY = 86_400_000;
@@ -58,6 +59,7 @@ export function loader({ url }: Route.LoaderArgs) {
     city,
     status,
     now,
+    disc: getMarsDisc(now),
     viewing: getMarsViewing(now, status, oppositions[0], nights.tonight.planet.isVisible),
     nights,
     oppositions,
@@ -93,23 +95,20 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Mars({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["mars", "sky", "common"]);
-  const { city, status, viewing, nights, oppositions, recentWindow, launchWindows, orbit } =
+  const { city, status, disc, viewing, nights, oppositions, recentWindow, launchWindows, orbit } =
     loaderData;
   const [nextOpposition] = oppositions;
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="space-y-10 lg:pt-8">
-        <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
-          <div className="space-y-6">
-            <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
-              {t("title")}
-            </h1>
-            <CityPicker cityId={city.id} />
-          </div>
+      <div className="space-y-10">
+        <MarsHero disc={disc}>
+          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+            {t("title")}
+          </h1>
+          <CityPicker cityId={city.id} />
           <MarsAnswer status={status} nextOpposition={nextOpposition} />
-          <MarsPhoto />
-        </div>
+        </MarsHero>
         <DistanceScale status={status} nextOpposition={nextOpposition} />
       </div>
       <MarsNow

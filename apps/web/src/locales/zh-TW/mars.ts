@@ -40,7 +40,61 @@ export default {
   photo: {
     alt: "整顆火星：橘紅色的地面、北極的白色極冠，中間偏下一道長長的水手號峽谷",
     caption:
-      "由維京號拍的照片拼成，顏色對比經過加強。白色是北極的極冠，下方的長痕是水手號峽谷。影像：<nasa>NASA/JPL/USGS</nasa>",
+      "由維京號拍的照片拼成，顏色對比經過加強。這是水手號峽谷那一面，白色是北極的極冠。影像：<usgs>USGS</usgs>",
+  },
+  // 從地球看過去的那一面，地名是最靠近正中央的
+  disc: {
+    facing: "此刻轉向地球的是{{region}}附近，從地球看過去有 {{percent}}% 照得到陽光。",
+    regions: {
+      syrtis: "大瑟提斯高原",
+      arabia: "阿拉伯高地",
+      chryse: "克里斯平原",
+      valles: "水手號峽谷",
+      tharsis: "塔爾西斯的三座大火山",
+      olympus: "奧林帕斯山",
+      amazonis: "亞馬遜平原",
+      elysium: "埃律西翁平原",
+      gale: "蓋爾坑",
+      isidis: "伊希斯平原",
+      tyrrhena: "第勒納高地",
+      hellas: "希臘盆地",
+      noachis: "諾亞高地",
+      sirenum: "塞壬高地",
+      cimmeria: "辛梅里亞高地",
+      utopia: "烏托邦平原",
+    },
+  },
+  live: {
+    label: "立體火星，可以用方向鍵轉動",
+    labelNear: "立體火星，可以用方向鍵繞著這個地方看",
+    return: "回到整顆火星",
+    caption:
+      "一開始是此刻轉向地球的那一面，北方朝上，陽光依太陽的位置，起伏的明暗放大 3 倍。拖曳可以轉動，點地名可以飛過去。大氣的光是示意。",
+    captionNear:
+      "地形依測量到的高度畫出，高度放大 3 倍，陽光改成斜照，起伏才看得清楚。拖曳可以繞著看。大氣的光是示意。",
+  },
+  places: {
+    label: "火星上的五個地方",
+    olympus: {
+      name: "奧林帕斯山",
+      fact: "太陽系最高的火山，山頂比火星的平均高度高 21 公里，寬約 600 公里。",
+    },
+    valles: {
+      name: "水手號峽谷",
+      fact: "太陽系最大的峽谷，長約 3,900 公里。",
+    },
+    gale: {
+      name: "蓋爾坑",
+      fact: "直徑約 154 公里的撞擊坑，中央是夏普山。好奇號 2012 年降落在這裡。",
+    },
+    hellas: {
+      name: "希臘盆地",
+      fact: "寬約 2,300 公里的撞擊盆地。火星最低的地方在這裡，比平均高度低 8 公里。",
+    },
+    northCap: {
+      name: "北極冠",
+      fact: "寬約 1,000 公里，主要是水結成的冰，冬天還會再蓋上一層乾冰。",
+    },
   },
   scale: {
     label:
@@ -194,6 +248,8 @@ export default {
     title: "資料來源",
     positions:
       "火星的距離、亮度、視直徑、火星衝的日期與軌道圖，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
+    surface:
+      "火星的影像是<viking>用維京號的照片拼成的地圖</viking>，高度是<mola>雷射高度計的測量</mola>，地名與大小依 <names>USGS 的行星地名表</names>。峽谷的長度依 <valles>NASA</valles>，希臘盆地的寬度依<hellas>歐洲太空總署</hellas>，極冠的寬度依<cap>亞利桑那州立大學</cap>。",
     windows:
       "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>；2026 到 2045 年更精確的出發日期，可對照 <handbook>NASA 的地球到火星任務設計手冊</handbook>。",
   },
