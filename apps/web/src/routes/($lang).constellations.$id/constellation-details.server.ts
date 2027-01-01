@@ -17,6 +17,8 @@ import { CITIES, type City, type CityId } from "@/lib/cities";
 import { getLocalDate } from "@/lib/format-time";
 import { getProperName, getStarName } from "@/locales/star-names.server";
 
+import { getConstellationDepth } from "./constellation-depth.server";
+
 const MAX_ELSEWHERE_CITIES = 4;
 // 名稱離圓心比這個近時，算不出有意義的方向（圖的半徑為 100）
 const CENTER_RADIUS = 15;
@@ -120,6 +122,10 @@ export function getConstellationDetails(
     }),
     elsewhere: status === "visible" ? [] : getElsewhere(visibleLatitudes),
     nightStart: getNightStart(now, city),
+    depth: getConstellationDepth(
+      constellation,
+      stars.map((star) => getProperName(star, locale) ?? star.designation),
+    ),
     // 城市當地的月份（1–12）
     currentMonth: Number(getLocalDate(now, city.timeZone).slice(5, 7)),
     chart,

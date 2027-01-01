@@ -21,6 +21,7 @@ import "@/locales/texts/solar-system";
 import type { Route } from "./+types/route";
 import { ConstellationAnswer } from "./components/constellation-answer";
 import { ConstellationChart } from "./components/constellation-chart";
+import { ConstellationDepth } from "./components/constellation-depth";
 import { ConstellationFactList } from "./components/constellation-fact-list";
 import { FindingGuide } from "./components/finding-guide";
 import { NotableObjects } from "./components/notable-objects";
@@ -99,6 +100,7 @@ export default function ConstellationDetail({ loaderData }: Route.ComponentProps
       </div>
       <FindingGuide details={details} />
       <StarTable details={details} />
+      <ConstellationDepth key={details.id} details={details} />
       <NotableObjects id={details.id} />
       <ConstellationFactList details={details} />
       <RelatedLinks id={details.id} city={city} />

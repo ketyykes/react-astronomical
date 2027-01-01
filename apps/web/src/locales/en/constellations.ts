@@ -243,12 +243,28 @@ export default {
       names: "",
       betelgeuse:
         "The table uses the HYG catalog. The distance to Betelgeuse is not settled, and recent studies put it farther away, from <near>about 550</near> to <far>about 720 light-years</far>.",
-      unknown: "Stars marked “—” are too far away for a reliable distance.",
+      unknown: "Stars marked “—” have no reliable distance, mostly because they are too far away.",
       name: "Name",
       designation: "Label",
       magnitude: "Magnitude",
       distance: "Distance",
       lightYears: "{{distance}} ly",
+    },
+    depth: {
+      title: "What does {{name}} look like from the side?",
+      answer:
+        "Of the bright stars above, {{near}} is the closest to us at {{nearDistance}}, and {{far}} is the farthest at {{farDistance}}. Leave Earth, and the shape they make in our sky changes.",
+      answerReliable:
+        "Of the bright stars above with a reliable distance, {{near}} is the closest to us at {{nearDistance}}, and {{far}} is the farthest at {{farDistance}}. Leave Earth, and the shape they make in our sky changes.",
+      note: "The thin lines from Earth are our lines of sight, and the arcs mark the distance from Earth. The farther the star, the less certain its distance. Star size shows how bright each star looks from Earth, not its real size.",
+      beyond:
+        "Hollow stars have no reliable distance. Most are more than 980 light-years away, so they are all drawn at 980 light-years.",
+      figure:
+        "Diagram of {{name}} seen from the side, described in the text above and the table of bright stars.",
+      label: "{{name}} in 3D. Drag or use the arrow keys to look around it",
+      earth: "Earth",
+      ring: "{{distance}} ly",
+      views: { earth: "From Earth", side: "From the side" },
     },
     facts: {
       title: "Key facts",
