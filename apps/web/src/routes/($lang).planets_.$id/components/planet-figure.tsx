@@ -10,10 +10,12 @@ import type resources from "@/locales";
 
 import { JUPITER_FIELD_RADII } from "../jupiter-field";
 import type { Figure } from "../planet-details.server";
+import type { LivePlanetId } from "../use-live-planet";
 import { FinderDrawing } from "./finder-drawing";
-import { JupiterDrawing } from "./jupiter-drawing";
-import { getFieldArcsec, PhaseDrawing } from "./phase-drawing";
-import { SaturnDrawing } from "./saturn-drawing";
+import { JUPITER_RADIUS, JupiterDrawing } from "./jupiter-drawing";
+import { LiveEyepiece } from "./live-eyepiece";
+import { getFieldArcsec, getPhaseRadius, PhaseDrawing } from "./phase-drawing";
+import { SATURN_RADIUS, SaturnDrawing } from "./saturn-drawing";
 
 type FigureText = TFunction<["planet-pages", "planets", "sky"]>;
 type ConstellationKey = keyof (typeof resources)["zh-TW"]["planets"]["constellations"];
@@ -60,28 +62,51 @@ export function PlanetFigure({
     return t("figure.scale.disc", { arcsec: getFieldArcsec(id as "mercury" | "venus") });
   }
 
+  const chart = (
+    <svg
+      viewBox="-102 -102 204 204"
+      role="img"
+      aria-label={t("figure.label", { ...values, title })}
+      className="block w-full"
+    >
+      {isFinder && <circle r="100" className="fill-sky" />}
+      {renderDrawing()}
+      {isFinder && (
+        <circle r="100" vectorEffect="non-scaling-stroke" className="fill-none stroke-foreground" />
+      )}
+    </svg>
+  );
+
+  const description = (
+    <figcaption className="mt-4 space-y-2 text-pretty tabular-nums">
+      <p className="leading-relaxed">
+        <strong>{title}</strong>
+        {locale === "en" ? ". " : "："}
+        {getFigureText(t, id, figure, locale)}
+      </p>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {caption.join(locale === "en" ? " " : "")}
+      </p>
+    </figcaption>
+  );
+
   return (
     <figure className="@container mx-auto w-full max-w-140">
-      <svg
-        viewBox="-102 -102 204 204"
-        role="img"
-        aria-label={t("figure.label", { ...values, title })}
-        className="block w-full"
-      >
-        <circle r="100" className="fill-sky" />
-        {renderDrawing()}
-        <circle r="100" vectorEffect="non-scaling-stroke" className="fill-none stroke-foreground" />
-      </svg>
-      <figcaption className="mt-4 space-y-2 text-pretty tabular-nums">
-        <p className="leading-relaxed">
-          <strong>{title}</strong>
-          {locale === "en" ? ". " : "："}
-          {getFigureText(t, id, figure, locale)}
-        </p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {caption.join(locale === "en" ? " " : "")}
-        </p>
-      </figcaption>
+      {isFinder ? (
+        <>
+          {chart}
+          {description}
+        </>
+      ) : (
+        <LiveEyepiece
+          id={id as LivePlanetId}
+          figure={figure}
+          radius={getBodyRadius(id as LivePlanetId, figure)}
+          caption={description}
+        >
+          {chart}
+        </LiveEyepiece>
+      )}
     </figure>
   );
 
@@ -91,6 +116,13 @@ export function PlanetFigure({
     if (id === "saturn") return <SaturnDrawing figure={figure} />;
     return <PhaseDrawing id={id as "mercury" | "venus"} figure={figure} />;
   }
+}
+
+/** 圖上的赤道半徑 */
+function getBodyRadius(id: LivePlanetId, { diameter }: Figure): number {
+  if (id === "jupiter") return JUPITER_RADIUS;
+  if (id === "saturn") return SATURN_RADIUS;
+  return getPhaseRadius(id, diameter);
 }
 
 /** 圖的內容，看不到圖的人也讀得到 */

@@ -151,3 +151,22 @@ test("bright_side_faces_the_sun", () => {
     }
   }
 });
+
+test("facing_longitude_matches_horizons", () => {
+  // JPL Horizons（地心、ObsSub-LON，換成東經）：https://ssd.jpl.nasa.gov/horizons/
+  const expected = {
+    mercury: [360 - 297.189795, 360 - 52.317733, 360 - 108.32666],
+    venus: [100.10714, 177.707251, 292.985117],
+    jupiter: [360 - 240.778602, 360 - 161.709707, 360 - 96.250079],
+    saturn: [360 - 27.51959, 360 - 185.418254, 360 - 189.466017],
+  };
+  const times = ["2027-01-01T12:00Z", "2027-06-15T00:00Z", "2028-10-20T18:00Z"];
+  for (const [id, longitudes] of Object.entries(expected)) {
+    for (const [index, time] of times.entries()) {
+      const view = getTelescopeView(id as keyof typeof expected, new Date(time), TAIPEI);
+      expect(getDifference(view.facingLongitude, longitudes[index]), `${id} ${time}`).toBeLessThan(
+        0.5,
+      );
+    }
+  }
+});
