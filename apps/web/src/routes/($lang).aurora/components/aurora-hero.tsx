@@ -74,15 +74,25 @@ export function AuroraHero({
           style={MASK}
           className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 lg:-top-8 lg:-bottom-10"
         >
-          <img
-            src={`/aurora/${PHOTOS[startReach]}.webp`}
-            alt=""
-            width={1600}
-            height={900}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover"
+          {/* 提早下載，圖和文字才會同時出現 */}
+          <link
+            rel="preload"
+            as="image"
+            href={`/aurora/${PHOTOS[startReach]}-small.webp`}
+            media="(width < 40rem)"
+            fetchPriority="high"
           />
+          <picture>
+            <source media="(width < 40rem)" srcSet={`/aurora/${PHOTOS[startReach]}-small.webp`} />
+            <img
+              src={`/aurora/${PHOTOS[startReach]}.webp`}
+              alt=""
+              width={1600}
+              height={900}
+              decoding="async"
+              className="absolute inset-0 size-full object-cover"
+            />
+          </picture>
         </div>
         {/* 寬螢幕的文字在左邊，那裡的天空要暗一點才好讀；位置依內容的寬度，不隨螢幕變寬 */}
         <div
