@@ -110,7 +110,7 @@ export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer {
 
       if (earth) {
         context.strokeStyle = MUTED;
-        context.globalAlpha = 0.42 * away;
+        context.globalAlpha = 0.5 * away;
         for (const { points } of rings) drawPath(points);
         // 從地球看出去的視線
         context.globalAlpha = 0.16 * away;

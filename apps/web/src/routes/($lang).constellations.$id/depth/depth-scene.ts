@@ -154,7 +154,7 @@ interface Label extends ScenePoint {
   kind: "name" | "ring";
 }
 
-/** 依重要性放上名稱，和前面的重疊或超出範圍的省略；x 是文字的左端，y 是中線 */
+/** 依重要性放上名稱，和前面的重疊、蓋住別顆星或超出範圍的省略；x 是文字的左端，y 是中線 */
 export function getLabels(
   figure: DepthFigure,
   view: DepthView,
@@ -169,10 +169,13 @@ export function getLabels(
   },
 ): Label[] {
   const placed: (Label & { width: number })[] = [];
+  const dots = view.earth && view.away > 0.5 ? [view.earth, ...view.stars] : view.stars;
   const add = (point: ScenePoint, text: string, kind: Label["kind"], gap: number) => {
     // 中文字的寬度等於字級，英文與數字大約六成
     const width =
       [...text].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 255 ? 1 : 0.6), 0) * fontSize;
+    // 幾乎在同一點的星不算
+    const others = dots.filter((dot) => Math.hypot(dot.x - point.x, dot.y - point.y) > 5);
     const isInside = Math.abs(point.x) < HALF_WIDTH && Math.abs(point.y) < HALF_HEIGHT;
     const isFree = (x: number, y: number) =>
       isInside &&
@@ -184,14 +187,18 @@ export function getLabels(
           Math.abs(other.y - y) > fontSize * 1.1 ||
           x > other.x + other.width + 2 ||
           x + width + 2 < other.x,
+      ) &&
+      others.every(
+        (dot) => Math.abs(dot.y - y) > fontSize * 0.55 || dot.x < x - 1 || dot.x > x + width + 1,
       );
-    // 依序試右邊、左邊、上面、下面
+    // 依序試右邊、左邊、上面、下面；地球常和附近的星疊在一起，先試下面
     const spots: [number, number][] = [
       [point.x + gap, point.y],
       [point.x - gap - width, point.y],
       [point.x - width / 2, point.y - gap - fontSize / 2],
       [point.x - width / 2, point.y + gap + fontSize / 2],
     ];
+    if (point === view.earth) spots.unshift(spots[3]);
     const spot = spots.find(([x, y]) => isFree(x, y));
     if (!spot) return false;
     placed.push({ x: spot[0], y: spot[1], text, kind, width });
