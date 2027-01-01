@@ -2,15 +2,11 @@ import { type RefObject, useRef, useState } from "react";
 
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import type { AuroraPlace } from "@/lib/aurora/places";
+import { getDirectionKey } from "@/lib/direction";
+import { turnHead, type ViewDirection } from "@/lib/live-sky/view-direction";
 
 import type { AuroraRenderer } from "./live-aurora/aurora-renderer";
-import {
-  getAuroraBand,
-  getDirectionName,
-  getStartView,
-  turnHead,
-  type ViewDirection,
-} from "./live-aurora/aurora-scene";
+import { getAuroraBand, getStartView } from "./live-aurora/aurora-scene";
 
 // 拉動 Kp 時，極光帶大約花多久移到新的位置
 const SETTLE_MS = 350;
@@ -65,7 +61,7 @@ export function useLiveAurora(
   return {
     isLive,
     isUnavailable,
-    direction: getDirectionName(view),
+    direction: getDirectionKey(view.azimuth),
     turn(yaw: number, pitch: number) {
       turnedRef.current = true;
       setView((current) => turnHead(current, yaw, pitch));

@@ -18,6 +18,7 @@ import type { Route } from "./+types/route";
 import { MilkyWayAnswer } from "./components/milky-way-answer";
 import { MilkyWayFaq } from "./components/milky-way-faq";
 import { MilkyWayGuide } from "./components/milky-way-guide";
+import { MilkyWaySky } from "./components/milky-way-sky";
 import { MilkyWaySources } from "./components/milky-way-sources";
 import { MonthList } from "./components/month-list";
 import { NightDetail } from "./components/night-detail";
@@ -123,6 +124,7 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
           {t("chart.rules")}
         </p>
       </section>
+      <MilkyWaySky nights={nights} index={selection.index} city={city} />
       <MonthList nights={nights} city={city} />
       <MilkyWayGuide isSouth={city.latitude < 0} />
       <MilkyWayFaq />

@@ -2,15 +2,10 @@ import { expect, test } from "vite-plus/test";
 
 import { AURORA_PLACES, resolveAuroraPlace } from "@/lib/aurora/places";
 import { getReach } from "@/lib/aurora/reach";
+import { getDirectionKey } from "@/lib/direction";
+import { getViewAxes, turnHead } from "@/lib/live-sky/view-direction";
 
-import {
-  getAuroraBand,
-  getDirectionName,
-  getElevation,
-  getStartView,
-  getViewAxes,
-  turnHead,
-} from "./aurora-scene";
+import { getAuroraBand, getElevation, getStartView } from "./aurora-scene";
 
 const yellowknife = resolveAuroraPlace("yellowknife");
 const hobart = resolveAuroraPlace("hobart");
@@ -58,8 +53,8 @@ test("higher_kp_moves_band_closer_and_brighter", () => {
 });
 
 test("view_starts_toward_the_pole", () => {
-  expect(getDirectionName(getStartView(yellowknife.latitude))).toBe("n");
-  expect(getDirectionName(getStartView(hobart.latitude))).toBe("s");
+  expect(getDirectionKey(getStartView(yellowknife.latitude).azimuth)).toBe("n");
+  expect(getDirectionKey(getStartView(hobart.latitude).azimuth)).toBe("s");
 
   const [right, up, back] = getViewAxes({ azimuth: 0, altitude: 0 });
   expect(right[0]).toBeCloseTo(1);
@@ -73,5 +68,5 @@ test("turning_wraps_around_and_stays_above_ground", () => {
   const view = turnHead({ azimuth: 350, altitude: 24 }, Math.PI / 6, -Math.PI);
   expect(view.azimuth).toBeCloseTo(20);
   expect(view.altitude).toBe(8);
-  expect(getDirectionName({ azimuth: 340, altitude: 20 })).toBe("n");
+  expect(getDirectionKey(340)).toBe("n");
 });
