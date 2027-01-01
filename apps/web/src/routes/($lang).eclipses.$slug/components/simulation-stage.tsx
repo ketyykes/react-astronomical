@@ -46,7 +46,7 @@ export function SimulationStage({
 
   return (
     <div
-      data-bleed
+      data-wide
       data-live={isLive || undefined}
       className="dark group/stage relative h-[min(100vw,30rem)] text-foreground sm:h-120 lg:h-144"
     >

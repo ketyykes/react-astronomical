@@ -113,8 +113,15 @@ export function EclipseSimulator({
 
   // 日冕只在太陽完全被遮住時才畫出來
   const hasTotality = type === "solar" && frames.some(({ coverage }) => coverage === 1);
-  let liveNote: "total" | "partial" | "lunar" = hasTotality ? "total" : "partial";
-  if (type === "lunar") liveNote = "lunar";
+  const hasStaticNote = type === "lunar" || hasTotality;
+  let liveNote: "total" | "partial" | "lunar" | "lunarPartial" | "penumbral" = hasTotality
+    ? "total"
+    : "partial";
+  if (type === "lunar") {
+    liveNote = "lunarPartial";
+    if (events.some(({ key }) => key === "totalBegin")) liveNote = "lunar";
+    if (events.some(({ key }) => key === "penumbralBegin")) liveNote = "penumbral";
+  }
 
   const time = formatTime(toWholeMinute(moment.time), locale, city.timeZone);
   const percent = moment.coverage === 0 ? 0 : getPercent(moment.coverage);
@@ -149,11 +156,18 @@ export function EclipseSimulator({
         })}
       />
       {/* 兩種說明疊在一起，換成即時畫面時版面不動 */}
-      <div className="grid max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground *:[grid-area:1/1]">
-        {(type === "lunar" || hasTotality) && (
-          <p className={cn(isLive && "invisible")}>{t(`detail.simulation.illustrative.${type}`)}</p>
+      <div
+        className={cn(
+          "grid max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground *:[grid-area:1/1]",
+          !hasStaticNote && "not-effects:hidden print:hidden",
         )}
-        <p data-md-skip className={cn(!isLive && "invisible")}>
+      >
+        {hasStaticNote && (
+          <p className={cn(isLive && "invisible print:visible")}>
+            {t(`detail.simulation.illustrative.${type}`)}
+          </p>
+        )}
+        <p data-md-skip className={cn("print:hidden", !isLive && "invisible")}>
           <Trans
             t={t}
             i18nKey={`detail.simulation.live.${liveNote}`}

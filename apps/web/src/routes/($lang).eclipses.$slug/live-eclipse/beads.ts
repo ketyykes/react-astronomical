@@ -17,6 +17,16 @@ export interface Bead {
 }
 
 /**
+ * 還看得到的陽光占整個太陽的比例。快遮住時由月球邊緣的高低算出，其他時候是露出的面積，中間逐漸換過去，
+ * 亮度才不會跳動；uncovered 是露出的面積比例
+ */
+export function getRemainingLight(uncovered: number, leaking: number | undefined): number {
+  if (leaking === undefined) return uncovered;
+  const weight = Math.min(1, Math.max(0, (uncovered - 0.03) / 0.09));
+  return leaking + (uncovered - leaking) * weight;
+}
+
+/**
  * 月亮幾乎遮住太陽時，從月球邊緣的山谷漏出來的光。
  * moonAngle 是月面北方在畫面上的方向，由上方順時針量（弧度）；太陽中心還露在外面時為 null
  */

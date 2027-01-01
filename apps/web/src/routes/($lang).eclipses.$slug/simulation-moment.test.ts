@@ -93,8 +93,9 @@ describe("食相模擬的影格內插", () => {
       expect(extra).toBeGreaterThan(6000);
       expect(extra).toBeLessThan(10_000);
     }
-    // 月食與當地的日偏食沒有這兩刻
-    const lunar = "total-lunar-eclipse-2028-12-31";
-    expect(getDuration(lunar, true, 16)).toBe(getDuration(lunar, false, 16));
+    // 月食與環食沒有鑽石環
+    for (const slug of ["total-lunar-eclipse-2028-12-31", "annular-solar-eclipse-2030-06-01"]) {
+      expect(getDuration(slug, true, 16)).toBe(getDuration(slug, false, 16));
+    }
   });
 });

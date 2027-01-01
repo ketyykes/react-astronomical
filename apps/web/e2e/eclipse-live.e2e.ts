@@ -81,6 +81,38 @@ test("live_eclipse_replaces_drawing_without_layout_shift", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("diamond_ring_appears_where_the_sun_disappears", async ({ page }) => {
+  await openLive(page, SOLAR);
+  const slider = page.getByRole("slider", { name: "時刻", exact: true });
+  await page.getByRole("button", { name: /^食既/ }).click();
+  const index = Number(await slider.inputValue());
+  await slider.fill(String(Math.floor(index)));
+  // 食既前不到 3 分鐘，陽光只剩月亮來的方向的對面那一側
+  await expect
+    .poll(
+      async () => {
+        const around = [0, 1, 2, 3, 4, 5, 6, 7].map(async (step) => {
+          const angle = (step * Math.PI) / 4;
+          return (await getColor(page, 1.03 * Math.sin(angle), 1.03 * Math.cos(angle))).brightness;
+        });
+        const values = await Promise.all(around);
+        const brightest = values.indexOf(Math.max(...values));
+        return values[brightest] - values[(brightest + 4) % 8];
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(80);
+});
+
+test("live_eclipse_prints_the_drawing", async ({ page }) => {
+  await openLive(page, LUNAR);
+  await page.emulateMedia({ media: "print" });
+  await expect(getCanvas(page)).toBeHidden();
+  await expect(page.getByText("月面的斑紋是示意", { exact: false })).toBeVisible();
+  // 印出來的月亮仍是深色天空裡的紅色，不是負片
+  await expect(page.getByTestId("sky")).toHaveCSS("background-color", /oklch\(0\.1|rgb\((\d|1\d),/);
+});
+
 test("totally_eclipsed_moon_is_red", async ({ page }) => {
   await openLive(page, LUNAR);
   await expect

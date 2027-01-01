@@ -342,11 +342,15 @@ export default {
       },
       live: {
         total:
-          "The hills and valleys along the Moon's edge come from <kit>NASA measurements</kit>, and the diamond ring and Baily's beads are worked out from them. The shape of the corona and prominences and the size of the glare are illustrative. Playback slows down around the start and end of totality.",
+          "The hills and valleys along the Moon's edge come from <kit>NASA measurements</kit>, and the diamond ring and Baily's beads are worked out from them. The shape of the corona and prominences and the size of the glare are illustrative, and the Moon's surface is brightened during totality. Playback slows down around the start and end of totality.",
         partial:
           "The hills and valleys along the Moon's edge come from <kit>NASA measurements</kit>. The size of the glare is illustrative.",
         lunar:
           "The Moon's surface is a <kit>NASA image</kit>. The red light in the shadow is sunlight that has passed through Earth's atmosphere. It is really very faint and has been brightened here. Every lunar eclipse looks different, so the colors are illustrative.",
+        lunarPartial:
+          "The Moon's surface is a <kit>NASA image</kit>. The part inside the shadow is really very faint and usually looks black during a partial eclipse. It has been brightened here so you can see its dim red color.",
+        penumbral:
+          "The Moon's surface is a <kit>NASA image</kit>. Its brightness follows how much of the Sun is hidden by Earth. The change during a penumbral eclipse is slight, so it is normal if you can hardly see it.",
       },
       zenith: "Zenith",
       below: {

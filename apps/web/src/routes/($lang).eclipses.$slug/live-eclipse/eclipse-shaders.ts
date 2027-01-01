@@ -199,7 +199,8 @@ void main() {
 
   // 空氣與眼睛裡的散射：陽光多時是太陽周圍的一圈，快遮住時集中在漏光的地方
   float daylight = sqrt(uLight) * smoothstep(0.002, 0.08, uLight);
-  float away = max(radius - 1.0, 0.0);
+  // 在太陽邊緣平滑地轉折，月面上才不會透出太陽的輪廓
+  float away = 0.12 * log(1.0 + exp((radius - 1.0) / 0.12));
   vec3 glare = uSunColor * vec3(1.0, 0.93, 0.78) * daylight * (0.5 * exp(-away * 3.4) + 0.2 * exp(-away * 0.8))
     * (1.0 - 0.75 * moon);
   for (int i = 0; i < uBeadCount; i++) {
@@ -209,7 +210,7 @@ void main() {
     glare += uSunColor * closing * power
       * (0.05 / (near + 0.0015 + 0.01 * power) * (0.2 + 0.8 * power) + 0.5 * exp(-sqrt(near) * 2.4) * power);
   }
-  light += glare * (1.0 - 0.55 * sun * (1.0 - closing));
+  light += glare * (1.0 - 0.55 * sun * (1.0 - moon) * (1.0 - closing));
   color = finish(1.0 - exp(-light * 1.25));
 }`;
 

@@ -122,7 +122,8 @@ export function getMoment(simulation: EclipseSimulation, position: number): Simu
 /** 即時畫面放慢播放的範圍：太陽剛好被遮住與剛好露出來的前後 */
 function getLingers(simulation: EclipseSimulation) {
   const { begin, end } = getFullRange(simulation);
-  if (simulation.type === "lunar" || begin === end) return [];
+  // 環食一直有一圈光，沒有鑽石環
+  if (simulation.type === "lunar" || isAnnular(simulation) || begin === end) return [];
   return [
     { from: begin - LINGER_OUTSIDE, to: begin + LINGER_INSIDE },
     { from: end - LINGER_INSIDE, to: end + LINGER_OUTSIDE },

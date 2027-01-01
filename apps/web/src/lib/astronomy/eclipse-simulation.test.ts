@@ -165,6 +165,17 @@ describe("食相模擬影格", () => {
     expect(frames[0].north).not.toBe(frames[peakIndex].north);
   });
 
+  test("simulation_orientation_matches_position_and_parallactic_angles", () => {
+    // 由赤經赤緯、自轉軸方位角與視差角另外算出的值（度，順時針為正）
+    const solar = getSimulation("total-solar-eclipse-2027-08-02", "london");
+    expect(Math.abs(solar.frames[solar.peakIndex].north + 36.4)).toBeLessThan(0.5);
+    expect(Math.abs(solar.moon.tilt + 13.9)).toBeLessThan(0.5);
+    expect(Math.abs(solar.sun!.tilt + 11.1)).toBeLessThan(0.5);
+    const lunar = getSimulation("total-lunar-eclipse-2028-12-31", "taipei");
+    expect(Math.abs(lunar.frames[lunar.peakIndex].north - 79.4)).toBeLessThan(0.5);
+    expect(Math.abs(lunar.moon.tilt + 2.8)).toBeLessThan(0.5);
+  });
+
   test("simulation_north_is_up_when_body_is_due_south", () => {
     // 台北看不到，改用月亮在正南方的地點，北方就在上方
     const { frames, peakIndex } = getSimulation("total-lunar-eclipse-2029-06-26", "taipei");

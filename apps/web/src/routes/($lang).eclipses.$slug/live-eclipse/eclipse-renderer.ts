@@ -6,7 +6,7 @@ import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
 import { getDarkness, type SimulationMoment } from "../simulation-moment";
-import { getBeads, MAX_BEADS } from "./beads";
+import { getBeads, getRemainingLight, MAX_BEADS } from "./beads";
 import {
   CORONA_EXTENT,
   CORONA_FRAGMENT,
@@ -140,10 +140,9 @@ export async function createEclipseRenderer(
 
   function setSolar({ x, y, coverage, altitude }: SimulationMoment, moonAngle: number) {
     const closing = getBeads(profile!, { x, y, coverRadius, moonAngle });
-    // 快遮住時由月球邊緣的高低算出還有多少光，其他時候用遮住的面積
-    const beads = closing && closing.light < 0.06 ? closing : null;
-    const light = beads?.light ?? 1 - coverage;
-    const darkness = getDarkness(1 - light);
+    const light = getRemainingLight(1 - coverage, closing?.light);
+    const beads = light < 0.06 ? closing : null;
+    const darkness = getDarkness(coverage);
 
     gl!.uniform2f(uniforms.uMoon, x, y);
     gl!.uniform1f(uniforms.uCover, coverRadius);

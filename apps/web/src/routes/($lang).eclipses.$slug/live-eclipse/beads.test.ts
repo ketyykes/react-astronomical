@@ -8,7 +8,7 @@ import { findEclipse } from "@/lib/astronomy/eclipses.server";
 import { resolveCity } from "@/lib/cities";
 
 import { getMoment } from "../simulation-moment";
-import { getBeads } from "./beads";
+import { getBeads, getRemainingLight } from "./beads";
 import { getLimbProfile, LIMB_COLUMNS, LIMB_HEIGHT_STEP, LIMB_LOWEST, LIMB_ROWS } from "./limb";
 
 const FLAT = Math.round(-LIMB_LOWEST / LIMB_HEIGHT_STEP);
@@ -70,6 +70,15 @@ test("last_light_disappears_at_second_contact", () => {
   const gap =
     getMoment(simulation, position).time.getTime() - getMoment(simulation, begin).time.getTime();
   expect(Math.abs(gap)).toBeLessThan(5000);
+
+  // 光量一路平順地減少，天空才不會突然變暗
+  let previous = null;
+  for (let at = begin - 8; at < begin; at += 0.05) {
+    const { coverage } = getMoment(simulation, at);
+    const light = getRemainingLight(1 - coverage, getLight(at)?.light);
+    if (previous !== null) expect(Math.abs(previous - light)).toBeLessThan(0.006);
+    previous = light;
+  }
 
   // 太陽最後消失在月亮來的方向的對面
   const { beads } = getLight(begin - 0.05);
