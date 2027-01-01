@@ -36,6 +36,18 @@ export function PlanetSources({ id, isTonight }: { id: TelescopePlanet; isTonigh
           />
           {id === "jupiter" && `${locale === "en" ? " " : ""}${t("sources.moons")}`}
         </p>
+        {!hasFinder && (
+          <p>
+            <Trans
+              t={t}
+              i18nKey="sources.textures"
+              components={{
+                textures: <SourceLink href="https://www.solarsystemscope.com/textures/" />,
+                license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
+              }}
+            />
+          </p>
+        )}
         {hasFinder && (
           <p>
             <Trans

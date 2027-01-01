@@ -143,6 +143,22 @@ export default {
     },
     label:
       "Diagram: {{title}}, {{date}}, {{time}}, as seen from {{city}}. The text below describes it.",
+    live: {
+      label: "{{planet}} in 3D. Use the arrow keys to look around it",
+      close: "Zoom in on Jupiter",
+      moons: "Back to the four moons",
+      reset: "Back to the view from Earth",
+      hints: {
+        mercury:
+          "Drag to see the far side. Orientation, size and phase are calculated for this moment. The surface is as spacecraft saw it, far sharper than any telescope on Earth will show you.",
+        venus:
+          "Drag to see the far side. Size and phase are calculated for this moment. The cloud pattern is only an illustration: through a telescope Venus usually looks plain white.",
+        jupiter:
+          "Drag to look around. Tilt and size are calculated for this moment. The rotation is sped up, and the position of the cloud bands and the Great Red Spot is only an illustration.",
+        saturn:
+          "Drag to look around. The angle of the rings, and the shadows the rings and planet cast on each other, are calculated for this moment. The rotation is sped up, and the cloud pattern is only an illustration.",
+      },
+    },
   },
   tools: {
     title: "What can you see with what?",
@@ -334,6 +350,8 @@ export default {
       "“Visible” means the sky is dark enough and the planet is at least 10° up for at least 5 minutes, the same rule as on the <planets>Planets</planets> page. Light pollution, terrain and buildings are not taken into account.",
     weather:
       "Cloud cover is from the <met>Norwegian Meteorological Institute (MET Norway)</met> forecast, licensed under <license>CC BY 4.0</license>. Forecasts can be wrong.",
+    textures:
+      "The planet surfaces in the 3D view are from <textures>Solar System Scope</textures> (<license>CC BY 4.0</license>, based on NASA imagery, scaled down for this site).",
     moons:
       "Times when a moon enters the shadow or crosses the edge of Jupiter can be off by a few minutes.",
     finder:

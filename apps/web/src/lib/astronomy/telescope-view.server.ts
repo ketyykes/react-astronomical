@@ -51,6 +51,8 @@ export interface TelescopeView {
   // 北極朝地球傾斜的角度，南極朝地球時為負；土星的環和赤道在同一個平面
   axisTilt: number;
   celestialNorthAngle: number;
+  // 正對地球的經度，往東為正；木星與土星用磁場的自轉（系統三），雲的轉速略有不同
+  facingLongitude: number;
 }
 
 const BODIES: Record<TelescopePlanet, { body: Body; radiusKm: number }> = {
@@ -151,12 +153,19 @@ export function getSkyPosition(planet: TelescopePlanet, date: Date) {
   return { rightAscension: ra * 15, declination: dec };
 }
 
+/** 一個方向正對著行星上的哪個經度；本初子午線由赤道的升交點往東 spin 度 */
+function getFacingLongitude(toward: Vector3, pole: Vector3, spin: number): number {
+  const node = normalize({ x: -pole.y, y: pole.x, z: 0 });
+  const angle = Math.atan2(dot(toward, cross(pole, node)), dot(toward, node)) / DEGREE;
+  return (((angle - spin) % 360) + 360) % 360;
+}
+
 /** 那個時刻從城市看，行星在望遠鏡裡的大小、盈虧與方向 */
 export function getTelescopeView(planet: TelescopePlanet, date: Date, city: City): TelescopeView {
   const { body, radiusKm } = BODIES[planet];
   const { direction, departure, distanceKm, lightSeconds } = getLightPath(body, date);
   const { mag, phase_fraction } = Illumination(body, date);
-  const { north: pole } = RotationAxis(body, departure);
+  const { north: pole, spin } = RotationAxis(body, departure);
   const getAngle = createScreen(direction, date, city);
 
   return {
@@ -170,5 +179,6 @@ export function getTelescopeView(planet: TelescopePlanet, date: Date, city: City
     axisAngle: getAngle(pole),
     axisTilt: Math.asin(-dot(pole, direction)) / DEGREE,
     celestialNorthAngle: getAngle({ x: 0, y: 0, z: 1 }),
+    facingLongitude: getFacingLongitude(scale(direction, -1), pole, spin),
   };
 }

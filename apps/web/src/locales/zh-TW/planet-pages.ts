@@ -140,6 +140,21 @@ export default {
       none: "{{planet}}在{{constellation}}，附近沒有夠亮、容易認的星，要用更詳細的星圖找。",
     },
     label: "{{title}}的示意圖，{{date}} {{time}}從{{city}}看出去的方向。內容寫在圖的下方。",
+    live: {
+      label: "立體的{{planet}}，可以用方向鍵繞著看",
+      close: "靠近看木星",
+      moons: "回到四顆衛星",
+      reset: "回到從地球看的角度",
+      hints: {
+        mercury:
+          "拖曳可以繞到背面看。朝向、大小和盈虧依這個時刻計算；表面是太空船拍到的樣子，從地球用望遠鏡看不到這麼清楚。",
+        venus:
+          "拖曳可以繞到背面看。大小和盈虧依這個時刻計算；雲的紋路是示意，用望遠鏡看通常是一片白。",
+        jupiter: "拖曳可以繞著看。傾斜和大小依這個時刻計算；自轉加快了，雲帶和大紅斑的位置是示意。",
+        saturn:
+          "拖曳可以繞著看。環的角度，以及環和土星落在彼此身上的影子，依這個時刻計算；自轉加快了，雲帶的紋路是示意。",
+      },
+    },
   },
   tools: {
     title: "用什麼看得到什麼？",
@@ -322,6 +337,8 @@ export default {
     // 只有今晚的結論用到雲量
     weather:
       "雲量依<met>挪威氣象局（MET Norway）</met>的預報，以 <license>CC BY 4.0</license> 授權，預報可能不準。",
+    textures:
+      "立體畫面的行星表面取自 <textures>Solar System Scope</textures>（<license>CC BY 4.0</license>，依 NASA 的影像製作，本站縮小使用）。",
     moons: "木星衛星進出影子或經過木星邊緣的時刻，可能差幾分鐘。",
     finder:
       "星圖的星來自 <hyg>HYG 星表</hyg>，以 <license>CC BY-SA 4.0</license> 授權，連線取自 <celestial>d3-celestial</celestial>。圖上只畫到約 5 等，望遠鏡裡會看到更多星。",
