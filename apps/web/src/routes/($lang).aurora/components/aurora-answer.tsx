@@ -7,16 +7,21 @@ import type { Locale } from "@/i18n/config";
 import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { HighestKp } from "@/lib/aurora/nights.server";
 import type { AuroraPlace } from "@/lib/aurora/places";
-import { getNeededKp, getOvalDistance, getReach, isDim } from "@/lib/aurora/reach";
+import { isDim } from "@/lib/aurora/reach";
 import type { Nowcast } from "@/lib/aurora/space-weather.server";
 
-import { formatDay, formatMonthPart, getPeriodText, joinSentences } from "../aurora-format";
+import {
+  formatDay,
+  formatMonthPart,
+  getPeriodText,
+  getReachText,
+  joinSentences,
+} from "../aurora-format";
 import type { LocalDarkNight, LocalNight } from "../local-nights.server";
 import { OFFICIAL_PAGES } from "./official-pages";
 
 type AuroraText = TFunction<["aurora"]>;
 
-const KM_PER_DEGREE = 111;
 // 接近滿月時，月光才會蓋過比較暗的極光
 const BRIGHT_MOON = 0.75;
 
@@ -94,7 +99,7 @@ function getReasons(
   if (chance === "slim" && best) {
     sentences.push(
       t("answer.best.slim", { kp: getKpText(t, best.kp, nowcast) }),
-      getReachText(t, best.kp, place),
+      getReachText(t, toDisplayKp(best.kp), place),
     );
     return sentences;
   }
@@ -122,13 +127,13 @@ function getReasons(
     const cloudyKey = best.isWholeNight && cloud?.isPartial ? "known" : key;
     sentences.push(
       t(`answer.best.cloudy.${cloudyKey}`, conditions),
-      getReachText(t, best.kp, place),
+      getReachText(t, toDisplayKp(best.kp), place),
     );
     return sentences;
   }
   sentences.push(
     t(`answer.best.${key}${best.cloud === null ? "NoCloud" : ""}`, conditions),
-    getReachText(t, best.kp, place),
+    getReachText(t, toDisplayKp(best.kp), place),
   );
   if (isDim(toDisplayKp(best.kp))) sentences.push(t("answer.dim"));
   sentences.push(getMoonText(t, moon.illumination, best.moon));
@@ -155,20 +160,6 @@ function getKpText(t: AuroraText, highest: HighestKp, nowcast: Nowcast | null): 
     return t(now < kp ? "answer.kp.warningNow" : "answer.kp.warningReached", { kp, now });
   }
   return t(`answer.kp.${highest.source}`, { kp });
-}
-
-/** 極光帶離所選地點多遠，看得到時在哪裡 */
-function getReachText(t: AuroraText, highest: HighestKp, place: AuroraPlace): string {
-  const kp = toDisplayKp(highest);
-  const distance = getOvalDistance(place, kp);
-  return t(`answer.reach.${getReach(place, kp)}`, {
-    kp,
-    place: t(`places.${place.id}`),
-    // 極光帶的位置只是平均，取到百公里
-    km: Math.max(Math.round((distance * KM_PER_DEGREE) / 100), 1) * 100,
-    direction: t(`answer.poleward.${place.latitude > 0 ? "north" : "south"}`),
-    needed: getNeededKp(place, "low"),
-  });
 }
 
 /** 最有機會的時段裡有沒有月光 */

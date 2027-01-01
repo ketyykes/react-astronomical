@@ -76,7 +76,23 @@ export default {
     missing:
       "現在暫時取不到極光資料。過幾分鐘再回來看，或直接看 NOAA 的<map>機率地圖</map>和<forecast>三天預報</forecast>。各地幾點天黑由本站計算，下面照常列出。",
   },
+  sky: {
+    label: "從{{place}}抬頭看的天空，可以用方向鍵轉頭",
+    slider: "Kp",
+    kp: "Kp {{kp}}",
+    kpTonight: "Kp {{kp}}（這一晚的預報）",
+    facing: "面向{{direction}}方",
+    caption:
+      "極光帶的位置和星空依{{place}}計算。極光的形狀和亮度、樹和湖面是示意，顏色比肉眼看到的鮮豔，也沒有畫出雲和月亮。拉動 Kp 看極光帶怎麼移動，拖曳可以轉頭。",
+    notDark: "這一晚的天色其實不夠暗，看不到這樣的畫面。",
+    photo: {
+      overhead: "示意圖：Kp {{kp}} 時，極光帶在{{place}}上空，天夠暗又沒有雲的樣子。",
+      near: "示意圖：Kp {{kp}} 時，從{{place}}看，極光不在頭頂，而是在{{direction}}方的天空。",
+      beyond: "示意圖：Kp {{kp}} 時，極光帶離{{place}}太遠，只看得到星空。",
+    },
+  },
   map: {
+    title: "極光現在在哪裡",
     navigation: "地圖的半球",
     hemispheres: { north: "北半球", south: "南半球" },
     label: {

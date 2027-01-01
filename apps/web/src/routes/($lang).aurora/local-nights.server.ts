@@ -148,3 +148,12 @@ export function getLocalNights(
     tonight: getTonightIndex(nights, now),
   };
 }
+
+/** 畫星空用的時刻：這一晚最有機會的時段中間，沒有就取天黑的中間；都不早於現在 */
+export function getSkyTime(night: AuroraNight, now: Date): Date {
+  if (night.darkness === "none") return now;
+  const period = night.best ?? (night.darkness === "night" ? night : null);
+  if (!period) return now;
+  const start = Math.max(period.start.getTime(), now.getTime());
+  return new Date((start + Math.max(period.end.getTime(), start)) / 2);
+}

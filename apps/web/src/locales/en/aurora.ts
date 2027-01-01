@@ -77,7 +77,25 @@ export default {
     missing:
       "Aurora data is unavailable right now. Try again in a few minutes, or go straight to NOAA's <map>probability map</map> and <forecast>3-day forecast</forecast>. We work out the hours of darkness ourselves, so those are still listed below.",
   },
+  sky: {
+    label: "The sky seen from {{place}}; use the arrow keys to look around",
+    slider: "Kp",
+    kp: "Kp {{kp}}",
+    kpTonight: "Kp {{kp}} (forecast for this night)",
+    facing: "Facing {{direction}}",
+    caption:
+      "The position of the auroral oval and the stars are calculated for {{place}}. The shape and brightness of the aurora, the trees and the lake are illustrative, the colors are more vivid than the eye sees, and clouds and the Moon are left out. Change Kp to see the oval move, and drag to look around.",
+    notDark: " The sky does not actually get dark enough on this night to look like this.",
+    photo: {
+      overhead:
+        "Illustration: at Kp {{kp}} the auroral oval is above {{place}}. This is a dark sky without clouds.",
+      near: "Illustration: at Kp {{kp}} the aurora seen from {{place}} is not overhead but in the {{direction}}ern sky.",
+      beyond:
+        "Illustration: at Kp {{kp}} the auroral oval is too far from {{place}}, leaving only stars.",
+    },
+  },
   map: {
+    title: "Where the aurora is now",
     navigation: "Map hemisphere",
     hemispheres: { north: "Northern", south: "Southern" },
     label: {
