@@ -1,3 +1,4 @@
+import { Libration } from "astronomy-engine";
 import { describe, expect, test } from "vite-plus/test";
 
 import {
@@ -147,6 +148,40 @@ describe("食相模擬影格", () => {
     expect(getEclipseSimulation(eclipse, resolveCity("taipei"))).toBeNull();
   });
 
+  test("simulation_orients_sun_and_moon", () => {
+    const { moon, sun, frames, peakIndex } = getSimulation(
+      "total-solar-eclipse-2027-08-02",
+      "taipei",
+    );
+    const { elat, elon } = Libration(new Date("2027-08-02T10:06:35Z"));
+
+    // 觀測地點和地心看到的月面正中央，相差不超過 1 度
+    expect(Math.abs(moon.latitude - elat)).toBeLessThan(1.05);
+    expect(Math.abs(moon.longitude - elon)).toBeLessThan(1.05);
+    // 8 月初太陽北極往東偏約 11 度；天球的東在畫面左側，順時針為負
+    expect(sun!.tilt).toBeGreaterThan(-12);
+    expect(sun!.tilt).toBeLessThan(-10);
+    // 正午前後在天頂附近，北方轉得很快
+    expect(frames[0].north).not.toBe(frames[peakIndex].north);
+  });
+
+  test("simulation_orientation_matches_position_and_parallactic_angles", () => {
+    // 由赤經赤緯、自轉軸方位角與視差角另外算出的值（度，順時針為正）
+    const solar = getSimulation("total-solar-eclipse-2027-08-02", "london");
+    expect(Math.abs(solar.frames[solar.peakIndex].north + 36.4)).toBeLessThan(0.5);
+    expect(Math.abs(solar.moon.tilt + 13.9)).toBeLessThan(0.5);
+    expect(Math.abs(solar.sun!.tilt + 11.1)).toBeLessThan(0.5);
+    const lunar = getSimulation("total-lunar-eclipse-2028-12-31", "taipei");
+    expect(Math.abs(lunar.frames[lunar.peakIndex].north - 79.4)).toBeLessThan(0.5);
+    expect(Math.abs(lunar.moon.tilt + 2.8)).toBeLessThan(0.5);
+  });
+
+  test("simulation_north_is_up_when_body_is_due_south", () => {
+    // 台北看不到，改用月亮在正南方的地點，北方就在上方
+    const { frames, peakIndex } = getSimulation("total-lunar-eclipse-2029-06-26", "taipei");
+    expect(Math.abs(frames[peakIndex].north)).toBeLessThan(1);
+  });
+
   test("simulation_stays_small_and_ordered_for_every_eclipse", () => {
     for (const eclipse of getAllEclipses()) {
       // 台北與倫敦分別涵蓋兩個半球，看不到時即為食甚地點
@@ -156,7 +191,7 @@ describe("食相模擬影格", () => {
         const { frames, peakIndex } = simulation;
         const times = frames.map(({ time }) => Date.parse(time));
 
-        expect(JSON.stringify(simulation).length).toBeLessThan(8192);
+        expect(JSON.stringify(simulation).length).toBeLessThan(10_240);
         expect(frames.length).toBeGreaterThan(80);
         expect(peakIndex).toBeGreaterThan(0);
         expect(times.every((time, index) => index === 0 || time > times[index - 1])).toBe(true);

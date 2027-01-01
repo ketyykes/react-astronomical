@@ -301,7 +301,7 @@ test.describe("食相模擬", () => {
     const slider = page.getByRole("slider", { name: "時刻", exact: true });
     const corona = page.getByTestId("corona");
     await expect(corona).toBeVisible();
-    const sky = page.locator("div:has(> svg[role=img])");
+    const sky = page.getByTestId("sky");
     const getSkyColor = () => sky.evaluate((node) => getComputedStyle(node).backgroundColor);
     const totalityColor = await getSkyColor();
     await expect(async () => {
