@@ -42,7 +42,7 @@ const PULL_BACK = 1.6;
 // 離開地球的前面這一段（弧度），由地球看到的形狀漸漸換成實際的位置；
 // 幾光年外的星只要稍微移動就會跑很遠，直接畫會突然跳開
 const BLEND_ANGLE = 0.5;
-const ARC_POINTS = 24;
+const ARC_POINTS = 16;
 // 距離的弧線比星座左右各寬一點，至少這麼寬，才看得出是以地球為中心的圓（弧度）
 const ARC_MARGIN = 0.1;
 const MIN_ARC = 0.5;

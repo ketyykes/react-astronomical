@@ -130,7 +130,7 @@ export default function PlanetDetail({ loaderData }: Route.ComponentProps) {
             onChange={setDate}
           />
         </div>
-        {details.figure && <PlanetFigure id={id} figure={details.figure} city={city} />}
+        {details.figure && <PlanetFigure key={id} id={id} figure={details.figure} city={city} />}
       </div>
       <PlanetTools id={id} />
       {details.highlights.length > 0 && (

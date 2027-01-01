@@ -6,8 +6,9 @@ import { type ChartLabel, placeLabels } from "@/components/sky-chart/place-label
 
 import { JUPITER_FIELD_RADII } from "../jupiter-field";
 import type { Figure, MoonPoint } from "../planet-details.server";
+import { STATIC_BODY } from "../static-body";
 
-const RADIUS = 100 / JUPITER_FIELD_RADII;
+export const JUPITER_RADIUS = 100 / JUPITER_FIELD_RADII;
 // 極半徑和赤道半徑的比
 const POLAR_RATIO = 0.935;
 
@@ -22,7 +23,7 @@ export function JupiterDrawing({ figure, moons }: { figure: Figure; moons: MoonP
       y: 0,
       text: t("planets:names.jupiter"),
       kind: "body",
-      extraRadius: RADIUS - 1,
+      extraRadius: JUPITER_RADIUS - 1,
     },
     ...shown
       .filter(({ state }) => state === "clear")
@@ -36,11 +37,16 @@ export function JupiterDrawing({ figure, moons }: { figure: Figure; moons: MoonP
   ];
 
   return (
-    <>
-      <g transform={`rotate(${figure.axisAngle})`}>
-        <ellipse rx={RADIUS} ry={RADIUS * POLAR_RATIO} className={PLANET_DISCS.jupiter.className} />
+    // 靠近看時只剩下木星
+    <g className="effects:transition-opacity effects:duration-700 group-data-close/planet:opacity-0 print:opacity-100!">
+      <g transform={`rotate(${figure.axisAngle})`} className={STATIC_BODY}>
+        <ellipse
+          rx={JUPITER_RADIUS}
+          ry={JUPITER_RADIUS * POLAR_RATIO}
+          className={PLANET_DISCS.jupiter.className}
+        />
         <path
-          d={`M${-RADIUS * 0.92} -1H${RADIUS * 0.92}M${-RADIUS * 0.92} 1H${RADIUS * 0.92}`}
+          d={`M${-JUPITER_RADIUS * 0.92} -1H${JUPITER_RADIUS * 0.92}M${-JUPITER_RADIUS * 0.92} 1H${JUPITER_RADIUS * 0.92}`}
           strokeWidth="0.6"
           className="stroke-[oklch(0.56_0.09_45)]"
         />
@@ -61,6 +67,6 @@ export function JupiterDrawing({ figure, moons }: { figure: Figure; moons: MoonP
       <g fontSize="5" className="hidden @min-[28rem]:block">
         <PlacedTexts labels={placeLabels(labels, [], 5)} fontSize={5} />
       </g>
-    </>
+    </g>
   );
 }

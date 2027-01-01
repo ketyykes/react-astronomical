@@ -26,6 +26,11 @@ const FONTS = [
   { fontSize: 8.8, className: "hidden @min-[26rem]:block @min-[34rem]:hidden" },
   { fontSize: 6.7, className: "hidden @min-[34rem]:block" },
 ];
+// 只留一位小數，網頁比較小
+const toShort = (value: number) => Math.round(value * 10) / 10;
+const toPath = (points: { x: number; y: number }[]) =>
+  `M${points.map(({ x, y }) => `${toShort(x)} ${toShort(y)}`).join("L")}`;
+
 const SIDES = ["earth", "side"] as const;
 
 /** 星座的立體樣子：從側面看，每顆星離地球多遠 */
@@ -72,10 +77,11 @@ export function ConstellationDepth({ details }: { details: ConstellationDetails 
         })}
       </p>
       <figure className="@container mt-6">
+        {/* 還沒捲到時不排版，網頁的文字才不會變慢；比例固定，高度不會變 */}
         <div
           data-bleed
           data-live={live.isLive || undefined}
-          className="dark group/depth relative bg-sky text-foreground scheme-dark print:scheme-light"
+          className="dark group/depth relative aspect-3/2 bg-sky text-foreground scheme-dark [content-visibility:auto] print:scheme-light print:[content-visibility:visible]"
         >
           {renderStatic()}
           <div ref={stageRef} className="absolute inset-0 print:hidden" />
@@ -86,7 +92,7 @@ export function ConstellationDepth({ details }: { details: ConstellationDetails 
               role="application"
               aria-label={t("detail.depth.label", { name })}
               tabIndex={0}
-              className="absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 active:cursor-grabbing print:hidden"
+              className="absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom -outline-offset-2 outline-ring select-none focus-visible:outline-2 active:cursor-grabbing print:hidden"
             />
           )}
         </div>
@@ -126,51 +132,39 @@ export function ConstellationDepth({ details }: { details: ConstellationDetails 
         className="block w-full effects:transition-opacity effects:duration-700 group-data-live/depth:opacity-0 print:opacity-100!"
       >
         <g className="fill-none stroke-muted-foreground">
-          {view.rings.map(({ lightYears, points }) => (
-            <polyline
-              key={lightYears}
-              points={points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}
-              vectorEffect="non-scaling-stroke"
-              className="opacity-50"
-            />
-          ))}
           <path
-            d={view.stars
-              .map(
-                ({ x, y }) =>
-                  `M${earth.x.toFixed(1)} ${earth.y.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
-              )
-              .join("")}
+            d={view.rings.map(({ points }) => toPath(points)).join("")}
+            vectorEffect="non-scaling-stroke"
+            className="opacity-50"
+          />
+          <path
+            d={view.stars.map((star) => toPath([earth, star])).join("")}
             vectorEffect="non-scaling-stroke"
             className="opacity-20"
           />
         </g>
-        {depth.lines.map((line) => (
-          <polyline
-            key={line.join(" ")}
-            points={line
-              .map((index) => `${view.stars[index].x.toFixed(1)},${view.stars[index].y.toFixed(1)}`)
-              .join(" ")}
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            className="fill-none stroke-constellation"
-          />
-        ))}
-        {depth.stars.map(({ magnitude, isBeyond }, index) => (
-          <circle
-            // 順序固定
-            key={index}
-            cx={view.stars[index].x.toFixed(1)}
-            cy={view.stars[index].y.toFixed(1)}
-            r={getStarRadius(magnitude).toFixed(1)}
-            vectorEffect="non-scaling-stroke"
-            className={isBeyond ? "fill-sky stroke-star" : "fill-star"}
-          />
-        ))}
+        <path
+          d={depth.lines.map((line) => toPath(line.map((index) => view.stars[index]))).join("")}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinejoin="round"
+          className="fill-none stroke-constellation"
+        />
+        <g strokeWidth="0.5" className="fill-star">
+          {depth.stars.map(({ magnitude, isBeyond }, index) => (
+            <circle
+              // 順序固定
+              key={index}
+              cx={toShort(view.stars[index].x)}
+              cy={toShort(view.stars[index].y)}
+              r={toShort(getStarRadius(magnitude))}
+              className={isBeyond ? "fill-sky stroke-star" : undefined}
+            />
+          ))}
+        </g>
         <circle
-          cx={earth.x.toFixed(1)}
-          cy={earth.y.toFixed(1)}
+          cx={toShort(earth.x)}
+          cy={toShort(earth.y)}
           r="2.4"
           className="fill-[oklch(0.75_0.12_245)]"
         />
@@ -179,8 +173,8 @@ export function ConstellationDepth({ details }: { details: ConstellationDetails 
             {getLabels(depth, view, { fontSize, ...texts }).map(({ x, y, text, kind }) => (
               <text
                 key={text}
-                x={x.toFixed(1)}
-                y={y.toFixed(1)}
+                x={toShort(x)}
+                y={toShort(y)}
                 strokeWidth={fontSize / 4}
                 paintOrder="stroke"
                 className={cn(
