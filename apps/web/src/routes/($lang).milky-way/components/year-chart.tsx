@@ -165,12 +165,15 @@ const Plot = memo(function Plot({ nights, locale }: { nights: MilkyWayNight[]; l
               d={getColumns(nights, ({ windows }) => windows)}
               className="stroke-primary"
             />
-            <path
-              d={`${getCoreLine(nights, "start")}${getCoreLine(nights, "end")}`}
-              vectorEffect="non-scaling-stroke"
-              strokeWidth="1"
-              className="stroke-foreground/70"
-            />
+            {(["start", "end"] as const).map((edge) => (
+              <path
+                key={edge}
+                d={getCoreLine(nights, edge)}
+                vectorEffect="non-scaling-stroke"
+                strokeWidth="1"
+                className="stroke-foreground/70"
+              />
+            ))}
           </g>
         </g>
       </svg>

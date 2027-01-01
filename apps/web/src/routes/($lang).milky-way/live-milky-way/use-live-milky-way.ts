@@ -4,8 +4,8 @@ import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import { turnHead } from "@/lib/live-sky/view-direction";
 import type { GeoPoint } from "@/lib/webgl/globe-view";
 
-import type { MilkyWayRenderer } from "./live-milky-way/milky-way-renderer";
-import { getStartView, MAX_ALTITUDE, type ShownSky } from "./live-milky-way/milky-way-scene";
+import type { MilkyWayRenderer } from "./milky-way-renderer";
+import { getStartView, MAX_ALTITUDE, type ShownSky } from "./milky-way-scene";
 
 /** 特效開啟時，在 stageRef 畫從 place 看到的銀河 */
 export function useLiveMilkyWay(
@@ -24,10 +24,10 @@ export function useLiveMilkyWay(
     setView(getStartView(shown, place.latitude));
   }
 
-  const { isLive, isUnavailable } = useLiveCanvas(stageRef, {
+  const { isLive } = useLiveCanvas(stageRef, {
     className: "absolute inset-0 size-full animate-in fade-in duration-1000",
     async create(canvas, isForced) {
-      const { createMilkyWayRenderer } = await import("./live-milky-way/milky-way-renderer");
+      const { createMilkyWayRenderer } = await import("./milky-way-renderer");
       return createMilkyWayRenderer(canvas, isForced);
     },
     isBusy: () => turnedRef.current,
@@ -39,7 +39,6 @@ export function useLiveMilkyWay(
 
   return {
     isLive,
-    isUnavailable,
     view,
     turn(yaw: number, pitch: number) {
       turnedRef.current = true;

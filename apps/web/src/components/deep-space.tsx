@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
  */
 export function DeepSpace({
   placement = "top",
-  isLive,
+  isLive = false,
   backdrop,
   className,
   children,
 }: {
   // 頁首緊接著導覽列；頁面中間的區塊上下留一樣多
   placement?: "top" | "middle";
-  isLive: boolean;
+  isLive?: boolean;
   backdrop?: ReactNode;
   className?: string;
   children: ReactNode;

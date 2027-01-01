@@ -4,7 +4,13 @@ import { getMilkyWayNights } from "@/lib/astronomy/milky-way";
 import { addDays } from "@/lib/calendar-date";
 import { CITIES } from "@/lib/cities";
 
-import { getChartLabels } from "./chart-geometry";
+import {
+  CHART_MINUTES,
+  getChartLabels,
+  getColumns,
+  getCoreLine,
+  getMinute,
+} from "./chart-geometry";
 
 test("chart_labels_keep_apart_in_every_season", () => {
   for (const city of CITIES) {
@@ -32,6 +38,49 @@ test("chart_labels_keep_apart_in_every_season", () => {
           for (const near of [-2, 0, 2]) expect(nights[index + near].reason, label).toBe("moon");
         }
       }
+    }
+  }
+});
+
+/** 依瀏覽器的規則讀出路徑的每一條線，點是 [第幾晚, 分鐘] */
+function readLines(path: string): number[][][] {
+  const lines: number[][][] = [];
+  let [x, y] = [0, 0];
+  for (const [, command, dx, dy] of path.matchAll(/([ml])(-?\d+) (-?\d+)/g)) {
+    x += Number(dx);
+    y += Number(dy);
+    if (command === "m") lines.push([]);
+    lines.at(-1)!.push([x, y]);
+  }
+  return lines;
+}
+
+test("chart_paths_keep_every_night_in_place", () => {
+  for (const city of CITIES) {
+    const nights = getMilkyWayNights("2027-01-01", 366, city);
+    const clamp = (minute: number) => Math.round(Math.min(Math.max(minute, 0), CHART_MINUTES));
+    const expected = nights.flatMap((night, index) =>
+      night.darkCore
+        .map(({ start, end }) => [start, end].map((time) => [index, clamp(getMinute(time, night))]))
+        .filter(([[, start], [, end]]) => start < end),
+    );
+    const columns = readLines(getColumns(nights, ({ darkCore }) => darkCore));
+    expect(
+      columns.map((line) => [...line].sort((a, b) => a[1] - b[1])),
+      city.id,
+    ).toEqual(expected);
+
+    for (const edge of ["start", "end"] as const) {
+      // 圖上看得到的每一次升落都有一點；正午剛好在天上時，時段的起訖不是升落
+      const rises = nights.flatMap((night, index) =>
+        night.coreUp
+          .filter((interval) => interval[edge] !== (edge === "start" ? night.noon : night.nextNoon))
+          .map((interval) => Math.round(getMinute(interval[edge], night)))
+          .filter((minute) => minute >= 0 && minute <= CHART_MINUTES)
+          .slice(0, 1)
+          .map((minute) => [index, minute]),
+      );
+      expect(readLines(getCoreLine(nights, edge)).flat(), city.id).toEqual(rises);
     }
   }
 });

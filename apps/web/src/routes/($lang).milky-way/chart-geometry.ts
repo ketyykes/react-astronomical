@@ -31,26 +31,49 @@ function clamp(minute: number): number {
   return Math.round(Math.min(Math.max(minute, 0), CHART_MINUTES));
 }
 
+interface PathPoint {
+  // 第幾晚
+  index: number;
+  minute: number;
+  // 從這裡開始另一條線
+  isStart: boolean;
+}
+
+/** 以相對座標寫成路徑：相鄰兩晚差不多，重複的數字多，網頁壓縮後小得多 */
+function toPath(points: PathPoint[]): string {
+  return points
+    .map(({ index, minute, isStart }, order) => {
+      const previous = points[order - 1] ?? { index: 0, minute: 0 };
+      return `${isStart ? "m" : "l"}${index - previous.index} ${minute - previous.minute}`;
+    })
+    .join("");
+}
+
 /** 每一晚一條線段，座標是（第幾晚, 分鐘） */
 export function getColumns(
   nights: MilkyWayNight[],
   getIntervals: (night: MilkyWayNight) => (Interval | null)[],
 ): string {
-  return nights
-    .flatMap((night, index) =>
-      getIntervals(night).map((interval) => {
-        if (!interval) return "";
-        const start = clamp(getMinute(interval.start, night));
-        const end = clamp(getMinute(interval.end, night));
-        return start < end ? `M${index} ${start}V${end}` : "";
-      }),
-    )
-    .join("");
+  const points: PathPoint[] = [];
+  for (const [index, night] of nights.entries()) {
+    for (const interval of getIntervals(night)) {
+      if (!interval) continue;
+      const ends = [interval.start, interval.end].map((time) => clamp(getMinute(time, night)));
+      if (ends[0] >= ends[1]) continue;
+      // 一條往下、一條往上，相鄰兩條的距離才短
+      if (points.length % 4 === 2) ends.reverse();
+      points.push(
+        { index, minute: ends[0], isStart: true },
+        { index, minute: ends[1], isStart: false },
+      );
+    }
+  }
+  return toPath(points);
 }
 
 /** 銀河中心升到或降到 10 度的時刻連成的線 */
 export function getCoreLine(nights: MilkyWayNight[], edge: "start" | "end"): string {
-  let path = "";
+  const points: PathPoint[] = [];
   let previous: number | null = null;
   for (const [index, night] of nights.entries()) {
     // 正午剛好在天上時，時段的起訖是正午，不是升落
@@ -62,11 +85,11 @@ export function getCoreLine(nights: MilkyWayNight[], edge: "start" | "end"): str
     const minute: number | null = minutes[0] ?? null;
     if (minute !== null) {
       const isConnected = previous !== null && Math.abs(minute - previous) <= MAX_STEP;
-      path += `${isConnected ? "L" : "M"}${index} ${minute}`;
+      points.push({ index, minute, isStart: !isConnected });
     }
     previous = minute;
   }
-  return path;
+  return toPath(points);
 }
 
 export interface ChartLabel {

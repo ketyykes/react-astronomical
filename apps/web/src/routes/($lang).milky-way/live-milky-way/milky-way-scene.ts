@@ -14,8 +14,7 @@ const MIN_START_ALTITUDE = 24;
  * 畫的是哪一晚：visible 是選到的那一晚；moonlit 也是，但被月光蓋過；later 與 earlier 是那一晚銀河中心升不高，
  * 改畫之後或之前最近看得到的一晚；low 是這裡整年都看不到，畫選到的那一晚半夜
  */
-export const SHOWN_KINDS = ["visible", "moonlit", "later", "earlier", "low"] as const;
-type ShownKind = (typeof SHOWN_KINDS)[number];
+type ShownKind = "visible" | "moonlit" | "later" | "earlier" | "low";
 
 /** 要畫的那一刻與銀河中心的位置；kind 為 low 時 core 為 null */
 export interface ShownSky {
