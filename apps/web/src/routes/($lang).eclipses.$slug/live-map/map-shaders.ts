@@ -21,6 +21,8 @@ uniform vec3 uAxis;
 uniform vec3 uCone;
 // 光暈到畫布邊緣前淡出
 const float RIM = 1.06;
+// 影子加深一點才看得出範圍，仍是遮得越多越暗
+const float SHADOW_CONTRAST = 1.7;
 in vec2 vPosition;
 out vec4 color;
 
@@ -55,7 +57,7 @@ void main() {
   if (edge > 0.0) {
     vec2 disc = vPosition / max(1.0, radius);
     vec3 normal = uAxes * vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
-    light = sqrt(min(getSurface(disc, getSunlight(normal)), 1.0)) * edge;
+    light = sqrt(min(getSurface(disc, pow(getSunlight(normal), SHADOW_CONTRAST)), 1.0)) * edge;
   }
   if (edge < 1.0) {
     vec3 halo = getHalo(max(1.0, radius), dot(uAxes * vec3(vPosition / radius, 0.0), uSun));

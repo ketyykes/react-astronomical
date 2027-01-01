@@ -58,6 +58,7 @@ test("live_earth_replaces_map_without_layout_shift", async ({ page }) => {
 
   expect(await getLayout()).toEqual(before);
   await expect(map.getByText(/^地球是從太空看到的樣子/)).toBeVisible();
+  await expect(map.getByTestId("land")).toHaveCSS("opacity", "0");
   await expect(map.getByTestId("eclipse-band")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -74,7 +75,7 @@ test("ground_darkens_while_the_shadow_passes", async ({ page }) => {
   await slider.fill("110");
   await expect.poll(() => getBrightness(page, x, y)).toBeGreaterThan(180);
   await slider.fill("0");
-  await expect.poll(() => getBrightness(page, x, y)).toBeLessThan(140);
+  await expect.poll(() => getBrightness(page, x, y)).toBeLessThan(110);
 });
 
 test("map_keeps_still_image_when_effects_are_off", async ({ page }) => {
@@ -87,7 +88,7 @@ test("map_keeps_still_image_when_effects_are_off", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(800);
   expect(files).toEqual([]);
-  await expect(getMap(page).getByTestId("penumbra")).toHaveCSS("opacity", "1");
+  await expect(getMap(page).getByTestId("land")).toHaveCSS("opacity", "1");
   await expect(getMap(page).getByText(/^地球是從太空看到的樣子/)).toBeHidden();
 });
 
@@ -99,5 +100,5 @@ test("map_keeps_still_image_when_earth_cannot_load", async ({ page }) => {
   await openMap(page);
   await requested;
   await expect(getCanvas(page)).toHaveCount(0);
-  await expect(getMap(page).getByTestId("penumbra")).toHaveCSS("opacity", "1");
+  await expect(getMap(page).getByTestId("land")).toHaveCSS("opacity", "1");
 });

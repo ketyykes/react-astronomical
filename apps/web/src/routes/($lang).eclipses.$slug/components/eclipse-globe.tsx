@@ -30,7 +30,7 @@ const ARROW_STEPS: Record<string, [latitude: number, longitude: number]> = {
   ArrowRight: [0, 1],
 };
 
-// 有即時的地球時，由它畫出陸地與半影
+// 有即時的地球時，由它畫出陸地
 const STATIC_LAYER =
   "effects:transition-opacity effects:duration-700 group-data-live/space:opacity-0 print:opacity-100! print:transition-none!";
 
@@ -144,7 +144,7 @@ export function EclipseGlobe({
           </clipPath>
         </defs>
         <g clipPath={`url(#${clipId})`}>
-          <g className={STATIC_LAYER}>
+          <g data-testid="land" className={STATIC_LAYER}>
             <Land land={map.land} />
           </g>
           <Coverage map={map} />
@@ -246,7 +246,10 @@ function Shadow({
           data-testid="penumbra"
           d={toPath(penumbra, project)}
           vectorEffect="non-scaling-stroke"
-          className={cn(PENUMBRA_STYLE, STATIC_LAYER)}
+          className={cn(
+            PENUMBRA_STYLE,
+            "group-data-live/space:fill-none! group-data-live/space:stroke-foreground/70",
+          )}
         />
       )}
       {/* 本影常常只有一兩百公里寬，以較粗的外框確保看得到 */}

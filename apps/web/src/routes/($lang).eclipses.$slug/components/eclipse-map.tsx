@@ -245,7 +245,7 @@ export function EclipseMap({
             >
               <Trans
                 t={t}
-                i18nKey="detail.map.live"
+                i18nKey={path ? "detail.map.live" : "detail.map.livePartial"}
                 components={{
                   textures: <SourceLink href="https://www.solarsystemscope.com/textures/" />,
                   license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,

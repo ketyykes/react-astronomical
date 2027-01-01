@@ -277,7 +277,9 @@ export default {
       note: "路徑由本站計算，並和 <nasa>NASA 的路徑表（英文）</nasa>核對過。沒有計入月球邊緣的高低起伏。帶的位置通常差不到 5 公里，高緯度可能差到 10 公里。",
       notePartial:
         "範圍由本站計算，可以對照 <nasa>NASA 的示意圖（英文）</nasa>。遮住不到 0.5% 的地方很難察覺，不算在範圍內。",
-      live: "地球是從太空看到的樣子，晝夜和影子都依圖上的時刻計算，越暗的地方太陽被遮住越多。黑點是看得到全食或環食的地方，畫得比實際大一點。雲沒有畫出來，城市燈光、海的顏色與大氣的光暈都調整過。地表影像：<textures>Solar System Scope</textures>（<license>CC BY 4.0</license>）。",
+      live: "地球是從太空看到的樣子，晝夜和影子都依圖上的時刻計算，越暗的地方太陽被遮住越多。黑點是看得到全食或環食的地方，畫得比實際大一點。雲沒有畫出來，影子的深淺、城市燈光、海的顏色與大氣的光暈都調整過。地表影像：<textures>Solar System Scope</textures>（<license>CC BY 4.0</license>）。",
+      livePartial:
+        "地球是從太空看到的樣子，晝夜和影子都依圖上的時刻計算，越暗的地方太陽被遮住越多。雲沒有畫出來，影子的深淺、城市燈光、海的顏色與大氣的光暈都調整過。地表影像：<textures>Solar System Scope</textures>（<license>CC BY 4.0</license>）。",
       view: {
         caption: "標記位置看得到的時段",
         total: "看得到日全食，全食約 {{duration}}。",
