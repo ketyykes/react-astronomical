@@ -397,6 +397,8 @@ test("typing_a_date_stops_playing", async ({ page }) => {
 });
 
 test("labels_are_placed_again_after_jumping", async ({ page }) => {
+  // 檢查的是平面地圖；立體畫面會疊上另一份名稱
+  await page.addInitScript(() => localStorage.setItem("effects", "off"));
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/en/solar-system?date=1982-03-10");
   const trueScale = page.getByRole("button", { name: "True distance" });
