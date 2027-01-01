@@ -21,6 +21,8 @@ const BODIES: Record<LivePlanetId, { url: string; flattening: number; haze: Vect
 };
 // 背光的一面留一點點光，才看得出還有一半
 const AMBIENT = 0.012;
+// 環最扁時，在畫面上大約多少像素寬
+const MIN_RING_PIXELS = 1.5;
 // 以赤道半徑為 1，要畫到多遠
 const PLANET_EXTENT = 1.1;
 const RING_EXTENT = 2.36;
@@ -65,6 +67,7 @@ export async function createPlanetRenderer(
     "uHasRing",
     "uRing",
     "uStretch",
+    "uMinTilt",
   ]);
   const surfaceTexture = createSurfaceTexture(gl, surface, gl.REPEAT);
   const ringTexture = ring && createSurfaceTexture(gl, ring, gl.CLAMP_TO_EDGE);
@@ -95,7 +98,9 @@ export async function createPlanetRenderer(
       }
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uniforms.uRadius, radius);
-      gl.uniform1f(uniforms.uPixels, (radius * size) / 2);
+      const pixels = (radius * size) / 2;
+      gl.uniform1f(uniforms.uPixels, pixels);
+      gl.uniform1f(uniforms.uMinTilt, MIN_RING_PIXELS / pixels);
       gl.uniformMatrix3fv(uniforms.uBody, false, axes.flat());
       gl.uniform3fv(uniforms.uSun, sun);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

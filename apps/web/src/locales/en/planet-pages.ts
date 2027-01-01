@@ -154,7 +154,7 @@ export default {
         venus:
           "Drag to see the far side. Size and phase are calculated for this moment. The cloud pattern is only an illustration: through a telescope Venus usually looks plain white.",
         jupiter:
-          "Drag to look around. Tilt and size are calculated for this moment. The rotation is sped up, and the position of the cloud bands and the Great Red Spot is only an illustration.",
+          "Once zoomed in, drag to look around; the scale above no longer applies and the moons are hidden. The tilt is calculated for this moment. The rotation is sped up, and the position of the cloud bands and the Great Red Spot is only an illustration.",
         saturn:
           "Drag to look around. The angle of the rings, and the shadows the rings and planet cast on each other, are calculated for this moment. The rotation is sped up, and the cloud pattern is only an illustration.",
       },

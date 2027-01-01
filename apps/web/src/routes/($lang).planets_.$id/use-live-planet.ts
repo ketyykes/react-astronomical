@@ -78,12 +78,21 @@ export function useLivePlanet(
     }
   }
 
+  function resetTurn() {
+    returnRef.current = { from: turnRef.current, progress: 0 };
+    setIsTurned(false);
+  }
+
   return {
     isLive,
     isUnavailable,
     isClose,
     isTurned,
-    toggleClose: () => setIsClose(!isClose),
+    toggleClose() {
+      setIsClose(!isClose);
+      if (isClose) resetTurn();
+    },
+    resetTurn,
     turn(yaw: number, pitch: number) {
       const { current } = turnRef;
       returnRef.current = null;
@@ -92,11 +101,7 @@ export function useLivePlanet(
         yaw: Math.atan2(Math.sin(current.yaw + yaw), Math.cos(current.yaw + yaw)),
         pitch: Math.min(MAX_PITCH, Math.max(-MAX_PITCH, current.pitch + pitch)),
       };
-      setIsTurned(true);
-    },
-    resetTurn() {
-      returnRef.current = { from: turnRef.current, progress: 0 };
-      setIsTurned(false);
+      if (!isTurned) setIsTurned(true);
     },
   };
 }

@@ -25,16 +25,19 @@ uniform float uPixels, uAmbient;
 uniform bool uHasRing;
 // 沿著自轉軸要拉長多少才是正球，例如 0.1；沒有設定時是 0
 uniform float uStretch;
+// 環接近側面時，至少當成傾斜這麼多來畫，才不會細到看不見；沒有設定時是 0
+uniform float uMinTilt;
 in vec2 vPosition;
 out vec4 color;
 const float PI = 3.14159265;
 // 環的貼圖由內到外涵蓋的範圍，以土星的赤道半徑為 1；依恩克環縫與卡西尼縫的位置對出
 const vec2 RING = vec2(1.154, 2.340);
 
-vec4 getRing(float radius) {
+// slope 是畫面上移動一個單位時，環上的距離變多少
+vec4 getRing(float radius, float slope) {
   float position = (radius - RING.x) / (RING.y - RING.x);
   if (position < 0.0 || position > 1.0) return vec4(0.0);
-  float level = max(0.0, log2(float(textureSize(uRing, 0).x) / ((RING.y - RING.x) * uPixels)));
+  float level = max(0.0, log2(float(textureSize(uRing, 0).x) / ((RING.y - RING.x) * uPixels) * slope));
   vec4 ring = textureLod(uRing, vec2(position, 0.5), level);
   return vec4(ring.rgb * 1.9, ring.a);
 }
@@ -73,7 +76,7 @@ void main() {
     if (uHasRing) {
       // 環的影子落在土星上
       float toPlane = -dot(point, uBody[2]) / dot(uSun, uBody[2]);
-      if (toPlane > 0.0) daylight *= 1.0 - 0.75 * getRing(length(point + uSun * toPlane)).a;
+      if (toPlane > 0.0) daylight *= 1.0 - 0.75 * getRing(length(point + uSun * toPlane), 1.0).a;
     }
     vec3 light = surface * (uAmbient + (1.25 - uAmbient) * daylight);
     // 大氣在邊緣透出的光
@@ -83,9 +86,12 @@ void main() {
 
   if (uHasRing) {
     vec3 pole = uBody[2];
-    float z = abs(pole.z) < 1e-3 ? 1e3 : -dot(vPosition, pole.xy) / pole.z;
+    float tilt = (pole.z < 0.0 ? -1.0 : 1.0) * max(abs(pole.z), uMinTilt);
+    float z = abs(tilt) < 1e-3 ? 1e3 : -dot(vPosition, pole.xy) / tilt;
     vec3 point = vec3(vPosition, z);
-    vec4 ring = getRing(length(point));
+    float away = length(point);
+    float slope = uMinTilt > 0.0 ? length(vPosition - pole.xy * z / tilt) / away : 1.0;
+    vec4 ring = getRing(away, slope);
     if (ring.a > 0.0 && (z > front || radius > 1.0 - 0.5 / uPixels)) {
       float along = dot(point, uSun);
       // 影子的邊緣稍微柔化，影子裡留一點散射的光

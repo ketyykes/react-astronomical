@@ -8,6 +8,9 @@ import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { Figure } from "../planet-details.server";
 import { type LivePlanetId, useLivePlanet } from "../use-live-planet";
 
+// 字級放大時文字折行
+const BUTTON = "h-auto min-h-11 max-w-full rounded-sm py-2 text-base whitespace-normal";
+
 /**
  * 目鏡裡的行星：children 是靜態的圖，特效開啟時由立體的行星取代。radius 是圖上的赤道半徑。
  * 望遠鏡裡的天空是黑的，因此所有主題都用深色，列印時除外
@@ -46,7 +49,8 @@ export function LiveEyepiece({
           <div className="absolute inset-[calc(100%/102)] rounded-full bg-sky" />
           <div ref={stageRef} className="absolute inset-0 print:hidden" />
           <div className="relative">{children}</div>
-          {planet.isLive && (
+          {/* 遠看木星時只有一個小點，也還有衛星，靠近才能轉 */}
+          {planet.isLive && (id !== "jupiter" || planet.isClose) && (
             <div
               {...handlers}
               data-md-skip
@@ -70,11 +74,7 @@ export function LiveEyepiece({
         )}
       >
         {id === "jupiter" && (
-          <Button
-            variant="outline"
-            onClick={planet.toggleClose}
-            className="h-11 rounded-sm text-base"
-          >
+          <Button variant="outline" onClick={planet.toggleClose} className={BUTTON}>
             {t(planet.isClose ? "figure.live.moons" : "figure.live.close")}
           </Button>
         )}
@@ -83,7 +83,7 @@ export function LiveEyepiece({
           // 用 aria-disabled，按下之後焦點才會留在原處
           aria-disabled={!planet.isTurned}
           onClick={() => planet.isTurned && planet.resetTurn()}
-          className="h-11 rounded-sm text-base aria-disabled:opacity-50"
+          className={cn(BUTTON, "aria-disabled:opacity-50")}
         >
           {t("figure.live.reset")}
         </Button>
