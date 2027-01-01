@@ -12,17 +12,12 @@ import type { SolarSystemPlanetId } from "@/lib/astronomy/solar-system";
 import { createDeepSky, createSurfaceTexture } from "@/lib/live-sky/deep-sky";
 import type { SkyAssets } from "@/lib/live-sky/sky-assets";
 import { loadImage } from "@/lib/webgl/load-image";
+import { BODY_VERTEX, PLANET_FRAGMENT } from "@/lib/webgl/planet-shaders";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
 import { OUTER_AU, OUTER_RADIUS, type PlanetOrbit } from "../map-scale";
 import { dot, FOCAL, getAxes, type Pose, project, type Vector3 } from "./camera";
-import {
-  BODY_VERTEX,
-  ORBIT_FRAGMENT,
-  ORBIT_VERTEX,
-  PLANET_FRAGMENT,
-  SUN_FRAGMENT,
-} from "./orrery-shaders";
+import { ORBIT_FRAGMENT, ORBIT_VERTEX, SUN_FRAGMENT } from "./orrery-shaders";
 import { getPole, PLANET_BODIES } from "./planet-bodies";
 
 type BodyId = SolarSystemPlanetId | "sun";
