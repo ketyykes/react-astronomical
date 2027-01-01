@@ -70,8 +70,8 @@ test("ground_darkens_while_the_shadow_passes", async ({ page }) => {
   await expect(getCanvas(page)).toBeVisible({ timeout: LIVE_TIMEOUT });
   const slider = getMap(page).getByRole("slider");
 
-  // 埃及的沙漠，在全食帶旁邊；影子已經離開時最亮
-  const [x, y] = [0.455, 0.465];
+  // 埃及的沙漠，在全食帶外面；影子已經離開時最亮
+  const [x, y] = [0.455, 0.505];
   await slider.fill("110");
   await expect.poll(() => getBrightness(page, x, y)).toBeGreaterThan(180);
   await slider.fill("0");
