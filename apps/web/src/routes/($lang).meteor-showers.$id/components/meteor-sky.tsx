@@ -59,12 +59,14 @@ export function MeteorSky({
         </h2>
         <p className="max-w-prose leading-relaxed text-pretty">{t("detail.hour.view", moment)}</p>
         <figure>
-          {/* @container-size 讓 1cqmin 剛好是圖的一個單位 */}
+          {/* @container-size 讓 1cqmin 剛好是圖的一個單位；還沒捲到時不排版，網頁的文字才不會變慢 */}
           <div
             style={MASK}
-            className="@container-size relative left-1/2 h-96 w-screen -translate-x-1/2 overflow-hidden sm:h-120 lg:h-144 print:hidden"
+            className="@container-size relative left-1/2 h-96 w-screen -translate-x-1/2 overflow-hidden bg-background [content-visibility:auto] sm:h-120 lg:h-144 print:hidden"
           >
             <div ref={stageRef} className="absolute inset-0" />
+            {/* 天邊比較亮 */}
+            <div className="absolute inset-0 bg-linear-to-t from-constellation/30 to-transparent to-45%" />
             <svg
               viewBox="-50 -50 100 100"
               aria-hidden
@@ -76,27 +78,21 @@ export function MeteorSky({
                 strokeWidth="0.16"
                 className="fill-none stroke-constellation/50"
               />
+              <g className="fill-none stroke-star" strokeLinecap="round">
+                {hour.stars.map((path, index) => (
+                  <path key={STAR_DIAMETERS[index]} d={path} strokeWidth={STAR_DIAMETERS[index]} />
+                ))}
+              </g>
               {!isLive && (
-                <>
-                  <g className="fill-none stroke-star" strokeLinecap="round">
-                    {hour.stars.map((path, index) => (
-                      <path
-                        key={STAR_DIAMETERS[index]}
-                        d={path}
-                        strokeWidth={STAR_DIAMETERS[index]}
-                      />
-                    ))}
-                  </g>
-                  <g className="fill-star">
-                    {hour.meteors.map((meteor) => (
-                      <path
-                        key={meteor.start}
-                        d={getStreakPath(meteor)}
-                        opacity={0.45 + 0.55 * meteor.brightness}
-                      />
-                    ))}
-                  </g>
-                </>
+                <g className="fill-star">
+                  {hour.meteors.map((meteor) => (
+                    <path
+                      key={meteor.start}
+                      d={getStreakPath(meteor)}
+                      opacity={0.45 + 0.55 * meteor.brightness}
+                    />
+                  ))}
+                </g>
               )}
               <path
                 d={GROUND}

@@ -85,7 +85,7 @@ export async function createMeteorRenderer(
         unit: [2 / clientWidth, 2 / clientHeight],
         focal: FOCAL * pixels,
         ratio,
-        glow: 1,
+        glow: 0.6,
       });
 
       gl.useProgram(meteorProgram);

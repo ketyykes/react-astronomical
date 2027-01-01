@@ -52,7 +52,7 @@ void main() {
   ball *= 1.0 - smoothstep(0.9, 1.15, progress);
 
   // 飛過的地方留一條淡線，播完之前一起消失
-  float trace = passed * shape * exp(-across / 0.03) * (0.3 + 0.35 * brightness);
+  float trace = passed * shape * exp(-across / (0.03 + 0.05 * brightness)) * (0.45 + 0.4 * brightness);
   trace *= 1.0 - smoothstep(HOUR - 1.5, HOUR - 0.3, uTime);
 
   vec3 tint = mix(vec3(0.55, 0.95, 0.85), vec3(0.85, 0.93, 1.0), smoothstep(0.1, 0.7, place));
