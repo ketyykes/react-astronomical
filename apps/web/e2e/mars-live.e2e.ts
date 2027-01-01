@@ -27,6 +27,8 @@ function trackRequests(page: Page, isMatch: (request: Request) => boolean) {
 
 async function openLive(page: Page) {
   test.slow();
+  // 手機的畫布小得多，沒有顯示卡的測試環境才畫得夠快
+  await page.setViewportSize({ width: 390, height: 844 });
   await chooseEffects(page, "on");
   await page.goto("/mars");
   await expect(getCanvas(page)).toBeVisible({ timeout: LIVE_TIMEOUT });
@@ -89,6 +91,24 @@ test("visiting_olympus_loads_detail_and_returns", async ({ page }) => {
   await expect.poll(() => getCornerBrightness(page), { timeout: 40_000 }).toBeLessThan(25);
 });
 
+test("turning_during_flight_still_arrives", async ({ page }) => {
+  await openLive(page);
+  await getPlace(page, "奧林帕斯山").click();
+  await page.getByRole("application", { name: /^立體火星/ }).press("ArrowRight");
+  await expect.poll(() => getCornerBrightness(page), { timeout: 40_000 }).toBeGreaterThan(40);
+});
+
+test("narrow_place_list_keeps_its_height_when_live", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 640, height: 900 });
+  await chooseEffects(page, "on");
+  await page.goto("/mars");
+  const list = page.getByRole("list", { name: "火星上的五個地方" });
+  const before = await list.boundingBox();
+  await expect(getCanvas(page)).toBeVisible({ timeout: LIVE_TIMEOUT });
+  expect((await list.boundingBox())!.height).toBe(before!.height);
+});
+
 test("arrow_keys_turn_mars_and_can_be_undone", async ({ page }) => {
   await openLive(page);
   const back = page.getByRole("button", { name: "回到整顆火星" });
@@ -135,6 +155,12 @@ test("mars_without_script_has_photo_and_places", async ({ browser, baseURL }) =>
   await expect(
     page.getByText(/^此刻轉向地球的是.+附近，從地球看過去有 \d+% 照得到陽光。$/),
   ).toBeVisible();
+  // 標題與答案寫在圖的前面，朗讀與 Markdown 才會先讀到
+  const isTitleFirst = await page.getByRole("heading", { level: 1 }).evaluate((title) => {
+    const figure = document.querySelector("main figure")!;
+    return Boolean(title.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(isTitleFirst).toBe(true);
   const list = page.getByRole("list", { name: "火星上的五個地方" });
   await expect(list.getByRole("listitem")).toHaveCount(5);
   await expect(list.getByText(/太陽系最高的火山/)).toBeVisible();

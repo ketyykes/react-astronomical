@@ -57,6 +57,10 @@ export default {
       gale: "Gale Crater",
       isidis: "Isidis Planitia",
       tyrrhena: "Tyrrhena Terra",
+      hellas: "Hellas Planitia",
+      noachis: "Noachis Terra",
+      sirenum: "Terra Sirenum",
+      cimmeria: "Terra Cimmeria",
       utopia: "Utopia Planitia",
     },
   },
@@ -65,7 +69,7 @@ export default {
     labelNear: "3D Mars; use the arrow keys to look around this place",
     return: "Back to the whole planet",
     caption:
-      "It starts with the side facing Earth right now, with north up and sunlight from the Sun's actual direction. Drag to turn it, or select a place below to fly there. The glow of the atmosphere is illustrative.",
+      "It starts with the side facing Earth right now, with north up, sunlight from the Sun's actual direction and relief shading exaggerated 3 times. Drag to turn it, or select a place below to fly there. The glow of the atmosphere is illustrative.",
     captionNear:
       "The terrain is drawn from measured heights, exaggerated 3 times, with sunlight at a low angle to bring it out. Drag to look around. The glow of the atmosphere is illustrative.",
   },

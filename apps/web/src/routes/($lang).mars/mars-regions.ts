@@ -13,6 +13,10 @@ const REGIONS = {
   gale: { latitude: -5, longitude: 138 },
   isidis: { latitude: 14, longitude: 88 },
   tyrrhena: { latitude: -12, longitude: 89 },
+  hellas: { latitude: -42, longitude: 70 },
+  noachis: { latitude: -50, longitude: -5 },
+  sirenum: { latitude: -40, longitude: -150 },
+  cimmeria: { latitude: -35, longitude: 145 },
   utopia: { latitude: 47, longitude: 118 },
 } satisfies Record<string, GeoPoint>;
 

@@ -1,5 +1,5 @@
 import type { GeoPoint } from "@/lib/webgl/globe-view";
-import { getAxes } from "@/lib/webgl/globe-view";
+import { getAxes, getDirection } from "@/lib/webgl/globe-view";
 
 import type { MarsPlace } from "../mars-places";
 
@@ -17,6 +17,8 @@ type Vector = [number, number, number];
 // 整顆火星時，鏡頭離中心這麼多個半徑；靜態的圖也是從這個距離畫的
 export const FAR_CENTER_DISTANCE = 4.5;
 const MAX_PITCH = 78;
+// 整顆火星時往南北最多轉到這裡
+const MAX_LATITUDE = 75;
 
 /** 正對著某個地點看整顆火星 */
 export function getFarPose({ latitude, longitude }: GeoPoint): Pose {
@@ -34,8 +36,21 @@ export const PLACE_POSES: Record<MarsPlace, Pose> = {
   northCap: { latitude: 84, longitude: -40, distance: 0.75, pitch: 42, heading: 0 },
 };
 
-export function clampPitch(pitch: number): number {
-  return Math.min(MAX_PITCH, Math.max(0, pitch));
+/** 轉動鏡頭（弧度，見 useTurnDrag）：整顆時轉動火星；靠近時繞著那個地方，近處的地面跟著指標走 */
+export function turnPose(pose: Pose, isNear: boolean, yaw: number, pitch: number): Pose {
+  if (isNear) {
+    return {
+      ...pose,
+      heading: pose.heading - yaw / RADIANS,
+      pitch: Math.min(MAX_PITCH, Math.max(0, pose.pitch - pitch / RADIANS)),
+    };
+  }
+  const latitude = pose.latitude + pitch / RADIANS;
+  return {
+    ...pose,
+    longitude: pose.longitude + yaw / RADIANS,
+    latitude: Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, latitude)),
+  };
 }
 
 /** 畫面上的焦距（像素），讓整顆火星的半徑剛好是 radius */
@@ -47,13 +62,21 @@ const mix = (from: number, to: number, ratio: number) => from + (to - from) * ra
 const mixAngle = (from: number, to: number, ratio: number) =>
   from + (((((to - from) % 360) + 540) % 360) - 180) * ratio;
 
+/** 兩個地點隔多遠（度） */
+function getAngle(from: GeoPoint, to: GeoPoint): number {
+  const [a, b] = [getDirection(from), getDirection(to)];
+  return Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / RADIANS;
+}
+
 /** 兩個鏡頭之間；先轉過去再靠近，離開時相反，途中才不會貼著地面飛 */
 export function mixPose(from: Pose, to: Pose, ratio: number): Pose {
   const isApproaching = to.distance < from.distance;
   const turn = isApproaching ? 1 - (1 - ratio) ** 2 : ratio ** 1.6;
   const close = isApproaching ? ratio ** 1.6 : 1 - (1 - ratio) ** 2;
-  // 從一個地方飛到另一個地方，中間先拉高
-  const arc = from.distance < 2 && to.distance < 2 ? 4 * ratio * (1 - ratio) : 0;
+  // 從一個地方飛到另一個地方，中間先拉高；就在附近時不必
+  const isHop = from.distance < 2 && to.distance < 2;
+  const climb = Math.min(1, getAngle(from, to) / 30);
+  const arc = isHop ? 4 * ratio * (1 - ratio) * climb : 0;
   const distance = Math.exp(mix(Math.log(from.distance), Math.log(to.distance), close));
   return {
     latitude: mix(from.latitude, to.latitude, turn),

@@ -29,17 +29,26 @@ export function MarsHero({ disc, children }: { disc: MarsDisc; children: ReactNo
       isLive={mars.isLive}
       className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]"
     >
-      <figure className="max-lg:relative max-lg:order-1 lg:col-start-2 lg:row-start-1">
+      <div className="relative z-10 space-y-6 lg:col-start-1 lg:row-start-1 lg:pt-8">
+        {children}
+        <p className="max-w-prose leading-relaxed text-pretty text-muted-foreground tabular-nums">
+          {t("disc.facing", {
+            region: t(`disc.regions.${disc.region}`),
+            percent: Math.round(disc.litFraction * 100),
+          })}
+        </p>
+      </div>
+      <figure className="max-lg:relative lg:col-start-2 lg:row-start-1">
         {/* 手機上只在圖的周圍，文字才好讀；桌機是整個頁首 */}
         <div
           ref={stageRef}
           style={MASK}
           className="pointer-events-none absolute -inset-y-6 left-1/2 w-screen -translate-x-1/2 lg:-top-8 lg:-bottom-10 print:hidden"
         />
-        {/* 寬螢幕的文字在左邊，那裡的地面要暗一點才好讀 */}
+        {/* 寬螢幕的文字在左邊，那裡的地面要暗一點才好讀；位置依內容的寬度，不隨螢幕變寬 */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-8 -bottom-10 left-1/2 hidden w-screen -translate-x-1/2 bg-linear-to-r from-background/90 from-30% to-transparent to-58% lg:block print:hidden"
+          className="pointer-events-none absolute -top-8 -bottom-10 left-1/2 hidden w-screen -translate-x-1/2 bg-[linear-gradient(to_right,var(--shade)_calc(50%_-_10rem),transparent_calc(50%_+_7rem))] [--shade:color-mix(in_oklab,var(--background)_92%,transparent)] lg:block print:hidden"
         />
         <div className="relative mx-auto w-full max-w-80 sm:max-w-96 lg:max-w-120">
           <div ref={discRef} className="aspect-square">
@@ -57,15 +66,6 @@ export function MarsHero({ disc, children }: { disc: MarsDisc; children: ReactNo
         </div>
         <MarsCaption mars={mars} />
       </figure>
-      <div className="relative z-10 space-y-6 lg:col-start-1 lg:row-start-1 lg:pt-8">
-        {children}
-        <p className="max-w-prose leading-relaxed text-pretty text-muted-foreground tabular-nums">
-          {t("disc.facing", {
-            region: t(`disc.regions.${disc.region}`),
-            percent: Math.round(disc.litFraction * 100),
-          })}
-        </p>
-      </div>
       <MarsPlaces mars={mars} discRef={discRef} />
     </DeepSpace>
   );
@@ -167,7 +167,7 @@ function MarsPlaces({
   return (
     <ul
       aria-label={t("places.label")}
-      className="relative z-10 order-2 grid grid-cols-1 gap-y-px sm:grid-cols-5 sm:gap-x-px lg:col-span-2"
+      className="relative z-10 grid grid-cols-1 gap-y-px sm:grid-cols-5 sm:gap-x-px lg:col-span-2"
     >
       {MARS_PLACES.map((id) => {
         const content = (
@@ -179,7 +179,14 @@ function MarsPlaces({
               )}
             >
               {t(`places.${id}.name`)}
-              {isLive && <ZoomIn aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+              {/* 沒有即時畫面時也留著位置，出現時版面不動 */}
+              <ZoomIn
+                aria-hidden
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground print:hidden",
+                  !isLive && "invisible",
+                )}
+              />
             </span>
             <span className="mt-1 block text-sm leading-relaxed text-pretty text-muted-foreground">
               {t(`places.${id}.fact`)}

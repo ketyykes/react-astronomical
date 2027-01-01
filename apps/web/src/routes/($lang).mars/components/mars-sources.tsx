@@ -32,7 +32,7 @@ export function MarsSources() {
                 <SourceLink href="https://science.nasa.gov/resource/valles-marineris-the-grand-canyon-of-mars/" />
               ),
               hellas: (
-                <SourceLink href="https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Clouds_and_craters_on_Mars" />
+                <SourceLink href="https://sci.esa.int/web/mars-express/-/58614-hellas-basin-on-mars" />
               ),
               cap: <SourceLink href="https://marsed.asu.edu/mep/ice/polar-caps/planum-boreum" />,
             }}

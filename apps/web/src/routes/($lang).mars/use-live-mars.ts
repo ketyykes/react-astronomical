@@ -3,25 +3,22 @@ import { type RefObject, useRef, useState } from "react";
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 
 import {
-  clampPitch,
   getFarPose,
   mixPose,
   PHOTO_POSE,
   PLACE_POSES,
   type Pose,
+  turnPose,
 } from "./live-mars/camera";
 import type { MarsRenderer } from "./live-mars/mars-renderer";
 import type { MarsDisc } from "./mars-disc.server";
 import type { MarsPlace } from "./mars-places";
 
-const RADIANS = Math.PI / 180;
 // 剛淡入時先停在照片的角度，看得出是同一顆，再轉到此刻朝向地球的那一面
 const INTRO_DELAY = 0.7;
 const INTRO_MS = 2800;
 const FLIGHT_MS = 2400;
 const DETAIL_FADE_MS = 500;
-// 整顆火星時往南北最多轉到這裡
-const MAX_LATITUDE = 75;
 
 const ease = (value: number) => value * value * (3 - 2 * value);
 
@@ -62,7 +59,7 @@ export function useLiveMars(
     if (!renderer || detailsRef.current.has(id)) return;
     const { loadDetail } = await import("./live-mars/mars-renderer");
     const images = await loadDetail(id);
-    // 下載途中關掉特效的話，繪製器已經換掉了
+    // 下載途中重新開啟特效的話，繪製器已經換掉了
     if (rendererRef.current !== renderer || detailsRef.current.has(id)) return;
     renderer.setDetail(id, images);
     detailsRef.current.add(id);
@@ -95,8 +92,9 @@ export function useLiveMars(
       isTurningRef.current = false;
       poseRef.current = mixPose(flight.from, destinationRef.current, ease(flight.progress));
 
-      // 離開時細節留到飛遠為止；換地方時先換成新的
-      if (place && detailsRef.current.has(place)) {
+      // 離開時細節留到飛遠為止；換地方時飛到一半、離地面最遠才換
+      const canSwap = !detailRef.current || flight.progress >= 0.5;
+      if (place && detailsRef.current.has(place) && canSwap) {
         if (detailRef.current?.place !== place) detailRef.current = { place, amount: 0 };
         detailRef.current.amount = Math.min(1, detailRef.current.amount + elapsed / DETAIL_FADE_MS);
       }
@@ -117,6 +115,16 @@ export function useLiveMars(
     },
   });
 
+  // 特效關閉後回到靜態的畫面，不留下選取的地方
+  const [wasLive, setWasLive] = useState(isLive);
+  if (wasLive !== isLive) {
+    setWasLive(isLive);
+    if (!isLive) {
+      setPlace(null);
+      setIsTurned(false);
+    }
+  }
+
   return {
     isLive,
     isUnavailable,
@@ -132,23 +140,11 @@ export function useLiveMars(
     },
     /** 拖曳或按方向鍵：整顆時轉動火星，靠近時繞著那個地方看 */
     turn(yaw: number, pitch: number) {
-      const pose = poseRef.current;
-      const next = place
-        ? {
-            ...pose,
-            heading: pose.heading + yaw / RADIANS,
-            pitch: clampPitch(pose.pitch + pitch / RADIANS),
-          }
-        : {
-            ...pose,
-            longitude: pose.longitude + yaw / RADIANS,
-            latitude: Math.min(
-              MAX_LATITUDE,
-              Math.max(-MAX_LATITUDE, pose.latitude + pitch / RADIANS),
-            ),
-          };
-      destinationRef.current = next;
-      flightRef.current = { from: next, progress: 1, duration: FLIGHT_MS };
+      // 起點與終點一起轉，飛行途中轉動也會繼續飛到
+      const isNear = place !== null;
+      const flight = flightRef.current;
+      flight.from = turnPose(flight.from, isNear, yaw, pitch);
+      destinationRef.current = turnPose(destinationRef.current, isNear, yaw, pitch);
       isTurningRef.current = true;
       if (!place) setIsTurned(true);
     },

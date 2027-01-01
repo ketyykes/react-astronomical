@@ -57,6 +57,10 @@ export default {
       gale: "蓋爾坑",
       isidis: "伊希斯平原",
       tyrrhena: "第勒納高地",
+      hellas: "希臘盆地",
+      noachis: "諾亞高地",
+      sirenum: "塞壬高地",
+      cimmeria: "辛梅里亞高地",
       utopia: "烏托邦平原",
     },
   },
@@ -65,7 +69,7 @@ export default {
     labelNear: "立體火星，可以用方向鍵繞著這個地方看",
     return: "回到整顆火星",
     caption:
-      "一開始是此刻轉向地球的那一面，北方朝上，明暗依太陽的位置計算。拖曳可以轉動，點下方的地名可以飛過去。大氣的光是示意。",
+      "一開始是此刻轉向地球的那一面，北方朝上，陽光依太陽的位置，起伏的明暗放大 3 倍。拖曳可以轉動，點地名可以飛過去。大氣的光是示意。",
     captionNear:
       "地形依測量到的高度畫出，高度放大 3 倍，陽光改成斜照，起伏才看得清楚。拖曳可以繞著看。大氣的光是示意。",
   },
@@ -245,7 +249,7 @@ export default {
     positions:
       "火星的距離、亮度、視直徑、火星衝的日期與軌道圖，由 <engine>Astronomy Engine</engine> 在開啟頁面時計算。",
     surface:
-      "火星的影像是<viking>維京號拼成的地圖</viking>，高度是<mola>雷射高度計的測量</mola>，地名與大小依 <names>USGS 的行星地名表</names>。峽谷的長度依 <valles>NASA</valles>，希臘盆地的寬度依<hellas>歐洲太空總署</hellas>，極冠的寬度依<cap>亞利桑那州立大學</cap>。",
+      "火星的影像是<viking>用維京號的照片拼成的地圖</viking>，高度是<mola>雷射高度計的測量</mola>，地名與大小依 <names>USGS 的行星地名表</names>。峽谷的長度依 <valles>NASA</valles>，希臘盆地的寬度依<hellas>歐洲太空總署</hellas>，極冠的寬度依<cap>亞利桑那州立大學</cap>。",
     windows:
       "發射窗口由行星位置與霍曼轉移公式計算；約 26 個月一次的說法，可對照 <nasa>NASA 的火星任務說明</nasa>；2026 到 2045 年更精確的出發日期，可對照 <handbook>NASA 的地球到火星任務設計手冊</handbook>。",
   },
