@@ -29,7 +29,7 @@ test("milky_way_sky_turns_and_follows_the_night", async ({ page }) => {
   await openLive(page, "/milky-way");
   // 靜態圖的說明開頭沒有日期
   const caption = getSky(page).getByText(/\d，從台北往.*看/);
-  await expect(caption).toContainText("銀河中心在那一晚最高的時候");
+  await expect(caption).toContainText("拖曳可以轉頭");
   const core = getSky(page).getByText("銀河中心", { exact: true });
   await expect(core).toBeVisible();
 
@@ -47,7 +47,9 @@ test("milky_way_sky_turns_and_follows_the_night", async ({ page }) => {
 
 test("milky_way_sky_says_the_core_stays_low_at_high_latitudes", async ({ page }) => {
   await openLive(page, "/milky-way?city=london");
-  await expect(getSky(page).getByText(/從倫敦往南方看。銀河中心在這裡整年都很低/)).toBeVisible();
+  await expect(
+    getSky(page).getByText(/\d，從倫敦往南方看。銀河中心在這裡整年都很低/),
+  ).toBeVisible();
   await expect(getSky(page).getByText("銀河中心", { exact: true })).toHaveCount(0);
 });
 

@@ -6,20 +6,19 @@ export interface ViewDirection {
   altitude: number;
 }
 
-const ALTITUDE = { min: 8, max: 70 };
+const MIN_ALTITUDE = 8;
 
-/** 轉頭（弧度，見 useTurnDrag） */
-export function turnHead(view: ViewDirection, yaw: number, pitch: number): ViewDirection {
+/** 轉頭（弧度，見 useTurnDrag），最高抬到 maxAltitude 度 */
+export function turnHead(
+  view: ViewDirection,
+  yaw: number,
+  pitch: number,
+  maxAltitude = 60,
+): ViewDirection {
   return {
     azimuth: (((view.azimuth + yaw / RADIANS) % 360) + 360) % 360,
-    altitude: Math.min(ALTITUDE.max, Math.max(ALTITUDE.min, view.altitude + pitch / RADIANS)),
+    altitude: Math.min(maxAltitude, Math.max(MIN_ALTITUDE, view.altitude + pitch / RADIANS)),
   };
-}
-
-const DIRECTIONS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
-
-export function getDirectionName({ azimuth }: ViewDirection) {
-  return DIRECTIONS[Math.round(azimuth / 45) % 8];
 }
 
 type Vector = number[];

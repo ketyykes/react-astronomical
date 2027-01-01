@@ -12,7 +12,14 @@ test("hidden_nights_show_the_next_visible_night", () => {
   const next = nights.findIndex(({ reason }) => !reason);
   // 1 月 1 日看不到，改畫之後最近看得到的一晚
   expect(nights[0].best).toBeNull();
-  expect(getShownSky(nights, 0).date).toBe(nights[next].date);
+  expect(getShownSky(nights, 0)).toMatchObject({ kind: "later", date: nights[next].date });
+  // 最後一晚之後沒有了，往前找
+  const last = nights.filter(({ reason }) => !reason).at(-1)!;
+  expect(getShownSky(nights, nights.length - 1)).toMatchObject({
+    kind: "earlier",
+    date: last.date,
+  });
+  expect(getShownSky(getNights("london"), 0)).toMatchObject({ kind: "low", core: null });
 
   const july = nights.findIndex(({ date }) => date === "2027-07-02");
   const { best } = nights[july];
@@ -20,7 +27,7 @@ test("hidden_nights_show_the_next_visible_night", () => {
     date: "2027-07-02",
     time: best!.time,
     core: { altitude: best!.altitude, azimuth: best!.azimuth },
-    isMoonlit: false,
+    kind: "visible",
   });
 });
 
@@ -29,7 +36,7 @@ test("moonlit_nights_are_shown_but_marked", () => {
   const moonlit = nights.findIndex(({ reason }) => reason === "moon");
   expect(getShownSky(nights, moonlit)).toMatchObject({
     date: nights[moonlit].date,
-    isMoonlit: true,
+    kind: "moonlit",
   });
 });
 

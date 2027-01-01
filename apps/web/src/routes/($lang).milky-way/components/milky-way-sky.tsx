@@ -8,10 +8,16 @@ import { useLocale } from "@/hooks/use-locale";
 import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { MilkyWayNight } from "@/lib/astronomy/milky-way";
 import type { City } from "@/lib/cities";
+import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
-import { getDirectionName } from "@/lib/live-sky/view-direction";
 
-import { getHorizon, getShownSky, placeDirection } from "../live-milky-way/milky-way-scene";
+import {
+  getHorizon,
+  getShownSky,
+  placeDirection,
+  SHOWN_KINDS,
+  type ShownSky,
+} from "../live-milky-way/milky-way-scene";
 import { useLiveMilkyWay } from "../use-live-milky-way";
 
 const MASK = {
@@ -42,11 +48,17 @@ export function MilkyWaySky({
   const handlers = useTurnDrag(turn);
   const core = shown.core && placeDirection(view, shown.core);
   const time = new Date(shown.time);
-  const values = {
-    city: t(`cities:${city.id}`),
-    date: formatDate(time, locale, city.timeZone),
-    time: formatTime(time, locale, city.timeZone),
-  };
+  const describe = (kind: ShownSky["kind"]) =>
+    [
+      t("sky.live", {
+        city: t(`cities:${city.id}`),
+        date: formatDate(time, locale, city.timeZone),
+        time: formatTime(time, locale, city.timeZone),
+        direction: t(`common:directions.${getDirectionKey(view.azimuth)}`),
+      }),
+      t(`sky.kinds.${kind}`),
+      t("sky.hint"),
+    ].join(locale === "en" ? " " : "");
 
   return (
     // 沒有圖就沒有意義，列印與 Markdown 版都略過
@@ -56,10 +68,10 @@ export function MilkyWaySky({
           <h2 id="sky-title" className="text-2xl font-bold text-balance sm:text-3xl">
             {t("sky.title")}
           </h2>
-          {/* @container-size 讓 1cqmin 剛好是圖的一個單位；還沒捲到時不排版，網頁的文字才不會變慢 */}
+          {/* @container-size 讓 1cqmin 剛好是圖的一個單位 */}
           <div
             style={MASK}
-            className="@container-size relative left-1/2 mt-2 h-96 w-screen -translate-x-1/2 overflow-hidden [content-visibility:auto] sm:h-120 lg:h-144"
+            className="@container-size relative left-1/2 mt-2 h-96 w-screen -translate-x-1/2 overflow-hidden sm:h-120 lg:h-144"
           >
             <picture>
               <source media="(width < 40rem)" srcSet="/milky-way/taipei-small.webp" />
@@ -95,7 +107,7 @@ export function MilkyWaySky({
                     }}
                     className="absolute size-16 -translate-1/2 rounded-full border-2 border-dashed border-foreground"
                   >
-                    <span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 text-sm font-medium whitespace-nowrap text-shadow-[0_0_4px_var(--background),0_0_4px_var(--background)]">
+                    <span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 text-sm font-medium whitespace-nowrap [text-shadow:0_0_4px_var(--background),0_0_4px_var(--background)]">
                       {t("sky.core")}
                     </span>
                   </span>
@@ -114,19 +126,24 @@ export function MilkyWaySky({
             {/* 靜態與即時的說明疊在一起，即時畫面出現時版面不動 */}
             <div className="grid *:[grid-area:1/1]">
               <p className={cn(isLive && "invisible")}>{t("sky.still")}</p>
-              <p
+              <div
                 className={cn(
-                  "tabular-nums",
+                  "grid tabular-nums *:[grid-area:1/1]",
                   !isUnavailable && "not-effects:hidden",
                   !isLive && "invisible",
                 )}
               >
-                {t(shown.core ? "sky.live" : "sky.liveLow", {
-                  ...values,
-                  direction: t(`common:directions.${getDirectionName(view)}`),
-                })}
-                {shown.isMoonlit && <> {t("sky.moonlit")}</>}
-              </p>
+                {/* 以看不見的文字預留最長說明的高度，換日期時下方的版面不移動 */}
+                {SHOWN_KINDS.map((kind) => (
+                  <span
+                    key={kind}
+                    aria-hidden
+                    data-text={describe(kind)}
+                    className="invisible before:content-[attr(data-text)]"
+                  />
+                ))}
+                <p>{describe(shown.kind)}</p>
+              </div>
             </div>
             <p className="text-sm text-muted-foreground">
               <Trans

@@ -7,33 +7,43 @@ export const FOCAL = 80;
 
 // 鏡頭比銀河中心低一點，下方才看得到地面
 const BELOW_CORE = 6;
-const START_ALTITUDE = { min: 24, max: 70 };
+export const MAX_ALTITUDE = 70;
+const MIN_START_ALTITUDE = 24;
 
-/** 要畫的那一刻與銀河中心的位置；core 為 null 代表這裡整年都升不高 */
+/**
+ * 畫的是哪一晚：visible 是選到的那一晚；moonlit 也是，但被月光蓋過；later 與 earlier 是那一晚銀河中心升不高，
+ * 改畫之後或之前最近看得到的一晚；low 是這裡整年都看不到，畫選到的那一晚半夜
+ */
+export const SHOWN_KINDS = ["visible", "moonlit", "later", "earlier", "low"] as const;
+type ShownKind = (typeof SHOWN_KINDS)[number];
+
+/** 要畫的那一刻與銀河中心的位置；kind 為 low 時 core 為 null */
 export interface ShownSky {
+  kind: ShownKind;
   date: string;
   time: number;
   core: ViewDirection | null;
-  // 那一晚被月光蓋過，實際上看不到
-  isMoonlit: boolean;
 }
 
 /** 選到的那一晚；銀河中心升不高時改用之後最近看得到的一晚，都沒有時才往前找 */
 export function getShownSky(nights: MilkyWayNight[], index: number): ShownSky {
-  const night = nights[index].best
-    ? nights[index]
-    : [...nights.slice(index), ...nights.slice(0, index).reverse()].find(({ reason }) => !reason);
-  if (!night?.best) {
-    const { date, noon, nextNoon } = nights[index];
-    return { date, time: (noon + nextNoon) / 2, core: null, isMoonlit: false };
-  }
-  const { time, altitude, azimuth } = night.best;
-  return {
-    date: night.date,
-    time,
-    core: { altitude, azimuth },
-    isMoonlit: night.reason === "moon",
-  };
+  const selected = nights[index];
+  const isVisible = ({ reason }: MilkyWayNight) => !reason;
+  if (selected.best) return show(selected, selected.reason ? "moonlit" : "visible");
+
+  const later = nights.slice(index).find(isVisible);
+  if (later) return show(later, "later");
+
+  const earlier = nights.slice(0, index).reverse().find(isVisible);
+  if (earlier) return show(earlier, "earlier");
+
+  const { date, noon, nextNoon } = selected;
+  return { kind: "low", date, time: (noon + nextNoon) / 2, core: null };
+}
+
+function show({ date, best }: MilkyWayNight, kind: ShownKind): ShownSky {
+  const { time, altitude, azimuth } = best!;
+  return { kind, date, time, core: { altitude, azimuth } };
 }
 
 /** 一開始朝銀河中心看；沒有銀河中心時朝赤道那一側 */
@@ -41,10 +51,7 @@ export function getStartView({ core }: ShownSky, latitude: number): ViewDirectio
   if (!core) return { azimuth: latitude > 0 ? 180 : 0, altitude: 40 };
   return {
     azimuth: core.azimuth,
-    altitude: Math.min(
-      START_ALTITUDE.max,
-      Math.max(START_ALTITUDE.min, core.altitude - BELOW_CORE),
-    ),
+    altitude: Math.min(MAX_ALTITUDE, Math.max(MIN_START_ALTITUDE, core.altitude - BELOW_CORE)),
   };
 }
 

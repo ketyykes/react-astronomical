@@ -41,10 +41,19 @@ export default {
     label: "The Milky Way from the chosen city. Drag or use the arrow keys to look around",
     still:
       "Looking south from Taipei on an early July night, when the galactic center is at its highest.",
-    live: "Looking {{direction}} from {{city}} at {{time}} on {{date}}, when the galactic center is at its highest for that night. Drag to look around, or pick another night in the chart below. For nights when the galactic center stays too low, this shows the next night it can be seen.",
-    moonlit: "Moonlight is too bright on this night to actually see it.",
-    liveLow:
-      "Looking {{direction}} from {{city}} at {{time}} on {{date}}. The galactic center stays low here all year, so what you see is the rest of the Milky Way. Drag to look around.",
+    live: "Looking {{direction}} from {{city}} at {{time}} on {{date}}.",
+    // 畫的是哪一晚、那一刻是什麼時候
+    kinds: {
+      visible: "This is when the galactic center is highest while it can be seen that night.",
+      moonlit:
+        "This is when the galactic center is highest in full darkness that night, but moonlight is too bright to actually see it.",
+      later:
+        "The galactic center stays too low on the night you picked, so this is the next night it can be seen.",
+      earlier:
+        "The galactic center stays too low on the night you picked and for the rest of the chart, so this is the last night before it that works.",
+      low: "The galactic center stays low here all year, so what you see is the rest of the Milky Way.",
+    },
+    hint: "Drag to look around, or pick another night in the chart above.",
     note: "The positions of the stars, the Milky Way, and the horizon are calculated. The Milky Way is <map>a NASA image built from star catalogs</map>; it is brighter than what your eyes see, and it has color. The hills are made up, and the Moon, planets, and light pollution are not shown.",
   },
   chart: {

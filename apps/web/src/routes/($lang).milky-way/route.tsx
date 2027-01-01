@@ -85,7 +85,6 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
         </div>
         <MilkyWayAnswer nights={nights} city={city} now={now} />
       </div>
-      <MilkyWaySky nights={nights} index={selection.index} city={city} />
       <section aria-labelledby="chart-title" className="border-t pt-8">
         <h2 id="chart-title" className="text-2xl font-bold">
           {t("chart.title")}
@@ -125,6 +124,7 @@ export default function MilkyWay({ loaderData: { city, now, first } }: Route.Com
           {t("chart.rules")}
         </p>
       </section>
+      <MilkyWaySky nights={nights} index={selection.index} city={city} />
       <MonthList nights={nights} city={city} />
       <MilkyWayGuide isSouth={city.latitude < 0} />
       <MilkyWayFaq />
