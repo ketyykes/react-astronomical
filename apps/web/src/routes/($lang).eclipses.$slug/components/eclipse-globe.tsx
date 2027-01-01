@@ -1,5 +1,13 @@
 import { cn } from "@react-astronomical/ui/lib/utils";
-import { type KeyboardEvent, memo, type MouseEvent, type ReactNode, useId, useMemo } from "react";
+import {
+  type KeyboardEvent,
+  memo,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  useId,
+  useMemo,
+} from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GeoPoint } from "@/lib/astronomy/iss-track";
@@ -22,11 +30,25 @@ const ARROW_STEPS: Record<string, [latitude: number, longitude: number]> = {
   ArrowRight: [0, 1],
 };
 
+// 有即時的地球時，由它畫出陸地與半影
+const STATIC_LAYER =
+  "effects:transition-opacity effects:duration-700 group-data-live/space:opacity-0 print:opacity-100! print:transition-none!";
+
 // 地圖與圖例共用同一組樣式
 const BAND_STYLE = "fill-planet/80";
 const LEVEL_STYLE = "fill-none stroke-foreground/45";
 const PENUMBRA_STYLE = "fill-foreground/20 stroke-foreground/60 dark:fill-black/45";
 const UMBRA_STYLE = "fill-foreground stroke-foreground dark:fill-black dark:stroke-black";
+
+/** 地圖目前看得到的範圍：左上角與邊長，地球半徑是 GLOBE_RADIUS；focus 是放大時的中心 */
+export function getMapArea(center: GeoPoint, focus: GeoPoint | null) {
+  if (!focus) return { x: -HALF_VIEW, y: -HALF_VIEW, size: 2 * HALF_VIEW };
+  const { x, y } = createGlobeProjection(center).project(focus);
+  const half = HALF_VIEW / ZOOM;
+  const clamp = (value: number) =>
+    Math.round(Math.min(HALF_VIEW - half, Math.max(half - HALF_VIEW, value)) - half);
+  return { x: clamp(x), y: clamp(y), size: 2 * half };
+}
 
 type Projection = ReturnType<typeof createGlobeProjection>;
 
@@ -38,8 +60,9 @@ function toPath(points: GeoPoint[], project: Projection["project"]): string {
   return `M${steps.join("L")}Z`;
 }
 
-/** 朝向日食的半個地球：全食帶、等遮蔽線、月影與可移動的標記；focus 是放大時的中心 */
+/** 朝向日食的半個地球：全食帶、等遮蔽線、月影與可移動的標記；stageRef 是底下放即時地球的地方 */
 export function EclipseGlobe({
+  stageRef,
   map,
   city,
   minute,
@@ -49,6 +72,7 @@ export function EclipseGlobe({
   markerLabel,
   onPlaceChange,
 }: {
+  stageRef: RefObject<HTMLDivElement | null>;
   map: EclipseMapView;
   city: City;
   minute: number;
@@ -64,15 +88,7 @@ export function EclipseGlobe({
   const { project, unproject } = projection;
   const marker = project(place);
   const scale = focus ? 1 / ZOOM : 1;
-
-  let view = { x: -HALF_VIEW, y: -HALF_VIEW, size: 2 * HALF_VIEW };
-  if (focus) {
-    const { x, y } = project(focus);
-    const half = HALF_VIEW / ZOOM;
-    const clamp = (value: number) =>
-      Math.round(Math.min(HALF_VIEW - half, Math.max(half - HALF_VIEW, value)) - half);
-    view = { x: clamp(x), y: clamp(y), size: 2 * half };
-  }
+  const view = getMapArea(center, focus);
 
   function handleClick(event: MouseEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -100,7 +116,15 @@ export function EclipseGlobe({
   }
 
   return (
-    <div className="@container">
+    <div className="@container relative mx-auto max-w-160">
+      {/* 光暈比地圖寬一點；放大時只留地圖的範圍 */}
+      <div
+        ref={stageRef}
+        className={cn(
+          "pointer-events-none absolute -inset-4 print:hidden",
+          focus && "[clip-path:inset(1rem)]",
+        )}
+      />
       {/* 點選只是捷徑，鍵盤以標記操作 */}
       <svg
         data-testid="globe"
@@ -109,7 +133,7 @@ export function EclipseGlobe({
         viewBox={`${view.x} ${view.y} ${view.size} ${view.size}`}
         onClick={handleClick}
         className={cn(
-          "mx-auto block w-full max-w-160 cursor-crosshair touch-manipulation",
+          "relative block w-full cursor-crosshair touch-manipulation",
           // 城市在地球邊緣時，標記會超出一點
           !focus && "overflow-visible",
         )}
@@ -120,7 +144,10 @@ export function EclipseGlobe({
           </clipPath>
         </defs>
         <g clipPath={`url(#${clipId})`}>
-          <Surface map={map} />
+          <g className={STATIC_LAYER}>
+            <Land land={map.land} />
+          </g>
+          <Coverage map={map} />
           <Shadow map={map} projection={projection} minute={minute} />
         </g>
         <circle
@@ -145,7 +172,7 @@ export function EclipseGlobe({
 }
 
 // 不隨月影改變，播放時不必重畫
-const Surface = memo(function Surface({ map: { land, areas, path } }: { map: EclipseMapView }) {
+const Land = memo(function Land({ land }: { land: string }) {
   return (
     <>
       <circle r={GLOBE_RADIUS} className="fill-background dark:fill-constellation/45" />
@@ -156,6 +183,13 @@ const Surface = memo(function Surface({ map: { land, areas, path } }: { map: Ecl
         strokeLinejoin="round"
         className="fill-constellation/25 stroke-muted-foreground/50 dark:fill-constellation/40"
       />
+    </>
+  );
+});
+
+const Coverage = memo(function Coverage({ map: { areas, path } }: { map: EclipseMapView }) {
+  return (
+    <>
       {areas.map(({ minObscuration, path: outline }) => (
         <path
           key={minObscuration}
@@ -164,7 +198,11 @@ const Surface = memo(function Surface({ map: { land, areas, path } }: { map: Ecl
           fillRule="evenodd"
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"
-          className={cn(LEVEL_STYLE, minObscuration === 0 && "fill-planet/10 stroke-foreground/70")}
+          className={cn(
+            LEVEL_STYLE,
+            minObscuration === 0 &&
+              "fill-planet/10 stroke-foreground/70 group-data-live/space:fill-none",
+          )}
         />
       ))}
       {path && (
@@ -176,7 +214,7 @@ const Surface = memo(function Surface({ map: { land, areas, path } }: { map: Ecl
             fillRule="evenodd"
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
-            className={cn(BAND_STYLE, "stroke-planet")}
+            className={cn(BAND_STYLE, "stroke-planet group-data-live/space:fill-planet/35")}
           />
           <path
             d={path.centerPath}
@@ -208,7 +246,7 @@ function Shadow({
           data-testid="penumbra"
           d={toPath(penumbra, project)}
           vectorEffect="non-scaling-stroke"
-          className={PENUMBRA_STYLE}
+          className={cn(PENUMBRA_STYLE, STATIC_LAYER)}
         />
       )}
       {/* 本影常常只有一兩百公里寬，以較粗的外框確保看得到 */}

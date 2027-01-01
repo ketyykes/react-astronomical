@@ -301,6 +301,7 @@ export default {
       note: "We calculate the path ourselves and have checked it against <nasa>NASA's path table</nasa>. Mountains and valleys along the edge of the Moon are not included. The path is usually within 5 km, but can be off by up to 10 km at high latitudes.",
       notePartial:
         "We calculate the area ourselves; compare it with <nasa>NASA's map</nasa>. Places where less than 0.5% of the Sun is covered are left out, because the change is hard to notice.",
+      live: "The globe is shown as seen from space. Day, night and the shadow match the time on the map, and the darker the ground, the more of the Sun is covered. The black dot marks where the eclipse is total or annular, drawn slightly larger than it is. Clouds are left out, and the city lights, ocean color and atmospheric glow are adjusted. Surface images: <textures>Solar System Scope</textures> (<license>CC BY 4.0</license>).",
       view: {
         caption: "When the eclipse is visible from the selected place",
         total: "A total solar eclipse, with about {{duration}} of totality.",

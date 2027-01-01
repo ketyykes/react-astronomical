@@ -48,7 +48,7 @@ export type LocalCircumstances = LocalView | { kind: "none"; isNight: boolean };
 const HOUR = 3_600_000;
 const RADIANS = Math.PI / 180;
 // 與 astronomy-engine 相同的地球扁率（極半徑除以赤道半徑）
-const POLAR_RATIO = 0.996647180302104;
+export const POLAR_RATIO = 0.996647180302104;
 // 低於這個遮蔽比例視為看不到，與站內各城市的資料一致
 const MIN_VISIBLE_OBSCURATION = 0.005;
 // 各地從初虧到食甚都不到 2.5 小時；全食與環食的一半不到 15 分鐘
@@ -73,7 +73,8 @@ interface Moment {
   l2: number;
 }
 
-function getMoment(elements: BesselianElements, hours: number): Moment {
+/** 某一刻月影軸線的位置、方向與影錐的半徑 */
+export function getMoment(elements: BesselianElements, hours: number): Moment {
   const d = evaluate(elements.d, hours) * RADIANS;
   return {
     x: evaluate(elements.x, hours),
