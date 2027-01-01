@@ -8,7 +8,7 @@ import type { IssPass } from "@/lib/astronomy/iss-passes.server";
 import { STATION_PATHS } from "@/lib/astronomy/station";
 import type { City } from "@/lib/cities";
 
-import { getPassAnswer } from "../pass-text";
+import { getHighestAnswer, getPassAnswer } from "../pass-text";
 import { useStation } from "../station-context";
 import { NOW_ID } from "./iss-now";
 import { PASSES_ID } from "./pass-table";
@@ -48,7 +48,13 @@ export function IssAnswer({
     if (passes.length === 0) {
       return t("answer.none", { station: station.name, city: t(`cities:${city.id}`) });
     }
-    return getPassAnswer(t, { station: station.id, pass: passes[0], now, city, locale });
+    // 英文句子之間需要空格，中文不用
+    return [
+      getPassAnswer(t, { station: station.id, pass: passes[0], now, city, locale }),
+      getHighestAnswer(t, { passes, now, city, locale }),
+    ]
+      .filter(Boolean)
+      .join(locale === "en" ? " " : "");
   }
 
   return (

@@ -49,6 +49,8 @@ export default {
     peakAtStartInProgress:
       "{{start}}. That was its highest point, and it is now sinking lower until it {{end}}.",
     peakAtEnd: "{{start}}. It keeps climbing until it {{end}}, which is its highest point.",
+    highest:
+      "The highest pass in the next 7 days is {{when}}, reaching {{altitude}}° above the horizon.",
     start: {
       horizon: "It rises in the {{direction}}",
       shadow: "It comes out of Earth's shadow in the {{direction}}, {{altitude}}° up",

@@ -6,7 +6,7 @@ import type { StationId } from "@/lib/astronomy/station";
 import { resolveCity } from "@/lib/cities";
 import resources from "@/locales/all.server";
 
-import { getPassAnswer } from "./pass-text";
+import { getHighestAnswer, getPassAnswer } from "./pass-text";
 
 const TAIPEI = resolveCity("taipei");
 // 台北 12 月 27 日 12:00
@@ -134,4 +134,46 @@ test("selected_pass_answer_is_not_the_next_pass", async () => {
   expect(await getAnswer(HORIZON_PASS, "en", NOW, true)).toBe(
     "This is the pass you picked, not the next one: you can see the International Space Station from Taipei early tomorrow morning (December 28) at 05:41, for about 4 minutes. It rises in the southwest. It is highest at 05:43 in the southeast, 62° up, and sets in the northeast at 05:45.",
   );
+});
+
+/** 改成另一個日期與仰角的過境 */
+function createPass(date: string, altitude: number): IssPass {
+  return {
+    ...HORIZON_PASS,
+    start: point(`${date}T05:41:10`, 10, 225),
+    peak: point(`${date}T05:43:20`, altitude, 135),
+    end: point(`${date}T05:45:30`, 10, 45),
+  };
+}
+
+async function getHighest(passes: IssPass[], locale: "zh-TW" | "en" = "zh-TW") {
+  const i18n = i18next.createInstance();
+  await i18n.init({ lng: locale, resources, interpolation: { escapeValue: false } });
+  return getHighestAnswer(i18n.getFixedT(locale, ["iss", "common", "cities"]), {
+    passes,
+    now: NOW,
+    city: TAIPEI,
+    locale,
+  });
+}
+
+test("highest_answer_names_a_later_better_pass", async () => {
+  const passes = [
+    createPass("2026-12-28", 18),
+    createPass("2026-12-30", 68.3),
+    createPass("2027-01-01", 41),
+  ];
+  expect(await getHighest(passes)).toBe("這 7 天升得最高的一次是12月30日清晨 05:41，仰角 68 度。");
+  expect(await getHighest(passes, "en")).toBe(
+    "The highest pass in the next 7 days is on December 30 at 05:41, reaching 68° above the horizon.",
+  );
+});
+
+test("highest_answer_is_left_out_when_next_pass_is_as_high", async () => {
+  expect(await getHighest([createPass("2026-12-28", 18)])).toBeNull();
+  expect(await getHighest([createPass("2026-12-28", 68), createPass("2026-12-30", 18)])).toBeNull();
+  // 取整數後看起來一樣高
+  expect(
+    await getHighest([createPass("2026-12-28", 67.8), createPass("2026-12-30", 68.3)]),
+  ).toBeNull();
 });

@@ -10,7 +10,7 @@ import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime, getFormatter } from "@/lib/format-time";
 
-import { getPassMinutes } from "../pass-text";
+import { getHighestPass, getPassMinutes } from "../pass-text";
 import { CHART_ID, getPassParam } from "../selected-pass";
 import { useStation } from "../station-context";
 
@@ -31,7 +31,7 @@ export function PassTable({
   const { t } = useTranslation(["iss", "cities"]);
   const station = useStation();
   const getCityPath = useCityPath();
-  const highest = passes.reduce((a, b) => (b.peak.altitude > a.peak.altitude ? b : a));
+  const highest = getHighestPass(passes);
 
   return (
     <div id={PASSES_ID} className="scroll-mt-4">
