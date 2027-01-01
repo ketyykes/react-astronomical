@@ -244,6 +244,20 @@ export default {
       distance: "距離",
       lightYears: "約 {{distance}} 光年",
     },
+    depth: {
+      title: "{{name}}從旁邊看是什麼樣子？",
+      answer:
+        "上面的亮星裡，{{near}}離我們最近，{{nearDistance}}；{{far}}最遠，{{farDistance}}。它們在天上排成的形狀，離開地球就變了。",
+      answerReliable:
+        "上面量得準距離的亮星裡，{{near}}離我們最近，{{nearDistance}}；{{far}}最遠，{{farDistance}}。它們在天上排成的形狀，離開地球就變了。",
+      note: "從地球畫到每顆星的細線是我們的視線，弧線標出離地球多遠。距離愈遠，誤差愈大。星的大小代表從地球看到的亮度，不是實際大小。",
+      beyond: "空心的星超過 980 光年，距離量不準，都畫在 980 光年的地方。",
+      figure: "{{name}}從側面看的示意圖，內容寫在圖的上方與亮星的表格。",
+      label: "立體的{{name}}，可以拖曳或用方向鍵繞著看",
+      earth: "地球",
+      ring: "{{distance}} 光年",
+      views: { earth: "從地球看", side: "從側面看" },
+    },
     facts: {
       title: "基本資料",
       area: "面積",
