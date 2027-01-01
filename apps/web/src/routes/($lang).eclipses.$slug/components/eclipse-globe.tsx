@@ -220,7 +220,7 @@ const Coverage = memo(function Coverage({ map: { areas, path } }: { map: Eclipse
             strokeLinejoin="round"
             className={cn(
               BAND_STYLE,
-              "stroke-planet group-data-live/space:not-print:fill-planet/35",
+              "stroke-planet group-data-live/space:not-print:fill-planet/60",
             )}
           />
           <path
