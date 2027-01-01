@@ -48,7 +48,7 @@ export function SimulationStage({
     <div
       data-wide
       data-live={isLive || undefined}
-      className="dark group/stage relative h-[min(100vw,30rem)] text-foreground sm:h-120 lg:h-144"
+      className="dark group/stage relative h-[min(92vw,30rem)] text-foreground sm:h-120 lg:h-[clamp(26rem,58svh,36rem)]"
     >
       <div
         data-testid="sky"

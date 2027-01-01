@@ -242,9 +242,11 @@ void main() {
   refracted *= mix(0.07, 0.95, adapted * adapted) * (1.0 - smoothstep(0.0, 0.25, s));
 
   float moon = clamp((1.0 - radius) * uPixels + 0.5, 0.0, 1.0);
-  float fade = exp(-max(radius - 1.0, 0.0) * 5.0) * 0.16 + exp(-max(radius - 1.0, 0.0) * 1.4) * 0.05;
+  float fade = exp(-max(radius - 1.0, 0.0) * 5.0) * 0.12 + exp(-max(radius - 1.0, 0.0) * 1.4) * 0.03;
   float remaining = 1.0 - uCoverage;
   vec3 light = uSky + uTint * fade * (remaining * vec3(1.0, 0.95, 0.86) + (1.0 - remaining) * 0.22 * vec3(1.0, 0.3, 0.12));
+  // 影子落在太空中其實看不見，淡淡畫出本影才看得懂月亮往哪裡走
+  light += vec3(0.016, 0.006, 0.003) * smoothstep(-0.02, 0.02, uUmbra - away);
   if (moon > 0.0) {
     vec3 albedo = getSurface(rotate(vPoint, uMoonAngle));
     vec3 lit = albedo * uTint * (vec3(1.0, 0.97, 0.92) * direct * mix(1.65, 2.6, adapted) + refracted * 1.9);

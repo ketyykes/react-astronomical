@@ -155,26 +155,6 @@ export function EclipseSimulator({
           value: valueText,
         })}
       />
-      {/* 兩種說明疊在一起，換成即時畫面時版面不動 */}
-      <div
-        className={cn(
-          "grid max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground *:[grid-area:1/1]",
-          !hasStaticNote && "not-effects:hidden print:hidden",
-        )}
-      >
-        {hasStaticNote && (
-          <p className={cn(isLive && "invisible print:visible")}>
-            {t(`detail.simulation.illustrative.${type}`)}
-          </p>
-        )}
-        <p data-md-skip className={cn("print:hidden", !isLive && "invisible")}>
-          <Trans
-            t={t}
-            i18nKey={`detail.simulation.live.${liveNote}`}
-            components={{ kit: <SourceLink href="https://svs.gsfc.nasa.gov/4720" /> }}
-          />
-        </p>
-      </div>
       <div className="flex flex-wrap items-end gap-4 sm:gap-x-12">
         {/* 換日時日期長度會變，固定寬度避免旁邊的讀數移動 */}
         <div className="sm:min-w-44">
@@ -268,6 +248,26 @@ export function EclipseSimulator({
             </li>
           ))}
         </ul>
+      </div>
+      {/* 兩種說明疊在一起，換成即時畫面時版面不動 */}
+      <div
+        className={cn(
+          "grid max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground *:[grid-area:1/1]",
+          !hasStaticNote && "not-effects:hidden print:hidden",
+        )}
+      >
+        {hasStaticNote && (
+          <p className={cn(isLive && "invisible print:visible")}>
+            {t(`detail.simulation.illustrative.${type}`)}
+          </p>
+        )}
+        <p data-md-skip className={cn("print:hidden", !isLive && "invisible")}>
+          <Trans
+            t={t}
+            i18nKey={`detail.simulation.live.${liveNote}`}
+            components={{ kit: <SourceLink href="https://svs.gsfc.nasa.gov/4720" /> }}
+          />
+        </p>
       </div>
     </section>
   );
