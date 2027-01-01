@@ -85,7 +85,7 @@ export default {
     facing: "Facing {{direction}}",
     caption:
       "The position of the auroral oval and the stars are calculated for {{place}}. The shape and brightness of the aurora, the trees and the lake are illustrative, the colors are more vivid than the eye sees, and clouds and the Moon are left out. Change Kp to see the oval move, and drag to look around.",
-    notDark: " The sky does not actually get dark enough on this night to look like this.",
+    notDark: "The sky does not actually get dark enough on this night to look like this.",
     photo: {
       overhead:
         "Illustration: at Kp {{kp}} the auroral oval is above {{place}}. This is a dark sky without clouds.",

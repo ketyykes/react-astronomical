@@ -4,11 +4,12 @@ import { useTranslation } from "react-i18next";
 
 import { DeepSpace } from "@/components/deep-space";
 import { RangeSlider } from "@/components/range-slider";
+import { useLocale } from "@/hooks/use-locale";
 import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { AuroraPlace } from "@/lib/aurora/places";
 import { getReach, isDim } from "@/lib/aurora/reach";
 
-import { getReachText } from "../aurora-format";
+import { getReachText, joinSentences } from "../aurora-format";
 import { useLiveAurora } from "../use-live-aurora";
 
 // 下緣淡入區塊的底色
@@ -35,6 +36,7 @@ export function AuroraHero({
   children: ReactNode;
 }) {
   const { t } = useTranslation(["aurora", "common"]);
+  const { locale } = useLocale();
   const startKp = tonightKp ?? 3;
   const [kp, setKp] = useState(startKp);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -53,6 +55,7 @@ export function AuroraHero({
     setKp(startKp);
   }
 
+  const placeName = t(`places.${place.id}`);
   const kpText = t(kp === tonightKp ? "sky.kpTonight" : "sky.kp", { kp });
   const photo = PHOTOS[getReach(place, startKp)];
 
@@ -87,54 +90,58 @@ export function AuroraHero({
               {...handlers}
               data-md-skip
               role="application"
-              aria-label={t("sky.label", { place: t(`places.${place.id}`) })}
+              aria-label={t("sky.label", { place: placeName })}
               tabIndex={0}
               className="absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom outline-ring select-none focus-visible:outline-2 active:cursor-grabbing"
             />
           )}
         </div>
-        <figcaption className="relative bg-background/80 p-4 text-sm leading-relaxed text-pretty">
-          {isLive && (
-            <div data-md-skip className="mb-3 tabular-nums print:hidden">
-              <div className="flex justify-between gap-4 text-base">
-                <span>{kpText}</span>
-                <span className="text-muted-foreground">
-                  {t("sky.facing", { direction: t(`common:directions.${direction}`) })}
-                </span>
-              </div>
-              <RangeSlider
-                min={0}
-                max={9}
-                value={kp}
-                onChange={(event) => setKp(event.currentTarget.valueAsNumber)}
-                autoComplete="off"
-                aria-label={t("sky.slider")}
-                aria-valuetext={kpText}
-              />
-              <p>
-                {getReachText(t, kp, place)}
-                {isDim(kp) && t("answer.dim")}
-              </p>
-            </div>
-          )}
-          <p className={cn("text-muted-foreground", isLive && "hidden print:block")}>
+        {/* 靜態與即時的說明疊在一起，即時畫面出現時版面不動 */}
+        <figcaption className="relative grid bg-background/80 p-4 text-sm leading-relaxed text-pretty *:[grid-area:1/1]">
+          <p className={cn("text-muted-foreground", isLive && "invisible print:visible")}>
             {t(`sky.photo.${photo}`, {
-              place: t(`places.${place.id}`),
+              place: placeName,
               kp: startKp,
               direction: t(`answer.poleward.${place.latitude > 0 ? "north" : "south"}`),
             })}
           </p>
-          <p
+          <div
             data-md-skip
             className={cn(
-              "text-muted-foreground print:hidden",
+              "tabular-nums print:hidden",
               !isUnavailable && "not-effects:hidden",
-              !isLive && "hidden",
+              !isLive && "invisible",
             )}
           >
-            {t("sky.caption", { place: t(`places.${place.id}`) })}
-            {!isDark && t("sky.notDark")}
-          </p>
+            <div className="flex justify-between gap-4 text-base">
+              <span>{kpText}</span>
+              <span className="text-muted-foreground">
+                {t("sky.facing", { direction: t(`common:directions.${direction}`) })}
+              </span>
+            </div>
+            <RangeSlider
+              min={0}
+              max={9}
+              value={kp}
+              onChange={(event) => setKp(event.currentTarget.valueAsNumber)}
+              autoComplete="off"
+              aria-label={t("sky.slider")}
+              aria-valuetext={kpText}
+            />
+            {/* 句子長短不同，留好高度，拉動時下面的內容才不會跳 */}
+            <p className="min-h-[5lh] sm:min-h-[2lh]">
+              {joinSentences(
+                [getReachText(t, kp, place), isDim(kp) ? t("answer.dim") : ""],
+                locale,
+              )}
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              {joinSentences(
+                [t("sky.caption", { place: placeName }), isDark ? "" : t("sky.notDark")],
+                locale,
+              )}
+            </p>
+          </div>
         </figcaption>
       </figure>
     </DeepSpace>

@@ -17,8 +17,11 @@ async function openLive(page: Page, path: string) {
   await page.setViewportSize({ width: 390, height: 844 });
   await chooseEffects(page, "on");
   await page.goto(path);
+  const before = await getSky(page).boundingBox();
   await getSky(page).scrollIntoViewIfNeeded();
   await expect(getSky(page).locator("canvas")).toBeVisible({ timeout: LIVE_TIMEOUT });
+  // 即時畫面出現時版面不動
+  expect((await getSky(page).boundingBox())!.height).toBe(before!.height);
 }
 
 /** 天空有多綠：上半部綠色比紅色多多少（0 至 255） */
@@ -80,7 +83,7 @@ test("aurora_sky_files_are_not_loaded_when_effects_are_off", async ({ page }) =>
   await page.goto("/aurora", { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   await expect(getSky(page).getByText(/^示意圖：/)).toBeVisible();
-  await expect(getSlider(page)).toHaveCount(0);
+  await expect(getSlider(page)).toBeHidden();
   expect(files).toEqual([]);
 });
 
@@ -90,7 +93,7 @@ test("aurora_sky_without_script_has_picture_and_answer", async ({ browser, baseU
   await page.goto("/aurora");
   await expect(page.getByTestId("aurora-answer")).toBeVisible();
   await expect(getSky(page).getByText(/^示意圖：/)).toBeVisible();
-  await expect(getSlider(page)).toHaveCount(0);
+  await expect(getSlider(page)).toBeHidden();
   await expect(page.getByText(/拖曳可以轉頭/)).toBeHidden();
   const source = await getSky(page).locator("img").getAttribute("src");
   expect((await context.request.get(source!)).ok()).toBe(true);
