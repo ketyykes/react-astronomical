@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 
 // 只供立體火星使用的檔案
 const LIVE_FILES = /assets\/(mars\/)?(relief|olympus)[\w-]*\.webp|globe\/mars\.webp|mars-renderer/;
@@ -13,10 +13,14 @@ function chooseEffects(page: Page, choice: "on" | "off") {
   return page.addInitScript((value) => localStorage.setItem("effects", value), choice);
 }
 
-function trackRequests(page: Page, pattern: RegExp) {
+/** 影像由程式下載（fetch）；開發模式下圖檔的網址本身也是一個模組，不算 */
+const isDetail = (request: Request) =>
+  request.resourceType() === "fetch" && DETAIL_FILES.test(request.url());
+
+function trackRequests(page: Page, isMatch: (request: Request) => boolean) {
   const files: string[] = [];
   page.on("request", (request) => {
-    if (pattern.test(request.url())) files.push(request.url());
+    if (isMatch(request)) files.push(request.url());
   });
   return files;
 }
@@ -66,7 +70,7 @@ test("live_mars_replaces_photo_without_layout_shift", async ({ page }) => {
 });
 
 test("visiting_olympus_loads_detail_and_returns", async ({ page }) => {
-  const details = trackRequests(page, DETAIL_FILES);
+  const details = trackRequests(page, isDetail);
   await openLive(page);
   expect(details).toEqual([]);
   expect(await getCornerBrightness(page)).toBeLessThan(25);
@@ -96,7 +100,9 @@ test("arrow_keys_turn_mars_and_can_be_undone", async ({ page }) => {
 });
 
 test("place_is_still_visited_when_detail_fails", async ({ page }) => {
-  await page.route(DETAIL_FILES, (route) => route.abort());
+  await page.route(DETAIL_FILES, (route) =>
+    isDetail(route.request()) ? route.abort() : route.continue(),
+  );
   await openLive(page);
   await getPlace(page, "奧林帕斯山").click();
   await expect.poll(() => getCornerBrightness(page), { timeout: 40_000 }).toBeGreaterThan(40);
@@ -114,7 +120,7 @@ test("turning_effects_off_returns_to_the_photo", async ({ page }) => {
 });
 
 test("live_mars_files_are_not_loaded_when_effects_are_off", async ({ page }) => {
-  const files = trackRequests(page, LIVE_FILES);
+  const files = trackRequests(page, (request) => LIVE_FILES.test(request.url()));
   await chooseEffects(page, "off");
   await page.goto("/mars", { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
