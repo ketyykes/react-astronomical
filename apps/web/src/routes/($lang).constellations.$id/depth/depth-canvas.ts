@@ -5,7 +5,6 @@ import {
   getDepthView,
   getLabels,
   getStarRadius,
-  HALF_HEIGHT,
   HALF_WIDTH,
   type Orbit,
   type ScenePoint,
