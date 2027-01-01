@@ -97,6 +97,26 @@ test("iss_passes_follow_selected_city", async ({ page, request }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test("hero_names_highest_pass_of_the_week", async ({ request }) => {
+  let shown = 0;
+  for (const path of ["/iss", "/iss/tiangong"]) {
+    for (const city of CITIES) {
+      const html = await getHtml(request, `${path}?city=${city.id}`);
+      const altitude = /升得最高的一次是[^。]*仰角 (\d+) 度/.exec(getText(html))?.[1];
+      const rows = (/<tbody.*?<\/tbody>/s.exec(html)?.[0] ?? "").split("</tr>").slice(0, -1);
+      const best = rows.findIndex((row) => row.includes("最值得看"));
+      if (best <= 0) {
+        // 下一次就是最高的，或只有一次
+        expect(altitude, `${path} ${city.id}`).toBeUndefined();
+      } else if (altitude) {
+        shown += 1;
+        expect(getText(rows[best]), `${path} ${city.id}`).toContain(`${altitude}°`);
+      }
+    }
+  }
+  expect(shown).toBeGreaterThan(0);
+});
+
 test("pass_list_shows_cloud_forecast", async ({ page, request }) => {
   // 假來源的逐時預報從取得時的整點起涵蓋 60 小時
   const forecastEnd = Date.now() + 60 * 3_600_000;

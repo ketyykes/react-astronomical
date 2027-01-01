@@ -47,6 +47,8 @@ export default {
     peakAtStart: "{{start}}，那時就是最高點，接著越飛越低，{{end}}。",
     peakAtStartInProgress: "{{start}}，那時就是最高點，現在越飛越低，{{end}}。",
     peakAtEnd: "{{start}}，接著越飛越高，{{end}}，那裡也是最高點。",
+    // 接在下一次過境的說明之後；只比高度，不考慮天氣
+    highest: "這 7 天升得最高的一次是{{when}}，仰角 {{altitude}} 度。",
     start: {
       horizon: "它會從{{direction}}方升起",
       shadow: "它會在{{direction}}方仰角 {{altitude}} 度的地方從地球影子中出現",

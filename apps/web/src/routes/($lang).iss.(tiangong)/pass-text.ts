@@ -31,6 +31,39 @@ function isSamePoint(a: IssPassPoint, b: IssPassPoint): boolean {
   return Math.abs(a.time.getTime() - b.time.getTime()) < SAME_POINT_MS;
 }
 
+/** 過境開始的日期與時刻，近兩天寫成今天、明天 */
+function getWhen(t: IssText, { start }: IssPass, now: Date, { timeZone }: City, locale: Locale) {
+  const days = getDaysBetween(getLocalDate(now, timeZone), getLocalDate(start.time, timeZone));
+  let day: "today" | "tomorrow" | "later" = "later";
+  if (days === 0) {
+    day = "today";
+  } else if (days === 1) {
+    day = "tomorrow";
+  }
+  return t(`when.${day}.${getDayPart(start.time, timeZone)}`, {
+    date: formatDate(start.time, locale, timeZone),
+    time: formatTime(start.time, locale, timeZone),
+  });
+}
+
+/** 升得最高的一次；一樣高時取較早的 */
+export function getHighestPass(passes: IssPass[]): IssPass {
+  return passes.reduce((a, b) => (b.peak.altitude > a.peak.altitude ? b : a));
+}
+
+/** 說出這 7 天升得最高的一次；看起來不比下一次高時為 null */
+export function getHighestAnswer(
+  t: IssText,
+  { passes, now, city, locale }: { passes: IssPass[]; now: Date; city: City; locale: Locale },
+): string | null {
+  const highest = getHighestPass(passes);
+  const altitude = Math.round(highest.peak.altitude);
+  if (altitude === Math.round(passes[0].peak.altitude)) {
+    return null;
+  }
+  return t("answer.highest", { when: getWhen(t, highest, now, city, locale), altitude });
+}
+
 /**
  * 一次過境的說明：什麼時候開始、持續多久，以及從哪裡出現、最高多高、在哪裡消失。
  * isSelected 代表這是訪客選的過境，不是下一次
@@ -63,18 +96,6 @@ export function getPassAnswer(
     altitude: Math.round(altitude),
   });
 
-  const days = getDaysBetween(getLocalDate(now, timeZone), getLocalDate(start.time, timeZone));
-  let day: "today" | "tomorrow" | "later" = "later";
-  if (days === 0) {
-    day = "today";
-  } else if (days === 1) {
-    day = "tomorrow";
-  }
-  const when = t(`when.${day}.${getDayPart(start.time, timeZone)}`, {
-    date: formatDate(start.time, locale, timeZone),
-    time: formatTime(start.time, locale, timeZone),
-  });
-
   // 最高點是看得見期間的最高點，中途進出影子時常與起點或終點相同，不能一律寫成升到最高再落下
   let shape: "peakBetween" | "peakAtStart" | "peakAtStartInProgress" | "peakAtEnd" = "peakBetween";
   if (isSamePoint(peak, start)) {
@@ -94,7 +115,7 @@ export function getPassAnswer(
   const intro = t(`answer.${introKey}`, {
     station: t(`station.${station}`),
     city: t(`cities:${city.id}`),
-    when,
+    when: getWhen(t, pass, now, city, locale),
     duration: minutes === 0 ? t("duration.underMinute") : t("duration.minutes", { count: minutes }),
   });
   const path = t(`answer.${shape}`, {
