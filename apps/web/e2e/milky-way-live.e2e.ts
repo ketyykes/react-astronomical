@@ -27,7 +27,9 @@ test("milky_way_sky_turns_and_follows_the_night", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   await openLive(page, "/milky-way");
-  await expect(getSky(page).getByText(/從台北往.*南方看/)).toBeVisible();
+  // 靜態圖的說明開頭沒有日期
+  const caption = getSky(page).getByText(/\d，從台北往.*看/);
+  await expect(caption).toContainText("銀河中心在那一晚最高的時候");
   const core = getSky(page).getByText("銀河中心", { exact: true });
   await expect(core).toBeVisible();
 
@@ -37,7 +39,6 @@ test("milky_way_sky_turns_and_follows_the_night", async ({ page }) => {
   await expect.poll(async () => (await core.boundingBox())!.x).toBeLessThan(before!.x - 20);
 
   // 換一晚後，說明改成那一晚的時刻
-  const caption = getSky(page).getByText(/從台北往.*看/);
   const text = await caption.textContent();
   await page.getByRole("slider", { name: "選擇日期" }).press("End");
   await expect(caption).not.toHaveText(text!);

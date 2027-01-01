@@ -9,8 +9,8 @@ const getNights = (city: string) => getMilkyWayNights("2027-01-01", YEAR_NIGHTS,
 
 test("hidden_nights_show_the_next_visible_night", () => {
   const nights = getNights("taipei");
-  const next = nights.findIndex(({ best }) => best);
-  // 1 月 1 日看不到，改畫之後最近的一晚
+  const next = nights.findIndex(({ reason }) => !reason);
+  // 1 月 1 日看不到，改畫之後最近看得到的一晚
   expect(nights[0].best).toBeNull();
   expect(getShownSky(nights, 0).date).toBe(nights[next].date);
 
@@ -20,6 +20,16 @@ test("hidden_nights_show_the_next_visible_night", () => {
     date: "2027-07-02",
     time: best!.time,
     core: { altitude: best!.altitude, azimuth: best!.azimuth },
+    isMoonlit: false,
+  });
+});
+
+test("moonlit_nights_are_shown_but_marked", () => {
+  const nights = getNights("taipei");
+  const moonlit = nights.findIndex(({ reason }) => reason === "moon");
+  expect(getShownSky(nights, moonlit)).toMatchObject({
+    date: nights[moonlit].date,
+    isMoonlit: true,
   });
 });
 

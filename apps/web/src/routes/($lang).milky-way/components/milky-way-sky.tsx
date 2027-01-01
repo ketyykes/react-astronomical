@@ -70,7 +70,7 @@ export function MilkyWaySky({
                 height={576}
                 loading="lazy"
                 decoding="async"
-                className={cn("absolute inset-0 size-full object-cover", isLive && "invisible")}
+                className="absolute inset-0 size-full object-cover"
               />
             </picture>
             <div ref={stageRef} className="absolute inset-0" />
@@ -93,9 +93,9 @@ export function MilkyWaySky({
                       left: `calc(50% + ${core.x}cqmin)`,
                       top: `calc(50% + ${core.y}cqmin)`,
                     }}
-                    className="absolute size-16 -translate-1/2 rounded-full border border-dashed border-foreground/70"
+                    className="absolute size-16 -translate-1/2 rounded-full border-2 border-dashed border-foreground"
                   >
-                    <span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 text-sm whitespace-nowrap text-shadow-[0_0_4px_var(--background),0_0_4px_var(--background)]">
+                    <span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 text-sm font-medium whitespace-nowrap text-shadow-[0_0_4px_var(--background),0_0_4px_var(--background)]">
                       {t("sky.core")}
                     </span>
                   </span>
@@ -125,6 +125,7 @@ export function MilkyWaySky({
                   ...values,
                   direction: t(`common:directions.${getDirectionName(view)}`),
                 })}
+                {shown.isMoonlit && <> {t("sky.moonlit")}</>}
               </p>
             </div>
             <p className="text-sm text-muted-foreground">

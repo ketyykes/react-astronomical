@@ -14,19 +14,26 @@ export interface ShownSky {
   date: string;
   time: number;
   core: ViewDirection | null;
+  // 那一晚被月光蓋過，實際上看不到
+  isMoonlit: boolean;
 }
 
-/** 選到的那一晚；那晚看不到時改用之後最近的一晚，都沒有時才往前找 */
+/** 選到的那一晚；銀河中心升不高時改用之後最近看得到的一晚，都沒有時才往前找 */
 export function getShownSky(nights: MilkyWayNight[], index: number): ShownSky {
-  const night = [...nights.slice(index), ...nights.slice(0, index).reverse()].find(
-    ({ best }) => best,
-  );
+  const night = nights[index].best
+    ? nights[index]
+    : [...nights.slice(index), ...nights.slice(0, index).reverse()].find(({ reason }) => !reason);
   if (!night?.best) {
     const { date, noon, nextNoon } = nights[index];
-    return { date, time: (noon + nextNoon) / 2, core: null };
+    return { date, time: (noon + nextNoon) / 2, core: null, isMoonlit: false };
   }
   const { time, altitude, azimuth } = night.best;
-  return { date: night.date, time, core: { altitude, azimuth } };
+  return {
+    date: night.date,
+    time,
+    core: { altitude, azimuth },
+    isMoonlit: night.reason === "moon",
+  };
 }
 
 /** 一開始朝銀河中心看；沒有銀河中心時朝赤道那一側 */
