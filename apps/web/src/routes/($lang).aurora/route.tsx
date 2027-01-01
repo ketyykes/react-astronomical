@@ -1,9 +1,11 @@
 import { Trans, useTranslation } from "react-i18next";
 
+import { ContentSection } from "@/components/content-section";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { getAuroraForecast } from "@/lib/aurora/aurora-forecast.server";
 import { getPlaceClimate, STORM_DAYS } from "@/lib/aurora/climate.server";
 import { getCoastline } from "@/lib/aurora/coastline";
+import { getDisplayKp } from "@/lib/aurora/display-kp";
 import {
   AURORA_PLACES,
   type AuroraPlace,
@@ -19,6 +21,7 @@ import type { Route } from "./+types/route";
 import { AuroraAnswer } from "./components/aurora-answer";
 import { AuroraFaq } from "./components/aurora-faq";
 import { AuroraFigure } from "./components/aurora-figure";
+import { AuroraHero } from "./components/aurora-hero";
 import { AuroraNights } from "./components/aurora-nights";
 import { AuroraSources } from "./components/aurora-sources";
 import { KpChart } from "./components/kp-chart";
@@ -27,7 +30,7 @@ import { OutlookTable } from "./components/outlook-table";
 import { type ClimateSummary, PlaceComparison } from "./components/place-comparison";
 import { PlacePicker } from "./components/place-picker";
 import { getDarkArea } from "./dark-area.server";
-import { getLocalNights } from "./local-nights.server";
+import { getLocalNights, getSkyTime } from "./local-nights.server";
 
 const DAY = 86_400_000;
 
@@ -58,6 +61,8 @@ export async function loader({ url }: Route.LoaderArgs) {
     place,
   );
 
+  const local = getLocalNights({ nights, map }, place, now);
+
   return {
     place,
     hemisphere,
@@ -79,7 +84,8 @@ export async function loader({ url }: Route.LoaderArgs) {
     },
     outlook,
     weatherUpdatedAt,
-    local: getLocalNights({ nights, map }, place, now),
+    local,
+    skyTime: getSkyTime(nights[local.tonight], now),
     climate: getPlaceClimate(place.id),
     climates: getClimateSummaries(),
     stormYears: STORM_DAYS.years,
@@ -111,36 +117,41 @@ export default function Aurora({ loaderData }: Route.ComponentProps) {
     loaderData;
   // 全部取不到時，開頭的答案已經說明，不再逐區重複
   const hasData = Boolean(kp ?? nowcast ?? map ?? outlook);
-  const answer = (
-    <AuroraAnswer
-      place={place}
-      night={local.nights[local.tonight]}
-      nowcast={nowcast}
-      seasonStart={climate.season?.start ?? null}
-      hasKpForecast={kp !== null}
-      hasData={hasData}
-    />
-  );
+  const night = local.nights[local.tonight];
+  const highest = night.darkness !== "none" ? (night.best?.kp ?? night.kp) : null;
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr] lg:items-center">
-        <div className="space-y-6">
-          <h1 className="text-4xl leading-tight font-bold text-balance wrap-anywhere break-keep sm:text-5xl sm:leading-tight">
-            <Trans
-              t={t}
-              i18nKey="title"
-              values={{ place: t(`places.${place.id}`) }}
-              components={{ wbr: <wbr /> }}
-            />
-          </h1>
-          <p className="max-w-prose leading-relaxed text-pretty">{t("intro")}</p>
-          <PlacePicker placeId={place.id} />
-          {hasData && answer}
-        </div>
-        {/* 沒有地圖可畫時，由答案補上右欄 */}
-        {hasData ? <AuroraFigure map={map} hemisphere={hemisphere} placeId={place.id} /> : answer}
-      </div>
+      <AuroraHero
+        place={place}
+        tonightKp={highest && getDisplayKp(highest.max, highest.stormScale)}
+        isDark={night.darkness !== "none"}
+        time={loaderData.skyTime.getTime()}
+      >
+        <h1 className="text-4xl leading-tight font-bold text-balance wrap-anywhere break-keep sm:text-5xl sm:leading-tight">
+          <Trans
+            t={t}
+            i18nKey="title"
+            values={{ place: t(`places.${place.id}`) }}
+            components={{ wbr: <wbr /> }}
+          />
+        </h1>
+        <p className="max-w-prose leading-relaxed text-pretty">{t("intro")}</p>
+        <PlacePicker placeId={place.id} />
+        <AuroraAnswer
+          place={place}
+          night={night}
+          nowcast={nowcast}
+          seasonStart={climate.season?.start ?? null}
+          hasKpForecast={kp !== null}
+          hasData={hasData}
+        />
+      </AuroraHero>
+      {hasData && (
+        <ContentSection title={t("map.title")}>
+          <AuroraFigure map={map} hemisphere={hemisphere} placeId={place.id} />
+        </ContentSection>
+      )}
       <AuroraNights local={local} place={place} hasKpForecast={kp !== null} />
       <MonthGuide place={place} climate={climate} stormYears={loaderData.stormYears} />
       <PlaceComparison climates={loaderData.climates} placeId={place.id} />

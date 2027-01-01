@@ -85,6 +85,7 @@ function render({
     outlook,
     weatherUpdatedAt: weather?.updatedAt ?? null,
     local: getLocalNights({ nights, map }, place, now),
+    skyTime: now,
     climate: getPlaceClimate(placeId),
     climates: Object.fromEntries(AURORA_PLACES.map(({ id }) => [id, getPlaceClimate(id)])),
     stormYears: STORM_DAYS.years,
@@ -157,9 +158,9 @@ describe("極光頁", () => {
     expect(render({ periods: createSteadyKp(1) })).toMatch(
       /有機會看到。\|\|.*?最高 Kp 1，平均雲量 10%。Kp 1 時，極光帶會延伸到黃刀鎮上空。不過 Kp 2 以下的極光通常很暗，也不太活動。/,
     );
-    // 在天邊又很暗
+    // 不在頭頂又很暗
     expect(render({ placeId: "whitehorse", periods: createSteadyKp(0.33) })).toMatch(
-      /機會不大。\|\|.*?最高 Kp 0，.*?極光可能出現在北方天邊。不過 Kp 2 以下的極光通常很暗/,
+      /機會不大。\|\|.*?最高 Kp 0，.*?極光可能出現在北方的天空。不過 Kp 2 以下的極光通常很暗/,
     );
     expect(render({ periods: createSteadyKp(4), clouds: [100] })).toContain(
       "大概會被雲擋住。||當地天已經黑了，到 08:57 為止。整晚都有雲，平均雲量 100%；最高 Kp 4。Kp 4 時，極光帶會延伸到黃刀鎮上空。|",
