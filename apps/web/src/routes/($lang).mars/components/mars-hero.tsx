@@ -1,5 +1,6 @@
 import { Button } from "@react-astronomical/ui/components/button";
 import { cn } from "@react-astronomical/ui/lib/utils";
+import { ZoomIn } from "lucide-react";
 import { type ReactNode, type RefObject, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -171,8 +172,14 @@ function MarsPlaces({
       {MARS_PLACES.map((id) => {
         const content = (
           <>
-            <span className={cn("block text-base", place === id && "font-bold")}>
+            <span
+              className={cn(
+                "flex items-center justify-between gap-2 text-base",
+                place === id && "font-bold",
+              )}
+            >
               {t(`places.${id}.name`)}
+              {isLive && <ZoomIn aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
             </span>
             <span className="mt-1 block text-sm leading-relaxed text-pretty text-muted-foreground">
               {t(`places.${id}.fact`)}
