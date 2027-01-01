@@ -38,9 +38,59 @@ export default {
       "The next Mars opposition is on {{date}} (UTC), when Earth passes between the Sun and Mars. Within a few days of that date, Mars is at its closest and brightest, about {{distance}} away.",
   },
   photo: {
-    alt: "The whole of Mars: orange ground, a white cap at the north pole, and the long gash of Valles Marineris below the middle",
+    alt: "All of Mars: orange-red ground, a white ice cap at the north pole, and the long scar of Valles Marineris just below the middle",
     caption:
-      "A mosaic of Viking images with enhanced color contrast. The white area is the north polar cap, and the long scar below is Valles Marineris. Image: <nasa>NASA/JPL/USGS</nasa>",
+      "A mosaic of Viking orbiter images with the color contrast enhanced. This is the side with Valles Marineris; the white area is the north polar cap. Image: <usgs>USGS</usgs>",
+  },
+  disc: {
+    facing:
+      "The area around {{region}} is turned toward Earth right now, and {{percent}}% of the side we see is in sunlight.",
+    regions: {
+      syrtis: "Syrtis Major",
+      arabia: "Arabia Terra",
+      chryse: "Chryse Planitia",
+      valles: "Valles Marineris",
+      tharsis: "the three great volcanoes of Tharsis",
+      olympus: "Olympus Mons",
+      amazonis: "Amazonis Planitia",
+      elysium: "Elysium Planitia",
+      gale: "Gale Crater",
+      isidis: "Isidis Planitia",
+      tyrrhena: "Tyrrhena Terra",
+      utopia: "Utopia Planitia",
+    },
+  },
+  live: {
+    label: "3D Mars; use the arrow keys to turn it",
+    labelNear: "3D Mars; use the arrow keys to look around this place",
+    return: "Back to the whole planet",
+    caption:
+      "It starts with the side facing Earth right now, with north up and sunlight from the Sun's actual direction. Drag to turn it, or select a place below to fly there. The glow of the atmosphere is illustrative.",
+    captionNear:
+      "The terrain is drawn from measured heights, exaggerated 3 times, with sunlight at a low angle to bring it out. Drag to look around. The glow of the atmosphere is illustrative.",
+  },
+  places: {
+    label: "Five places on Mars",
+    olympus: {
+      name: "Olympus Mons",
+      fact: "The tallest volcano in the solar system. Its summit is 21 km above the average level of Mars, and it is about 600 km wide.",
+    },
+    valles: {
+      name: "Valles Marineris",
+      fact: "The largest canyon in the solar system, about 3,900 km long.",
+    },
+    gale: {
+      name: "Gale Crater",
+      fact: "An impact crater about 154 km across with Mount Sharp at its center. Curiosity landed here in 2012.",
+    },
+    hellas: {
+      name: "Hellas Planitia",
+      fact: "An impact basin about 2,300 km wide. It contains the lowest point on Mars, 8 km below the average level.",
+    },
+    northCap: {
+      name: "North polar cap",
+      fact: "About 1,000 km wide and mostly water ice. In winter, a layer of dry ice forms on top.",
+    },
   },
   scale: {
     label:
@@ -195,6 +245,8 @@ export default {
     title: "Sources",
     positions:
       "Distance, magnitude, apparent diameter, opposition dates and the orbit map are calculated by <engine>Astronomy Engine</engine> when you open the page.",
+    surface:
+      "The surface is the <viking>Viking map mosaic</viking>, heights are <mola>laser altimeter measurements</mola>, and names and sizes follow the <names>USGS gazetteer</names>. The canyon's length is from <valles>NASA</valles>, the width of Hellas from <hellas>ESA</hellas>, and the width of the polar cap from <cap>Arizona State University</cap>.",
     windows:
       "Launch windows are calculated from planet positions and the Hohmann transfer formula. For the 26-month cycle, see <nasa>NASA's Mars mission timeline</nasa>. For more precise departure dates from 2026 to 2045, see <handbook>NASA's Earth-to-Mars mission design handbook</handbook>.",
   },

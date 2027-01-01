@@ -19,6 +19,28 @@ export function MarsSources() {
         <p>
           <Trans
             t={t}
+            i18nKey="sources.surface"
+            components={{
+              viking: (
+                <SourceLink href="https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m" />
+              ),
+              mola: (
+                <SourceLink href="https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m" />
+              ),
+              names: <SourceLink href="https://planetarynames.wr.usgs.gov/Page/MARS/target" />,
+              valles: (
+                <SourceLink href="https://science.nasa.gov/resource/valles-marineris-the-grand-canyon-of-mars/" />
+              ),
+              hellas: (
+                <SourceLink href="https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Clouds_and_craters_on_Mars" />
+              ),
+              cap: <SourceLink href="https://marsed.asu.edu/mep/ice/polar-caps/planum-boreum" />,
+            }}
+          />
+        </p>
+        <p>
+          <Trans
+            t={t}
             i18nKey="sources.windows"
             components={{
               nasa: (
