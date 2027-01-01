@@ -8,7 +8,12 @@ import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
 
-import { getStreakPath, HOUR_SECONDS, type MeteorHour } from "../live-meteors/meteor-hour";
+import {
+  getStreakPath,
+  HOUR_SECONDS,
+  type MeteorHour,
+  unpackMeteors,
+} from "../live-meteors/meteor-hour";
 import type { ShowerDetails } from "../shower-details.server";
 import { useLiveMeteors } from "../use-live-meteors";
 
@@ -19,12 +24,14 @@ const MASK = {
   maskImage: "linear-gradient(to bottom, transparent, #000 12%, #000 90%, transparent)",
 };
 
+// 地平線低於這裡就在畫面外，或已經淡出
+const GROUND_LIMIT = 48;
 // 示意的遠山，0 是地平線；寬度足夠最寬的螢幕
-const GROUND = `M-400 100${Array.from({ length: 161 }, (_, index) => {
-  const x = index * 5 - 400;
-  const height = 2.2 + Math.sin(x / 31) + 0.7 * Math.sin(x / 11 + 2) + 0.3 * Math.sin(x / 4.3);
+const GROUND = `M-480 100${Array.from({ length: 65 }, (_, index) => {
+  const x = index * 15 - 480;
+  const height = 2.2 + Math.sin(x / 31) + 0.7 * Math.sin(x / 11 + 2);
   return `L${x} ${(-height).toFixed(1)}`;
-}).join("")}L400 100Z`;
+}).join("")}L480 100Z`;
 
 /** 顆數最多的一小時：特效開啟時播放，否則把全部的流星疊在一張圖上 */
 export function MeteorSky({
@@ -50,6 +57,17 @@ export function MeteorSky({
     altitude: hour.altitude,
   };
   const values = { count: best.rate, seconds: HOUR_SECONDS };
+  // 亮度相近的畫在一起，網頁比較小
+  const streaks = new Map<number, string>();
+  for (const meteor of unpackMeteors(hour.meteors)) {
+    const opacity = 0.5 + Math.round(meteor.brightness * 2) / 4;
+    streaks.set(opacity, (streaks.get(opacity) ?? "") + getStreakPath(meteor));
+  }
+  const isSingle = best.rate === 1;
+  const notes = [
+    t("detail.hour.note", { speed: shower.speed }),
+    hour.horizon < GROUND_LIMIT ? t("detail.hour.ground") : "",
+  ].filter(Boolean);
 
   return (
     <DeepSpace isLive={isLive} placement="middle">
@@ -62,11 +80,11 @@ export function MeteorSky({
           {/* @container-size 讓 1cqmin 剛好是圖的一個單位；還沒捲到時不排版，網頁的文字才不會變慢 */}
           <div
             style={MASK}
-            className="@container-size relative left-1/2 h-96 w-screen -translate-x-1/2 overflow-hidden bg-background [content-visibility:auto] sm:h-120 lg:h-144 print:hidden"
+            className="@container-size relative left-1/2 h-96 w-screen -translate-x-1/2 overflow-hidden bg-background [content-visibility:auto] sm:h-120 lg:h-144"
           >
             <div ref={stageRef} className="absolute inset-0" />
             {/* 天邊比較亮 */}
-            <div className="absolute inset-0 bg-linear-to-t from-constellation/30 to-transparent to-45%" />
+            <div className="absolute inset-0 bg-linear-to-t from-constellation/35 via-constellation/15 via-45% to-constellation/10" />
             <svg
               viewBox="-50 -50 100 100"
               aria-hidden
@@ -85,12 +103,8 @@ export function MeteorSky({
               </g>
               {!isLive && (
                 <g className="fill-star">
-                  {hour.meteors.map((meteor) => (
-                    <path
-                      key={meteor.start}
-                      d={getStreakPath(meteor)}
-                      opacity={0.45 + 0.55 * meteor.brightness}
-                    />
+                  {[...streaks].map(([opacity, path]) => (
+                    <path key={opacity} d={path} opacity={opacity} />
                   ))}
                 </g>
               )}
@@ -115,20 +129,18 @@ export function MeteorSky({
           <figcaption className="max-w-prose space-y-2 leading-relaxed text-pretty">
             {/* 靜態與即時的說明疊在一起，即時畫面出現時版面不動 */}
             <div className="grid *:[grid-area:1/1]">
-              <p className={cn(isLive && "invisible")}>{t("detail.hour.still", values)}</p>
+              <p className={cn(isLive && "invisible")}>
+                {t(isSingle ? "detail.hour.stillOne" : "detail.hour.still", values)}
+              </p>
               <p
                 data-md-skip
-                className={cn(
-                  "print:hidden",
-                  !isUnavailable && "not-effects:hidden",
-                  !isLive && "invisible",
-                )}
+                className={cn(!isUnavailable && "not-effects:hidden", !isLive && "invisible")}
               >
-                {t("detail.hour.live", values)}
+                {t(isSingle ? "detail.hour.liveOne" : "detail.hour.live", values)}
               </p>
             </div>
             <p className="text-sm text-muted-foreground">
-              {t("detail.hour.note", { speed: shower.speed })}
+              {notes.join(locale === "en" ? " " : "")}
             </p>
           </figcaption>
         </figure>

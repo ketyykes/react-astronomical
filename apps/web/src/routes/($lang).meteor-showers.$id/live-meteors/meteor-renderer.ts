@@ -3,7 +3,7 @@ import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 
-import { FOCAL, HOUR_SECONDS, type MeteorHour } from "./meteor-hour";
+import { FOCAL, HOUR_SECONDS, type MeteorHour, unpackMeteors } from "./meteor-hour";
 import { METEOR_FRAGMENT, METEOR_VERTEX } from "./meteor-shaders";
 
 export interface MeteorRenderer extends LiveRenderer {
@@ -47,6 +47,7 @@ export async function createMeteorRenderer(
 
   let shown: MeteorHour | null = null;
   let startClock = 0;
+  let count = 0;
   let maxPixelRatio = 2;
   return {
     draw(hour, clock) {
@@ -54,11 +55,13 @@ export async function createMeteorRenderer(
         // 換了城市，從頭播放
         shown = hour;
         startClock = clock;
+        const meteors = unpackMeteors(hour.meteors);
+        count = meteors.length;
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(
           gl.ARRAY_BUFFER,
           new Float32Array(
-            hour.meteors.flatMap(({ from, to, start, duration, brightness }) => [
+            meteors.flatMap(({ from, to, start, duration, brightness }) => [
               ...from,
               ...to,
               start,
@@ -92,7 +95,7 @@ export async function createMeteorRenderer(
       gl.uniform2f(uUnit, (2 * pixels) / clientWidth, (2 * pixels) / clientHeight);
       gl.uniform1f(uTime, (clock - startClock) % HOUR_SECONDS);
       gl.bindVertexArray(meteorArray);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hour.meteors.length);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     },
     setMaxPixelRatio(value) {
       maxPixelRatio = value;

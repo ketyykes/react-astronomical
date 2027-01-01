@@ -98,7 +98,10 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
         </div>
       </div>
       {details.best && details.hour && (
-        <MeteorSky best={details.best} hour={details.hour} shower={details.shower} city={city} />
+        // 沒有圖就沒有意義，列印與 Markdown 版都略過；顆數與方向前面已經寫了
+        <div data-md-skip className="print:hidden">
+          <MeteorSky best={details.best} hour={details.hour} shower={details.shower} city={city} />
+        </div>
       )}
       <RateChart details={details} city={city} />
       {details.best && details.sky && (

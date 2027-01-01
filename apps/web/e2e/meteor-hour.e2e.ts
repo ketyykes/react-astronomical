@@ -14,7 +14,7 @@ test("meteors_play_without_layout_shift", async ({ page }) => {
   await section.scrollIntoViewIfNeeded();
   const before = await section.boundingBox();
   await expect(section.locator("canvas")).toBeVisible({ timeout: 30_000 });
-  await expect(section.getByText(/^30 秒播完/)).toBeVisible();
+  await expect(section.getByText(/30 秒播完/)).toBeVisible();
   await expect(section.getByText(/疊在一張圖上/)).toBeHidden();
   expect((await section.boundingBox())!.height).toBe(before!.height);
 
@@ -33,9 +33,18 @@ test("meteors_are_stacked_when_effects_are_off", async ({ page }) => {
   const section = page.locator(SECTION);
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByText(/疊在一張圖上/)).toBeVisible();
-  await expect(section.getByText(/^30 秒播完/)).toBeHidden();
-  const count = Number((await section.getByText(/疊在一張圖上/).textContent())!.match(/\d+/)![0]);
-  await expect(section.locator("svg path[opacity]")).toHaveCount(count);
+  await expect(section.getByText(/30 秒播完/)).toBeHidden();
+  const count = Number(
+    (await section.getByText(/疊在一張圖上/).textContent())!.match(/估計的 (\d+)/)![1],
+  );
+  const shapes = await section.locator("svg path[opacity]").evaluateAll(
+    (paths) =>
+      paths
+        .map((path) => path.getAttribute("d"))
+        .join("")
+        .split("M").length,
+  );
+  expect(shapes - 1).toBe(count);
   await expect(section.locator("canvas")).toHaveCount(0);
   expect(requests.filter((url) => LIVE_FILES.test(url))).toEqual([]);
 });
@@ -47,7 +56,7 @@ test.describe("without_javascript", () => {
     await page.goto("/en/meteor-showers/geminids");
     const section = page.locator(SECTION);
     await expect(section.getByText(/stacked in one picture/)).toBeVisible();
-    await expect(section.getByText(/played in 30 seconds/)).toBeHidden();
+    await expect(section.getByText(/played here in 30 seconds/)).toBeHidden();
     await expect(section.locator("svg")).toBeVisible();
   });
 });

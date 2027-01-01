@@ -9,20 +9,28 @@ import { rotate, toUnitVector, type Vector3 } from "@/lib/astronomy/sky-geometry
 import starData from "@/lib/astronomy/star-data.json";
 import type { City } from "@/lib/cities";
 
-import { FOCAL, HOUR_SECONDS, type Meteor, type MeteorHour } from "./live-meteors/meteor-hour";
+import {
+  FOCAL,
+  HOUR_SECONDS,
+  type Meteor,
+  type MeteorHour,
+  packMeteors,
+} from "./live-meteors/meteor-hour";
 
 const DEGREE = Math.PI / 180;
 // 看的方向比輻射點低一些，下方才看得到地面；太低時大半是地面，太高時不必仰到頭頂
-const BELOW_RADIANT = 18;
-const VIEW_ALTITUDE = { min: 26, max: 58 };
+const BELOW_RADIANT = 22;
+const VIEW_ALTITUDE = { min: 26, max: 62 };
 // 很寬的螢幕也夠用的範圍，超過的星星不傳給瀏覽器
-const HALF_WIDTH = 190;
-const HALF_HEIGHT = 60;
+const HALF_WIDTH = 225;
+const HALF_HEIGHT = 75;
+// 手機也看得到的範圍，上緣有淡出；流星都在這裡面，看到的顆數才會和文字相同
+const METEOR_AREA = { halfWidth: 46, top: -41, bottom: 46 };
 const STAR_MAGNITUDES = [0, 1, 2, 3, 4];
 
 // 流星大約在離地 100 公里處發光
 const METEOR_HEIGHT = 100;
-// 離輻射點的角度；太近的幾乎是一個點，太遠的會跑出手機的畫面
+// 離輻射點的角度；太近的幾乎是一個點，太遠的會跑出畫面
 const DISTANCE = { min: 7, max: 46 };
 const MIN_ALTITUDE = 4;
 
@@ -70,6 +78,9 @@ function project([right, up, forward]: View, vector: Vector3) {
   };
 }
 
+const isVisible = ({ x, y }: { x: number; y: number }) =>
+  Math.abs(x) <= METEOR_AREA.halfWidth && y >= METEOR_AREA.top && y <= METEOR_AREA.bottom;
+
 const isInside = ({ x, y }: { x: number; y: number }) =>
   Math.abs(x) <= HALF_WIDTH && Math.abs(y) <= HALF_HEIGHT;
 
@@ -99,7 +110,7 @@ function createMeteors(
       const end = distance + ((speed * Math.sin(distance)) / range) * duration;
       const to = moveFrom(radiant, bearing, end);
       const [a, b] = [project(view, from), project(view, to)];
-      if (to.z < Math.sin(MIN_ALTITUDE * DEGREE) || !a || !b || !isInside(a) || !isInside(b)) {
+      if (to.z < Math.sin(MIN_ALTITUDE * DEGREE) || !a || !b || !isVisible(a) || !isVisible(b)) {
         continue;
       }
       return {
@@ -152,7 +163,10 @@ export function getMeteorHour(
       if (index === 0) continue;
       const a = place(line[index - 1][0], line[index - 1][1]);
       const b = place(ra, dec);
-      if (a && b && (isInside(a) || isInside(b))) lines += `M${a.x} ${a.y}L${b.x} ${b.y}`;
+      if (!a || !b || !(isInside(a) || isInside(b))) continue;
+      // 和前一段相連時接著畫
+      const start = `${a.x} ${a.y}`;
+      lines += `${lines.endsWith(start) ? "" : `M${start}`}L${b.x} ${b.y}`;
     }
   }
 
@@ -164,7 +178,7 @@ export function getMeteorHour(
     // 地平線是大圓，投影後是直線
     horizon: round(FOCAL * Math.tan(altitude * DEGREE)),
     radiant: project(view, radiant)!,
-    meteors: createMeteors(shower, radiant, best.rate, view),
+    meteors: packMeteors(createMeteors(shower, radiant, best.rate, view)),
     // 矩陣反過來乘，把地平座標換回赤道座標；即時畫面的第三個方向是背後
     axes: [view[0], view[1], { x: -view[2].x, y: -view[2].y, z: -view[2].z }].flatMap(
       ({ x, y, z }) =>

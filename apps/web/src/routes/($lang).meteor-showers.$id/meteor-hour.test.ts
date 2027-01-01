@@ -4,7 +4,7 @@ import { METEOR_SHOWERS } from "@/lib/astronomy/meteor-showers";
 import { findShower } from "@/lib/astronomy/meteor-showers.server";
 import { CITIES, resolveCity } from "@/lib/cities";
 
-import { FOCAL, HOUR_SECONDS } from "./live-meteors/meteor-hour";
+import { FOCAL, HOUR_SECONDS, unpackMeteors } from "./live-meteors/meteor-hour";
 import { getShowerDetails } from "./shower-details.server";
 
 const now = new Date("2026-12-31T12:00:00+08:00");
@@ -20,9 +20,16 @@ test("hour_has_as_many_meteors_as_the_answer", () => {
         expect(hour, `${id} ${city.id}`).toBeNull();
         continue;
       }
-      expect(hour!.meteors, `${id} ${city.id}`).toHaveLength(best.rate);
-      for (const { from, to, start, duration } of hour!.meteors) {
+      const meteors = unpackMeteors(hour!.meteors);
+      expect(meteors, `${id} ${city.id}`).toHaveLength(best.rate);
+      for (const { from, to, start, duration } of meteors) {
         expect(start + duration).toBeLessThan(HOUR_SECONDS);
+        // 手機也看得到：畫面左右各 50、上緣有淡出
+        for (const [x, y] of [from, to]) {
+          expect(Math.abs(x)).toBeLessThan(48);
+          expect(y).toBeGreaterThan(-42);
+          expect(y).toBeLessThan(48);
+        }
         // 不會飛到地平線下
         expect(Math.max(from[1], to[1]), `${id} ${city.id}`).toBeLessThan(hour!.horizon);
       }
@@ -31,7 +38,9 @@ test("hour_has_as_many_meteors_as_the_answer", () => {
 });
 
 test("meteors_point_away_from_the_radiant", () => {
-  const { meteors, radiant } = getDetails("geminids", "taipei").hour!;
+  const { hour } = getDetails("geminids", "taipei");
+  const { radiant } = hour!;
+  const meteors = unpackMeteors(hour!.meteors);
   for (const { from, to } of meteors) {
     const out = [from[0] - radiant.x, from[1] - radiant.y];
     const path = [to[0] - from[0], to[1] - from[1]];
@@ -45,7 +54,7 @@ test("meteors_point_away_from_the_radiant", () => {
 
 test("faster_showers_have_longer_meteors", () => {
   const getLength = (id: string) => {
-    const { meteors } = getDetails(id, "taipei").hour!;
+    const meteors = unpackMeteors(getDetails(id, "taipei").hour!.meteors);
     return mean(
       meteors.map(
         ({ from, to, duration }) => Math.hypot(to[0] - from[0], to[1] - from[1]) / duration,
@@ -74,5 +83,5 @@ test("view_matches_the_sky_of_that_moment", () => {
     best!.radiantAltitude,
     0,
   );
-  expect(altitude).toBe(Math.round(best!.radiantAltitude - 18));
+  expect(altitude).toBe(Math.round(best!.radiantAltitude - 22));
 });
