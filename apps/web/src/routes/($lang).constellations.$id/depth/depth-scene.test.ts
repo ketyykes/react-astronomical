@@ -85,6 +85,22 @@ test("everything_stays_in_the_picture", () => {
   }
 });
 
+test("stars_move_smoothly_when_turning", () => {
+  for (const { id } of CONSTELLATIONS) {
+    const figure = getFigure(id);
+    let previous = getDepthView(figure, EARTH_VIEW).stars;
+    // 最快的時候，一格大約轉這麼多
+    for (let yaw = 0.01; yaw < SIDE_VIEW.yaw; yaw += 0.01) {
+      const { stars } = getDepthView(figure, { yaw, pitch: (yaw / SIDE_VIEW.yaw) * 0.42 });
+      for (const [index, { x, y }] of stars.entries()) {
+        const move = Math.hypot(x - previous[index].x, y - previous[index].y);
+        expect(move, id).toBeLessThan(HALF_WIDTH * 0.07);
+      }
+      previous = stars;
+    }
+  }
+});
+
 test("rings_use_round_numbers_and_labels_do_not_overlap", () => {
   expect([170, 484, 978].map(getRingStep)).toEqual([50, 100, 200]);
   const figure = getFigure("ori");

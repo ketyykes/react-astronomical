@@ -39,6 +39,9 @@ export const SIDE_VIEW: Orbit = { yaw: 0.95, pitch: 0.42 };
 const MARGIN = { x: 26, y: 16 };
 // 離開地球後，鏡頭最多退後多遠，以最遠的星的距離為 1
 const PULL_BACK = 1.6;
+// 離開地球的前面這一段（弧度），由地球看到的形狀漸漸換成實際的位置；
+// 幾光年外的星只要稍微移動就會跑很遠，直接畫會突然跳開
+const BLEND_ANGLE = 0.5;
 const ARC_POINTS = 24;
 // 距離的弧線比星座左右各寬一點，至少這麼寬，才看得出是以地球為中心的圓（弧度）
 const ARC_MARGIN = 0.1;
@@ -56,6 +59,26 @@ export function getRingStep(reach: number): number {
   return ratio < 7.5 ? 5 * power : 10 * power;
 }
 
+/** 放大並移到正中央，讓所有的點剛好放得下 */
+function getPlacement(points: ScenePoint[]) {
+  const getRange = (axis: "x" | "y") => {
+    const values = points.map((point) => point[axis]);
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    return { center: (low + high) / 2, half: (high - low) / 2 };
+  };
+  const x = getRange("x");
+  const y = getRange("y");
+  const scale = Math.min(
+    (HALF_WIDTH - MARGIN.x) / Math.max(x.half, 1e-6),
+    (HALF_HEIGHT - MARGIN.y) / Math.max(y.half, 1e-6),
+  );
+  return (point: ScenePoint): ScenePoint => ({
+    x: (point.x - x.center) * scale,
+    y: (point.y - y.center) * scale,
+  });
+}
+
 /** 在這個角度看到的樣子，座標在圖的範圍內，y 往下 */
 export function getDepthView({ stars, reach }: DepthFigure, { yaw, pitch }: Orbit) {
   // 繞著星座與地球的中間轉
@@ -71,9 +94,12 @@ export function getDepthView({ stars, reach }: DepthFigure, { yaw, pitch }: Orbi
     Math.cos(pitch),
     Math.cos(yaw) * Math.sin(pitch),
   ];
-  // 離開地球多遠，0 是還在地球上
-  const away = 1 - Math.exp(-3 * Math.acos(Math.min(1, Math.max(-1, -outward[2]))));
-  const distance = middle + away * PULL_BACK * reach;
+  const angle = Math.acos(Math.min(1, Math.max(-1, -outward[2])));
+  const pull = 1 - Math.exp(-3 * angle);
+  const distance = middle + pull * PULL_BACK * reach;
+  const progress = Math.min(1, angle / BLEND_ANGLE);
+  // 離開地球多少，0 是還在地球上
+  const away = progress * progress * (3 - 2 * progress);
 
   const project = (point: Vector3): ScenePoint => {
     const offset: Vector3 = [point[0], point[1], point[2] - middle];
@@ -81,33 +107,18 @@ export function getDepthView({ stars, reach }: DepthFigure, { yaw, pitch }: Orbi
     return { x: dot(offset, right) / depth, y: -dot(offset, up) / depth };
   };
 
-  // 讓星星與地球剛好放得下；還在地球上時只看星星
   const points = stars.map(({ position }) => project(position));
-  const earth = away > 0.01 ? project([0, 0, 0]) : null;
-  const getRange = (axis: "x" | "y") => {
-    const values = points.map((point) => point[axis]);
-    let low = Math.min(...values);
-    let high = Math.max(...values);
-    if (earth) {
-      low += Math.min(0, earth[axis] - low) * away;
-      high += Math.max(0, earth[axis] - high) * away;
-    }
-    return { center: (low + high) / 2, half: (high - low) / 2 };
-  };
-  const x = getRange("x");
-  const y = getRange("y");
-  const scale = Math.min(
-    (HALF_WIDTH - MARGIN.x) / Math.max(x.half, 1e-6),
-    (HALF_HEIGHT - MARGIN.y) / Math.max(y.half, 1e-6),
-  );
-  const place = (point: ScenePoint): ScenePoint => ({
-    x: (point.x - x.center) * scale,
-    y: (point.y - y.center) * scale,
-  });
-
+  const earth = away > 0 ? project([0, 0, 0]) : null;
+  const place = getPlacement(earth ? [...points, earth] : points);
+  const skyPoints = stars.map(({ position: [x, y, z] }) => ({ x: x / z, y: -y / z }));
+  const placeSky = getPlacement(skyPoints);
   return {
     away,
-    stars: points.map(place),
+    stars: points.map((point, index) => {
+      const from = placeSky(skyPoints[index]);
+      const to = place(point);
+      return { x: from.x + (to.x - from.x) * away, y: from.y + (to.y - from.y) * away };
+    }),
     earth: earth && place(earth),
     rings: earth ? getRings() : [],
   };
@@ -162,7 +173,9 @@ export function getLabels(
     // 中文字的寬度等於字級，英文與數字大約六成
     const width =
       [...text].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 255 ? 1 : 0.6), 0) * fontSize;
+    const isInside = Math.abs(point.x) < HALF_WIDTH && Math.abs(point.y) < HALF_HEIGHT;
     const isFree = (x: number, y: number) =>
+      isInside &&
       x >= 2 - HALF_WIDTH &&
       x + width <= HALF_WIDTH - 2 &&
       Math.abs(y) <= HALF_HEIGHT - fontSize / 2 &&
@@ -180,7 +193,9 @@ export function getLabels(
       [point.x - width / 2, point.y + gap + fontSize / 2],
     ];
     const spot = spots.find(([x, y]) => isFree(x, y));
-    if (spot) placed.push({ x: spot[0], y: spot[1], text, kind, width });
+    if (!spot) return false;
+    placed.push({ x: spot[0], y: spot[1], text, kind, width });
+    return true;
   };
 
   if (view.earth && view.away > 0.5) add(view.earth, earth, "name", 5);
@@ -189,9 +204,11 @@ export function getLabels(
   }
   if (view.away > 0.5) {
     for (const { lightYears, points } of view.rings) {
-      // 標在比較低的那一端
-      const [first, last] = [points[0], points.at(-1)!];
-      add(first.y > last.y ? first : last, formatRing(lightYears), "ring", 3);
+      // 標在比較低的那一端，放不下時換另一端，再不行就標在中間
+      const ends = [points[0], points.at(-1)!].sort((a, b) => b.y - a.y);
+      [...ends, points[points.length >> 1]].some((point) =>
+        add(point, formatRing(lightYears), "ring", 3),
+      );
     }
   }
   return placed;

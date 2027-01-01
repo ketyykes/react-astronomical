@@ -24,8 +24,8 @@ const LINE = "rgb(132 170 222)";
 const MUTED = "rgb(160 178 204)";
 const EARTH = "rgb(110 180 255)";
 const SKY = "rgb(2 4 16)";
-// 文字的大小（像素），和靜態圖相同
-const FONT_PIXELS = 13;
+// 文字的大小，以網頁的字級為 1
+const FONT_SIZE = 0.8125;
 // 光暈的貼圖邊長，以及光暈是星的幾倍大
 const GLOW_SIZE = 128;
 const GLOW_SCALE = 8;
@@ -73,6 +73,7 @@ function createGlow([red, green, blue]: Color): HTMLCanvasElement {
 export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer {
   const context = canvas.getContext("2d")!;
   const { fontFamily } = getComputedStyle(document.body);
+  const fontPixels = parseFloat(getComputedStyle(document.documentElement).fontSize) * FONT_SIZE;
   const glows = new Map<number, HTMLCanvasElement>();
   let maxPixelRatio = 2;
 
@@ -149,7 +150,7 @@ export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer {
         context.fill();
       }
 
-      const fontSize = FONT_PIXELS * pixel;
+      const fontSize = fontPixels * pixel;
       context.font = `${fontSize}px ${fontFamily}`;
       context.textBaseline = "middle";
       context.lineWidth = 3 * pixel;

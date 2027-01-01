@@ -25,11 +25,11 @@ export function useLiveDepth(
 
   function turnTo(next: "earth" | "side") {
     hasStartedRef.current = true;
-    turnRef.current = {
-      from: orbitRef.current,
-      to: next === "earth" ? EARTH_VIEW : SIDE_VIEW,
-      progress: 0,
-    };
+    const to = next === "earth" ? EARTH_VIEW : SIDE_VIEW;
+    const { yaw, pitch } = orbitRef.current;
+    // 走比較近的那一邊
+    const from = { yaw: yaw - 2 * Math.PI * Math.round((yaw - to.yaw) / (2 * Math.PI)), pitch };
+    turnRef.current = { from, to, progress: 0 };
     setSide(next);
   }
 

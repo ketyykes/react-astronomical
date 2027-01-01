@@ -19,9 +19,13 @@ import {
 import { formatDistance } from "../format-distance";
 import { useLiveDepth } from "../use-live-depth";
 
-// 字級以圖的座標為單位，窄螢幕與寬螢幕各用一組，實際大小相近
-const NARROW_FONT = 11.4;
-const WIDE_FONT = 6;
+// 字級以圖的座標為單位，圖愈窄用愈大的一組，實際大小都在 12 到 16 像素之間
+const FONTS = [
+  { fontSize: 13.4, className: "@min-[20rem]:hidden" },
+  { fontSize: 11.4, className: "hidden @min-[20rem]:block @min-[26rem]:hidden" },
+  { fontSize: 8.8, className: "hidden @min-[26rem]:block @min-[34rem]:hidden" },
+  { fontSize: 6.7, className: "hidden @min-[34rem]:block" },
+];
 const SIDES = ["earth", "side"] as const;
 
 /** 星座的立體樣子：從側面看，每顆星離地球多遠 */
@@ -170,10 +174,7 @@ export function ConstellationDepth({ details }: { details: ConstellationDetails 
           r="2.4"
           className="fill-[oklch(0.75_0.12_245)]"
         />
-        {[
-          { fontSize: NARROW_FONT, className: "@min-[28rem]:hidden" },
-          { fontSize: WIDE_FONT, className: "hidden @min-[28rem]:block" },
-        ].map(({ fontSize, className }) => (
+        {FONTS.map(({ fontSize, className }) => (
           <g key={fontSize} fontSize={fontSize} dominantBaseline="central" className={className}>
             {getLabels(depth, view, { fontSize, ...texts }).map(({ x, y, text, kind }) => (
               <text
