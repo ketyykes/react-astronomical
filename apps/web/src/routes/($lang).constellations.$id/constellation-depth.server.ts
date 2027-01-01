@@ -48,7 +48,7 @@ export function getConstellationDepth(
           -Math.cos(dec) * Math.sin(turn),
           Math.sin(dec) * Math.cos(middleDec) - level * Math.sin(middleDec),
           Math.sin(dec) * Math.sin(middleDec) + level * Math.cos(middleDec),
-        ].map((value) => Math.round(value * distance * 10) / 10) as Vector3,
+        ].map((value) => Number((value * distance).toPrecision(3))) as Vector3,
         magnitude,
         color,
         isBeyond,

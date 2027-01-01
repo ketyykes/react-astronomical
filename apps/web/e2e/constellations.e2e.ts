@@ -201,27 +201,30 @@ test("chart_links_do_not_cover_neighboring_names", async ({ page }) => {
     const label = `${path} ${width}`;
 
     // 名稱的文字畫在圖裡，連結是疊在上面的另一層；在文字範圍內取點，看點到的是哪個連結
-    const misses = await page.locator("figure").evaluate((figure) => {
-      const isShown = (element: Element) => element.getClientRects().length > 0;
-      const texts = [...figure.querySelectorAll("svg text")].filter(isShown);
-      const links = [
-        ...figure.querySelectorAll<HTMLAnchorElement>("nav a[href*='/constellations/']"),
-      ];
-      const shownLinks = links.filter(isShown);
-      const wrong = shownLinks.flatMap((link) => {
-        const text = texts.find(({ textContent }) => textContent === link.textContent)!;
-        text.scrollIntoView({ block: "center" });
-        const { left, top, width: textWidth, height } = text.getBoundingClientRect();
-        const points = [0.05, 0.25, 0.5, 0.75, 0.95].flatMap((x) =>
-          [0.25, 0.5, 0.75].map((y) => [left + x * textWidth, top + y * height]),
-        );
-        return points
-          .map(([x, y]) => document.elementFromPoint(x, y)?.closest("a"))
-          .filter((hit) => hit !== link)
-          .map((hit) => `${link.textContent} -> ${hit?.textContent}`);
+    const misses = await page
+      .locator("figure")
+      .first()
+      .evaluate((figure) => {
+        const isShown = (element: Element) => element.getClientRects().length > 0;
+        const texts = [...figure.querySelectorAll("svg text")].filter(isShown);
+        const links = [
+          ...figure.querySelectorAll<HTMLAnchorElement>("nav a[href*='/constellations/']"),
+        ];
+        const shownLinks = links.filter(isShown);
+        const wrong = shownLinks.flatMap((link) => {
+          const text = texts.find(({ textContent }) => textContent === link.textContent)!;
+          text.scrollIntoView({ block: "center" });
+          const { left, top, width: textWidth, height } = text.getBoundingClientRect();
+          const points = [0.05, 0.25, 0.5, 0.75, 0.95].flatMap((x) =>
+            [0.25, 0.5, 0.75].map((y) => [left + x * textWidth, top + y * height]),
+          );
+          return points
+            .map(([x, y]) => document.elementFromPoint(x, y)?.closest("a"))
+            .filter((hit) => hit !== link)
+            .map((hit) => `${link.textContent} -> ${hit?.textContent}`);
+        });
+        return { count: shownLinks.length, wrong };
       });
-      return { count: shownLinks.length, wrong };
-    });
     expect(misses.count, label).toBeGreaterThan(8);
     expect(misses.wrong, label).toEqual([]);
   }
