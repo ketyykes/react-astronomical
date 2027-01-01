@@ -4,11 +4,15 @@ import type { Locale } from "@/i18n/config";
 import type { AuroraForecast, KpForecast } from "@/lib/aurora/aurora-forecast.server";
 import { getDisplayKp } from "@/lib/aurora/display-kp";
 import type { StormScale } from "@/lib/aurora/kp-forecast.server";
+import type { AuroraPlace } from "@/lib/aurora/places";
+import { getNeededKp, getOvalDistance, getReach } from "@/lib/aurora/reach";
 import { formatDate, formatTime, getFormatter, getLocalDate } from "@/lib/format-time";
 
 import type { LocalPeriod } from "./local-nights.server";
 
 type AuroraText = TFunction<["aurora"]>;
+
+const KM_PER_DEGREE = 111;
 
 /** 全球共通的資料使用的時區，語系檔的文字也要一致；各地點的夜晚則用當地時間 */
 export const PAGE_TIME_ZONES: Record<Locale, string> = { "zh-TW": "Asia/Taipei", en: "UTC" };
@@ -90,6 +94,19 @@ function getActivity(kp: number) {
   if (kp < 3) return "quiet";
   if (kp < 4) return "unsettled";
   return "active";
+}
+
+/** 這個 Kp 時極光帶離所選地點多遠，看得到時在哪裡 */
+export function getReachText(t: AuroraText, kp: number, place: AuroraPlace): string {
+  const distance = getOvalDistance(place, kp);
+  return t(`answer.reach.${getReach(place, kp)}`, {
+    kp,
+    place: t(`places.${place.id}`),
+    // 極光帶的位置只是平均，取到百公里
+    km: Math.max(Math.round((distance * KM_PER_DEGREE) / 100), 1) * 100,
+    direction: t(`answer.poleward.${place.latitude > 0 ? "north" : "south"}`),
+    needed: getNeededKp(place, "low"),
+  });
 }
 
 /** 英文句子之間需要空格，中文不用 */
