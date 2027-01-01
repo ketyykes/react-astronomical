@@ -75,7 +75,8 @@ test("weights_are_shown_before_input", async ({ browser, baseURL }) => {
 });
 
 test("weight_input_updates_every_world", async ({ page }) => {
-  await page.goto("/gravity");
+  // 通知元件在頁面載入後才下載，等它下載完再開始記錄請求
+  await page.goto("/gravity", { waitUntil: "networkidle" });
   const { section, input, getRow } = getWeights(page);
   await expect(input).toBeEnabled();
   await expect(input).toHaveValue("60");
