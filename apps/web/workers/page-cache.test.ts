@@ -144,6 +144,8 @@ describe("頁面快取", () => {
       "/birthday?date=1995-08-17&city=taipei",
       "/en/birthday?date=1995-08-17",
       "/birthday.data?date=1995-08-17",
+      "/constellations/zodiac?date=1995-08-17",
+      "/en/constellations/zodiac.data?date=1995-08-17",
       "/login",
       "/en/login",
       "/dashboard",

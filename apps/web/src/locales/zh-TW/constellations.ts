@@ -284,6 +284,8 @@ export default {
       planets: "今晚看得到哪些行星",
       planetsNote: "行星會經過{{name}}，那裡多出來的亮點可能就是行星。",
       solarSystemNote: "從太陽看出去，{{name}}是外圈的黃道星座之一。",
+      zodiac: "太陽在哪個星座",
+      zodiacNote: "太陽每年哪幾天經過{{name}}，和占星的日期差多少。",
       birthday: "你出生那晚的星空",
       birthdayNote: "太陽每年會經過{{name}}，看看你出生那天太陽在哪個星座。",
       sky: "{{city}}今晚的星空",

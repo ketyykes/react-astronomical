@@ -53,6 +53,11 @@ export function RelatedLinks({ id, city }: { id: IauConstellationId; city: City 
   if (ECLIPTIC_CONSTELLATIONS.some((item) => item.id === id)) {
     items.push(
       {
+        path: "/constellations/zodiac",
+        title: t("detail.related.zodiac"),
+        note: t("detail.related.zodiacNote", { name }),
+      },
+      {
         path: "/planets",
         title: t("detail.related.planets"),
         note: t("detail.related.planetsNote", { name }),

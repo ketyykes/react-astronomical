@@ -17,6 +17,7 @@ const PATHS = [
   "/sun/taiwan/alishan",
   "/constellations",
   "/constellations/ori",
+  "/constellations/zodiac",
   "/iss",
   "/iss/tiangong",
   "/milky-way",

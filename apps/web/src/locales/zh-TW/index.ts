@@ -48,6 +48,7 @@ import timeDilation from "./time-dilation";
 import tonight from "./tonight";
 import widgets from "./widgets";
 import wormhole from "./wormhole";
+import zodiac from "./zodiac";
 
 export default {
   asteroids,
@@ -100,4 +101,5 @@ export default {
   tonight,
   widgets,
   wormhole,
+  zodiac,
 };

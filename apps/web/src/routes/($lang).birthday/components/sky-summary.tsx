@@ -63,6 +63,12 @@ export function SkySummary({ sky, city }: { sky: BirthdaySky; city: City }) {
                 className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
               />
             ),
+            zodiac: (
+              <Link
+                to={getCityPath(`/constellations/zodiac?date=${sky.date}`)}
+                className="underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2"
+              />
+            ),
           }}
         />
       </p>

@@ -28,6 +28,7 @@ const REFRESH_DELAY_MS = 50;
 
 // 需要登入的頁面，以及有自己的快取或流量限制的介面
 const EXCLUDED_PATH = /^\/(login|dashboard|api|mcp)(\/|$)/;
+const BIRTH_DATE_PATH = /^\/(birthday|constellations\/zodiac)(\/|$)/;
 const CACHEABLE_TYPE = /^text\/(html|markdown|x-script)\b/;
 
 const STORED_AT = "X-Stored-At";
@@ -59,8 +60,8 @@ function getPolicy(request: Request): CachePolicy | null {
     return null;
   }
   path = stripLocalePrefix(path);
-  // 網址裡有生日，不可留下
-  if (path.startsWith("/birthday") && searchParams.has("date")) {
+  // 網址裡有生日，不可留下；生日頁會把日期帶到太陽所在的星座
+  if (BIRTH_DATE_PATH.test(path) && searchParams.has("date")) {
     return null;
   }
   if (EXCLUDED_PATH.test(path)) {

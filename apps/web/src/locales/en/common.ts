@@ -31,6 +31,7 @@ export default {
       sunSpots: { name: "Sunrise spots", note: "When the Sun appears at places in Taiwan" },
       streetSunsets: { name: "Street sunsets", note: "When the Sun lines up with a road" },
       constellations: { name: "Constellations", note: "What's up tonight, and all 88" },
+      zodiac: { name: "The Sun's constellation", note: "13 dates, compared with astrology" },
       iss: { name: "Space station", note: "When it passes over you" },
       tiangong: { name: "Tiangong station", note: "When you can see it next" },
       milkyWay: { name: "Milky Way", note: "Which nights and hours to look" },

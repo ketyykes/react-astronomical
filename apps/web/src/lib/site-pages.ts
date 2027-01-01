@@ -20,6 +20,7 @@ export const PUBLIC_PAGES = [
   { path: "/sun/taiwan", namespace: "sun-spots" },
   { path: "/sun/street-sunsets", namespace: "street-sunsets" },
   { path: "/constellations", namespace: "constellations" },
+  { path: "/constellations/zodiac", namespace: "zodiac" },
   { path: "/milky-way", namespace: "milky-way" },
   // 會轉到現在的年份；sitemap 改列每一年的頁面
   { path: "/calendar", namespace: "calendar" },

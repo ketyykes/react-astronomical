@@ -132,6 +132,13 @@ const FIGURES: Record<PagePath, Figure> = {
     source: "/constellations/ori",
     render: () => document.querySelector("main figure svg")!.outerHTML,
   },
+  "/constellations/zodiac": {
+    render: () => {
+      const ring = document.querySelector("main figure svg")!;
+      ring.setAttribute("class", "size-full");
+      return ring.outerHTML;
+    },
+  },
   "/milky-way": {
     isFullBleed: true,
     render: () => {

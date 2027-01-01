@@ -297,6 +297,9 @@ export default {
         "Planets pass through {{name}}, so an extra bright point there may be one of them.",
       solarSystemNote:
         "Seen from the Sun, {{name}} is one of the constellations around the outer ring.",
+      zodiac: "The Sun's constellation",
+      zodiacNote:
+        "When the Sun passes through {{name}} each year, and how that compares with astrology.",
       birthday: "The sky on the night you were born",
       birthdayNote:
         "The Sun passes through {{name}} every year. Find out which constellation it was in on your birthday.",

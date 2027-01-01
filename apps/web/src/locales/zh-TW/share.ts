@@ -13,6 +13,10 @@ export default {
   },
   "sun-street-sunsets": { title: "懸日是哪一天？", tagline: "台灣 8 條街道一整年的日期與時刻。" },
   constellations: { title: "88 個星座", tagline: "今晚看得到哪些，幾點往哪個方向找。" },
+  "constellations-zodiac": {
+    title: "太陽今天在哪個星座？",
+    tagline: "13 個星座的日期，和占星的差別。",
+  },
   "milky-way": { title: "什麼時候看銀河", tagline: "哪幾晚看得到，幾點往哪個方向找。" },
   eclipses: { title: "日食與月食", tagline: "下一次日食和月食，你的城市看得到嗎？" },
   "meteor-showers": { title: "流星雨", tagline: "哪一晚看、幾點最好，月光會不會干擾。" },

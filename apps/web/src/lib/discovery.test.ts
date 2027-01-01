@@ -71,13 +71,14 @@ describe("探索檔案", () => {
       expect(body).toContain(`<loc>${ORIGIN}${path}</loc>`);
       expect(body).toContain(`<loc>${ORIGIN}/en${path}</loc>`);
     }
-    // 88 個星座，中英文各一頁
-    expect(body.match(/<loc>[^<]*\/constellations\/[^<]+<\/loc>/g)).toHaveLength(176);
+    // 88 個星座與太陽所在的星座，中英文各一頁
+    expect(body.match(/<loc>[^<]*\/constellations\/[^<]+<\/loc>/g)).toHaveLength(178);
 
-    // llms.txt 只列列表頁
+    // llms.txt 不列單一星座的專頁
     const llms = await llmsLoader(createArgs("/llms.txt")).text();
     expect(llms).toContain(`](${ORIGIN}/en/constellations): `);
-    expect(llms).not.toContain("/constellations/");
+    expect(llms).toContain(`](${ORIGIN}/en/constellations/zodiac): `);
+    expect(llms).not.toContain("/constellations/ori");
   });
 
   test("robots_disallows_private_pages_and_links_sitemap", async () => {

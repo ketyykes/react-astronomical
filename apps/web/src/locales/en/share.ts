@@ -34,6 +34,10 @@ export default {
     title: "The 88 constellations",
     tagline: "Which ones are up tonight, and when and where to look.",
   },
+  "constellations-zodiac": {
+    title: "Where is the Sun today?",
+    tagline: "Dates of 13 constellations, compared with astrology.",
+  },
   "milky-way": {
     title: "When to see the Milky Way",
     tagline: "Which nights, what time and where to look, for 12 months.",

@@ -55,7 +55,7 @@ export default {
     moon: "The Moon is in its {{phase}} phase, {{percent}}% lit.",
     planets: "Visible that night: {{planets}}.",
     noPlanets: "No planets were easy to see that night.",
-    sun: "On that day the Sun was in front of <constellation>{{name}}</constellation>. That is the astronomical constellation, and its dates differ from the signs in astrology.",
+    sun: "On that day the Sun was in front of <constellation>{{name}}</constellation>. That is the astronomical constellation, and <zodiac>its dates differ from the signs in astrology</zodiac>.",
   },
   lunar: {
     title: "Your lunar birthday",

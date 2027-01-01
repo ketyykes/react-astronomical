@@ -45,7 +45,7 @@ export default {
     moon: "月相是{{phase}}，月面有 {{percent}}% 被照亮。",
     planets: "這一晚看得到{{planets}}。",
     noPlanets: "這一晚沒有容易看到的行星。",
-    sun: "這一天，太陽在<constellation>{{name}}</constellation>的範圍裡。這是天文學的星座，日期和占星的星座不同。",
+    sun: "這一天，太陽在<constellation>{{name}}</constellation>的範圍裡。這是天文學的星座，<zodiac>和占星的日期不同</zodiac>。",
   },
   lunar: {
     title: "你的農曆生日",

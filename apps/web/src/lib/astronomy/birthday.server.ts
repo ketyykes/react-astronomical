@@ -110,7 +110,8 @@ function getChartTime(noon: Date, observer: Observer): Date {
   return new Date(Math.ceil(dark.date.getTime() / MINUTE) * MINUTE);
 }
 
-function getSunConstellation(date: Date): ConstellationId {
+/** 從地球看過去，太陽在這個時刻位於哪個星座 */
+export function getSunConstellation(date: Date): ConstellationId {
   const { ra, dec } = EquatorFromVector(GeoVector(Body.Sun, date, true));
   // 太陽只會經過黃道上的 13 個星座，都在 ConstellationId 之內
   return Constellation(ra, dec).symbol.toLowerCase() as ConstellationId;
