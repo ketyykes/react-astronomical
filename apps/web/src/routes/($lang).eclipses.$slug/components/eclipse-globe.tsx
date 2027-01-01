@@ -37,6 +37,9 @@ const STATIC_LAYER =
 // 地圖與圖例共用同一組樣式
 const BAND_STYLE = "fill-planet/80";
 const LEVEL_STYLE = "fill-none stroke-foreground/45";
+// 即時的地面有亮有暗，線條要亮一點並加上深色的邊；列印時維持靜態版的樣子
+const LIVE_LINE_STYLE =
+  "group-data-live/space:not-print:drop-shadow-[0_0_1.5px_rgb(0_0_0)] group-data-live/space:not-print:stroke-foreground/80";
 const PENUMBRA_STYLE = "fill-foreground/20 stroke-foreground/60 dark:fill-black/45";
 const UMBRA_STYLE = "fill-foreground stroke-foreground dark:fill-black dark:stroke-black";
 
@@ -121,8 +124,8 @@ export function EclipseGlobe({
       <div
         ref={stageRef}
         className={cn(
-          "pointer-events-none absolute -inset-4 print:hidden",
-          focus && "[clip-path:inset(1rem)]",
+          "pointer-events-none absolute -inset-[16px] print:hidden",
+          focus && "[clip-path:inset(16px)]",
         )}
       />
       {/* 點選只是捷徑，鍵盤以標記操作 */}
@@ -200,8 +203,9 @@ const Coverage = memo(function Coverage({ map: { areas, path } }: { map: Eclipse
           strokeLinejoin="round"
           className={cn(
             LEVEL_STYLE,
+            LIVE_LINE_STYLE,
             minObscuration === 0 &&
-              "fill-planet/10 stroke-foreground/70 group-data-live/space:fill-none",
+              "fill-planet/10 stroke-foreground/70 group-data-live/space:not-print:fill-none",
           )}
         />
       ))}
@@ -214,7 +218,10 @@ const Coverage = memo(function Coverage({ map: { areas, path } }: { map: Eclipse
             fillRule="evenodd"
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
-            className={cn(BAND_STYLE, "stroke-planet group-data-live/space:fill-planet/35")}
+            className={cn(
+              BAND_STYLE,
+              "stroke-planet group-data-live/space:not-print:fill-planet/35",
+            )}
           />
           <path
             d={path.centerPath}
@@ -248,7 +255,8 @@ function Shadow({
           vectorEffect="non-scaling-stroke"
           className={cn(
             PENUMBRA_STYLE,
-            "group-data-live/space:fill-none! group-data-live/space:stroke-foreground/70",
+            LIVE_LINE_STYLE,
+            "group-data-live/space:not-print:fill-none!",
           )}
         />
       )}

@@ -6,7 +6,7 @@ import { GLOBE_RADIUS } from "@/lib/eclipse-map/globe-projection";
 
 import type { MapRenderer } from "./live-map/map-renderer";
 
-// 畫布比地圖每邊多出的寬度（像素），和 EclipseGlobe 的 -inset-4 相同
+// 畫布比地圖每邊多出的寬度（像素），和 EclipseGlobe 的 -inset-[16px] 相同；不隨字級放大
 const MARGIN = 16;
 
 /** 特效開啟時，在地圖底下畫從太空看到的地球與月影；minute 是食甚前後的分鐘數，area 是地圖的範圍 */

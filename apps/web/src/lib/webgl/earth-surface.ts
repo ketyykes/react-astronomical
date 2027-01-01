@@ -26,6 +26,8 @@ vec3 getSurface(vec2 disc, float sunlight) {
   vec2 uv = vec2(0.5 + atan(normal.y, normal.x) / (2.0 * PI), 0.5 - asin(clamp(normal.z, -1.0, 1.0)) / PI);
   // 接縫處的導數會突然變大，因此自己算要用哪一層；只取最接近的一層，沒有顯示卡時快一倍以上，看不出差別
   float level = log2(max(1.0, uTexels / mix(0.45, 1.0, depth))) + 0.5;
+  // 貼圖的最上與最下一列都縮到極點，要用較模糊的圖，海冰才不會像放射狀的尖刺
+  level += 4.0 * smoothstep(0.93, 1.0, abs(normal.z));
   vec3 ground = textureLod(uDay, uv, floor(level)).rgb;
   ground *= ground;
   float ocean = smoothstep(0.03, 0.09, ground.b - max(ground.r, ground.g));

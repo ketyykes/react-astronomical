@@ -77,7 +77,7 @@ export async function createMapRenderer(
       const view = [size, hours, frame.x, frame.y, frame.size].join();
       if (view === drawn) return;
       drawn = view;
-      if (canvas.width !== size) {
+      if (canvas.width !== size || canvas.height !== size) {
         canvas.width = size;
         canvas.height = size;
         gl.viewport(0, 0, size, size);

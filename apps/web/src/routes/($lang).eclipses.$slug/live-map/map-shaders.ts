@@ -57,7 +57,8 @@ void main() {
   if (edge > 0.0) {
     vec2 disc = vPosition / max(1.0, radius);
     vec3 normal = uAxes * vec3(disc, sqrt(max(0.0, 1.0 - dot(disc, disc))));
-    light = sqrt(min(getSurface(disc, pow(getSunlight(normal), SHADOW_CONTRAST)), 1.0)) * edge;
+    // 調暗一點，亮色的線條在沙漠與冰上才看得清楚
+    light = sqrt(min(getSurface(disc, pow(getSunlight(normal), SHADOW_CONTRAST)) * 0.7, 1.0)) * edge;
   }
   if (edge < 1.0) {
     vec3 halo = getHalo(max(1.0, radius), dot(uAxes * vec3(vPosition / radius, 0.0), uSun));
