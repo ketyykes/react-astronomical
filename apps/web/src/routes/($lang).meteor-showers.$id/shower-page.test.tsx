@@ -143,3 +143,11 @@ test("every_shower_and_city_has_complete_text", () => {
     }
   }
 });
+
+test("page_shows_the_busiest_hour_after_the_answer", () => {
+  const text = getText(renderHtml("quadrantids"));
+  expect(text.indexOf("最熱鬧的一小時")).toBeGreaterThan(text.indexOf("每小時"));
+  expect(text).toMatch(/這一小時估計的 \d+ 顆流星全部疊在一張圖上/);
+  // 看不到的城市沒有這一區
+  expect(getText(renderHtml("ursids", "sydney"))).not.toContain("最熱鬧的一小時");
+});

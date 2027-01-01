@@ -112,6 +112,19 @@ export default {
       moonAltitude: "Moon altitude",
       belowHorizon: "Below horizon",
     },
+    hour: {
+      title: "The busiest hour",
+      view: "The sky from {{city}} around {{time}} on {{date}}, looking {{direction}} at {{altitude}}° above the horizon.",
+      still:
+        "Under a dark mountain sky, about {{count}} meteors are expected in this hour. Here they are all stacked in one picture. Trace them back and they lead to somewhere near the radiant.",
+      stillOne:
+        "Under a dark mountain sky, only 1 meteor is expected in this hour. Trace it back and it leads to somewhere near the radiant.",
+      live: "Under a dark mountain sky, about {{count}} meteors are expected in this hour, played here in {{seconds}} seconds. Each leaves a faint line; trace it back and it leads to somewhere near the radiant.",
+      liveOne:
+        "Under a dark mountain sky, only 1 meteor is expected in this hour. It plays every {{seconds}} seconds and leaves a faint line; trace it back and it leads to somewhere near the radiant.",
+      note: "The stars and the radiant are where they are at that moment. Each meteor’s direction and pace follow from the radiant and a speed of {{speed}} km/s. Where, when, and how brightly each one appears is random, and meteors from the whole sky are gathered in this one direction, so it looks busier than the real thing. The Moon and other meteors are not shown.",
+      ground: "The height of the horizon is calculated, while the hills are made up.",
+    },
     sky: {
       title: "Where do the meteors come from?",
       note: "Trace the meteors’ paths back and they roughly meet at one spot, called the radiant. The chart shows the sky over {{city}} at the moment with the most meteors.",

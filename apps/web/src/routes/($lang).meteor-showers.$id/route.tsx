@@ -17,6 +17,7 @@ import "@/locales/texts/meteors";
 import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
+import { MeteorSky } from "./components/meteor-sky";
 import { NearbyNights } from "./components/nearby-nights";
 import { PeakForecasts } from "./components/peak-forecasts";
 import { RadiantChart } from "./components/radiant-chart";
@@ -96,6 +97,12 @@ export default function MeteorShowerDetail({ loaderData }: Route.ComponentProps)
           <ShowerAnswer details={details} city={city} />
         </div>
       </div>
+      {details.best && details.hour && (
+        // 沒有圖就沒有意義，列印與 Markdown 版都略過；顆數與方向前面已經寫了
+        <div data-md-skip className="print:hidden">
+          <MeteorSky best={details.best} hour={details.hour} shower={details.shower} city={city} />
+        </div>
+      )}
       <RateChart details={details} city={city} />
       {details.best && details.sky && (
         <RadiantChart best={details.best} sky={details.sky} shower={details.shower} city={city} />

@@ -14,6 +14,7 @@ import {
 } from "@/lib/astronomy/meteor-showers.server";
 import { CITIES, type City, type CityId } from "@/lib/cities";
 
+import { getMeteorHour } from "./meteor-hour.server";
 import { getRadiantSky } from "./radiant-sky.server";
 
 const HOUR = 3_600_000;
@@ -129,6 +130,7 @@ export function getShowerDetails(shower: MeteorShower, now: Date, city: City) {
     moon,
     isRadiantNeverUp,
     sky: getRadiantSky(shower, best, city),
+    hour: getMeteorHour(shower, best, city),
     hours: getHours(night),
     moonlit: getMoonlitPeriods(samples),
     // 極大那一夜已經過了
