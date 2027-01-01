@@ -56,21 +56,26 @@ export function AuroraHero({
   }
 
   const placeName = t(`places.${place.id}`);
-  const kpText = t(kp === tonightKp ? "sky.kpTonight" : "sky.kp", { kp });
-  const photo = PHOTOS[getReach(place, startKp)];
+  let kpKey: "kp" | "kpTonight" | "kpExample" = "kp";
+  if (kp === tonightKp) kpKey = "kpTonight";
+  else if (tonightKp === null && kp === startKp) kpKey = "kpExample";
+  const kpText = t(`sky.${kpKey}`, { kp });
+  const startReach = getReach(place, startKp);
+  const notDark = isDark ? "" : t("sky.notDark");
 
   return (
     <DeepSpace isLive={isLive} className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[5fr_7fr]">
       <div className="relative z-10 space-y-6 lg:pt-4">{children}</div>
-      <figure className="flex flex-col max-lg:relative">
+      {/* 列印時沒有天空的圖，說明也不印 */}
+      <figure className="flex flex-col max-lg:relative print:hidden">
         {/* 手機上只在圖的範圍，文字才好讀；桌機是整個頁首 */}
         <div
           ref={stageRef}
           style={MASK}
-          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 lg:-top-8 lg:-bottom-10 print:hidden"
+          className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 lg:-top-8 lg:-bottom-10"
         >
           <img
-            src={`/aurora/${photo}.webp`}
+            src={`/aurora/${PHOTOS[startReach]}.webp`}
             alt=""
             width={1600}
             height={900}
@@ -82,9 +87,9 @@ export function AuroraHero({
         {/* 寬螢幕的文字在左邊，那裡的天空要暗一點才好讀；位置依內容的寬度，不隨螢幕變寬 */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-8 -bottom-10 left-1/2 hidden w-screen -translate-x-1/2 bg-[linear-gradient(to_right,var(--shade)_calc(50%_-_10rem),transparent_calc(50%_+_7rem))] [--shade:color-mix(in_oklab,var(--background)_88%,transparent)] lg:block print:hidden"
+          className="pointer-events-none absolute -top-8 -bottom-10 left-1/2 hidden w-screen -translate-x-1/2 bg-[linear-gradient(to_right,var(--shade)_calc(50%_-_10rem),transparent_calc(50%_+_7rem))] [--shade:color-mix(in_oklab,var(--background)_88%,transparent)] lg:block"
         />
-        <div ref={viewRef} className="relative min-h-80 flex-1 sm:min-h-96 print:hidden">
+        <div ref={viewRef} className="relative min-h-80 flex-1 sm:min-h-96">
           {isLive && (
             <div
               {...handlers}
@@ -98,17 +103,23 @@ export function AuroraHero({
         </div>
         {/* 靜態與即時的說明疊在一起，即時畫面出現時版面不動 */}
         <figcaption className="relative grid bg-background/80 p-4 text-sm leading-relaxed text-pretty *:[grid-area:1/1]">
-          <p className={cn("text-muted-foreground", isLive && "invisible print:visible")}>
-            {t(`sky.photo.${photo}`, {
-              place: placeName,
-              kp: startKp,
-              direction: t(`answer.poleward.${place.latitude > 0 ? "north" : "south"}`),
-            })}
+          <p className={cn("text-muted-foreground", isLive && "invisible")}>
+            {joinSentences(
+              [
+                t(`sky.photo.${startReach}`, {
+                  place: placeName,
+                  kp: startKp,
+                  direction: t(`answer.poleward.${place.latitude > 0 ? "north" : "south"}`),
+                }),
+                notDark,
+              ],
+              locale,
+            )}
           </p>
           <div
             data-md-skip
             className={cn(
-              "tabular-nums print:hidden",
+              "tabular-nums",
               !isUnavailable && "not-effects:hidden",
               !isLive && "invisible",
             )}
@@ -131,15 +142,16 @@ export function AuroraHero({
             {/* 句子長短不同，留好高度，拉動時下面的內容才不會跳 */}
             <p className="min-h-[5lh] sm:min-h-[2lh]">
               {joinSentences(
-                [getReachText(t, kp, place), isDim(kp) ? t("answer.dim") : ""],
+                [
+                  getReachText(t, kp, place),
+                  // 已經說太遠看不到，就不必再說很暗
+                  isDim(kp) && getReach(place, kp) !== "beyond" ? t("answer.dim") : "",
+                ],
                 locale,
               )}
             </p>
             <p className="mt-2 text-muted-foreground">
-              {joinSentences(
-                [t("sky.caption", { place: placeName }), isDark ? "" : t("sky.notDark")],
-                locale,
-              )}
+              {joinSentences([t("sky.caption", { place: placeName }), notDark], locale)}
             </p>
           </div>
         </figcaption>

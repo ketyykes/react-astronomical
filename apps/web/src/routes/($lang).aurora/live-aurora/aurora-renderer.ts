@@ -52,8 +52,14 @@ export async function createAuroraRenderer(
 
   const drawSky = sky.setUp();
   const cameraNames = ["uAxes", "uCenter", "uUnit", "uFocal", "uTime"] as const;
-  const aurora = getUniforms(gl, auroraProgram, [...cameraNames, "uBand", "uPole", "uStrength"]);
-  const scene = getUniforms(gl, sceneProgram, [...cameraNames]);
+  const aurora = getUniforms(gl, auroraProgram, [
+    ...cameraNames,
+    "uBand",
+    "uPole",
+    "uStrength",
+    "uVisibility",
+  ]);
+  const scene = getUniforms(gl, sceneProgram, [...cameraNames, "uPole"]);
   const emptyArray = gl.createVertexArray();
 
   const image = gl.createTexture();
@@ -131,6 +137,7 @@ export async function createAuroraRenderer(
         gl.uniform2fv(uniforms.uUnit, unit);
         gl.uniform1f(uniforms.uFocal, focal);
         gl.uniform1f(uniforms.uTime, clock);
+        gl.uniform1f(uniforms.uPole, place.latitude > 0 ? 1 : -1);
       }
 
       gl.disable(gl.BLEND);
@@ -138,8 +145,8 @@ export async function createAuroraRenderer(
       gl.viewport(0, 0, small.width, small.height);
       gl.useProgram(auroraProgram);
       gl.uniform2f(aurora.uBand, band.near, band.far);
-      gl.uniform1f(aurora.uPole, place.latitude > 0 ? 1 : -1);
       gl.uniform1f(aurora.uStrength, band.strength);
+      gl.uniform1f(aurora.uVisibility, band.visibility);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       // 顏色都已經乘上不透明度，和 deep-sky.ts 的混色方式相同

@@ -47,7 +47,7 @@ export default {
     },
     reach: {
       overhead: "At Kp {{kp}}, the auroral oval reaches over {{place}}.",
-      near: "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, so an aurora may show up low in the {{direction}}.",
+      near: "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, so an aurora may show up in the {{direction}}ern sky.",
       distant:
         "At Kp {{kp}}, the edge of the auroral oval is about {{km}} km from {{place}}, so only a bright aurora would show up low in the {{direction}}.",
       beyond:
@@ -81,15 +81,18 @@ export default {
     label: "The sky seen from {{place}}; use the arrow keys to look around",
     slider: "Kp",
     kp: "Kp {{kp}}",
-    kpTonight: "Kp {{kp}} (forecast for this night)",
+    kpTonight: "Kp {{kp}} (forecast)",
+    kpExample: "Kp {{kp}} (example only)",
     facing: "Facing {{direction}}",
     caption:
-      "The position of the auroral oval and the stars are calculated for {{place}}. The shape and brightness of the aurora, the trees and the lake are illustrative, the colors are more vivid than the eye sees, and clouds and the Moon are left out. Change Kp to see the oval move, and drag to look around.",
+      "To the eye, an aurora is usually fainter and paler than this. The position of the auroral oval and the stars are calculated for {{place}}; the shape of the aurora, the trees and the lake are illustrative, and clouds and the Moon are left out. Change Kp to see the oval move, and drag to look around.",
     notDark: "The sky does not actually get dark enough on this night to look like this.",
     photo: {
       overhead:
         "Illustration: at Kp {{kp}} the auroral oval is above {{place}}. This is a dark sky without clouds.",
       near: "Illustration: at Kp {{kp}} the aurora seen from {{place}} is not overhead but in the {{direction}}ern sky.",
+      distant:
+        "Illustration: at Kp {{kp}} only a bright aurora would show up like this, low in the {{direction}}, from {{place}}.",
       beyond:
         "Illustration: at Kp {{kp}} the auroral oval is too far from {{place}}, leaving only stars.",
     },

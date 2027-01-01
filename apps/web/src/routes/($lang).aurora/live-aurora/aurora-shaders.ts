@@ -34,7 +34,7 @@ ${CAMERA}
 uniform vec2 uBand;
 // 1 是北方，-1 是南方
 uniform float uPole;
-uniform float uStrength, uTime;
+uniform float uStrength, uVisibility, uTime;
 in vec2 vPosition;
 out vec4 color;
 
@@ -77,6 +77,8 @@ void main() {
     float stride = abs(spot.y - previous.y);
     before = along;
     previous = spot;
+    // 離極光帶還很遠，彎曲之後也碰不到
+    if (spot.y + 170.0 + 2.0 * stride < uBand.x || spot.y - 420.0 - 2.0 * stride > uBand.y) continue;
 
     // 大的彎曲加上小的皺摺，慢慢飄動
     float drift = uTime * 0.02;
@@ -116,7 +118,7 @@ void main() {
 
   // 接近地平線時，光要穿過更厚的大氣
   light *= exp(-0.11 / max(rise, 0.035)) * smoothstep(-0.02, 0.03, rise);
-  light *= mix(0.15, 1.5, pow(uStrength, 1.25));
+  light *= mix(0.15, 1.5, pow(uStrength, 1.25)) * uVisibility;
   // 壓到 0 至 1，太亮的地方才會偏白而不是切平
   light += dot(light, vec3(0.25, 0.5, 0.25)) * 0.06;
   color = vec4(sqrt(1.0 - exp(-light)), 1.0);
@@ -128,6 +130,8 @@ precision highp float;
 ${CAMERA}
 uniform sampler2D uAurora;
 uniform float uTime;
+// 1 是北方，-1 是南方
+uniform float uPole;
 in vec2 vPosition;
 out vec4 color;
 ${NOISE}
@@ -138,13 +142,15 @@ vec3 getLight(vec3 ray) {
   // 反方向轉回畫面上的位置（正交矩陣反過來乘就是反矩陣）
   vec3 view = ray * uAxes;
   vec2 position = uCenter + view.xy / max(1e-3, -view.z) * uFocal * uUnit;
-  vec2 texel = 1.0 / vec2(textureSize(uAurora, 0));
-  vec3 value = vec3(0.0);
-  for (float i = 0.0; i < 4.0; i++) {
-    vec2 offset = vec2(mod(i, 2.0), floor(i / 2.0)) * 2.0 - 1.0;
-    value += texture(uAurora, position * 0.5 + 0.5 + offset * texel).rgb;
-  }
-  value *= 0.25;
+  // 相鄰 3×3 點的取樣位置剛好平均分散，因此取 3 個點寬的平均，才不會留下波紋；
+  // 每個方向用兩次內插，權重合起來等於四個點
+  vec2 size = vec2(textureSize(uAurora, 0));
+  vec2 place = (position * 0.5 + 0.5) * size - 0.5;
+  vec2 rest = fract(place), base = floor(place) + 0.5;
+  vec2 before = (base - 1.0 + 1.0 / (2.0 - rest)) / size, after = (base + 1.0 + rest / (1.0 + rest)) / size;
+  vec2 left = (2.0 - rest) / 3.0, right = (1.0 + rest) / 3.0;
+  vec3 value = left.y * (left.x * texture(uAurora, before).rgb + right.x * texture(uAurora, vec2(after.x, before.y)).rgb)
+             + right.y * (left.x * texture(uAurora, vec2(before.x, after.y)).rgb + right.x * texture(uAurora, after).rgb);
   return value * value;
 }
 
@@ -168,19 +174,23 @@ float getTreeline(float azimuth) {
 void main() {
   vec3 ray = normalize(uAxes * vec3((vPosition - uCenter) / uUnit, -uFocal));
   float altitude = asin(clamp(ray.z, -1.0, 1.0));
-  // 北方在正中央，接縫放在背後
-  float azimuth = atan(ray.x, ray.y) + PI;
+  // 一開始面對的極點在正中央，接縫放在背後
+  float azimuth = atan(ray.x * uPole, ray.y * uPole) + PI;
   float grain = (hash(gl_FragCoord.xy) - 0.5) / 255.0;
   float pixel = 1.0 / (uFocal / (fwidth(vPosition.x) / uUnit.x));
 
   if (altitude >= 0.0) {
-    float trees = smoothstep(-pixel, pixel, getTreeline(azimuth) - altitude);
     vec3 light = getLight(ray);
     vec3 glow = pow(light, vec3(1.0 / 2.2)) + grain;
     // 亮的極光會蓋過暗的星星
     float cover = clamp(dot(light, vec3(0.4)), 0.0, 0.8);
-    vec3 ground = vec3(0.004, 0.008, 0.012) + getLight(normalize(vec3(ray.xy, 0.12))) * 0.012;
-    color = mix(vec4(max(glow, 0.0), cover), vec4(pow(ground, vec3(1.0 / 2.2)), 1.0), trees);
+    color = vec4(max(glow, 0.0), cover);
+    // 樹最高大約 0.12 弧度，再往上就不必算
+    if (altitude < 0.14) {
+      float trees = smoothstep(-pixel, pixel, getTreeline(azimuth) - altitude);
+      vec3 ground = vec3(0.004, 0.008, 0.012) + getLight(normalize(vec3(ray.xy, 0.12))) * 0.012;
+      color = mix(color, vec4(pow(ground, vec3(1.0 / 2.2)), 1.0), trees);
+    }
     return;
   }
 

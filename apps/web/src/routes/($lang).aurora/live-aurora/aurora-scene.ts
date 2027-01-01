@@ -1,17 +1,28 @@
 import type { AuroraPlace } from "@/lib/aurora/places";
-import { getOvalDistance } from "@/lib/aurora/reach";
+import { DIM_KP, getOvalDistance, NEAR_DEGREES, VISIBLE_DEGREES } from "@/lib/aurora/reach";
 
 const RADIANS = Math.PI / 180;
 const EARTH_RADIUS = 6371;
 const KM_PER_DEGREE = 111;
 // 極光帶靠極點的一側大約在地磁緯度 74 度，只用來決定畫到多遠
 const POLEWARD_LATITUDE = 74;
+const FADE_DEGREES = 0.1;
 
-/** 極光帶在地面上的範圍（公里，往極點方向為正）與強弱（0 至 1） */
+/** 極光帶在地面上的範圍（公里，往極點方向為正）、強弱，以及遠近是否看得到（都是 0 至 1） */
 export interface AuroraBand {
   near: number;
   far: number;
   strength: number;
+  visibility: number;
+}
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+/** 和文字的判斷一致：天邊以內都看得到，再遠就變暗，說太遠的時候不畫出來。剛好在邊界時用很短的一段淡出 */
+function getVisibility(distance: number, kp: number): number {
+  const dimmer = clamp((VISIBLE_DEGREES - distance) / (VISIBLE_DEGREES - NEAR_DEGREES));
+  const limit = NEAR_DEGREES + (VISIBLE_DEGREES - NEAR_DEGREES) * clamp(kp - DIM_KP);
+  return (0.15 + 0.85 * dimmer) * clamp((limit + FADE_DEGREES - distance) / FADE_DEGREES);
 }
 
 /** Kp 可以不是整數，拖動滑桿時才會連續變化 */
@@ -19,10 +30,12 @@ export function getAuroraBand(
   place: Pick<AuroraPlace, "geomagneticLatitude">,
   kp: number,
 ): AuroraBand {
+  const distance = getOvalDistance(place, kp);
   return {
-    near: getOvalDistance(place, kp) * KM_PER_DEGREE,
+    near: distance * KM_PER_DEGREE,
     far: (POLEWARD_LATITUDE - Math.abs(place.geomagneticLatitude)) * KM_PER_DEGREE,
-    strength: Math.min(1, Math.max(0, kp / 9)),
+    strength: clamp(kp / 9),
+    visibility: getVisibility(distance, kp),
   };
 }
 

@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { resolveAuroraPlace } from "@/lib/aurora/places";
+import { AURORA_PLACES, resolveAuroraPlace } from "@/lib/aurora/places";
 import { getReach } from "@/lib/aurora/reach";
 
 import {
@@ -28,6 +28,19 @@ test("band_matches_reach_shown_in_text", () => {
   expect(getReach(hobart, 1)).toBe("beyond");
   expect(getElevation(getAuroraBand(hobart, 1).near, GREEN)).toBeLessThan(2);
   expect(getElevation(getAuroraBand(hobart, 7).near, GREEN)).toBeGreaterThan(10);
+});
+
+test("aurora_is_hidden_when_text_says_too_far", () => {
+  for (const place of AURORA_PLACES) {
+    for (let kp = 0; kp <= 9; kp += 1) {
+      const { visibility } = getAuroraBand(place, kp);
+      const reach = getReach(place, kp);
+      const name = `${place.id} Kp ${kp}`;
+      if (reach === "beyond") expect(visibility, name).toBeLessThan(0.02);
+      else if (reach === "distant") expect(visibility, name).toBeGreaterThan(0.1);
+      else expect(visibility, name).toBe(1);
+    }
+  }
 });
 
 test("elevation_includes_curve_of_earth", () => {
