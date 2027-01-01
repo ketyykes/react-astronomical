@@ -340,6 +340,14 @@ export default {
           "The corona shown during totality is only illustrative; its shape is different at every eclipse.",
         lunar: "The dark patches on the Moon are only illustrative.",
       },
+      live: {
+        total:
+          "The hills and valleys along the Moon's edge come from <kit>NASA measurements</kit>, and the diamond ring and Baily's beads are worked out from them. The shape of the corona and prominences and the size of the glare are illustrative. Playback slows down around the start and end of totality.",
+        partial:
+          "The hills and valleys along the Moon's edge come from <kit>NASA measurements</kit>. The size of the glare is illustrative.",
+        lunar:
+          "The Moon's surface is a <kit>NASA image</kit>. The red light in the shadow is sunlight that has passed through Earth's atmosphere. It is really very faint and has been brightened here. Every lunar eclipse looks different, so the colors are illustrative.",
+      },
       zenith: "Zenith",
       below: {
         solar: "The Sun is below the horizon, so you cannot see this.",

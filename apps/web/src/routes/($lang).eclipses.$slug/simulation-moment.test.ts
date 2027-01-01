@@ -75,4 +75,26 @@ describe("食相模擬的影格內插", () => {
     expect(Math.abs(total - 12_000)).toBeLessThan(300);
     expect(Math.abs(totality - 3000)).toBeLessThan(200);
   });
+
+  test("live_playback_slows_down_around_totality_contacts", () => {
+    const getDuration = (slug: string, isLive: boolean, elapsed: number) => {
+      const simulation = getSimulation(slug, "taipei");
+      let total = 0;
+      for (let at = 0; at < simulation.frames.length - 1; total += elapsed) {
+        at = advance(simulation, at, elapsed, isLive);
+      }
+      return total;
+    };
+    // 食既與生光前後各 3.5 秒；每格時間很長時也不會整段跳過
+    for (const elapsed of [16, 500]) {
+      const extra =
+        getDuration("total-solar-eclipse-2027-08-02", true, elapsed) -
+        getDuration("total-solar-eclipse-2027-08-02", false, elapsed);
+      expect(extra).toBeGreaterThan(6000);
+      expect(extra).toBeLessThan(10_000);
+    }
+    // 月食與當地的日偏食沒有這兩刻
+    const lunar = "total-lunar-eclipse-2028-12-31";
+    expect(getDuration(lunar, true, 16)).toBe(getDuration(lunar, false, 16));
+  });
 });

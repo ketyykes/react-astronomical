@@ -11,6 +11,7 @@ import {
   RotateVector,
   Rotation_EQJ_EQD,
   Rotation_EQJ_HOR,
+  RotationAxis,
   Search,
   Vector,
   VectorObserver,
@@ -32,6 +33,13 @@ export interface SimulationFrame {
   coverage: number;
   // 被遮天體的仰角（度），含大氣折射，與專頁其他仰角及目錄的日出日落一致；地平線下為負值
   altitude: number;
+  // 天球北方在畫面上的方向，由上方順時針量（度）
+  north: number;
+}
+
+/** 天體的朝向；tilt 是自轉軸北極相對天球北方，順時針量（度） */
+export interface BodyAxis {
+  tilt: number;
 }
 
 export interface EclipseSimulation {
@@ -43,6 +51,10 @@ export interface EclipseSimulation {
   coverRadius: number;
   // 只有月食提供，單位同上
   penumbraRadius?: number;
+  // 月面的朝向與正中央的月面經緯度（度），依觀測地點計算
+  moon: BodyAxis & { longitude: number; latitude: number };
+  // 只有日食提供
+  sun?: BodyAxis;
   // 食甚；食甚在地平線下時為看得到的時段中最精彩的時刻
   peakIndex: number;
   // 影格間隔不完全相等，讓每個接觸時刻都有對應的影格
@@ -68,6 +80,7 @@ interface Sample {
   penumbraRadius?: number;
   coverage: number;
   altitude: number;
+  north: number;
 }
 
 // 同一地點的日食由初虧到食甚、食甚到復圓都不到 3 小時
@@ -136,6 +149,54 @@ function projectOffset(body: Vector, offset: Vector) {
   };
 }
 
+/** 某個方向（例如北極）在 body 附近的畫面上指向哪裡，由上方順時針量（度） */
+function getScreenAngle(body: Vector, direction: Vector): number {
+  const { x, y } = projectOffset(body, direction);
+  return (Math.atan2(x, y) * 180) / Math.PI;
+}
+
+function getNorth(body: Vector, time: AstroTime, observer: Observer): number {
+  const north = new Vector(0, 0, 1, time);
+  return getScreenAngle(body, RotateVector(Rotation_EQJ_HOR(time, observer), north));
+}
+
+function normalizeDegrees(degrees: number): number {
+  return degrees - 360 * Math.round(degrees / 360);
+}
+
+/** 太陽或月球的自轉軸相對天球北方的角度；食的幾小時內幾乎不變 */
+function getTilt(
+  body: Body.Sun | Body.Moon,
+  position: Vector,
+  time: AstroTime,
+  observer: Observer,
+) {
+  const rotation = Rotation_EQJ_HOR(time, observer);
+  const pole = RotateVector(rotation, RotationAxis(body, time).north);
+  const local = RotateVector(rotation, position);
+  return normalizeDegrees(getScreenAngle(local, pole) - getNorth(local, time, observer));
+}
+
+/** 觀測地點看到的月面正中央：由月球指向觀測者的方向換算成月面經緯度 */
+function getMoonFace(toMoon: Vector, time: AstroTime) {
+  const { north, spin } = RotationAxis(Body.Moon, time);
+  const view = scale(toMoon, -1 / toMoon.Length());
+  // 月球赤道與天球赤道的交點，本初子午線由此往東 spin 度
+  const length = Math.hypot(north.x, north.y);
+  const node = new Vector(-north.y / length, north.x / length, 0, time);
+  const east = new Vector(
+    north.y * node.z - north.z * node.y,
+    north.z * node.x - north.x * node.z,
+    north.x * node.y - north.y * node.x,
+    time,
+  );
+  const longitude = (Math.atan2(dot(view, east), dot(view, node)) * 180) / Math.PI - spin;
+  return {
+    longitude: normalizeDegrees(longitude),
+    latitude: (Math.asin(dot(view, north)) * 180) / Math.PI,
+  };
+}
+
 function getAltitude(body: Vector): number {
   const altitude = Math.asin(body.z / body.Length()) * (180 / Math.PI);
   return altitude + Refraction("normal", altitude);
@@ -160,6 +221,7 @@ function getSolarSample(time: AstroTime, observer: Observer): Sample {
     coverRadius,
     coverage: getCoverage(coverRadius, offset.Length() / sunRadius),
     altitude: getAltitude(sun),
+    north: getNorth(sun, time, observer),
   };
 }
 
@@ -227,6 +289,7 @@ function getLunarSample(time: AstroTime, observer: Observer): Sample {
     ...projectOffset(localMoon, RotateVector(rotation, offset)),
     ...shadow,
     altitude: getAltitude(localMoon),
+    north: getNorth(localMoon, time, observer),
   };
 }
 
@@ -361,6 +424,11 @@ export function getEclipseSimulation(eclipse: Eclipse, city: City): EclipseSimul
   const peakIndex = times.indexOf(best);
   const { coverRadius, penumbraRadius } = samples[peakIndex];
 
+  const peakTime = MakeTime(new Date(times[peakIndex]));
+  const place = ObserverVector(peakTime, observer, false);
+  const toMoon = subtract(GeoMoon(peakTime), place);
+  const face = getMoonFace(toMoon, peakTime);
+
   // 接觸時刻只到秒，月球半徑取法也略有不同，邊界上可能差一絲；全食階段（遮蔽者較大）一律視為完全遮住
   const totalBegin = events.find(({ key }) => key === "totalBegin")?.time ?? Infinity;
   const totalEnd = events.find(({ key }) => key === "totalEnd")?.time ?? -Infinity;
@@ -372,13 +440,33 @@ export function getEclipseSimulation(eclipse: Eclipse, city: City): EclipseSimul
     location,
     coverRadius: round(coverRadius, 4),
     ...(penumbraRadius !== undefined && { penumbraRadius: round(penumbraRadius, 4) }),
+    moon: {
+      tilt: round(getTilt(Body.Moon, toMoon, peakTime, observer), 1),
+      longitude: round(face.longitude, 2),
+      latitude: round(face.latitude, 2),
+    },
+    ...(eclipse.type === "solar" && {
+      sun: {
+        tilt: round(
+          getTilt(
+            Body.Sun,
+            subtract(GeoVector(Body.Sun, peakTime, true), place),
+            peakTime,
+            observer,
+          ),
+          1,
+        ),
+      },
+    }),
     peakIndex,
-    frames: samples.map(({ x, y, coverage, altitude }, index) => ({
+    frames: samples.map(({ x, y, coverage, altitude, north }, index) => ({
       time: toIsoSeconds(times[index]),
-      x: round(x, 3),
-      y: round(y, 3),
+      // 一格到下一格月亮只移動約 0.05，鑽石環只差 0.001，因此多取一位
+      x: round(x, 4),
+      y: round(y, 4),
       coverage: isTotal(times[index]) ? 1 : round(coverage, 4),
       altitude: round(altitude, 1),
+      north: round(north, 1),
     })),
     events: events.map(({ key, time }) => ({ key, index: times.indexOf(time) })),
   };

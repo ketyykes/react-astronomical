@@ -1,6 +1,7 @@
 import { LunarMaria } from "@/components/lunar-maria";
 
 import type { SimulationMoment } from "../simulation-moment";
+import { LIVE_HIDDEN } from "./solar-scene";
 
 // 地球大氣讓本影的邊緣模糊，漸層的寬度以月球半徑為單位
 const UMBRA_SOFTNESS = 0.12;
@@ -65,17 +66,19 @@ export function LunarScene({
         <circle
           data-testid="umbra"
           r={umbraRadius}
-          className="fill-(--umbra)/12"
+          className="fill-(--umbra)/12 group-data-live/stage:fill-none"
           vectorEffect="non-scaling-stroke"
         />
       </g>
-      <circle r="1" className="fill-moon" />
-      {/* 月海不隨視角轉動 */}
-      <LunarMaria className="fill-sky opacity-24" />
-      <g clipPath="url(#moon-disc)">
-        <g transform={shadowPosition}>
-          <circle r={penumbraRadius} fill="url(#penumbra)" />
-          <circle r={outerUmbra} fill="url(#umbra)" />
+      <g className={LIVE_HIDDEN}>
+        <circle r="1" className="fill-moon" />
+        {/* 月海不隨視角轉動 */}
+        <LunarMaria className="fill-sky opacity-24" />
+        <g clipPath="url(#moon-disc)">
+          <g transform={shadowPosition}>
+            <circle r={penumbraRadius} fill="url(#penumbra)" />
+            <circle r={outerUmbra} fill="url(#umbra)" />
+          </g>
         </g>
       </g>
     </>

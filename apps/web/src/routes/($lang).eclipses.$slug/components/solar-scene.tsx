@@ -23,6 +23,8 @@ const STREAMERS = [
   [299, 0.35, 6],
   [322, 0.7, 8],
 ];
+// 即時的畫面出現後，由它畫太陽與月亮
+export const LIVE_HIDDEN = "group-data-live/stage:opacity-0 print:opacity-100!";
 const CORONA_BASE = 0.42;
 // 由外到內疊上半透明的輪廓，越靠近日面越亮
 const CORONA_LAYERS = 12;
@@ -50,10 +52,10 @@ const CORONA_PATHS = Array.from({ length: CORONA_LAYERS }, (_, index) =>
   getCoronaPath((1 - index / CORONA_LAYERS) ** 1.15),
 );
 
-/** 日冕，只有太陽完全被遮住時才看得到 */
-const Corona = memo(function Corona() {
+/** 日冕，只有太陽完全被遮住時才看得到；angle 是太陽北極的方向，由上方順時針量（度） */
+const Corona = memo(function Corona({ angle }: { angle: number }) {
   return (
-    <g data-testid="corona" className="fill-star" transform="rotate(-24)">
+    <g data-testid="corona" className="fill-star" transform={`rotate(${angle})`}>
       <filter id="corona-blur">
         <feGaussianBlur stdDeviation="0.075" />
       </filter>
@@ -70,15 +72,21 @@ const Corona = memo(function Corona() {
 export function SolarScene({
   moment,
   coverRadius,
+  sunTilt,
   moonColor,
 }: {
   moment: SimulationMoment;
   coverRadius: number;
+  sunTilt: number;
   moonColor: string;
 }) {
   return (
-    <>
-      {moment.coverage === 1 ? <Corona /> : <circle r="1" className="fill-primary" />}
+    <g className={LIVE_HIDDEN}>
+      {moment.coverage === 1 ? (
+        <Corona angle={Math.round(moment.north + sunTilt)} />
+      ) : (
+        <circle r="1" className="fill-primary" />
+      )}
       <circle
         data-testid="moon"
         cx={moment.x}
@@ -86,6 +94,6 @@ export function SolarScene({
         r={coverRadius}
         style={{ fill: moonColor }}
       />
-    </>
+    </g>
   );
 }

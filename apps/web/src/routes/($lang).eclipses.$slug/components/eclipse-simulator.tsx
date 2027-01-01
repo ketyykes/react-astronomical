@@ -2,9 +2,10 @@ import { Button } from "@react-astronomical/ui/components/button";
 import { cn } from "@react-astronomical/ui/lib/utils";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { RangeSlider } from "@/components/range-slider";
+import { SourceLink } from "@/components/source-link";
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLocale } from "@/hooks/use-locale";
 import type {
@@ -17,7 +18,8 @@ import { formatDate, formatTime, toWholeMinute } from "@/lib/format-time";
 
 import { getPlaceName } from "../eclipse-text";
 import { advance, getMoment, isAnnular, type SimulationPhase } from "../simulation-moment";
-import { SimulationStage } from "./simulation-stage";
+import { useLiveEclipse } from "../use-live-eclipse";
+import { HALF_VIEW, SimulationStage } from "./simulation-stage";
 
 /** 食相模擬：拖曳時間或播放，看遮蔽的過程；一開始停在食甚 */
 export function EclipseSimulator({
@@ -31,6 +33,7 @@ export function EclipseSimulator({
   const { locale } = useLocale();
   const titleId = useId();
   const sliderRef = useRef<HTMLInputElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   // null 表示還沒操作過，畫面停在食甚，按播放時從頭開始
   const [position, setPosition] = useState<number | null>(null);
   const [isStarted, setIsStarted] = useState(false);
@@ -41,6 +44,12 @@ export function EclipseSimulator({
   const isPlaying = isStarted && current < last;
   const moment = getMoment(simulation, current);
   const cityName = t(`cities:${city.id}`);
+  const { isLive } = useLiveEclipse(stageRef, {
+    simulation,
+    position: current,
+    isPlaying,
+    halfView: HALF_VIEW,
+  });
 
   // hydrate 之前滑桿可能已經被移動，讓畫面跟上
   useEffect(() => {
@@ -51,7 +60,7 @@ export function EclipseSimulator({
   }, [peakIndex]);
 
   useAnimationFrame(isPlaying, (elapsed) => {
-    setPosition((value) => advance(simulation, value ?? 0, elapsed));
+    setPosition((value) => advance(simulation, value ?? 0, elapsed, isLive));
   });
 
   // 手動選擇的時刻一律對齊影格
@@ -98,14 +107,14 @@ export function EclipseSimulator({
       viewpoint === "city"
         ? t("detail.simulation.view.city", { city: cityName })
         : t(`detail.simulation.view.${type}Greatest`, { city: cityName, place });
-    const sentences = [view, t(`detail.simulation.outline.${type}`)];
-    // 日冕只在太陽完全被遮住時才畫出來
-    if (type === "lunar" || frames.some(({ coverage }) => coverage === 1)) {
-      sentences.push(t(`detail.simulation.illustrative.${type}`));
-    }
     // 英文句子之間需要空格，中文不用
-    return sentences.join(locale === "en" ? " " : "");
+    return [view, t(`detail.simulation.outline.${type}`)].join(locale === "en" ? " " : "");
   }
+
+  // 日冕只在太陽完全被遮住時才畫出來
+  const hasTotality = type === "solar" && frames.some(({ coverage }) => coverage === 1);
+  let liveNote: "total" | "partial" | "lunar" = hasTotality ? "total" : "partial";
+  if (type === "lunar") liveNote = "lunar";
 
   const time = formatTime(toWholeMinute(moment.time), locale, city.timeZone);
   const percent = moment.coverage === 0 ? 0 : getPercent(moment.coverage);
@@ -132,11 +141,26 @@ export function EclipseSimulator({
       <SimulationStage
         simulation={simulation}
         moment={moment}
+        stageRef={stageRef}
+        isLive={isLive}
         label={t("detail.simulation.label", {
           phase: getPhaseName(moment.phase),
           value: valueText,
         })}
       />
+      {/* 兩種說明疊在一起，換成即時畫面時版面不動 */}
+      <div className="grid max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground *:[grid-area:1/1]">
+        {(type === "lunar" || hasTotality) && (
+          <p className={cn(isLive && "invisible")}>{t(`detail.simulation.illustrative.${type}`)}</p>
+        )}
+        <p data-md-skip className={cn(!isLive && "invisible")}>
+          <Trans
+            t={t}
+            i18nKey={`detail.simulation.live.${liveNote}`}
+            components={{ kit: <SourceLink href="https://svs.gsfc.nasa.gov/4720" /> }}
+          />
+        </p>
+      </div>
       <div className="flex flex-wrap items-end gap-4 sm:gap-x-12">
         {/* 換日時日期長度會變，固定寬度避免旁邊的讀數移動 */}
         <div className="sm:min-w-44">
