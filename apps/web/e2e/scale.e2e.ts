@@ -1,7 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
 
 import { getStation, SCALE_OBJECTS } from "../src/lib/physics/cosmic-scale";
 import { expectSection } from "./fixtures/navigation";
+
+// 測試環境沒有顯示卡，每一格都慢，縮放停下來需要比較久
+const expect = baseExpect.configure({ timeout: 30_000 });
 
 const OBJECT_COUNT = SCALE_OBJECTS.length;
 

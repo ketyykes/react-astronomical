@@ -2,15 +2,13 @@ import { type RefObject, useEffect, useEffectEvent, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
-import { usePlayback } from "@/hooks/use-playback";
+import type { usePlayback } from "@/hooks/use-playback";
 import type { PlanetId } from "@/lib/astronomy/planets.server";
 
 import { LineupControls } from "./lineup-controls";
 import type { LineupRenderer } from "./lineup-renderer";
-import { getLook, LOOK_DAYS, PLANET_IDS, type PlanetLooks, STILL_SIZE } from "./planet-looks";
+import { getLook, PLANET_IDS, type PlanetLooks, STILL_SIZE } from "./planet-looks";
 
-// 播放時每秒幾天
-const DAYS_PER_SECOND = 14;
 // 播放時每天轉幾度；真正的自轉快得多，這裡只示意
 const SPIN = 3;
 
@@ -20,7 +18,7 @@ export interface LiveLineupProps {
   // 第幾天與那一天的日期；日期由外層排版，名稱下方的數字也跟著變
   day: number;
   date: string;
-  onDayChange: (day: number) => void;
+  playback: ReturnType<typeof usePlayback>;
   controlsRef: RefObject<HTMLElement | null>;
 }
 
@@ -30,17 +28,10 @@ export default function LiveLineup({
   peaks,
   day,
   date,
-  onDayChange,
+  playback,
   controlsRef,
 }: LiveLineupProps) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const playback = usePlayback({
-    start: 0,
-    end: LOOK_DAYS,
-    opening: 0,
-    openingEnd: 0,
-    getRate: () => DAYS_PER_SECOND,
-  });
 
   const live = useLiveCanvas(stageRef, {
     className: "absolute inset-0 size-full animate-in fade-in duration-1000",
@@ -68,11 +59,12 @@ export default function LiveLineup({
     },
   });
 
-  const reportDay = useEffectEvent(onDayChange);
-  const shownDay = Math.round(playback.value);
   // 即時畫面消失後，數字要和第 0 天的靜態圖一致
-  useEffect(() => reportDay(live.isLive ? shownDay : 0), [shownDay, live.isLive]);
-  useEffect(() => () => reportDay(0), []);
+  const isGone = live.isUnavailable && !live.isLive;
+  const reset = useEffectEvent(() => playback.moveTo(0));
+  useEffect(() => {
+    if (isGone) reset();
+  }, [isGone]);
 
   /** 控制項在畫面下方，舞台完全捲出去時先捲回來 */
   function showStage() {
@@ -84,11 +76,7 @@ export default function LiveLineup({
 
   return (
     <>
-      <div
-        ref={stageRef}
-        data-unavailable={(live.isUnavailable && !live.isLive) || undefined}
-        className="absolute inset-0"
-      />
+      <div ref={stageRef} data-unavailable={isGone || undefined} className="absolute inset-0" />
       {live.isLive &&
         createPortal(
           <LineupControls

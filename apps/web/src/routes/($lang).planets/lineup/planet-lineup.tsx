@@ -1,16 +1,17 @@
-import { type ComponentType, lazy, Suspense, useMemo, useRef, useState } from "react";
+import { type ComponentType, lazy, Suspense, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import moonEdge from "@/assets/moon/edge.webp";
 import { DeepSpace } from "@/components/deep-space";
 import { useEffects } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
+import { usePlayback } from "@/hooks/use-playback";
 import { formatNumber } from "@/lib/format-number";
 import { formatFullDate } from "@/lib/format-time";
 
 import { LineupControls } from "./lineup-controls";
 import type { LiveLineupProps } from "./live-lineup";
-import { getLook, getPeaks, PLANET_IDS, type PlanetLooks } from "./planet-looks";
+import { getLook, getPeaks, LOOK_DAYS, PLANET_IDS, type PlanetLooks } from "./planet-looks";
 import { PlanetStill } from "./planet-still";
 
 // 頁面載入完才下載，不和內容搶頻寬；下載失敗時維持靜態圖
@@ -25,6 +26,8 @@ const MASK = {
   maskImage: "linear-gradient(to bottom, transparent, #000 8%, #000 88%, transparent)",
 };
 const DAY = 86_400_000;
+// 播放時每秒幾天
+const DAYS_PER_SECOND = 14;
 // 月球平均的視直徑（角秒）：半徑 1737.4 公里、距離 38.44 萬公里
 const MOON_ARCSEC = 1865;
 
@@ -42,8 +45,16 @@ export function PlanetLineup({
   const { t } = useTranslation("planets");
   const { locale } = useLocale();
   const controlsRef = useRef<HTMLDivElement>(null);
-  const [day, setDay] = useState(0);
   const effects = useEffects();
+  const playback = usePlayback({
+    start: 0,
+    end: LOOK_DAYS,
+    opening: 0,
+    openingEnd: 0,
+    getRate: () => DAYS_PER_SECOND,
+  });
+  // 特效關閉時是第 0 天的靜態圖
+  const day = effects === "on" ? Math.round(playback.value) : 0;
   const peaks = useMemo(() => getPeaks(looks), [looks]);
 
   const getDateText = (value: number) =>
@@ -112,7 +123,7 @@ export function PlanetLineup({
                 peaks={peaks}
                 day={day}
                 date={getDateText(day)}
-                onDayChange={setDay}
+                playback={playback}
                 controlsRef={controlsRef}
               />
             </Suspense>
