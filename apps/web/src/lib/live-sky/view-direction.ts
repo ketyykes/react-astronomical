@@ -32,3 +32,18 @@ export function getViewAxes({ azimuth, altitude }: ViewDirection): [Vector, Vect
     [-Math.cos(h) * Math.sin(a), -Math.cos(h) * Math.cos(a), -Math.sin(h)],
   ];
 }
+
+/** 某個方向在圖上的位置，往右與往下為正；在背後時為 null。focal 是焦距，單位與位置相同 */
+export function placeDirection(
+  view: ViewDirection,
+  { azimuth, altitude }: ViewDirection,
+  focal: number,
+) {
+  const [a, h] = [azimuth * RADIANS, altitude * RADIANS];
+  const direction = [Math.cos(h) * Math.sin(a), Math.cos(h) * Math.cos(a), Math.sin(h)];
+  const [x, y, z] = getViewAxes(view).map((axis) =>
+    axis.reduce((sum, value, index) => sum + value * direction[index], 0),
+  );
+  if (z > -0.1) return null;
+  return { x: (focal * x) / -z, y: (focal * y) / z };
+}

@@ -18,6 +18,8 @@ import "@/locales/texts/planets";
 import "@/locales/texts/sky";
 
 import type { Route } from "./+types/route";
+import { getBirthNight } from "./birth-night/birth-night.server";
+import { BirthNightSky } from "./components/birth-night-sky";
 import { BirthdayFaq } from "./components/birthday-faq";
 import { BirthdayForm } from "./components/birthday-form";
 import { BirthdayPreview } from "./components/birthday-preview";
@@ -35,13 +37,9 @@ export function loader({ url }: Route.LoaderArgs) {
   // 沒有 date 是第一次造訪，不算錯誤
   const error = date === null ? null : getBirthdayError(date, city, now);
 
-  return {
-    city,
-    date,
-    now,
-    error,
-    sky: date === null || error ? null : getBirthdaySky(date, city, now),
-  };
+  const sky = date === null || error ? null : getBirthdaySky(date, city, now);
+
+  return { city, date, now, error, sky, night: sky && getBirthNight(sky, city) };
 }
 
 export function meta({ params, matches, loaderData }: Route.MetaArgs) {
@@ -84,7 +82,7 @@ export function meta({ params, matches, loaderData }: Route.MetaArgs) {
 export default function Birthday({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["birthday", "cities", "common"]);
   const { locale } = useLocale();
-  const { city, date, now, error, sky } = loaderData;
+  const { city, date, now, error, sky, night } = loaderData;
   const titleValues = sky && {
     date: formatFullDate(new Date(sky.date), locale, "UTC"),
     city: t(`cities:${city.id}`),
@@ -135,6 +133,15 @@ export default function Birthday({ loaderData }: Route.ComponentProps) {
       </div>
       {sky && (
         <>
+          {/* 換了結果就從那一晚的日落重新開始 */}
+          {night && (
+            <BirthNightSky
+              key={`${date}-${city.id}`}
+              night={night}
+              starId={sky.star.id}
+              city={city}
+            />
+          )}
           <LunarBirthday sky={sky} today={getLocalDate(now, city.timeZone)} />
           <PlanetAges sky={sky} city={city} now={now} />
           <BirthdayStar star={sky.star} city={city} date={sky.date} />

@@ -8,8 +8,9 @@ import type { MilkyWayNight } from "@/lib/astronomy/milky-way";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatDate, formatTime } from "@/lib/format-time";
+import { placeDirection } from "@/lib/live-sky/view-direction";
 
-import { getHorizon, getShownSky, placeDirection } from "./milky-way-scene";
+import { FOCAL, getHorizon, getShownSky } from "./milky-way-scene";
 import { useLiveMilkyWay } from "./use-live-milky-way";
 
 // 示意的遠山，0 是地平線；寬度足夠最寬的螢幕
@@ -34,7 +35,7 @@ export default function LiveSky({ nights, index, city, captionRef }: LiveSkyProp
   const shown = getShownSky(nights, index);
   const { isLive, view, turn } = useLiveMilkyWay(stageRef, city, shown);
   const handlers = useTurnDrag(turn);
-  const core = shown.core && placeDirection(view, shown.core);
+  const core = shown.core && placeDirection(view, shown.core, FOCAL);
   const time = new Date(shown.time);
 
   return (

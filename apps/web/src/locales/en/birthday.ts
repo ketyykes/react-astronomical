@@ -57,6 +57,25 @@ export default {
     noPlanets: "No planets were easy to see that night.",
     sun: "On that day the Sun was in front of <constellation>{{name}}</constellation>. That is the astronomical constellation, and <zodiac>its dates differ from the signs in astrology</zodiac>.",
   },
+  night: {
+    title: "Stand under that night's sky",
+    answer:
+      "In {{city}} the Sun set at {{sunset}} and rose again at {{sunrise}}. Once it got dark, this is what was overhead.",
+    circledStar: "The circled star is your birthday star, {{star}}.",
+    laterStar: "Your birthday star, {{star}}, was highest at {{time}}.",
+    label: "The sky the night you were born; drag or use the arrow keys to look around",
+    still: "This is the view to the {{direction}} at {{time}}.",
+    facing: "Looking {{direction}}",
+    play: "Play",
+    pause: "Pause",
+    slider: "Time that night",
+    yourStar: "Your star, {{star}}",
+    when: "When each was highest while it was dark",
+    highest: "Highest at {{time}}, toward the {{direction}}, {{altitude}}° up.",
+    noStar:
+      "Your birthday star, {{star}}, was less than 10° up while it was dark that night, so it was hard to see.",
+    note: "The stars, Moon and planets are in their calculated positions, and the Moon is drawn {{scale}} times larger. The Milky Way is brighter than it looks to the eye. The sky colors, hills and house are only for illustration, and clouds and city lights are left out.",
+  },
   lunar: {
     title: "Your lunar birthday",
     note: "Dates in the Chinese lunar calendar follow the Moon, so they fall on a different calendar day each year.",

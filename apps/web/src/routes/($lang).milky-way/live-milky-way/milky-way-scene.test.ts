@@ -2,8 +2,9 @@ import { expect, test } from "vite-plus/test";
 
 import { getMilkyWayNights, YEAR_NIGHTS } from "@/lib/astronomy/milky-way";
 import { CITIES, resolveCity } from "@/lib/cities";
+import { placeDirection } from "@/lib/live-sky/view-direction";
 
-import { getHorizon, getShownSky, getStartView, placeDirection } from "./milky-way-scene";
+import { FOCAL, getHorizon, getShownSky, getStartView } from "./milky-way-scene";
 
 const getNights = (city: string) => getMilkyWayNights("2027-01-01", YEAR_NIGHTS, resolveCity(city));
 
@@ -47,7 +48,7 @@ test("core_starts_inside_the_picture_above_the_ground", () => {
       const shown = getShownSky(nights, index);
       const view = getStartView(shown, city.latitude);
       if (!shown.core) continue;
-      const place = placeDirection(view, shown.core)!;
+      const place = placeDirection(view, shown.core, FOCAL)!;
       expect(Math.abs(place.x), city.id).toBeLessThan(0.01);
       expect(Math.abs(place.y), city.id).toBeLessThan(32);
       expect(place.y, city.id).toBeLessThan(getHorizon(view));
@@ -57,7 +58,7 @@ test("core_starts_inside_the_picture_above_the_ground", () => {
 
 test("turning_right_moves_the_core_left", () => {
   const core = { azimuth: 180, altitude: 30 };
-  expect(placeDirection({ azimuth: 190, altitude: 30 }, core)!.x).toBeLessThan(-10);
-  expect(placeDirection({ azimuth: 180, altitude: 40 }, core)!.y).toBeGreaterThan(10);
-  expect(placeDirection({ azimuth: 0, altitude: 30 }, core)).toBeNull();
+  expect(placeDirection({ azimuth: 190, altitude: 30 }, core, FOCAL)!.x).toBeLessThan(-10);
+  expect(placeDirection({ azimuth: 180, altitude: 40 }, core, FOCAL)!.y).toBeGreaterThan(10);
+  expect(placeDirection({ azimuth: 0, altitude: 30 }, core, FOCAL)).toBeNull();
 });

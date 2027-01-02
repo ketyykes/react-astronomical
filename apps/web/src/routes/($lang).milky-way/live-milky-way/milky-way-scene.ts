@@ -1,5 +1,5 @@
 import type { MilkyWayNight } from "@/lib/astronomy/milky-way";
-import { getViewAxes, type ViewDirection } from "@/lib/live-sky/view-direction";
+import type { ViewDirection } from "@/lib/live-sky/view-direction";
 
 const RADIANS = Math.PI / 180;
 /** 焦距；畫面較短的一邊是 100 */
@@ -52,17 +52,6 @@ export function getStartView({ core }: ShownSky, latitude: number): ViewDirectio
     azimuth: core.azimuth,
     altitude: Math.min(MAX_ALTITUDE, Math.max(MIN_START_ALTITUDE, core.altitude - BELOW_CORE)),
   };
-}
-
-/** 某個方向在圖上的位置，往右與往下為正；在背後時為 null */
-export function placeDirection(view: ViewDirection, { azimuth, altitude }: ViewDirection) {
-  const [a, h] = [azimuth * RADIANS, altitude * RADIANS];
-  const direction = [Math.cos(h) * Math.sin(a), Math.cos(h) * Math.cos(a), Math.sin(h)];
-  const [x, y, z] = getViewAxes(view).map((axis) =>
-    axis.reduce((sum, value, index) => sum + value * direction[index], 0),
-  );
-  if (z > -0.1) return null;
-  return { x: (FOCAL * x) / -z, y: (FOCAL * y) / z };
 }
 
 /** 地平線的高度；地平線是大圓，投影後是直線 */
