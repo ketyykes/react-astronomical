@@ -119,6 +119,8 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
       };
 
       request = requestAnimationFrame(function tick(now) {
+        // 換頁時元素已經移除，下一格可能比清理早執行
+        if (!canvas.isConnected) return;
         request = requestAnimationFrame(tick);
         const gap = previous === null ? 0 : now - previous;
         // 留一點餘裕，60 Hz 的螢幕才會剛好每兩格畫一次
