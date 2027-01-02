@@ -12,29 +12,30 @@ import { createSkyFrame } from "@/lib/astronomy/sky-frame.server";
 import type { SkyDirection } from "@/lib/astronomy/sky-geometry";
 // 恆星與星座資料取自 d3-celestial，授權見 star-data.LICENSE；座標為 J2000 赤道座標（度）
 import starData from "@/lib/astronomy/star-data.json";
-import { DARK_SKY_SUN_ALTITUDE, getLatestNoon, toMinute } from "@/lib/astronomy/tonight.server";
-import type { City } from "@/lib/cities";
-import { placeDirection, type ViewDirection } from "@/lib/live-sky/view-direction";
-
 import {
-  FOCAL,
-  getFaintest,
-  getNames,
-  type Highlight,
-  lookAt,
-  type NamePoint,
-  type Point,
-} from "./night-scene";
+  DARK_SKY_SUN_ALTITUDE,
+  getLatestNoon,
+  type NakedEyePlanet,
+  toMinute,
+} from "@/lib/astronomy/tonight.server";
+import type { City } from "@/lib/cities";
+import { getFaintest, lookAt } from "@/lib/live-sky/night-scene";
+import { drawStillSky, type StillSky } from "@/lib/live-sky/still-sky";
+import type { ViewDirection } from "@/lib/live-sky/view-direction";
 
-const DATA = starData as unknown as StarData;
 const SAMPLE_STEP = 5 * 60_000;
 const MIN_ALTITUDE = 10;
 // 開場停下時太陽要低到這裡，才看得到星座；清單內的城市全年都會降到這個仰角
 const OPENING_SUN_ALTITUDE = -12;
-const STAR_MAGNITUDES = [0, 1, 2, 3];
-// 很寬的螢幕也夠用的範圍，超過的星星不傳給瀏覽器
-const HALF_WIDTH = 160;
-const HALF_HEIGHT = 56;
+
+export type HighlightId = NakedEyePlanet | "moon" | "star";
+
+/** 當晚天黑期間最高的時刻與位置 */
+export interface Highlight extends ViewDirection {
+  id: HighlightId;
+  // 毫秒
+  time: number;
+}
 
 export interface BirthNight {
   // 從日落到隔天日出
@@ -50,11 +51,9 @@ export interface BirthNight {
   highlights: Highlight[];
   // 生日星的 J2000 赤道座標（度）與視星等
   star: { ra: number; dec: number; magnitude: number };
-  // 星圖的時刻朝 view 看的靜態畫面；stars 由亮到暗分級
-  still: { stars: string[]; lines: string; names: NamePoint[] };
+  // 星圖的時刻朝 view 看的靜態畫面
+  still: StillSky;
 }
-
-const round = (value: number) => Math.round(value * 10) / 10;
 
 /** 出生那晚從當地抬頭看的天空 */
 export function getBirthNight(
@@ -115,7 +114,7 @@ export function getBirthNight(
     isStarInView: [chartTime, openingEnd].every((time) => getStar(time).altitude >= MIN_ALTITUDE),
     highlights,
     star: { ra, dec, magnitude },
-    still: drawStill(frame, view, chartTime),
+    still: drawStillSky(starData as unknown as StarData, frame, view, chartTime),
   };
 }
 
@@ -135,40 +134,4 @@ function findBest(
     }
   }
   return best;
-}
-
-function drawStill(frame: SkyFrame, view: ViewDirection, time: number): BirthNight["still"] {
-  const place = (ra: number, dec: number): Point | null => {
-    const point = placeDirection(view, getStarPosition(frame, ra, dec, time), FOCAL);
-    return point && { x: round(point.x), y: round(point.y) };
-  };
-  const isInside = ({ x, y }: Point) => Math.abs(x) <= HALF_WIDTH && Math.abs(y) <= HALF_HEIGHT;
-
-  const stars = STAR_MAGNITUDES.map(() => "");
-  for (const [ra, dec, magnitude] of DATA.stars) {
-    if (magnitude >= STAR_MAGNITUDES.length) continue;
-    const point = place(ra, dec);
-    if (point && isInside(point)) {
-      stars[Math.max(0, Math.floor(magnitude))] += `M${point.x} ${point.y}h0`;
-    }
-  }
-
-  let lines = "";
-  for (const line of DATA.constellationLines) {
-    const points = line.map(([ra, dec]) => place(ra, dec));
-    for (const [index, to] of points.entries()) {
-      const from = points[index - 1];
-      if (!from || !to || !(isInside(from) || isInside(to))) continue;
-      // 和前一段相連時接著畫
-      const head = `${from.x} ${from.y}`;
-      lines += `${lines.endsWith(head) ? "" : `M${head}`}L${to.x} ${to.y}`;
-    }
-  }
-
-  const names = getNames(DATA, view, frame, time).map((name) => ({
-    ...name,
-    x: round(name.x),
-    y: round(name.y),
-  }));
-  return { stars, lines, names };
 }

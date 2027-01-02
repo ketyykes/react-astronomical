@@ -1,36 +1,31 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LunarMaria } from "@/components/lunar-maria";
 import { MoonDisc } from "@/components/moon-disc";
-import type { BirthdayStarId } from "@/lib/astronomy/birthday-stars";
 import {
   getBodyPosition,
   getMoonLight,
   getPlanetMagnitude,
   getStarPosition,
   PLANETS,
+  type SkyFrame,
 } from "@/lib/astronomy/sky-frame";
 import type { SkyDirection } from "@/lib/astronomy/sky-geometry";
 import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
-import { placeDirection, type ViewDirection } from "@/lib/live-sky/view-direction";
-
-import type { BirthNight } from "./birth-night.server";
 import {
   dropOverlaps,
   FOCAL,
   getFaintest,
-  getHills,
-  getHorizon,
   getNightLevel,
   getPlaneAngle,
-  type HighlightId,
   LINE_HEIGHT,
   MOON_SIZE,
   type NamePoint,
   type PlacedText,
   round,
-} from "./night-scene";
-import { useHighlightName } from "./use-highlight-name";
+} from "@/lib/live-sky/night-scene";
+import { placeDirection, type ViewDirection } from "@/lib/live-sky/view-direction";
 
 // 接近肉眼看到的顏色；固定用在深色的星空上，不隨主題改變
 const PLANET_COLORS: Record<NakedEyePlanet, string> = {
@@ -40,11 +35,18 @@ const PLANET_COLORS: Record<NakedEyePlanet, string> = {
   jupiter: "#ffeccb",
   saturn: "#f4dca0",
 };
-// 房子在一開始的方向偏右一點，轉頭時留在原地
-const HOUSE_OFFSET = 15;
+
+/** 圈起來的恆星，J2000 赤道座標（度）；名稱由 name 決定，不再另外標一次 */
+export interface CircledStar {
+  id: string;
+  name: string;
+  ra: number;
+  dec: number;
+  magnitude: number;
+}
 
 interface Body {
-  id: HighlightId;
+  id: NakedEyePlanet | "moon" | "star";
   position: SkyDirection;
   // 名稱離中心多遠
   reach: number;
@@ -65,48 +67,54 @@ const at = (x: number, y: number) => ({
   top: `calc(50% + ${round(y)}cqmin)`,
 });
 
-/** 疊在星空上的月亮、行星、生日星、名稱與地面；靜態與即時的畫面共用 */
+/** 疊在星空上的月亮、行星、圈起來的恆星、名稱與地面；靜態與即時的畫面共用 */
 export function NightOverlay({
-  night,
-  starId,
+  frame,
   time,
   view,
   names,
-  isStill = false,
+  circled,
+  ground,
+  isAlwaysDark = false,
 }: {
-  night: BirthNight;
-  starId: BirthdayStarId;
+  frame: SkyFrame;
   time: number;
   view: ViewDirection;
   names: NamePoint[];
-  isStill?: boolean;
+  circled?: CircledStar;
+  // 畫在天體前面、名稱後面
+  ground: ReactNode;
+  // 和星圖一樣，不論天色都畫出星星與名稱
+  isAlwaysDark?: boolean;
 }) {
   const { t } = useTranslation("sky");
-  const getName = useHighlightName(starId);
-  const { frame, star, highlights } = night;
   const sun = getBodyPosition(frame, "sun", time);
   const moonPosition = getBodyPosition(frame, "moon", time);
   const { phaseAngle, illumination } = getMoonLight(frame, time);
-  // 靜態畫面與星圖相同，不論天色都畫出星星與名稱
-  const level = isStill ? 1 : round(getNightLevel(sun.altitude));
+  const level = isAlwaysDark ? 1 : round(getNightLevel(sun.altitude));
   const faintest = getFaintest(sun.altitude);
   // 天色夠暗才看得到，和恆星相同
   const getOpacity = (magnitude: number) =>
     round(Math.max(0, Math.min(1, faintest - magnitude + 0.5)));
 
   const bodies: Body[] = [
-    // 說明寫看不到生日星時就不圈
-    ...(highlights.some(({ id }) => id === "star")
+    ...(circled
       ? [
           {
             id: "star" as const,
-            position: getStarPosition(frame, star.ra, star.dec, time),
+            position: getStarPosition(frame, circled.ra, circled.dec, time),
             reach: 2.4,
-            opacity: isStill ? 1 : getOpacity(star.magnitude),
+            opacity: isAlwaysDark ? 1 : getOpacity(circled.magnitude),
           },
         ]
       : []),
-    { id: "moon", position: moonPosition, reach: MOON_SIZE / 2, opacity: 1 },
+    {
+      id: "moon",
+      position: moonPosition,
+      reach: MOON_SIZE / 2,
+      // 接近新月時離太陽很近，看不到
+      opacity: round(Math.max(0, Math.min(1, (illumination - 0.005) / 0.02))),
+    },
     ...PLANETS.map((id) => ({
       id,
       position: getBodyPosition(frame, id, time),
@@ -118,6 +126,11 @@ export function NightOverlay({
     const point = body.position.altitude > 0 && placeDirection(view, body.position, FOCAL);
     return point && body.opacity > 0 ? [{ ...body, ...point }] : [];
   });
+  function getName(id: Body["id"]): string {
+    if (id === "star") return circled!.name;
+    return id === "moon" ? t("moon") : t(`planets.${id}`);
+  }
+
   const labels = dropOverlaps<Label>([
     ...shown.map(({ id, x, y, reach, opacity }) => ({
       id,
@@ -129,7 +142,7 @@ export function NightOverlay({
       opacity,
     })),
     ...names
-      .filter(({ id }) => id !== starId)
+      .filter(({ id }) => id !== circled?.id)
       .map(({ id, kind, x, y }) => ({
         id,
         kind,
@@ -144,11 +157,6 @@ export function NightOverlay({
   const moon = shown.find(({ id }) => id === "moon");
   const tilt = getPlaneAngle(view, moonPosition, sun) ?? 0;
   const north = getPlaneAngle(view, moonPosition, getStarPosition(frame, ...ECLIPTIC_POLE, time));
-  const house = placeDirection(
-    view,
-    { azimuth: night.view.azimuth + HOUSE_OFFSET, altitude: 0 },
-    FOCAL,
-  );
 
   return (
     <div aria-hidden className="absolute inset-0">
@@ -159,14 +167,25 @@ export function NightOverlay({
             style={{
               ...at(moon.x, moon.y),
               opacity: round(
-                (0.15 + 0.5 * illumination * level) * Math.min(1, moonPosition.altitude / 4),
+                moon.opacity *
+                  (0.15 + 0.5 * illumination * level) *
+                  Math.min(1, moonPosition.altitude / 4),
               ),
             }}
             className="absolute size-[46cqmin] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(210_222_255/0.5),rgb(170_195_255/0.14)_38%,transparent)]"
           />
+          {/* 天還亮時，月亮的暗面就是天空的顏色；天黑後才有自己的底色，擋住後面的星星 */}
           <span
-            style={{ ...at(moon.x, moon.y), width: `${round(MOON_SIZE)}cqmin` }}
-            className="absolute -translate-1/2 *:block"
+            style={{ ...at(moon.x, moon.y), width: `${round(MOON_SIZE)}cqmin`, opacity: level }}
+            className="absolute aspect-square -translate-1/2 rounded-full bg-[color-mix(in_oklab,var(--moon)_17%,var(--sky))]"
+          />
+          <span
+            style={{
+              ...at(moon.x, moon.y),
+              width: `${round(MOON_SIZE)}cqmin`,
+              opacity: moon.opacity,
+            }}
+            className="absolute -translate-1/2 mix-blend-lighten *:block"
           >
             {/* 圖上盈月亮在右、虧月亮在左，轉到亮面朝向太陽 */}
             <span style={{ rotate: `${round(tilt + (phaseAngle < 180 ? 0 : 180))}deg` }}>
@@ -208,19 +227,7 @@ export function NightOverlay({
           />
         );
       })}
-      <svg viewBox="-50 -50 100 100" className="absolute inset-0 size-full overflow-visible">
-        <path d={getHills(view)} className="fill-background" />
-        {house && (
-          <g transform={`translate(${round(house.x)} ${round(getHorizon(view) - 2.6)})`}>
-            <path
-              d="M-3.4 3V-2.6l-.7.5-.5-.7L0-6.2l1.5 1.1V-6.4h1v2l2.1 1.6-.5.7-.7-.5V3zM6.6 3V-1.5C4.2-1.7 4-4.6 5.6-5.4 5.4-7.9 9-8.2 9.1-5.6 11-4.9 10.5-1.6 7.9-1.5V3z"
-              className="fill-background"
-            />
-            {/* 亮著燈的窗戶 */}
-            <path d="M-1.9-1.7h1.6V0h-1.6z" className="fill-moon" />
-          </g>
-        )}
-      </svg>
+      {ground}
       {/* 名稱在地面之前，靠近地平線時才不會被擋住 */}
       {labels.map(({ id, kind, text, x, y, opacity }) => (
         <span

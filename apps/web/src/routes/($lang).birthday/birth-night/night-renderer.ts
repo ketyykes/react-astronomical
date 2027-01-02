@@ -1,14 +1,14 @@
 import milkyWayUrl from "@/assets/sky/milky-way-large.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
 import { getBodyPosition, getMoonLight, type SkyFrame } from "@/lib/astronomy/sky-frame";
+import { createConstellationLines } from "@/lib/live-sky/constellation-lines";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
+import { FOCAL, getFaintest, getNightAxes, getNightLevel } from "@/lib/live-sky/night-scene";
 import { loadMilkyWay, loadStars } from "@/lib/live-sky/sky-assets";
 import type { ViewDirection } from "@/lib/live-sky/view-direction";
 import { waitForPrograms } from "@/lib/webgl/program";
 
-import { createConstellationLines } from "./constellation-lines";
 import { createDusk } from "./dusk";
-import { FOCAL, getFaintest, getNightAxes, getNightLevel } from "./night-scene";
 
 // 肉眼看沒有這麼亮，說明有寫
 const MILKY_WAY_GLOW = 2.4;

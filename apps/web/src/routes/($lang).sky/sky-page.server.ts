@@ -6,6 +6,9 @@ import { findDarkness, getSkyLight, getSkyView, isDarkEnough } from "@/lib/astro
 // 恆星與星座資料取自 d3-celestial，授權見 star-data.LICENSE
 import starData from "@/lib/astronomy/star-data.json";
 import { resolveCity } from "@/lib/cities";
+import { drawStillSky } from "@/lib/live-sky/still-sky";
+
+import { getStartView } from "./look-up/look-up-scene";
 
 /** 某一刻的星空；沒有指定時，天色夠暗就用現在，否則用今晚天剛黑的時候 */
 export function getSkyPage(now: Date, params: URLSearchParams) {
@@ -21,6 +24,8 @@ export function getSkyPage(now: Date, params: URLSearchParams) {
     time = findDarkness(frame, time) ?? time;
   }
   const stars = starData as unknown as StarData;
+  const view = getSkyView(stars, frame, time);
+  const startView = getStartView(view, frame, time);
   return {
     city,
     now,
@@ -29,7 +34,10 @@ export function getSkyPage(now: Date, params: URLSearchParams) {
     isLive: requested === null && fallback.isLive,
     frame,
     chart: drawSky(stars, frame, time),
-    view: getSkyView(stars, frame, time),
+    view,
+    // 抬頭看的天空：一開始的方向與靜態畫面
+    startView,
+    still: drawStillSky(stars, frame, startView, time),
   };
 }
 

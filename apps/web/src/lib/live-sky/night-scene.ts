@@ -6,13 +6,11 @@ import {
   type StarData,
 } from "@/lib/astronomy/sky-frame";
 import type { SkyDirection } from "@/lib/astronomy/sky-geometry";
-import type { NakedEyePlanet } from "@/lib/astronomy/tonight.server";
 import { getViewAxes, placeDirection, type ViewDirection } from "@/lib/live-sky/view-direction";
 
 const DEGREE = Math.PI / 180;
 /** 焦距；畫面較短的一邊是 100 */
 export const FOCAL = 80;
-export const MAX_ALTITUDE = 70;
 /** 月亮實際的寬度是半度，放大這麼多倍才看得出月相 */
 export const MOON_SCALE = 5;
 export const MOON_SIZE = FOCAL * 0.52 * DEGREE * MOON_SCALE;
@@ -20,15 +18,6 @@ export const MOON_SIZE = FOCAL * 0.52 * DEGREE * MOON_SCALE;
 export interface Point {
   x: number;
   y: number;
-}
-
-export type HighlightId = NakedEyePlanet | "moon" | "star";
-
-/** 當晚天黑期間最高的時刻與位置 */
-export interface Highlight extends ViewDirection {
-  id: HighlightId;
-  // 毫秒
-  time: number;
 }
 
 /** 星座或恆星的名稱在畫面上的位置 */
@@ -41,17 +30,17 @@ export interface NamePoint extends Point {
 export const round = (value: number) => Math.round(value * 100) / 100;
 
 /** 看東西時略低一些，下方才看得到地面 */
-export const lookAt = ({ azimuth, altitude }: ViewDirection): ViewDirection => ({
+export const lookAt = ({ azimuth, altitude }: ViewDirection, maxAltitude = 60): ViewDirection => ({
   azimuth,
-  altitude: Math.min(60, Math.max(26, altitude - 12)),
+  altitude: Math.min(maxAltitude, Math.max(26, altitude - 12)),
 });
 
 /** 地平線的高度；地平線是大圓，投影後是直線 */
 export const getHorizon = ({ altitude }: ViewDirection) => FOCAL * Math.tan(altitude * DEGREE);
 
-/** 太陽愈低，看得到愈暗的星：日落時只有最亮的行星，低於地平線 6 度時到 2 等，約 13 度時到 6.5 等 */
+/** 太陽愈低，看得到愈暗的星：太陽升起後很快就什麼都沒有，日落時只有最亮的行星，低於地平線 6 度時到 2 等，約 13 度時到 6.5 等 */
 export const getFaintest = (sunAltitude: number) =>
-  Math.max(-3, Math.min(6.5, -2 - sunAltitude * 0.67));
+  Math.max(-6, Math.min(6.5, -2 - sunAltitude * (sunAltitude > 0 ? 3 : 0.67)));
 
 /** 夜有多深：太陽低於地平線 6 度時是 0，16 度時是 1 */
 export function getNightLevel(sunAltitude: number): number {
@@ -156,5 +145,6 @@ export function getHills(view: ViewDirection): string {
     const point = placeDirection(view, { azimuth, altitude }, FOCAL);
     if (point) points.push(`${round(point.x)} ${round(point.y)}`);
   }
-  return `M${points.join("L")}V999H-999z`;
+  // 看頭頂時，地面都在背後
+  return points.length > 0 ? `M${points.join("L")}V999H-999z` : "";
 }

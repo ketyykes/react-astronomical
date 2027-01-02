@@ -52,6 +52,21 @@ export default {
     later: "It gets dark enough at {{time}}, so drag the time forward.",
     earlier: "This night is already over, so drag the time back.",
   },
+  lookUp: {
+    title: "Look up from here",
+    intro:
+      "The same moment as the chart above. The chart flattens the whole sky into a circle; this is what you would see standing in the open and facing one way.",
+    label: "The sky from the ground. Drag or use the arrow keys to look around",
+    facing: "Facing {{direction}}",
+    facingOverhead: "Looking straight up",
+    sides: { e: "East", s: "South", w: "West", n: "North", overhead: "Overhead" },
+    spin: "Turn the sky",
+    stop: "Stop here",
+    slider: "Time of this sky",
+    note: "The Sun, Moon, planets and stars are placed by calculation for this city and time. With effects on, the color of the sky follows the height of the Sun, and the Milky Way shows up brighter than it looks to the eye. With effects off, the sky color is illustrative and the Sun is drawn larger. The Moon is {{scale}} times larger, the ground is illustrative, and clouds and city lights are left out.",
+    failed:
+      "The star data did not download, so the sky still shows the original direction and time. Press again to retry.",
+  },
   brightest: {
     title: "Which ones are the brightest?",
     note: "Planets and stars together, from brightest to faintest; anything below 10° is left out. Light from low in the sky passes through more air and looks dimmer, and the order already allows for that. The air differs from night to night, so two of similar brightness may swap places. The numbers on the right are magnitudes before any dimming; smaller means brighter.",

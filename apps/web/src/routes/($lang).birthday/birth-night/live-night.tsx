@@ -5,11 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { BirthdayStarId } from "@/lib/astronomy/birthday-stars";
 import type { City } from "@/lib/cities";
+import { getNames } from "@/lib/live-sky/night-scene";
 
+import { BirthNightOverlay } from "./birth-night-overlay";
 import type { BirthNight } from "./birth-night.server";
 import { NightControls } from "./night-controls";
-import { NightOverlay } from "./night-overlay";
-import { getNames } from "./night-scene";
 import { useLiveNight } from "./use-live-night";
 
 export interface LiveNightProps {
@@ -36,7 +36,7 @@ export default function LiveNight({ night, starId, city, controlsRef }: LiveNigh
       />
       {live.isLive && live.names && (
         <>
-          <NightOverlay
+          <BirthNightOverlay
             night={night}
             starId={starId}
             time={time}

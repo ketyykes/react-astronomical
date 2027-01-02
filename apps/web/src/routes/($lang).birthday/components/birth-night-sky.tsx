@@ -2,18 +2,19 @@ import { type ComponentType, lazy, Suspense, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DeepSpace } from "@/components/deep-space";
+import { StillStars } from "@/components/night-sky/still-stars";
 import { useEffects } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
 import type { BirthdayStarId } from "@/lib/astronomy/birthday-stars";
 import type { City } from "@/lib/cities";
 import { getDirectionKey } from "@/lib/direction";
 import { formatTime } from "@/lib/format-time";
+import { MOON_SCALE } from "@/lib/live-sky/night-scene";
 
+import { BirthNightOverlay } from "../birth-night/birth-night-overlay";
 import type { BirthNight } from "../birth-night/birth-night.server";
 import type { LiveNightProps } from "../birth-night/live-night";
 import { NightControls } from "../birth-night/night-controls";
-import { NightOverlay } from "../birth-night/night-overlay";
-import { MOON_SCALE } from "../birth-night/night-scene";
 import { useHighlightName } from "../birth-night/use-highlight-name";
 
 // 頁面載入完才下載，不和內容搶頻寬；下載失敗時維持靜態畫面
@@ -27,8 +28,6 @@ const LiveNight = lazy<ComponentType<LiveNightProps>>(async () => {
 const MASK = {
   maskImage: "linear-gradient(to bottom, transparent, #000 12%, #000 92%, transparent)",
 };
-// 各級星星的直徑，由亮到暗
-const STAR_WIDTHS = [1.3, 0.9, 0.65, 0.45];
 
 /** 從出生的城市抬頭看的那一晚；特效開啟時由日落播放並可以轉頭，否則是星圖那一刻的靜態畫面 */
 export function BirthNightSky({
@@ -81,19 +80,8 @@ export function BirthNightSky({
           className="@container-size relative left-1/2 mt-2 h-112 w-screen -translate-x-1/2 overflow-hidden lg:h-160 print:hidden"
         >
           <div className="absolute inset-0 bg-[linear-gradient(#0a1024,#101b38_60%,#22345a)] group-has-[canvas]/night:invisible">
-            <svg
-              viewBox="-50 -50 100 100"
-              aria-hidden
-              className="absolute inset-0 size-full overflow-visible"
-            >
-              <path d={still.lines} className="fill-none stroke-foreground/25" strokeWidth=".22" />
-              <g className="fill-none stroke-foreground" strokeLinecap="round">
-                {still.stars.map((path, index) => (
-                  <path key={STAR_WIDTHS[index]} d={path} strokeWidth={STAR_WIDTHS[index]} />
-                ))}
-              </g>
-            </svg>
-            <NightOverlay
+            <StillStars still={still} />
+            <BirthNightOverlay
               night={night}
               starId={starId}
               time={chartTime}

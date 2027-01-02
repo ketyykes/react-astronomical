@@ -176,7 +176,7 @@ void main() {
   color = vec4(light * uGain, 1.0);
 }`;
 
-/** 太陽、雲與天空；朝某個方向看到的亮度用 getOpenSky 算，再由 getTone 換成螢幕的顏色 */
+/** 太陽、雲與天空；朝某個方向看到的亮度用 getOpenSky 或 getClearSky（沒有雲）算，再由 getTone 換成螢幕的顏色 */
 export const SKY_LIGHT = `
 ${ATMOSPHERE}
 ${SKY_TABLE}
@@ -276,8 +276,8 @@ vec3 getClouds(vec3 sky, vec3 ray, inout float cover) {
   return addCloud(sky, ray, 0.0035, false, cover);
 }
 
-/** 地平線以上某個方向的天空，含太陽與雲；cover 是雲蓋住星星的程度 */
-vec3 getOpenSky(vec3 ray, inout float cover) {
+/** 地平線以上某個方向的天空與太陽，沒有雲 */
+vec3 getClearSky(vec3 ray) {
   vec3 sky = getSky(vec3(ray.xy, max(ray.z, 0.0)));
   // 太陽：邊緣較暗；貼近地平線時被折射壓扁
   vec3 side = normalize(vec3(-uSunRay.y, uSunRay.x, 0.0));
@@ -292,7 +292,12 @@ vec3 getOpenSky(vec3 ray, inout float cover) {
   // 鏡頭與眼睛裡的光暈
   sky += getPass(0.00002, max(uSunRay.z, 0.0)) * smoothstep(-0.008, 0.002, uSunRay.z)
        * uGain * (1.6 / (1.0 + pow(away / 2.2, 2.4)) + 0.10 * exp(-away / 26.0));
-  return getClouds(sky, normalize(vec3(ray.xy, max(ray.z, 0.0))), cover);
+  return sky;
+}
+
+/** 同上，再加上雲；cover 是雲蓋住星星的程度 */
+vec3 getOpenSky(vec3 ray, inout float cover) {
+  return getClouds(getClearSky(ray), normalize(vec3(ray.xy, max(ray.z, 0.0))), cover);
 }
 
 // 大氣是用 610、550、460 奈米三個波長算的，換成螢幕的三原色

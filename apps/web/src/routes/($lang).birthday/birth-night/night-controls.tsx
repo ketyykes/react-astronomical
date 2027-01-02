@@ -10,8 +10,7 @@ import { getDirectionKey } from "@/lib/direction";
 import { formatTime } from "@/lib/format-time";
 import type { ViewDirection } from "@/lib/live-sky/view-direction";
 
-import type { BirthNight } from "./birth-night.server";
-import type { Highlight } from "./night-scene";
+import type { BirthNight, Highlight } from "./birth-night.server";
 import { useHighlightName } from "./use-highlight-name";
 
 const MINUTE = 60_000;

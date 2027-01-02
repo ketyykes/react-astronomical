@@ -4,11 +4,11 @@ import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import { usePlayback } from "@/hooks/use-playback";
 import type { StarData } from "@/lib/astronomy/sky-frame";
+import { lookAt } from "@/lib/live-sky/night-scene";
 import { turnHead, type ViewDirection } from "@/lib/live-sky/view-direction";
 
-import type { BirthNight } from "./birth-night.server";
+import type { BirthNight, Highlight } from "./birth-night.server";
 import type { NightRenderer } from "./night-renderer";
-import { type Highlight, lookAt, MAX_ALTITUDE } from "./night-scene";
 
 // 第一次看到時，由日落播到 openingEnd 的秒數
 const OPENING_SECONDS = 10;
@@ -16,6 +16,7 @@ const OPENING_SECONDS = 10;
 const RATE = 25 * 60_000;
 // 轉向某個天體花的時間（毫秒），與時刻的移動相同
 const TURN_DURATION = 2600;
+const MAX_ALTITUDE = 70;
 
 interface Turn {
   from: ViewDirection;

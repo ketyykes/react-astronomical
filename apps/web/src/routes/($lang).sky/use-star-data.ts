@@ -21,5 +21,5 @@ export function useStarData(isNeeded: boolean) {
     if (isNeeded) load();
   }, [isNeeded, load]);
 
-  return { stars, load, hasFailed: hasFailed && isNeeded };
+  return { stars, load, hasFailed };
 }

@@ -20,6 +20,7 @@ import "@/locales/texts/sky-chart";
 import type { Route } from "./+types/route";
 import { BrightestList } from "./components/brightest-list";
 import { LookAround } from "./components/look-around";
+import { LookUp } from "./components/look-up";
 import { MomentForm } from "./components/moment-form";
 import { SkyAnswer } from "./components/sky-answer";
 import { SkyFaq } from "./components/sky-faq";
@@ -81,7 +82,8 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
   const { locale } = useLocale();
   const { city, now, frame } = page;
   const skyTime = useSkyTime(page);
-  const { stars, load: loadStars, hasFailed } = useStarData(skyTime.time !== page.time);
+  const isTimeChanged = skyTime.time !== page.time;
+  const { stars, load: loadStars, hasFailed } = useStarData(isTimeChanged);
 
   // 沒有換時刻，或恆星資料還沒下載完時，用伺服器畫好的
   const { time, chart, view } = useMemo(() => {
@@ -143,7 +145,7 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
             skyTime={skyTime}
             city={city}
             onPrepare={loadStars}
-            hasFailed={hasFailed}
+            hasFailed={hasFailed && isTimeChanged}
           />
           <Chart
             chart={chart}
@@ -154,6 +156,14 @@ export default function Sky({ loaderData: page }: Route.ComponentProps) {
           />
         </div>
       </div>
+      <LookUp
+        page={page}
+        time={time}
+        stars={stars}
+        skyTime={skyTime}
+        onPrepare={loadStars}
+        hasFailed={hasFailed}
+      />
       <BrightestList view={view} />
       <LookAround view={view} />
       <SkyFaq />

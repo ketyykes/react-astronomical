@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import type { BirthdayStarId } from "@/lib/astronomy/birthday-stars";
 
-import type { HighlightId } from "./night-scene";
+import type { HighlightId } from "./birth-night.server";
 
 /** 月亮、行星或生日星的名稱 */
 export function useHighlightName(starId: BirthdayStarId) {
