@@ -3,7 +3,7 @@
 // 只重新產生部分頁面時列出路徑，其他圖不變：node apps/web/scripts/generate-share-images.ts /birthday
 // 需要 Playwright 的 Chromium 與系統內建的中文黑體（目前的圖使用文泉驛正黑，macOS 會改用蘋方）。
 // 會占用 E2E_PORT（預設 5174）起的兩個 port，不可與端對端測試同時執行
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { chromium, type Page } from "@playwright/test";
@@ -255,12 +255,8 @@ const FIGURES: Record<PagePath, Figure> = {
   },
   "/sun/street-sunsets": {
     isFullBleed: true,
-    render: () => {
-      const chart = document.querySelector("main figure svg")!;
-      chart.setAttribute("preserveAspectRatio", "xMidYMax slice");
-      chart.setAttribute("class", "size-full bg-sky");
-      return chart.outerHTML;
-    },
+    render: () =>
+      `<div class="relative size-full"><img src="/sun/street.webp" alt="" class="absolute inset-0 size-full object-cover" /></div>`,
   },
   "/moon-landings": { prepare: replaceGlobe, render: getGlobeImage },
   "/planets": {
@@ -531,7 +527,26 @@ Object.assign(process.env, {
   PORT: String(SOURCE_PORT),
 });
 await load("./e2e/fixtures/source-server.ts");
-const server = await createServer({ root, server: { port: WEB_PORT, strictPort: true } });
+// 網站的樣式不含這個資料夾用到的類別，在這裡補上；不認得的字 Tailwind 會略過
+const classes = new Set(
+  readFileSync(import.meta.filename, "utf8").match(
+    /(?<![\w./@-])[a-z*][\w:*-]*(\[[\w.]+\])?(?![\w./(])/g,
+  ),
+);
+const styles = {
+  name: "share-image-styles",
+  enforce: "pre" as const,
+  load(id: string) {
+    const [file] = id.split("?");
+    if (!file.endsWith("/src/index.css")) return null;
+    return `${readFileSync(file, "utf8")}\n@source inline("${[...classes].join(" ")}");`;
+  },
+};
+const server = await createServer({
+  root,
+  plugins: [styles],
+  server: { port: WEB_PORT, strictPort: true },
+});
 await server.listen();
 
 const { width, height } = SHARE_IMAGE;
