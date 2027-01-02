@@ -22,6 +22,8 @@ function chooseEffects(page: Page, choice: "on" | "off") {
 }
 
 async function openLive(page: Page, path = PATH) {
+  // 沒有顯示卡的測試環境畫得慢
+  test.slow();
   await chooseEffects(page, "on");
   await page.goto(path);
   await getSection(page).scrollIntoViewIfNeeded();

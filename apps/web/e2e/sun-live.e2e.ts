@@ -112,9 +112,10 @@ test("sun_sky_still_plays_after_changing_the_date_first", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await chooseEffects(page, "on");
   // 程式載入完，按鈕才有作用
-  await page.goto(PATH, { waitUntil: "networkidle" });
+  // 用還沒到的日期：後一天剛好是今天時，網址不會寫出日期
+  await page.goto("/sun?date=2028-01-02", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "後一天" }).click();
-  await expect(page).toHaveURL(/2027-01-03/);
+  await expect(page).toHaveURL(/2028-01-03/);
   await getSky(page).scrollIntoViewIfNeeded();
   await expect(getTime(page)).toBeVisible({ timeout: LIVE_TIMEOUT });
   await expect
