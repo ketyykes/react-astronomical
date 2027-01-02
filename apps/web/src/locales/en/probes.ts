@@ -23,6 +23,7 @@ export default {
     distance: "{{billionKm}} billion km",
     au: "{{au}} AU",
     lightTime: "{{hours}} h {{minutes}} min",
+    minutes: "{{minutes}} min",
     speed: "{{speed}} km/s",
   },
   answer: {
@@ -37,6 +38,14 @@ export default {
     title: "How far Voyager 1 is from the Sun",
     spoken: "About {{distance}}",
     rate: "km, and {{rate}} km more every second",
+  },
+  flight: {
+    title: "How far Voyager 1 has flown",
+    answer:
+      "Voyager 1 left Earth in 1977. Jupiter and then Saturn sped it up, and Saturn turned it out of the plane of the planets. From where it is now, the Sun is just a very bright point with all the planets close by.",
+    still:
+      "The picture looks back at the Sun from beside Voyager 1 on February 14, 1990. That day it took the Pale Blue Dot photo, in which Earth is a tiny speck of light.",
+    note: "The probes' paths come from <horizons>JPL's orbit data</horizons>, the planets are where they were at the time, and distances are to scale. Planets and probes are drawn as points of light, not at their real size, and during the Jupiter and Saturn flybys the direction of the planet is approximate. The blue bubble marks roughly where the heliopause is; the real one is not a perfect sphere, and a probe that appears inside it may actually be in front of it or behind it. Playback speeds up farther from the Sun. Voyager 1 is a simplified model, its shaded side and the Milky Way are brightened, and the Sun's rays are a lens effect.",
   },
   map: {
     title: "Where the five probes are heading",

@@ -12,6 +12,7 @@ import eclipses from "./eclipses";
 import eventNames from "./event-names";
 import events from "./events";
 import exoplanets from "./exoplanets";
+import flight from "./flight";
 import gravity from "./gravity";
 import history from "./history";
 import home from "./home";
@@ -65,6 +66,7 @@ export default {
   "event-names": eventNames,
   events,
   exoplanets,
+  flight,
   "star-guide": starGuide,
   gravity,
   history,

@@ -7,6 +7,7 @@ import resources from "@/locales";
 import "@/locales/texts/probes";
 
 import type { Route } from "./+types/route";
+import { FlightView } from "./components/flight-view";
 import { MessageTimeline } from "./components/message-timeline";
 import { ProbeAnswer } from "./components/probe-answer";
 import { ProbeFaq } from "./components/probe-faq";
@@ -56,6 +57,7 @@ export default function Probes({ loaderData }: Route.ComponentProps) {
         </div>
         <SunOdometer probe={voyager1} now={now} />
       </div>
+      <FlightView now={now} />
       <ProbeMap probes={probes} />
       <ProbeList probes={probes} now={now} />
       <MessageTimeline probe={voyager1} />

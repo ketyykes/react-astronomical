@@ -23,5 +23,6 @@ export function formatAu(t: TFunction<"probes">, km: number, locale: Locale): st
 /** 光行時間取整到分鐘；trips 為 2 時是來回，與單程的數字保持兩倍關係 */
 export function formatLightTime(t: TFunction<"probes">, seconds: number, trips = 1): string {
   const minutes = Math.round(seconds / 60) * trips;
+  if (minutes < 60) return t("units.minutes", { minutes });
   return t("units.lightTime", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
