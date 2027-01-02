@@ -52,6 +52,49 @@ export default {
     illumination: "Moon {{percent}}% lit",
     source: "Meteor shower data: ",
   },
+  // 地球一年穿過的塵埃帶
+  streams: {
+    title: "Where meteor showers come from",
+    answer:
+      "Each time a comet swings near the Sun, it leaves dust along its path. Earth crosses the same trails on about the same dates every year. The dust hits our atmosphere at tens of kilometers per second and glows: that is a meteor shower, and why each one returns at the same time of year.",
+    still:
+      "The inner solar system in mid-August. Earth, in blue, is crossing the dust left by Comet Swift-Tuttle: the Perseids. The other trails come from five more parent bodies.",
+    label: "Earth and the dust trails. Use the arrow keys to turn",
+    sun: "Sun",
+    earth: "Earth",
+    views: { far: "The whole year", earth: "Beside Earth" },
+    play: "Play",
+    pause: "Pause",
+    slider: "Date",
+    inside: {
+      far: "Earth is crossing dust left by {{parent}}: this is the {{name}} meteor shower. The dust enters the atmosphere at about {{speed}} km/s.",
+      earth:
+        "Dust from {{parent}} arrives from one direction at about {{speed}} km/s and glows as it enters the atmosphere. Seen from the ground, this is the {{name}} meteor shower.",
+    },
+    next_one: "Next: the {{name}}, peaking in {{count}} day.",
+    next_other: "Next: the {{name}}, peaking in {{count}} days.",
+    over: "All seven showers have passed.",
+    item: "{{date}}, at about {{speed}} km/s. Dust from {{parent}}.",
+    parents: {
+      thatcher: "Comet Thatcher",
+      halley: "Halley's Comet",
+      "swift-tuttle": "Comet Swift-Tuttle",
+      "giacobini-zinner": "Comet Giacobini-Zinner",
+      "tempel-tuttle": "Comet Tempel-Tuttle",
+      phaethon: "the asteroid Phaethon",
+    },
+    // 按鈕上的簡稱
+    showers: {
+      lyrids: "Lyrids",
+      "eta-aquariids": "Eta Aquariids",
+      perseids: "Perseids",
+      draconids: "Draconids",
+      orionids: "Orionids",
+      leonids: "Leonids",
+      geminids: "Geminids",
+    },
+    note: "The trails follow the parent bodies' current orbits, from the <sbdb>JPL Small-Body Database</sbdb>. Earth's position, day and night, and the direction the dust comes from are also computed. The width, grains and brightness of the trails are illustrative; they are drawn only out to just inside Jupiter's orbit but really reach farther, and the Sun and planets are much larger than scale. Beside Earth, the dust moves 130 times faster than in reality, and the flashes are larger, higher up and more numerous. Halley's present orbit passes farther from Earth; the dust we meet was shed long ago and has spread out. Six other showers are left out: for four, the parent's current orbit no longer matches the direction the meteors come from; the parents of the Quadrantids and Ursids pass farther from Earth, and are omitted to keep the picture clear.",
+  },
   faq: {
     title: "Common questions",
     time: {

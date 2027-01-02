@@ -10,6 +10,7 @@ import "@/locales/texts/meteors";
 
 import type { Route } from "./+types/route";
 import { MeteorFaq } from "./components/meteor-faq";
+import { MeteorStreams } from "./components/meteor-streams";
 import { NextShower } from "./components/next-shower";
 import { ShowerList } from "./components/shower-list";
 import { TonightAnswer } from "./components/tonight-answer";
@@ -60,6 +61,7 @@ export default function MeteorShowers({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <ShowerList showers={showers} city={city} />
+      <MeteorStreams showers={showers} city={city} />
       <MeteorFaq />
     </div>
   );

@@ -1,8 +1,9 @@
 import dayUrl from "@/assets/earth/day.webp";
 import nightUrl from "@/assets/earth/night.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
-import { createDeepSky, createSurfaceTexture } from "@/lib/live-sky/deep-sky";
+import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
+import { createEarthPainter } from "@/lib/webgl/earth-painter";
 import type { GeoPoint } from "@/lib/webgl/globe-view";
 import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
@@ -12,7 +13,6 @@ import {
   EARTH_RADIUS,
   getApophisPosition,
   getCamera,
-  getEarthAxes,
   getMoonPosition,
   getPath,
   getRingPoints,
@@ -21,18 +21,11 @@ import {
   isBehindEarth,
   project,
   SUN,
-  toEarthFixed,
   toEarthRadii,
   type Vector,
   type ViewMode,
 } from "./flyby-scene";
-import {
-  EARTH_FRAGMENT,
-  MOON_FRAGMENT,
-  ROCK_FRAGMENT,
-  ROCK_VERTEX,
-  SCREEN_VERTEX,
-} from "./flyby-shaders";
+import { MOON_FRAGMENT, ROCK_FRAGMENT, ROCK_VERTEX, SCREEN_VERTEX } from "./flyby-shaders";
 import { createRock, ROCK_STRIDE } from "./rock-mesh";
 
 const DEGREE = Math.PI / 180;
@@ -79,44 +72,28 @@ export async function createFlybyRenderer(
   ]);
   const deepSky = createDeepSky(gl, sky);
   const painter = createSpacePainter(gl);
+  const globe = createEarthPainter(gl, day, night);
   const programs = [
     createProgram(gl, SCREEN_VERTEX, MOON_FRAGMENT),
-    createProgram(gl, SCREEN_VERTEX, EARTH_FRAGMENT),
     createProgram(gl, ROCK_VERTEX, ROCK_FRAGMENT),
   ];
-  const all = [...deepSky.programs, ...painter.programs, ...programs];
+  const all = [...deepSky.programs, ...painter.programs, ...globe.programs, ...programs];
   await waitForPrograms(gl, all);
   if (all.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
   const drawSky = deepSky.setUp();
   const startFrame = painter.setUp();
+  const drawEarth = globe.setUp();
   const screen = ["uCenter", "uUnit", "uRatio"] as const;
   const spot = [...screen, "uSpot", "uSize"] as const;
-  const [moon, earth, rock] = programs.map((program) => ({
+  const [moon, rock] = programs.map((program) => ({
     program,
     ...getUniforms(gl, program, [
       ...spot,
-      ...([
-        "uLight",
-        "uView",
-        "uFace",
-        "uAxes",
-        "uPosition",
-        "uFocal",
-        "uFront",
-        "uSun",
-        "uHalfway",
-      ] as const),
-      ...(["uDay", "uNight", "uPixels", "uTexels", "uNightLevel", "uColor"] as const),
+      ...(["uLight", "uView", "uFocal", "uSun"] as const),
       ...(["uSpin", "uDistance", "uEarth", "uEarthLight"] as const),
     ]),
   }));
-  const textures = [day, night].map((image) => createSurfaceTexture(gl, image, gl.REPEAT));
-  gl.useProgram(earth.program);
-  gl.uniform1i(earth.uDay, 0);
-  gl.uniform1i(earth.uNight, 1);
-  gl.uniform1f(earth.uNightLevel, Math.log2(night.width / day.width));
-
   const rockArray = gl.createVertexArray();
   gl.bindVertexArray(rockArray);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -165,11 +142,6 @@ export async function createFlybyRenderer(
       const camera = getCamera(mode, time, turn, aspect);
       const focal = clientHeight / 2 / Math.tan((camera.field / 2) * DEGREE);
       const unit: [number, number] = [2 / clientWidth, 2 / clientHeight];
-      // 鏡頭正對的方向在畫面上的位置（CSS 像素，由左下角起算）
-      const front: [number, number] = [
-        ((camera.center[0] + 1) / 2) * clientWidth,
-        ((camera.center[1] + 1) / 2) * clientHeight,
-      ];
       const toward = camera.axes.slice(6) as Vector;
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.SCISSOR_TEST);
@@ -203,43 +175,6 @@ export async function createFlybyRenderer(
         );
         pen.fill(moonSpot, size + 2);
       }
-
-      const drawEarth = () => {
-        const face = getEarthAxes(camera.position);
-        const distance = Math.hypot(...camera.position);
-        const pixels = (focal / Math.sqrt(distance ** 2 - 1)) * ratio;
-        use(earth);
-        gl.uniform2fv(earth.uFront, front);
-        gl.uniformMatrix3fv(earth.uView, false, camera.axes);
-        gl.uniformMatrix3fv(earth.uFace, false, face.flat());
-        gl.uniformMatrix3fv(
-          earth.uAxes,
-          false,
-          face.flatMap((axis) => toEarthFixed(axis, time)),
-        );
-        gl.uniform3fv(earth.uPosition, camera.position);
-        gl.uniform1f(earth.uFocal, focal);
-        gl.uniform3fv(earth.uSun, toEarthFixed(SUN, time));
-        gl.uniform3fv(
-          earth.uHalfway,
-          toEarthFixed(normalize(SUN.map((value, axis) => value + face[2][axis])) as Vector, time),
-        );
-        gl.uniform1f(earth.uPixels, pixels);
-        gl.uniform1f(earth.uTexels, day.width / (2 * Math.PI * pixels));
-        for (const [index, texture] of textures.entries()) {
-          gl.activeTexture(gl.TEXTURE0 + index);
-          gl.bindTexture(gl.TEXTURE_2D, texture);
-        }
-        const spot = pen.getSpot([0, 0, 0]);
-        if (spot) {
-          // 光暈在 1.4 倍半徑處消失；轉頭時地球偏離中心，透視會把它拉長
-          const away = Math.hypot(spot[0] - front[0], spot[1] - front[1]);
-          const edge = Math.atan(away / focal) + Math.atan((1.5 * pixels) / ratio / focal);
-          const reach = edge < 1.4 ? focal * Math.tan(edge) - away : clientWidth * 9;
-          pen.fill(spot, reach + 8);
-        }
-        gl.activeTexture(gl.TEXTURE0);
-      };
 
       const drawPath = () => {
         const now = getApophisPosition(time);
@@ -285,7 +220,15 @@ export async function createFlybyRenderer(
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
       };
 
-      drawEarth();
+      drawEarth({
+        camera,
+        pen,
+        sun: SUN,
+        time,
+        width: clientWidth,
+        height: clientHeight,
+        ratio,
+      });
       if (mode === "far") drawPath();
       else drawRock();
     },

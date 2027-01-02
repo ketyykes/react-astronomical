@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { toEarthFixed } from "@/lib/webgl/earth-painter";
 import { addTurn } from "@/lib/webgl/globe-view";
 
 import {
@@ -15,7 +16,6 @@ import {
   isBehindEarth,
   project,
   SUN,
-  toEarthFixed,
   type Vector,
 } from "./flyby-scene";
 

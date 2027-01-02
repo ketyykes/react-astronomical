@@ -1,4 +1,3 @@
-import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { getAxes, getDirection, getTurnedFront, type GeoPoint } from "@/lib/webgl/globe-view";
 import { projectToScreen, type SpaceCamera } from "@/lib/webgl/space-painter";
 
@@ -151,19 +150,6 @@ export function isBehindEarth(point: Vector, { position }: SpaceCamera): boolean
   const along = -position.reduce((sum, value, axis) => sum + (value * away[axis]) / length, 0);
   const distance = Math.hypot(...position);
   return along > 0 && along < length && distance ** 2 - along ** 2 < 1;
-}
-
-/** 隨地球轉動的座標：把赤道座標往西轉恆星時 */
-export function toEarthFixed([x, y, z]: Vector, time: number): Vector {
-  const angle = getSiderealAngle(time) * DEGREE;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  return [cos * x + sin * y, cos * y - sin * x, z];
-}
-
-/** 從鏡頭的位置正對地球時的三個方向（赤道座標） */
-export function getEarthAxes(position: Vector) {
-  const { right, up, toward } = getAxes(toSkyPoint(position));
-  return [right, up, toward] as [Vector, Vector, Vector];
 }
 
 /** 播放時每秒過幾分鐘：愈近愈慢，才看得清楚 */

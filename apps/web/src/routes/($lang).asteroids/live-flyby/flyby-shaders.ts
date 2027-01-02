@@ -1,5 +1,3 @@
-import { EARTH_SURFACE } from "@/lib/webgl/earth-surface";
-
 // 位置都以裁切空間表示；uView 的三欄是畫面右方、上方與朝向鏡頭的方向（赤道座標）
 export const SCREEN_VERTEX = `#version 300 es
 uniform vec2 uUnit;
@@ -9,41 +7,6 @@ void main() {
   gl_Position = vec4(position, 0.0, 1.0);
   // 離畫面左下角的位置，單位是 CSS 像素
   vSpot = (position + 1.0) / uUnit;
-}`;
-
-/** 地球：透視的視線與球面相交，再交給共用的著色 */
-export const EARTH_FRAGMENT = `#version 300 es
-${EARTH_SURFACE}
-in vec2 vSpot;
-uniform mat3 uView;
-// 從鏡頭的位置正對地球時的三個方向（赤道座標）；uAxes 是同樣的方向換成隨地球轉動的座標
-uniform mat3 uFace;
-// 鏡頭的位置（地球半徑）
-uniform vec3 uPosition;
-// 焦距與每個 CSS 像素畫幾個點
-uniform float uFocal, uRatio;
-// 鏡頭正對的方向在畫面上的位置
-uniform vec2 uFront;
-out vec4 color;
-
-void main() {
-  vec3 ray = normalize(uView * vec3(vSpot - uFront, -uFocal));
-  float along = -dot(uPosition, ray);
-  vec3 nearest = uPosition + along * ray;
-  float radius = length(nearest);
-  float pixel = along / (uFocal * uRatio);
-  float cover = 1.0 - smoothstep(1.0 - pixel, 1.0, radius);
-  // 大氣層在太空中看是薄薄一層，離得遠時至少留幾個像素
-  float stretch = min(1.0, 0.022 / (pixel * 1.5));
-  vec3 rim = vec3(nearest * uFace);
-  vec3 light = getHalo(1.0 + max(0.0, radius - 1.0) * stretch, dot(uAxes * (rim / max(radius, 1e-4)), uSun));
-  if (cover > 0.0) {
-    vec3 hit = nearest - sqrt(max(0.0, 1.0 - radius * radius)) * ray;
-    // 貼圖的著色以平行投影計算，只需要表面那一點的方向
-    vec2 disc = (hit * uFace).xy;
-    light = mix(light, pow(getSurface(disc, 1.0), vec3(1.0 / 2.2)), cover);
-  }
-  color = vec4(min(light, 1.0), cover);
 }`;
 
 /** 月球：這麼遠只看得到一個小小的圓 */
