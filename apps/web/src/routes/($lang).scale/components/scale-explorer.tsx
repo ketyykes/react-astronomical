@@ -13,6 +13,7 @@ import {
 } from "@/lib/physics/cosmic-scale-format";
 
 import { useZoomGestures, type Zoom } from "../use-zoom";
+import { ImageCredits } from "./image-credits";
 import { ScaleScene } from "./scale-scene";
 
 // 滑桿上的鍵盤操作：往更大或更小的下一站
@@ -168,6 +169,7 @@ export function ScaleExplorer({
           {hasMoved && valueText}
         </p>
       </div>
+      <ImageCredits />
     </section>
   );
 }

@@ -42,6 +42,11 @@ export default {
     hint: "拖曳滑桿，或點圖上的東西。電腦按住 Ctrl（Mac 是 ⌘）再滾動滾輪，手機用兩指，也能縮放。",
     noscript: "這是停在{{name}}的靜態圖。要連續縮放，請啟用 JavaScript；也可以點下面清單裡的名稱。",
   },
+  images: {
+    note: "大小與間隔都照比例。台灣與星雲是照片，大麥哲倫星系是近紅外線影像，武仙座 A 粉紅色的噴流來自電波影像；月球、地球、木星與太陽的表面也取自影像，銀河系是依觀測資料畫的想像圖。行星公轉的相對快慢是真的，但行星與軌道中央的太陽都放大了。其他天體、背景的星空、光暈、輪廓與自轉的快慢是示意。",
+    credits:
+      "影像來源：<taiwan>台灣</taiwan> NASA Blue Marble；<moon>月球</moon> NASA 科學視覺化工作室；<planets>地球、木星、太陽</planets> Solar System Scope；<orion>獵戶座大星雲</orion> ESO/G. Beccari；<tarantula>蜘蛛星雲</tarantula> ESO/R. Fosbury (ST-ECF)；<magellanic>大麥哲倫星系</magellanic> ESO/VMC Survey；<barnard>Barnard 68</barnard> ESO；<milkyWay>銀河系</milkyWay> NASA/JPL-Caltech/ESO/R. Hurt；<hercules>武仙座 A</hercules> NASA, ESA, S. Baum and C. O'Dea (RIT), R. Perley and W. Cotton (NRAO/AUI/NSF), and the Hubble Heritage Team (STScI/AURA)。Solar System Scope、ESO 與 ESA/Hubble 的影像採 <license>CC BY 4.0</license> 授權，經裁切、旋轉、縮小與調整亮度。",
+  },
   list: {
     title: "由小到大",
     note: "點名稱，圖就會移到那裡。星雲和星系沒有明確的邊界，數字都是約略值；光走的時間沒有把宇宙膨脹算進去。",

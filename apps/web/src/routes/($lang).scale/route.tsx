@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { type ComponentType, lazy, Suspense, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { DeepSpace } from "@/components/deep-space";
 import { ExperimentLinks } from "@/components/experiment-links";
-import { hasEffects } from "@/hooks/use-effects";
+import { hasEffects, useEffects } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
 import { DEFAULT_LOCALE, parseLocalePrefix } from "@/i18n/config";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/physics/cosmic-scale";
@@ -18,7 +19,16 @@ import { ScaleFaq } from "./components/scale-faq";
 import { ScaleList } from "./components/scale-list";
 import { drawScene } from "./components/scale-scene";
 import { ShrunkEarth } from "./components/shrunk-earth";
+import type { LiveScaleProps } from "./live-scale/live-scale";
 import { useZoom } from "./use-zoom";
+
+// 頁面載入完才下載，不和內容搶頻寬；下載失敗時維持比例圖
+const LiveScale = lazy<ComponentType<LiveScaleProps>>(async () => {
+  if (document.readyState !== "complete") {
+    await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+  }
+  return import("./live-scale/live-scale").catch(() => ({ default: () => null }));
+});
 
 export function meta({ params, matches }: Route.MetaArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
@@ -44,6 +54,7 @@ export default function Scale() {
   const { t } = useTranslation(["scale", "common"]);
   const { locale } = useLocale();
   const figureRef = useRef<HTMLDivElement>(null);
+  const effects = useEffects();
 
   // 縮放時直接更新畫面，不重新渲染
   const zoom = useZoom((position, thumb, target) => {
@@ -90,7 +101,18 @@ export default function Scale() {
           </div>
         </div>
       </div>
-      <ScaleExplorer ref={figureRef} zoom={zoom} />
+      <DeepSpace
+        placement="middle"
+        backdrop={
+          effects === "on" && (
+            <Suspense>
+              <LiveScale chartRef={figureRef} zoom={zoom} />
+            </Suspense>
+          )
+        }
+      >
+        <ScaleExplorer ref={figureRef} zoom={zoom} />
+      </DeepSpace>
       <ShrunkEarth />
       <ScaleList index={zoom.index} onPick={pickFromList} />
       <ScaleFaq />

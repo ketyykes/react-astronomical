@@ -1,3 +1,4 @@
+import { cn } from "@react-astronomical/ui/lib/utils";
 import { type MouseEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +14,7 @@ import {
 import { SHAPES } from "./shapes";
 
 // viewBox 是正方形，較寬的版面會裁掉上下，中央固定在 500
-const CENTER_Y = 500;
+export const CENTER_Y = 500;
 // 停在地面上的物體時，地面在這個高度
 const GROUND_Y = 740;
 // 小於這個大小的不標名稱
@@ -30,6 +31,9 @@ function getSkyShare(zoom: number): number {
   const share = Math.min(1, Math.max(0, (zoom - GROUND_END) / (SKY_START - GROUND_END)));
   return share * share * (3 - 2 * share);
 }
+
+/** 地面或物體中心的高度 */
+export const getAxisY = (zoom: number) => GROUND_Y + (CENTER_Y - GROUND_Y) * getSkyShare(zoom);
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
@@ -48,7 +52,7 @@ function isLabelOnTop(index: number): boolean {
 function getFrame(zoom: number) {
   const placements = getPlacements(zoom);
   const sky = getSkyShare(zoom);
-  const axisY = GROUND_Y + (CENTER_Y - GROUND_Y) * sky;
+  const axisY = getAxisY(zoom);
   const getPlacement = (index: number) => placements.find((item) => item.index === index);
 
   const items = placements.map((placement) => {
@@ -171,13 +175,13 @@ export function ScaleScene({
         viewBox={`0 0 ${FRAME_WIDTH} ${FRAME_WIDTH}`}
         preserveAspectRatio="xMidYMid slice"
         onClick={handleClick}
-        className="block aspect-square w-full bg-sky sm:aspect-[4/3]"
+        className="block aspect-square w-full bg-sky effects:transition-colors effects:duration-1000 sm:aspect-[4/3] not-print:group-has-[canvas]/space:bg-transparent not-print:group-has-[canvas]/space:mask-r-from-92%"
       >
         <path
           data-ground
           d={ground.d}
           opacity={ground.opacity}
-          className="stroke-foreground [vector-effect:non-scaling-stroke]"
+          className="stroke-foreground not-print:group-has-[canvas]/space:hidden [vector-effect:non-scaling-stroke]"
         />
         {indexes.map((index) => (
           <path
@@ -194,7 +198,11 @@ export function ScaleScene({
             data-index={index}
             transform={getItem(index)?.transform}
             style={{ display: getItem(index) ? undefined : "none" }}
-            className="cursor-pointer"
+            // 即時畫面出現後，太空中的天體改由它畫，這裡只負責點選
+            className={cn(
+              "cursor-pointer effects:transition-opacity effects:duration-1000",
+              index >= LAST_GROUNDED && "not-print:group-has-[canvas]/space:opacity-0",
+            )}
           >
             {SHAPES[SCALE_OBJECTS[index].id]}
           </g>

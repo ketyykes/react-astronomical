@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { JupiterDisc } from "@/components/scale-glyph";
 import type { ScaleObjectId } from "@/lib/physics/cosmic-scale";
 
+import { createRandom } from "../random";
 import { EARTH_LAND_PATH, TAIWAN_PATH } from "./outlines";
 
 // 所有圖形的直徑（或最長的一邊）都是 1，由外層的 transform 放大。
@@ -12,22 +13,13 @@ import { EARTH_LAND_PATH, TAIWAN_PATH } from "./outlines";
 // 線寬與星點不隨縮放改變
 const HAIRLINE = "fill-none [vector-effect:non-scaling-stroke]";
 const DOTS = `${HAIRLINE} [stroke-linecap:round]`;
+// 即時畫面的背景是日落後的天空，地面上的東西只看得到輪廓
+const SILHOUETTE = "not-print:group-has-[canvas]/space:fill-[oklch(0.12_0.02_262)]";
+const DAYLIGHT = "not-print:group-has-[canvas]/space:hidden";
 // 老年恆星聚集的星系中心
 const GALAXY_CORE = "fill-[oklch(0.85_0.1_88)]";
 
 type Point = [x: number, y: number];
-
-/** 固定順序的亂數，伺服器與瀏覽器才會畫出相同的星點 */
-function createRandom(seed: number) {
-  let state = seed;
-  return () => {
-    // mulberry32；較簡單的乘法亂數，相鄰的兩個數會有關聯，星點會排成線
-    state = (state + 0x6d2b79f5) | 0;
-    let value = Math.imul(state ^ (state >>> 15), state | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
 
 function format(value: number): string {
   return String(Math.round(value * 1000) / 1000);
@@ -116,6 +108,10 @@ function toSpiral(start: number, inner: number, outer: number, turns: number): s
   return `M${first.map(format).join(" ")}${curves.join("")}`;
 }
 
+// 站著的人的右半邊：脖子、肩膀、手臂、手、腰、腿與腳
+const HALF_BODY =
+  "M-.001 -.9H.024L.027 -.845C.045 -.825 .1 -.822 .112 -.795C.124 -.765 .121 -.7 .125 -.64C.13 -.58 .134 -.53 .132 -.48C.132 -.455 .124 -.435 .114 -.44C.104 -.45 .108 -.49 .106 -.53C.102 -.59 .093 -.64 .083 -.7C.075 -.66 .07 -.625 .073 -.585C.084 -.535 .087 -.49 .084 -.43C.08 -.36 .074 -.31 .07 -.27C.072 -.21 .066 -.12 .056 -.055C.058 -.035 .078 -.018 .078 0H.018C.02 -.05 .02 -.1 .017 -.17C.013 -.24 .016 -.28 .014 -.33C.012 -.39 .008 -.43 .004 -.46H-.001Z";
+
 // 台北 101：底座、八節往上變寬的樓層、頂部與塔尖
 const TAIPEI_101 = (() => {
   const sections = Array.from({ length: 8 }, (_, index) => {
@@ -182,48 +178,40 @@ const WEB = (() => {
 
 export const SHAPES: Record<ScaleObjectId, ReactNode> = {
   human: (
-    <g className="fill-foreground stroke-foreground" strokeLinecap="round" strokeLinejoin="round">
-      <circle cy="-.932" r=".068" className="stroke-none" />
-      <path d="M-.075 -.79H.075L.052 -.6L.062 -.49H-.062L-.052 -.6Z" strokeWidth=".05" />
-      <path
-        d="M-.09 -.785L-.115 -.63L-.108 -.48M.09 -.785L.115 -.63L.108 -.48"
-        strokeWidth=".042"
-        className="fill-none"
-      />
-      <path
-        d="M-.045 -.47L-.05 -.25L-.052 -.032M.045 -.47L.05 -.25L.052 -.032"
-        strokeWidth=".064"
-        className="fill-none"
-      />
+    <g className={`fill-foreground ${SILHOUETTE}`}>
+      <ellipse cy="-.932" rx=".05" ry=".068" />
+      {[1, -1].map((side) => (
+        <path key={side} d={HALF_BODY} transform={`scale(${side} 1)`} />
+      ))}
     </g>
   ),
   "blue-whale": (
     <>
       <path
         d="M-.5 -.085C-.49 -.14 -.4 -.17 -.25 -.17C-.05 -.17 .1 -.145 .2 -.12L.235 -.137L.245 -.108C.32 -.088 .38 -.08 .425 -.08C.44 -.11 .47 -.14 .5 -.145C.498 -.11 .487 -.085 .465 -.068C.48 -.05 .49 -.035 .49 -.02C.46 -.02 .44 -.035 .425 -.052C.33 -.045 .25 -.03 .16 -.015C.03 .003 -.2 .003 -.33 -.012C-.45 -.03 -.505 -.055 -.5 -.085Z"
-        className="fill-[oklch(0.55_0.06_240)]"
+        className={`fill-[oklch(0.55_0.06_240)] ${SILHOUETTE}`}
       />
       <path
         d="M-.485 -.07C-.4 -.05 -.25 -.045 -.13 -.055M-.47 -.05C-.38 -.03 -.25 -.026 -.13 -.036M-.42 -.031C-.35 -.016 -.25 -.012 -.15 -.018"
-        className={`${HAIRLINE} stroke-sky/70`}
+        className={`${HAIRLINE} stroke-sky/70 ${DAYLIGHT}`}
       />
       <path
         d="M-.19 -.06C-.16 -.03 -.1 -.012 -.04 -.01C-.06 -.035 -.1 -.06 -.15 -.07Z"
-        className="fill-[oklch(0.45_0.06_240)]"
+        className={`fill-[oklch(0.45_0.06_240)] ${SILHOUETTE}`}
       />
-      <circle cx="-.395" cy="-.083" r=".006" className="fill-sky" />
+      <circle cx="-.395" cy="-.083" r=".006" className={`fill-sky ${DAYLIGHT}`} />
     </>
   ),
-  "taipei-101": <path d={TAIPEI_101} className="fill-[oklch(0.6_0.07_185)]" />,
+  "taipei-101": <path d={TAIPEI_101} className={`fill-[oklch(0.6_0.07_185)] ${SILHOUETTE}`} />,
   everest: (
     <>
       <path
         d="M-.65 0L-.45 -.3L-.38 -.27L-.2 -.66L-.13 -.63L0 -1L.1 -.8L.17 -.82L.33 -.52L.4 -.55L.65 0Z"
-        className="fill-[oklch(0.56_0.04_260)]"
+        className={`fill-[oklch(0.56_0.04_260)] ${SILHOUETTE}`}
       />
       <path
         d="M-.2 -.66L-.13 -.63L0 -1L.1 -.8L.17 -.82L.27 -.633L.2 -.68L.13 -.58L.07 -.7L.01 -.55L-.05 -.68L-.1 -.52L-.16 -.6L-.24 -.592Z"
-        className="fill-[oklch(0.93_0.01_250)]"
+        className="fill-[oklch(0.93_0.01_250)] not-print:group-has-[canvas]/space:fill-[oklch(0.56_0.1_35)]"
       />
       <path
         d="M0 -1L-.02 -.7L.05 -.45L0 -.2L.06 0H.65L.4 -.55L.33 -.52L.17 -.82L.1 -.8Z"

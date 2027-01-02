@@ -8,8 +8,13 @@ const IDLE_INTERVAL = 1000 / 30;
 const SAMPLE_COUNT = 24;
 const WARM_UP_COUNT = 6;
 const MAX_FRAME_MS = 70;
-// 超過這個時間是分頁切走再回來，不列入
+// 分頁切走再回來時，時鐘最多只前進這麼久
 const MAX_GAP = 1000;
+// 慢到一秒只有一兩格時，不等收集完就判斷（毫秒與最少幾格）；
+// 電腦睡眠等造成的長間隔最多只算 MAX_SAMPLE，單獨一格不足以下結論
+const MAX_SAMPLE_TIME = 6000;
+const MIN_SAMPLE_COUNT = 5;
+const MAX_SAMPLE = 1500;
 
 export interface LiveRenderer {
   // 每個 CSS 像素最多畫幾個點
@@ -91,17 +96,19 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
 
     function run() {
       cancelAnimationFrame(request);
-      if (!renderer || !isVisible) return;
+      if (!renderer || !isVisible || document.hidden) return;
       let previous: number | null = null;
       let samples: number[] = [];
 
       const checkSpeed = (gap: number) => {
-        if (gap > MAX_GAP) return;
-        samples.push(gap);
-        if (samples.length < WARM_UP_COUNT + SAMPLE_COUNT) return;
-        const sorted = samples.slice(WARM_UP_COUNT).sort((a, b) => a - b);
+        samples.push(Math.min(gap, MAX_SAMPLE));
+        const measured = samples.slice(WARM_UP_COUNT);
+        const total = measured.reduce((sum, value) => sum + value, 0);
+        const isTooLong = measured.length >= MIN_SAMPLE_COUNT && total > MAX_SAMPLE_TIME;
+        if (measured.length < SAMPLE_COUNT && !isTooLong) return;
         samples = [];
-        if (sorted[SAMPLE_COUNT / 2] <= MAX_FRAME_MS) return;
+        measured.sort((a, b) => a - b);
+        if (measured[measured.length >> 1] <= MAX_FRAME_MS) return;
         if (isLowered || window.devicePixelRatio <= 1) {
           setIsUnavailable(true);
           reportSlowEffects();
@@ -172,6 +179,8 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
       run();
     });
     observer.observe(stage);
+    // 切走分頁時停止，回來時重新計時，中間的間隔才不會被當成跑不動
+    document.addEventListener("visibilitychange", run, { signal });
 
     return () => {
       controller.abort();

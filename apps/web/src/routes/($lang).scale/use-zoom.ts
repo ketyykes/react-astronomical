@@ -58,6 +58,7 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
   const stiffnessRef = useRef(STATION_STIFFNESS);
   const lastInputRef = useRef(0);
   const requestRef = useRef(0);
+  const previousRef = useRef(0);
   const onDrawRef = useRef(onDraw);
 
   let nextSearch: string | null = null;
@@ -84,14 +85,17 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
       draw();
     }
     if (requestRef.current === 0) {
-      requestRef.current = requestAnimationFrame((now) => tick(now, now));
+      previousRef.current = Number(document.timeline.currentTime);
+      requestRef.current = requestAnimationFrame(tick);
     }
   }
 
   // 開始與結束都不經過 React 的狀態，縮放期間完全不重新渲染
-  function tick(previous: number, now: number) {
+  function tick() {
+    const now = Number(document.timeline.currentTime);
     const target = targetRef.current;
-    const elapsed = Math.min((now - previous) / 1000, MAX_ELAPSED);
+    const elapsed = Math.min((now - previousRef.current) / 1000, MAX_ELAPSED);
+    previousRef.current = now;
     motionRef.current = stepSpring(motionRef.current, target, stiffnessRef.current, elapsed);
     const distance = Math.abs(motionRef.current.position - target);
     const isIdle = performance.now() - lastInputRef.current >= COMMIT_DELAY;
@@ -104,7 +108,7 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
     if (isIdle && distance < ARRIVE_DISTANCE) {
       setSettledIndex(getNearestIndex(target));
     }
-    requestRef.current = isIdle && isResting ? 0 : requestAnimationFrame((next) => tick(now, next));
+    requestRef.current = isIdle && isResting ? 0 : requestAnimationFrame(tick);
   }
 
   useEffect(() => {
@@ -152,6 +156,15 @@ export function useZoom(onDraw: (zoom: number, thumb: number, target: number) =>
     initialZoom,
     hasMoved: settledIndex !== null,
     getTarget: () => targetRef.current,
+    isMoving: () => requestRef.current !== 0,
+    /** 這一格的縮放值；縮放途中先更新比例圖再回傳，一起畫的即時天體才不會慢一格 */
+    getCurrent: () => {
+      if (requestRef.current !== 0) {
+        cancelAnimationFrame(requestRef.current);
+        tick();
+      }
+      return motionRef.current.position;
+    },
     redraw: draw,
     goTo,
     /** 往更大（1）或更小（-1）的下一站 */

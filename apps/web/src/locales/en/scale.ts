@@ -45,6 +45,11 @@ export default {
     noscript:
       "This is a still picture of: {{name}}. Turn on JavaScript to zoom, or pick a name from the list below.",
   },
+  images: {
+    note: "Sizes and gaps are to scale. Taiwan and the nebulas are photographs, the Large Magellanic Cloud is a near-infrared image, and the pink jets of Hercules A come from radio images. The surfaces of the Moon, Earth, Jupiter, and the Sun also come from images, and the Milky Way is an artist's view based on observations. The planets orbit at their true relative speeds, but they and the Sun at the center of their orbits are enlarged. Everything else, including the background stars, glows, outlines, and spin rates, is illustrative.",
+    credits:
+      "Image credits: <taiwan>Taiwan</taiwan> NASA Blue Marble; <moon>Moon</moon> NASA Scientific Visualization Studio; <planets>Earth, Jupiter, and the Sun</planets> Solar System Scope; <orion>Orion Nebula</orion> ESO/G. Beccari; <tarantula>Tarantula Nebula</tarantula> ESO/R. Fosbury (ST-ECF); <magellanic>Large Magellanic Cloud</magellanic> ESO/VMC Survey; <barnard>Barnard 68</barnard> ESO; <milkyWay>Milky Way</milkyWay> NASA/JPL-Caltech/ESO/R. Hurt; <hercules>Hercules A</hercules> NASA, ESA, S. Baum and C. O'Dea (RIT), R. Perley and W. Cotton (NRAO/AUI/NSF), and the Hubble Heritage Team (STScI/AURA). Images from Solar System Scope, ESO, and ESA/Hubble are used under <license>CC BY 4.0</license>; they have been cropped, rotated, resized, and adjusted in brightness.",
+  },
   list: {
     title: "From small to large",
     note: "Pick a name to move the picture there. Nebulas and galaxies have no sharp edge, so their sizes are approximate. Light times ignore the expansion of the universe.",

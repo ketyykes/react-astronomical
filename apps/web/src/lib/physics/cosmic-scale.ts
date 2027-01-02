@@ -103,11 +103,12 @@ export const SCALE_OBJECTS = [
     meters: 2 * getFallFacts(BLACK_HOLE.solarMasses).horizonRadius,
     source: "https://arxiv.org/abs/1907.10608",
   },
+  // 半徑約 100 角秒；ESO 的新聞稿寫距離 410 光年、大小 12,500 天文單位，換算起來那是半徑
   {
     id: "dark-cloud",
-    meters: 12_500 * AU,
+    meters: 25_000 * AU,
     height: 0.83,
-    source: "https://www.eso.org/public/news/eso0102/",
+    source: "https://arxiv.org/abs/astro-ph/0211507",
   },
   // 外緣的估計從 1 萬到 10 萬天文單位，取最大值
   {
