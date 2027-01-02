@@ -8,6 +8,8 @@ interface Motion {
   to: number;
   // 跳到某個時刻時，已經過的毫秒數；播放時為 null，速度依當時的時刻
   elapsed: number | null;
+  // 跳到之後接著播到哪裡
+  playTo?: number;
 }
 
 interface PlaybackOptions {
@@ -35,26 +37,30 @@ export function usePlayback({ start, end, opening, openingEnd, getRate }: Playba
     advance(passed: number) {
       setState((current) => {
         if (!current.motion) return current;
-        const { from, to, elapsed } = current.motion;
+        const { from, to, elapsed, playTo } = current.motion;
         if (elapsed === null) {
           const next = current.value + (getRate(current.value) * passed) / 1000;
           return next >= to ? { value: to, motion: null } : { ...current, value: next };
         }
         const total = elapsed + passed;
         const ratio = Math.min(1, total / JUMP_DURATION);
+        if (ratio === 1 && playTo !== undefined) {
+          return { value: to, motion: { from: to, to: playTo, elapsed: null } };
+        }
         return {
           value: from + (to - from) * ratio * ratio * (3 - 2 * ratio),
-          motion: ratio === 1 ? null : { from, to, elapsed: total },
+          motion: ratio === 1 ? null : { from, to, elapsed: total, playTo },
         };
       });
     },
     moveTo(next: number) {
       setState({ value: next, motion: null });
     },
-    jumpTo(next: number) {
+    /** 給 playTo 時，到了之後接著播到那裡 */
+    jumpTo(next: number, playTo?: number) {
       setState((current) => ({
         ...current,
-        motion: { from: current.value, to: next, elapsed: 0 },
+        motion: { from: current.value, to: next, elapsed: 0, playTo },
       }));
     },
     /** 已經播到最後時，從頭開始 */

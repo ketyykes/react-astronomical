@@ -13,6 +13,7 @@ import type { Route } from "./+types/route";
 import "@/locales/texts/cities";
 import "@/locales/texts/launches";
 
+import { FormosatRide } from "./components/formosat-ride";
 import { LaunchAnswer, MissingLaunches } from "./components/launch-answer";
 import { LaunchCountdown } from "./components/launch-countdown";
 import { LaunchFaq } from "./components/launch-faq";
@@ -92,6 +93,7 @@ export default function Launches({ loaderData }: Route.ComponentProps) {
         <RecentLaunches launches={schedule.recent} city={city} />
       )}
       {later.length > 0 && <LaunchList launches={later} city={city} />}
+      <FormosatRide />
       <LaunchFaq />
       {schedule && <LaunchSource updatedAt={schedule.updatedAt} city={city} />}
     </div>

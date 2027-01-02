@@ -124,6 +124,57 @@ export default {
     "SaxaVord Spaceport": "英國薩克薩沃德太空港",
     "Bowen Orbital Spaceport": "澳洲鮑恩軌道太空港",
   },
+  // 2017 年福衛五號的發射
+  ride: {
+    title: "跟著福衛五號上太空",
+    lead: "福衛五號是台灣自行研製的遙測衛星，台灣時間 2017 年 8 月 25 日凌晨 2:51 從美國加州的范登堡升空。從起飛到衛星離開火箭，只花 11 分 18 秒。",
+    still: "圖中是起飛 2 分多鐘後，第一節剛分離的時候。",
+    stages: {
+      liftoff: {
+        name: "起飛",
+        text: "第一節的 9 具引擎點火。火箭先垂直升空，再慢慢往南傾斜。",
+      },
+      separation: {
+        name: "第一節分離",
+        text: "第一節用掉大部分燃料後脫離，自己控制方向落下，降落在太平洋的無人船上。",
+      },
+      fairing: {
+        name: "整流罩打開",
+        text: "這裡的空氣已經稀薄到傷不了衛星，保護用的外殼分成兩半丟掉，露出福衛五號。",
+      },
+      orbit: {
+        name: "進入軌道",
+        text: "第二節的引擎關閉。速度已經夠快，不必再出力也能繞著地球轉很多年。",
+      },
+      deploy: {
+        name: "衛星分離",
+        text: "福衛五號離開火箭，留在約 720 公里高的軌道，大約 99 分鐘繞地球一圈。",
+      },
+    },
+    phases: {
+      waiting: "等待起飛",
+      first: "第一節推進",
+      apart: "第一節分離",
+      second: "第二節推進",
+      fairing: "整流罩打開",
+      coast: "關掉引擎滑行",
+      deploy: "衛星分離",
+    },
+    time: {
+      before: "起飛前 {{seconds}} 秒",
+      seconds: "起飛後 {{seconds}} 秒",
+      minutes: "起飛後 {{minutes}} 分 {{seconds}} 秒",
+    },
+    altitude: "高度",
+    speed: "速度",
+    distance: "水平距離",
+    kilometers: "{{value}} 公里",
+    perSecond: "每秒 {{value}} 公里",
+    play: "播放",
+    pause: "暫停",
+    slider: "起飛後的時刻",
+    note: "高度與速度取自<telemetry>發射直播畫面的紀錄</telemetry>，水平距離由速度推算，是沿地面離發射台多遠；第二節關掉引擎後依軌道推算。地面是 <gibs>NASA 在發射當天拍的衛星影像</gibs>，發射場附近改用同年 10 月 6 日沒有雲的影像。太陽與天空依當時的位置與高度計算。火箭、衛星與發射台的細節、發射台周圍的近景、火焰與煙、各部分分開的快慢，以及鏡頭的位置是示意。",
+  },
   faq: {
     title: "常見問題",
     delays: {

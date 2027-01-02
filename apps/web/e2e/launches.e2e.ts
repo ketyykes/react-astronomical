@@ -117,11 +117,12 @@ test("countdown_follows_the_answer", async ({ page }) => {
   );
   // 倒數在手機的第一個畫面，英文的任務說明收合在後面
   await expect(page.getByTestId("countdown-seconds")).toBeInViewport();
-  expect((await page.getByRole("heading", { level: 2 }).allTextContents()).slice(0, 5)).toEqual([
+  expect((await page.getByRole("heading", { level: 2 }).allTextContents()).slice(0, 6)).toEqual([
     "發射倒數",
     "這次發射的細節",
     "最近 3 天的發射結果",
     "後續發射",
+    "跟著福衛五號上太空",
     "常見問題",
   ]);
 });
@@ -270,7 +271,7 @@ test("browser_loaded_launches_do_not_shift_layout", async ({ page, request, brow
   });
   const staticPage = await context.newPage();
   await staticPage.goto(`${NO_SOURCES_WEB_URL}/launches`);
-  await expect(staticPage.getByRole("heading", { name: "常見問題" })).toBeInViewport();
+  await expect(staticPage.getByRole("heading", { name: "跟著福衛五號上太空" })).toBeInViewport();
   await context.close();
 });
 
@@ -284,7 +285,7 @@ test("missing_launches_stay_explained_when_browser_fails", async ({ page }) => {
   const explanation = page.getByText("現在暫時無法取得發射資料");
   await expect(explanation.getByRole("link", { name: "Space Launch Now" })).toBeVisible();
   // 確定拿不到後不再預留空間
-  await expect(page.getByRole("heading", { name: "常見問題" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "跟著福衛五號上太空" })).toBeInViewport();
 });
 
 test("browser_does_not_request_source_when_server_has_data", async ({ page }) => {

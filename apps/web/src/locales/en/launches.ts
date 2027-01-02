@@ -125,6 +125,57 @@ export default {
     "SaxaVord Spaceport": "SaxaVord Spaceport, Scotland",
     "Bowen Orbital Spaceport": "Bowen Orbital Spaceport, Australia",
   },
+  ride: {
+    title: "Ride to space with FORMOSAT-5",
+    lead: "FORMOSAT-5 is an Earth-observation satellite developed in Taiwan. It lifted off from Vandenberg, California, at 11:51 a.m. local time on August 24, 2017. It took just 11 minutes 18 seconds from liftoff to the satellite leaving the rocket.",
+    still:
+      "The picture shows the moment just after the first stage separated, more than 2 minutes into the flight.",
+    stages: {
+      liftoff: {
+        name: "Liftoff",
+        text: "The first stage's nine engines ignite. The rocket climbs straight up, then slowly leans south.",
+      },
+      separation: {
+        name: "Stage separation",
+        text: "With most of its fuel used, the first stage breaks away. It guided itself down and landed on a drone ship in the Pacific.",
+      },
+      fairing: {
+        name: "Fairing opens",
+        text: "The air here is too thin to harm the satellite, so the protective shell splits in two and falls away, revealing FORMOSAT-5.",
+      },
+      orbit: {
+        name: "In orbit",
+        text: "The second stage's engine shuts down. It is now fast enough to keep circling Earth for many years without any more push.",
+      },
+      deploy: {
+        name: "Satellite released",
+        text: "FORMOSAT-5 leaves the rocket and stays in orbit about 720 km up, circling Earth roughly every 99 minutes.",
+      },
+    },
+    phases: {
+      waiting: "Ready for liftoff",
+      first: "First stage firing",
+      apart: "Stage separation",
+      second: "Second stage firing",
+      fairing: "Fairing opens",
+      coast: "Engine off, coasting",
+      deploy: "Satellite released",
+    },
+    time: {
+      before: "{{seconds}} s before liftoff",
+      seconds: "{{seconds}} s after liftoff",
+      minutes: "{{minutes}} min {{seconds}} s after liftoff",
+    },
+    altitude: "Altitude",
+    speed: "Speed",
+    distance: "Ground distance",
+    kilometers: "{{value}} km",
+    perSecond: "{{value}} km/s",
+    play: "Play",
+    pause: "Pause",
+    slider: "Time since liftoff",
+    note: "Altitude and speed come from <telemetry>a record of the launch webcast</telemetry>; the distance over the ground from the pad is worked out from the speed. After the second stage shuts down, all three follow the orbit. The ground is <gibs>NASA satellite imagery taken on launch day</gibs>, with cloud-free imagery from October 6 that year around the launch site. The Sun and sky are calculated for that time and altitude. Details of the rocket, satellite and launch pad, the scenery right around the pad, the flames and smoke, how quickly the parts drift apart and the camera positions are illustrative.",
+  },
   faq: {
     title: "Common questions",
     delays: {
