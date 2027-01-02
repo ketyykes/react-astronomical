@@ -41,7 +41,10 @@ test("light_speed_window_accelerates_and_follows_the_calculator", async ({ page 
 
   // 計算機換目的地與速度
   await page.getByRole("link", { name: /^TRAPPIST-1/ }).click();
-  await page.getByRole("link", { name: "50%", exact: true }).click();
+  const half = page.getByRole("link", { name: "50%", exact: true });
+  // 網址比畫面早一點更新，等連結帶著新的目的地才點
+  await expect(half).toHaveAttribute("href", /trip=trappist-1/);
+  await half.click();
   await expect(caption).toContainText("以光速的 50% 飛往 TRAPPIST-1。", { timeout: LIVE_TIMEOUT });
   await expect(getWindow(page).getByText("TRAPPIST-1", { exact: true })).toBeVisible();
 
