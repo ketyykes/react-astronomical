@@ -2,26 +2,19 @@ import { type CSSProperties, type RefObject, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import { MomentText } from "@/components/moment-text";
 import { useAnimationFrame } from "@/hooks/use-animation-frame";
 import { useElementSize } from "@/hooks/use-element-size";
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import { usePlayback } from "@/hooks/use-playback";
 import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { LandingMission } from "@/lib/landings/landing-page.server";
+import { getFocal, projectLook } from "@/lib/live-surface/camera";
 import type { Look } from "@/lib/live-surface/view";
 
 import { StandControls } from "./stand-controls";
 import type { StandRenderer } from "./stand-renderer";
-import {
-  getFocal,
-  getStandView,
-  getTime,
-  HILL_HEIGHT,
-  LUNAR_DAY_DAYS,
-  type LunarDay,
-  projectLook,
-} from "./stand-scene";
-import { StandText } from "./stand-text";
+import { getStandView, getTime, HILL_HEIGHT, LUNAR_DAY_DAYS, type LunarDay } from "./stand-scene";
 import { useStandCamera } from "./use-stand-camera";
 import { useStandText } from "./use-stand-text";
 
@@ -135,7 +128,7 @@ export default function LiveStand({ controlsRef, site, day, isFar }: LiveStandPr
                 }}
                 onDays={playback.moveTo}
               />
-              <StandText text={text} isPlaying={playback.isPlaying} />
+              <MomentText text={text} isPlaying={playback.isMoving} />
             </div>,
             controlsRef.current!,
           )}

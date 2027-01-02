@@ -1,19 +1,24 @@
 import { createProgram, getUniforms } from "@/lib/webgl/program";
 
 import {
-  SCATTERING_FRAGMENT,
+  getScatteringFragment,
+  getSkyFragment,
+  getTransmittanceFragment,
   SCREEN_VERTEX,
-  SKY_FRAGMENT,
-  TRANSMITTANCE_FRAGMENT,
 } from "./atmosphere-shaders";
 
 const DEGREE = Math.PI / 180;
 
-/** 依太陽的高度算出整片天空的亮度；要先有 EXT_color_buffer_float，著色器編譯完才能呼叫 setUp */
-export function createAtmosphere(gl: WebGL2RenderingContext) {
-  const programs = [TRANSMITTANCE_FRAGMENT, SCATTERING_FRAGMENT, SKY_FRAGMENT].map((fragment) =>
-    createProgram(gl, SCREEN_VERTEX, fragment),
-  );
+/**
+ * 依太陽的高度算出整片天空的亮度；要先有 EXT_color_buffer_float，著色器編譯完才能呼叫 setUp。
+ * air 是大氣的成分，不指定時是地球
+ */
+export function createAtmosphere(gl: WebGL2RenderingContext, air?: string) {
+  const programs = [
+    getTransmittanceFragment(air),
+    getScatteringFragment(air),
+    getSkyFragment(air),
+  ].map((fragment) => createProgram(gl, SCREEN_VERTEX, fragment));
 
   /** users 是會用到 SKY_LIGHT 的程式 */
   function setUp(users: WebGLProgram[]) {

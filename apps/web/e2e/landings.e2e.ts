@@ -232,7 +232,9 @@ test("globe_falls_back_to_flat_map", async ({ browser, baseURL }) => {
     const markers = page.getByRole("list", { name: "地圖上的登陸地點" });
     await expect(markers.getByRole("link")).toHaveCount(12);
     await markers.getByRole("link", { name: "維京 2 號", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 2, name: "維京 2 號" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "維京 2 號", exact: true }),
+    ).toBeVisible();
   };
 
   // 不支援 WebGL

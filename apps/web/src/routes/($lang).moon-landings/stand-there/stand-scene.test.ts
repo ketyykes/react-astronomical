@@ -2,13 +2,13 @@ import { Body, GeoVector, Illumination, RotationAxis } from "astronomy-engine";
 import { expect, test } from "vite-plus/test";
 
 import { MOON_LANDINGS } from "@/lib/landings/landings.server";
+import { getFocal, projectLook, turnCamera } from "@/lib/live-surface/camera";
 import { getDirection } from "@/lib/live-surface/view";
 
 import { getLunarDay } from "./lunar-day.server";
 import {
   blendCameras,
   getBrightSide,
-  getFocal,
   getGroundLight,
   getNearCamera,
   getShownSun,
@@ -16,8 +16,6 @@ import {
   getTime,
   getWideCamera,
   LUNAR_DAY_DAYS,
-  projectLook,
-  turnCamera,
 } from "./stand-scene";
 
 const DEGREE = Math.PI / 180;

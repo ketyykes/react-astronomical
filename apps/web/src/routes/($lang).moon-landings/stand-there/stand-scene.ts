@@ -1,3 +1,5 @@
+import { mixAngle, type StandCamera } from "@/lib/live-surface/camera";
+import { getLocalAxes, getLook, getToEquator, type Site, toVector } from "@/lib/live-surface/site";
 import { getAxes, getDirection, type Look, SUN_RADIUS, type Vector } from "@/lib/live-surface/view";
 
 /** 月球上由日出到下一次日出（天） */
@@ -13,11 +15,6 @@ export interface LunarDay {
   spinRate: number;
   // 每天一點：地球在頭頂的緯度、經度與距離（地球半徑），太陽在頭頂的緯度與經度
   points: number[][];
-}
-
-export interface Site {
-  latitude: number;
-  longitude: number;
 }
 
 /** 從登陸地點看到的天空；方位由北往東算 */
@@ -39,14 +36,7 @@ const MOON_RADIUS = 1737.4 / 6378.137;
 
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const mix = (a: number, b: number, ratio: number) => a + (b - a) * ratio;
-const mixAngle = (a: number, b: number, ratio: number) =>
-  a + ((((b - a) % 360) + 540) % 360) * ratio - 180 * ratio;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-
-function toVector(latitude: number, longitude: number): Vector {
-  const [b, l] = [latitude * DEGREE, longitude * DEGREE];
-  return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)];
-}
 
 export function getStandView(day: LunarDay, site: Site, days: number): StandView {
   const index = Math.min(day.points.length - 2, Math.floor(days));
@@ -56,44 +46,19 @@ export function getStandView(day: LunarDay, site: Site, days: number): StandView
   const toEarth = toVector(at(0), at(1, mixAngle));
   const sunFixed = toVector(at(3), at(4, mixAngle));
 
-  const up = toVector(site.latitude, site.longitude);
-  const east: Vector = [-Math.sin(site.longitude * DEGREE), Math.cos(site.longitude * DEGREE), 0];
-  const north = toVector(site.latitude + 90, site.longitude);
-  const local = [east, north, up] as const;
+  const local = getLocalAxes(site);
+  const up = local[2];
   // 站在月面上，不是月球中心
   const earthFixed = toEarth.map((value, axis) => value * at(2) - up[axis] * MOON_RADIUS) as Vector;
-  const getLook = (direction: Vector): Look => {
-    const [x, y, z] = local.map((axis) => dot(axis, direction));
-    return {
-      azimuth: (Math.atan2(x, y) / DEGREE + 360) % 360,
-      altitude: Math.atan2(z, Math.hypot(x, y)) / DEGREE,
-    };
-  };
-
-  // 月面座標的三個軸在赤道座標中的方向
-  const [ra, dec] = day.pole;
-  const turned = (day.spin + day.spinRate * days) * DEGREE;
-  const pole = toVector(dec, ra);
-  const node: Vector = [-Math.sin(ra * DEGREE), Math.cos(ra * DEGREE), 0];
-  const side: Vector = [
-    pole[1] * node[2] - pole[2] * node[1],
-    pole[2] * node[0] - pole[0] * node[2],
-    pole[0] * node[1] - pole[1] * node[0],
-  ];
-  const prime = node.map((value, axis) => value * Math.cos(turned) + side[axis] * Math.sin(turned));
-  const quarter = side.map(
-    (value, axis) => value * Math.cos(turned) - node[axis] * Math.sin(turned),
-  );
-  const toEquator = ([x, y, z]: Vector) =>
-    pole.map((value, axis) => x * prime[axis] + y * quarter[axis] + z * value) as Vector;
+  const toEquator = getToEquator({ pole: day.pole, turned: day.spin + day.spinRate * days });
 
   return {
-    earth: getLook(earthFixed),
-    sun: getLook(sunFixed),
+    earth: getLook(earthFixed, local),
+    sun: getLook(sunFixed, local),
     lit: (1 - dot(toEarth, sunFixed)) / 2,
     position: toEquator(earthFixed).map((value) => -value) as Vector,
     toSun: toEquator(sunFixed),
-    basis: [toEquator(east), toEquator(north), toEquator(up)],
+    basis: local.map(toEquator) as [Vector, Vector, Vector],
   };
 }
 
@@ -101,15 +66,8 @@ export const getTime = (day: LunarDay, days: number) => new Date(day.start + day
 
 // --- 鏡頭 ---
 
-/** 看的方向與垂直方向的視角（度） */
-export interface StandCamera extends Look {
-  field: number;
-}
-
 // 拉近看地球時，地球約占畫面高度的四成
 const NEAR_FIELD = 4.5;
-const MAX_LOOK = 88;
-const MIN_LOOK = -12;
 /** 示意的遠山約這麼高（度）；天體比這還低時多半被擋住 */
 export const HILL_HEIGHT = 3;
 
@@ -145,33 +103,6 @@ export function blendCameras(from: StandCamera, to: StandCamera, ratio: number):
     altitude: mix(from.altitude, to.altitude, turned),
     field,
   };
-}
-
-/** 轉頭（弧度）；拉近時轉得慢 */
-export function turnCamera(camera: StandCamera, yaw: number, pitch: number): StandCamera {
-  const scale = camera.field / 60 / DEGREE;
-  return {
-    ...camera,
-    azimuth: (camera.azimuth + yaw * scale + 360) % 360,
-    // 天體幾乎在頭頂時，鏡頭本來就比極限高
-    altitude: clamp(camera.altitude + pitch * scale, MIN_LOOK, Math.max(MAX_LOOK, camera.altitude)),
-  };
-}
-
-/** 焦距（CSS 像素） */
-export const getFocal = (field: number, height: number) =>
-  height / 2 / Math.tan((field / 2) * DEGREE);
-
-/** 方向在畫面上的位置（CSS 像素，由左上角起算）；在背後時為 null */
-export function projectLook(target: Look, camera: StandCamera, width: number, height: number) {
-  const direction = getDirection(target);
-  const axes = getAxes(camera);
-  const [x, y, z] = [0, 3, 6].map((start) =>
-    direction.reduce((sum, value, axis) => sum + value * axes[start + axis], 0),
-  );
-  if (z > -0.05) return null;
-  const focal = getFocal(camera.field, height);
-  return { x: width / 2 + (x / -z) * focal, y: height / 2 - (y / -z) * focal };
 }
 
 /** 地球亮的一側朝向畫面的哪裡（度）：由正上方順時針算 */

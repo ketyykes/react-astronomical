@@ -69,5 +69,6 @@ export default {
       "月球影像由 <svs>NASA 科學視覺化工作室</svs>製作，取自 LRO 廣角相機，屬於公眾領域，這裡縮小了尺寸。",
     sunlight:
       "白天與黑夜依開啟頁面的時刻，由 <engine>Astronomy Engine</engine> 的資料計算。月球上的白天和黑夜各持續約兩週。",
+    stars: "即時畫面的銀河是 <map>NASA 依恆星資料合成的影像</map>。",
   },
 };

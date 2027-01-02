@@ -72,5 +72,6 @@ export default {
       "The Moon image was made by <svs>NASA's Scientific Visualization Studio</svs> from LRO wide-angle camera data. It is in the public domain and has been scaled down here.",
     sunlight:
       "Day and night are worked out for the moment you opened the page, using data from <engine>Astronomy Engine</engine>. On the Moon, day and night each last about two weeks.",
+    stars: "The Milky Way in the live view is <map>a NASA image built from star catalogs</map>.",
   },
 } satisfies typeof zhTW;

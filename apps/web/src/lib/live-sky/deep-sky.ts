@@ -22,14 +22,14 @@ precision highp float;
 uniform sampler2D uMilkyWay;
 in vec3 vDirection;
 out vec4 color;
-uniform float uGlow;
+uniform float uGlow, uBase;
 const float PI = 3.14159265;
 
 void main() {
   vec3 direction = normalize(vDirection);
   vec2 uv = vec2(fract(0.5 - atan(direction.y, direction.x) / (2.0 * PI)),
                  0.5 - asin(clamp(direction.z, -1.0, 1.0)) / PI);
-  vec3 light = vec3(0.0009, 0.0016, 0.005) + pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.6)) * vec3(0.34, 0.37, 0.46) * uGlow;
+  vec3 light = vec3(0.0009, 0.0016, 0.005) * uBase + pow(textureLod(uMilkyWay, uv, 0.0).rgb, vec3(2.6)) * vec3(0.34, 0.37, 0.46) * uGlow;
   color = vec4(pow(light, vec3(1.0 / 2.2)), 1.0);
 }`;
 
@@ -108,6 +108,8 @@ export interface DeepSkyView {
   ratio: number;
   // 銀河的亮度，1 是太陽系頁的亮度
   glow: number;
+  // 沒有星星的地方有多亮，不指定時是 1
+  base?: number;
   // 最暗看得到幾等星；不指定時全部都畫
   faintest?: number;
 }
@@ -131,7 +133,7 @@ export function createDeepSky(
         ...getUniforms(gl, program, ["uAxes", "uCenter", "uUnit", "uFocal"]),
       }));
       const { uScale, uFaintest } = getUniforms(gl, starProgram, ["uScale", "uFaintest"]);
-      const { uGlow } = getUniforms(gl, backdropProgram, ["uGlow"]);
+      const { uGlow, uBase } = getUniforms(gl, backdropProgram, ["uGlow", "uBase"]);
       const texture = createSurfaceTexture(gl, milkyWay, gl.REPEAT);
       const image = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, image);
@@ -151,7 +153,7 @@ export function createDeepSky(
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
-      return ({ axes, center, unit, focal, ratio, glow, faintest = 99 }: DeepSkyView) => {
+      return ({ axes, center, unit, focal, ratio, glow, base = 1, faintest = 99 }: DeepSkyView) => {
         for (const { program, uAxes, uCenter, uUnit, uFocal } of cameras) {
           gl.useProgram(program);
           gl.uniformMatrix3fv(uAxes, false, axes);
@@ -184,6 +186,7 @@ export function createDeepSky(
         gl.viewport(0, 0, width, height);
         gl.useProgram(backdropProgram);
         gl.uniform1f(uGlow, glow);
+        gl.uniform1f(uBase, base);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);

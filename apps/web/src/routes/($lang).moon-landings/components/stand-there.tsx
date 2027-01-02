@@ -1,7 +1,9 @@
-import { type ComponentType, lazy, type ReactNode, Suspense, useRef } from "react";
+import { type ComponentType, lazy, Suspense, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DeepSpace } from "@/components/deep-space";
+import { MomentText } from "@/components/moment-text";
+import { Spacer } from "@/components/spacer";
 import { useEffects } from "@/hooks/use-effects";
 import { useLocale } from "@/hooks/use-locale";
 import type { LandingMission } from "@/lib/landings/landing-page.server";
@@ -15,7 +17,6 @@ import {
   type LunarDay,
   type StandView,
 } from "../stand-there/stand-scene";
-import { StandText } from "../stand-there/stand-text";
 import { useStandText } from "../stand-there/use-stand-text";
 
 // 頁面載入完才下載，不和內容搶頻寬；下載失敗時維持靜態的圖，也收起替控制項預留的高度
@@ -106,11 +107,11 @@ export function StandThere({
         <div className="mt-2 grid grid-cols-1 *:[grid-area:1/1]">
           <div className="group-has-[canvas]/stand:invisible print:visible!">
             {hasEarth && <StillNote />}
-            <StandText text={getText(view, getTime(day, 0), isFar)} />
+            <MomentText text={getText(view, getTime(day, 0), isFar)} />
           </div>
           <Spacer>
             <StillNote />
-            <StandText text={getEveryText()} />
+            <MomentText text={getEveryText()} />
           </Spacer>
           <div
             ref={controlsRef}
@@ -119,7 +120,7 @@ export function StandThere({
           >
             <Spacer>
               <StandControls days={0} isPlaying={false} isNear={false} time="" />
-              <StandText text={getEveryText()} />
+              <MomentText text={getEveryText()} />
             </Spacer>
           </div>
         </div>
@@ -128,15 +129,6 @@ export function StandThere({
         </p>
       </section>
     </DeepSpace>
-  );
-}
-
-/** 只占高度，看不見也唸不到 */
-function Spacer({ children }: { children: ReactNode }) {
-  return (
-    <div aria-hidden inert data-md-skip className="invisible print:hidden">
-      {children}
-    </div>
   );
 }
 

@@ -1,14 +1,14 @@
 import { useState } from "react";
 
+import { addTurn, type StandCamera, turnCamera } from "@/lib/live-surface/camera";
+import type { Site } from "@/lib/live-surface/site";
+
 import {
   blendCameras,
   getNearCamera,
   getWideCamera,
   HILL_HEIGHT,
-  type Site,
-  type StandCamera,
   type StandView,
-  turnCamera,
 } from "./stand-scene";
 
 const ZOOM_DURATION = 3600;
@@ -67,15 +67,8 @@ export function useStandCamera(site: Site & { id: string }, view: StandView) {
     },
     turnBy(yaw: number, pitch: number) {
       setState((now) => {
-        // 轉頭到頂之後再往回拖，要馬上有反應
         const goal = now.isNear ? getNearCamera(view) : getWideCamera(site);
-        const turned = turnCamera(goal, now.turn[0] + yaw, now.turn[1] + pitch);
-        const before = turnCamera(goal, ...now.turn);
-        const isStuck = turned.altitude === before.altitude;
-        return {
-          ...now,
-          turn: [now.turn[0] + yaw, isStuck ? now.turn[1] : now.turn[1] + pitch],
-        };
+        return { ...now, turn: addTurn(goal, now.turn, [yaw, pitch]) };
       });
     },
   };

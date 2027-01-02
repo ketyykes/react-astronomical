@@ -14,12 +14,15 @@ import type { Route } from "./+types/route";
 import { MarsLandingsAnswer } from "./components/mars-landings-answer";
 import { MarsLandingsFaq } from "./components/mars-landings-faq";
 import { MarsLandingsSources } from "./components/mars-landings-sources";
+import { WatchSunset } from "./components/watch-sunset";
+import { getSol } from "./watch-sunset/sol.server";
 
 const DEFAULT_SITE = "perseverance";
 
 export function loader({ params }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  return getLandingPage("mars", locale, new Date());
+  const now = new Date();
+  return { ...getLandingPage("mars", locale, now), sol: getSol(now) };
 }
 
 // 選取任務只改變查詢參數，資料都已經在手上，不必等伺服器
@@ -49,7 +52,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function MarsLandings({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("mars-landings");
   const [searchParams] = useSearchParams();
-  const { missions, sun, dataDate } = loaderData;
+  const { missions, sun, sol, dataDate } = loaderData;
   const requested = searchParams.get("site");
   const selected =
     missions.find(({ id }) => id === requested) ?? missions.find(({ id }) => id === DEFAULT_SITE)!;
@@ -70,6 +73,7 @@ export default function MarsLandings({ loaderData }: Route.ComponentProps) {
         </div>
         <MarsLandingsAnswer missions={missions} dataDate={dataDate} />
       </LandingExplorer>
+      <WatchSunset site={selected} missions={missions} sol={sol} />
       <LandingList
         title={t("list")}
         missions={missions}

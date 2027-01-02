@@ -1,5 +1,5 @@
-/** 這一刻的時間、地球與太陽在哪裡；播放中不逐一播報 */
-export function StandText({
+/** 從登陸地點看：這一刻的時間，以及天體在哪裡；播放中不逐一播報 */
+export function MomentText({
   text: { time, places },
   isPlaying = false,
 }: {

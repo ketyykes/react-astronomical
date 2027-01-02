@@ -9,9 +9,12 @@ void main() {
   gl_Position = vec4(vPosition, 0.0, 1.0);
 }`;
 
-/** 大氣的成分與兩張表的座標換算 */
-export const ATMOSPHERE = `
-const float PI = 3.14159265;
+// 所有大氣共用
+const COMMON = `
+const float PI = 3.14159265;`;
+
+/** 地球的大氣：半徑、成分與散射的方向。換成其他行星時要有同樣的名稱 */
+const EARTH_AIR = `
 const float GROUND = 6.360;
 const float TOP = 6.460;
 const vec3 RAYLEIGH = vec3(8.96, 13.56, 27.7);
@@ -19,6 +22,8 @@ const vec3 RAYLEIGH = vec3(8.96, 13.56, 27.7);
 const vec3 MIE = vec3(4.4, 5.0, 6.3);
 const vec3 MIE_ABSORPTION = vec3(0.8, 1.0, 1.3);
 const vec3 OZONE = vec3(2.5, 1.88, 0.19);
+// 地面反照率，以海面為主
+const vec3 ALBEDO = vec3(0.1);
 
 /** 某個高度（千公里）的散射與消光係數，每千公里 */
 void getMedium(float height, out vec3 rayleigh, out vec3 mie, out vec3 extinction) {
@@ -31,6 +36,15 @@ void getMedium(float height, out vec3 rayleigh, out vec3 mie, out vec3 extinctio
              + OZONE * max(0.0, 1.0 - abs(kilometers - 25.0) / 15.0);
 }
 
+/** 光線轉了一個角度（餘弦）之後，微粒往那個方向散射多少 */
+vec3 getDustPhase(float cosine) {
+  const float G = 0.8;
+  return vec3(3.0 / (8.0 * PI) * (1.0 - G * G) * (1.0 + cosine * cosine)
+            / ((2.0 + G * G) * pow(1.0 + G * G - 2.0 * G * cosine, 1.5)));
+}`;
+
+// 兩張表的座標換算
+const TABLES = `
 /** 由圓心距離 r 的一點出發，方向和天頂夾角的餘弦是 mu，到半徑 radius 的球面多遠；碰不到時為負 */
 float getDistance(float r, float mu, float radius, bool isNear) {
   float inside = radius * radius - r * r * (1.0 - mu * mu);
@@ -49,10 +63,13 @@ vec2 readTableUv(vec2 uv) {
   return vec2(side * abs(side), GROUND + uv.y * uv.y * (TOP - GROUND));
 }`;
 
+/** 某種大氣的成分與兩張表的座標換算 */
+export const getAtmosphere = (air = EARTH_AIR) => COMMON + air + TABLES;
+
 /** 由某個高度往某個方向，陽光穿過大氣後剩下多少 */
-export const TRANSMITTANCE_FRAGMENT = `#version 300 es
+export const getTransmittanceFragment = (air?: string) => `#version 300 es
 precision highp float;
-${ATMOSPHERE}
+${getAtmosphere(air)}
 in vec2 vPosition;
 out vec4 color;
 void main() {
@@ -74,9 +91,9 @@ void main() {
 }`;
 
 /** 光在大氣裡散射兩次以上的部分 */
-export const SCATTERING_FRAGMENT = `#version 300 es
+export const getScatteringFragment = (air?: string) => `#version 300 es
 precision highp float;
-${ATMOSPHERE}
+${getAtmosphere(air)}
 uniform sampler2D uTransmittance;
 in vec2 vPosition;
 out vec4 color;
@@ -109,8 +126,7 @@ void main() {
     }
     if (ground > 0.0) {
       vec3 up = (vec3(0.0, 0.0, r) + ray * ground) / GROUND;
-      // 地面反照率取 0.1，以海面為主
-      second += through * texture(uTransmittance, getTableUv(0.0, dot(up, sun))).rgb * max(0.0, dot(up, sun)) * 0.1 / PI;
+      second += through * texture(uTransmittance, getTableUv(0.0, dot(up, sun))).rgb * max(0.0, dot(up, sun)) * ALBEDO / PI;
     }
   }
   color = vec4(second / (SIDE * SIDE) / (1.0 - again / (SIDE * SIDE)), 1.0);
@@ -125,9 +141,9 @@ vec2 getSkyUv(vec3 ray, vec2 sunHeading) {
 }`;
 
 /** 太陽在某個高度時，整片天空的亮度（太陽照度為 1，乘上曝光） */
-export const SKY_FRAGMENT = `#version 300 es
+export const getSkyFragment = (air?: string) => `#version 300 es
 precision highp float;
-${ATMOSPHERE}
+${getAtmosphere(air)}
 uniform sampler2D uTransmittance, uScattering;
 // 太陽的仰角（弧度）；uGain 是曝光，先乘上才不會小到存不下
 uniform float uSun, uGain;
@@ -147,9 +163,7 @@ void main() {
   vec3 sun = vec3(cos(uSun), 0.0, sin(uSun));
   float cosine = dot(ray, sun);
   float rayleighPhase = 3.0 / (16.0 * PI) * (1.0 + cosine * cosine);
-  const float G = 0.8;
-  float miePhase = 3.0 / (8.0 * PI) * (1.0 - G * G) * (1.0 + cosine * cosine)
-                 / ((2.0 + G * G) * pow(1.0 + G * G - 2.0 * G * cosine, 1.5));
+  vec3 miePhase = getDustPhase(cosine);
 
   float r = GROUND + EYE;
   float total = getDistance(r, ray.z, TOP, false);
@@ -178,7 +192,7 @@ void main() {
 
 /** 太陽、雲與天空；朝某個方向看到的亮度用 getOpenSky 或 getClearSky（沒有雲）算，再由 getTone 換成螢幕的顏色 */
 export const SKY_LIGHT = `
-${ATMOSPHERE}
+${getAtmosphere()}
 ${SKY_TABLE}
 uniform sampler2D uSky, uTransmittance, uScattering;
 // uTime 讓雲飄動，uGain 是曝光，uPixel 是一個像素的角度（弧度）

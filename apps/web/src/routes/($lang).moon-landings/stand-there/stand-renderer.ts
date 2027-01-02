@@ -4,6 +4,7 @@ import type { LiveRenderer } from "@/hooks/use-live-canvas";
 import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
+import { getFocal, type StandCamera } from "@/lib/live-surface/camera";
 import { createShadowMap, drawShape, uploadMesh } from "@/lib/live-surface/ground-buffers";
 import { MOON_GROUND } from "@/lib/live-surface/moon-ground";
 import {
@@ -27,13 +28,7 @@ import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
 import { createSpacePainter } from "@/lib/webgl/space-painter";
 
-import {
-  getEarthGain,
-  getFocal,
-  getGroundLight,
-  type StandCamera,
-  type StandView,
-} from "./stand-scene";
+import { getEarthGain, getGroundLight, type StandView } from "./stand-scene";
 
 const DEGREE = Math.PI / 180;
 // 眼睛離地面多高（公尺）

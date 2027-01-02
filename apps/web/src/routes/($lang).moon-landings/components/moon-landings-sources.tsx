@@ -38,6 +38,13 @@ export function MoonLandingsSources({ dataDate }: { dataDate: string }) {
             components={{ engine: <SourceLink href="https://github.com/cosinekitty/astronomy" /> }}
           />
         </p>
+        <p>
+          <Trans
+            t={t}
+            i18nKey="sources.stars"
+            components={{ map: <SourceLink href="https://svs.gsfc.nasa.gov/4851/" /> }}
+          />
+        </p>
       </div>
     </ContentSection>
   );
