@@ -16,6 +16,7 @@ import { DilationCalculator } from "./components/dilation-calculator";
 import { DilationFaq } from "./components/dilation-faq";
 import { DilationMethod } from "./components/dilation-method";
 import { SatelliteClocks } from "./components/satellite-clocks";
+import { WindowView } from "./components/window-view";
 import { getDilationResult } from "./dilation-format";
 import { useDilationParams } from "./use-dilation-params";
 
@@ -80,6 +81,7 @@ export default function TimeDilation() {
         </div>
       </div>
       <DilationCalculator state={state} />
+      <WindowView trip={state.params.trip} beta={state.params.beta} />
       <AcceleratedTrips />
       <SatelliteClocks />
       <DilationFaq />

@@ -82,6 +82,29 @@ export default {
     scale:
       "The Schwarzschild radius is the radius of the horizon, and it grows with the black hole's mass. For a black hole with the mass of the Sun, it is about 3 km.",
   },
+  window: {
+    title: "What would you see out the window near light speed?",
+    answer:
+      "The stars crowd together straight ahead and that part of the sky turns blue and bright, while the sides and the view behind go almost black. At 90% of light speed, every star from the front half of the sky appears within 26° of straight ahead. At 99%, it is only 8°.",
+    still: "The view ahead on the way to Proxima Centauri at 90% of light speed.",
+    label: "The sky seen from the ship. Use the arrow keys to look around.",
+    speeds: "Speed",
+    rest: "At rest",
+    ahead: "Look ahead",
+    behind: "Look back",
+    // 分成三句，預留最長的高度
+    flying: "Flying {{destination}} at {{speed}} of light speed.",
+    resting: "At rest, before setting off.",
+    cone: "Every star from the front half of the sky is now within {{angle}} of straight ahead, and light from straight ahead has {{shift}} times its usual frequency.",
+    back: "Stars behind turn red and faint until they almost vanish. Light from straight behind has only {{shift}} times its usual frequency.",
+    backSlow:
+      "Stars behind look slightly redder and dimmer. Light from straight behind has only {{shift}} times its usual frequency.",
+    restingCone: "The stars are where you see them from Earth.",
+    degrees: "{{angle}}°",
+    underOne: "1°",
+    hint: "Drag to look around.",
+    note: "The stars and the Milky Way come from real star catalogs and are then transformed with special relativity: <aberration>aberration</aberration> crowds the stars forward, and the <doppler>Doppler effect</doppler> makes light ahead bluer and light behind redder. The view is always from near Earth, and faint stars that would brighten into view are not drawn. The Milky Way is brighter than it looks to the eye. At 99.9999% of light speed even the cosmic microwave background would turn into visible light, which is not drawn either.",
+  },
   accelerated: {
     title: "How far could you get in a lifetime by accelerating all the way?",
     answer:

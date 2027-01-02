@@ -111,7 +111,8 @@ test("sun_sky_still_plays_after_changing_the_date_first", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
   await chooseEffects(page, "on");
-  await page.goto(PATH);
+  // 程式載入完，按鈕才有作用
+  await page.goto(PATH, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "後一天" }).click();
   await expect(page).toHaveURL(/2027-01-03/);
   await getSky(page).scrollIntoViewIfNeeded();
