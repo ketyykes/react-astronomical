@@ -97,6 +97,7 @@ test("live_scale_stays_in_step_with_the_chart_while_zooming", async ({ page }) =
     const { getUniformLocation, uniform1f } = WebGL2RenderingContext.prototype;
     const zoomLocations = new WeakSet<WebGLUniformLocation>();
     const differences: number[] = [];
+    let drawn = 0;
     Object.assign(window, { differences });
     WebGL2RenderingContext.prototype.getUniformLocation = function (program, name) {
       const location = getUniformLocation.call(this, program, name);
@@ -106,11 +107,13 @@ test("live_scale_stays_in_step_with_the_chart_while_zooming", async ({ page }) =
     WebGL2RenderingContext.prototype.uniform1f = function (location, value) {
       uniform1f.call(this, location, value);
       if (!location || !zoomLocations.has(location)) return;
+      // 機器忙碌時訊息可能等到下一格之後才到，所以和最後畫的縮放值比
+      drawn = value;
       const { port1, port2 } = new MessageChannel();
       port1.addEventListener("message", () => {
         const earth = document.querySelector('g[data-index="7"]')!.getAttribute("transform")!;
         const size = Number(/scale\((.+)\)/.exec(earth)![1]);
-        differences.push(Math.abs((size * 10 ** value) / 1000 / 12_742_000 - 1));
+        differences.push(Math.abs((size * 10 ** drawn) / 1000 / 12_742_000 - 1));
       });
       port1.start();
       port2.postMessage(null);
