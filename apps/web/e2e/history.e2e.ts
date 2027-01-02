@@ -123,7 +123,8 @@ test("history_restores_open_months_and_prints_them_all", async ({ page }) => {
   // 換城市是新的一筆瀏覽紀錄，也要記得展開的月份
   const city = page.getByRole("combobox", { name: "今天以哪個城市為準" });
   await city.selectOption("los-angeles");
-  await expect(page).toHaveURL(/city=los-angeles/);
+  // 網址先變，內容隨後才換；等內容換好再點，才是訪客看到的情況
+  await expect(related).toHaveAttribute("href", /city=los-angeles/);
   await related.scrollIntoViewIfNeeded();
   await related.click();
   await expect(page).toHaveURL(/moon-landings/);
