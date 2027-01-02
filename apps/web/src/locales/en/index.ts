@@ -20,6 +20,7 @@ import iss from "./iss";
 import lab from "./lab";
 import landings from "./landings";
 import launches from "./launches";
+import lightPollution from "./light-pollution";
 import login from "./login";
 import lunar from "./lunar";
 import mars from "./mars";
@@ -75,6 +76,7 @@ export default {
   lab,
   landings,
   launches,
+  "light-pollution": lightPollution,
   login,
   mars,
   "mars-landings": marsLandings,

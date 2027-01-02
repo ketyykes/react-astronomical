@@ -7,10 +7,12 @@ import { resolveCity } from "@/lib/cities";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import resources from "@/locales";
 import "@/locales/texts/cities";
+import "@/locales/texts/light-pollution";
 import "@/locales/texts/sky";
 import "@/locales/texts/stargazing";
 
 import type { Route } from "./+types/route";
+import { LightPollution } from "./components/light-pollution";
 import { NightList } from "./components/night-list";
 import { RatingRules } from "./components/rating-rules";
 import { StargazingAnswer } from "./components/stargazing-answer";
@@ -63,6 +65,7 @@ export default function Stargazing({
         <StargazingAnswer nights={nights} updatedAt={updatedAt} city={city} />
       </div>
       <NightList nights={nights} hasForecast={updatedAt !== null} city={city} />
+      <LightPollution />
       <RatingRules />
       <StargazingFaq />
       <StargazingSources />

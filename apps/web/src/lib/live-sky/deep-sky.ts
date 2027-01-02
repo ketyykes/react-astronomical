@@ -64,7 +64,7 @@ const STAR_VERTEX = `#version 300 es
 // 赤經、赤緯（弧度）、視星等、色指數
 layout(location = 0) in vec4 aStar;
 ${CAMERA}
-uniform float uScale;
+uniform float uScale, uFaintest;
 out vec3 vColor;
 out float vAlpha;
 
@@ -82,6 +82,8 @@ void main() {
   gl_PointSize = uScale * (2.4 + 3.6 * pow(flux, 0.36));
   // 最亮的星也不能像一顆沒有名稱的行星
   vAlpha = clamp(pow(flux, 0.33) * 1.5, 0.0, 0.85);
+  // 接近極限的星慢慢變淡，改變極限時才不會突然出現
+  vAlpha *= 1.0 - smoothstep(uFaintest - 0.8, uFaintest + 0.1, aStar.z);
   vColor = getColor(aStar.w);
 }`;
 
@@ -106,6 +108,8 @@ export interface DeepSkyView {
   ratio: number;
   // 銀河的亮度，1 是太陽系頁的亮度
   glow: number;
+  // 最暗看得到幾等星；不指定時全部都畫
+  faintest?: number;
 }
 
 /** 太空頁面的背景：真實的恆星與銀河。先等 programs 編譯完再呼叫 setUp */
@@ -126,7 +130,7 @@ export function createDeepSky(
         program,
         ...getUniforms(gl, program, ["uAxes", "uCenter", "uUnit", "uFocal"]),
       }));
-      const { uScale } = getUniforms(gl, starProgram, ["uScale"]);
+      const { uScale, uFaintest } = getUniforms(gl, starProgram, ["uScale", "uFaintest"]);
       const { uGlow } = getUniforms(gl, backdropProgram, ["uGlow"]);
       const texture = createSurfaceTexture(gl, milkyWay, gl.REPEAT);
       const image = gl.createTexture();
@@ -147,7 +151,7 @@ export function createDeepSky(
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
-      return ({ axes, center, unit, focal, ratio, glow }: DeepSkyView) => {
+      return ({ axes, center, unit, focal, ratio, glow, faintest = 99 }: DeepSkyView) => {
         for (const { program, uAxes, uCenter, uUnit, uFocal } of cameras) {
           gl.useProgram(program);
           gl.uniformMatrix3fv(uAxes, false, axes);
@@ -193,6 +197,7 @@ export function createDeepSky(
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.useProgram(starProgram);
         gl.uniform1f(uScale, ratio);
+        gl.uniform1f(uFaintest, faintest);
         gl.bindVertexArray(starArray);
         gl.drawArrays(gl.POINTS, 0, stars.length / 4);
       };

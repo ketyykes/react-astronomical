@@ -1,3 +1,6 @@
+// 由 NASA 科學視覺化工作室 Deep Star Maps 2020 的 milkyway_2020_4k.exr 轉成 sRGB、縮成 3072 像素寬，
+// 很暗的地方稍微模糊，去掉雜訊；https://svs.gsfc.nasa.gov/4851/
+import milkyWayUrl from "@/assets/sky/milky-way-large.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadMilkyWay, loadStars } from "@/lib/live-sky/sky-assets";
@@ -6,9 +9,6 @@ import type { ViewDirection } from "@/lib/live-sky/view-direction";
 import type { GeoPoint } from "@/lib/webgl/globe-view";
 import { waitForPrograms } from "@/lib/webgl/program";
 
-// 由 NASA 科學視覺化工作室 Deep Star Maps 2020 的 milkyway_2020_4k.exr 轉成 sRGB、縮成 3072 像素寬，
-// 很暗的地方稍微模糊，去掉雜訊；https://svs.gsfc.nasa.gov/4851/
-import milkyWayUrl from "./milky-way-large.webp";
 import { FOCAL } from "./milky-way-scene";
 
 // 肉眼看沒有這麼亮，圖說有寫
