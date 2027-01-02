@@ -52,6 +52,19 @@ export default {
     direction: "在{{direction}}方、仰角約 {{altitude}} 度",
     overhead: "幾乎在頭頂，仰角約 {{altitude}} 度",
   },
+  lineup: {
+    title: "用同一支望遠鏡看",
+    answer:
+      "{{date}}，從地球看過去最大的行星是{{largest}}，直徑 {{largestSize}}；最小的是{{smallest}}，只有 {{smallestSize}}。滿月的直徑大約是{{largest}}的 {{ratio}} 倍，所以行星要用望遠鏡才看得出是圓的。",
+    size: "{{value}} 角秒",
+    still: "七顆行星與月球邊緣都照看起來的大小，用同一個比例畫。",
+    start: "回到那一天",
+    peak: "{{planet}}最大",
+    play: "播放",
+    pause: "暫停",
+    slider: "接下來一年的日期",
+    note: "大小、盈虧與土星環的傾斜都依當天計算，上方是天球的北方。行星實際上分散在天空各處，這裡為了比較才排在一起，亮度也調成相近；自轉的速度與正對我們的那一面是示意。下方是月球的南緣（南方朝上），影像來自 NASA 月球勘測軌道飛行器（LRO）。1 角秒是 1 度的 3600 分之一。",
+  },
   answer: {
     visible_one: "{{date}}這一晚，{{city}}的天空有 {{count}} 顆肉眼可見的行星：{{groups}}。",
     visible_other: "{{date}}這一晚，{{city}}的天空有 {{count}} 顆肉眼可見的行星：{{groups}}。",
@@ -252,6 +265,8 @@ export default {
       "「在天上」是指仰角至少 10 度，而且天色夠暗：肉眼行星以太陽低於地平線 6 度為準，天王星和海王星以低於 18 度（天色全暗）為準。整晚在天上不到 5 分鐘的行星當作看不到。亮度是視星等，數字越小越亮。相合只列五顆肉眼行星之間小於 5 度的。",
     weather:
       "開頭的結論和每顆行星的雲量，依<met>挪威氣象局（MET Norway）</met>的雲量預報整理，以 <license>CC BY 4.0</license> 授權；判斷標準寫在<stargazing>觀星天氣</stargazing>頁。",
+    surfaces:
+      "立體畫面的行星表面取自 <textures>Solar System Scope</textures>（<license>CC BY 4.0</license>，依 NASA 的影像製作，本站縮小使用），火星取自<mars>美國地質調查局的維京號影像</mars>。",
     limits: "在天上的時段沒有算進雲量，預報也可能不準。這裡沒有考慮光害、霧霾、地形與大樓遮擋。",
   },
 };

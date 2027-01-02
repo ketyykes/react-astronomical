@@ -25,7 +25,7 @@ interface PlaybackOptions {
 export function usePlayback({ start, end, opening, openingEnd, getRate }: PlaybackOptions) {
   const [{ value, motion }, setState] = useState<{ value: number; motion: Motion | null }>({
     value: opening,
-    motion: { from: opening, to: openingEnd, elapsed: null },
+    motion: openingEnd === opening ? null : { from: opening, to: openingEnd, elapsed: null },
   });
 
   return {

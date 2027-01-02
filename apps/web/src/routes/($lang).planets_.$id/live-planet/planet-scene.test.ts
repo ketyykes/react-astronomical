@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
 
-import { getPlanetAxes, getSunDirection, turnVector, type Vector3 } from "./planet-scene";
+import { getPlanetAxes, type Vector3 } from "@/lib/webgl/planet-axes";
+
+import { getSunDirection, turnVector } from "./planet-scene";
 
 const dot = (a: Vector3, b: Vector3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 

@@ -55,9 +55,10 @@ export interface TelescopeView {
   facingLongitude: number;
 }
 
-const BODIES: Record<TelescopePlanet, { body: Body; radiusKm: number }> = {
+const BODIES: Record<TelescopePlanet | "mars", { body: Body; radiusKm: number }> = {
   mercury: { body: Body.Mercury, radiusKm: 2440.5 },
   venus: { body: Body.Venus, radiusKm: 6051.8 },
+  mars: { body: Body.Mars, radiusKm: 3396.2 },
   jupiter: { body: Body.Jupiter, radiusKm: 71_492 },
   saturn: { body: Body.Saturn, radiusKm: 60_268 },
   uranus: { body: Body.Uranus, radiusKm: 25_559 },
@@ -161,7 +162,11 @@ function getFacingLongitude(toward: Vector3, pole: Vector3, spin: number): numbe
 }
 
 /** 那個時刻從城市看，行星在望遠鏡裡的大小、盈虧與方向 */
-export function getTelescopeView(planet: TelescopePlanet, date: Date, city: City): TelescopeView {
+export function getTelescopeView(
+  planet: TelescopePlanet | "mars",
+  date: Date,
+  city: City,
+): TelescopeView {
   const { body, radiusKm } = BODIES[planet];
   const { direction, departure, distanceKm, lightSeconds } = getLightPath(body, date);
   const { mag, phase_fraction } = Illumination(body, date);

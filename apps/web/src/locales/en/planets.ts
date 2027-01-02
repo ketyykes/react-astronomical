@@ -52,6 +52,20 @@ export default {
     direction: "in the {{direction}}, about {{altitude}}° up",
     overhead: "almost overhead, about {{altitude}}° up",
   },
+  lineup: {
+    title: "Through the same telescope",
+    answer:
+      "On {{date}}, the planet that looks largest from Earth is {{largest}}, {{largestSize}} across. The smallest is {{smallest}}, only {{smallestSize}}. The full Moon is about {{ratio}} times as wide as {{largest}}, which is why it takes a telescope to see that planets are round.",
+    size: "{{value}}″",
+    still:
+      "All seven planets and the Moon's edge are drawn at the same scale, as they look from Earth.",
+    start: "Back to that day",
+    peak: "{{planet}} at its largest",
+    play: "Play",
+    pause: "Pause",
+    slider: "Date over the next year",
+    note: "Sizes, phases and the tilt of Saturn's rings are calculated for each day, with celestial north up. The planets are really spread across the sky; they are lined up here to compare them, and their brightness is evened out. The speed of rotation and the side facing us are illustrative. Below them is the Moon's southern edge, shown with south up, from NASA's Lunar Reconnaissance Orbiter (LRO). One arcsecond (″) is 1/3600 of a degree.",
+  },
   answer: {
     visible_one:
       "On the night of {{date}}, {{count}} naked-eye planet is up over {{city}}: {{groups}}.",
@@ -263,6 +277,8 @@ export default {
       "“Up” means at least 10° above the horizon in a dark enough sky: the Sun 6° below the horizon for the naked-eye planets, and 18° below (full darkness) for Uranus and Neptune. A planet that is up for less than 5 minutes that night counts as not visible. For magnitude, lower numbers are brighter. Only conjunctions closer than 5° between the five naked-eye planets are listed.",
     weather:
       "The conclusion at the top and the cloud cover for each planet are based on the forecast from <met>MET Norway</met>, licensed under <license>CC BY 4.0</license>. The <stargazing>stargazing forecast</stargazing> explains how nights are rated.",
+    surfaces:
+      "The planet surfaces in the 3D view are from <textures>Solar System Scope</textures> (<license>CC BY 4.0</license>, based on NASA imagery, scaled down for this site). Mars is from the <mars>US Geological Survey's Viking mosaic</mars>.",
     limits:
       "The times a planet is up do not include clouds, and forecasts can be wrong. Light pollution, haze, terrain and buildings are not taken into account.",
   },

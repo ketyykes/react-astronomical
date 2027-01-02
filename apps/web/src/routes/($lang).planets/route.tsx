@@ -22,7 +22,7 @@ import {
 } from "@/lib/astronomy/tonight-outlook.server";
 import { getAfternoon } from "@/lib/astronomy/tonight.server";
 import { FIRST_DATE, isSelectableDate, LAST_DATE } from "@/lib/calendar-date";
-import { resolveCity } from "@/lib/cities";
+import { type City, resolveCity } from "@/lib/cities";
 import { formatDate, formatFullDate } from "@/lib/format-time";
 import { buildBreadcrumbs, buildMeta, getOrigin } from "@/lib/seo";
 import { getForecast, QUICK_WAIT_MS } from "@/lib/weather.server";
@@ -43,12 +43,17 @@ import { PlanetSeasons } from "./components/planet-seasons";
 import { PlanetSources } from "./components/planet-sources";
 import { PlanetsAnswer } from "./components/planets-answer";
 import { Retrogrades } from "./components/retrogrades";
+import { PlanetLineup } from "./lineup/planet-lineup";
+import { getPlanetLooks } from "./lineup/planet-looks.server";
 
 // 水星一年逆行三、四次，列出約一年
 const MERCURY_RETROGRADES = 4;
 const PARADE_COUNT = 4;
 const LINK_CLASS =
   "inline-flex min-h-11 items-center underline decoration-input underline-offset-4 outline-ring hover:decoration-current focus-visible:outline-2";
+
+/** 由那天日落起一年，行星從望遠鏡看過去的樣子 */
+const getLineup = (start: Date, city: City) => ({ start, looks: getPlanetLooks(start, city) });
 
 export async function loader({ url }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
@@ -73,6 +78,7 @@ export async function loader({ url }: Route.LoaderArgs) {
       parades: getPlanetParades(now, city, PARADE_COUNT),
       seasons: getPlanetSeasons(tonight, city),
       nextSeasons: getNextSeasons(night, date, city),
+      lineup: getLineup(night.sunset ?? getAfternoon(date, city), city),
     };
   }
 
@@ -98,6 +104,7 @@ export async function loader({ url }: Route.LoaderArgs) {
     parades: getPlanetParades(now, city, PARADE_COUNT),
     seasons: getPlanetSeasons(tonight, city),
     nextSeasons: getNextSeasons(night, date, city),
+    lineup: getLineup(night.sunset ?? now, city),
   };
 }
 
@@ -137,6 +144,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
     parades,
     seasons,
     nextSeasons,
+    lineup,
   } = loaderData;
   const getCityPath = useCityPath();
   const [selected, setDate] = useDateParam(date, tonight);
@@ -196,6 +204,7 @@ export default function Planets({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </div>
+      <PlanetLineup key={`${date} ${city.id}`} {...lineup} timeZone={city.timeZone} />
       <NightTimeline night={night} now={now} city={city} />
       <PlanetList
         planets={planets}

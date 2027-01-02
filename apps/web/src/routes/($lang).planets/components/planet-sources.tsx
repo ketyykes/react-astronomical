@@ -38,6 +38,19 @@ export function PlanetSources() {
             }}
           />
         </p>
+        <p>
+          <Trans
+            t={t}
+            i18nKey="sources.surfaces"
+            components={{
+              textures: <SourceLink href="https://www.solarsystemscope.com/textures/" />,
+              license: <SourceLink href="https://creativecommons.org/licenses/by/4.0/" />,
+              mars: (
+                <SourceLink href="https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m" />
+              ),
+            }}
+          />
+        </p>
         <p>{t("sources.limits")}</p>
       </div>
     </ContentSection>

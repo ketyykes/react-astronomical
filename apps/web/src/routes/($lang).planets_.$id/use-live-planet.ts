@@ -2,9 +2,10 @@ import { type RefObject, useRef, useState } from "react";
 
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import type { TelescopePlanet } from "@/lib/astronomy/telescope-view.server";
+import { getPlanetAxes } from "@/lib/webgl/planet-axes";
 
 import type { PlanetRenderer } from "./live-planet/planet-renderer";
-import { getPlanetAxes, getSunDirection, type Turn, turnVector } from "./live-planet/planet-scene";
+import { getSunDirection, type Turn, turnVector } from "./live-planet/planet-scene";
 import type { Figure } from "./planet-details.server";
 
 /** 天王星與海王星幾乎是單一顏色，維持尋星圖 */
