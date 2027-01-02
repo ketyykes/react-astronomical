@@ -21,6 +21,19 @@ export default {
     neptune: "Neptune",
     pluto: "Pluto",
   },
+  there: {
+    title: "Stand there and jump",
+    answer:
+      "With the push that lifts you 30 cm on Earth, you would rise {{moon}} m on the Moon and land after {{moonTime}} seconds. On Jupiter you would rise only {{jupiter}} m and land after {{jupiterTime}} seconds.",
+    still:
+      "At the top of a jump on the Moon, the person under Earth's gravity has long since landed.",
+    gravity: "{{world}} gravity",
+    result: "{{world}}: {{height}} m up",
+    landing: "Lands after {{time}} seconds",
+    again: "Jump again",
+    choose: "Choose a world",
+    note: "Both people are 170 cm tall and push off together with the same force. The heights, the timing, and the sizes of Earth and Charon are calculated. The ground, the sky colors and the positions in the sky are illustrative, and nobody is wearing a spacesuit. Jupiter, Saturn, Uranus and Neptune have no ground, so the platform is imaginary, and Saturn's rings are drawn as seen from its middle latitudes.",
+  },
   jump: {
     title: "Everyone jumps at once",
     note: "Everyone pushes off as hard as it takes to jump 30 cm (12 in) on Earth. The animation runs in real time.",

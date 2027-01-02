@@ -28,7 +28,8 @@ function readHeights(page: Page) {
     return Object.fromEntries(
       jumpers.map((jumper) => [
         jumper.dataset.testid!.replace("jumper-", ""),
-        ground - jumper.getBoundingClientRect().bottom,
+        // 頁面上方的高度不同時，瀏覽器回報的位置會差極小的一點
+        Math.round((ground - jumper.getBoundingClientRect().bottom) * 100) / 100,
       ]),
     );
   });

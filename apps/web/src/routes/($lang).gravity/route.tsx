@@ -11,6 +11,7 @@ import type { Route } from "./+types/route";
 import { GravityFaq } from "./components/gravity-faq";
 import { GravityMethod } from "./components/gravity-method";
 import { JumpContest } from "./components/jump-contest";
+import { JumpThere } from "./components/jump-there";
 import { WeightCalculator } from "./components/weight-calculator";
 
 export function meta({ params, matches }: Route.MetaArgs) {
@@ -53,6 +54,7 @@ export default function Gravity() {
           </div>
         </div>
       </div>
+      <JumpThere />
       <JumpContest />
       <WeightCalculator />
       <GravityFaq />

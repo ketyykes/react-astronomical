@@ -9,7 +9,7 @@ void main() {
   vSpot = position / uUnit;
 }`;
 
-const NOISE = `
+export const NOISE = `
 float hash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
   p += dot(p, p.yxz + 33.33);
@@ -79,10 +79,11 @@ layout(location = 0) in vec3 aSpot;
 layout(location = 1) in vec3 aNormal;
 uniform mat3 uAxes, uShadowAxes;
 uniform vec2 uUnit;
-uniform float uFocal, uEye, uReach;
+uniform vec3 uEye;
+uniform float uFocal, uReach;
 out vec3 vSpot, vNormal, vShadow;
 void main() {
-  vec3 seen = (aSpot - vec3(0.0, 0.0, uEye)) * uAxes;
+  vec3 seen = (aSpot - uEye) * uAxes;
   float depth = -seen.z;
   // 由 0.3 公尺到 40 公里
   gl_Position = vec4(seen.xy * uFocal * uUnit, depth - 0.6, depth);
@@ -104,14 +105,31 @@ export const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float;
 void main() {}`;
 
+/** 太陽照得到多少；需要 NOISE、vShadow、uShadow 與 uRadius */
+export const SHADE = `
+float getShade() {
+  if (max(abs(vShadow.x), abs(vShadow.y)) > 0.98) return 1.0;
+  // 恆星看起來愈大，影子的邊緣愈模糊
+  float blur = clamp(uRadius * 0.10, 0.0006, 0.02);
+  float sum = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float angle = float(i) * 2.399963 + hash(vec3(gl_FragCoord.xy, 1.0)) * 6.2832;
+    vec2 off = vec2(cos(angle), sin(angle)) * sqrt((float(i) + 0.5) / 12.0) * blur;
+    sum += texture(uShadow, vec3(vShadow.xy + off, -vShadow.z) * 0.5 + 0.5 - vec3(0.0, 0.0, 0.0006 + blur * 0.25));
+  }
+  return sum / 12.0;
+}`;
+
 export const GROUND_FRAGMENT = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
 in vec3 vSpot, vNormal, vShadow;
-uniform vec3 uSun, uColor;
+uniform vec3 uEye, uSun, uColor;
+// 岩石最暗與最亮的顏色、天空照在地面上的光，以及遠處融進的天空顏色
+uniform vec3 uDark, uLight, uAmbient, uHorizon;
 uniform sampler2DShadow uShadow;
-// 眼睛的高度、恆星的半徑（弧度）、曝光與畫面整體的亮度
-uniform float uEye, uRadius, uExposure, uLevel;
+// 恆星的半徑（弧度）、曝光、畫面整體的亮度，以及每公尺有多少霧
+uniform float uRadius, uExposure, uLevel, uHaze;
 // 0 熔岩、1 岩石、2 冰
 uniform int uKind;
 out vec4 color;
@@ -134,23 +152,12 @@ float getCrack(vec2 p, float width) {
   return 1.0 - smoothstep(0.0, width, abs(value - 0.5));
 }
 
-float getShade(float facing) {
-  if (max(abs(vShadow.x), abs(vShadow.y)) > 0.98) return 1.0;
-  // 恆星看起來愈大，影子的邊緣愈模糊
-  float blur = clamp(uRadius * 0.10, 0.0006, 0.02);
-  float sum = 0.0;
-  for (int i = 0; i < 12; i++) {
-    float angle = float(i) * 2.399963 + hash(vec3(gl_FragCoord.xy, 1.0)) * 6.2832;
-    vec2 off = vec2(cos(angle), sin(angle)) * sqrt((float(i) + 0.5) / 12.0) * blur;
-    sum += texture(uShadow, vec3(vShadow.xy + off, -vShadow.z) * 0.5 + 0.5 - vec3(0.0, 0.0, 0.0006 + blur * 0.25));
-  }
-  return sum / 12.0;
-}
+${SHADE}
 
 void main() {
   vec3 normal = normalize(vNormal);
-  vec3 toward = normalize(vec3(0.0, 0.0, uEye) - vSpot);
-  float away = length(vSpot);
+  vec3 toward = normalize(uEye - vSpot);
+  float away = distance(vSpot, uEye);
   float pixel = max(length(dFdx(vSpot)), length(dFdy(vSpot)));
   float reach = max(0.004, pixel * 0.7);
   float grain = getGrain(vSpot, pixel);
@@ -180,14 +187,15 @@ void main() {
     albedo = mix(albedo, vec3(0.34, 0.30, 0.28), crack * 0.7);
     gloss = 0.55 * (1.0 - crack);
   } else {
-    albedo = mix(vec3(0.20, 0.145, 0.11), vec3(0.40, 0.31, 0.24), clamp(broad + grain * 1.5, 0.0, 1.0));
+    albedo = mix(uDark, uLight, clamp(broad + grain * 1.5, 0.0, 1.0));
   }
-  float shade = getShade(dot(normal, uSun));
+  float shade = getShade();
   float lit = max(0.0, dot(rough, uSun)) * smoothstep(-0.05, 0.12, dot(normal, uSun)) * shade;
   vec3 halfway = normalize(uSun + toward);
   float shine = pow(max(0.0, dot(rough, halfway)), 90.0) * gloss * shade;
   // 沒有大氣散射，陰影裡只有旁邊地面反射的光
   vec3 bounce = uColor * (0.030 + 0.045 * max(0.0, -dot(normal.xy, uSun.xy)) );
-  vec3 light = albedo * (uColor * lit * 2.6 + bounce) + uColor * shine * 1.6 + emit;
-  color = vec4(pow(1.0 - exp(-light * uExposure * 1.7), vec3(1.0 / 2.2)) * uLevel, 1.0);
+  vec3 light = albedo * (uColor * lit * 2.6 + bounce + uAmbient) + uColor * shine * 1.6 + emit;
+  vec3 seen = pow(1.0 - exp(-light * uExposure * 1.7), vec3(1.0 / 2.2));
+  color = vec4(mix(uHorizon, seen, exp(-away * uHaze)) * uLevel, 1.0);
 }`;

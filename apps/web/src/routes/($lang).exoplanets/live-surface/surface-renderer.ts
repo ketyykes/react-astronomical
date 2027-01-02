@@ -1,22 +1,13 @@
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
-import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
-
-import { createCloudSea } from "./cloud-sea";
+import { createCloudSea } from "@/lib/live-surface/cloud-sea";
 import {
-  getAxes,
-  getCloudColor,
-  getDirection,
-  getExposure,
-  getFocal,
-  getStarColor,
-  getStarLook,
-  type Look,
-  SUN_RADIUS,
-  type SurfaceKind,
-  type Vector,
-} from "./surface-scene";
+  createShadowMap,
+  drawShape,
+  type Shape,
+  uploadMesh,
+} from "@/lib/live-surface/ground-buffers";
 import {
   GROUND_FRAGMENT,
   GROUND_VERTEX,
@@ -24,14 +15,40 @@ import {
   SHADOW_VERTEX,
   STAR_FRAGMENT,
   STAR_VERTEX,
-} from "./surface-shaders";
-import { createRocks, createTerrain, type Mesh, ROCK_REACH, TERRAIN_STRIDE } from "./terrain";
+} from "@/lib/live-surface/surface-shaders";
+import { createRocks, createTerrain, type Ground } from "@/lib/live-surface/terrain";
+import {
+  getAxes,
+  getDirection,
+  getShadowAxes,
+  type Look,
+  SUN_RADIUS,
+  type Vector,
+} from "@/lib/live-surface/view";
+import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
+
+import {
+  getCloudColor,
+  getStarColor,
+  getExposure,
+  getFocal,
+  getStarLook,
+  type SurfaceKind,
+} from "./surface-scene";
 
 const DEGREE = Math.PI / 180;
-const SHADOW_SIZE = 2048;
 const KINDS: SurfaceKind[] = ["lava", "rock", "ice"];
 // 眼睛離地面多高（公尺）
 const EYE_HEIGHT = 1.7;
+// 石頭散布在這個距離以內（公尺）；陰影也只算到這裡
+const REACH = 46;
+const STONES = { rocks: 560, reach: REACH };
+// 冰原平坦，熔岩台地粗糙
+const GROUNDS: Record<Exclude<SurfaceKind, "cloud" | "none">, Ground> = {
+  lava: { ...STONES, rough: 0.9, mountain: 1300 },
+  rock: { ...STONES, rough: 0.7, mountain: 2300 },
+  ice: { ...STONES, rough: 0.4, mountain: 1500 },
+};
 
 export interface SurfaceView {
   look: Look;
@@ -80,43 +97,13 @@ export async function createSurfaceRenderer(
     ...getUniforms(gl, program, [
       ...(["uAxes", "uUnit", "uFocal", "uSun", "uColor", "uRadius", "uLevel"] as const),
       ...(["uShadowAxes", "uEye", "uReach", "uShadow", "uExposure", "uKind"] as const),
+      ...(["uDark", "uLight"] as const),
     ]),
   }));
   const emptyArray = gl.createVertexArray();
 
-  const shadowMap = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, shadowMap);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) {
-    gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR);
-  }
-  for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) {
-    gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE);
-  }
-  gl.activeTexture(gl.TEXTURE0);
-  const shadowBuffer = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
-  gl.drawBuffers([gl.NONE]);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const drawShadow = createShadowMap(gl, 1);
 
-  const upload = ({ vertices, indices }: Mesh) => {
-    const array = gl.createVertexArray();
-    gl.bindVertexArray(array);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-    for (const index of [0, 1]) {
-      gl.enableVertexAttribArray(index);
-      gl.vertexAttribPointer(index, 3, gl.FLOAT, false, TERRAIN_STRIDE * 4, index * 12);
-    }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
-    return { array, count: indices.length };
-  };
-  type Shape = ReturnType<typeof upload>;
   // 第一次用到某種地面時才計算，之後換回來不必重算
   const shapes = new Map<SurfaceKind, Shape[]>();
   const building = new Set<SurfaceKind>();
@@ -128,21 +115,13 @@ export async function createSurfaceRenderer(
     }
     if (kind === "none" || building.has(kind)) return;
     building.add(kind);
-    shapes.set(kind, [upload(await createTerrain(kind)), upload(await createRocks(kind))]);
+    const ground = GROUNDS[kind];
+    shapes.set(kind, [
+      uploadMesh(gl, await createTerrain(ground)),
+      uploadMesh(gl, await createRocks(ground)),
+    ]);
   };
   await build(firstKind);
-
-  const drawShape = ({ array, count }: Shape) => {
-    gl.bindVertexArray(array);
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
-  };
-
-  /** 從恆星的方向看地面：右方、上方與朝向恆星的方向 */
-  const getShadowAxes = (azimuth: number, altitude: number) => {
-    const [x, y, z] = getDirection({ azimuth, altitude });
-    const flat = Math.hypot(x, y);
-    return [y / flat, -x / flat, 0, (-x * z) / flat, (-y * z) / flat, flat, x, y, z];
-  };
 
   let maxPixelRatio = 2;
   let drawn = "";
@@ -175,23 +154,19 @@ export async function createSurfaceRenderer(
       const tint = color.map((value) => 0.3 + 0.7 * value) as Vector;
       const radius = SUN_RADIUS * DEGREE * (starSize ?? 1);
       const exposure = starSize === null ? 0.3 : getExposure(starlight);
-      const shadowAxes = getShadowAxes(starLook.azimuth, starLook.altitude);
+      const shadowAxes = getShadowAxes(starLook);
       // 雲海與不知道大小的行星沒有地面的形狀
       const parts = shapes.get(kind) ?? [];
 
       const shadowKey = [kind, starLook.azimuth, starLook.altitude].join();
       if (parts.length > 0 && shadowKey !== shaded) {
         shaded = shadowKey;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
-        gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
-        gl.enable(gl.DEPTH_TEST);
-        gl.disable(gl.BLEND);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-        gl.useProgram(shadow.program);
-        gl.uniformMatrix3fv(shadow.uShadowAxes, false, shadowAxes);
-        gl.uniform1f(shadow.uReach, ROCK_REACH);
-        drawShape(parts[1]);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        drawShadow(() => {
+          gl.useProgram(shadow.program);
+          gl.uniformMatrix3fv(shadow.uShadowAxes, false, shadowAxes);
+          gl.uniform1f(shadow.uReach, REACH);
+          drawShape(gl, parts[1]);
+        });
       }
 
       const axes = getAxes(look);
@@ -232,10 +207,12 @@ export async function createSurfaceRenderer(
       gl.uniformMatrix3fv(ground.uShadowAxes, false, shadowAxes);
       gl.uniform2fv(ground.uUnit, unit);
       gl.uniform1f(ground.uFocal, focal);
-      gl.uniform1f(ground.uEye, EYE_HEIGHT);
-      gl.uniform1f(ground.uReach, ROCK_REACH);
+      gl.uniform3f(ground.uEye, 0, 0, EYE_HEIGHT);
+      gl.uniform1f(ground.uReach, REACH);
       gl.uniform3fv(ground.uSun, sun);
       gl.uniform3fv(ground.uColor, tint);
+      gl.uniform3f(ground.uDark, 0.2, 0.145, 0.11);
+      gl.uniform3f(ground.uLight, 0.4, 0.31, 0.24);
       gl.uniform1i(ground.uShadow, 1);
       gl.uniform1f(ground.uRadius, radius);
       gl.uniform1f(ground.uExposure, exposure);
@@ -243,7 +220,7 @@ export async function createSurfaceRenderer(
       gl.uniform1i(ground.uKind, KINDS.indexOf(kind));
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
-      for (const part of parts) drawShape(part);
+      for (const part of parts) drawShape(gl, part);
       gl.bindVertexArray(null);
     },
     setMaxPixelRatio(value) {

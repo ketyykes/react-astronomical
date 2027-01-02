@@ -1,10 +1,23 @@
 import { createRandom } from "@/lib/random";
 import { fractal, noise } from "@/lib/webgl/noise";
 
-import type { SurfaceKind } from "./surface-scene";
-
-/** 有地面的；氣態行星與不知道大小的沒有 */
-export type GroundKind = Exclude<SurfaceKind, "cloud" | "none">;
+/** 地面的形狀 */
+export interface Ground {
+  // 近處的起伏有多大
+  rough: number;
+  // 遠處的山最高幾公尺；圓的山像月球，尖的像地球
+  mountain: number;
+  isRound?: boolean;
+  // 有沒有大大小小的隕石坑
+  hasCraters?: boolean;
+  // 石頭有幾顆，散布在多遠以內（公尺）
+  rocks: number;
+  reach: number;
+  // 中央這麼多公尺以內是平的，讓人站
+  flat?: number;
+  // 鏡頭的位置，旁邊不放石頭
+  eye?: [x: number, y: number];
+}
 
 /** 每個頂點的數字：位置 3（公尺）、法線 3 */
 export const TERRAIN_STRIDE = 6;
@@ -12,9 +25,8 @@ const SECTORS = 320;
 const RINGS = 150;
 const NEAREST = 0.5;
 const FARTHEST = 26_000;
-const ROCKS = 560;
-// 石頭散布在這個距離以內（公尺）；陰影也只算到這裡
-export const ROCK_REACH = 46;
+// 鏡頭這麼多公尺以內不放石頭
+const EYE_CLEARANCE = 5;
 
 export interface Mesh {
   vertices: Float32Array;
@@ -42,26 +54,50 @@ function getRidge(x: number, y: number, octaves: number): number {
   return sum;
 }
 
+/** 隕石坑：每一格裡有一個，大小與位置不同，中央凹、邊緣隆起 */
+function getCrater(x: number, y: number, size: number): number {
+  const [column, row] = [Math.floor(x / size), Math.floor(y / size)];
+  const pick = (layer: number) => noise(column * 7.3 + 0.5, row * 5.9 + 0.5, layer + size);
+  const radius = size * (0.12 + 0.22 * pick(1.5));
+  const space = size - 3 * radius;
+  const away = Math.hypot(
+    x - column * size - 1.5 * radius - space * pick(2.5),
+    y - row * size - 1.5 * radius - space * pick(3.5),
+  );
+  const ratio = away / radius;
+  if (ratio > 1.5) return 0;
+  const rim = (1 - smoothStep(1, 1.5, ratio)) * 0.07;
+  return radius * (ratio < 1 ? 0.3 * ratio ** 2 - 0.23 : rim);
+}
+
 /** 地面的高度（公尺）；人站的地方是 0，遠處有山 */
-function getGroundHeight(kind: GroundKind): HeightFunction {
-  // 冰原平坦，熔岩台地粗糙
-  const [rough, mountain] = {
-    lava: [0.9, 1300],
-    rock: [0.7, 2300],
-    ice: [0.4, 1500],
-  }[kind];
+function getGroundHeight({ rough, mountain, isRound, hasCraters, flat }: Ground): HeightFunction {
   return (x, y) => {
     const away = Math.hypot(x, y);
     // 影響是 0 的起伏不必計算：小起伏只在近處看得到，山只在遠處
     const layers: [weight: number, getLayer: () => number][] = [
       [1 - smoothStep(900, 2500, away), () => fractal(x / 9, y / 9, 2.3, 5) * rough],
       [smoothStep(12, 220, away), () => fractal(x / 130, y / 130, 7.7, 3) * 14 * rough],
-      [smoothStep(700, 9000, away), () => getRidge(x / 5200, y / 5200, 6) ** 1.6 * mountain],
+      [
+        smoothStep(700, 9000, away),
+        () =>
+          isRound
+            ? (0.5 + fractal(x / 6500, y / 6500, 3.1, 4)) ** 2 * mountain
+            : getRidge(x / 5200, y / 5200, 6) ** 1.6 * mountain,
+      ],
     ];
-    return layers.reduce(
+    if (hasCraters) {
+      layers.push(
+        [1 - smoothStep(60, 200, away), () => getCrater(x, y, 5)],
+        [1 - smoothStep(900, 2500, away), () => getCrater(x + 9, y + 4, 34)],
+        [smoothStep(40, 120, away), () => getCrater(x, y + 90, 420)],
+      );
+    }
+    const height = layers.reduce(
       (sum, [weight, getLayer]) => (weight > 0 ? sum + weight * getLayer() : sum),
       0,
     );
+    return flat ? height * smoothStep(flat * 0.6, flat * 2.5, away) : height;
   };
 }
 
@@ -79,9 +115,9 @@ function createPause() {
 }
 
 /** 以人為中心的一圈圈網格，愈遠愈稀疏 */
-export async function createTerrain(kind: GroundKind): Promise<Mesh> {
+export async function createTerrain(ground: Ground): Promise<Mesh> {
   const pause = createPause();
-  const getRaw = getGroundHeight(kind);
+  const getRaw = getGroundHeight(ground);
   const origin = getRaw(0, 0);
   const columns = SECTORS + 1;
   const vertices = new Float32Array((1 + RINGS * columns) * TERRAIN_STRIDE);
@@ -163,21 +199,23 @@ function createSphere() {
 }
 
 /** 散落的石頭，小的多、大的少；每一面各有自己的方向，邊緣才銳利 */
-export async function createRocks(kind: GroundKind): Promise<Mesh> {
+export async function createRocks(ground: Ground): Promise<Mesh> {
   const pause = createPause();
   const random = createRandom(7);
-  const getHeight = getGroundHeight(kind);
+  const { rocks, reach, eye } = ground;
+  const getHeight = getGroundHeight(ground);
   const origin = getHeight(0, 0);
   const sphere = createSphere();
   const vertices: number[] = [];
   const indices: number[] = [];
-  for (let rock = 0; rock < ROCKS; rock++) {
+  for (let rock = 0; rock < rocks; rock++) {
     await pause();
     const angle = random() * 2 * Math.PI;
-    const away = 2.6 + (ROCK_REACH - 4) * random() ** 1.5;
+    const away = 2.6 + (reach - 4) * random() ** 1.5;
     // 近處只放小石頭，免得擋住視線
     const size = Math.min(away * 0.06, 0.05 + 1.5 * random() ** 9 + 0.1 * random() ** 2);
     const [x, y] = [away * Math.cos(angle), away * Math.sin(angle)];
+    if (eye && Math.hypot(x - eye[0], y - eye[1]) < EYE_CLEARANCE) continue;
     const z = getHeight(x, y) - origin;
     const stretch = [0.8 + 0.5 * random(), 0.8 + 0.5 * random(), 0.55 + 0.3 * random()];
     const seed = random() * 90;

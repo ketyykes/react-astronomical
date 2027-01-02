@@ -6,8 +6,9 @@ import { useElementSize } from "@/hooks/use-element-size";
 import { useLocale } from "@/hooks/use-locale";
 import { useTurnDrag } from "@/hooks/use-turn-drag";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
+import { SUN_RADIUS } from "@/lib/live-surface/view";
 
-import { getFocal, getStarLook, projectLook, SUN_RADIUS } from "./surface-scene";
+import { getFocal, getStarLook, projectLook } from "./surface-scene";
 import { useLiveSurface } from "./use-live-surface";
 
 const DEGREE = Math.PI / 180;

@@ -2,9 +2,10 @@ import { type RefObject, useRef, useState } from "react";
 
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
+import { type Look } from "@/lib/live-surface/view";
 
 import type { SurfaceRenderer, SurfaceView } from "./surface-renderer";
-import { FIRST_LOOK, getStarlight, getSurfaceKind, type Look, turnLook } from "./surface-scene";
+import { FIRST_LOOK, getStarlight, getSurfaceKind, turnLook } from "./surface-scene";
 
 // 換行星時，恆星的大小與顏色在這段時間內變過去（毫秒）
 const CHANGE_DURATION = 1400;

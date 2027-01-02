@@ -1,6 +1,6 @@
 import { createProgram, getUniforms } from "@/lib/webgl/program";
 
-import type { Vector } from "./surface-scene";
+import type { Vector } from "./view";
 
 const NOISE_SIZE = 64;
 // 雲的邊緣本來就柔和，用較少的點畫再放大，手機也跑得動

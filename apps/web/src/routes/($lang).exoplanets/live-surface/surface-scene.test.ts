@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
+import { SUN_RADIUS } from "@/lib/live-surface/view";
 
 import {
   FIRST_LOOK,
@@ -10,7 +11,6 @@ import {
   getStarLook,
   getSurfaceKind,
   projectLook,
-  SUN_RADIUS,
 } from "./surface-scene";
 
 const create = (radius: number | null, starlight: number | null) =>

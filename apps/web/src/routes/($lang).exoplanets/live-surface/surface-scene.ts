@@ -1,10 +1,8 @@
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
-
-export type Vector = [number, number, number];
+import { getAxes, getDirection, type Look, SUN_RADIUS, type Vector } from "@/lib/live-surface/view";
 
 const DEGREE = Math.PI / 180;
-/** 從地球看到的太陽半徑（度） */
-export const SUN_RADIUS = 0.2666;
+/** 太陽表面的溫度（K） */
 const SUN_TEMPERATURE = 5772;
 /** 垂直方向的視角（度） */
 export const FIELD = 50;
@@ -26,12 +24,6 @@ export function getSurfaceKind({ radius, starlight }: Exoplanet): SurfaceKind {
   return starlight < FREEZING_STARLIGHT ? "ice" : "rock";
 }
 
-/** 看的方向（度）：方位以往右為正，仰角以地平線為 0 */
-export interface Look {
-  azimuth: number;
-  altitude: number;
-}
-
 /** 一開始的方向；地平線在畫面下方約三分之一處 */
 export const FIRST_LOOK: Look = { azimuth: 0, altitude: 8 };
 
@@ -50,28 +42,6 @@ export function getStarLook(starSize: number, isWide: boolean): Look {
   };
 }
 
-/** 右方、前方、上方為座標軸的方向 */
-export function getDirection({ azimuth, altitude }: Look): Vector {
-  const [a, h] = [azimuth * DEGREE, altitude * DEGREE];
-  return [Math.cos(h) * Math.sin(a), Math.cos(h) * Math.cos(a), Math.sin(h)];
-}
-
-/** 鏡頭的右方、上方與背後，依序排成 9 個數字 */
-export function getAxes({ azimuth, altitude }: Look): number[] {
-  const [a, h] = [azimuth * DEGREE, altitude * DEGREE];
-  return [
-    Math.cos(a),
-    -Math.sin(a),
-    0,
-    -Math.sin(h) * Math.sin(a),
-    -Math.sin(h) * Math.cos(a),
-    Math.cos(h),
-    -Math.cos(h) * Math.sin(a),
-    -Math.cos(h) * Math.cos(a),
-    -Math.sin(h),
-  ];
-}
-
 /** 方向在畫面上的位置（CSS 像素，由左上角起算）；在背後時為 null */
 export function projectLook(target: Look, look: Look, width: number, height: number) {
   const direction = getDirection(target);
@@ -87,6 +57,10 @@ export function projectLook(target: Look, look: Look, width: number, height: num
 /** 焦距（CSS 像素）；畫面中央的角度乘上它就是大小 */
 export const getFocal = (height: number): number => height / 2 / Math.tan((FIELD / 2) * DEGREE);
 
+/** 曝光：眼睛會適應明暗，因此星光差很多倍時畫面只差一點 */
+export const getExposure = (starlight: number): number =>
+  Math.min(1.45, Math.max(0.15, starlight ** 0.07));
+
 /** 黑體在這個溫度（K）下看起來的顏色，線性的 RGB；近似式取自 Tanner Helland */
 export function getStarColor(temperature: number): Vector {
   const t = Math.min(400, Math.max(10, temperature / 100));
@@ -97,10 +71,6 @@ export function getStarColor(temperature: number): Vector {
     (value) => (Math.min(255, Math.max(0, value)) / 255) ** 2.2,
   ) as Vector;
 }
-
-/** 曝光：眼睛會適應明暗，因此星光差很多倍時畫面只差一點 */
-export const getExposure = (starlight: number): number =>
-  Math.min(1.45, Math.max(0.15, starlight ** 0.07));
 
 /** 接收到的星光，地球 = 1；沒有資料時由恆星看起來的大小與溫度推算，兩者都沒有時當作和地球相同 */
 export function getStarlight({ starlight, starSize, starTemperature }: Exoplanet): number {
