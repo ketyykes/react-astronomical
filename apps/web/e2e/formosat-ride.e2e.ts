@@ -72,7 +72,8 @@ test("picture_stays_without_a_gap_when_the_live_ride_cannot_load", async ({ page
   await page.goto(PATH);
   await expect(getText(page, "圖中是起飛 2 分多鐘後")).toBeVisible();
   // 預留給控制項的高度收起來，圖說下方就是五個階段
-  await expect(getSection(page).locator("[inert]")).toBeHidden();
+  // 預留的那一份本來就看不見，要看外層收起來了沒有
+  await expect(getSection(page).locator("div:has(> [inert])")).toBeHidden();
   await expect
     .poll(async () => {
       const still = await getText(page, "圖中是起飛 2 分多鐘後").boundingBox();

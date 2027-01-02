@@ -32,6 +32,8 @@ uniform mat3 uFace;
 uniform vec3 uPosition;
 // 焦距與每個 CSS 像素畫幾個點
 uniform float uFocal, uRatio;
+// 地面多亮，1 是平常的亮度
+uniform float uGain;
 // 鏡頭正對的方向在畫面上的位置
 uniform vec2 uFront;
 out vec4 color;
@@ -47,11 +49,13 @@ void main() {
   float stretch = min(1.0, 0.022 / (pixel * 1.5));
   vec3 rim = vec3(nearest * uFace);
   vec3 light = getHalo(1.0 + max(0.0, radius - 1.0) * stretch, dot(uAxes * (rim / max(radius, 1e-4)), uSun));
+  // 離得很遠時光暈比畫的範圍還寬，在邊緣之前淡出，才不會看到方框
+  light *= 1.0 - smoothstep(0.4, 0.85, (radius - 1.0) / (0.5 + 8.0 * uRatio * pixel));
   if (cover > 0.0) {
     vec3 hit = nearest - sqrt(max(0.0, 1.0 - radius * radius)) * ray;
     // 貼圖的著色以平行投影計算，只需要表面那一點的方向
     vec2 disc = (hit * uFace).xy;
-    light = mix(light, pow(getSurface(disc, getDaylight(uAxes * (hit * uFace))), vec3(1.0 / 2.2)), cover);
+    light = mix(light, pow(getSurface(disc, getDaylight(uAxes * (hit * uFace))) * uGain, vec3(1.0 / 2.2)), cover);
   }
   color = vec4(min(light, 1.0), cover);
 }`;
@@ -89,6 +93,8 @@ export interface EarthFrame {
   width: number;
   height: number;
   ratio: number;
+  // 地面多亮；看起來很小時調亮，才像掛在夜空裡
+  gain?: number;
 }
 
 /**
@@ -109,7 +115,7 @@ export function createEarthPainter(
       const at = getUniforms(gl, program, [
         ...(["uUnit", "uRatio", "uFront", "uView", "uFace", "uAxes", "uPosition"] as const),
         ...(["uFocal", "uSun", "uHalfway", "uPixels", "uTexels"] as const),
-        ...(["uDay", "uNight", "uNightLevel"] as const),
+        ...(["uDay", "uNight", "uNightLevel", "uGain"] as const),
       ]);
       const textures = [day, night].map((image) => createSurfaceTexture(gl, image, gl.REPEAT));
       gl.useProgram(program);
@@ -117,7 +123,7 @@ export function createEarthPainter(
       gl.uniform1i(at.uNight, 1);
       gl.uniform1f(at.uNightLevel, Math.log2(night.width / day.width));
 
-      return ({ camera, pen, sun, spin, width, height, ratio }: EarthFrame) => {
+      return ({ camera, pen, sun, spin, width, height, ratio, gain = 1 }: EarthFrame) => {
         const focal = height / 2 / Math.tan((camera.field / 2) * DEGREE);
         // 鏡頭正對的方向在畫面上的位置（CSS 像素，由左下角起算）
         const front = [((camera.center[0] + 1) / 2) * width, ((camera.center[1] + 1) / 2) * height];
@@ -128,6 +134,7 @@ export function createEarthPainter(
         gl.useProgram(program);
         gl.uniform2f(at.uUnit, 2 / width, 2 / height);
         gl.uniform1f(at.uRatio, ratio);
+        gl.uniform1f(at.uGain, gain);
         gl.uniform2fv(at.uFront, front);
         gl.uniformMatrix3fv(at.uView, false, camera.axes);
         gl.uniformMatrix3fv(at.uFace, false, face.flat());

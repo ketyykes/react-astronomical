@@ -1,3 +1,4 @@
+import { MOON_GROUND } from "@/lib/live-surface/moon-ground";
 import type { Ground } from "@/lib/live-surface/terrain";
 import { type Look, SUN_RADIUS, type Vector } from "@/lib/live-surface/view";
 import { getJump, getJumpHeight, type WorldId } from "@/lib/physics/gravity";
@@ -187,14 +188,8 @@ export const SCENES: Record<WorldId, Scene> = {
   moon: {
     ground: {
       ...STANDING,
+      ...MOON_GROUND,
       kind: "rock",
-      rough: 0.35,
-      mountain: 1500,
-      isRound: true,
-      hasCraters: true,
-      rocks: 240,
-      dark: [0.15, 0.15, 0.148],
-      light: [0.33, 0.325, 0.315],
     },
     // 太陽在身後，地球才是亮的
     sun: getSun(1, -128, 22),

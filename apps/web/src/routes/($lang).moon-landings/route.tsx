@@ -14,12 +14,15 @@ import type { Route } from "./+types/route";
 import { MoonLandingsAnswer } from "./components/moon-landings-answer";
 import { MoonLandingsFaq } from "./components/moon-landings-faq";
 import { MoonLandingsSources } from "./components/moon-landings-sources";
+import { StandThere } from "./components/stand-there";
+import { getLunarDay } from "./stand-there/lunar-day.server";
 
 const DEFAULT_SITE = "apollo-11";
 
 export function loader({ params }: Route.LoaderArgs) {
   const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
-  return getLandingPage("moon", locale, new Date());
+  const now = new Date();
+  return { ...getLandingPage("moon", locale, now), lunarDay: getLunarDay(now) };
 }
 
 // 選取任務只改變查詢參數，資料都已經在手上，不必等伺服器
@@ -49,7 +52,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 export default function MoonLandings({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("moon-landings");
   const [searchParams] = useSearchParams();
-  const { missions, sun, dataDate } = loaderData;
+  const { missions, sun, dataDate, lunarDay } = loaderData;
   const requested = searchParams.get("site");
   const selected =
     missions.find(({ id }) => id === requested) ?? missions.find(({ id }) => id === DEFAULT_SITE)!;
@@ -70,6 +73,7 @@ export default function MoonLandings({ loaderData }: Route.ComponentProps) {
         </div>
         <MoonLandingsAnswer missions={missions} dataDate={dataDate} />
       </LandingExplorer>
+      <StandThere site={selected} missions={missions} day={lunarDay} />
       <LandingList
         title={t("list")}
         missions={missions}

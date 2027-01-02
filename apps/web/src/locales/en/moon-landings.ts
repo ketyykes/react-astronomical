@@ -13,6 +13,34 @@ export default {
   scope:
     "A soft landing means the spacecraft slowed down before touching the ground. Missions that simply crashed are not listed.",
   list: "Moon landings",
+  stand: {
+    title: "See the Earth from where {{mission}} landed",
+    farTitle: "Look up from where {{mission}} landed",
+    intro:
+      "The Moon always keeps the same face toward the Earth. Seen from here, the Earth hangs at nearly the same spot in the sky and only its phase changes. The Sun still rises and sets, but slowly: one day lasts about 29.5 Earth days.",
+    farIntro:
+      "{{mission}} landed on the far side of the Moon. This side always faces away, so the Earth is never in the sky, and signals have to go through a relay satellite. The Sun still rises and sets, and one day lasts about 29.5 Earth days.",
+    drawing: "Illustration: the Earth above the lunar surface, about {{percent}}% lit",
+    emptyDrawing: "Illustration: the lunar surface under a black sky, with no Earth in view",
+    still: "The Earth is enlarged in this picture.",
+    label:
+      "The lunar surface and sky from the landing site. Drag or use the arrow keys to look around",
+    wide: "Look around",
+    near: "See the Earth",
+    play: "Play",
+    pause: "Pause",
+    slider: "One day on the Moon",
+    earth: "Earth",
+    sun: "Sun",
+    time: "{{date}}, {{time}} (UTC)",
+    earthAt: "The Earth is {{altitude}}° high in the {{direction}}, {{percent}}% lit.",
+    earthOverhead: "The Earth is almost overhead, {{altitude}}° high and {{percent}}% lit.",
+    earthBelow: "The Earth is just below the horizon right now.",
+    sunUp: "The Sun is {{altitude}}° high in the {{direction}}.",
+    sunOverhead: "The Sun is almost overhead, {{altitude}}° high.",
+    sunDown: "The Sun is below the horizon, so it is night here.",
+    note: "The directions, sizes and phases of the Earth, Sun and stars are calculated for the time shown. The Moon rocks slightly, so the Earth drifts a little in the sky, and near the south pole it sometimes slips below the horizon. From the Moon, the Earth looks 3.7 times as wide as the Moon looks to us. That is still small in a wide sky, so you can zoom in. The rocks and distant hills are illustrative, not the real terrain, and the heights do not account for hills. In reality the daytime surface is so bright that stars are hard to see, and ground lit by the Earth at night is far darker than in daylight; both are adjusted here so you can see them. Clouds on the Earth are not drawn.",
+  },
   faq: {
     title: "Common questions",
     who: {

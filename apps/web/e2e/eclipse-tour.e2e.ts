@@ -116,7 +116,8 @@ test("map_stays_without_a_gap_when_the_live_tour_cannot_load", async ({ page }) 
   await page.route(/live-tour-|live-tour\.tsx/, (route) => route.abort());
   await page.goto(PATH);
   await expect(getStill(page)).toBeVisible();
-  await expect(getSection(page).locator("[inert]")).toBeHidden();
+  // 預留的那一份本來就看不見，要看外層收起來了沒有
+  await expect(getSection(page).locator("div:has(> [inert])")).toBeHidden();
   await expect(getSection(page).getByTestId("tour-track")).toHaveCount(10);
   await expect
     .poll(async () => {

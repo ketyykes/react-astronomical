@@ -76,7 +76,8 @@ test("picture_stays_without_a_gap_when_the_live_streams_cannot_load", async ({ p
   await page.goto(PATH);
   await expect(getText(page, /^八月中的內太陽系/)).toBeVisible();
   // 預留給控制項的高度收起來，圖說下方就是七場的清單
-  await expect(getSection(page).locator("[inert]")).toBeHidden();
+  // 預留的那一份本來就看不見，要看外層收起來了沒有
+  await expect(getSection(page).locator("div:has(> [inert])")).toBeHidden();
   await expect
     .poll(async () => {
       const still = await getText(page, /^八月中的內太陽系/).boundingBox();

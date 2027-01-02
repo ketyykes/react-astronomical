@@ -178,7 +178,8 @@ test("picture_stays_without_a_gap_when_the_live_atlas_cannot_load", async ({ pag
   await page.goto(PATH);
   await getSection(page).scrollIntoViewIfNeeded();
   await expect(getStill(page)).toBeVisible();
-  await expect(getSection(page).locator("[inert]")).toBeHidden();
+  // 預留的那一份本來就看不見，要看外層收起來了沒有
+  await expect(getSection(page).locator("div:has(> [inert])")).toBeHidden();
 });
 
 test("live_atlas_waits_until_the_page_has_loaded", async ({ page }) => {

@@ -68,7 +68,9 @@ test("landings_are_listed_without_javascript", async ({ browser, baseURL }) => {
     .getByRole("link", { name: "嫦娥四號" })
     .click();
   await expect(page).toHaveURL("/moon-landings?site=change-4");
-  await expect(page.getByRole("heading", { level: 2, name: "嫦娥四號" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "嫦娥四號", exact: true }),
+  ).toBeVisible();
 
   await page.goto("/en/mars-landings");
   await expect(
@@ -91,7 +93,9 @@ test("landings_are_listed_without_javascript", async ({ browser, baseURL }) => {
 test("selecting_mission_updates_page_and_url", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const stage = await openGlobe(page, "/moon-landings?city=tokyo");
-  const title = page.getByRole("region", { name: "登陸地點" }).getByRole("heading", { level: 2 });
+  const title = page
+    .getByRole("region", { name: "登陸地點", exact: true })
+    .getByRole("heading", { level: 2 });
   await expect(title).toHaveText("阿波羅 11 號");
 
   const list = page.getByRole("table", { name: "月球登陸任務" });
@@ -165,7 +169,9 @@ test("globe_turns_by_pointer_touch_and_keyboard", async ({ page, browser, baseUR
   // 點選標記與從清單選取相同
   await far.click();
   await expect(page).toHaveURL("/moon-landings?site=change-4");
-  await expect(page.getByRole("heading", { level: 2, name: "嫦娥四號" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "嫦娥四號", exact: true }),
+  ).toBeVisible();
   await expectCentered(stage, "嫦娥四號");
 
   // 觸控：直向滑動捲動頁面，橫向滑動才轉動
