@@ -1,6 +1,7 @@
 import dayUrl from "@/assets/earth/day.webp";
 import nightUrl from "@/assets/earth/night.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
+import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
 import { createEarthPainter } from "@/lib/webgl/earth-painter";
@@ -224,7 +225,7 @@ export async function createFlybyRenderer(
         camera,
         pen,
         sun: SUN,
-        time,
+        spin: getSiderealAngle(time),
         width: clientWidth,
         height: clientHeight,
         ratio,

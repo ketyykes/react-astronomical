@@ -1,7 +1,8 @@
 import dayUrl from "@/assets/earth/day.webp";
 import nightUrl from "@/assets/earth/night.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
-import { type BesselianElements, getMoment, POLAR_RATIO } from "@/lib/eclipse-map/besselian";
+import { type BesselianElements, getMoment } from "@/lib/eclipse-map/besselian";
+import { getSunVector, setShadow } from "@/lib/eclipse-map/sunlight-shader";
 import { createSurfaceTexture } from "@/lib/live-sky/deep-sky";
 import { type GeoPoint, getAxes } from "@/lib/webgl/globe-view";
 import { loadImage } from "@/lib/webgl/load-image";
@@ -65,7 +66,6 @@ export async function createMapRenderer(
   gl.uniform1i(uniforms.uDay, 0);
   gl.uniform1i(uniforms.uNight, 1);
   gl.uniform1f(uniforms.uNightLevel, Math.log2(night.width / day.width));
-  gl.uniform3f(uniforms.uCone, elements.tanF1, elements.tanF2, POLAR_RATIO);
 
   let maxPixelRatio = 2;
   let drawn = "";
@@ -83,9 +83,8 @@ export async function createMapRenderer(
         gl.viewport(0, 0, size, size);
       }
       const { right, up, toward } = getAxes(center);
-      const { x, y, sinD, cosD, mu, l1, l2 } = getMoment(elements, hours);
-      // 月影的軸線指向太陽，直射點就在軸線方向的地點
-      const sun = [cosD * Math.cos(mu), -cosD * Math.sin(mu), sinD];
+      const moment = getMoment(elements, hours);
+      const sun = getSunVector(moment);
       const halfway = sun.map((value, axis) => value + toward[axis]);
       const length = Math.hypot(...halfway) || 1;
       const pixels = size / frame.size;
@@ -99,8 +98,7 @@ export async function createMapRenderer(
       );
       gl.uniform1f(uniforms.uPixels, pixels);
       gl.uniform1f(uniforms.uTexels, day.width / (2 * Math.PI * pixels));
-      gl.uniform4f(uniforms.uShadow, x, y, l1, l2);
-      gl.uniform3f(uniforms.uAxis, sinD, cosD, mu);
+      setShadow(gl, uniforms, elements, moment);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     setMaxPixelRatio(value) {

@@ -63,7 +63,7 @@ function evaluate([c0, c1, c2, c3]: Polynomial, hours: number): number {
   return c0 + hours * (c1 + hours * (c2 + hours * c3));
 }
 
-interface Moment {
+export interface Moment {
   x: number;
   y: number;
   sinD: number;

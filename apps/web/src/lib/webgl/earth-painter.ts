@@ -1,4 +1,3 @@
-import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { createSurfaceTexture } from "@/lib/live-sky/deep-sky";
 import { EARTH_SURFACE } from "@/lib/webgl/earth-surface";
 import { getAxes } from "@/lib/webgl/globe-view";
@@ -19,9 +18,12 @@ void main() {
   vSpot = (position + 1.0) / uUnit;
 }`;
 
-/** 地球：透視的視線與球面相交，再交給共用的著色 */
-const EARTH_FRAGMENT = `#version 300 es
+const PLAIN_DAYLIGHT = `float getDaylight(vec3 normal) { return 1.0; }`;
+
+/** 地球：透視的視線與球面相交，再交給共用的著色；daylight 是 getDaylight 的 GLSL */
+const getEarthFragment = (daylight: string) => `#version 300 es
 ${EARTH_SURFACE}
+${daylight}
 in vec2 vSpot;
 uniform mat3 uView;
 // 從鏡頭的位置正對地球時的三個方向（赤道座標）；uAxes 是同樣的方向換成隨地球轉動的座標
@@ -49,14 +51,14 @@ void main() {
     vec3 hit = nearest - sqrt(max(0.0, 1.0 - radius * radius)) * ray;
     // 貼圖的著色以平行投影計算，只需要表面那一點的方向
     vec2 disc = (hit * uFace).xy;
-    light = mix(light, pow(getSurface(disc, 1.0), vec3(1.0 / 2.2)), cover);
+    light = mix(light, pow(getSurface(disc, getDaylight(uAxes * (hit * uFace))), vec3(1.0 / 2.2)), cover);
   }
   color = vec4(min(light, 1.0), cover);
 }`;
 
-/** 隨地球轉動的座標：把赤道座標往西轉恆星時 */
-export function toEarthFixed([x, y, z]: Vector, time: number): Vector {
-  const angle = getSiderealAngle(time) * DEGREE;
+/** 隨地球轉動的座標：把赤道座標往西轉 spin 度 */
+export function toEarthFixed([x, y, z]: Vector, spin: number): Vector {
+  const angle = spin * DEGREE;
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   return [cos * x + sin * y, cos * y - sin * x, z];
 }
@@ -81,20 +83,25 @@ export interface EarthFrame {
   pen: SpacePainter;
   // 太陽的方向（赤道座標）
   sun: Vector;
-  time: number;
+  // 地球自轉的角度（度），也就是格林威治恆星時；鏡頭用隨地球轉動的座標時是 0
+  spin: number;
   // 畫布的寬、高（CSS 像素）與每個 CSS 像素畫幾個點
   width: number;
   height: number;
   ratio: number;
 }
 
-/** 從太空的任何位置看到的立體地球。先等 programs 編譯完再呼叫 setUp */
+/**
+ * 從太空的任何位置看到的立體地球。先等 programs 編譯完再呼叫 setUp。
+ * daylight 是一段 GLSL，以 getDaylight(normal) 傳回那裡沒被遮住的陽光（0–1），用到的變數由呼叫端設定
+ */
 export function createEarthPainter(
   gl: WebGL2RenderingContext,
   day: ImageBitmap,
   night: ImageBitmap,
+  daylight = PLAIN_DAYLIGHT,
 ) {
-  const program = createProgram(gl, SCREEN_VERTEX, EARTH_FRAGMENT);
+  const program = createProgram(gl, SCREEN_VERTEX, getEarthFragment(daylight));
 
   return {
     programs: [program],
@@ -110,7 +117,7 @@ export function createEarthPainter(
       gl.uniform1i(at.uNight, 1);
       gl.uniform1f(at.uNightLevel, Math.log2(night.width / day.width));
 
-      return ({ camera, pen, sun, time, width, height, ratio }: EarthFrame) => {
+      return ({ camera, pen, sun, spin, width, height, ratio }: EarthFrame) => {
         const focal = height / 2 / Math.tan((camera.field / 2) * DEGREE);
         // 鏡頭正對的方向在畫面上的位置（CSS 像素，由左下角起算）
         const front = [((camera.center[0] + 1) / 2) * width, ((camera.center[1] + 1) / 2) * height];
@@ -127,12 +134,12 @@ export function createEarthPainter(
         gl.uniformMatrix3fv(
           at.uAxes,
           false,
-          face.flatMap((axis) => toEarthFixed(axis, time)),
+          face.flatMap((axis) => toEarthFixed(axis, spin)),
         );
         gl.uniform3fv(at.uPosition, camera.position);
         gl.uniform1f(at.uFocal, focal);
-        gl.uniform3fv(at.uSun, toEarthFixed(sun, time));
-        gl.uniform3fv(at.uHalfway, toEarthFixed(halfway, time));
+        gl.uniform3fv(at.uSun, toEarthFixed(sun, spin));
+        gl.uniform3fv(at.uHalfway, toEarthFixed(halfway, spin));
         gl.uniform1f(at.uPixels, pixels);
         gl.uniform1f(at.uTexels, day.width / (2 * Math.PI * pixels));
         for (const [index, texture] of textures.entries()) {

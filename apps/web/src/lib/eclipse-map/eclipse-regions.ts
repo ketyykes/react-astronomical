@@ -58,8 +58,8 @@ const PATH_REGIONS: Record<string, Record<Locale, string>> = {
   },
   "2034-03-20": {
     "zh-TW":
-      "大西洋、奈及利亞、喀麥隆北部、查德、蘇丹、埃及、沙烏地阿拉伯、科威特、伊朗、阿富汗、巴基斯坦、印度北部與中國西部",
-    en: "the Atlantic, Nigeria, northern Cameroon, Chad, Sudan, Egypt, Saudi Arabia, Kuwait, Iran, Afghanistan, Pakistan, northern India and western China",
+      "大西洋、貝南東南角、奈及利亞、喀麥隆北部、查德、蘇丹、埃及、沙烏地阿拉伯、科威特、伊朗、阿富汗、巴基斯坦、印度北部與中國西部",
+    en: "the Atlantic, the southeastern corner of Benin, Nigeria, northern Cameroon, Chad, Sudan, Egypt, Saudi Arabia, Kuwait, Iran, Afghanistan, Pakistan, northern India and western China",
   },
   "2034-09-12": {
     "zh-TW": "南太平洋、智利北部、玻利維亞、阿根廷北部、巴拉圭南端、巴西南端與南大西洋",

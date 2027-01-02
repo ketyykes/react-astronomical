@@ -15,17 +15,21 @@ import { CentralEclipses } from "./components/central-eclipses";
 import { EclipseFaq } from "./components/eclipse-faq";
 import { EclipseList } from "./components/eclipse-list";
 import { NextEclipses } from "./components/next-eclipses";
+import { ShadowTour } from "./components/shadow-tour";
+import { getTotalEclipses } from "./total-eclipses.server";
 
 export function loader({ url, params }: Route.LoaderArgs) {
   const city = resolveCity(url.searchParams.get("city"));
   const visibleOnly = url.searchParams.get("visible") !== "all";
   const now = new Date();
+  const locale = parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE;
 
   return {
     city,
     visibleOnly,
     next: getNextEclipses(now, city),
-    nextTotal: getNextTotalEclipse(now, parseLocalePrefix(params.lang) ?? DEFAULT_LOCALE),
+    nextTotal: getNextTotalEclipse(now, locale),
+    totals: getTotalEclipses(now, locale),
     central: getNextCentralEclipses(now, city),
     ...getUpcomingYears(now, city, visibleOnly),
   };
@@ -52,7 +56,7 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function Eclipses({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation("eclipses");
-  const { city, visibleOnly, next, nextTotal, central, years, hiddenCount } = loaderData;
+  const { city, visibleOnly, next, nextTotal, totals, central, years, hiddenCount } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
@@ -65,6 +69,7 @@ export default function Eclipses({ loaderData }: Route.ComponentProps) {
           <NextEclipses {...next} total={nextTotal} city={city} />
         </div>
       </div>
+      {totals.length > 0 && <ShadowTour eclipses={totals} city={city} />}
       <EclipseList years={years} hiddenCount={hiddenCount} city={city} visibleOnly={visibleOnly} />
       <CentralEclipses {...central} city={city} />
       <EclipseFaq />

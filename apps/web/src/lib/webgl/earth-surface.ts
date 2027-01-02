@@ -19,6 +19,15 @@ vec3 getHalo(float radius, float limb) {
   return pow(halo * smoothstep(0.4, 0.2, height), vec3(0.625));
 }
 
+// 貼圖的每一列都縮到極點，愈近極點愈窄；那裡沿著緯線多取幾點平均，海冰才不會像放射狀的尖刺
+vec3 getGround(vec2 uv, float level, float across) {
+  if (across > 0.34) return textureLod(uDay, uv, level).rgb;
+  float spread = min(1.0, exp2(level) / float(textureSize(uDay, 0).x) / max(across, 1e-3));
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 8; i++) sum += textureLod(uDay, uv + vec2((float(i) - 3.5) / 8.0 * spread, 0.0), level).rgb;
+  return sum / 8.0;
+}
+
 // sunlight 是沒被月亮遮住的陽光（0–1）
 vec3 getSurface(vec2 disc, float sunlight) {
   float depth = sqrt(max(0.0, 1.0 - dot(disc, disc)));
@@ -26,9 +35,8 @@ vec3 getSurface(vec2 disc, float sunlight) {
   vec2 uv = vec2(0.5 + atan(normal.y, normal.x) / (2.0 * PI), 0.5 - asin(clamp(normal.z, -1.0, 1.0)) / PI);
   // 接縫處的導數會突然變大，因此自己算要用哪一層；只取最接近的一層，沒有顯示卡時快一倍以上，看不出差別
   float level = log2(max(1.0, uTexels / mix(0.45, 1.0, depth))) + 0.5;
-  // 貼圖的最上與最下一列都縮到極點，要用較模糊的圖，海冰才不會像放射狀的尖刺
-  level += 4.0 * smoothstep(0.93, 1.0, abs(normal.z));
-  vec3 ground = textureLod(uDay, uv, floor(level)).rgb;
+  level += 3.0 * smoothstep(0.94, 1.0, abs(normal.z));
+  vec3 ground = getGround(uv, floor(level), length(normal.xy));
   ground *= ground;
   float ocean = smoothstep(0.03, 0.09, ground.b - max(ground.r, ground.g));
   float height = dot(normal, uSun);

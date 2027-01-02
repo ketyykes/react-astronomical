@@ -81,6 +81,28 @@ export default {
       none: "Not visible",
     },
   },
+  tour: {
+    title: "Where the Moon’s shadow goes next",
+    intro:
+      "In a total solar eclipse the Moon’s shadow is usually only a hundred or two kilometers wide, yet it often sweeps over ten thousand kilometers in around three hours. Only people standing on that narrow strip see the Sun completely covered.",
+    map: "World map with the paths of the next {{number}} total solar eclipses",
+    still:
+      "Each orange line is where the shadow passes in one total solar eclipse, with its year beside it. The shadow mostly moves from west to east.",
+    label:
+      "The Moon’s shadow crossing the Earth, seen from space. Drag or use the arrow keys to turn",
+    previous: "Previous",
+    next: "Next",
+    play: "Play",
+    pause: "Pause",
+    pick: "Choose an eclipse",
+    slider: "Position of the shadow",
+    longest: "Totality lasts longest {{place}}, for about {{duration}}.",
+    mark: "Longest totality",
+    moving: "{{time}} in {{city}}. The shadow is crossing the ground at about {{speed}} km/h.",
+    edge: "{{time}} in {{city}}. The shadow is skimming the edge of the Earth.",
+    link: "Map and times for the {{date}} eclipse",
+    note: "Dates are in Universal Time and may differ by a day locally. The position and size of the shadow, how much sunlight is blocked, and day and night are calculated from the eclipse data; the orange path is a marking. The ground is a NASA satellite image without clouds. Hybrid eclipses, and total eclipses in which the shadow only grazes the edge of the Earth, are left out.",
+  },
   central: {
     title: "When can {{city}} see a total solar eclipse?",
     note: "Worked out only as far as the year 2100. Beyond that, Earth's rotation is hard to predict, and the path of totality could shift a long way.",

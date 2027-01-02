@@ -1,6 +1,7 @@
 import dayUrl from "@/assets/earth/day.webp";
 import nightUrl from "@/assets/earth/night.webp";
 import type { LiveRenderer } from "@/hooks/use-live-canvas";
+import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { createDeepSky } from "@/lib/live-sky/deep-sky";
 import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
 import { createRandom } from "@/lib/random";
@@ -255,7 +256,7 @@ export async function createStreamRenderer(
         // 太陽遠在兩萬多個地球半徑外
         const sunSpot = pen.getSpot(sun.map((value) => value * 23_455) as Vector);
         if (sunSpot) pen.drawSun(sunSpot, focal * Math.tan(SUN_ANGLE * DEGREE));
-        drawEarth({ ...frame, pen, sun, time });
+        drawEarth({ ...frame, pen, sun, spin: getSiderealAngle(time) });
 
         const side = cross(radiant, Math.abs(radiant[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]);
         const length = Math.hypot(...side);

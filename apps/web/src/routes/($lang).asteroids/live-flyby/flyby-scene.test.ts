@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { getSiderealAngle } from "@/lib/astronomy/iss-track";
 import { toEarthFixed } from "@/lib/webgl/earth-painter";
 import { addTurn } from "@/lib/webgl/globe-view";
 
@@ -57,7 +58,10 @@ describe("阿波菲斯的位置", () => {
   });
 
   test("closest_point_is_over_the_atlantic", () => {
-    const [x, y, z] = toEarthFixed(getApophisPosition(CLOSEST_TIME), CLOSEST_TIME);
+    const [x, y, z] = toEarthFixed(
+      getApophisPosition(CLOSEST_TIME),
+      getSiderealAngle(CLOSEST_TIME),
+    );
     expect((Math.atan2(y, x) * 180) / Math.PI).toBeCloseTo(-44, 0);
     expect((Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI).toBeCloseTo(29, 0);
   });
