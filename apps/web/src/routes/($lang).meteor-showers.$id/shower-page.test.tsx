@@ -127,19 +127,18 @@ test("guide_star_name_points_at_the_right_star", () => {
   }
 });
 
-test("every_shower_and_city_has_complete_text", () => {
-  for (const { id } of METEOR_SHOWERS) {
-    // 全部的城市畫一次太久，挑南北半球與高低緯度
-    for (const cityId of ["taipei", "sydney", "london", "los-angeles"]) {
-      const city = resolveCity(cityId);
-      for (const locale of ["zh-TW", "en"] as const) {
-        const html = renderHtml(id, city.id, locale);
-        const label = `${id} ${city.id} ${locale}`;
-        expect(html, label).not.toMatch(/\{\{|undefined|NaN|\[object|detail\.|meteors:|sky:/);
-        const { best } = getShowerDetails(findShower(id)!, new Date(), city);
-        const title = resources[locale].meteors.detail.sky.title;
-        expect(html.includes(title), label).toBe(best !== null);
-      }
+// 每場流星雨一個測試：全部畫在同一個裡會超過單一測試的時間上限
+test.each(METEOR_SHOWERS.map(({ id }) => id))("%s_has_complete_text_in_every_city", (id) => {
+  // 全部的城市畫一次太久，挑南北半球與高低緯度
+  for (const cityId of ["taipei", "sydney", "london", "los-angeles"]) {
+    const city = resolveCity(cityId);
+    for (const locale of ["zh-TW", "en"] as const) {
+      const html = renderHtml(id, city.id, locale);
+      const label = `${id} ${city.id} ${locale}`;
+      expect(html, label).not.toMatch(/\{\{|undefined|NaN|\[object|detail\.|meteors:|sky:/);
+      const { best } = getShowerDetails(findShower(id)!, new Date(), city);
+      const title = resources[locale].meteors.detail.sky.title;
+      expect(html.includes(title), label).toBe(best !== null);
     }
   }
 });
