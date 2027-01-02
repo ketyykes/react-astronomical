@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import { ContentSection } from "@/components/content-section";
+import { DeepSpace } from "@/components/deep-space";
 import { useLocale } from "@/hooks/use-locale";
 import type { Locale } from "@/i18n/config";
 import type { Exoplanet } from "@/lib/exoplanets/exoplanets";
@@ -10,7 +10,7 @@ import { formatLargeNumber } from "@/lib/format-number";
 
 import { formatValue, formatYearLength, getDisplayName } from "../exoplanet-text";
 import { Fact } from "./fact";
-import { StarComparison } from "./star-comparison";
+import { StandingView } from "./standing-view";
 
 const BODY_KILOGRAMS = 60;
 const MILLION = 1e6;
@@ -64,25 +64,39 @@ function getLongestTexts(t: TFunction<"exoplanets">, locale: Locale) {
 
 const FACTS = ["starSize", "yearLength", "starlight", "weight", "light", "voyager"] as const;
 
-/** 恆星在那顆行星的天空中有多大、一年多長、體重與過去要多久 */
-export function StandingThere({ planet }: { planet: Exoplanet }) {
+/** 站在行星上看到的天空，恆星有多大、一年多長、體重與過去要多久 */
+export function StandingThere({
+  planet,
+  highlights,
+}: {
+  planet: Exoplanet;
+  highlights: Exoplanet[];
+}) {
   const { t } = useTranslation("exoplanets");
   const { locale } = useLocale();
 
   return (
-    <ContentSection title={t("standing.title")} note={t("standing.note")}>
-      <p className="text-lg font-bold wrap-anywhere">{getDisplayName(planet.name, locale)}</p>
-      <div className="mt-3">
-        <StarComparison size={planet.starSize} temperature={planet.starTemperature} />
-      </div>
-      {/* 看不見的那一份疊在同一格，撐出最長的高度，切換行星時下方的清單才不會移動 */}
-      <div className="mt-6 grid *:col-start-1 *:row-start-1">
-        <FactList texts={getTexts(t, planet, locale)} />
-        <div aria-hidden data-md-skip className="invisible">
-          <FactList texts={getLongestTexts(t, locale)} />
+    <DeepSpace placement="middle">
+      <section aria-labelledby="standing-title">
+        <h2 id="standing-title" className="text-2xl font-bold text-balance sm:text-3xl">
+          {t("standing.title")}
+        </h2>
+        <p className="mt-3 text-lg font-bold wrap-anywhere max-[15rem]:min-h-[2lh]">
+          {getDisplayName(planet.name, locale)}
+        </p>
+        <StandingView planet={planet} highlights={highlights} />
+        {/* 看不見的那一份疊在同一格，撐出最長的高度，切換行星時下方的清單才不會移動 */}
+        <div className="mt-6 grid *:col-start-1 *:row-start-1">
+          <FactList texts={getTexts(t, planet, locale)} />
+          <div aria-hidden data-md-skip className="invisible">
+            <FactList texts={getLongestTexts(t, locale)} />
+          </div>
         </div>
-      </div>
-    </ContentSection>
+        <p className="mt-6 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
+          {t("standing.note")}
+        </p>
+      </section>
+    </DeepSpace>
   );
 }
 
@@ -90,7 +104,7 @@ function FactList({ texts }: { texts: Record<(typeof FACTS)[number], string> }) 
   const { t } = useTranslation("exoplanets");
 
   return (
-    <dl className="grid content-start gap-x-6 gap-y-4 sm:grid-cols-2">
+    <dl className="grid content-start gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       {FACTS.map((id) => (
         <Fact key={id} label={t(`standing.${id}`)}>
           {texts[id]}

@@ -65,8 +65,8 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
     className: string;
     // 下載資料並建立繪製器；無法繪製時為 null。isForced 是訪客自己選擇開啟，沒有顯示卡加速也照樣畫
     create: (canvas: HTMLCanvasElement, isForced: boolean) => Promise<Renderer | null>;
-    // clock 是開始繪製後的秒數，elapsed 是距離上一格的毫秒數
-    draw: (renderer: Renderer, clock: number, elapsed: number) => void;
+    // clock 是開始繪製後的秒數，elapsed 是距離上一格的毫秒數；還在計算、沒有畫時傳回 false，這段不算跑不動
+    draw: (renderer: Renderer, clock: number, elapsed: number) => void | false;
     // 正在播放或操作，要用最高的更新率
     isBusy: () => boolean;
   },
@@ -128,8 +128,8 @@ export function useLiveCanvas<Renderer extends LiveRenderer>(
         const elapsed = Math.min(gap, MAX_GAP);
         previous = now;
         clock += elapsed / 1000;
-        drawFrame(renderer!, clock, elapsed);
-        checkSpeed(gap);
+        if (drawFrame(renderer!, clock, elapsed) === false) samples = [];
+        else checkSpeed(gap);
       });
     }
 

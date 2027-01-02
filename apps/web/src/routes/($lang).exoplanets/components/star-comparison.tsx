@@ -31,7 +31,7 @@ function getDiameter(size: number, largest: number): number {
   return Math.round(diameter * 10) / 10;
 }
 
-/** 從地球看到的太陽與從行星看到的恆星，依相同的比例並排；天空固定使用深色 */
+/** 從地球看到的太陽與從行星看到的恆星，依相同的比例並排 */
 export function StarComparison({
   size,
   temperature,
@@ -44,7 +44,7 @@ export function StarComparison({
   const largest = Math.max(size ?? 1, 1);
 
   return (
-    <div data-md-skip className="dark grid grid-cols-2 border bg-sky text-foreground">
+    <div data-md-skip className="grid w-full max-w-160 grid-cols-2">
       <Disc diameter={getDiameter(1, largest)} color={getStarColor(SUN_TEMPERATURE)}>
         {t("standing.sun")}
       </Disc>
@@ -87,9 +87,5 @@ function Disc({
 }
 
 function Caption({ children }: { children: string }) {
-  return (
-    <figcaption className="border-t px-3 py-2 text-center text-sm text-pretty">
-      {children}
-    </figcaption>
-  );
+  return <figcaption className="px-3 py-2 text-center text-sm text-pretty">{children}</figcaption>;
 }

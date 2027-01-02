@@ -28,7 +28,8 @@ const getFact = (page: Page, label: string) =>
 async function openChart(page: Page, path = "/exoplanets") {
   await page.goto(path);
   // 圖快要進入畫面時才載入全部行星
-  const chart = page.getByRole("application");
+  // 站在行星上的景色也是 application，圖在它前面；英文頁的名稱不同，所以不用名稱找
+  const chart = page.getByRole("application").first();
   await chart.scrollIntoViewIfNeeded();
   await expect(chart.locator("canvas")).toBeVisible();
 }

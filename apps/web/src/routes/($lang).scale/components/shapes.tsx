@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import { JupiterDisc } from "@/components/scale-glyph";
 import type { ScaleObjectId } from "@/lib/physics/cosmic-scale";
+import { createRandom } from "@/lib/random";
 
-import { createRandom } from "../random";
 import { EARTH_LAND_PATH, TAIWAN_PATH } from "./outlines";
 
 // 所有圖形的直徑（或最長的一邊）都是 1，由外層的 transform 放大。

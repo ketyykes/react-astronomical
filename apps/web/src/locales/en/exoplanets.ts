@@ -103,7 +103,11 @@ export default {
   },
   standing: {
     title: "What would it be like there?",
-    note: "Calculated from data on the planet and its star, ignoring any atmosphere. If there are two stars, only the one listed in the archive is counted. Gas planets have no ground, so weight is for the top of the atmosphere.",
+    note: "The star's size and color are calculated from data, ignoring any atmosphere; if there are two stars, only the one listed in the archive is counted. No one has seen the ground of an exoplanet: the rock, ice, lava and clouds are illustrations guessed from the planet's size and starlight, and so are the star's surface patterns and glow, the overall brightness and the background stars. Very small stars are drawn as visible points. Gas planets have no ground, so the view is from the cloud tops and weight is for the top of the atmosphere.",
+    view: "View from the planet; drag or use the arrow keys to look around",
+    noStar: "The star is not drawn because its size is not in the data.",
+    noSize: "Only the sky is drawn because the size of this planet is unknown.",
+    picks: "Try another planet",
     sun: "The Sun from Earth",
     star: "The star from this planet",
     starSize: "How big the star looks",

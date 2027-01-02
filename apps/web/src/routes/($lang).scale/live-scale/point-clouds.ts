@@ -1,6 +1,5 @@
 import type { ScaleObjectId } from "@/lib/physics/cosmic-scale";
-
-import { createRandom } from "../random";
+import { createRandom } from "@/lib/random";
 
 type Random = () => number;
 type Spot = [x: number, y: number, z: number];

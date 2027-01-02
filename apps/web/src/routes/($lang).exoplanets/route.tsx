@@ -147,7 +147,7 @@ export default function Exoplanets({ loaderData }: Route.ComponentProps) {
         </div>
         <PlanetDetails ref={detailsRef} planet={selected} />
       </div>
-      <StandingThere planet={selected} />
+      <StandingThere planet={selected} highlights={highlights} />
       <PlanetTable
         title={t("nearest.title")}
         note={t("nearest.note")}
