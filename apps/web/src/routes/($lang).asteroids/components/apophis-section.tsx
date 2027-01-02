@@ -26,35 +26,33 @@ export function ApophisSection() {
   const { t } = useTranslation("asteroids");
 
   return (
-    <div id="apophis" className="scroll-mt-4">
-      <ContentSection title={t("apophis.title")} note={t("apophis.note")}>
-        <p className="max-w-prose text-lg leading-relaxed text-pretty">{t("apophis.answer")}</p>
-        <div className="mt-8">
-          <ApophisFigure />
-        </div>
-        <dl className="mt-8 border-t border-foreground">
-          {(Object.keys(FACTS) as FactId[]).map((id) => (
-            <div
-              key={id}
-              className="grid gap-x-6 gap-y-1 border-b py-4 leading-relaxed sm:grid-cols-[8.5rem_1fr]"
-            >
-              <dt className="font-bold text-balance">{t(`apophis.facts.${id}.title`)}</dt>
-              <dd className="text-pretty">
-                <Trans
-                  t={t}
-                  i18nKey={`apophis.facts.${id}.text`}
-                  components={Object.fromEntries(
-                    Object.entries(FACTS[id]).map(([tag, href]) => [
-                      tag,
-                      <SourceLink key={tag} href={href} />,
-                    ]),
-                  )}
-                />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </ContentSection>
-    </div>
+    <ContentSection title={t("apophis.title")} note={t("apophis.note")}>
+      <p className="max-w-prose text-lg leading-relaxed text-pretty">{t("apophis.answer")}</p>
+      <div className="mt-8">
+        <ApophisFigure />
+      </div>
+      <dl className="mt-8 border-t border-foreground">
+        {(Object.keys(FACTS) as FactId[]).map((id) => (
+          <div
+            key={id}
+            className="grid gap-x-6 gap-y-1 border-b py-4 leading-relaxed sm:grid-cols-[8.5rem_1fr]"
+          >
+            <dt className="font-bold text-balance">{t(`apophis.facts.${id}.title`)}</dt>
+            <dd className="text-pretty">
+              <Trans
+                t={t}
+                i18nKey={`apophis.facts.${id}.text`}
+                components={Object.fromEntries(
+                  Object.entries(FACTS[id]).map(([tag, href]) => [
+                    tag,
+                    <SourceLink key={tag} href={href} />,
+                  ]),
+                )}
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </ContentSection>
   );
 }

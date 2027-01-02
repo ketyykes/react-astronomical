@@ -195,7 +195,9 @@ test("asteroid_page_survives_source_failure", async ({ page, request }) => {
   await expect(page.getByText(/這份名單上的小行星都不會撞上地球/)).toHaveCount(0);
   await expect(getChart(page)).toHaveCount(0);
   await expect(getList(page)).toHaveCount(0);
-  await expect(page.getByRole("region", { name: /阿波菲斯/ })).toContainText("至少 100 年");
+  await expect(page.getByRole("region", { name: "阿波菲斯 2029 年會撞上地球嗎？" })).toContainText(
+    "至少 100 年",
+  );
   await expect(page.getByRole("region", { name: "常見問題" })).toBeVisible();
   await page.goto(`${NO_SOURCES_WEB_URL}/en/asteroids`);
   await expect(page.getByText(/list from JPL is not available right now/)).toBeVisible();

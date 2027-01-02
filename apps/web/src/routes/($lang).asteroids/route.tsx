@@ -16,6 +16,7 @@ import { AsteroidAnswer } from "./components/asteroid-answer";
 import { AsteroidFaq } from "./components/asteroid-faq";
 import { AsteroidSources } from "./components/asteroid-sources";
 import { DistanceChart } from "./components/distance-chart";
+import { FlybyView } from "./components/flyby-view";
 import { LargeApproaches } from "./components/large-approaches";
 
 export async function loader() {
@@ -86,7 +87,10 @@ export default function Asteroids({ loaderData: { data, large } }: Route.Compone
         <ApproachList approaches={approaches} activeId={activeId} onActivate={setActiveId} />
       )}
       <LargeApproaches approaches={large} />
-      <ApophisSection />
+      <div id="apophis" className="scroll-mt-4 space-y-12 lg:space-y-16">
+        <FlybyView />
+        <ApophisSection />
+      </div>
       <AsteroidFaq />
       <AsteroidSources updatedAt={data?.updatedAt ?? null} />
     </div>

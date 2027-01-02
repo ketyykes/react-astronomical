@@ -88,6 +88,27 @@ export default {
     around: "around {{date}}",
     apophis: "Apophis",
   },
+  flyby: {
+    title: "April 2029: Apophis flies past Earth",
+    answer:
+      "This asteroid, about 340 m wide, comes in over the night side, passes above the Atlantic Ocean, and leaves over the day side. For 45 minutes on either side of its closest approach, it is nearer than geostationary satellites.",
+    still:
+      "The picture shows Earth as seen from beside Apophis 45 minutes before its closest approach, about 35,700 km above the ground. It is night in Europe and Africa.",
+    label: "3D view of Apophis flying past Earth; drag or use the arrow keys to turn",
+    views: { ride: "Ride along", far: "From afar" },
+    zone: "UTC, {{date}}",
+    facts: "{{height}} km above the ground, moving at {{speed}} km/s.",
+    factsInside:
+      "{{height}} km above the ground, moving at {{speed}} km/s. Closer than geostationary satellites.",
+    play: "Play",
+    pause: "Pause",
+    stops: { before: "3h before", closest: "Closest", after: "3h after" },
+    slider: "Time",
+    apophis: "Apophis",
+    orbit: "Geostationary height",
+    moon: "Moon",
+    note: "Positions come from <horizons>JPL orbit data</horizons>. The sizes and directions of Earth, the Moon, the Sun, and the stars are calculated for that moment. Playback slows down near Earth. The craters and bumps on the rock are illustrative, the Sun's rays are a lens effect, and the Milky Way and the land at night are brightened. From afar, Apophis is enlarged to a dot of light.",
+  },
   apophis: {
     title: "Will Apophis hit Earth in 2029?",
     note: "Apophis is asteroid number 99942. It was discovered in 2004.",
