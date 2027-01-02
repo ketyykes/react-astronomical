@@ -3,10 +3,11 @@ import { type RefObject, useRef, useState } from "react";
 import { useLiveCanvas } from "@/hooks/use-live-canvas";
 import type { SunDay } from "@/lib/astronomy/sun-times";
 import type { City } from "@/lib/cities";
+import { getDaySun } from "@/lib/live-sky/sun-light";
 
 import { getDayMinute } from "../light-phases";
 import type { DayRenderer } from "./day-renderer";
-import { getDaySun, getMinuteTime, getPlayRate } from "./day-scene";
+import { getMinuteTime, getPlayRate } from "./day-scene";
 
 const DAY_MINUTES = 1440;
 // 一開始在日落前幾分鐘，和靜態圖相同

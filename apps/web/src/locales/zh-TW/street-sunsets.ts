@@ -37,7 +37,26 @@ export default {
     next: "{{year}} 年",
     street: "{{place}}（{{section}}）",
   },
-  figure: "同一條街道，夕陽一天比一天偏，只有幾天會剛好落在中間。",
+  view: {
+    title: "站在街上看",
+    lead: "同一條街道，夕陽一天比一天偏，只有幾天會剛好落在中間。",
+    time: "{{date}} {{time}}",
+    states: {
+      middle: "太陽在街道中間，離地平線 {{altitude}} 度。",
+      left: "太陽在街道中間的左邊 {{offset}} 度，離地平線 {{altitude}} 度。",
+      right: "太陽在街道中間的右邊 {{offset}} 度，離地平線 {{altitude}} 度。",
+      set: "太陽已經落到地平線下。",
+    },
+    play: "播放",
+    pause: "暫停",
+    slider: "傍晚的時刻",
+    days: { before: "10 天前", after: "10 天後" },
+    street: "街道",
+    option: "{{name}}（{{place}}）",
+    still: "圖是 2027 年 5 月 1 日 18:07 的台北忠孝東西路，太陽剛好在街道中間。",
+    compare: "10 天前與 10 天後是和三天裡的第二天比，開頭是太陽降到同樣高度的時候。",
+    note: "太陽的位置、大小與時刻依街道的座標和方位計算，像從天橋上用望遠鏡頭往夕陽拍，並假設街道盡頭沒有山與高樓。建築物、車流、路燈與雲都是示意，不是那條街真正的樣子。天空的顏色依<atmosphere>大氣散射的方法</atmosphere>計算，明暗與光暈調整過。畫面裡的太陽可以盯著看，真的太陽不可以。",
+  },
   faq: {
     title: "常見問題",
     what: {

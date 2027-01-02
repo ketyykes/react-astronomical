@@ -16,7 +16,12 @@ function parseYear(value: string | null, defaultYear: number): number {
 }
 
 export function getPageData(now: Date, yearParam: string | null) {
-  const upcoming = getUpcomingStreetSunsets(now).slice(0, UPCOMING_COUNT);
+  const all = getUpcomingStreetSunsets(now);
+  const upcoming = all.slice(0, UPCOMING_COUNT);
+  // 每條街道的下一次，由早到晚
+  const nextEvents = all.filter(
+    (event, index) => all.findIndex(({ street }) => street === event.street) === index,
+  );
   const year = parseYear(yearParam, getDefaultStreetYear(upcoming));
-  return { now, upcoming, year, events: getStreetSunsets(year) };
+  return { now, upcoming, nextEvents, year, events: getStreetSunsets(year) };
 }

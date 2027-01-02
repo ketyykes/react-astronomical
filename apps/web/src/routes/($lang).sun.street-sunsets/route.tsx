@@ -9,9 +9,9 @@ import "@/locales/texts/sun";
 
 import type { Route } from "./+types/route";
 import { NextSunset } from "./components/next-sunset";
-import { StreetFigure } from "./components/street-figure";
 import { StreetSunsetSources } from "./components/street-sunset-sources";
 import { StreetSunsetsFaq } from "./components/street-sunsets-faq";
+import { StreetView } from "./components/street-view";
 import { YearList } from "./components/year-list";
 import { getPageData } from "./page-data.server";
 
@@ -41,22 +41,20 @@ export function meta({ params, matches }: Route.MetaArgs) {
 
 export default function StreetSunsets({ loaderData }: Route.ComponentProps) {
   const { t } = useTranslation(["street-sunsets", "sun"]);
-  const { now, upcoming, year, events } = loaderData;
+  const { now, upcoming, nextEvents, year, events } = loaderData;
 
   return (
     <div className="space-y-12 lg:space-y-16">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[7fr_5fr] lg:items-center lg:pt-8">
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <Breadcrumbs parent={{ path: "/sun", name: t("sun:name") }} current={t("name")} />
-            <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
-              {t("title")}
-            </h1>
-          </div>
-          <NextSunset upcoming={upcoming} now={now} />
+      <div className="space-y-6 lg:pt-8">
+        <div className="space-y-3">
+          <Breadcrumbs parent={{ path: "/sun", name: t("sun:name") }} current={t("name")} />
+          <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl sm:leading-tight">
+            {t("title")}
+          </h1>
         </div>
-        <StreetFigure />
+        <NextSunset upcoming={upcoming} now={now} />
       </div>
+      <StreetView events={nextEvents} />
       <YearList year={year} events={events} />
       <StreetSunsetsFaq />
       <StreetSunsetSources />

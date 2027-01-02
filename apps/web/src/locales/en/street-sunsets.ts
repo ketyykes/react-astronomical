@@ -56,7 +56,29 @@ export default {
     next: "{{year}}",
     street: "{{place}}, {{section}}",
   },
-  figure: "The sunset moves a little each day, so it lines up with a street for only a few days.",
+  view: {
+    title: "The view down the street",
+    lead: "The sunset moves along the horizon a little every day, so it lines up with a given street on only a few of them.",
+    time: "{{date}}, {{time}}",
+    states: {
+      middle: "The Sun is in the middle of the street, {{altitude}}° above the horizon.",
+      left: "The Sun is {{offset}}° left of the middle of the street, {{altitude}}° above the horizon.",
+      right:
+        "The Sun is {{offset}}° right of the middle of the street, {{altitude}}° above the horizon.",
+      set: "The Sun is below the horizon.",
+    },
+    play: "Play",
+    pause: "Pause",
+    slider: "Time of the evening",
+    days: { before: "10 days before", after: "10 days after" },
+    street: "Street",
+    option: "{{name}} ({{place}})",
+    still:
+      "The picture shows Zhongxiao Road in Taipei at 18:07 on May 1, 2027, with the Sun right in the middle of the street.",
+    compare:
+      "The views 10 days before and after are compared with the second of the three days, and start when the Sun is at the same height.",
+    note: "The position and size of the Sun and the times are calculated from the location and direction of the street, as if photographed toward the sunset through a telephoto lens from a footbridge, assuming no hills or tall buildings at the end of the street. The buildings, traffic, street lights and clouds are illustrative and do not show the real street. The sky color follows a <atmosphere>method for light scattering in the atmosphere</atmosphere>, with brightness and glare adjusted. You can look at the Sun in this picture, but never at the real one.",
+  },
   faq: {
     title: "Common questions",
     what: {
