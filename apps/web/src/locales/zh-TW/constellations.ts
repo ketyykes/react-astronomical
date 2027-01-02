@@ -166,6 +166,24 @@ export default {
       belowHorizon: "中心永遠在地平線下",
     },
   },
+  atlas: {
+    title: "把星座畫出來",
+    answer:
+      "把神話裡的人物、動物和器物疊在真實的星空上，就看得出每個星座像什麼，也看得出它和旁邊的星座怎麼相連。",
+    still: "獵戶座一帶的星空：獵人舉著棍棒，右上方是金牛，左邊是麒麟座的獨角獸。",
+    label: "畫出星座的天空，用方向鍵轉動",
+    previous: "上一個",
+    next: "下一個",
+    play: "一個接一個看",
+    pause: "暫停",
+    pick: "選一個星座",
+    tonight: "{{night}} {{time}} 位置最高：{{position}}。",
+    later: "{{night}}看不到。{{month}}晚上 9 點左右位置最高：{{position}}。",
+    partial: "在{{city}}只看得到一部分：{{reason}}。",
+    hidden: "在{{city}}很低或看不到：{{reason}}。",
+    link: "看{{name}}的星圖與亮星",
+    note: "恆星與連線的位置是真實的，恆星畫得比較大。圖是 <artist>Johan Meuris</artist> 為 <stellarium>Stellarium</stellarium> 畫的，依 <license>Free Art License</license> 使用；本站縮小、上色、淡化邊緣，再疊到星空上，改過的圖採用相同授權。這只是其中一種畫法：正式的 88 個星座只規定了範圍，沒有規定圖案與連線。有些星座合畫在一起：蛇夫抓著巨蛇，船底、船尾與船帆是同一艘船。銀河是 <map>NASA 依恆星資料合成的影像</map>。",
+  },
   detail: {
     meta: {
       title: "{{name}}什麼時候看得到？方向、亮星與星圖",

@@ -23,6 +23,7 @@ import "@/locales/texts/sky";
 import "@/locales/texts/tonight";
 
 import type { Route } from "./+types/route";
+import { ConstellationAtlas } from "./components/constellation-atlas";
 import { ConstellationBrowser } from "./components/constellation-browser";
 import { ListAnswer } from "./components/list-answer";
 import { StarPatterns } from "./components/star-patterns";
@@ -137,6 +138,7 @@ export default function Constellations({ loaderData }: Route.ComponentProps) {
           <ListAnswer list={list} city={city} date={isTonight ? null : date} />
         </div>
       </div>
+      <ConstellationAtlas list={list} city={city} isTonight={isTonight} />
       <StarPatterns patterns={guide.patterns} city={city} isTonight={isTonight} />
       <ConstellationBrowser list={list} city={city} isTonight={isTonight} />
       <TonightObjects objects={guide.objects} city={city} isTonight={isTonight} />

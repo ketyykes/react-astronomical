@@ -5,8 +5,7 @@ import { ContentSection } from "@/components/content-section";
 import { useLocale } from "@/hooks/use-locale";
 import type { IauConstellationId } from "@/lib/astronomy/constellation-ids";
 import type { City } from "@/lib/cities";
-import { formatMonthName, getPeakHeight, OVERHEAD_ALTITUDE } from "@/lib/constellation-format";
-import { getDirectionKey } from "@/lib/direction";
+import { formatMonthName } from "@/lib/constellation-format";
 import { formatTime } from "@/lib/format-time";
 
 import type {
@@ -16,6 +15,7 @@ import type {
   TonightItem,
 } from "../constellation-list.server";
 import { findMatches } from "../find-matches";
+import { useItemText } from "../use-item-text";
 import { ConstellationRow, StarMarker } from "./constellation-row";
 
 /** 篩選框與分組的星座；沒有 JavaScript 時不顯示篩選框，星座全部列出 */
@@ -28,8 +28,9 @@ export function ConstellationBrowser({
   city: City;
   isTonight: boolean;
 }) {
-  const { t } = useTranslation(["constellations", "common", "cities"]);
+  const { t } = useTranslation(["constellations", "cities"]);
   const { locale } = useLocale();
+  const { getPositionText, getHiddenText } = useItemText();
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const [query, setQuery] = useState("");
@@ -56,13 +57,6 @@ export function ConstellationBrowser({
     return t("list.filter.found", { count: matches.size });
   }
 
-  function getPositionText({ azimuth, altitude }: TonightItem | LaterItem): string {
-    return t(altitude >= OVERHEAD_ALTITUDE ? "list.tonight.overhead" : "list.tonight.position", {
-      direction: t(`common:directions.${getDirectionKey(azimuth)}`),
-      altitude: Math.round(altitude),
-    });
-  }
-
   function getSeasonTitle({ season, firstMonth }: ConstellationList["later"][number]): string {
     const months = {
       from: formatMonthName(firstMonth, locale),
@@ -73,22 +67,6 @@ export function ConstellationBrowser({
       return t("list.later.months", months);
     }
     return t("list.later.season", { ...months, season: t(`list.later.seasons.${season}`) });
-  }
-
-  function getHiddenText({ star, altitude }: HiddenItem): string {
-    if (star) {
-      return t(star.count === 1 ? "list.hidden.star" : "list.hidden.stars", {
-        star: star.name,
-        count: star.count,
-      });
-    }
-    const height = getPeakHeight(altitude);
-    if (!height) {
-      return t("list.hidden.belowHorizon");
-    }
-    return t("list.hidden.low", {
-      height: t(`heights.${height.key}`, { degrees: height.degrees }),
-    });
   }
 
   const tonightGroups = list.tonight.map(({ period, items }) => ({

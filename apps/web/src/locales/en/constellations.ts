@@ -165,6 +165,25 @@ export default {
       belowHorizon: "center never rises",
     },
   },
+  atlas: {
+    title: "The constellations, drawn",
+    answer:
+      "Lay the people, animals and objects of myth over the real stars, and you can see what each constellation is meant to be and how it joins its neighbors.",
+    still:
+      "The sky around Orion: the hunter raises his club, with Taurus the bull at upper right and the unicorn of Monoceros to the left.",
+    label: "Sky with the constellations drawn in. Use the arrow keys to turn it.",
+    previous: "Previous",
+    next: "Next",
+    play: "Play through",
+    pause: "Pause",
+    pick: "Choose a constellation",
+    tonight: "Highest {{night}} at {{time}}: {{position}}.",
+    later: "Not visible {{night}}. Highest around 9 p.m. in {{month}}: {{position}}.",
+    partial: "Only partly visible from {{city}}: {{reason}}.",
+    hidden: "Very low or out of sight from {{city}}: {{reason}}.",
+    link: "Chart and bright stars of {{name}}",
+    note: "The stars and lines are in their real positions, with the stars drawn larger. The figures were made by <artist>Johan Meuris</artist> for <stellarium>Stellarium</stellarium> and are used under the <license>Free Art License</license>; here they are resized, colored, faded at the edges and laid over the stars, and the modified versions carry the same license. They are one way to draw them: officially, the 88 constellations are only areas of the sky, with no set figures or lines. Some share a picture: Ophiuchus holds Serpens, the snake, and Carina, Puppis and Vela form one ship. The Milky Way is <map>NASA's image made from star catalogs</map>.",
+  },
   detail: {
     meta: {
       title: "When can you see {{name}}? Direction, bright stars and chart",
