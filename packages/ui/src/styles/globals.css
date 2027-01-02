@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
+/* 每一頁都會下載這份樣式，沒有頁面使用的元件不掃描；開始使用時要從這裡拿掉，unused-components.test.ts 會檢查 */
+@source not "../components/{attachment,bubble,card,empty,input-group,marker,message,message-scroller,textarea,tooltip}.tsx";
+@source not "../../../../apps/*/{e2e,scripts}/**";
+@source not "../../../../apps/**/*.test.{ts,tsx}";
 
 /* 整頁的深色與夜視主題只用在螢幕，列印一律是亮色；固定使用深色的區塊（元素本身有 .dark）印出來仍是深色，
    只有滿版的頁首（data-bleed）不印底色，改用亮色 */
