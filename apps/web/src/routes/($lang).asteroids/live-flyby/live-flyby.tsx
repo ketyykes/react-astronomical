@@ -60,7 +60,11 @@ export default function LiveFlyby({ controlsRef }: LiveFlybyProps) {
 
   return (
     <>
-      <div ref={stageRef} className="absolute inset-0" />
+      <div
+        ref={stageRef}
+        data-unavailable={(live.isUnavailable && !live.isLive) || undefined}
+        className="absolute inset-0"
+      />
       {live.isLive && (
         <>
           {getLabels()}

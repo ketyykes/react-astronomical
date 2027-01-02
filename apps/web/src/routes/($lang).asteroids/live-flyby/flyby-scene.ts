@@ -1,5 +1,6 @@
 import { getSiderealAngle } from "@/lib/astronomy/iss-track";
-import { getAxes, getDirection, type GeoPoint } from "@/lib/webgl/globe-view";
+import { getAxes, getDirection, getTurnedFront, type GeoPoint } from "@/lib/webgl/globe-view";
+import { projectToScreen, type SpaceCamera } from "@/lib/webgl/space-painter";
 
 import track from "./flyby-track.json";
 
@@ -56,6 +57,9 @@ export function getFlyby(time: number) {
   };
 }
 
+/** 畫面上以地球半徑為單位 */
+export const toEarthRadii = (point: Vector) => point.map((value) => value / EARTH_RADIUS) as Vector;
+
 /** 跟著阿波菲斯飛，或從遠處看整段軌跡 */
 export type ViewMode = "ride" | "far";
 
@@ -75,43 +79,22 @@ const FAR_POINT: GeoPoint = { latitude: 38, longitude: -48 };
 const FAR_HALF_WIDTH = 0.27;
 const FAR_SHIFT = -0.17;
 const RIDE_FIELD = 36;
-const MAX_LATITUDE = 80;
 // 寬螢幕的畫面至少是 640 × 448，比它窄的改用窄螢幕的構圖，和靜態圖換圖的時機相同
 const WIDE_ASPECT = 640 / 448;
 
-export interface Camera {
-  // 畫面右方、上方與朝向鏡頭的方向（ICRF 赤道座標），依序排成 9 個數字
-  axes: number[];
-  // 離地球中心的位置，單位是地球半徑
-  position: Vector;
-  // 垂直方向的視角（度）
-  field: number;
-  // 地球中心在畫面上的位置（裁切空間）
-  center: [number, number];
-}
-
 /** 訪客還沒轉動時，從地球中心看鏡頭在哪個方向 */
-const getFront = (mode: ViewMode, time: number): GeoPoint =>
+export const getFront = (mode: ViewMode, time: number): GeoPoint =>
   mode === "ride" ? toSkyPoint(getApophisPosition(time)) : FAR_POINT;
 
-/** 加上訪客轉動的角度（度）；轉到極區就不再累加，往回轉時才會立刻有反應 */
-export function addTurn(mode: ViewMode, time: number, turn: GeoPoint, by: GeoPoint): GeoPoint {
-  const front = getFront(mode, time).latitude;
-  const latitude = front + turn.latitude + by.latitude;
-  return {
-    latitude: Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, latitude)) - front,
-    longitude: turn.longitude + by.longitude,
-  };
-}
-
 /** 沒有轉動時鏡頭朝著地球；turn 是訪客轉動的角度 */
-export function getCamera(mode: ViewMode, time: number, turn: GeoPoint, aspect: number): Camera {
+export function getCamera(
+  mode: ViewMode,
+  time: number,
+  turn: GeoPoint,
+  aspect: number,
+): SpaceCamera {
   const isWide = aspect >= WIDE_ASPECT;
-  const base = getFront(mode, time);
-  const { right, up, toward } = getAxes({
-    latitude: Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, base.latitude + turn.latitude)),
-    longitude: base.longitude + turn.longitude,
-  });
+  const { right, up, toward } = getAxes(getTurnedFront(getFront(mode, time), turn));
   const axes = [right, up, toward].flat();
   if (mode === "far") {
     const position = toward.map((value) => value * FAR_DISTANCE) as Vector;
@@ -120,7 +103,7 @@ export function getCamera(mode: ViewMode, time: number, turn: GeoPoint, aspect: 
   }
   return {
     axes,
-    position: getApophisPosition(time).map((value) => value / EARTH_RADIUS) as Vector,
+    position: toEarthRadii(getApophisPosition(time)),
     field: RIDE_FIELD,
     // 石頭在左下方，地球偏右上；窄螢幕左右的空間少，改成上下錯開。
     // 左右的距離跟著高度算，寬度改變時才和靜態圖對得上
@@ -158,26 +141,11 @@ export function getRockSpin(time: number): number[] {
 }
 
 /** 位置（公里）投影到畫面上（裁切空間）；在鏡頭後面時為 null */
-export function project(
-  point: Vector,
-  { axes, position, field, center }: Camera,
-  aspect: number,
-): { x: number; y: number; depth: number } | null {
-  const away = point.map((value, axis) => value / EARTH_RADIUS - position[axis]);
-  const [x, y, z] = [0, 3, 6].map(
-    (start) => away[0] * axes[start] + away[1] * axes[start + 1] + away[2] * axes[start + 2],
-  );
-  if (z > -1e-6) return null;
-  const focal = 1 / Math.tan((field / 2) * DEGREE);
-  return {
-    x: center[0] + ((x / -z) * focal) / aspect,
-    y: center[1] + (y / -z) * focal,
-    depth: -z,
-  };
-}
+export const project = (point: Vector, camera: SpaceCamera, aspect: number) =>
+  projectToScreen(toEarthRadii(point), camera, aspect);
 
 /** 從鏡頭看，這個位置（公里）是否被地球擋住 */
-export function isBehindEarth(point: Vector, { position }: Camera): boolean {
+export function isBehindEarth(point: Vector, { position }: SpaceCamera): boolean {
   const away = point.map((value, axis) => value / EARTH_RADIUS - position[axis]);
   const length = Math.hypot(...away);
   const along = -position.reduce((sum, value, axis) => sum + (value * away[axis]) / length, 0);

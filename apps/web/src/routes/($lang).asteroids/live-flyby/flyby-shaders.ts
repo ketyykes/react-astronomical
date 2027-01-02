@@ -2,32 +2,13 @@ import { EARTH_SURFACE } from "@/lib/webgl/earth-surface";
 
 // 位置都以裁切空間表示；uView 的三欄是畫面右方、上方與朝向鏡頭的方向（赤道座標）
 export const SCREEN_VERTEX = `#version 300 es
-uniform vec2 uCenter, uUnit;
+uniform vec2 uUnit;
 out vec2 vSpot;
 void main() {
   vec2 position = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0;
   gl_Position = vec4(position, 0.0, 1.0);
-  // 離畫面上地球中心的位置，單位是 CSS 像素
-  vSpot = (position - uCenter) / uUnit;
-}`;
-
-/** 太陽的光芒；太陽本身依真正的大小，光暈是鏡頭的效果 */
-export const SUN_FRAGMENT = `#version 300 es
-precision highp float;
-in vec2 vSpot;
-uniform vec2 uSpot;
-uniform float uSize;
-out vec4 color;
-void main() {
-  vec2 off = vSpot - uSpot;
-  float away = length(off);
-  float core = 1.0 - smoothstep(uSize - 1.0, uSize + 1.0, away);
-  float glow = 0.85 * exp(-away / (uSize * 1.6)) + 0.30 * exp(-away / (uSize * 7.0)) + 0.10 * exp(-away / (uSize * 26.0));
-  // 光圈葉片造成的細長光芒
-  float turn = atan(off.y, off.x);
-  float rays = pow(abs(cos(turn * 3.0 + 0.35)), 60.0) * exp(-away / (uSize * 9.0)) * 0.35;
-  vec3 light = vec3(1.0, 0.93, 0.80) * (glow + rays) + vec3(1.0) * core;
-  color = vec4(min(light, 1.0), 0.0);
+  // 離畫面左下角的位置，單位是 CSS 像素
+  vSpot = (position + 1.0) / uUnit;
 }`;
 
 /** 地球：透視的視線與球面相交，再交給共用的著色 */
@@ -41,10 +22,12 @@ uniform mat3 uFace;
 uniform vec3 uPosition;
 // 焦距與每個 CSS 像素畫幾個點
 uniform float uFocal, uRatio;
+// 鏡頭正對的方向在畫面上的位置
+uniform vec2 uFront;
 out vec4 color;
 
 void main() {
-  vec3 ray = normalize(uView * vec3(vSpot, -uFocal));
+  vec3 ray = normalize(uView * vec3(vSpot - uFront, -uFocal));
   float along = -dot(uPosition, ray);
   vec3 nearest = uPosition + along * ray;
   float radius = length(nearest);
@@ -79,39 +62,6 @@ void main() {
   vec3 normal = vec3(p, sqrt(max(0.0, 1.0 - dot(p, p))));
   float day = pow(max(0.0, dot(normal, uLight)), 0.6);
   color = vec4(vec3(0.80, 0.78, 0.74) * (day + 0.03), 1.0) * cover;
-}`;
-
-export const LINE_VERTEX = `#version 300 es
-// 裁切空間的位置與亮度
-layout(location = 0) in vec4 aPoint;
-out vec2 vLine;
-void main() {
-  gl_Position = vec4(aPoint.xy, 0.0, 1.0);
-  vLine = aPoint.zw;
-}`;
-
-export const LINE_FRAGMENT = `#version 300 es
-precision mediump float;
-in vec2 vLine;
-uniform vec3 uColor;
-out vec4 color;
-void main() {
-  // vLine.y 由線的一側 -1 到另一側 1
-  float soft = 1.0 - smoothstep(0.35, 1.0, abs(vLine.y));
-  color = vec4(uColor * soft * vLine.x, 0.0);
-}`;
-
-/** 從遠處看時，阿波菲斯是一個光點 */
-export const DOT_FRAGMENT = `#version 300 es
-precision highp float;
-in vec2 vSpot;
-uniform vec2 uSpot;
-uniform float uSize;
-out vec4 color;
-void main() {
-  float away = length(vSpot - uSpot);
-  float core = 1.0 - smoothstep(uSize - 1.0, uSize + 0.5, away);
-  color = vec4(vec3(1.0, 0.80, 0.42) * (core + 0.55 * exp(-away / uSize)), core);
 }`;
 
 export const ROCK_VERTEX = `#version 300 es

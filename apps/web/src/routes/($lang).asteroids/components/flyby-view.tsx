@@ -66,7 +66,7 @@ export function FlybyView() {
           <p className="group-has-[canvas]/flyby:invisible">{t("flyby.still")}</p>
           <div
             ref={controlsRef}
-            className="min-h-66 not-effects:hidden max-[24rem]:min-h-74 max-[22.5rem]:min-h-86 max-[17rem]:min-h-111 sm:min-h-56 lg:min-h-50"
+            className="min-h-66 not-effects:hidden group-has-data-unavailable/flyby:hidden max-[24rem]:min-h-74 max-[22.5rem]:min-h-86 max-[17rem]:min-h-111 sm:min-h-56 lg:min-h-50"
           />
         </div>
         <p className="mt-4 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">

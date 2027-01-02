@@ -1,13 +1,15 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { addTurn } from "@/lib/webgl/globe-view";
+
 import {
-  addTurn,
   CLOSEST_TIME,
   EARTH_RADIUS,
   GEOSTATIONARY_RADIUS,
   getApophisPosition,
   getCamera,
   getFlyby,
+  getFront,
   getMoonPosition,
   getRockSpin,
   isBehindEarth,
@@ -116,14 +118,14 @@ describe("鏡頭", () => {
   test("turning_up_moves_the_front_of_earth_down", () => {
     const front = getCamera("far", CLOSEST_TIME, STILL, 1).axes.slice(6);
     const point = front.map((value) => value * EARTH_RADIUS) as Vector;
-    const turn = addTurn("far", CLOSEST_TIME, STILL, { latitude: 10, longitude: 0 });
+    const turn = addTurn(getFront("far", CLOSEST_TIME), STILL, { latitude: 10, longitude: 0 });
     expect(project(point, getCamera("far", CLOSEST_TIME, turn, 1), 1)!.y).toBeLessThan(0);
   });
 
   test("turning_back_from_the_pole_responds_at_once", () => {
     for (const mode of ["ride", "far"] as const) {
-      const pole = addTurn(mode, CLOSEST_TIME, STILL, { latitude: 300, longitude: 0 });
-      const back = addTurn(mode, CLOSEST_TIME, pole, { latitude: -4, longitude: 0 });
+      const pole = addTurn(getFront(mode, CLOSEST_TIME), STILL, { latitude: 300, longitude: 0 });
+      const back = addTurn(getFront(mode, CLOSEST_TIME), pole, { latitude: -4, longitude: 0 });
       const tops = [pole, back].map((turn) => getCamera(mode, CLOSEST_TIME, turn, 1).axes[8]);
       expect(tops[0] - tops[1]).toBeGreaterThan(0.01);
     }

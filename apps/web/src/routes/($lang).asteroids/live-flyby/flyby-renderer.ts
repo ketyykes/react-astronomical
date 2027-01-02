@@ -6,6 +6,7 @@ import { loadSkyAssets } from "@/lib/live-sky/sky-assets";
 import type { GeoPoint } from "@/lib/webgl/globe-view";
 import { loadImage } from "@/lib/webgl/load-image";
 import { createProgram, getUniforms, waitForPrograms } from "@/lib/webgl/program";
+import { createSpacePainter } from "@/lib/webgl/space-painter";
 
 import {
   EARTH_RADIUS,
@@ -21,27 +22,23 @@ import {
   project,
   SUN,
   toEarthFixed,
+  toEarthRadii,
   type Vector,
   type ViewMode,
 } from "./flyby-scene";
 import {
-  DOT_FRAGMENT,
   EARTH_FRAGMENT,
-  LINE_FRAGMENT,
-  LINE_VERTEX,
   MOON_FRAGMENT,
   ROCK_FRAGMENT,
   ROCK_VERTEX,
   SCREEN_VERTEX,
-  SUN_FRAGMENT,
 } from "./flyby-shaders";
 import { createRock, ROCK_STRIDE } from "./rock-mesh";
 
 const DEGREE = Math.PI / 180;
 const MOON_RADIUS = 1737.4;
 const SUN_ANGLE = 0.2666;
-// 從遠處看時線有多寬（CSS 像素）
-const LINE_WIDTH = 2.4;
+const PATH_COLOR: [number, number, number] = [1, 0.72, 0.34];
 // 鏡頭離石頭幾倍的石頭半徑
 const ROCK_DISTANCE = 6;
 
@@ -81,22 +78,21 @@ export async function createFlybyRenderer(
     loadImage(nightUrl),
   ]);
   const deepSky = createDeepSky(gl, sky);
+  const painter = createSpacePainter(gl);
   const programs = [
-    createProgram(gl, SCREEN_VERTEX, SUN_FRAGMENT),
     createProgram(gl, SCREEN_VERTEX, MOON_FRAGMENT),
     createProgram(gl, SCREEN_VERTEX, EARTH_FRAGMENT),
-    createProgram(gl, SCREEN_VERTEX, DOT_FRAGMENT),
-    createProgram(gl, LINE_VERTEX, LINE_FRAGMENT),
     createProgram(gl, ROCK_VERTEX, ROCK_FRAGMENT),
   ];
-  const all = [...deepSky.programs, ...programs];
+  const all = [...deepSky.programs, ...painter.programs, ...programs];
   await waitForPrograms(gl, all);
   if (all.some((program) => !gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
   const drawSky = deepSky.setUp();
+  const startFrame = painter.setUp();
   const screen = ["uCenter", "uUnit", "uRatio"] as const;
   const spot = [...screen, "uSpot", "uSize"] as const;
-  const [sun, moon, earth, marker, line, rock] = programs.map((program) => ({
+  const [moon, earth, rock] = programs.map((program) => ({
     program,
     ...getUniforms(gl, program, [
       ...spot,
@@ -107,6 +103,7 @@ export async function createFlybyRenderer(
         "uAxes",
         "uPosition",
         "uFocal",
+        "uFront",
         "uSun",
         "uHalfway",
       ] as const),
@@ -119,14 +116,6 @@ export async function createFlybyRenderer(
   gl.uniform1i(earth.uDay, 0);
   gl.uniform1i(earth.uNight, 1);
   gl.uniform1f(earth.uNightLevel, Math.log2(night.width / day.width));
-
-  const emptyArray = gl.createVertexArray();
-  const lineArray = gl.createVertexArray();
-  const lineBuffer = gl.createBuffer();
-  gl.bindVertexArray(lineArray);
-  gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
   const rockArray = gl.createVertexArray();
   gl.bindVertexArray(rockArray);
@@ -176,55 +165,35 @@ export async function createFlybyRenderer(
       const camera = getCamera(mode, time, turn, aspect);
       const focal = clientHeight / 2 / Math.tan((camera.field / 2) * DEGREE);
       const unit: [number, number] = [2 / clientWidth, 2 / clientHeight];
+      // 鏡頭正對的方向在畫面上的位置（CSS 像素，由左下角起算）
+      const front: [number, number] = [
+        ((camera.center[0] + 1) / 2) * clientWidth,
+        ((camera.center[1] + 1) / 2) * clientHeight,
+      ];
       const toward = camera.axes.slice(6) as Vector;
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       drawSky({ axes: camera.axes, center: camera.center, unit, focal, ratio, glow: 0.45 });
 
-      const use = (target: typeof sun) => {
+      const use = (target: typeof moon) => {
         gl.useProgram(target.program);
-        gl.uniform2fv(target.uCenter, camera.center);
         gl.uniform2fv(target.uUnit, unit);
         gl.uniform1f(target.uRatio, ratio);
       };
-      /** 換成離畫面上地球中心的距離（CSS 像素） */
-      const toSpot = ({ x, y }: { x: number; y: number }): [number, number] => [
-        (x - camera.center[0]) / unit[0],
-        (y - camera.center[1]) / unit[1],
-      ];
-      /** 只畫中心周圍的正方形 */
-      const fill = ([x, y]: [number, number], reach: number) => {
-        const left = ((camera.center[0] + 1) / unit[0] + x - reach) * ratio;
-        const bottom = ((camera.center[1] + 1) / unit[1] + y - reach) * ratio;
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(
-          Math.floor(left),
-          Math.floor(bottom),
-          ...([2, 2].map((side) => Math.ceil(side * reach * ratio)) as [number, number]),
-        );
-        gl.bindVertexArray(emptyArray);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.disable(gl.SCISSOR_TEST);
-      };
+      const pen = startFrame({ camera, width: clientWidth, height: clientHeight, ratio });
 
       // 太陽遠在 1.5 億公里外
-      const sunSpot = project(SUN.map((value) => value * 1.496e8) as Vector, camera, aspect);
-      if (sunSpot) {
-        const size = focal * Math.tan(SUN_ANGLE * DEGREE);
-        use(sun);
-        gl.uniform2fv(sun.uSpot, toSpot(sunSpot));
-        gl.uniform1f(sun.uSize, size);
-        gl.bindVertexArray(emptyArray);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      }
+      const sunSpot = pen.getSpot(toEarthRadii(SUN.map((value) => value * 1.496e8) as Vector));
+      if (sunSpot) pen.drawSun(sunSpot, focal * Math.tan(SUN_ANGLE * DEGREE));
 
       const moonAt = getMoonPosition(time);
-      const moonSpot = project(moonAt, camera, aspect);
+      const moonSpot = pen.getSpot(toEarthRadii(moonAt));
       if (moonSpot && !isBehindEarth(moonAt, camera)) {
-        const size = Math.max(1.5, (focal * MOON_RADIUS) / EARTH_RADIUS / moonSpot.depth);
+        const depth = project(moonAt, camera, aspect)!.depth;
+        const size = Math.max(1.5, (focal * MOON_RADIUS) / EARTH_RADIUS / depth);
         use(moon);
-        gl.uniform2fv(moon.uSpot, toSpot(moonSpot));
+        gl.uniform2fv(moon.uSpot, moonSpot);
         gl.uniform1f(moon.uSize, size);
         gl.uniform3f(
           moon.uLight,
@@ -232,7 +201,7 @@ export async function createFlybyRenderer(
           dot(SUN, camera.axes.slice(3, 6)),
           dot(SUN, toward),
         );
-        fill(toSpot(moonSpot), size + 2);
+        pen.fill(moonSpot, size + 2);
       }
 
       const drawEarth = () => {
@@ -240,6 +209,7 @@ export async function createFlybyRenderer(
         const distance = Math.hypot(...camera.position);
         const pixels = (focal / Math.sqrt(distance ** 2 - 1)) * ratio;
         use(earth);
+        gl.uniform2fv(earth.uFront, front);
         gl.uniformMatrix3fv(earth.uView, false, camera.axes);
         gl.uniformMatrix3fv(earth.uFace, false, face.flat());
         gl.uniformMatrix3fv(
@@ -260,14 +230,13 @@ export async function createFlybyRenderer(
           gl.activeTexture(gl.TEXTURE0 + index);
           gl.bindTexture(gl.TEXTURE_2D, texture);
         }
-        const middle = project([0, 0, 0], camera, aspect);
-        if (middle) {
+        const spot = pen.getSpot([0, 0, 0]);
+        if (spot) {
           // 光暈在 1.4 倍半徑處消失；轉頭時地球偏離中心，透視會把它拉長
-          const spot = toSpot(middle);
-          const away = Math.hypot(...spot);
+          const away = Math.hypot(spot[0] - front[0], spot[1] - front[1]);
           const edge = Math.atan(away / focal) + Math.atan((1.5 * pixels) / ratio / focal);
           const reach = edge < 1.4 ? focal * Math.tan(edge) - away : clientWidth * 9;
-          fill(spot, reach + 8);
+          pen.fill(spot, reach + 8);
         }
         gl.activeTexture(gl.TEXTURE0);
       };
@@ -276,51 +245,23 @@ export async function createFlybyRenderer(
         const now = getApophisPosition(time);
         const passed = path.filter((point) => point.time <= time).map(({ at }) => at);
         const coming = path.slice(passed.length).map(({ at }) => at);
-        use(line);
-        drawLine(ring, () => 0.5, [0.42, 0.62, 0.95]);
-        drawLine([now, ...coming], () => 0.3, [1, 0.72, 0.34]);
-        drawLine(
+        const draw = (
+          points: Vector[],
+          color: [number, number, number],
+          getLevel: (index: number) => number,
+        ) =>
+          pen.drawLine(points.map(toEarthRadii), color, (index) =>
+            isBehindEarth(points[index], camera) ? 0 : getLevel(index),
+          );
+        draw(ring, [0.42, 0.62, 0.95], () => 0.5);
+        draw([now, ...coming], PATH_COLOR, () => 0.3);
+        draw(
           [...passed, now],
-          (index, count) => 0.25 + 0.75 * (index / count) ** 3,
-          [1, 0.72, 0.34],
+          PATH_COLOR,
+          (index) => 0.25 + 0.75 * (index / (passed.length + 1)) ** 3,
         );
-        const nowSpot = project(now, camera, aspect);
-        if (nowSpot && !isBehindEarth(now, camera)) {
-          use(marker);
-          gl.uniform2fv(marker.uSpot, toSpot(nowSpot));
-          gl.uniform1f(marker.uSize, 5);
-          fill(toSpot(nowSpot), 30);
-        }
-      };
-
-      /** 每一段畫成有寬度的長方形；被地球擋住的地方不畫 */
-      const drawLine = (
-        points: Vector[],
-        getLevel: (index: number, count: number) => number,
-        color: [number, number, number],
-      ) => {
-        const strip: number[] = [];
-        const spots = points.map((point) => project(point, camera, aspect));
-        for (const [index, at] of spots.entries()) {
-          const before = spots[Math.max(0, index - 1)];
-          const after = spots[Math.min(spots.length - 1, index + 1)];
-          if (!at || !before || !after) continue;
-          const [dx, dy] = [(after.x - before.x) / unit[0], (after.y - before.y) / unit[1]];
-          const length = Math.hypot(dx, dy) || 1;
-          const level = isBehindEarth(points[index], camera) ? 0 : getLevel(index, spots.length);
-          const side = [
-            (-dy / length) * LINE_WIDTH * unit[0],
-            (dx / length) * LINE_WIDTH * unit[1],
-          ];
-          strip.push(at.x + side[0], at.y + side[1], level, 1);
-          strip.push(at.x - side[0], at.y - side[1], level, -1);
-        }
-        gl.useProgram(line.program);
-        gl.uniform3fv(line.uColor, color);
-        gl.bindVertexArray(lineArray);
-        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strip), gl.DYNAMIC_DRAW);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 4);
+        const spot = pen.getSpot(toEarthRadii(now));
+        if (spot && !isBehindEarth(now, camera)) pen.drawDot(spot, 5, [1, 0.8, 0.42]);
       };
 
       const drawRock = () => {

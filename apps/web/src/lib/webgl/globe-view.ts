@@ -80,3 +80,22 @@ export function getTurn(from: GeoPoint, to: GeoPoint, progress: number): GeoPoin
 export function isDaylit(point: GeoPoint, sun: GeoPoint): boolean {
   return dot(getDirection(point), getDirection(sun)) > 0;
 }
+
+export const NO_TURN: GeoPoint = { latitude: 0, longitude: 0 };
+// 太靠近極點時，左右轉動會變成原地打轉
+const MAX_LATITUDE = 80;
+
+/** 原本在 front 的鏡頭，轉動 turn（度）之後的方向 */
+export const getTurnedFront = (front: GeoPoint, turn: GeoPoint): GeoPoint => ({
+  latitude: Math.min(MAX_LATITUDE, Math.max(-MAX_LATITUDE, front.latitude + turn.latitude)),
+  longitude: front.longitude + turn.longitude,
+});
+
+/** 再轉動 by（度）；轉到極區就不再累加，往回轉時才會立刻有反應 */
+export function addTurn(front: GeoPoint, turn: GeoPoint, by: GeoPoint): GeoPoint {
+  const { latitude } = getTurnedFront(front, {
+    latitude: turn.latitude + by.latitude,
+    longitude: 0,
+  });
+  return { latitude: latitude - front.latitude, longitude: turn.longitude + by.longitude };
+}
